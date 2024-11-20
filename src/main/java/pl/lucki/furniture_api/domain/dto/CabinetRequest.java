@@ -22,5 +22,8 @@ public class CabinetRequest {
     private BigDecimal depth;
     private int shelfQuantity;
     private boolean oneFront;
+    private boolean needBacks;
+
+    private MaterialRequest materialRequest;
 
 }

@@ -4,13 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @AllArgsConstructor
+@Getter
 public enum BoardNameEnum {
     SIDE_NAME("Płyta boczna"),
     WREATH_NAME("Wieniec"),
     FRONT_NAME("Front"),
-    SHELF_NAME("Półka");
-    @Getter
-    private final String name;
+    SHELF_NAME("Półka"),
+    HDF_NAME("Plecki HDF");
 
+    private final String name;
 
 }

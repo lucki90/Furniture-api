@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,5 +19,6 @@ import java.util.List;
 public class CabinetResponse {
 
     List<FurnitureBoard> boardList = new ArrayList<>();
+    List<FurnitureComponent> componentList = new ArrayList<>();
 
 }
