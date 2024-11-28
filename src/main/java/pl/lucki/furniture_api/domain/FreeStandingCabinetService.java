@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.domain;
 
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.drawer.AntaroBlumDrawerCalc;
 import pl.lucki.furniture_api.domain.drawer.DrawerCalcInterface;
@@ -13,9 +14,13 @@ import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
 import pl.lucki.furniture_api.domain.util.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.util.HingeCalculator;
 import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
+import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.FRONT_NAME;
@@ -29,9 +34,13 @@ import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.HDF_THIC
 @RequiredArgsConstructor
 public class FreeStandingCabinetService {
     private DrawerCalcInterface drawerCalc;
+    private static final ModelMapper modelMapper = createModelMapper();
+
+    private static ModelMapper createModelMapper() {
+        return ModelMapperFactory.getStrictMapper();
+    }
 
     /*todo
-     * obliczanie szuflad
      * uchwyty meblowe
      * nóżki ? zawieszki?
      * ilosc konfirmatów // mimosrodow // ilosc srubek i jakie // kołkow // lameli
@@ -59,14 +68,31 @@ public class FreeStandingCabinetService {
             calcFurnitureHDF(cabinetRequest, boardList);
         }
 
+        Set<FurnitureBoard> boardSet = new HashSet<>();
+        for (FurnitureBoard furnitureBoard : boardList) {
+            FurnitureBoard mapped = FurnitureBoard.builder().build();
+            modelMapper.map(furnitureBoard, mapped);
+            mapped.setQuantity(Collections.frequency(boardList, furnitureBoard) * furnitureBoard.getQuantity());
+            boardSet.add(mapped);
+        }
+
+        Set<FurnitureComponent> componentSet = new HashSet<>();
+        componentList.forEach(component -> {
+            FurnitureComponent mapped = FurnitureComponent.builder().build();
+            modelMapper.map(component, mapped);
+            mapped.setQuantity(Collections.frequency(componentList, component) * component.getQuantity());
+            componentSet.add(mapped);
+        });
+
         return CabinetResponse.builder()
-                .boardList(boardList)
-                .componentList(componentList)
+                .boardList(boardSet)
+                .componentList(componentSet)
                 .build();
     }
 
     private void calcFurnitureHDF(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList) {
         FurnitureBoard board = FurnitureBoard.builder()
+                .quantity(1)
                 .sideX(BoardCalculator.calcBackHDF(cabinetRequest.getHeight()))
                 .sideY(BoardCalculator.calcBackHDF(cabinetRequest.getWidth()))
                 .boardThickness(HDF_THICKNESS.getDistance())
@@ -79,6 +105,7 @@ public class FreeStandingCabinetService {
 
     private static void calcFurnitureSide(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList) {
         FurnitureBoard board = FurnitureBoard.builder()
+                .quantity(1)
                 .veneerX(1)
                 .veneerY(2)
                 .sideX(BoardCalculator.calcSideHeight(cabinetRequest.getHeight(), 2))
@@ -94,6 +121,7 @@ public class FreeStandingCabinetService {
 
     private static void calcFurnitureWreath(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<FurnitureComponent> componentList) {
         FurnitureBoard board = FurnitureBoard.builder()
+                .quantity(1)
                 .veneerY(1)
                 .veneerX(0)
                 .sideY(BoardCalculator.calcWreathWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 0))
@@ -116,6 +144,7 @@ public class FreeStandingCabinetService {
 
         for (int i = 0; i < cabinetRequest.getShelfQuantity(); i++) {
             FurnitureBoard build = FurnitureBoard.builder()
+                    .quantity(1)
                     .veneerY(1)
                     .veneerX(0)
                     .sideY(BoardCalculator.calcInternalShelfWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 0))
@@ -130,6 +159,7 @@ public class FreeStandingCabinetService {
 
     private static void calcFurnitureFront(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<FurnitureComponent> componentList) {
         FurnitureBoard frontBoard = FurnitureBoard.builder()
+                .quantity(1)
                 .veneerX(2)
                 .veneerY(2)
                 .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())

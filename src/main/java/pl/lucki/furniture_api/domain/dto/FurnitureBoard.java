@@ -2,11 +2,14 @@ package pl.lucki.furniture_api.domain.dto;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
+@EqualsAndHashCode
 @Builder
 public class FurnitureBoard {
 
+    private int quantity;
     private int sideX;
     private int sideY;
     private int boardThickness;
@@ -15,5 +18,6 @@ public class FurnitureBoard {
     private String boardName;
     private String color;
     private boolean painted;
+
 
 }

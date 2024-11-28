@@ -51,6 +51,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                 .build());
 
         resultBordList.add(FurnitureBoard.builder()
+                .quantity(1)
                 .veneerX(2)
                 .veneerY(2)
                 .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
@@ -63,6 +64,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
 
         //podstawa szuflady
         resultBordList.add(FurnitureBoard.builder()
+                .quantity(1)
                 .veneerX(0)
                 .veneerY(0)
                 .boardThickness(THIN_BOARD_THICKNESS.getDistance())
@@ -74,6 +76,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                 .build());
 
         resultBordList.add(FurnitureBoard.builder()
+                .quantity(1)
                 .veneerX(1)
                 .veneerY(0)
                 .boardThickness(THIN_BOARD_THICKNESS.getDistance())

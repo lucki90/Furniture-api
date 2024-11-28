@@ -7,8 +7,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Data
 @Builder
@@ -18,7 +18,7 @@ import java.util.List;
 @JsonTypeName(value = "cabinet")
 public class CabinetResponse {
 
-    List<FurnitureBoard> boardList = new ArrayList<>();
-    List<FurnitureComponent> componentList = new ArrayList<>();
+    Set<FurnitureBoard> boardList = new HashSet<>();
+    Set<FurnitureComponent> componentList = new HashSet<>();
 
 }
