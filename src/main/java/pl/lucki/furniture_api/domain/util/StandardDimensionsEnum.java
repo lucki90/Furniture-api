@@ -3,22 +3,21 @@ package pl.lucki.furniture_api.domain.util;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.math.BigDecimal;
-
 @AllArgsConstructor
 @Getter
-public enum StandardDimensionsEnum {//wartosci w cm
-    THIN_BOARD_THICKNESS(new BigDecimal("1.6")),
-    HDF_THICKNESS(new BigDecimal("0.3")),
-    HDF_BORDER_DISTANCE(new BigDecimal("0.6")),
-    STANDARD_BOARD_THICKNESS(new BigDecimal("1.8")),
-    FRONT_SHIFT(new BigDecimal("0.2")),
-    VENEER(new BigDecimal("0.1")),
-    SPACE_BETWEEN_SIDE_AND_FRONT(new BigDecimal("0.3")),
-    SPACE_BETWEEN_TWO_FRONTS(new BigDecimal("0.2")),
-    SHELF_CUTOUT_WIDTH(new BigDecimal("0.1")),
-    SHELF_CUTOUT_DEPTH(new BigDecimal("0.2"));
+public enum StandardDimensionsEnum {//wartosci w mm
+    THIN_BOARD_THICKNESS(16),
+    HDF_THICKNESS(3),
+    HDF_BORDER_DISTANCE(6),
+    STANDARD_BOARD_THICKNESS(18),
+    FRONT_SHIFT(2),
+    VENEER(1),
+    SPACE_BETWEEN_SIDE_AND_FRONT(3),
+    SPACE_BETWEEN_TWO_FRONTS(2),
+    SHELF_CUTOUT_WIDTH(1),
+    SHELF_CUTOUT_DEPTH(2);
 
-    private final BigDecimal distance;
+    private final int distance;
 
 }
+

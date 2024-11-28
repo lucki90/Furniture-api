@@ -6,7 +6,9 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum ComponentNameEnum {
-    HINGE("Zawias");
+    HINGE("Zawias"),
+    SHELF_SUPPORT("Podpórka pod półkę"),
+    ANTARO_DRAWER("Komplet do szaflady ANTARO");
 
     private final String name;
 

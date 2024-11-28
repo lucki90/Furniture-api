@@ -3,9 +3,6 @@ package pl.lucki.furniture_api.domain.util;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-
 import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.FRONT_SHIFT;
 import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.HDF_BORDER_DISTANCE;
 import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.HDF_THICKNESS;
@@ -18,70 +15,77 @@ import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.VENEER;
 @NoArgsConstructor(access = AccessLevel.NONE)
 public class BoardCalculator {
 
-    public static BigDecimal calcSideHeight(BigDecimal externalHeight, int veneersNumber) {
-        return externalHeight.subtract(VENEER.getDistance()
-                .multiply(BigDecimal.valueOf(veneersNumber)));
+    public static int calcSideHeight(int externalHeight, int veneersNumber) {
+        return externalHeight - (VENEER.getDistance() * veneersNumber);
     }
 
-    public static BigDecimal calcSideDepth(BigDecimal externalDepth, int veneersNumber, boolean needBacks) {
-        BigDecimal sideDepth = externalDepth.subtract(VENEER.getDistance()
-                .multiply(BigDecimal.valueOf(veneersNumber)));
+    public static int calcSideDepth(int externalDepth, int veneersNumber, boolean needBacks) {
+        int sideDepth = externalDepth - (VENEER.getDistance() * veneersNumber);
         if (needBacks) {
-            return sideDepth.subtract(HDF_THICKNESS.getDistance());
+            return sideDepth - HDF_THICKNESS.getDistance();
         }
         return sideDepth;
     }
 
-    public static BigDecimal calcWreathWidth(BigDecimal externalWidth, BigDecimal thickness, int veneersNumber) {
-        return externalWidth.subtract(thickness.multiply(BigDecimal.valueOf(2)))
-                .subtract(BigDecimal.valueOf(veneersNumber).multiply(VENEER.getDistance()));
+    public static int calcWreathWidth(int externalWidth, int thickness, int veneersNumber) {
+        return externalWidth - (2 * thickness) - (veneersNumber * VENEER.getDistance());
     }
 
-    public static BigDecimal calcWreathDepth(BigDecimal externalDepth, int veneersNumber, boolean needBacks) {
-        BigDecimal wreathDepth = externalDepth.subtract(VENEER.getDistance()
-                .multiply(BigDecimal.valueOf(veneersNumber)));
-        if (needBacks) {
-            return wreathDepth.subtract(HDF_THICKNESS.getDistance());
-        }
-        return wreathDepth;
+    public static int calcInternalWidth(int externalWidth, int thickness) {
+        return externalWidth - (2 * thickness);
     }
 
-    public static BigDecimal calcInternalShelfWidth(BigDecimal externalWidth, BigDecimal thickness, int veneersNumber) {
-        return calcWreathWidth(externalWidth, thickness, veneersNumber)
-                .subtract(SHELF_CUTOUT_WIDTH.getDistance());
+    public static int calcInternalDepth(int externalDepth, int frontThickness, boolean needBacks) {
+        return calcWreathDepth(externalDepth, 0, needBacks) - frontThickness;
     }
 
-    public static BigDecimal calcInternalShelfDepth(BigDecimal externalDepth, BigDecimal thickness, int veneersNumber, boolean needBacks) {
+    public static int calcWreathDepth(int externalDepth, int veneersNumber, boolean needBacks) {
+        int wreathDepth = externalDepth - (VENEER.getDistance() * veneersNumber);
+        return needBacks ? wreathDepth - HDF_THICKNESS.getDistance() : wreathDepth;
+    }
+
+    public static int calcInternalShelfWidth(int externalWidth, int thickness, int veneersNumber) {
+        return calcWreathWidth(externalWidth, thickness, veneersNumber) - SHELF_CUTOUT_WIDTH.getDistance();
+    }
+
+    public static int calcInternalShelfDepth(int externalDepth, int thickness, int veneersNumber, boolean needBacks) {
         return calcWreathDepth(externalDepth, veneersNumber, needBacks)
-                .subtract(SHELF_CUTOUT_DEPTH.getDistance())
-                .subtract(thickness.add(FRONT_SHIFT.getDistance()));
+                - SHELF_CUTOUT_DEPTH.getDistance()
+                - (thickness + FRONT_SHIFT.getDistance());
     }
 
-    public static BigDecimal calcInternalFrontHeight(BigDecimal externalHeight, BigDecimal thickness, int veneersNumber) {
+    public static int calcInternalFrontHeight(int externalHeight, int thickness, int veneersNumber) {
         return externalHeight
-                .subtract(BigDecimal.valueOf(2).multiply(thickness))
-                .subtract(BigDecimal.valueOf(2).multiply(SPACE_BETWEEN_SIDE_AND_FRONT.getDistance()))
-                .subtract(BigDecimal.valueOf(veneersNumber).multiply(VENEER.getDistance()));
+                - (2 * thickness)
+                - (2 * SPACE_BETWEEN_SIDE_AND_FRONT.getDistance())
+                - (VENEER.getDistance() * veneersNumber);
+    }//200-36=164 -> -6mm -> 158 ->
+
+    public static int calcInternalDrawerFrontHeight(int externalHeight, int thickness, int veneersNumber, int drawerQuantity) {
+        return (externalHeight
+                - (2 * thickness)
+                - (2 * SPACE_BETWEEN_SIDE_AND_FRONT.getDistance())
+                - ((drawerQuantity - 1) + SPACE_BETWEEN_TWO_FRONTS.getDistance())) / drawerQuantity
+                - (VENEER.getDistance() * veneersNumber);
     }
 
-    public static BigDecimal calcInternalSingleFrontWidth(BigDecimal externalWidth, BigDecimal thickness, int veneersNumber) {
+    public static int calcInternalSingleFrontWidth(int externalWidth, int thickness, int veneersNumber) {
         return externalWidth
-                .subtract(BigDecimal.valueOf(2).multiply(thickness))
-                .subtract(BigDecimal.valueOf(2).multiply(SPACE_BETWEEN_SIDE_AND_FRONT.getDistance()))
-                .subtract(BigDecimal.valueOf(veneersNumber).multiply(VENEER.getDistance()));
+                - (2 * thickness)
+                - (2 * SPACE_BETWEEN_SIDE_AND_FRONT.getDistance())
+                - (VENEER.getDistance() * veneersNumber);
     }
 
-    public static BigDecimal calcInternalDoubleFrontWidth(BigDecimal externalWidth, BigDecimal thickness, int veneersNumber) {
-        return externalWidth
-                .subtract(thickness.multiply(BigDecimal.valueOf(2)))
-                .subtract(SPACE_BETWEEN_SIDE_AND_FRONT.getDistance().multiply(BigDecimal.valueOf(2)))
-                .subtract(SPACE_BETWEEN_TWO_FRONTS.getDistance())
-                .subtract(BigDecimal.valueOf(veneersNumber).multiply(VENEER.getDistance()))
-                .divide(BigDecimal.valueOf(2), RoundingMode.HALF_DOWN);
+    public static int calcInternalDoubleFrontWidth(int externalWidth, int thickness, int veneersNumber) {
+        return (externalWidth
+                - (2 * thickness)
+                - (2 * SPACE_BETWEEN_SIDE_AND_FRONT.getDistance())
+                - (SPACE_BETWEEN_TWO_FRONTS.getDistance())
+                - (VENEER.getDistance() * veneersNumber)) / 2;
     }
 
-    public static BigDecimal calcBackHDF(BigDecimal externalHeight) {
-        return externalHeight.subtract(HDF_BORDER_DISTANCE.getDistance());
+    public static int calcBackHDF(int externalHeight) {
+        return externalHeight - HDF_BORDER_DISTANCE.getDistance();
     }
 
 }

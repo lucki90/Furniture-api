@@ -6,8 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.math.BigDecimal;
+import pl.lucki.furniture_api.domain.util.FrontTypeEnum;
 
 @Data
 @Builder
@@ -17,11 +16,12 @@ import java.math.BigDecimal;
 @JsonTypeName(value = "cabinet")
 public class CabinetRequest {
 
-    private BigDecimal height;
-    private BigDecimal width;
-    private BigDecimal depth;
+    private int height;
+    private int width;
+    private int depth;
     private int shelfQuantity;
-    private boolean oneFront;
+    private FrontTypeEnum frontType;
+    private int drawerQuantity;
     private boolean needBacks;
 
     private MaterialRequest materialRequest;

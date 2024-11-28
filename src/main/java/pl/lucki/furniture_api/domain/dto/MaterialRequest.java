@@ -7,8 +7,6 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
 
-import java.math.BigDecimal;
-
 @Data
 @Builder
 @AllArgsConstructor
@@ -17,11 +15,11 @@ import java.math.BigDecimal;
 public class MaterialRequest {
 
     private MaterialTypeEnum boxMaterial;
-    private BigDecimal boxBoardThickness;
+    private int boxBoardThickness;
     private String boxColor;
 
     private MaterialTypeEnum frontMaterial;
-    private BigDecimal frontBoardThickness;
+    private int frontBoardThickness;
     private String frontColor;
 
 }

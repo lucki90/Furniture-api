@@ -1,0 +1,124 @@
+package pl.lucki.furniture_api.domain.drawer;
+
+
+import pl.lucki.furniture_api.domain.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
+import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
+import pl.lucki.furniture_api.domain.util.BoardCalculator;
+import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
+import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import static pl.lucki.furniture_api.domain.util.BoardNameEnum.BACK_DRAWER_NAME;
+import static pl.lucki.furniture_api.domain.util.BoardNameEnum.BASE_DRAWER_NAME;
+import static pl.lucki.furniture_api.domain.util.BoardNameEnum.FRONT_DRAWER_NAME;
+import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.THIN_BOARD_THICKNESS;
+
+public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
+
+    @Override
+    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<FurnitureComponent> componentList) {
+        int drawerSlideLength = drawerSlideLength(BoardCalculator.calcInternalDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.isNeedBacks()));
+        int internalFrontHeight = BoardCalculator.calcInternalDrawerFrontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 2, cabinetRequest.getDrawerQuantity());
+        int internalFrontWidth = BoardCalculator.calcInternalSingleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 2);
+        int internalWidth = BoardCalculator.calcInternalWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness());
+
+        for (int i = 0; i < cabinetRequest.getDrawerQuantity(); i++) {//todo dodac walidacje na wysokosc i glebokosc
+            addBoardsAndComponents(cabinetRequest,
+                    resultBordList,
+                    componentList,
+                    drawerSlideLength,
+                    internalFrontHeight,
+                    internalFrontWidth,
+                    internalWidth);
+        }
+    }
+
+    @Override
+    public void addBoardsAndComponents(CabinetRequest cabinetRequest,
+                                       List<FurnitureBoard> resultBordList,
+                                       List<FurnitureComponent> componentList,
+                                       int drawerSlideLength,
+                                       int frontHeight,
+                                       int frontWidth,
+                                       int intWidth) {
+        componentList.add(FurnitureComponent.builder()
+                .componentName(ComponentNameEnum.ANTARO_DRAWER.getName() + " | długość: " + drawerSlideLength)
+                .quantity(1)
+                .build());
+
+        resultBordList.add(FurnitureBoard.builder()
+                .veneerX(2)
+                .veneerY(2)
+                .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
+                .sideX(frontHeight)//todo tutaj tez zmiana dlla lakierowanego frontu
+                .sideY(frontWidth)
+                .color(cabinetRequest.getMaterialRequest().getFrontColor())
+                .painted(MaterialTypeEnum.MDF.equals(cabinetRequest.getMaterialRequest().getFrontMaterial()))
+                .boardName(FRONT_DRAWER_NAME.getName())
+                .build());
+
+        //podstawa szuflady
+        resultBordList.add(FurnitureBoard.builder()
+                .veneerX(0)
+                .veneerY(0)
+                .boardThickness(THIN_BOARD_THICKNESS.getDistance())
+                .sideX(intWidth - 75)//todo tutaj tez zmiana dlla lakierowanego frontu
+                .sideY(drawerSlideLength - 24)
+                .color(cabinetRequest.getMaterialRequest().getFrontColor())
+                .painted(MaterialTypeEnum.MDF.equals(cabinetRequest.getMaterialRequest().getFrontMaterial()))
+                .boardName(BASE_DRAWER_NAME.getName())
+                .build());
+
+        resultBordList.add(FurnitureBoard.builder()
+                .veneerX(1)
+                .veneerY(0)
+                .boardThickness(THIN_BOARD_THICKNESS.getDistance())
+                .sideX(intWidth - 87)//todo tutaj tez zmiana dlla lakierowanego frontu
+                .sideY(drawerBackHeight(frontHeight))
+                .color(cabinetRequest.getMaterialRequest().getFrontColor())
+                .painted(MaterialTypeEnum.MDF.equals(cabinetRequest.getMaterialRequest().getFrontMaterial()))
+                .boardName(BACK_DRAWER_NAME.getName())
+                .build());
+    }
+
+    @Override
+    public int drawerSlideLength(int internalDepth) {
+        int adjustedDepth = internalDepth - 3;
+        if (adjustedDepth < 270) {
+            return 0;
+        }
+
+        return new TreeMap<>(Map.of(
+                300, 270,
+                350, 300,
+                400, 350,
+                450, 400,
+                500, 450,
+                550, 500,
+                600, 550,
+                650, 600,
+                Integer.MAX_VALUE, 650
+        )).ceilingEntry(adjustedDepth).getValue();
+
+    }
+
+    @Override
+    public int drawerBackHeight(int frontHeight) {
+        int adjustedHeight = frontHeight - 10;
+        if (adjustedHeight < 69) {
+            return 0;//blad
+        }
+
+        return new TreeMap<>(Map.of(
+                84, 69,
+                116, 84,
+                135, 116,
+                167, 167,
+                Integer.MAX_VALUE, 199
+        )).ceilingEntry(adjustedHeight).getValue();
+    }
+}
