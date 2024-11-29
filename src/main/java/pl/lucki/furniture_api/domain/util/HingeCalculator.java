@@ -29,7 +29,7 @@ public class HingeCalculator {
         } else if (isQualified(weight, height, 2500, 22)) {
             return 5;
         } else {
-            return 0;
+            return 0;//blad
         }
 
     }

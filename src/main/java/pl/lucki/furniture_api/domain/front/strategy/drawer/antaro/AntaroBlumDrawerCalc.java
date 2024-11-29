@@ -1,9 +1,10 @@
-package pl.lucki.furniture_api.domain.drawer;
+package pl.lucki.furniture_api.domain.front.strategy.drawer.antaro;
 
 
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
+import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
 import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
@@ -14,7 +15,6 @@ import java.util.TreeMap;
 
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.BACK_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.BASE_DRAWER_NAME;
-import static pl.lucki.furniture_api.domain.util.BoardNameEnum.FRONT_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.THIN_BOARD_THICKNESS;
 
 public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
@@ -45,24 +45,15 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                                        int frontHeight,
                                        int frontWidth,
                                        int intWidth) {
-        componentList.add(FurnitureComponent.builder()
-                .componentName(ComponentNameEnum.ANTARO_DRAWER.getName() + " | długość: " + drawerSlideLength)
-                .quantity(1)
-                .build());
+        addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth);
+        addBoards(cabinetRequest, resultBordList, drawerSlideLength, frontHeight, intWidth);
+        addComponent(componentList, drawerSlideLength);
+    }
 
-        resultBordList.add(FurnitureBoard.builder()
-                .quantity(1)
-                .veneerX(2)
-                .veneerY(2)
-                .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
-                .sideX(frontHeight)//todo tutaj tez zmiana dlla lakierowanego frontu
-                .sideY(frontWidth)
-                .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .painted(MaterialTypeEnum.MDF.equals(cabinetRequest.getMaterialRequest().getFrontMaterial()))
-                .boardName(FRONT_DRAWER_NAME.getName())
-                .build());
+    @Override
+    public void addBoards(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList,
+                          int drawerSlideLength, int frontHeight, int intWidth) {
 
-        //podstawa szuflady
         resultBordList.add(FurnitureBoard.builder()
                 .quantity(1)
                 .veneerX(0)
@@ -85,6 +76,15 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
                 .painted(MaterialTypeEnum.MDF.equals(cabinetRequest.getMaterialRequest().getFrontMaterial()))
                 .boardName(BACK_DRAWER_NAME.getName())
+                .build());
+    }
+
+
+    @Override
+    public void addComponent(List<FurnitureComponent> componentList, int drawerSlideLength) {
+        componentList.add(FurnitureComponent.builder()
+                .componentName(ComponentNameEnum.ANTARO_DRAWER.getName() + " | długość: " + drawerSlideLength)
+                .quantity(1)
                 .build());
     }
 

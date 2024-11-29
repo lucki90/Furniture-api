@@ -3,17 +3,13 @@ package pl.lucki.furniture_api.domain;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.domain.drawer.AntaroBlumDrawerCalc;
-import pl.lucki.furniture_api.domain.drawer.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.CabinetResponse;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
+import pl.lucki.furniture_api.domain.front.FrontCalcFactory;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
-import pl.lucki.furniture_api.domain.util.FrontTypeEnum;
-import pl.lucki.furniture_api.domain.util.HingeCalculator;
-import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 
 import java.util.ArrayList;
@@ -21,9 +17,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.IntStream;
 
-import static pl.lucki.furniture_api.domain.util.BoardNameEnum.FRONT_NAME;
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.HDF_NAME;
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.SHELF_NAME;
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.SIDE_NAME;
@@ -33,7 +27,6 @@ import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.HDF_THIC
 @Service
 @RequiredArgsConstructor
 public class FreeStandingCabinetService {
-    private DrawerCalcInterface drawerCalc;
     private static final ModelMapper modelMapper = createModelMapper();
 
     private static ModelMapper createModelMapper() {
@@ -55,14 +48,9 @@ public class FreeStandingCabinetService {
 
         calcFurnitureSide(cabinetRequest, boardList);
         calcFurnitureWreath(cabinetRequest, boardList, componentList);
-        if (FrontTypeEnum.OPEN.equals(cabinetRequest.getFrontType())) {//TODO strategia
 
-        } else if (FrontTypeEnum.DRAWER.equals(cabinetRequest.getFrontType())) {
-            drawerCalc = new AntaroBlumDrawerCalc();
-            drawerCalc.calc(cabinetRequest, boardList, componentList);
-        } else {
-            calcFurnitureFront(cabinetRequest, boardList, componentList);
-        }
+        FrontCalcFactory.createStrategy(cabinetRequest.getFrontType())
+                .calc(cabinetRequest, boardList, componentList);
 
         if (cabinetRequest.isNeedBacks()) {
             calcFurnitureHDF(cabinetRequest, boardList);
@@ -137,12 +125,12 @@ public class FreeStandingCabinetService {
     }
 
     private static void calcFurnitureShelf(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<FurnitureComponent> componentList) {
-        componentList.add(FurnitureComponent.builder()
-                .componentName(ComponentNameEnum.SHELF_SUPPORT.getName())
-                .quantity(4 * cabinetRequest.getShelfQuantity())
-                .build());
-
         for (int i = 0; i < cabinetRequest.getShelfQuantity(); i++) {
+            componentList.add(FurnitureComponent.builder()
+                    .componentName(ComponentNameEnum.SHELF_SUPPORT.getName())
+                    .quantity(4)
+                    .build());
+
             FurnitureBoard build = FurnitureBoard.builder()
                     .quantity(1)
                     .veneerY(1)
@@ -155,34 +143,6 @@ public class FreeStandingCabinetService {
                     .build();
             boardList.add(build);
         }
-    }
-
-    private static void calcFurnitureFront(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<FurnitureComponent> componentList) {
-        FurnitureBoard frontBoard = FurnitureBoard.builder()
-                .quantity(1)
-                .veneerX(2)
-                .veneerY(2)
-                .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
-                .sideX(BoardCalculator.calcInternalFrontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 2))
-                .sideY(FrontTypeEnum.ONE_FRONT.equals(cabinetRequest.getFrontType()) ?
-                        BoardCalculator.calcInternalSingleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 2) //TODO do poprawki, jak lakierowany, to licz bez oklein
-                        : BoardCalculator.calcInternalDoubleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 2))
-                .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .painted(MaterialTypeEnum.MDF.equals(cabinetRequest.getMaterialRequest().getFrontMaterial()))
-                .boardName(FRONT_NAME.getName())
-                .build();
-
-        IntStream.range(0, (FrontTypeEnum.ONE_FRONT.equals(cabinetRequest.getFrontType()) ? 1 : 2))
-                .mapToObj(i -> frontBoard)
-                .forEach(resultBordList::add);
-
-        componentList.add(FurnitureComponent.builder()
-                .componentName(ComponentNameEnum.HINGE.getName())
-                .quantity(IntStream.range(0, (FrontTypeEnum.ONE_FRONT.equals(cabinetRequest.getFrontType()) ? 1 : 2))
-                        .map(i -> HingeCalculator.hingeQuantityCalc(frontBoard.getSideX(), frontBoard.getSideY(),
-                                cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))
-                        .sum())
-                .build());
     }
 
 }
