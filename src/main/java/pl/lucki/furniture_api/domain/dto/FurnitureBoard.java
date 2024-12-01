@@ -17,7 +17,6 @@ public class FurnitureBoard {
     private int veneerY = 0;//okleina
     private String boardName;
     private String color;
-    private boolean painted;
-
+    private boolean varnished;
 
 }

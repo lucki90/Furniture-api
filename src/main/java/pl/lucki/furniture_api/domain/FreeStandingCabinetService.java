@@ -1,12 +1,14 @@
 package pl.lucki.furniture_api.domain;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.CabinetResponse;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
+import pl.lucki.furniture_api.domain.exception.GeneralFreeStandingCabinetException;
 import pl.lucki.furniture_api.domain.front.FrontCalcFactory;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
@@ -24,6 +26,7 @@ import static pl.lucki.furniture_api.domain.util.BoardNameEnum.SIDE_NAME;
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.WREATH_NAME;
 import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.HDF_THICKNESS;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class FreeStandingCabinetService {
@@ -34,6 +37,7 @@ public class FreeStandingCabinetService {
     }
 
     /*todo
+     * front na silownikach od gory
      * uchwyty meblowe
      * nóżki ? zawieszki?
      * ilosc konfirmatów // mimosrodow // ilosc srubek i jakie // kołkow // lameli
@@ -42,7 +46,16 @@ public class FreeStandingCabinetService {
      * linki do krótkich filmików jak wykonac dana czynnosc
      * koszt szacunkowy
      */
+
+    private static final int MIN_HEIGHT = 200;
+    private static final int MAX_HEIGHT = 2600;
+    private static final int MIN_WIDTH = 100;
+    private static final int MAX_WIDTH = 1000;
+    private static final int MIN_THICKNESS = 16;
+    private static final int MAX_THICKNESS = 40;
+
     public CabinetResponse calculateInternal(CabinetRequest cabinetRequest) {
+        validate(cabinetRequest);
         List<FurnitureBoard> boardList = new ArrayList<>();
         List<FurnitureComponent> componentList = new ArrayList<>();
 
@@ -142,6 +155,22 @@ public class FreeStandingCabinetService {
                     .boardName(SHELF_NAME.getName())
                     .build();
             boardList.add(build);
+        }
+    }
+
+    private static void validate(CabinetRequest cabinetRequest) {
+        if (cabinetRequest.getHeight() < MIN_HEIGHT || cabinetRequest.getHeight() > MAX_HEIGHT) {
+            String msg = String.format("Cabinet height must be between %s and %s mm|actual=%s", MIN_HEIGHT, MAX_HEIGHT, cabinetRequest.getHeight());
+            log.error(msg);
+            throw new GeneralFreeStandingCabinetException(msg);
+        }
+        if (cabinetRequest.getWidth() < MIN_WIDTH || cabinetRequest.getWidth() > MAX_WIDTH) {
+            String msg = String.format("Cabinet width must be between %s and %s mm|actual=%s", MIN_WIDTH, MAX_WIDTH, cabinetRequest.getWidth());
+            throw new GeneralFreeStandingCabinetException(msg);
+        }
+        if (cabinetRequest.getHeight() < MIN_THICKNESS || cabinetRequest.getHeight() > MAX_THICKNESS) {
+            String msg = String.format("Cabinet boards thickness must be between %s and %s mm|actual=%s", MIN_THICKNESS, MAX_THICKNESS, cabinetRequest.getHeight());
+            throw new GeneralFreeStandingCabinetException(msg);
         }
     }
 

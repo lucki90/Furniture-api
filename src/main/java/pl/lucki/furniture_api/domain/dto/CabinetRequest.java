@@ -21,6 +21,7 @@ public class CabinetRequest {
     private int depth;
     private int shelfQuantity;
     private FrontTypeEnum frontType;
+    private boolean varnishedFront;
     private int drawerQuantity;
     private boolean needBacks;
 

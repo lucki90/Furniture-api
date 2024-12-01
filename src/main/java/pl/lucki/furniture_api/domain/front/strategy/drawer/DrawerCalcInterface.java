@@ -33,15 +33,16 @@ public interface DrawerCalcInterface {
     int drawerBackHeight(int frontHeight);
 
     default void addFrontBoard(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, int frontHeight, int frontWidth) {
+        int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         resultBordList.add(FurnitureBoard.builder()
                 .quantity(1)
-                .veneerX(2)
-                .veneerY(2)
+                .veneerX(veneerQuantity)
+                .veneerY(veneerQuantity)
                 .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
-                .sideX(frontHeight)//todo tutaj tez zmiana dlla lakierowanego frontu
+                .sideX(frontHeight)
                 .sideY(frontWidth)
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .painted(MaterialTypeEnum.MDF.equals(cabinetRequest.getMaterialRequest().getFrontMaterial()))
+                .varnished(cabinetRequest.isVarnishedFront())
                 .boardName(FRONT_DRAWER_NAME.getName())
                 .build());
     }

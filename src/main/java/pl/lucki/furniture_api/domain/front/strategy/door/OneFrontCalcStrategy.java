@@ -6,8 +6,7 @@ import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
 import pl.lucki.furniture_api.domain.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
-import pl.lucki.furniture_api.domain.util.HingeCalculator;
-import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
+import pl.lucki.furniture_api.domain.hinge.HingeCalculator;
 
 import java.util.List;
 
@@ -16,16 +15,17 @@ import static pl.lucki.furniture_api.domain.util.BoardNameEnum.FRONT_NAME;
 public class OneFrontCalcStrategy implements FrontCalcInterface {
     @Override
     public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<FurnitureComponent> componentList) {
+
+        int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         FurnitureBoard frontBoard = FurnitureBoard.builder()
                 .quantity(1)
-                .veneerX(2)
-                .veneerY(2)
+                .veneerX(veneerQuantity)
+                .veneerY(veneerQuantity)
                 .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
-                .sideX(BoardCalculator.calcInternalFrontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 2))
-                //TODO do poprawki, jak lakierowany, to licz bez oklein
-                .sideY(BoardCalculator.calcInternalSingleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), 2))
+                .sideX(BoardCalculator.calcInternalFrontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
+                .sideY(BoardCalculator.calcInternalSingleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .painted(MaterialTypeEnum.MDF.equals(cabinetRequest.getMaterialRequest().getFrontMaterial()))
+                .varnished(cabinetRequest.isVarnishedFront())
                 .boardName(FRONT_NAME.getName())
                 .build();
 
