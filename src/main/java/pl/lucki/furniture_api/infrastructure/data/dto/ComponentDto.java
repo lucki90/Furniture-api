@@ -1,11 +1,14 @@
 package pl.lucki.furniture_api.infrastructure.data.dto;
 
-import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.SuperBuilder;
 
 @Data
 @EqualsAndHashCode
-@Builder
-public class ComponentDto {
+@SuperBuilder
+public  class ComponentDto {
+    @EqualsAndHashCode.Exclude
+    private int quantity;
+    private String name;
 }

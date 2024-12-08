@@ -7,11 +7,12 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.CabinetResponse;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
-import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
 import pl.lucki.furniture_api.domain.exception.GeneralFreeStandingCabinetException;
 import pl.lucki.furniture_api.domain.front.FrontCalcFactory;
+import pl.lucki.furniture_api.domain.otherComponent.ShelfSupportComponent;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
+import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 
 import java.util.ArrayList;
@@ -47,17 +48,17 @@ public class FreeStandingCabinetService {
      * koszt szacunkowy
      */
 
-    private static final int MIN_HEIGHT = 200;
+    private static final int MIN_HEIGHT = 100;
     private static final int MAX_HEIGHT = 2600;
     private static final int MIN_WIDTH = 100;
     private static final int MAX_WIDTH = 1000;
-    private static final int MIN_THICKNESS = 16;
-    private static final int MAX_THICKNESS = 40;
+    private static final int MIN_DEPTH = 100;
+    private static final int MAX_DEPTH = 1000;
 
     public CabinetResponse calculateInternal(CabinetRequest cabinetRequest) {
         validate(cabinetRequest);
         List<FurnitureBoard> boardList = new ArrayList<>();
-        List<FurnitureComponent> componentList = new ArrayList<>();
+        List<ComponentDto> componentList = new ArrayList<>();
 
         calcFurnitureSide(cabinetRequest, boardList);
         calcFurnitureWreath(cabinetRequest, boardList, componentList);
@@ -70,18 +71,27 @@ public class FreeStandingCabinetService {
         }
 
         Set<FurnitureBoard> boardSet = new HashSet<>();
-        for (FurnitureBoard furnitureBoard : boardList) {
+        boardList.stream().filter(board -> boardSet.stream()
+                .noneMatch(item -> item.equals(board))).forEach(board -> {
             FurnitureBoard mapped = FurnitureBoard.builder().build();
-            modelMapper.map(furnitureBoard, mapped);
-            mapped.setQuantity(Collections.frequency(boardList, furnitureBoard) * furnitureBoard.getQuantity());
+            modelMapper.map(board, mapped);
+            mapped.setQuantity(boardList.stream()
+                    .filter(currentBoard -> currentBoard.equals(board))
+                    .mapToInt(FurnitureBoard::getQuantity)
+                    .sum());
             boardSet.add(mapped);
-        }
+        });
 
-        Set<FurnitureComponent> componentSet = new HashSet<>();
-        componentList.forEach(component -> {
-            FurnitureComponent mapped = FurnitureComponent.builder().build();
+        //TODO dodac wspolny komponent ktory bedzie zawieral parametry ze wszystkich innych komponentopw ?
+        Set<ComponentDto> componentSet = new HashSet<>();
+        componentList.stream().filter(component -> componentSet.stream()
+                .noneMatch(item -> item.equals(component))).forEach(component -> {
+            ComponentDto mapped = ComponentDto.builder().build();
             modelMapper.map(component, mapped);
-            mapped.setQuantity(Collections.frequency(componentList, component) * component.getQuantity());
+            mapped.setQuantity(componentList.stream()
+                    .filter(currentComponent -> currentComponent.equals(component))
+                    .mapToInt(ComponentDto::getQuantity)
+                    .sum());
             componentSet.add(mapped);
         });
 
@@ -120,7 +130,7 @@ public class FreeStandingCabinetService {
         boardList.add(board);
     }
 
-    private static void calcFurnitureWreath(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<FurnitureComponent> componentList) {
+    private static void calcFurnitureWreath(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<ComponentDto> componentList) {
         FurnitureBoard board = FurnitureBoard.builder()
                 .quantity(1)
                 .veneerY(1)
@@ -137,9 +147,9 @@ public class FreeStandingCabinetService {
         calcFurnitureShelf(cabinetRequest, boardList, componentList);
     }
 
-    private static void calcFurnitureShelf(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<FurnitureComponent> componentList) {
+    private static void calcFurnitureShelf(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<ComponentDto> componentList) {
         for (int i = 0; i < cabinetRequest.getShelfQuantity(); i++) {
-            componentList.add(FurnitureComponent.builder()
+            componentList.add(ShelfSupportComponent.builder()
                     .name(ComponentNameEnum.SHELF_SUPPORT.getName())
                     .quantity(4)
                     .build());
@@ -168,8 +178,8 @@ public class FreeStandingCabinetService {
             String msg = String.format("Cabinet width must be between %s and %s mm|actual=%s", MIN_WIDTH, MAX_WIDTH, cabinetRequest.getWidth());
             throw new GeneralFreeStandingCabinetException(msg);
         }
-        if (cabinetRequest.getHeight() < MIN_THICKNESS || cabinetRequest.getHeight() > MAX_THICKNESS) {
-            String msg = String.format("Cabinet boards thickness must be between %s and %s mm|actual=%s", MIN_THICKNESS, MAX_THICKNESS, cabinetRequest.getHeight());
+        if (cabinetRequest.getDepth() < MIN_DEPTH || cabinetRequest.getDepth() > MAX_DEPTH) {
+            String msg = String.format("Cabinet boards depth must be between %s and %s mm|actual=%s", MIN_DEPTH, MAX_DEPTH, cabinetRequest.getHeight());
             throw new GeneralFreeStandingCabinetException(msg);
         }
     }

@@ -2,11 +2,12 @@ package pl.lucki.furniture_api.domain.front.strategy.door;
 
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
-import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
 import pl.lucki.furniture_api.domain.front.FrontCalcInterface;
+import pl.lucki.furniture_api.domain.hinge.HingeCalculator;
+import pl.lucki.furniture_api.domain.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
-import pl.lucki.furniture_api.domain.hinge.HingeCalculator;
+import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -17,7 +18,7 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
     @Override
     public void calc(CabinetRequest cabinetRequest,
                      List<FurnitureBoard> resultBordList,
-                     List<FurnitureComponent> componentList) {
+                     List<ComponentDto> componentList) {
 
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         FurnitureBoard frontBoard = FurnitureBoard.builder()
@@ -36,7 +37,7 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
                 .mapToObj(i -> frontBoard)
                 .forEach(resultBordList::add);
 
-        componentList.add(FurnitureComponent.builder()
+        componentList.add(HingeComponent.builder()
                 .name(ComponentNameEnum.HINGE.getName())
                 .quantity(IntStream.range(0, 2)
                         .map(i -> HingeCalculator.hingeQuantityCalc(frontBoard.getSideX(), frontBoard.getSideY(),

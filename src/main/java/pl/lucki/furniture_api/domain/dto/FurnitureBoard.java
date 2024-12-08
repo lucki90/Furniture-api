@@ -9,6 +9,7 @@ import lombok.EqualsAndHashCode;
 @Builder
 public class FurnitureBoard {
 
+    @EqualsAndHashCode.Exclude
     private int quantity;
     private int sideX;
     private int sideY;

@@ -3,10 +3,11 @@ package pl.lucki.furniture_api.domain.front.strategy.drawer.antaro;
 
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
-import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
 import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerCalcInterface;
+import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerComponent;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
+import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 
 import java.util.List;
 import java.util.Map;
@@ -19,7 +20,7 @@ import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.THIN_BOA
 public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
 
     @Override
-    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<FurnitureComponent> componentList) {
+    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<ComponentDto> componentList) {
 
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         int drawerSlideLength = drawerSlideLength(BoardCalculator.calcInternalDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.isNeedBacks()));
@@ -41,7 +42,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
     @Override
     public void addBoardsAndComponents(CabinetRequest cabinetRequest,
                                        List<FurnitureBoard> resultBordList,
-                                       List<FurnitureComponent> componentList,
+                                       List<ComponentDto> componentList,
                                        int drawerSlideLength,
                                        int frontHeight,
                                        int frontWidth,
@@ -80,8 +81,8 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
 
 
     @Override
-    public void addComponent(List<FurnitureComponent> componentList, int drawerSlideLength) {
-        componentList.add(FurnitureComponent.builder()
+    public void addComponent(List<ComponentDto> componentList, int drawerSlideLength) {
+        componentList.add(DrawerComponent.builder()
                 .name(ComponentNameEnum.ANTARO_DRAWER.getName() + " | długość: " + drawerSlideLength)
                 .quantity(1)
                 .build());

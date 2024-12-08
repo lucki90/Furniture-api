@@ -2,11 +2,6 @@ package pl.lucki.furniture_api.domain.gasLift;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import pl.lucki.furniture_api.domain.util.BoardWeightCalculator;
-import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 @NoArgsConstructor(access = AccessLevel.NONE)
 public class GasLiftCalculator {
@@ -23,64 +18,65 @@ public class GasLiftCalculator {
     private static final String TWO_X_120N = "2;120N";
     private static final String TWO_X_150N = "2;150N";
     private static final String TWO_X_180N = "2;180N";
+    private static final String EMPTY = "";
     private static final String SPLITTER = ";";
 
     private static final String[][] GTV_STANDARD_TABLE = {
             {TWO_X_60N, TWO_X_80N, TWO_X_60N, TWO_X_80N},   // wysokość do 300
             {ONE_X_80N, TWO_X_50N, TWO_X_80N, TWO_X_100N},  // wysokość do 350
             {TWO_X_50N, TWO_X_60N, TWO_X_100N, TWO_X_120N}, // wysokość do 400
-            {TWO_X_60N, TWO_X_80N, TWO_X_120N},             // wysokość do 450
-            {TWO_X_80N, TWO_X_100N, TWO_X_150N},            // wysokość do 500
-            {TWO_X_80N, TWO_X_120N, TWO_X_180N},            // wysokość do 550
-            {TWO_X_100N, TWO_X_120N},                       // wysokość do 600
-            {TWO_X_120N, TWO_X_150N},                       // wysokość do 650
+            {TWO_X_60N, TWO_X_80N, TWO_X_120N, EMPTY},             // wysokość do 450
+            {TWO_X_80N, TWO_X_100N, TWO_X_150N, EMPTY},            // wysokość do 500
+            {TWO_X_80N, TWO_X_120N, TWO_X_180N, EMPTY},            // wysokość do 550
+            {TWO_X_100N, TWO_X_120N, EMPTY, EMPTY},                       // wysokość do 600
+            {TWO_X_120N, TWO_X_150N, EMPTY, EMPTY},                       // wysokość do 650
     };
 
 
-    public static LiftDto calcGTV(int height, int width) {
+    public static LiftComponent calcGTV(int sideWithLifts, int sideLength) {
         int column;
-        if (width < 50) {
-            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, width));
-        } else if (width <= 450) {
+        if (sideWithLifts < 50) {
+            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, sideWithLifts));
+        } else if (sideWithLifts <= 450) {
             column = 0;
-        } else if (width <= 600) {
+        } else if (sideWithLifts <= 600) {
             column = 1;
-        } else if (width <= 900) {
+        } else if (sideWithLifts <= 900) {
             column = 2;
-        } else if (width <= 1200) {
+        } else if (sideWithLifts <= 1200) {
             column = 3;
         } else {
-            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, width));
+            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, sideWithLifts));
         }
 
         int row;
-        if (height <= 300) {
+        if (sideLength <= 300) {
             row = 0;
-        } else if (height <= 350) {
+        } else if (sideLength <= 350) {
             row = 1;
-        } else if (height <= 400) {
+        } else if (sideLength <= 400) {
             row = 2;
-        } else if (height <= 450) {
+        } else if (sideLength <= 450) {
             row = 3;
-        } else if (height <= 500) {
+        } else if (sideLength <= 500) {
             row = 4;
-        } else if (height <= 550) {
+        } else if (sideLength <= 550) {
             row = 5;
-        } else if (height <= 600) {
+        } else if (sideLength <= 600) {
             row = 6;
-        } else if (height <= 650) {
+        } else if (sideLength <= 650) {
             row = 7;
         } else {
-            throw new GasLiftValidationException(String.format(ERROR_HEIGHT_MSG, width));
+            throw new GasLiftValidationException(String.format(ERROR_HEIGHT_MSG, sideWithLifts));
         }
 
         String tableElement = GTV_STANDARD_TABLE[row][column];
         if (tableElement.isEmpty()) {
-            throw new GasLiftValidationException(String.format(ERROR_MSG, height, width));
+            throw new GasLiftValidationException(String.format(ERROR_MSG, sideLength, sideWithLifts));
         }
         String[] splittedElement = tableElement.split(SPLITTER);
 
-        return LiftDto.builder()
+        return LiftComponent.builder()
                 .name(LiftType.GTV.name())
                 .quantity(Integer.parseInt(splittedElement[0]))
                 .force(splittedElement[1])

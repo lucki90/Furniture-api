@@ -12,9 +12,9 @@ public class HingeCalculator {
 
     private static final String ERROR_MSG = "Front door are too heavy or too high to fit hinges!|actualWeight=%s|actualHeight=%s";
 
-    public static int hingeQuantityCalc(int height, int width, int thickness, MaterialTypeEnum materialType) {
-        BigDecimal weight = BoardWeightCalculator.calcWeight(height, width, thickness, materialType);
-        return howManyHingeDependsOnWeight(weight, height);
+    public static int hingeQuantityCalc(int sideWithHinges, int sideLength, int thickness, MaterialTypeEnum materialType) {
+        BigDecimal weight = BoardWeightCalculator.calcWeight(sideWithHinges, sideLength, thickness, materialType);
+        return howManyHingeDependsOnWeight(weight, sideWithHinges);
     }
 
     private static int howManyHingeDependsOnWeight(BigDecimal weight, int height) {

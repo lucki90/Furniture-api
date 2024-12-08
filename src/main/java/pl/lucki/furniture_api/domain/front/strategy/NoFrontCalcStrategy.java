@@ -2,14 +2,14 @@ package pl.lucki.furniture_api.domain.front.strategy;
 
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
-import pl.lucki.furniture_api.domain.dto.FurnitureComponent;
 import pl.lucki.furniture_api.domain.front.FrontCalcInterface;
+import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 
 import java.util.List;
 
 public class NoFrontCalcStrategy implements FrontCalcInterface {
     @Override
-    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<FurnitureComponent> componentList) {
+    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<ComponentDto> componentList) {
         //empty method because there is noe front to calculate
     }
 }
