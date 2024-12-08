@@ -20,6 +20,6 @@ public class CabinetResponse {
 
     Set<FurnitureBoard> boardList = new HashSet<>();
     Set<FurnitureComponent> componentList = new HashSet<>();
-    Set<FurnitureComponent> jobsList = new HashSet<>();
+    Set<JobToDo> jobsList = new HashSet<>();
 
 }

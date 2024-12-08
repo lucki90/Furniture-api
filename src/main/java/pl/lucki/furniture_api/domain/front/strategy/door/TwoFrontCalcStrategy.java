@@ -37,7 +37,7 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
                 .forEach(resultBordList::add);
 
         componentList.add(FurnitureComponent.builder()
-                .componentName(ComponentNameEnum.HINGE.getName())
+                .name(ComponentNameEnum.HINGE.getName())
                 .quantity(IntStream.range(0, 2)
                         .map(i -> HingeCalculator.hingeQuantityCalc(frontBoard.getSideX(), frontBoard.getSideY(),
                                 cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))

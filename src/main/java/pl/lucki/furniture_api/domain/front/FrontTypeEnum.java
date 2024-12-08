@@ -3,7 +3,7 @@ package pl.lucki.furniture_api.domain.front;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import pl.lucki.furniture_api.domain.front.strategy.NoFrontCalcStrategy;
-import pl.lucki.furniture_api.domain.front.strategy.door.OneFrontCalcStrategy;
+import pl.lucki.furniture_api.domain.front.strategy.door.OneInternalFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.front.strategy.door.TwoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerFrontCalcStrategy;
 
@@ -11,7 +11,7 @@ import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerFrontCalcStrate
 @Getter
 public enum FrontTypeEnum {
     OPEN("Otwarta", new NoFrontCalcStrategy()),
-    ONE_DOOR("Jedne drzwi", new OneFrontCalcStrategy()),
+    ONE_DOOR("Jedne drzwi", new OneInternalFrontCalcStrategy()),
     TWO_DOORS("Dwoje drzwi", new TwoFrontCalcStrategy()),
     DRAWER("Szuflady", new DrawerFrontCalcStrategy());
 

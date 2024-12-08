@@ -140,7 +140,7 @@ public class FreeStandingCabinetService {
     private static void calcFurnitureShelf(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<FurnitureComponent> componentList) {
         for (int i = 0; i < cabinetRequest.getShelfQuantity(); i++) {
             componentList.add(FurnitureComponent.builder()
-                    .componentName(ComponentNameEnum.SHELF_SUPPORT.getName())
+                    .name(ComponentNameEnum.SHELF_SUPPORT.getName())
                     .quantity(4)
                     .build());
 

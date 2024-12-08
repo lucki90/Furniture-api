@@ -10,5 +10,5 @@ import lombok.EqualsAndHashCode;
 public class FurnitureComponent {
 
     private int quantity;
-    private String componentName;
+    private String name;
 }

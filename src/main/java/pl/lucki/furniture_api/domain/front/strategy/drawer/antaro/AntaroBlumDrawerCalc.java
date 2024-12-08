@@ -82,7 +82,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
     @Override
     public void addComponent(List<FurnitureComponent> componentList, int drawerSlideLength) {
         componentList.add(FurnitureComponent.builder()
-                .componentName(ComponentNameEnum.ANTARO_DRAWER.getName() + " | długość: " + drawerSlideLength)
+                .name(ComponentNameEnum.ANTARO_DRAWER.getName() + " | długość: " + drawerSlideLength)
                 .quantity(1)
                 .build());
     }

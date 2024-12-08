@@ -32,6 +32,13 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     }
 
     @ExceptionHandler({
+            BaseCalculationException.class
+    })
+    public ResponseEntity<Object> handleCalculationException(BaseIdException ex, WebRequest request) {
+        return handleException(ex, request, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler({
             BaseValidationException.class
     })
     public ResponseEntity<Object> handleValidationException(BaseIdException ex, WebRequest request) {

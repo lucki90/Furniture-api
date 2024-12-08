@@ -12,7 +12,7 @@ import java.util.List;
 
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.FRONT_NAME;
 
-public class OneFrontCalcStrategy implements FrontCalcInterface {
+public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
     @Override
     public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<FurnitureComponent> componentList) {
 
@@ -32,7 +32,7 @@ public class OneFrontCalcStrategy implements FrontCalcInterface {
         resultBordList.add(frontBoard);
 
         componentList.add(FurnitureComponent.builder()
-                .componentName(ComponentNameEnum.HINGE.getName())
+                .name(ComponentNameEnum.HINGE.getName())
                 .quantity(HingeCalculator.hingeQuantityCalc(frontBoard.getSideX(), frontBoard.getSideY(),
                         cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))
                 .build());
