@@ -4,19 +4,18 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
+import pl.lucki.furniture_api.domain.component.ShelfSupportComponent;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.CabinetResponse;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.exception.GeneralFreeStandingCabinetException;
 import pl.lucki.furniture_api.domain.front.FrontCalcFactory;
-import pl.lucki.furniture_api.domain.otherComponent.ShelfSupportComponent;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
-import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -82,18 +81,17 @@ public class FreeStandingCabinetService {
             boardSet.add(mapped);
         });
 
-        //TODO dodac wspolny komponent ktory bedzie zawieral parametry ze wszystkich innych komponentopw ?
         Set<ComponentDto> componentSet = new HashSet<>();
         componentList.stream().filter(component -> componentSet.stream()
-                .noneMatch(item -> item.equals(component))).forEach(component -> {
-            ComponentDto mapped = ComponentDto.builder().build();
-            modelMapper.map(component, mapped);
-            mapped.setQuantity(componentList.stream()
-                    .filter(currentComponent -> currentComponent.equals(component))
-                    .mapToInt(ComponentDto::getQuantity)
-                    .sum());
-            componentSet.add(mapped);
-        });
+                        .noneMatch(item -> item.equals(component)))
+                .forEach(component -> {
+                    ComponentDto mapped = modelMapper.map(component, ComponentDto.class);
+                    mapped.setQuantity(componentList.stream()
+                            .filter(currentComponent -> currentComponent.equals(component))
+                            .mapToInt(ComponentDto::getQuantity)
+                            .sum());
+                    componentSet.add(mapped);
+                });
 
         return CabinetResponse.builder()
                 .boardList(boardSet)
@@ -150,7 +148,7 @@ public class FreeStandingCabinetService {
     private static void calcFurnitureShelf(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<ComponentDto> componentList) {
         for (int i = 0; i < cabinetRequest.getShelfQuantity(); i++) {
             componentList.add(ShelfSupportComponent.builder()
-                    .name(ComponentNameEnum.SHELF_SUPPORT.getName())
+                    .type(ComponentTypeEnum.SHELF_SUPPORT.getName())
                     .quantity(4)
                     .build());
 

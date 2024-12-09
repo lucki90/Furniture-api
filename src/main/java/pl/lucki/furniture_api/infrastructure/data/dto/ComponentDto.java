@@ -7,8 +7,9 @@ import lombok.experimental.SuperBuilder;
 @Data
 @EqualsAndHashCode
 @SuperBuilder
-public  class ComponentDto {
+public abstract class ComponentDto {
+    private String type;
+    private String model;
     @EqualsAndHashCode.Exclude
     private int quantity;
-    private String name;
 }

@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.otherComponent;
+package pl.lucki.furniture_api.domain.component;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;

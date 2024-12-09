@@ -2,6 +2,10 @@ package pl.lucki.furniture_api.domain.gasLift;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
+
+import java.util.Map;
+import java.util.TreeMap;
 
 @NoArgsConstructor(access = AccessLevel.NONE)
 public class GasLiftCalculator {
@@ -32,44 +36,9 @@ public class GasLiftCalculator {
             {TWO_X_120N, TWO_X_150N, EMPTY, EMPTY},                       // wysokość do 650
     };
 
-
     public static LiftComponent calcGTV(int sideWithLifts, int sideLength) {
-        int column;
-        if (sideWithLifts < 50) {
-            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, sideWithLifts));
-        } else if (sideWithLifts <= 450) {
-            column = 0;
-        } else if (sideWithLifts <= 600) {
-            column = 1;
-        } else if (sideWithLifts <= 900) {
-            column = 2;
-        } else if (sideWithLifts <= 1200) {
-            column = 3;
-        } else {
-            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, sideWithLifts));
-        }
-
-        int row;
-        if (sideLength <= 300) {
-            row = 0;
-        } else if (sideLength <= 350) {
-            row = 1;
-        } else if (sideLength <= 400) {
-            row = 2;
-        } else if (sideLength <= 450) {
-            row = 3;
-        } else if (sideLength <= 500) {
-            row = 4;
-        } else if (sideLength <= 550) {
-            row = 5;
-        } else if (sideLength <= 600) {
-            row = 6;
-        } else if (sideLength <= 650) {
-            row = 7;
-        } else {
-            throw new GasLiftValidationException(String.format(ERROR_HEIGHT_MSG, sideWithLifts));
-        }
-
+        int column = getGTVColumn(sideWithLifts);
+        int row = getGTVRow(sideLength);
         String tableElement = GTV_STANDARD_TABLE[row][column];
         if (tableElement.isEmpty()) {
             throw new GasLiftValidationException(String.format(ERROR_MSG, sideLength, sideWithLifts));
@@ -77,13 +46,52 @@ public class GasLiftCalculator {
         String[] splittedElement = tableElement.split(SPLITTER);
 
         return LiftComponent.builder()
-                .name(LiftType.GTV.name())
+                .type(ComponentTypeEnum.LIFT.getName())
+                .model(LiftTypeEnum.GTV.name())
                 .quantity(Integer.parseInt(splittedElement[0]))
                 .force(splittedElement[1])
                 .build();
-
     }
 
+    private static int getGTVColumn(int sideWithLifts) {
+        if (sideWithLifts < 50) {
+            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, sideWithLifts));
+        }
+
+        Integer column = new TreeMap<>(Map.of(
+                450, 0,
+                600, 1,
+                900, 2,
+                1200, 3
+        )).ceilingEntry(sideWithLifts).getValue();
+        if (column == null) {
+            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, sideWithLifts));
+        }
+
+        return column;
+    }
+
+    private static int getGTVRow(int sideLength) {
+        if (sideLength < 50) {
+            throw new GasLiftValidationException(String.format(ERROR_HEIGHT_MSG, sideLength));
+        }
+
+        Integer column = new TreeMap<>(Map.of(
+                300, 0,
+                350, 1,
+                400, 2,
+                450, 3,
+                500, 4,
+                550, 5,
+                600, 6,
+                650, 7
+        )).ceilingEntry(sideLength).getValue();
+        if (column == null) {
+            throw new GasLiftValidationException(String.format(ERROR_HEIGHT_MSG, sideLength));
+        }
+
+        return column;
+    }
 
     //Koncept na wyliczanie sily podnosnika potrzebnej do uchylenia frontu
 //    public static BigDecimal calcForceNeededToLift(int height, int width, int boardThickness, MaterialTypeEnum boardMaterial) {

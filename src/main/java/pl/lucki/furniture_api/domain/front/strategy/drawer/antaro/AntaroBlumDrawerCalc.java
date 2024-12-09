@@ -1,12 +1,13 @@
 package pl.lucki.furniture_api.domain.front.strategy.drawer.antaro;
 
 
+import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerComponent;
+import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerTypeEnum;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
-import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 
 import java.util.List;
@@ -83,7 +84,8 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
     @Override
     public void addComponent(List<ComponentDto> componentList, int drawerSlideLength) {
         componentList.add(DrawerComponent.builder()
-                .name(ComponentNameEnum.ANTARO_DRAWER.getName() + " | długość: " + drawerSlideLength)
+                .type(ComponentTypeEnum.DRAWER.getName())
+                .model(DrawerTypeEnum.ANTARO.name() + " | długość: " + drawerSlideLength)
                 .quantity(1)
                 .build());
     }
@@ -92,7 +94,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
     public int drawerSlideLength(int internalDepth) {
         int adjustedDepth = internalDepth - 3;
         if (adjustedDepth < 270) {
-            return 0;
+            return 0;//todo wyjatek
         }
 
         return new TreeMap<>(Map.of(
@@ -113,7 +115,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
     public int drawerBackHeight(int frontHeight) {
         int adjustedHeight = frontHeight - 10;
         if (adjustedHeight < 69) {
-            return 0;//blad
+            return 0;//todo blad
         }
 
         return new TreeMap<>(Map.of(

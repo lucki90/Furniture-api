@@ -1,13 +1,14 @@
 package pl.lucki.furniture_api.domain.front.strategy.door;
 
+import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.hinge.HingeTypeEnum;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
-import pl.lucki.furniture_api.domain.util.ComponentNameEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 
 import java.util.List;
@@ -38,7 +39,8 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
         resultBordList.add(frontBoard);
 
         componentList.add(HingeComponent.builder()
-                .name(ComponentNameEnum.HINGE.getName())
+                .type(ComponentTypeEnum.HINGE.getName())
+                .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
                 .quantity(HingeCalculator.hingeQuantityCalc(frontWidth, frontHeight,
                         cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))
                 .build());
