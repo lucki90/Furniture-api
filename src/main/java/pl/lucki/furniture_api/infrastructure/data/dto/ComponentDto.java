@@ -10,6 +10,7 @@ import lombok.experimental.SuperBuilder;
 public abstract class ComponentDto {
     private String type;
     private String model;
+    private String info;
     @EqualsAndHashCode.Exclude
     private int quantity;
 }

@@ -11,8 +11,10 @@ import pl.lucki.furniture_api.domain.dto.CabinetResponse;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.exception.GeneralFreeStandingCabinetException;
 import pl.lucki.furniture_api.domain.front.FrontCalcFactory;
+import pl.lucki.furniture_api.domain.jobs.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 
 import java.util.ArrayList;
@@ -37,7 +39,8 @@ public class FreeStandingCabinetService {
     }
 
     /*todo
-     * front na silownikach od gory
+     * Dodanie bazy, slownik i zapisywanie cen pobranych przez scraping
+     * otwory do wiercenia, puszki, trasowania
      * uchwyty meblowe
      * nóżki ? zawieszki?
      * ilosc konfirmatów // mimosrodow // ilosc srubek i jakie // kołkow // lameli
@@ -54,10 +57,13 @@ public class FreeStandingCabinetService {
     private static final int MIN_DEPTH = 100;
     private static final int MAX_DEPTH = 1000;
 
+    private final OptimalCuttingCalculator optimalCuttingCalculator = new OptimalCuttingCalculator();
+
     public CabinetResponse calculateInternal(CabinetRequest cabinetRequest) {
         validate(cabinetRequest);
         List<FurnitureBoard> boardList = new ArrayList<>();
         List<ComponentDto> componentList = new ArrayList<>();
+        List<JobDto> jobList = new ArrayList<>();
 
         calcFurnitureSide(cabinetRequest, boardList);
         calcFurnitureWreath(cabinetRequest, boardList, componentList);
@@ -68,6 +74,8 @@ public class FreeStandingCabinetService {
         if (cabinetRequest.isNeedBacks()) {
             calcFurnitureHDF(cabinetRequest, boardList);
         }
+
+        jobList.add(optimalCuttingCalculator.calculateToCuttingDto(boardList));
 
         Set<FurnitureBoard> boardSet = new HashSet<>();
         boardList.stream().filter(board -> boardSet.stream()
@@ -93,9 +101,22 @@ public class FreeStandingCabinetService {
                     componentSet.add(mapped);
                 });
 
+        Set<JobDto> jobSet = new HashSet<>();
+        jobList.stream().filter(job -> jobSet.stream()
+                        .noneMatch(item -> item.equals(job)))
+                .forEach(job -> {
+                    JobDto mapped = modelMapper.map(job, JobDto.class);
+                    mapped.setQuantity(jobList.stream()
+                            .filter(currentComponent -> currentComponent.equals(job))
+                            .mapToInt(JobDto::getQuantity)
+                            .sum());
+                    jobSet.add(mapped);
+                });
+
         return CabinetResponse.builder()
                 .boardList(boardSet)
                 .componentList(componentSet)
+                .jobsList(jobSet)
                 .build();
     }
 

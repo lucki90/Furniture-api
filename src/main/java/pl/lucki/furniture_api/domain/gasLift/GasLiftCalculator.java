@@ -25,6 +25,7 @@ public class GasLiftCalculator {
     private static final String EMPTY = "";
     private static final String SPLITTER = ";";
 
+    //https://www.fermag.pl/dokumenty/images/F/dobor_ilosci_podnosnika_gazowego_nn.pdf
     private static final String[][] GTV_STANDARD_TABLE = {
             {TWO_X_60N, TWO_X_80N, TWO_X_60N, TWO_X_80N},   // wysokość do 300
             {ONE_X_80N, TWO_X_50N, TWO_X_80N, TWO_X_100N},  // wysokość do 350

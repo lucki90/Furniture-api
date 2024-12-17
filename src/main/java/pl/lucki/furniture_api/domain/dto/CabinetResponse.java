@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -21,6 +22,6 @@ public class CabinetResponse {
 
     Set<FurnitureBoard> boardList = new HashSet<>();
     Set<ComponentDto> componentList = new HashSet<>();
-    Set<JobToDo> jobsList = new HashSet<>();
+    Set<JobDto> jobsList = new HashSet<>();
 
 }
