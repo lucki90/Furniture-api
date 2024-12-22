@@ -1,0 +1,25 @@
+-- --liquibase formatted sql
+-- --changeset furniture:2
+--
+-- INSERT INTO translations(language_code, key,value)
+-- VALUES
+--     ('PL', 'HINGE', 'Zawias'),
+--     ('PL', 'CHIPBOARD', 'Płyta wiorowa'),
+--     ('PL', 'MDF', 'MDF'),
+--     ('PL', 'PLYWOOD', 'Sklejka'),
+--     ('PL', 'CARPENTER_Board', 'płyta stolarska'),
+--     ('PL', 'SOFTWOOD', 'Drewno miekkie świerk'),
+--     ('PL', 'HARDWOOD', 'Drewno twarde buk'),
+--     ('PL', 'FIBERBOARD', 'Płyta pilsniowa twarda'),
+--     ('PL', 'PLASTIC', 'Tworzywo sztuczne'),
+--     ('PL', 'GLASS', 'Szkło'),
+--     ('PL', 'ALUMINIUM', 'Aluminium'),
+--
+--
+--
+--
+-- ;
+--
+--
+-- COMMIT;
+-- END;
