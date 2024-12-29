@@ -7,6 +7,7 @@ public class ScrapedElementNotExistsException extends BaseIdException {
     public ScrapedElementNotExistsException(String message, Exception e) {
         super(message, e);
     }
+
     public ScrapedElementNotExistsException(String message) {
         super(message);
     }

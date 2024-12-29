@@ -6,10 +6,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -19,6 +20,7 @@ public class TranslationService {
     private static final String DOT = ".";
     private static final String EXCEPTION_MESSAGE = "Error loading translation files";
     private static final String FAIL_TO_LOAD_TRANSLATION_MSG = "Failed to load translation file. Will try load default translation file.|lang=";
+    private static final List<String> DEFAULT_PREFIX_LIST = List.of("GENERAL", "ComponentTypeEnum", "BoardNameEnum", "JobTypeEnum");
     private final MessageSource messageSource;
 
     @Value("${translation.default.path}")
@@ -26,9 +28,26 @@ public class TranslationService {
 
     public Map<String, String> getTranslation(String lang, String prefix) {
         Locale locale = Locale.forLanguageTag(lang);
-        Map<String, String> translations = new HashMap<>();
+        Map<String, String> translations;
 
         // Load all properties
+        Properties props = getProperties(lang);
+
+        // Filter properties with the given prefix
+        translations = props.stringPropertyNames().stream()
+                .filter(key -> key.startsWith(prefix + DOT)
+                        || DEFAULT_PREFIX_LIST.stream().anyMatch(key::startsWith))
+                .collect(Collectors.toMap(key -> key, key -> messageSource.getMessage(key, null, locale), (a, b) -> b));
+
+        return translations;
+    }
+
+    public String getSpecificTranslation(String lang, String variableName) {
+        Properties props = getProperties(lang);
+        return props.getProperty(variableName);
+    }
+
+    private Properties getProperties(String lang) {
         Properties props = new Properties();
         try {
             props.load(getClass().getResourceAsStream("/translation/messages_" + lang + ".properties"));
@@ -41,12 +60,8 @@ public class TranslationService {
                 throw new TranslationException(EXCEPTION_MESSAGE, e);
             }
         }
-
-        // Filter properties with the given prefix
-        props.stringPropertyNames().stream()
-                .filter(key -> key.startsWith(prefix + DOT))
-                .forEach(key -> translations.put(key, messageSource.getMessage(key, null, locale)));
-
-        return translations;
+        return props;
     }
+
+
 }

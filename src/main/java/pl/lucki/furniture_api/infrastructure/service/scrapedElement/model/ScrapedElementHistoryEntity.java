@@ -1,6 +1,5 @@
 package pl.lucki.furniture_api.infrastructure.service.scrapedElement.model;
 
-import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

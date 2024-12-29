@@ -9,14 +9,16 @@ import pl.lucki.furniture_api.domain.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.hinge.HingeTypeEnum;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 
 import java.util.List;
 
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.FRONT_NAME;
 
 public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
+
     @Override
-    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<ComponentDto> componentList) {
+    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
 
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         FurnitureBoard frontBoard = FurnitureBoard.builder()
@@ -28,13 +30,13 @@ public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
                 .sideY(BoardCalculator.calcInternalSingleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
                 .varnished(cabinetRequest.isVarnishedFront())
-                .boardName(FRONT_NAME.getName())
+                .boardName(FRONT_NAME.getTranslationKey())
                 .build();
 
         resultBordList.add(frontBoard);
 
         componentList.add(HingeComponent.builder()
-                .type(ComponentTypeEnum.HINGE.getName())
+                .type(ComponentTypeEnum.HINGE.getTranslationKey())
                 .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
                 .quantity(HingeCalculator.hingeQuantityCalc(frontBoard.getSideX(), frontBoard.getSideY(),
                         cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))

@@ -6,9 +6,10 @@ import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerComponent;
-import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerTypeEnum;
+import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 
 import java.util.List;
 import java.util.Map;
@@ -20,9 +21,11 @@ import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.THIN_BOA
 
 public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
 
-    @Override
-    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<ComponentDto> componentList) {
+    private static final String PIPE = " | ";
+    private static final String MM = " mm";
 
+    @Override
+    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         int drawerSlideLength = drawerSlideLength(BoardCalculator.calcInternalDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.isNeedBacks()));
         int internalFrontHeight = BoardCalculator.calcInternalDrawerFrontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity, cabinetRequest.getDrawerQuantity());
@@ -36,7 +39,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                     drawerSlideLength,
                     internalFrontHeight,
                     internalFrontWidth,
-                    internalWidth);
+                    internalWidth, scrapedElementFacade);
         }
     }
 
@@ -47,15 +50,15 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                                        int drawerSlideLength,
                                        int frontHeight,
                                        int frontWidth,
-                                       int intWidth) {
-        addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth);
-        addBoards(cabinetRequest, resultBordList, drawerSlideLength, frontHeight, intWidth);
-        addComponent(componentList, drawerSlideLength);
+                                       int intWidth, ScrapedElementFacade scrapedElementFacade) {
+        addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth, scrapedElementFacade);
+        addBoards(cabinetRequest, resultBordList, drawerSlideLength, frontHeight, intWidth, scrapedElementFacade);
+        addComponent(componentList, drawerSlideLength, scrapedElementFacade);
     }
 
     @Override
     public void addBoards(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList,
-                          int drawerSlideLength, int frontHeight, int intWidth) {
+                          int drawerSlideLength, int frontHeight, int intWidth, ScrapedElementFacade scrapedElementFacade) {
 
         resultBordList.add(FurnitureBoard.builder()
                 .quantity(1)
@@ -65,7 +68,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                 .sideX(intWidth - 75)
                 .sideY(drawerSlideLength - 24)
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .boardName(BASE_DRAWER_NAME.getName())
+                .boardName(BASE_DRAWER_NAME.getTranslationKey())
                 .build());
 
         resultBordList.add(FurnitureBoard.builder()
@@ -76,16 +79,16 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                 .sideX(intWidth - 87)
                 .sideY(drawerBackHeight(frontHeight))
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .boardName(BACK_DRAWER_NAME.getName())
+                .boardName(BACK_DRAWER_NAME.getTranslationKey())
                 .build());
     }
 
 
     @Override
-    public void addComponent(List<ComponentDto> componentList, int drawerSlideLength) {
+    public void addComponent(List<ComponentDto> componentList, int drawerSlideLength, ScrapedElementFacade scrapedElementFacade) {
         componentList.add(DrawerComponent.builder()
-                .type(ComponentTypeEnum.DRAWER.getName())
-                .model(DrawerTypeEnum.ANTARO.name() + " | długość: " + drawerSlideLength)
+                .type(ComponentTypeEnum.DRAWER.getTranslationKey())
+                .model(DrawerModelEnum.ANTARO.name() + PIPE + drawerSlideLength + MM)
                 .quantity(1)
                 .build());
     }

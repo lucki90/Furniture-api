@@ -6,11 +6,11 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum ComponentTypeEnum {
-    HINGE("Zawias"),
-    SHELF_SUPPORT("Podpórka pod półkę"),
-    DRAWER("Komplet do szaflady"),
-    LIFT("Podnośnik");
+    HINGE("ComponentTypeEnum.HINGE"),
+    SHELF_SUPPORT("ComponentTypeEnum.SHELF_SUPPORT"),
+    DRAWER("ComponentTypeEnum.DRAWER"),
+    LIFT("ComponentTypeEnum.LIFT");
 
-    private final String name;
+    private final String translationKey;
 
 }

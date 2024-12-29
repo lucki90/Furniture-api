@@ -4,12 +4,13 @@ import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.front.FrontCalcInterface;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 
 import java.util.List;
 
 public class NoFrontCalcStrategy implements FrontCalcInterface {
     @Override
-    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<ComponentDto> componentList) {
+    public void calc(CabinetRequest cabinetRequest, List<FurnitureBoard> resultBordList, List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
         //empty method because there is noe front to calculate
     }
 }

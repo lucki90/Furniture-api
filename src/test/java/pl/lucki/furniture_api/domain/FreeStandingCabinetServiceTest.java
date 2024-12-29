@@ -10,8 +10,6 @@ import pl.lucki.furniture_api.domain.dto.MaterialRequest;
 import pl.lucki.furniture_api.domain.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
 
-import java.math.BigDecimal;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,10 +42,10 @@ class FreeStandingCabinetServiceTest {
         // then
         assertThat(response).isNotNull();
         assertThat(response.getBoardList()).hasSize(7);
-        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.SIDE_NAME.getName()));
-        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.WREATH_NAME.getName()));
-        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getName()));
-        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.SHELF_NAME.getName()));
+        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.SIDE_NAME.getTranslationKey()));
+        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.WREATH_NAME.getTranslationKey()));
+        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getTranslationKey()));
+        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.SHELF_NAME.getTranslationKey()));
     }
 
 //    @Test

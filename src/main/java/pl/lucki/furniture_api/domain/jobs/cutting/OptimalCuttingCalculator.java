@@ -35,7 +35,7 @@ public class OptimalCuttingCalculator {
         BigDecimal pricePerUnit = new BigDecimal("3.5");
 
         return CuttingDto.builder()
-                .name(JobTypeEnum.BOARD_CUTTING.name())
+                .name(JobTypeEnum.BOARD_CUTTING.getTranslationKey())
                 .pricePerUnit(pricePerUnit) //TODO pobieranie z bazy
                 .quantity(totalCuttingInMeters)
                 .quantityUnit("mb") //todo tez z bazy ?

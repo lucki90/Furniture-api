@@ -16,6 +16,7 @@ import pl.lucki.furniture_api.domain.util.BoardCalculator;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
+import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -33,6 +34,7 @@ import static pl.lucki.furniture_api.domain.util.StandardDimensionsEnum.HDF_THIC
 @RequiredArgsConstructor
 public class FreeStandingCabinetService {
     private static final ModelMapper modelMapper = createModelMapper();
+    private final ScrapedElementFacade scrapedElementFacade;
 
     private static ModelMapper createModelMapper() {
         return ModelMapperFactory.getStrictMapper();
@@ -69,9 +71,9 @@ public class FreeStandingCabinetService {
         calcFurnitureWreath(cabinetRequest, boardList, componentList);
 
         FrontCalcFactory.createStrategy(cabinetRequest.getFrontType())
-                .calc(cabinetRequest, boardList, componentList);
+                .calc(cabinetRequest, boardList, componentList, scrapedElementFacade);
 
-        if (cabinetRequest.isNeedBacks()) {
+        if (cabinetRequest.isNeedBacks()) {//todo jesli hdf to naciecia w płycie? jesli tak to zmieni sie glebokosc plyt i szuflad
             calcFurnitureHDF(cabinetRequest, boardList);
         }
 
@@ -88,6 +90,7 @@ public class FreeStandingCabinetService {
                     .sum());
             boardSet.add(mapped);
         });
+        //TODO dorobic wyliczanie okleiny
 
         Set<ComponentDto> componentSet = new HashSet<>();
         componentList.stream().filter(component -> componentSet.stream()
@@ -127,20 +130,20 @@ public class FreeStandingCabinetService {
                 .sideY(BoardCalculator.calcBackHDF(cabinetRequest.getWidth()))
                 .boardThickness(HDF_THICKNESS.getDistance())
                 .color("biały")
-                .boardName(HDF_NAME.getName())
+                .boardName(HDF_NAME.getTranslationKey())
                 .build();
 
         boardList.add(board);
     }
 
-    private static void calcFurnitureSide(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList) {
+    private void calcFurnitureSide(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList) {
         FurnitureBoard board = FurnitureBoard.builder()
                 .quantity(1)
                 .veneerX(1)
                 .veneerY(2)
                 .sideX(BoardCalculator.calcSideHeight(cabinetRequest.getHeight(), 2))
                 .sideY(BoardCalculator.calcSideDepth(cabinetRequest.getDepth(), 1, cabinetRequest.isNeedBacks()))
-                .boardName(SIDE_NAME.getName())
+                .boardName(SIDE_NAME.getTranslationKey())
                 .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
                 .build();
@@ -149,7 +152,7 @@ public class FreeStandingCabinetService {
         boardList.add(board);
     }
 
-    private static void calcFurnitureWreath(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<ComponentDto> componentList) {
+    private void calcFurnitureWreath(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<ComponentDto> componentList) {
         FurnitureBoard board = FurnitureBoard.builder()
                 .quantity(1)
                 .veneerY(1)
@@ -158,7 +161,7 @@ public class FreeStandingCabinetService {
                 .sideX(BoardCalculator.calcWreathDepth(cabinetRequest.getDepth(), 1, cabinetRequest.isNeedBacks()))
                 .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
-                .boardName(WREATH_NAME.getName())
+                .boardName(WREATH_NAME.getTranslationKey())
                 .build();
         boardList.add(board);
         boardList.add(board);
@@ -166,10 +169,10 @@ public class FreeStandingCabinetService {
         calcFurnitureShelf(cabinetRequest, boardList, componentList);
     }
 
-    private static void calcFurnitureShelf(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<ComponentDto> componentList) {
+    private void calcFurnitureShelf(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<ComponentDto> componentList) {
         for (int i = 0; i < cabinetRequest.getShelfQuantity(); i++) {
             componentList.add(ShelfSupportComponent.builder()
-                    .type(ComponentTypeEnum.SHELF_SUPPORT.getName())
+                    .type(ComponentTypeEnum.SHELF_SUPPORT.getTranslationKey())
                     .quantity(4)
                     .build());
 
@@ -181,13 +184,13 @@ public class FreeStandingCabinetService {
                     .sideX(BoardCalculator.calcInternalShelfDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), 1, cabinetRequest.isNeedBacks()))
                     .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                     .color(cabinetRequest.getMaterialRequest().getBoxColor())
-                    .boardName(SHELF_NAME.getName())
+                    .boardName(SHELF_NAME.getTranslationKey())
                     .build();
             boardList.add(build);
         }
     }
 
-    private static void validate(CabinetRequest cabinetRequest) {
+    private void validate(CabinetRequest cabinetRequest) {
         if (cabinetRequest.getHeight() < MIN_HEIGHT || cabinetRequest.getHeight() > MAX_HEIGHT) {
             String msg = String.format("Cabinet height must be between %s and %s mm|actual=%s", MIN_HEIGHT, MAX_HEIGHT, cabinetRequest.getHeight());
             log.error(msg);

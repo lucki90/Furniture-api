@@ -6,15 +6,15 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum BoardNameEnum {
-    SIDE_NAME("Płyta boczna"),
-    WREATH_NAME("Wieniec"),
-    FRONT_NAME("Front"),
-    FRONT_DRAWER_NAME("Front szuflady"),
-    BASE_DRAWER_NAME("Podstawa szuflady"),
-    BACK_DRAWER_NAME("Tył szuflady"),
-    SHELF_NAME("Półka"),
-    HDF_NAME("Plecki HDF");
+    SIDE_NAME("BoardNameEnum.SIDE_NAME"),
+    WREATH_NAME("BoardNameEnum.WREATH_NAME"),
+    FRONT_NAME("BoardNameEnum.FRONT_NAME"),
+    FRONT_DRAWER_NAME("BoardNameEnum.FRONT_DRAWER_NAME"),
+    BASE_DRAWER_NAME("BoardNameEnum.BASE_DRAWER_NAME"),
+    BACK_DRAWER_NAME("BoardNameEnum.BACK_DRAWER_NAME"),
+    SHELF_NAME("BoardNameEnum.SHELF_NAME"),
+    HDF_NAME("BoardNameEnum.HDF");
 
-    private final String name;
+    private final String translationKey;
 
 }

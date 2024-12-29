@@ -30,11 +30,11 @@ public class GasLiftCalculator {
             {TWO_X_60N, TWO_X_80N, TWO_X_60N, TWO_X_80N},   // wysokość do 300
             {ONE_X_80N, TWO_X_50N, TWO_X_80N, TWO_X_100N},  // wysokość do 350
             {TWO_X_50N, TWO_X_60N, TWO_X_100N, TWO_X_120N}, // wysokość do 400
-            {TWO_X_60N, TWO_X_80N, TWO_X_120N, EMPTY},             // wysokość do 450
-            {TWO_X_80N, TWO_X_100N, TWO_X_150N, EMPTY},            // wysokość do 500
-            {TWO_X_80N, TWO_X_120N, TWO_X_180N, EMPTY},            // wysokość do 550
-            {TWO_X_100N, TWO_X_120N, EMPTY, EMPTY},                       // wysokość do 600
-            {TWO_X_120N, TWO_X_150N, EMPTY, EMPTY},                       // wysokość do 650
+            {TWO_X_60N, TWO_X_80N, TWO_X_120N, EMPTY},      // wysokość do 450
+            {TWO_X_80N, TWO_X_100N, TWO_X_150N, EMPTY},     // wysokość do 500
+            {TWO_X_80N, TWO_X_120N, TWO_X_180N, EMPTY},     // wysokość do 550
+            {TWO_X_100N, TWO_X_120N, EMPTY, EMPTY},         // wysokość do 600
+            {TWO_X_120N, TWO_X_150N, EMPTY, EMPTY},         // wysokość do 650
     };
 
     public static LiftComponent calcGTV(int sideWithLifts, int sideLength) {
@@ -47,7 +47,7 @@ public class GasLiftCalculator {
         String[] splittedElement = tableElement.split(SPLITTER);
 
         return LiftComponent.builder()
-                .type(ComponentTypeEnum.LIFT.getName())
+                .type(ComponentTypeEnum.LIFT.getTranslationKey())
                 .model(LiftTypeEnum.GTV.name())
                 .quantity(Integer.parseInt(splittedElement[0]))
                 .force(splittedElement[1])
