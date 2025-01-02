@@ -8,20 +8,54 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Getter
 public enum MaterialTypeEnum {
-    //TODO docelowo tlumaczenia do bazy danych
-    CHIPBOARD("PŁYTA_WIÓROWA", new BigDecimal("0.7")),
-    MDF("MDF", new BigDecimal("0.9")),
-    PLYWOOD("SKLEJKA", new BigDecimal("0.45")),
-    CARPENTER_BOARD("PŁYTA_STOLARSKA", new BigDecimal("0.45")),
-    SOFTWOOD("DREWNO_MIEKKIE_ŚWIERK", new BigDecimal("0.5")),
-    HARDWOOD("DREWNO_TWARDE_BUK", new BigDecimal("0.8")),
-    FIBERBOARD("PLYTA_PILŚNIOWA_TWARDA", new BigDecimal("1.0")),
-    PLASTIC("TWORZYWO_SZTUCZNE", new BigDecimal("1.5")),
-    GLASS("SZKŁO", new BigDecimal("2.6")),
-    ALUMINIUM("ALUMINIUM", new BigDecimal("2.7"));
-
-    private final String name;
-    private final BigDecimal density;// kg/dm3
+    /**
+     * PŁYTA_WIÓROWA
+     */
+    CHIPBOARD(new BigDecimal("0.7")),
+    /**
+     * MDF
+     */
+    MDF(new BigDecimal("0.9")),
+    /**
+     * SKLEJKA
+     */
+    PLYWOOD(new BigDecimal("0.45")),
+    /**
+     * PŁYTA_STOLARSKA
+     */
+    CARPENTER_BOARD(new BigDecimal("0.45")),
+    /**
+     * DREWNO_MIEKKIE_ŚWIERK
+     */
+    SOFTWOOD(new BigDecimal("0.5")),
+    /**
+     * DREWNO_TWARDE_BUK
+     */
+    HARDWOOD(new BigDecimal("0.8")),
+    /**
+     * PLYTA_PILŚNIOWA_TWARDA
+     */
+    FIBERBOARD(new BigDecimal("1.0")),
+    /**
+     * TWORZYWO_SZTUCZNE
+     */
+    PLASTIC(new BigDecimal("1.5")),
+    /**
+     * SZKŁO
+     */
+    GLASS(new BigDecimal("2.6")),
+    /**
+     * ALUMINIUM
+     */
+    ALUMINIUM(new BigDecimal("2.7")),
+    /**
+     * HDF
+     */
+    HDF(new BigDecimal("0.8"));
+    /**
+     * kg/dm3
+     */
+    private final BigDecimal density;
 
     public static BigDecimal getDensityByName(final MaterialTypeEnum type) {
         for (MaterialTypeEnum value : MaterialTypeEnum.values()) {

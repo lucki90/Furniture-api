@@ -20,7 +20,9 @@ public class TranslationService {
     private static final String DOT = ".";
     private static final String EXCEPTION_MESSAGE = "Error loading translation files";
     private static final String FAIL_TO_LOAD_TRANSLATION_MSG = "Failed to load translation file. Will try load default translation file.|lang=";
-    private static final List<String> DEFAULT_PREFIX_LIST = List.of("GENERAL", "ComponentTypeEnum", "BoardNameEnum", "JobTypeEnum");
+    private static final List<String> DEFAULT_PREFIX_LIST = List.of("GENERAL", "VeneerModelEnum",
+            "ComponentTypeEnum", "ComponentCategoryEnum", "JobCategoryEnum",
+            "BoardNameEnum", "JobTypeEnum"); //TODO jakos inaczej to rozwiązać
     private final MessageSource messageSource;
 
     @Value("${translation.default.path}")

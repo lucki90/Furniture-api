@@ -1,0 +1,17 @@
+package pl.lucki.furniture_api.domain.component;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@AllArgsConstructor
+@Getter
+public enum ComponentCategoryEnum {
+    HINGE("ComponentCategoryEnum.HINGE"),
+    SHELF_SUPPORT("ComponentCategoryEnum.SHELF_SUPPORT"),
+    DRAWER("ComponentCategoryEnum.DRAWER"),
+    VENEER("ComponentCategoryEnum.VENEER"),
+    LIFT("ComponentCategoryEnum.LIFT");
+
+    private final String key;
+
+}

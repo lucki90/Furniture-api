@@ -2,7 +2,7 @@ package pl.lucki.furniture_api.domain.gasLift;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
+import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -47,7 +47,7 @@ public class GasLiftCalculator {
         String[] splittedElement = tableElement.split(SPLITTER);
 
         return LiftComponent.builder()
-                .type(ComponentTypeEnum.LIFT.getTranslationKey())
+                .category(ComponentCategoryEnum.LIFT.getKey())
                 .model(LiftTypeEnum.GTV.name())
                 .quantity(Integer.parseInt(splittedElement[0]))
                 .force(splittedElement[1])

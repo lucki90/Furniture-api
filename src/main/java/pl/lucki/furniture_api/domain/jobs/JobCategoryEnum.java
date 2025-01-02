@@ -5,8 +5,8 @@ import lombok.Getter;
 
 @AllArgsConstructor
 @Getter
-public enum JobTypeEnum {
-    BOARD_CUTTING("JobTypeEnum.BOARD_CUTTING");
+public enum JobCategoryEnum {
+    BOARD_CUTTING("JobCategoryEnum.BOARD_CUTTING");
 
-    private final String translationKey;
+    private final String category;
 }

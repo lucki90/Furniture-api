@@ -11,13 +11,12 @@ import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerFrontCalcStrate
 @AllArgsConstructor
 @Getter
 public enum FrontTypeEnum {
-    OPEN("Otwarta", new NoFrontCalcStrategy()),
-    ONE_DOOR("Jedne drzwi", new OneInternalFrontCalcStrategy()),
-    TWO_DOORS("Dwoje drzwi", new TwoFrontCalcStrategy()),
-    UPWARDS("Otwierane do góry/dołu", new UpwardsFrontStrategy()),
-    DRAWER("Szuflady", new DrawerFrontCalcStrategy());
+    OPEN(new NoFrontCalcStrategy()),
+    ONE_DOOR(new OneInternalFrontCalcStrategy()),
+    TWO_DOORS(new TwoFrontCalcStrategy()),
+    UPWARDS(new UpwardsFrontStrategy()),
+    DRAWER(new DrawerFrontCalcStrategy());
 
-    private final String name;
     private final FrontCalcInterface frontCalc;
 
 }

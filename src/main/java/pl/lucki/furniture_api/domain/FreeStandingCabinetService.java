@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
+import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.ShelfSupportComponent;
+import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
+import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.CabinetResponse;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
@@ -13,14 +15,19 @@ import pl.lucki.furniture_api.domain.exception.GeneralFreeStandingCabinetExcepti
 import pl.lucki.furniture_api.domain.front.FrontCalcFactory;
 import pl.lucki.furniture_api.domain.jobs.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.util.BoardCalculator;
+import pl.lucki.furniture_api.domain.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static pl.lucki.furniture_api.domain.util.BoardNameEnum.HDF_NAME;
@@ -77,8 +84,6 @@ public class FreeStandingCabinetService {
             calcFurnitureHDF(cabinetRequest, boardList);
         }
 
-        jobList.add(optimalCuttingCalculator.calculateToCuttingDto(boardList));
-
         Set<FurnitureBoard> boardSet = new HashSet<>();
         boardList.stream().filter(board -> boardSet.stream()
                 .noneMatch(item -> item.equals(board))).forEach(board -> {
@@ -90,7 +95,35 @@ public class FreeStandingCabinetService {
                     .sum());
             boardSet.add(mapped);
         });
-        //TODO dorobic wyliczanie okleiny
+        //dodanie cen do plyt
+        //kategoria jest:thickness a kluczem : color_isVarnished
+        boardSet.forEach(board ->
+        {
+            board.setScrapedElement(scrapedElementFacade.getScrapedElementById(board.getMaterial() + "_" + board.getBoardThickness(), board.getColor() + "_" + board.isVarnished()));
+            if (board.getScrapedElement().getPrice() != null) {
+                board.setTotalPrice(
+                        new BigDecimal(board.getSideX() * board.getSideY()).divide(new BigDecimal(1000000), 6, RoundingMode.HALF_UP)
+                                .multiply(new BigDecimal(board.getQuantity()))
+                                .setScale(2, RoundingMode.HALF_UP));
+
+            }
+        });
+        // wyliczanie okleiny
+        //TODO docelowo kolor -> kolor okleiny - Poprawić czystosc kodu
+        Map<String, Double> veneerMap = new HashMap<>();
+        boardSet.forEach(board -> {
+            String key = board.getColor() + "_" + board.getBoardThickness();
+            double veneerLength = (((double) board.getVeneerX() * board.getSideX()) + ((double) board.getVeneerY() * board.getSideY()));
+            if (veneerLength != 0) {
+                veneerMap.put(key, !veneerMap.containsKey(key) ? veneerLength : veneerMap.get(key) + veneerLength);
+            }
+        });
+        veneerMap.forEach((key, length) ->
+                componentList.add(VeneerComponent.builder()
+                        .category(ComponentCategoryEnum.VENEER.getKey())
+                        .model(VeneerModelEnum.getVeneerModelEnum(key).getName())
+                        .quantity(length / 1000d) // wyceny sa w metrach
+                        .build()));
 
         Set<ComponentDto> componentSet = new HashSet<>();
         componentList.stream().filter(component -> componentSet.stream()
@@ -99,11 +132,24 @@ public class FreeStandingCabinetService {
                     ComponentDto mapped = modelMapper.map(component, ComponentDto.class);
                     mapped.setQuantity(componentList.stream()
                             .filter(currentComponent -> currentComponent.equals(component))
-                            .mapToInt(ComponentDto::getQuantity)
+                            .mapToDouble(ComponentDto::getQuantity)
                             .sum());
                     componentSet.add(mapped);
                 });
+        //dodanie cen do komponentow
+        componentSet.forEach(componentDto ->
+                {
+                    componentDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(componentDto.getCategory(), componentDto.getModel()));
+                    if (componentDto.getScrapedElement().getPrice() != null) {
+                        componentDto.setTotalPrice(componentDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(componentDto.getQuantity()))
+                                .setScale(2, RoundingMode.HALF_UP));
+                    }
+                }
+        );
 
+        //dodanie ciec do listy prac
+        jobList.add(optimalCuttingCalculator.calculateToCuttingDto(boardList));
+        // konwersja do setu i sumowanie ilosci
         Set<JobDto> jobSet = new HashSet<>();
         jobList.stream().filter(job -> jobSet.stream()
                         .noneMatch(item -> item.equals(job)))
@@ -115,11 +161,34 @@ public class FreeStandingCabinetService {
                             .sum());
                     jobSet.add(mapped);
                 });
+        //dodanie cen do pracy
+        jobSet.forEach(jobDto -> {
+                    jobDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(jobDto.getCategory(), jobDto.getType()));
+                    if (jobDto.getScrapedElement().getPrice() != null) {
+                        jobDto.setTotalPrice(jobDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(jobDto.getQuantity()))
+                                .setScale(2, RoundingMode.HALF_UP));
+                    }
+                }
+        );
 
+        //zliczenie kosztow symarycznych
+        BigDecimal boardTotalCost = boardSet.stream().map(FurnitureBoard::getTotalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal componentTotalCost = componentSet.stream().map(ComponentDto::getTotalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal jobTotalCost = jobSet.stream().map(JobDto::getTotalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal summaryCosts = boardTotalCost.add(componentTotalCost).add(jobTotalCost);
         return CabinetResponse.builder()
                 .boardList(boardSet)
+                .boardTotalCost(boardTotalCost)
                 .componentList(componentSet)
+                .componentTotalCost(componentTotalCost)
                 .jobsList(jobSet)
+                .jobTotalCost(jobTotalCost)
+                .summaryCosts(summaryCosts)
                 .build();
     }
 
@@ -129,8 +198,9 @@ public class FreeStandingCabinetService {
                 .sideX(BoardCalculator.calcBackHDF(cabinetRequest.getHeight()))
                 .sideY(BoardCalculator.calcBackHDF(cabinetRequest.getWidth()))
                 .boardThickness(HDF_THICKNESS.getDistance())
-                .color("biały")
-                .boardName(HDF_NAME.getTranslationKey())
+                .color("white")
+                .material(MaterialTypeEnum.HDF.name())
+                .boardName(HDF_NAME.getKey())
                 .build();
 
         boardList.add(board);
@@ -143,9 +213,10 @@ public class FreeStandingCabinetService {
                 .veneerY(2)
                 .sideX(BoardCalculator.calcSideHeight(cabinetRequest.getHeight(), 2))
                 .sideY(BoardCalculator.calcSideDepth(cabinetRequest.getDepth(), 1, cabinetRequest.isNeedBacks()))
-                .boardName(SIDE_NAME.getTranslationKey())
+                .boardName(SIDE_NAME.getKey())
                 .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
+                .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
                 .build();
 
         boardList.add(board);
@@ -161,7 +232,8 @@ public class FreeStandingCabinetService {
                 .sideX(BoardCalculator.calcWreathDepth(cabinetRequest.getDepth(), 1, cabinetRequest.isNeedBacks()))
                 .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
-                .boardName(WREATH_NAME.getTranslationKey())
+                .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+                .boardName(WREATH_NAME.getKey())
                 .build();
         boardList.add(board);
         boardList.add(board);
@@ -172,7 +244,7 @@ public class FreeStandingCabinetService {
     private void calcFurnitureShelf(CabinetRequest cabinetRequest, List<FurnitureBoard> boardList, List<ComponentDto> componentList) {
         for (int i = 0; i < cabinetRequest.getShelfQuantity(); i++) {
             componentList.add(ShelfSupportComponent.builder()
-                    .type(ComponentTypeEnum.SHELF_SUPPORT.getTranslationKey())
+                    .category(ComponentCategoryEnum.SHELF_SUPPORT.getKey())
                     .quantity(4)
                     .build());
 
@@ -184,7 +256,8 @@ public class FreeStandingCabinetService {
                     .sideX(BoardCalculator.calcInternalShelfDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), 1, cabinetRequest.isNeedBacks()))
                     .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                     .color(cabinetRequest.getMaterialRequest().getBoxColor())
-                    .boardName(SHELF_NAME.getTranslationKey())
+                    .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+                    .boardName(SHELF_NAME.getKey())
                     .build();
             boardList.add(build);
         }

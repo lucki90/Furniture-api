@@ -15,6 +15,6 @@ public enum BoardNameEnum {
     SHELF_NAME("BoardNameEnum.SHELF_NAME"),
     HDF_NAME("BoardNameEnum.HDF");
 
-    private final String translationKey;
+    private final String key;
 
 }

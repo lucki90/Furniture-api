@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.domain.front.strategy.drawer.antaro;
 
 
-import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
+import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.front.strategy.drawer.DrawerCalcInterface;
@@ -68,7 +68,8 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                 .sideX(intWidth - 75)
                 .sideY(drawerSlideLength - 24)
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .boardName(BASE_DRAWER_NAME.getTranslationKey())
+                .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
+                .boardName(BASE_DRAWER_NAME.getKey())
                 .build());
 
         resultBordList.add(FurnitureBoard.builder()
@@ -79,7 +80,8 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                 .sideX(intWidth - 87)
                 .sideY(drawerBackHeight(frontHeight))
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .boardName(BACK_DRAWER_NAME.getTranslationKey())
+                .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
+                .boardName(BACK_DRAWER_NAME.getKey())
                 .build());
     }
 
@@ -87,7 +89,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
     @Override
     public void addComponent(List<ComponentDto> componentList, int drawerSlideLength, ScrapedElementFacade scrapedElementFacade) {
         componentList.add(DrawerComponent.builder()
-                .type(ComponentTypeEnum.DRAWER.getTranslationKey())
+                .category(ComponentCategoryEnum.DRAWER.getKey())
                 .model(DrawerModelEnum.ANTARO.name() + PIPE + drawerSlideLength + MM)
                 .quantity(1)
                 .build());

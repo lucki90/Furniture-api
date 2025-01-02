@@ -1,6 +1,6 @@
 package pl.lucki.furniture_api.domain.front.strategy.door;
 
-import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
+import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.front.FrontCalcInterface;
@@ -33,14 +33,15 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
                 .sideX(frontHeight)
                 .sideY(frontWidth)
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
+                .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
                 .varnished(cabinetRequest.isVarnishedFront())
-                .boardName(FRONT_NAME.getTranslationKey())
+                .boardName(FRONT_NAME.getKey())
                 .build();
 
         resultBordList.add(frontBoard);
 
         componentList.add(HingeComponent.builder()
-                .type(ComponentTypeEnum.HINGE.getTranslationKey())
+                .category(ComponentCategoryEnum.HINGE.getKey())
                 .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
                 .quantity(HingeCalculator.hingeQuantityCalc(frontWidth, frontHeight,
                         cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))

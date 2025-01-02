@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @AllArgsConstructor
 @Getter
-public enum StandardDimensionsEnum {//wartosci w mm
+public enum StandardDimensionsEnum {
     THIN_BOARD_THICKNESS(16),
     HDF_THICKNESS(3),
     HDF_BORDER_DISTANCE(6),
@@ -17,6 +17,9 @@ public enum StandardDimensionsEnum {//wartosci w mm
     SHELF_CUTOUT_WIDTH(1),
     SHELF_CUTOUT_DEPTH(2);
 
+    /**
+     * distance value in mm
+     */
     private final int distance;
 
 }

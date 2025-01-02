@@ -48,8 +48,9 @@ public class ScrapedElementService {
         return scrapedElementHistoryRepository.save(entity);
     }
 
-    public ScrapedElementDto getScrapedElementById(ScrapedElementId scrapedElementId) {
-        Optional<ScrapedElementEntity> priceEntity = findPriceEntity(scrapedElementId);
+    public ScrapedElementDto getScrapedElementById(String category, String key) {
+
+        Optional<ScrapedElementEntity> priceEntity = findPriceEntity(new ScrapedElementId(category, key));
         return priceEntity
                 .map(entity -> modelMapper.map(entity, ScrapedElementDto.class))
                 .orElseGet(() -> ScrapedElementDto.builder().build());

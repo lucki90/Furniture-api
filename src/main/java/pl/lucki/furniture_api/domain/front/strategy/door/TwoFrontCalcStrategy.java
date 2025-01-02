@@ -1,6 +1,6 @@
 package pl.lucki.furniture_api.domain.front.strategy.door;
 
-import pl.lucki.furniture_api.domain.component.ComponentTypeEnum;
+import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
 import pl.lucki.furniture_api.domain.front.FrontCalcInterface;
@@ -31,8 +31,9 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
                 .sideX(BoardCalculator.calcInternalFrontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
                 .sideY(BoardCalculator.calcInternalDoubleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
+                .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
                 .varnished(cabinetRequest.isVarnishedFront())
-                .boardName(FRONT_NAME.getTranslationKey())
+                .boardName(FRONT_NAME.getKey())
                 .build();
 
         IntStream.range(0, 2)
@@ -40,7 +41,7 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
                 .forEach(resultBordList::add);
 
         componentList.add(HingeComponent.builder()
-                .type(ComponentTypeEnum.HINGE.getTranslationKey())
+                .category(ComponentCategoryEnum.HINGE.getKey())
                 .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
                 .quantity(IntStream.range(0, 2)
                         .map(i -> HingeCalculator.hingeQuantityCalc(frontBoard.getSideX(), frontBoard.getSideY(),

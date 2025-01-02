@@ -1,9 +1,8 @@
 package pl.lucki.furniture_api.domain.jobs.cutting;
 
 import pl.lucki.furniture_api.domain.dto.FurnitureBoard;
-import pl.lucki.furniture_api.domain.jobs.JobTypeEnum;
+import pl.lucki.furniture_api.domain.jobs.JobCategoryEnum;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -32,14 +31,15 @@ public class OptimalCuttingCalculator {
     public CuttingDto calculateToCuttingDto(List<FurnitureBoard> boardList) {
         int totalCuttingLength = calculateTotalCuttingLength(calcAllSheetsForAllBoardTypes(boardList));
         int totalCuttingInMeters = totalCuttingLength / 1000;
-        BigDecimal pricePerUnit = new BigDecimal("3.5");
+        CuttingTypeEnum cuttingTypeEnum = boardList.stream().findAny()
+                .map(board -> CuttingTypeEnum.getByBoardThickness(board.getBoardThickness()))
+                .orElse(CuttingTypeEnum.NORMAL_LESS_THAN_20);
+
 
         return CuttingDto.builder()
-                .name(JobTypeEnum.BOARD_CUTTING.getTranslationKey())
-                .pricePerUnit(pricePerUnit) //TODO pobieranie z bazy
+                .category(JobCategoryEnum.BOARD_CUTTING.getCategory())
+                .type(cuttingTypeEnum.getType())
                 .quantity(totalCuttingInMeters)
-                .quantityUnit("mb") //todo tez z bazy ?
-                .totalPrice(pricePerUnit.multiply(new BigDecimal(totalCuttingInMeters)))
                 .build();
 
     }

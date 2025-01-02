@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementEntity;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementId;
 
 import java.math.BigDecimal;
 
@@ -25,9 +24,9 @@ public class ScrapedElementFacade {
                 });
     }
 
-    public ScrapedElementDto getScrapedElementById(ScrapedElementId id) {
-        return scrapedElementService.getScrapedElementById(id);
+    public ScrapedElementDto getScrapedElementById(String category, String key) {
+
+        return scrapedElementService.getScrapedElementById(category, key);
     }
 }
-//TODO
-//dac enumy zamiast stringow w  scrapedElementId, translaction w obiektach, glownie w enumach, wrzucenie do bazy linków z selectorami
+//TODO wrzucenie do bazy linków z selectorami
