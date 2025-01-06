@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import pl.lucki.furniture_api.domain.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 
 @Data
 @Builder

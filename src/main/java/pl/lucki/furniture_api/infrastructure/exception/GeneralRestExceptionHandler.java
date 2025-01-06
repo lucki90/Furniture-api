@@ -14,13 +14,16 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String VALIDATION_EXCEPTION = "Validation exception";
+    private static final String MESSAGE_PIPE = "|message=";
+    private static final String ERROR_ID_PIPE = "|errorId=";
+    private static final String HTTP_STATUS_PIPE = "|httpStatus=";
 
     @ExceptionHandler({
             Exception.class
     })
     public ResponseEntity<Object> badRequestException(RuntimeException ex, WebRequest request) {
         StringBuilder stringBuilder = new StringBuilder();
-        log.error(stringBuilder.append("|message=").append(ex.getMessage()).toString(), ex);
+        log.error(stringBuilder.append(MESSAGE_PIPE).append(ex.getMessage()).toString(), ex);
         return handleExceptionInternal(ex, ex.getMessage(), new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
     }
 
@@ -43,9 +46,9 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     })
     public ResponseEntity<Object> handleValidationException(BaseIdException ex, WebRequest request) {
         StringBuilder stringBuilder = new StringBuilder();
-        log.error(stringBuilder.append("|errorId=").append(ex.getErrorId())
-                        .append("|message=").append(ex.getMessage())
-                        .append("|httpStatus=").append(HttpStatus.NOT_ACCEPTABLE.name())
+        log.error(stringBuilder.append(ERROR_ID_PIPE).append(ex.getErrorId())
+                        .append(MESSAGE_PIPE).append(ex.getMessage())
+                        .append(HTTP_STATUS_PIPE).append(HttpStatus.NOT_ACCEPTABLE.name())
                         .toString(),
                 ex);
 
@@ -62,9 +65,9 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
 
     private ResponseEntity<Object> handleException(BaseIdException ex, WebRequest request, HttpStatus status) {
         StringBuilder stringBuilder = new StringBuilder();
-        log.error(stringBuilder.append("|errorId=").append(ex.getErrorId())
-                        .append("|message=").append(ex.getMessage())
-                        .append("|httpStatus=").append(status.name())
+        log.error(stringBuilder.append(ERROR_ID_PIPE).append(ex.getErrorId())
+                        .append(MESSAGE_PIPE).append(ex.getMessage())
+                        .append(HTTP_STATUS_PIPE).append(status.name())
                         .toString(),
                 ex);
 

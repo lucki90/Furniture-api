@@ -20,14 +20,6 @@ public class WebScrapingService {
     private static final char COMA = ',';
     private static final char DOT = '.';
 
-    //todo dodac scheduler ktory raz w tygodniu pobierze ceny i zapisze w bazie
-//przykladowa strona pobierajaca cene silownika gazowego
-//        String url ="https://bimeb.pl/pl/p/Podnosnik-gazowy-GTV-50N-ze-spowalniaczem-antracyt/10872";
-//        String selector= ".price";
-//        webScrapingService.findPriceByFirstSelector(url, ".main-price");
-
-    private ScrapedElementService scrapedElementService;
-
     public BigDecimal getPriceByFirstSelector(String url, String selector) {
         return findPriceByFirstSelector(url, selector)
                 .map(this::extractPrice)

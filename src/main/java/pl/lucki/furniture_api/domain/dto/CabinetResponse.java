@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 
@@ -21,7 +22,7 @@ import java.util.Set;
 @JsonTypeName(value = "cabinet")
 public class CabinetResponse {
 
-    private Set<FurnitureBoard> boardList = new HashSet<>();
+    private Set<BoardDto> boardList = new HashSet<>();
     private BigDecimal boardTotalCost;
     private Set<ComponentDto> componentList = new HashSet<>();
     private BigDecimal componentTotalCost;

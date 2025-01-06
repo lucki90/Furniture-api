@@ -10,4 +10,8 @@ import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 @SuperBuilder
 public class CuttingDto extends JobDto {
 
+    private String material;
+    private String color;
+    private int thickness;
+
 }

@@ -6,6 +6,7 @@ import lombok.experimental.SuperBuilder;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @EqualsAndHashCode
@@ -13,9 +14,10 @@ import java.math.BigDecimal;
 public abstract class JobDto {
     private String category;
     private String type;
+    private List<String> additionalInfo;
     private ScrapedElementDto scrapedElement;
     @EqualsAndHashCode.Exclude
-    private int quantity;
+    private double quantity;
     @EqualsAndHashCode.Exclude
     private BigDecimal totalPrice;
 

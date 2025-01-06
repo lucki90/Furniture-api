@@ -39,46 +39,52 @@ public class Sheet {
         int cuttingLength = 0;
 
         // Dla każdego prostokąta, sprawdź krawędzie i dodaj cięcia, które nie są współdzielone
-        for (RectanglePlacement rect1 : placedRectangles) {
-            Rectangle r1 = rect1.getRectangle();
-            int x1 = rect1.getCoordinateX();
-            int y1 = rect1.getCoordinateY();
+        for (RectanglePlacement placement1 : placedRectangles) {
+            Rectangle rectangle1 = placement1.getRectangle();
+            int placement1CoordinateX = placement1.getCoordinateX();
+            int placement1CoordinateY = placement1.getCoordinateY();
 
             // Krawędzie prostokąta
-            int top = r1.getWidth();  // Górna krawędź
-            int left = r1.getHeight(); // Lewa krawędź
-            int bottom = r1.getWidth(); // Dolna krawędź
-            int right = r1.getHeight(); // Prawa krawędź
+            int topEdge = rectangle1.getWidth();  // Górna krawędź
+            int leftEddge = rectangle1.getHeight(); // Lewa krawędź
+            int bottomEdge = rectangle1.getWidth(); // Dolna krawędź
+            int rightEdge = rectangle1.getHeight(); // Prawa krawędź
 
             // Sprawdzanie wspólnych krawędzi z innymi prostokątami
-            for (RectanglePlacement rect2 : placedRectangles) {
-                if (rect1 == rect2) continue;
+            for (RectanglePlacement placement2 : placedRectangles) {
+                if (placement1 == placement2) {
+                    continue;
+                }
 
-                Rectangle r2 = rect2.getRectangle();
-                int x2 = rect2.getCoordinateX();
-                int y2 = rect2.getCoordinateY();
+                Rectangle rectangle2 = placement2.getRectangle();
+                int placement2CoordinateX = placement2.getCoordinateX();
+                int placement2CoordinateY = placement2.getCoordinateY();
 
                 // Górna krawędź wspólna
-                if (x1 == x2 && y1 == y2 + r2.getHeight()) {
-                    top = 0; // Krawędź już przecięta
-                }
+                topEdge = getEdge(placement1CoordinateX, placement2CoordinateX, placement1CoordinateY,
+                        placement2CoordinateY + rectangle2.getHeight(), topEdge);
                 // Lewa krawędź wspólna
-                if (y1 == y2 && x1 == x2 + r2.getWidth()) {
-                    left = 0;
-                }
+                leftEddge = getEdge(placement1CoordinateY, placement2CoordinateY, placement1CoordinateX,
+                        placement2CoordinateX + rectangle2.getWidth(), leftEddge);
                 // Dolna krawędź wspólna
-                if (x1 == x2 && y1 + r1.getHeight() == y2) {
-                    bottom = 0;
-                }
+                bottomEdge = getEdge(placement1CoordinateX, placement2CoordinateX,
+                        placement1CoordinateY + rectangle1.getHeight(), placement2CoordinateY, bottomEdge);
                 // Prawa krawędź wspólna
-                if (y1 == y2 && x1 + r1.getWidth() == x2) {
-                    right = 0;
-                }
+                rightEdge = getEdge(placement1CoordinateY, placement2CoordinateY,
+                        placement1CoordinateX + rectangle1.getWidth(), placement2CoordinateX, rightEdge);
             }
-            cuttingLength += top + left + bottom + right;
+            cuttingLength += topEdge + leftEddge + bottomEdge + rightEdge;
         }
 
         return cuttingLength;
+    }
+
+    private static int getEdge(int cordinate1, int coordinate2, int coordinate3, int coordinate4, int calculatedEdge) {
+        if (cordinate1 == coordinate2
+                && coordinate3 == coordinate4) {
+            calculatedEdge = 0; // Krawędź już przecięta
+        }
+        return calculatedEdge;
     }
 
 }

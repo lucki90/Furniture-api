@@ -17,12 +17,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class TranslationService {
 
-    private static final String DOT = ".";
     private static final String EXCEPTION_MESSAGE = "Error loading translation files";
     private static final String FAIL_TO_LOAD_TRANSLATION_MSG = "Failed to load translation file. Will try load default translation file.|lang=";
-    private static final List<String> DEFAULT_PREFIX_LIST = List.of("GENERAL", "VeneerModelEnum",
-            "ComponentTypeEnum", "ComponentCategoryEnum", "JobCategoryEnum",
-            "BoardNameEnum", "JobTypeEnum"); //TODO jakos inaczej to rozwiązać
     private final MessageSource messageSource;
 
     @Value("${translation.default.path}")
@@ -37,8 +33,7 @@ public class TranslationService {
 
         // Filter properties with the given prefix
         translations = props.stringPropertyNames().stream()
-                .filter(key -> key.startsWith(prefix + DOT)
-                        || DEFAULT_PREFIX_LIST.stream().anyMatch(key::startsWith))
+                .filter(key -> key.startsWith(prefix))
                 .collect(Collectors.toMap(key -> key, key -> messageSource.getMessage(key, null, locale), (a, b) -> b));
 
         return translations;
@@ -65,5 +60,18 @@ public class TranslationService {
         return props;
     }
 
+    public Map<String, String> getTranslation(String lang, List<String> prefixes) {
+        Locale locale = Locale.forLanguageTag(lang);
+        Map<String, String> translations;
 
+        // Load all properties
+        Properties props = getProperties(lang);
+
+        // Filter properties with the given prefix
+        translations = props.stringPropertyNames().stream()
+                .filter(key -> prefixes.stream().anyMatch(key::startsWith))
+                .collect(Collectors.toMap(key -> key, key -> messageSource.getMessage(key, null, locale), (a, b) -> b));
+
+        return translations;
+    }
 }
