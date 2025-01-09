@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 @EqualsAndHashCode
 @SuperBuilder
-public abstract class JobDto {
+public abstract class JobDto implements Comparable<JobDto> {
     private String category;
     private String type;
     private List<String> additionalInfo;
@@ -21,4 +21,28 @@ public abstract class JobDto {
     @EqualsAndHashCode.Exclude
     private BigDecimal totalPrice;
 
+    @Override
+    public int compareTo(JobDto other) {
+
+        Integer compared = compareString(this.category, other.category);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = compareString(this.type, other.type);
+        return compared;
+    }
+
+    private Integer compareString(String el1, String el2) {
+        if (el1 == null && el2 != null) {
+            return -1;
+        }
+        if (el1 != null && el2 == null) {
+            return 1;
+        }
+        if (el1 != null) {
+            return el1.compareTo(el2);
+        }
+        return 0;
+    }
 }

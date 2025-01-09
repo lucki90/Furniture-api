@@ -9,10 +9,19 @@ import java.util.List;
 @Builder
 @Data
 public class Sheet {
-
-    private final int width;
-    private final int height;
-    private final List<RectanglePlacement> placedRectangles = new ArrayList<>();
+    private static final int MAX_SHEET_LENGTH = 2800;
+    private static final int MAX_SHEET_WIDTH = 2070;
+    private static final int HALF_SHEET_LENGTH = 1400;
+    private static final int HALF_SHEET_WIDTH = 1035;
+    private static final int[][] AVAILABLE_SHEET_SIZES = new int[][]{
+            {MAX_SHEET_WIDTH, MAX_SHEET_LENGTH},
+            {HALF_SHEET_WIDTH, MAX_SHEET_LENGTH},
+            {MAX_SHEET_WIDTH, HALF_SHEET_LENGTH},
+            {HALF_SHEET_WIDTH, HALF_SHEET_LENGTH}
+    };
+    private int width;
+    private int height;
+    private List<RectanglePlacement> placedRectangles = new ArrayList<>();
 
     public boolean placeRectangle(Rectangle rectangle) {
         for (int x = 0; x <= width - rectangle.getWidth(); x++) {
@@ -38,15 +47,21 @@ public class Sheet {
     public int calculateCuttingLength() {
         int cuttingLength = 0;
 
-        // Dla każdego prostokąta, sprawdź krawędzie i dodaj cięcia, które nie są współdzielone
+        // 1. Dodaj cięcia brzegów formatki (4 mm od każdej krawędzi)
+        // Cięcie dolnej krawędzi (poziome)
+        cuttingLength += height; // Pełna długość formatki
+        // Cięcie prawej krawędzi (pionowe)
+        cuttingLength += width; // Pełna szerokość formatki
+
+        // 2. Oblicz cięcia wewnętrzne potrzebne do wycięcia prostokątów
         for (RectanglePlacement placement1 : placedRectangles) {
             Rectangle rectangle1 = placement1.getRectangle();
-            int placement1CoordinateX = placement1.getCoordinateX();
-            int placement1CoordinateY = placement1.getCoordinateY();
+            int placement1X = placement1.getCoordinateX();
+            int placement1Y = placement1.getCoordinateY();
 
             // Krawędzie prostokąta
-            int topEdge = rectangle1.getWidth();  // Górna krawędź
-            int leftEddge = rectangle1.getHeight(); // Lewa krawędź
+            int topEdge = rectangle1.getWidth();   // Górna krawędź
+            int leftEdge = rectangle1.getHeight(); // Lewa krawędź
             int bottomEdge = rectangle1.getWidth(); // Dolna krawędź
             int rightEdge = rectangle1.getHeight(); // Prawa krawędź
 
@@ -57,23 +72,25 @@ public class Sheet {
                 }
 
                 Rectangle rectangle2 = placement2.getRectangle();
-                int placement2CoordinateX = placement2.getCoordinateX();
-                int placement2CoordinateY = placement2.getCoordinateY();
+                int placement2X = placement2.getCoordinateX();
+                int placement2Y = placement2.getCoordinateY();
 
                 // Górna krawędź wspólna
-                topEdge = getEdge(placement1CoordinateX, placement2CoordinateX, placement1CoordinateY,
-                        placement2CoordinateY + rectangle2.getHeight(), topEdge);
+                topEdge = getEdge(placement1X, placement2X, placement1Y,
+                        placement2Y + rectangle2.getHeight(), topEdge);
                 // Lewa krawędź wspólna
-                leftEddge = getEdge(placement1CoordinateY, placement2CoordinateY, placement1CoordinateX,
-                        placement2CoordinateX + rectangle2.getWidth(), leftEddge);
+                leftEdge = getEdge(placement1Y, placement2Y, placement1X,
+                        placement2X + rectangle2.getWidth(), leftEdge);
                 // Dolna krawędź wspólna
-                bottomEdge = getEdge(placement1CoordinateX, placement2CoordinateX,
-                        placement1CoordinateY + rectangle1.getHeight(), placement2CoordinateY, bottomEdge);
+                bottomEdge = getEdge(placement1X, placement2X,
+                        placement1Y + rectangle1.getHeight(), placement2Y, bottomEdge);
                 // Prawa krawędź wspólna
-                rightEdge = getEdge(placement1CoordinateY, placement2CoordinateY,
-                        placement1CoordinateX + rectangle1.getWidth(), placement2CoordinateX, rightEdge);
+                rightEdge = getEdge(placement1Y, placement2Y,
+                        placement1X + rectangle1.getWidth(), placement2X, rightEdge);
             }
-            cuttingLength += topEdge + leftEddge + bottomEdge + rightEdge;
+//todo dokonczyc testy wyliczania ciec, optymalizacji formatek i wyliczania odpadow
+            // Dodaj cięcia dla tego prostokąta
+            cuttingLength += topEdge + leftEdge + bottomEdge + rightEdge;
         }
 
         return cuttingLength;
@@ -87,4 +104,65 @@ public class Sheet {
         return calculatedEdge;
     }
 
+    public int calculateWasteArea() {
+        int usedArea = getUsedArea();
+        return (width * height) - usedArea;
+    }
+
+    private int getUsedArea() {
+        return placedRectangles.stream()
+                .mapToInt(placement -> placement.getRectangle().getWidth() * placement.getRectangle().getHeight())
+                .sum();
+    }
+
+    public void optimizeSheetSizes() {
+        // Predefined smaller sheet sizes
+            int requiredWidth = calculateUsedWidth();
+            int requiredHeight = calculateUsedHeight();
+
+            int optimalWidth = width;
+            int optimalHeight = height;
+            int optimalCuttingLength = calculateCuttingLength();
+
+            // Find the smallest sheet that fits the required dimensions
+            for (int[] size : AVAILABLE_SHEET_SIZES) {
+                int smallerWidth = size[0];
+                int smallerHeight = size[1];
+
+                // Check if the smaller format fits the rectangles
+                if (requiredWidth <= smallerWidth && requiredHeight <= smallerHeight || (requiredWidth <= smallerHeight && requiredHeight <= smallerWidth)) {
+                    // Update optimal dimensions if this format is smaller
+                    if (smallerWidth * smallerHeight <= optimalWidth * optimalHeight) {
+                        int actualSheetCuttingLength =Sheet.builder()
+                                .width(smallerWidth)
+                                .height(smallerHeight)
+                                .placedRectangles(this.placedRectangles).build()
+                                .calculateCuttingLength();
+                        if (optimalCuttingLength > actualSheetCuttingLength){
+                        optimalWidth = smallerWidth;
+                        optimalHeight = smallerHeight;
+                        optimalCuttingLength = actualSheetCuttingLength;
+                        }
+                    }
+
+            }
+        }
+        this.setWidth(optimalWidth);
+        this.setHeight(optimalHeight);
+
+    }
+
+    private int calculateUsedWidth() {
+        return this.getPlacedRectangles().stream()
+                .mapToInt(placement -> placement.getCoordinateX() + placement.getRectangle().getWidth())
+                .max()
+                .orElse(0);
+    }
+
+    private int calculateUsedHeight() {
+        return this.getPlacedRectangles().stream()
+                .mapToInt(placement -> placement.getCoordinateY() + placement.getRectangle().getHeight())
+                .max()
+                .orElse(0);
+    }
 }

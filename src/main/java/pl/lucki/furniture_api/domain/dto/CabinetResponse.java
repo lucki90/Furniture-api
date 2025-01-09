@@ -11,8 +11,8 @@ import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
 @Data
 @Builder
@@ -22,11 +22,11 @@ import java.util.Set;
 @JsonTypeName(value = "cabinet")
 public class CabinetResponse {
 
-    private Set<BoardDto> boardList = new HashSet<>();
+    private Set<BoardDto> boards = new TreeSet<>();
     private BigDecimal boardTotalCost;
-    private Set<ComponentDto> componentList = new HashSet<>();
+    private Set<ComponentDto> components = new TreeSet<>();
     private BigDecimal componentTotalCost;
-    private Set<JobDto> jobsList = new HashSet<>();
+    private Set<JobDto> jobs = new TreeSet<>();
     private BigDecimal jobTotalCost;
     private BigDecimal summaryCosts;
 

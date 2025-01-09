@@ -43,7 +43,6 @@ public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
                 .quantity(HingeCalculator.hingeQuantityCalc(frontBoard.getSideX(), frontBoard.getSideY(),
                         cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))
                 .build();
-        hinge.setScrapedElement(scrapedElementFacade.getScrapedElementById(ComponentCategoryEnum.HINGE.name(), hinge.getModel()));
 
         componentList.add(hinge);
 

@@ -41,11 +41,11 @@ class AloneStandingCabinetServiceTest {
 
         // then
         assertThat(response).isNotNull();
-        assertThat(response.getBoardList()).hasSize(7);
-        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.SIDE_NAME.getKey()));
-        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.WREATH_NAME.getKey()));
-        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()));
-        assertThat(response.getBoardList()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.SHELF_NAME.getKey()));
+        assertThat(response.getBoards()).hasSize(7);
+        assertThat(response.getBoards()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.SIDE_NAME.getKey()));
+        assertThat(response.getBoards()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.WREATH_NAME.getKey()));
+        assertThat(response.getBoards()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()));
+        assertThat(response.getBoards()).anyMatch(board -> board.getBoardName().equals(BoardNameEnum.SHELF_NAME.getKey()));
     }
 
 //    @Test

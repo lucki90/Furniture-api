@@ -1,15 +1,18 @@
 package pl.lucki.furniture_api.domain.jobs.cutting;
 
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.jobs.JobCategoryEnum;
+import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -17,22 +20,15 @@ public class OptimalCuttingCalculator {
 
     private static final int MAX_SHEET_LENGTH = 2800;
     private static final int MAX_SHEET_WIDTH = 2070;
-    private static final int HALF_SHEET_LENGTH = 1400;
-    private static final int HALF_SHEET_WIDTH = 1035;
-    private static final int SURPLUS = 26;
-    private static final Rectangle QUARTER_SHEET = new Rectangle(HALF_SHEET_LENGTH - SURPLUS, HALF_SHEET_WIDTH - SURPLUS);
-    private static final Rectangle HALF_SHEET = new Rectangle(HALF_SHEET_LENGTH - SURPLUS, MAX_SHEET_WIDTH - SURPLUS);
-    private static final Rectangle BIG_SHEET = new Rectangle(MAX_SHEET_LENGTH - SURPLUS, MAX_SHEET_WIDTH - SURPLUS);
     private static final String COLOR_KEY = "GENERAL.color.";
     private static final String MATERIAL_KEY = "GENERAL.material.";
     private static final String MM = " mm";
-    private final List<Rectangle> availableSheets = Arrays.asList(QUARTER_SHEET, HALF_SHEET, BIG_SHEET);
 
     /**
      * Przygotowuje obiekt CuttingDto zawierajacy calkowita dlugosc cięć i cene
      */
-    //todo zwrocic ilosc odpadu za ktory placimy /// dodac info, ze mozna znalezc firme ktora robi bez odpadu
-    public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet) {
+    //todo czy dla hdf tez liczyc odpad ? /// dodac info, ze mozna znalezc firme ktora robi bez odpadu
+    public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
         List<CuttingDto> cuttingDtoList = new ArrayList<>();
         Map<BoardGroupingKey, List<BoardDto>> boardsMap = boardSet.stream()
                 .flatMap(board -> Collections.nCopies(board.getQuantity(), board).stream())
@@ -41,8 +37,10 @@ public class OptimalCuttingCalculator {
                 ));
 
         boardsMap.forEach((key, boardDtoList) -> {
-            int totalCuttingLength = calculateTotalCuttingLength(packRectangles(boardDtoList));
-            double totalCuttingInMeters = (double) totalCuttingLength / 1000;
+            List<Sheet> usedSheets = packRectangles(boardDtoList);
+            int totalCuttingLength = calculateTotalCuttingLength(usedSheets);
+            //zaokraglenie w gore do pelnego metra - tak licza hurtownie
+            double totalCuttingInMeters = BigDecimal.valueOf(totalCuttingLength).divide(BigDecimal.valueOf(1000), 0, RoundingMode.CEILING).doubleValue();
             CuttingTypeEnum cuttingTypeEnum = CuttingTypeEnum.getByBoardThickness(key.boardThickness());
             cuttingDtoList.add(
                     CuttingDto.builder()
@@ -57,6 +55,29 @@ public class OptimalCuttingCalculator {
                             .material(key.material())
                             .color(key.color())
                             .build()
+            );
+            //todo spraqwdzic czy obliczanie formatek i odpadów dziala poprawnie
+            BigDecimal sheetWastePrice = boardDtoList.stream()
+                    .filter(boardDto -> boardDto.getScrapedElement() != null && boardDto.getScrapedElement().getPrice() != null)
+                    .map(boardDto -> boardDto.getScrapedElement().getPrice())
+                    .findFirst().orElse(BigDecimal.ZERO);
+
+            double wasteArea = BigDecimal.valueOf(calculateTotalWasteArea(usedSheets))
+                    .divide(new BigDecimal(1000000), 6, RoundingMode.HALF_UP)
+                    .setScale(2, RoundingMode.HALF_UP).doubleValue();
+            componentSet.add(SheetWasteDto.builder()
+                    .category(ComponentCategoryEnum.SHEET_WASTE.getKey())
+                    .model(MATERIAL_KEY + key.material())
+                    .quantity(wasteArea)
+                    .additionalInfo(Arrays.asList(key.boardThickness() + MM,
+                            COLOR_KEY + key.color()
+                    ))
+                    .scrapedElement(ScrapedElementDto.builder()
+                            .price(sheetWastePrice)
+                            .unit("m2")
+                            .build())
+                    .totalPrice(sheetWastePrice.multiply(BigDecimal.valueOf(wasteArea)))
+                    .build()
             );
         });
 
@@ -81,48 +102,28 @@ public class OptimalCuttingCalculator {
         List<Sheet> usedSheets = new ArrayList<>();
 
         for (Rectangle rectangle : rectangles) {
-            boolean placed = false;
-
-            for (Rectangle sheetSize : availableSheets.stream()
-                    .sorted(Comparator.comparingInt(s -> s.getWidth() * s.getHeight()))
-                    .toList()) {
-                placed = tryPlaceRectangleOnSheets(usedSheets, rectangle, sheetSize);
-                if (placed) break;
-            }
+            boolean placed = usedSheets.stream().anyMatch(sheet -> sheet.placeRectangle(rectangle));
 
             if (!placed) {
-                throw new IllegalArgumentException("Cannot fit rectangle " + rectangle + " on any sheet.");
+                Sheet newSheet = new Sheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH, new ArrayList<>());
+                if (newSheet.placeRectangle(rectangle)) {
+                    usedSheets.add(newSheet);
+                } else {
+                    throw new IllegalArgumentException("Rectangle " + rectangle + " is too large to fit on a single sheet.");
+                }
             }
         }
 
+        usedSheets.forEach(Sheet::optimizeSheetSizes);
         return usedSheets;
     }
 
-    private boolean tryPlaceRectangleOnSheets(List<Sheet> usedSheets, Rectangle rectangle, Rectangle sheetSize) {
-        Optional<Sheet> existingSheet = findExistingSheet(usedSheets, sheetSize, rectangle);
-        if (existingSheet.isPresent()) return true;
 
-        Sheet newSheet = createNewSheet(sheetSize, rectangle);
-        if (newSheet != null) {
-            usedSheets.add(newSheet);
-            return true;
-        }
-        return false;
-    }
-
-    private Optional<Sheet> findExistingSheet(List<Sheet> usedSheets, Rectangle sheetSize, Rectangle rectangle) {
-        return usedSheets.stream()
-                .filter(sheet -> sheet.getWidth() == sheetSize.getWidth() && sheet.getHeight() == sheetSize.getHeight())
-                .filter(sheet -> sheet.placeRectangle(rectangle))
-                .findFirst();
-    }
-
-    private Sheet createNewSheet(Rectangle sheetSize, Rectangle rectangle) {
-        Sheet newSheet = new Sheet(sheetSize.getWidth(), sheetSize.getHeight());
-        if (newSheet.placeRectangle(rectangle)) {
-            return newSheet;
-        }
-        return null;
+    //TODO odpad tylko dla plyty wiorowej i moze hdf ?
+    public int calculateTotalWasteArea(List<Sheet> sheets) {
+        return sheets.stream()
+                .mapToInt(Sheet::calculateWasteArea)
+                .sum();
     }
 
     private List<Rectangle> convertBoardToRectangleList(List<BoardDto> boardList) {

@@ -13,9 +13,9 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedEleme
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -40,17 +40,19 @@ public class ComponentService {
     public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, ScrapedElementFacade scrapedElementFacade) {
         componentSet.forEach(componentDto ->
                 {
-                    componentDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(componentDto.getCategory(), componentDto.getModel()));
-                    if (componentDto.getScrapedElement().getPrice() != null) {
-                        componentDto.setTotalPrice(componentDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(componentDto.getQuantity()))
-                                .setScale(2, RoundingMode.HALF_UP));
+                    if (componentDto.getScrapedElement() == null) {
+                        componentDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(componentDto.getCategory(), componentDto.getModel()));
+                        if (componentDto.getScrapedElement().getPrice() != null) {
+                            componentDto.setTotalPrice(componentDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(componentDto.getQuantity()))
+                                    .setScale(2, RoundingMode.HALF_UP));
+                        }
                     }
                 }
         );
     }
 
     public Set<ComponentDto> sumDuplicatesAndCastToSet(List<ComponentDto> componentList) {
-        Set<ComponentDto> componentSet = new HashSet<>();
+        Set<ComponentDto> componentSet = new TreeSet<>();
         componentList.stream().filter(component -> componentSet.stream()
                         .noneMatch(item -> item.equals(component)))
                 .forEach(component -> {

@@ -8,7 +8,7 @@ CREATE TABLE scraped_element
     url          TEXT,
     url_selector TEXT,
     price        DECIMAL(12, 2),
-    unit         VARCHAR(10),
+    unit         VARCHAR(50),
     created      TIMESTAMP   NOT NULL DEFAULT NOW(),
     updated      TIMESTAMP   NOT NULL DEFAULT NOW(),
     PRIMARY KEY (category, key),

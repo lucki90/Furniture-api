@@ -10,6 +10,7 @@ public enum ComponentCategoryEnum {
     SHELF_SUPPORT("ComponentCategoryEnum.SHELF_SUPPORT"),
     DRAWER("ComponentCategoryEnum.DRAWER"),
     VENEER("ComponentCategoryEnum.VENEER"),
+    SHEET_WASTE("ComponentCategoryEnum.SHEET_WASTE"),
     LIFT("ComponentCategoryEnum.LIFT");
 
     private final String key;

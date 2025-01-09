@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @Data
 @EqualsAndHashCode
 @Builder
-public class BoardDto {
+public class BoardDto implements Comparable<BoardDto> {
 
     @EqualsAndHashCode.Exclude
     private int quantity;
@@ -27,4 +27,38 @@ public class BoardDto {
     private ScrapedElementDto scrapedElement;
     @EqualsAndHashCode.Exclude
     private BigDecimal totalPrice;
+
+    @Override
+    public int compareTo(BoardDto other) {
+        Integer compared = compareString(this.material, other.material);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = Integer.compare(this.boardThickness, other.boardThickness);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = compareString(this.color, other.color);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = compareString(this.boardName, other.boardName);
+        return compared;
+    }
+
+    private Integer compareString(String el1, String el2) {
+        if (el1 == null && el2 != null) {
+            return -1;
+        }
+        if (el1 != null && el2 == null) {
+            return 1;
+        }
+        if (el1 != null) {
+            return el1.compareTo(el2);
+        }
+        return 0;
+    }
 }

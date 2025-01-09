@@ -16,9 +16,9 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedEleme
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.HDF_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_NAME;
@@ -61,9 +61,10 @@ public class BoardService {
         {
             board.setScrapedElement(scrapedElementFacade.getScrapedElementById(board.getMaterial() + DASH + board.getBoardThickness(), board.getColor() + DASH + board.isVarnished()));
             if (board.getScrapedElement().getPrice() != null) {
-                board.setTotalPrice(
-                        new BigDecimal(board.getSideX() * board.getSideY()).divide(new BigDecimal(1000000), 6, RoundingMode.HALF_UP)
+                board.setTotalPrice(BigDecimal.valueOf(board.getSideX()).divide(new BigDecimal(1000), 3, RoundingMode.HALF_UP)
+                                .multiply(BigDecimal.valueOf(board.getSideY()).divide(new BigDecimal(1000), 3, RoundingMode.HALF_UP))
                                 .multiply(new BigDecimal(board.getQuantity()))
+                                .multiply(board.getScrapedElement().getPrice())
                                 .setScale(2, RoundingMode.HALF_UP));
 
             }
@@ -71,7 +72,7 @@ public class BoardService {
     }
 
     private Set<BoardDto> sumDuplicatesAndCastToSet(List<BoardDto> boardList) {
-        Set<BoardDto> boardSet = new HashSet<>();
+        Set<BoardDto> boardSet = new TreeSet<>();
         boardList.stream().filter(board -> boardSet.stream()
                 .noneMatch(item -> item.equals(board))).forEach(board -> {
             BoardDto mapped = BoardDto.builder().build();

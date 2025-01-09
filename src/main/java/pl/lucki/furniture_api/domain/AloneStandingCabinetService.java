@@ -56,7 +56,7 @@ public class AloneStandingCabinetService {
         List<JobDto> jobList = new ArrayList<>();
         Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, scrapedElementFacade);
         Set<ComponentDto> componentSet = componentService.getAllComponents(boardSet, componentList, scrapedElementFacade);
-        Set<JobDto> jobSet = jobService.getAllJobs(jobList, boardSet, scrapedElementFacade);
+        Set<JobDto> jobSet = jobService.getAllJobs(jobList, boardSet, componentSet, scrapedElementFacade);
 
         //zliczenie kosztow symarycznych
         BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
@@ -64,11 +64,11 @@ public class AloneStandingCabinetService {
         BigDecimal jobTotalCost = sumTotalPrices(jobSet.stream().map(JobDto::getTotalPrice));
 
         return CabinetResponse.builder()
-                .boardList(boardSet)
+                .boards(boardSet)
                 .boardTotalCost(boardTotalCost)
-                .componentList(componentSet)
+                .components(componentSet)
                 .componentTotalCost(componentTotalCost)
-                .jobsList(jobSet)
+                .jobs(jobSet)
                 .jobTotalCost(jobTotalCost)
                 .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
                 .build();

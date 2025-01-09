@@ -6,17 +6,44 @@ import lombok.experimental.SuperBuilder;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @EqualsAndHashCode
 @SuperBuilder
-public abstract class ComponentDto {
+public abstract class ComponentDto implements Comparable<ComponentDto> {
     private String category;
     private String model;
     private String info;
     private ScrapedElementDto scrapedElement;
+    private List<String> additionalInfo;
     @EqualsAndHashCode.Exclude
     private double quantity;
     @EqualsAndHashCode.Exclude
     private BigDecimal totalPrice;
+
+    @Override
+    public int compareTo(ComponentDto other) {
+
+        Integer compared = compareString(this.category, other.category);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = compareString(this.model, other.model);
+        return compared;
+    }
+
+    private Integer compareString(String el1, String el2) {
+        if (el1 == null && el2 != null) {
+            return -1;
+        }
+        if (el1 != null && el2 == null) {
+            return 1;
+        }
+        if (el1 != null) {
+            return el1.compareTo(el2);
+        }
+        return 0;
+    }
 }
