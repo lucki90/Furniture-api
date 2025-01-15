@@ -114,7 +114,7 @@ public class OptimalCuttingCalculator {
             }
         }
 
-        usedSheets.forEach(Sheet::optimizeSheetSizes);
+        usedSheets.forEach(Sheet::optimizeSheetSize);
         return usedSheets;
     }
 

@@ -8,6 +8,7 @@ import pl.lucki.furniture_api.domain.board.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportComponent;
+import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportModelEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
@@ -150,6 +151,7 @@ public class BoardService {
         for (int i = 0; i < cabinetRequest.getShelfQuantity(); i++) {
             componentList.add(ShelfSupportComponent.builder()
                     .category(ComponentCategoryEnum.SHELF_SUPPORT.getKey())
+                    .model(ShelfSupportModelEnum.STANDARD.getName())
                     .quantity(4)
                     .build());
 

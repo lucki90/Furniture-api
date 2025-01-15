@@ -4,6 +4,7 @@
 INSERT INTO scraped_element(category, key, price, unit, url_selector, url)
 VALUES ('ComponentCategoryEnum.LIFT', 'GTV_50N', '9.79', 'GENERAL.unit.piece', '.price',
         'https://bimeb.pl/pl/p/Podnosnik-gazowy-GTV-50N-ze-spowalniaczem-antracyt/10872'),
+       ('ComponentCategoryEnum.SHELF_SUPPORT', 'ShelfSupportModelEnum.STANDARD', '8.91', 'GENERAL.unit.piece', '', ''),
        ('ComponentCategoryEnum.HINGE', 'BLUM_STANDARD_QUIET', '8.91', 'GENERAL.unit.piece', '', ''),
        ('JobCategoryEnum.BOARD_CUTTING', 'CuttingTypeEnum.NORMAL_LESS_THAN_20', '3.5', 'm', '', ''),
        ('JobCategoryEnum.BOARD_CUTTING', 'CuttingTypeEnum.NORMAL_MORE_THAN_20', '7.0', 'm', '', ''),

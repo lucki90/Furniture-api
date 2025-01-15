@@ -3,7 +3,6 @@ package pl.lucki.furniture_api.domain.jobs.cutting;
 import lombok.Builder;
 import lombok.Data;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Builder
@@ -21,7 +20,7 @@ public class Sheet {
     };
     private int width;
     private int height;
-    private List<RectanglePlacement> placedRectangles = new ArrayList<>();
+    private List<RectanglePlacement> placedRectangles;
 
     public boolean placeRectangle(Rectangle rectangle) {
         for (int x = 0; x <= width - rectangle.getWidth(); x++) {
@@ -44,6 +43,7 @@ public class Sheet {
         );
     }
 
+    //nie wiem jak zaimplementowac idealne wyliczanie cięć - cięcie jest liczone z lekkim zapasem
     public int calculateCuttingLength() {
         int cuttingLength = 0;
 
@@ -115,7 +115,7 @@ public class Sheet {
                 .sum();
     }
 
-    public void optimizeSheetSizes() {
+    public void optimizeSheetSize() {
         // Predefined smaller sheet sizes
             int requiredWidth = calculateUsedWidth();
             int requiredHeight = calculateUsedHeight();

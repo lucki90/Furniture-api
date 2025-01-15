@@ -30,6 +30,32 @@ public abstract class JobDto implements Comparable<JobDto> {
         }
 
         compared = compareString(this.type, other.type);
+        if (compared != 0) {
+            return compared;
+        }
+
+        return compareLists(other.additionalInfo, compared);
+    }
+
+    private Integer compareLists(List<String> otherList, Integer compared) {
+        if (this.additionalInfo == null && otherList != null) {
+            return -1;
+        }
+        if (this.additionalInfo != null && otherList == null) {
+            return 1;
+        }
+        if (this.additionalInfo != null) {
+            int sizeComparison = Integer.compare(this.additionalInfo.size(), otherList.size());
+            if (sizeComparison != 0) {
+                return sizeComparison;
+            }
+            for (int i = 0; i < this.additionalInfo.size(); i++) {
+                compared = this.additionalInfo.get(i).compareTo(otherList.get(i));
+                if (compared != 0) {
+                    return compared;
+                }
+            }
+        }
         return compared;
     }
 

@@ -16,13 +16,13 @@ public class BoardDto implements Comparable<BoardDto> {
     private int quantity;
     private int sideX;
     private int sideY;
-    private int boardThickness;
+                        private int boardThickness;
     private int veneerX;
     private int veneerY;
-    private String boardName;
-    private String color;
+                    private String boardName;
+                    private String color;
     private String veneerColor;
-    private String material;
+                    private String material;
     private boolean varnished;
     private ScrapedElementDto scrapedElement;
     @EqualsAndHashCode.Exclude
