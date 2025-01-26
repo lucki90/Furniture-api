@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 
 @Data
@@ -16,6 +17,7 @@ import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 @JsonTypeName(value = "cabinet")
 public class CabinetRequest {
 
+    private CabinetTypeEnum cabinetType;
     private int height;
     private int width;
     private int depth;

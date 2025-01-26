@@ -1,8 +1,8 @@
 package pl.lucki.furniture_api.domain.board.front.strategy.door;
 
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
-import pl.lucki.furniture_api.domain.board.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
@@ -21,10 +21,10 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
     @Override
     public void calc(CabinetRequest cabinetRequest,
                      List<BoardDto> resultBordList,
-                     List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
+                     List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade, BoardCalculatorInterface boardCalculator) {
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
-        int frontHeight = BoardCalculator.calcInternalFrontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity);
-        int frontWidth = BoardCalculator.calcInternalSingleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity);
+        int frontHeight = boardCalculator.frontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity);
+        int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity);
         BoardDto frontBoard = BoardDto.builder()
                 .quantity(1)
                 .veneerX(veneerQuantity)

@@ -117,33 +117,33 @@ public class Sheet {
 
     public void optimizeSheetSize() {
         // Predefined smaller sheet sizes
-            int requiredWidth = calculateUsedWidth();
-            int requiredHeight = calculateUsedHeight();
+        int requiredWidth = calculateUsedWidth();
+        int requiredHeight = calculateUsedHeight();
 
-            int optimalWidth = width;
-            int optimalHeight = height;
-            int optimalCuttingLength = calculateCuttingLength();
+        int optimalWidth = width;
+        int optimalHeight = height;
+        int optimalCuttingLength = calculateCuttingLength();
 
-            // Find the smallest sheet that fits the required dimensions
-            for (int[] size : AVAILABLE_SHEET_SIZES) {
-                int smallerWidth = size[0];
-                int smallerHeight = size[1];
+        // Find the smallest sheet that fits the required dimensions
+        for (int[] size : AVAILABLE_SHEET_SIZES) {
+            int smallerWidth = size[0];
+            int smallerHeight = size[1];
 
-                // Check if the smaller format fits the rectangles
-                if (requiredWidth <= smallerWidth && requiredHeight <= smallerHeight || (requiredWidth <= smallerHeight && requiredHeight <= smallerWidth)) {
-                    // Update optimal dimensions if this format is smaller
-                    if (smallerWidth * smallerHeight <= optimalWidth * optimalHeight) {
-                        int actualSheetCuttingLength =Sheet.builder()
-                                .width(smallerWidth)
-                                .height(smallerHeight)
-                                .placedRectangles(this.placedRectangles).build()
-                                .calculateCuttingLength();
-                        if (optimalCuttingLength > actualSheetCuttingLength){
+            // Check if the smaller format fits the rectangles
+            if (requiredWidth <= smallerWidth && requiredHeight <= smallerHeight || (requiredWidth <= smallerHeight && requiredHeight <= smallerWidth)) {
+                // Update optimal dimensions if this format is smaller
+                if (smallerWidth * smallerHeight <= optimalWidth * optimalHeight) {
+                    int actualSheetCuttingLength = Sheet.builder()
+                            .width(smallerWidth)
+                            .height(smallerHeight)
+                            .placedRectangles(this.placedRectangles).build()
+                            .calculateCuttingLength();
+                    if (optimalCuttingLength > actualSheetCuttingLength) {
                         optimalWidth = smallerWidth;
                         optimalHeight = smallerHeight;
                         optimalCuttingLength = actualSheetCuttingLength;
-                        }
                     }
+                }
 
             }
         }

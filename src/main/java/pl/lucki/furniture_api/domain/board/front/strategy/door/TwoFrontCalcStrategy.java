@@ -1,8 +1,8 @@
 package pl.lucki.furniture_api.domain.board.front.strategy.door;
 
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
-import pl.lucki.furniture_api.domain.board.util.BoardCalculator;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
@@ -20,7 +20,7 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
     @Override
     public void calc(CabinetRequest cabinetRequest,
                      List<BoardDto> resultBordList,
-                     List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
+                     List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade, BoardCalculatorInterface boardCalculator) {
 
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         BoardDto frontBoard = BoardDto.builder()
@@ -28,8 +28,8 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
                 .veneerX(veneerQuantity)
                 .veneerY(veneerQuantity)
                 .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
-                .sideX(BoardCalculator.calcInternalFrontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
-                .sideY(BoardCalculator.calcInternalDoubleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
+                .sideX(boardCalculator.frontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
+                .sideY(boardCalculator.doubleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
                 .veneerColor(cabinetRequest.getMaterialRequest().getFrontVeneerColor())
                 .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())

@@ -9,6 +9,7 @@ VALUES ('ComponentCategoryEnum.LIFT', 'GTV_50N', '9.79', 'GENERAL.unit.piece', '
        ('JobCategoryEnum.BOARD_CUTTING', 'CuttingTypeEnum.NORMAL_LESS_THAN_20', '3.5', 'm', '', ''),
        ('JobCategoryEnum.BOARD_CUTTING', 'CuttingTypeEnum.NORMAL_MORE_THAN_20', '7.0', 'm', '', ''),
        ('ComponentCategoryEnum.DRAWER', 'ANTARO | 270 mm', '151.08', 'GENERAL.unit.piece', '', ''),
+       ('ComponentCategoryEnum.DRAWER', 'ANTARO | 450 mm', '151.08', 'GENERAL.unit.piece', '', ''),
        ('MDF_18', 'white_false', '196.44', 'm2', '', ''),
        ('MDF_18', 'white_true', '196.44', 'm2', '', ''),
        ('MDF_16', 'white_true', '196.44', 'm2', '', ''),

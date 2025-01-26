@@ -6,8 +6,7 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum ShelfSupportModelEnum {
-    STANDARD("ShelfSupportModelEnum.STANDARD")
-    ;
+    STANDARD("ShelfSupportModelEnum.STANDARD");
 
     private final String name;
 
