@@ -23,8 +23,8 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
                      List<BoardDto> resultBordList,
                      List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade, BoardCalculatorInterface boardCalculator) {
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
-        int frontHeight = boardCalculator.frontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity);
-        int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity);
+        int frontHeight = boardCalculator.frontHeight(cabinetRequest, veneerQuantity);
+        int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest, veneerQuantity);
         BoardDto frontBoard = BoardDto.builder()
                 .quantity(1)
                 .veneerX(veneerQuantity)
@@ -40,15 +40,6 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
                 .build();
 
         resultBordList.add(frontBoard);
-
-        componentList.add(HingeComponent.builder()
-                .category(ComponentCategoryEnum.HINGE.getKey())
-                .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
-                .quantity(HingeCalculator.hingeQuantityCalc(frontWidth, frontHeight,
-                        cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))
-                .build());
-
-        componentList.add(GasLiftCalculator.calcGTV(frontWidth, frontHeight));
     }
 
 

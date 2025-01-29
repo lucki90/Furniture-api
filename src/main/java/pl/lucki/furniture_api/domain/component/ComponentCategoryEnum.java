@@ -11,6 +11,7 @@ public enum ComponentCategoryEnum {
     DRAWER("ComponentCategoryEnum.DRAWER"),
     VENEER("ComponentCategoryEnum.VENEER"),
     SHEET_WASTE("ComponentCategoryEnum.SHEET_WASTE"),
+    HANGER("ComponentCategoryEnum.HANGER"),
     LIFT("ComponentCategoryEnum.LIFT");
 
     private final String key;

@@ -1,39 +1,41 @@
 package pl.lucki.furniture_api.domain.board.calculator;
 
+import pl.lucki.furniture_api.domain.dto.CabinetRequest;
+
 public interface BoardCalculatorInterface {
     //wewnetrze wymiary
-    int internalWidth(int externalWidth, int thickness);
+    int internalWidth(CabinetRequest request);
 
-    int internalHeight(int externalHeight, int thickness);
+    int internalHeight(CabinetRequest request);
 
-    int internalDepth(int externalDepth, int frontThickness, boolean needBacks);
+    int internalDepth(CabinetRequest request);
 
     //bok szafki
-    int sideHeight(int externalHeight);
+    int sideHeight(CabinetRequest request);
 
-    int sideDepth(int externalDepth, int frontThickness, boolean needBacks);
+    int sideDepth(CabinetRequest request);
 
     //wieniec
-    int wreathWidth(int externalWidth, int thickness);
+    int wreathWidth(CabinetRequest request);
 
-    int wreathDepth(int externalDepth, int frontThickness, boolean needBacks);
+    int wreathDepth(CabinetRequest request);
 
     //polka
-    int shelfWidth(int externalWidth, int thickness);
+    int shelfWidth(CabinetRequest request);
 
-    int shelfDepth(int externalDepth, int frontThickness, boolean needBacks);
+    int shelfDepth(CabinetRequest request);
 
     // 1 front
-    int frontHeight(int externalHeight, int boxThickness, int veneersNumber);
+    int frontHeight(CabinetRequest request, int veneersNumber);
 
-    int singleFrontWidth(int externalWidth, int boxThickness, int veneersNumber);
+    int singleFrontWidth(CabinetRequest request, int veneersNumber);
 
     // 2 fronty
-    int doubleFrontWidth(int externalWidth, int boxThickness, int veneersNumber);
+    int doubleFrontWidth(CabinetRequest request, int veneersNumber);
 
     // szuflada
-    int totalDrawerFrontsHeight(int externalHeight, int boxThickness,
-                                int veneersNumber, int drawerQuantity);
+    int totalDrawerFrontsHeight(CabinetRequest request, int veneerQuantity);
 
-    int backHDF(int external);
+    int backWidthHDF(CabinetRequest request);
+    int backHeightHDF(CabinetRequest request);
 }

@@ -134,8 +134,6 @@ class BoardServiceTest {
         List<BoardDto> boardList = new ArrayList<>();
         BoardCalculatorInterface boardCalculator = Mockito.mock(BoardCalculatorInterface.class);
 
-        when(boardCalculator.sideHeight(200)).thenReturn(200);
-        when(boardCalculator.sideDepth(eq(50), anyInt(), eq(false))).thenReturn(50);
 
         // Act
         boardService.calcFurnitureSide(cabinetRequest, boardList, boardCalculator);

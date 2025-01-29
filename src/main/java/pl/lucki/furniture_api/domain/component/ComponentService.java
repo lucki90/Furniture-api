@@ -5,18 +5,31 @@ import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
+import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
+import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
+import pl.lucki.furniture_api.domain.component.hanger.HangerModelEnum;
+import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
+import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.component.hinge.HingeTypeEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
+import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+
+import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.ONE_DOOR;
+import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.TWO_DOORS;
+import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.UPWARDS;
 
 @Slf4j
 @Service
@@ -29,11 +42,60 @@ public class ComponentService {
         return ModelMapperFactory.getStrictMapper();
     }
 
-    public Set<ComponentDto> getAllComponents(Set<BoardDto> boardSet, List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
+    public Set<ComponentDto> getAllComponents(CabinetRequest cabinetRequest, Set<BoardDto> boardSet, List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
         calculateVeneerLength(boardSet, componentList);
+        calculateHinges(cabinetRequest, boardSet, componentList);
+        calculateHangers(cabinetRequest, componentList);
+        calculateGasLift(cabinetRequest, boardSet, componentList);
+
+        //todo nozki
+
+        //todo uchwyty // kliki
+
         Set<ComponentDto> componentSet = sumDuplicatesAndCastToSet(componentList);
         assignPriceInfoToComponents(componentSet, scrapedElementFacade);
         return componentSet;
+    }
+
+    private static void calculateGasLift(CabinetRequest cabinetRequest, Set<BoardDto> boardSet, List<ComponentDto> componentList) {
+        if (UPWARDS.equals(cabinetRequest.getFrontType())) {
+            boardSet.stream()
+                    .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+                    .forEach(boardDto -> componentList.add(GasLiftCalculator.calcGTV(boardDto.getSideY(), boardDto.getSideX())));
+            //todo dorobic opcje wyboru upward
+        }
+    }
+
+    private void calculateHangers(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
+        if (!cabinetRequest.isHanging()) {
+            return;
+        }
+        //TODO tutaj moglbym liczyc wage szafki jesli za ciezka
+        componentList.add(HangerComponent.builder()
+                .category(ComponentCategoryEnum.HANGER.getKey())
+                .model(HangerModelEnum.BLUM_STANDARD.getName())
+                .quantity(2) //TODO zastanwoic jak rozwiazac liczenie zawieszek dla bardziej skomplikowanych szafek
+                .build());
+
+    }
+
+    private void calculateHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet, List<ComponentDto> componentList) {
+        if (!Arrays.asList(ONE_DOOR, TWO_DOORS, UPWARDS).contains(cabinetRequest.getFrontType())) {
+            return;
+        }
+        boardSet.stream()
+                .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+                .forEach(boardDto -> {
+                    boolean upwards = UPWARDS.equals(cabinetRequest.getFrontType());
+                    componentList.add(HingeComponent.builder()
+                            .category(ComponentCategoryEnum.HINGE.getKey())
+                            .model(HingeTypeEnum.BLUM_STANDARD_QUIET.getName())
+                            .quantity(HingeCalculator.hingeQuantityCalc(
+                                    upwards ? boardDto.getSideY() : boardDto.getSideX(),//in standard sideX=height
+                                    upwards ? boardDto.getSideX() : boardDto.getSideY(),//in standard sideY=width
+                                    cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))
+                            .build());
+                });
     }
 
     //dodanie cen do komponentow

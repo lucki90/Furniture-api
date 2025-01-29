@@ -28,8 +28,8 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
                 .veneerX(veneerQuantity)
                 .veneerY(veneerQuantity)
                 .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
-                .sideX(boardCalculator.frontHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
-                .sideY(boardCalculator.doubleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity))
+                .sideX(boardCalculator.frontHeight(cabinetRequest, veneerQuantity))
+                .sideY(boardCalculator.doubleFrontWidth(cabinetRequest, veneerQuantity))
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
                 .veneerColor(cabinetRequest.getMaterialRequest().getFrontVeneerColor())
                 .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
@@ -40,16 +40,6 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
         IntStream.range(0, 2)
                 .mapToObj(i -> frontBoard)
                 .forEach(resultBordList::add);
-
-        componentList.add(HingeComponent.builder()
-                .category(ComponentCategoryEnum.HINGE.getKey())
-                .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
-                .quantity(IntStream.range(0, 2)
-                        .map(i -> HingeCalculator.hingeQuantityCalc(frontBoard.getSideX(), frontBoard.getSideY(),
-                                cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))
-                        .sum())
-                .build());
     }
-
 
 }

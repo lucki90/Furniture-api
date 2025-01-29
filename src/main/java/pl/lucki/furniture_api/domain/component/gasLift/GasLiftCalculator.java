@@ -48,7 +48,7 @@ public class GasLiftCalculator {
 
         return LiftComponent.builder()
                 .category(ComponentCategoryEnum.LIFT.getKey())
-                .model(LiftTypeEnum.GTV.name())
+                .model(LiftTypeEnum.GTV.name() + "_" + splittedElement[1])
                 .quantity(Integer.parseInt(splittedElement[0]))
                 .force(splittedElement[1])
                 .build();

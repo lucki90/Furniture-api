@@ -25,6 +25,7 @@ import java.util.TreeSet;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.HDF_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SIDE_NAME;
+import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.TOP_WREATH_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.WREATH_NAME;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_THICKNESS;
 
@@ -45,7 +46,7 @@ public class BoardService {
         calcFurnitureSide(cabinetRequest, boardList, boardCalculator);
         calcFurnitureWreath(cabinetRequest, boardList, componentList, boardCalculator);
         getFactoryAndCalcFront(cabinetRequest, boardList, componentList, scrapedElementFacade, boardCalculator);
-        if (cabinetRequest.isNeedBacks()) {//todo jesli hdf to naciecia w płycie? jesli tak to zmieni sie glebokosc plyt i szuflad - wzdłuż 10 cm wycięcia (znaezc wycene uslugi)
+        if (cabinetRequest.isNeedBacks()) {
             calcFurnitureHDF(cabinetRequest, boardList, boardCalculator);
         }
         Set<BoardDto> boardSet = sumDuplicatesAndCastToSet(boardList);
@@ -103,8 +104,8 @@ public class BoardService {
     private void calcFurnitureHDF(CabinetRequest cabinetRequest, List<BoardDto> boardList, BoardCalculatorInterface boardCalculator) {
         BoardDto board = BoardDto.builder()
                 .quantity(1)
-                .sideX(boardCalculator.backHDF(cabinetRequest.getHeight()))
-                .sideY(boardCalculator.backHDF(cabinetRequest.getWidth()))
+                .sideX(boardCalculator.backHeightHDF(cabinetRequest))
+                .sideY(boardCalculator.backWidthHDF(cabinetRequest))
                 .boardThickness(HDF_THICKNESS.getDistance())
                 .color("white")
                 .material(MaterialTypeEnum.HDF.name())
@@ -119,8 +120,8 @@ public class BoardService {
                 .quantity(1)
                 .veneerX(1)
                 .veneerY(2)
-                .sideX(boardCalculator.sideHeight(cabinetRequest.getHeight()))
-                .sideY(boardCalculator.sideDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.isNeedBacks()))
+                .sideX(boardCalculator.sideHeight(cabinetRequest))
+                .sideY(boardCalculator.sideDepth(cabinetRequest))
                 .boardName(SIDE_NAME.getKey())
                 .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
@@ -133,20 +134,37 @@ public class BoardService {
     }
 
     private void calcFurnitureWreath(CabinetRequest cabinetRequest, List<BoardDto> boardList, List<ComponentDto> componentList, BoardCalculatorInterface boardCalculator) {
-        BoardDto board = BoardDto.builder()
+        BoardDto wreath = BoardDto.builder()
                 .quantity(1)
                 .veneerY(1)
                 .veneerX(0)
-                .sideY(boardCalculator.wreathWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness()))
-                .sideX(boardCalculator.wreathDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.isNeedBacks()))
+                .sideY(boardCalculator.wreathWidth(cabinetRequest))
+                .sideX(boardCalculator.wreathDepth(cabinetRequest))
                 .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
                 .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
                 .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
                 .boardName(WREATH_NAME.getKey())
                 .build();
-        boardList.add(board);
-        boardList.add(board);
+        boardList.add(wreath);
+
+        if (cabinetRequest.isCoveredWithCounterTop()) {
+            BoardDto topWreath = BoardDto.builder()
+                    .quantity(2)
+                    .veneerY(2)
+                    .veneerX(0)
+                    .sideY(boardCalculator.wreathWidth(cabinetRequest))
+                    .sideX(80)
+                    .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
+                    .color(cabinetRequest.getMaterialRequest().getBoxColor())
+                    .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
+                    .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+                    .boardName(TOP_WREATH_NAME.getKey())
+                    .build();
+            boardList.add(topWreath);
+        } else {
+            boardList.add(wreath);
+        }
 
         calcFurnitureShelf(cabinetRequest, boardList, componentList, boardCalculator);
     }
@@ -163,8 +181,8 @@ public class BoardService {
                     .quantity(1)
                     .veneerY(1)
                     .veneerX(0)
-                    .sideY(boardCalculator.shelfWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness()))
-                    .sideX(boardCalculator.shelfDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.isNeedBacks()))
+                    .sideY(boardCalculator.shelfWidth(cabinetRequest))
+                    .sideX(boardCalculator.shelfDepth(cabinetRequest))
                     .boardThickness(cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                     .color(cabinetRequest.getMaterialRequest().getBoxColor())
                     .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())

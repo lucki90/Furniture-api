@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -55,8 +56,8 @@ public class AloneStandingCabinetService {
         List<ComponentDto> componentList = new ArrayList<>();
         List<JobDto> jobList = new ArrayList<>();
         Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, scrapedElementFacade);
-        Set<ComponentDto> componentSet = componentService.getAllComponents(boardSet, componentList, scrapedElementFacade);
-        Set<JobDto> jobSet = jobService.getAllJobs(jobList, boardSet, componentSet, scrapedElementFacade);
+        Set<ComponentDto> componentSet = componentService.getAllComponents(cabinetRequest, boardSet, componentList, scrapedElementFacade);
+        Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet, scrapedElementFacade);
 
         //zliczenie kosztow symarycznych
         BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
@@ -76,6 +77,7 @@ public class AloneStandingCabinetService {
 
     private static BigDecimal sumTotalPrices(Stream<BigDecimal> prices) {
         return prices
+                .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
     }

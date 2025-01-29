@@ -30,10 +30,10 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
     @Override
     public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBordList, List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade, BoardCalculatorInterface boardCalculator) {
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
-        int drawerSlideLength = drawerSlideLength(boardCalculator.internalDepth(cabinetRequest.getDepth(), cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.isNeedBacks()));
-        int internalFrontHeight = boardCalculator.totalDrawerFrontsHeight(cabinetRequest.getHeight(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity, cabinetRequest.getDrawerQuantity());
-        int internalFrontWidth = boardCalculator.singleFrontWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness(), veneerQuantity);
-        int internalWidth = boardCalculator.internalWidth(cabinetRequest.getWidth(), cabinetRequest.getMaterialRequest().getBoxBoardThickness());
+        int drawerSlideLength = drawerSlideLength(boardCalculator.internalDepth(cabinetRequest));
+        int internalFrontHeight = boardCalculator.totalDrawerFrontsHeight(cabinetRequest, veneerQuantity);
+        int internalFrontWidth = boardCalculator.singleFrontWidth(cabinetRequest, veneerQuantity);
+        int internalWidth = boardCalculator.internalWidth(cabinetRequest);
 
         for (int i = 0; i < cabinetRequest.getDrawerQuantity(); i++) {
             addBoardsAndComponents(cabinetRequest,
