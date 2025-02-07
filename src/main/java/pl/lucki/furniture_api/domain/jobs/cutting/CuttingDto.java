@@ -7,9 +7,12 @@ import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 public class CuttingDto extends JobDto {
-
+    @Override
+    public JobDto copy() {
+        return this.toBuilder().build();
+    }
     private String material;
     private String color;
     private int thickness;

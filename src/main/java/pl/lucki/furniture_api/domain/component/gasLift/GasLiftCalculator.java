@@ -77,7 +77,7 @@ public class GasLiftCalculator {
             throw new GasLiftValidationException(String.format(ERROR_HEIGHT_MSG, sideLength));
         }
 
-        Integer column = new TreeMap<>(Map.of(
+        Map.Entry<Integer, Integer> columnMap = new TreeMap<>(Map.of(
                 300, 0,
                 350, 1,
                 400, 2,
@@ -86,12 +86,12 @@ public class GasLiftCalculator {
                 550, 5,
                 600, 6,
                 650, 7
-        )).ceilingEntry(sideLength).getValue();
-        if (column == null) {
+        )).ceilingEntry(sideLength);
+        if (columnMap == null) {
             throw new GasLiftValidationException(String.format(ERROR_HEIGHT_MSG, sideLength));
         }
 
-        return column;
+        return columnMap.getValue();
     }
 
     //Koncept na wyliczanie sily podnosnika potrzebnej do uchylenia frontu

@@ -18,7 +18,9 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedEleme
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -77,18 +79,30 @@ public class BoardService {
     }
 
     public Set<BoardDto> sumDuplicatesAndCastToSet(List<BoardDto> boardList) {
-        Set<BoardDto> boardSet = new TreeSet<>();
-        boardList.stream().filter(board -> boardSet.stream()
-                .noneMatch(item -> item.equals(board))).forEach(board -> {
-            BoardDto mapped = BoardDto.builder().build();
-            modelMapper.map(board, mapped);
-            mapped.setQuantity(boardList.stream()
-                    .filter(currentBoard -> currentBoard.equals(board))
-                    .mapToInt(BoardDto::getQuantity)
-                    .sum());
-            boardSet.add(mapped);
-        });
-        return boardSet;
+        Set<BoardDto> existsBoards = new TreeSet<>();
+        handleDuplicates(boardList, existsBoards);
+        return existsBoards;
+    }
+    public Set<BoardDto> sumDuplicates(Collection<BoardDto> newBoards, Set<BoardDto> existsBoards) {
+        handleDuplicates(newBoards, existsBoards);
+        return existsBoards;
+    }
+
+    private static void handleDuplicates(Collection<BoardDto> newBoards, Set<BoardDto> existsBoards) {
+        for (BoardDto newBoard : newBoards) {
+            // Szukamy czy w existsBoards już istnieje taki sam element
+            Optional<BoardDto> existingBoard = existsBoards.stream()
+                    .filter(item -> item.equals(newBoard))
+                    .findFirst();
+
+            if (existingBoard.isPresent()) {
+                // Jeśli istnieje, zwiększamy quantity
+                existingBoard.get().setQuantity(existingBoard.get().getQuantity() + newBoard.getQuantity());
+            } else {
+                // Jeśli nie istnieje, dodajemy nowy element
+                existsBoards.add(newBoard.copy());
+            }
+        }
     }
 
     private void getFactoryAndCalcFront(CabinetRequest cabinetRequest,

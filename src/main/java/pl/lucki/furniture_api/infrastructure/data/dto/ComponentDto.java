@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.infrastructure.data.dto;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.SuperBuilder;
+import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
 import java.math.BigDecimal;
@@ -10,7 +11,7 @@ import java.util.List;
 
 @Data
 @EqualsAndHashCode
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 public abstract class ComponentDto implements Comparable<ComponentDto> {
     private String category;
     private String model;
@@ -21,6 +22,8 @@ public abstract class ComponentDto implements Comparable<ComponentDto> {
     private double quantity;
     @EqualsAndHashCode.Exclude
     private BigDecimal totalPrice;
+
+    public abstract ComponentDto copy();
 
     @Override
     public int compareTo(ComponentDto other) {

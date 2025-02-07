@@ -10,7 +10,7 @@ import java.util.List;
 
 @Data
 @EqualsAndHashCode
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 public abstract class JobDto implements Comparable<JobDto> {
     private String category;
     private String type;
@@ -20,6 +20,8 @@ public abstract class JobDto implements Comparable<JobDto> {
     private double quantity;
     @EqualsAndHashCode.Exclude
     private BigDecimal totalPrice;
+
+    public abstract JobDto copy();
 
     @Override
     public int compareTo(JobDto other) {

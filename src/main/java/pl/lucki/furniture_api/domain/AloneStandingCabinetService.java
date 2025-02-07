@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -51,7 +52,7 @@ public class AloneStandingCabinetService {
     private static final int MIN_DEPTH = 100;
     private static final int MAX_DEPTH = 1000;
 
-    public CabinetResponse calculateInternal(CabinetRequest cabinetRequest) {
+    public CabinetResponse calculate(CabinetRequest cabinetRequest) {
         validate(cabinetRequest);
         List<ComponentDto> componentList = new ArrayList<>();
         List<JobDto> jobList = new ArrayList<>();
@@ -74,6 +75,44 @@ public class AloneStandingCabinetService {
                 .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
                 .build();
     }
+
+    public CabinetResponse calculate(List<CabinetRequest> cabinetRequests) {
+        List<CabinetResponse> responseList = new ArrayList<>();
+        for (CabinetRequest cabinetRequest : cabinetRequests) {
+            responseList.add(calculate(cabinetRequest));
+        }
+        Set<BoardDto> boardResult = new TreeSet<>();
+         for (CabinetResponse cabinetResponse : responseList) {
+            boardResult  = boardService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
+        }
+        boardService.assignPriceInfoToBoards(boardResult, scrapedElementFacade);
+         //TODO docelowo tak nie moze byc, bo odpad i ciecia moga byc zle liczone
+        Set<ComponentDto> componentResult = new TreeSet<>();
+         for (CabinetResponse cabinetResponse : responseList) {
+            componentResult  = componentService.sumDuplicates(cabinetResponse.getComponents(), componentResult);
+        }
+         componentService.assignPriceInfoToComponents(componentResult, scrapedElementFacade);
+        Set<JobDto> jobResult = new TreeSet<>();
+         for (CabinetResponse cabinetResponse : responseList) {
+            jobResult  = jobService.sumDuplicates(cabinetResponse.getJobs(), jobResult);
+        }
+        jobService.assignPriceInfoToJobs(jobResult, scrapedElementFacade);
+
+        BigDecimal boardTotalCost = sumTotalPrices(boardResult.stream().map(BoardDto::getTotalPrice));
+        BigDecimal componentTotalCost = sumTotalPrices(componentResult.stream().map(ComponentDto::getTotalPrice));
+        BigDecimal jobTotalCost = sumTotalPrices(jobResult.stream().map(JobDto::getTotalPrice));
+
+        return CabinetResponse.builder()
+                .boards(boardResult)
+                .boardTotalCost(boardTotalCost)
+                .components(componentResult)
+                .componentTotalCost(componentTotalCost)
+                .jobs(jobResult)
+                .jobTotalCost(jobTotalCost)
+                .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
+                .build();
+    }
+
 
     private static BigDecimal sumTotalPrices(Stream<BigDecimal> prices) {
         return prices

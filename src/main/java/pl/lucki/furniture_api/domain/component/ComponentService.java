@@ -22,7 +22,9 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedEleme
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -62,7 +64,7 @@ public class ComponentService {
             boardSet.stream()
                     .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
                     .forEach(boardDto -> componentList.add(GasLiftCalculator.calcGTV(boardDto.getSideY(), boardDto.getSideX())));
-            //todo dorobic opcje wyboru upward
+            //todo dorobic opcje wyboru upward na froncie
         }
     }
 
@@ -90,7 +92,7 @@ public class ComponentService {
                     componentList.add(HingeComponent.builder()
                             .category(ComponentCategoryEnum.HINGE.getKey())
                             .model(HingeTypeEnum.BLUM_STANDARD_QUIET.getName())
-                            .quantity(HingeCalculator.hingeQuantityCalc(
+                            .quantity(boardDto.getQuantity() * HingeCalculator.hingeQuantityCalc(
                                     upwards ? boardDto.getSideY() : boardDto.getSideX(),//in standard sideX=height
                                     upwards ? boardDto.getSideX() : boardDto.getSideY(),//in standard sideY=width
                                     cabinetRequest.getMaterialRequest().getFrontBoardThickness(), cabinetRequest.getMaterialRequest().getFrontMaterial()))
@@ -99,33 +101,45 @@ public class ComponentService {
     }
 
     //dodanie cen do komponentow
+    //TODO przy wielu dla sheet_waste nie znajduje ceny, bo szuka jej po kategori sheet_waste a tworzony jest z chipboard
     public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, ScrapedElementFacade scrapedElementFacade) {
         componentSet.forEach(componentDto ->
                 {
-                    if (componentDto.getScrapedElement() == null) {
                         componentDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(componentDto.getCategory(), componentDto.getModel()));
                         if (componentDto.getScrapedElement().getPrice() != null) {
                             componentDto.setTotalPrice(componentDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(componentDto.getQuantity()))
                                     .setScale(2, RoundingMode.HALF_UP));
                         }
                     }
-                }
         );
     }
 
     public Set<ComponentDto> sumDuplicatesAndCastToSet(List<ComponentDto> componentList) {
-        Set<ComponentDto> componentSet = new TreeSet<>();
-        componentList.stream().filter(component -> componentSet.stream()
-                        .noneMatch(item -> item.equals(component)))
-                .forEach(component -> {
-                    ComponentDto mapped = modelMapper.map(component, ComponentDto.class);
-                    mapped.setQuantity(componentList.stream()
-                            .filter(currentComponent -> currentComponent.equals(component))
-                            .mapToDouble(ComponentDto::getQuantity)
-                            .sum());
-                    componentSet.add(mapped);
-                });
-        return componentSet;
+        Set<ComponentDto> existsComponents = new TreeSet<>();
+        handleDuplicates(componentList, existsComponents);
+        return existsComponents;
+    }
+
+    public Set<ComponentDto> sumDuplicates(Collection<ComponentDto> newComponents, Set<ComponentDto> existsComponents) {
+        handleDuplicates(newComponents, existsComponents);
+        return existsComponents;
+    }
+
+    private static void handleDuplicates(Collection<ComponentDto> newComponents, Set<ComponentDto> existsComponents) {
+        for (ComponentDto newComponent : newComponents) {
+            // Szukamy czy w existsComponents już istnieje taki sam element
+            Optional<ComponentDto> existingComponent = existsComponents.stream()
+                    .filter(item -> item.equals(newComponent))
+                    .findFirst();
+
+            if (existingComponent.isPresent()) {
+                // Jeśli istnieje, zwiększamy quantity
+                existingComponent.get().setQuantity(existingComponent.get().getQuantity() + newComponent.getQuantity());
+            } else {
+                // Jeśli nie istnieje, dodajemy nowy element
+                existsComponents.add(newComponent.copy());
+            }
+        }
     }
 
     public void calculateVeneerLength(Set<BoardDto> boardSet, List<ComponentDto> componentList) {

@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 @Data
 @EqualsAndHashCode
-@Builder
+@Builder(toBuilder = true)
 public class BoardDto implements Comparable<BoardDto> {
 
     @EqualsAndHashCode.Exclude
@@ -27,6 +27,10 @@ public class BoardDto implements Comparable<BoardDto> {
     private ScrapedElementDto scrapedElement;
     @EqualsAndHashCode.Exclude
     private BigDecimal totalPrice;
+
+    public BoardDto copy() {
+        return this.toBuilder().build();
+    }
 
     @Override
     public int compareTo(BoardDto other) {

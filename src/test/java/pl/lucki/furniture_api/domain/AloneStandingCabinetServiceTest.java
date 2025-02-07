@@ -37,7 +37,7 @@
 //                .build();
 //
 //        // when
-//        CabinetResponse response = aloneStandingCabinetService.calculateInternal(cabinetRequest);
+//        CabinetResponse response = aloneStandingCabinetService.calculate(cabinetRequest);
 //
 //        // then
 //        assertThat(response).isNotNull();

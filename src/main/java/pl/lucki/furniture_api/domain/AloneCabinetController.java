@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.CabinetResponse;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/alone")
 @RequiredArgsConstructor
@@ -22,6 +24,11 @@ public class AloneCabinetController {
     @PostMapping(value = "/calculate", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CabinetResponse> calculate(@RequestBody CabinetRequest request) {
         return ResponseEntity.ok(facade.calculate(request));
+    }
+
+    @PostMapping(value = "/calculate-many", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CabinetResponse> calculate(@RequestBody List<CabinetRequest> requests) {
+        return ResponseEntity.ok(facade.calculate(requests));
     }
 
 }

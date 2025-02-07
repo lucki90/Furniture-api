@@ -7,8 +7,12 @@ import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 public class SheetWasteDto extends ComponentDto {
 
 
+    @Override
+    public ComponentDto copy() {
+        return this.toBuilder().build();
+    }
 }

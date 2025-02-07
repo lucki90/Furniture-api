@@ -19,7 +19,9 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedEleme
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -89,29 +91,41 @@ public class JobService {
         jobList.addAll(optimalCuttingCalculator.calculateToCuttingDto(boardSet, componentSet));
     }
 
-    private static Set<JobDto> sumDuplicatesAndCastToSet(List<JobDto> jobList) {
-        Set<JobDto> jobSet = new TreeSet<>();
-        jobList.stream().filter(job -> jobSet.stream()
-                .noneMatch(job2 -> job2.equals(job))).forEach(job -> {
-            JobDto mappedJob = modelMapper.map(job, JobDto.class);
-            mappedJob.setQuantity(jobList.stream()
-                    .filter(currentJob -> currentJob.equals(job))
-                    .mapToDouble(JobDto::getQuantity)
-                    .sum());
-            jobSet.add(mappedJob);
-        });
-        return jobSet;
+    private Set<JobDto> sumDuplicatesAndCastToSet(List<JobDto> jobList) {
+        Set<JobDto> existsJobs = new TreeSet<>();
+        handleDuplicates(jobList, existsJobs);
+        return existsJobs;
     }
 
-    private void assignPriceInfoToJobs(Set<JobDto> jobSet, ScrapedElementFacade scrapedElementFacade) {
+    public  Set<JobDto> sumDuplicates(Set<JobDto> newJobs, Set<JobDto> existsJobs) {
+        handleDuplicates(newJobs, existsJobs);
+        return existsJobs;
+    }
+
+    private static void handleDuplicates(Collection<JobDto> newJobs, Set<JobDto> existsJobs) {
+        for (JobDto newJob : newJobs) {
+            // Szukamy czy w existsJobs już istnieje taki sam element
+            Optional<JobDto> existingJob = existsJobs.stream()
+                    .filter(item -> item.equals(newJob))
+                    .findFirst();
+
+            if (existingJob.isPresent()) {
+                // Jeśli istnieje, zwiększamy quantity
+                existingJob.get().setQuantity(existingJob.get().getQuantity() + newJob.getQuantity());
+            } else {
+                // Jeśli nie istnieje, dodajemy nowy element
+                existsJobs.add(newJob.copy());
+            }
+        }
+    }
+
+    public void assignPriceInfoToJobs(Set<JobDto> jobSet, ScrapedElementFacade scrapedElementFacade) {
         jobSet.forEach(jobDto -> {
-                    if (jobDto.getScrapedElement() == null) {
                         jobDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(jobDto.getCategory(), jobDto.getType()));
                         if (jobDto.getScrapedElement().getPrice() != null) {
                             jobDto.setTotalPrice(jobDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(jobDto.getQuantity()))
                                     .setScale(2, RoundingMode.HALF_UP));
                         }
-                    }
                 }
         );
     }

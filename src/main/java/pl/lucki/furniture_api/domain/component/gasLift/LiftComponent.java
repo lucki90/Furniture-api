@@ -7,9 +7,14 @@ import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 public class LiftComponent extends ComponentDto {
 
     private String force;
+
+    @Override
+    public ComponentDto copy() {
+        return this.toBuilder().build();
+    }
 
 }

@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.CabinetResponse;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class AloneCabinetFacade {
@@ -13,6 +15,12 @@ public class AloneCabinetFacade {
 
     public CabinetResponse calculate(CabinetRequest request) {
 
-        return service.calculateInternal(request);
+        return service.calculate(request);
     }
+
+    public CabinetResponse calculate(List<CabinetRequest> requests) {
+
+        return service.calculate(requests);
+    }
+
 }
