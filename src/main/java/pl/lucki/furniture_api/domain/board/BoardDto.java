@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @EqualsAndHashCode
 @Builder(toBuilder = true)
 public class BoardDto implements Comparable<BoardDto> {
-
+//todo rozwazyc dodanie cichych parametrow height, width, depth - to moga byc przydatne dane
     @EqualsAndHashCode.Exclude
     private int quantity;
     private int sideX;

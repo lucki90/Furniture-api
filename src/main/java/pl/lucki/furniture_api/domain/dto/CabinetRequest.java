@@ -9,6 +9,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 
 @Data
 @Builder
@@ -20,6 +21,7 @@ public class CabinetRequest {
 
     //todo dac komunikat zeby przy szafkach kuchennych zachowac 4 cm miejsca od sciany ?
     private CabinetTypeEnum cabinetType;
+    private OpeningModelEnum openingType;
     @JsonProperty("isCoveredWithCounterTop")
     private boolean isCoveredWithCounterTop; //ta opcja tylko przy stojacych ?
     @JsonProperty("isHanging")

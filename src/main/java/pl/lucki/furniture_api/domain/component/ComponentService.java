@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.feet.FeetComponent;
 import pl.lucki.furniture_api.domain.component.feet.FeetModelEnum;
@@ -14,6 +15,8 @@ import pl.lucki.furniture_api.domain.component.hanger.HangerModelEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeTypeEnum;
+import pl.lucki.furniture_api.domain.component.opening.OpeningComponent;
+import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
@@ -50,11 +53,9 @@ public class ComponentService {
         calculateVeneerLength(boardSet, componentList);
         calculateHinges(cabinetRequest, boardSet, componentList);
         calculateHangers(cabinetRequest, componentList);
-        calculateFeets(cabinetRequest, componentList);
+        calculateFeet(cabinetRequest, componentList);
         calculateGasLift(cabinetRequest, boardSet, componentList);
-
-
-        //todo uchwyty // kliki
+        calculateOpenings(cabinetRequest, boardSet, componentList);
 
         Set<ComponentDto> componentSet = sumDuplicatesAndCastToSet(componentList);
         assignPriceInfoToComponents(componentSet, scrapedElementFacade);
@@ -81,7 +82,7 @@ public class ComponentService {
                 .build());
     }
 
-    private void calculateFeets(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
+    private void calculateFeet(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
         if (cabinetRequest.isHanging() && cabinetRequest.isStandingOnFeet()) {
             return;
         }
@@ -91,6 +92,51 @@ public class ComponentService {
                 .quantity(4)
                 .build());
     }
+    private void calculateOpenings(CabinetRequest cabinetRequest, Set<BoardDto> boardSet, List<ComponentDto> componentList) {
+        if (cabinetRequest.getOpeningType() == OpeningModelEnum.NONE
+        || cabinetRequest.getFrontType() == FrontTypeEnum.OPEN) {
+            return;
+        }
+
+        if (cabinetRequest.getOpeningType() == OpeningModelEnum.HANDLE) {
+            componentList.add(OpeningComponent.builder()
+                    .category(ComponentCategoryEnum.OPENING.getKey())
+                    .model(OpeningModelEnum.HANDLE.getName())
+                    .quantity(boardSet.stream()
+                            .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+                            .mapToInt(BoardDto::getQuantity)
+                            .sum())
+                    .build());
+        } else if (cabinetRequest.getOpeningType() == OpeningModelEnum.CLICK) {
+            componentList.add(OpeningComponent.builder()
+                    .category(ComponentCategoryEnum.OPENING.getKey())
+                    .model(OpeningModelEnum.CLICK.getName())
+                    .quantity(boardSet.stream()
+                            .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+                            .mapToInt(BoardDto::getQuantity)
+                            .sum())
+                    .build());
+        } else if (cabinetRequest.getOpeningType() == OpeningModelEnum.MILLED) {
+            boardSet.stream()
+                    .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+                    .forEach(boardDto -> componentList.add(HingeComponent.builder()
+                            .category(ComponentCategoryEnum.OPENING.getKey())
+                            .model(OpeningModelEnum.MILLED.getName())
+                            .quantity(getFrontMillingLength(cabinetRequest, boardDto))
+                            .build()));
+        }
+
+    }
+
+    private static int getFrontMillingLength(CabinetRequest cabinetRequest, BoardDto boardDto) {
+        return BigDecimal.valueOf((long) (UPWARDS.equals(cabinetRequest.getFrontType())
+                        ? boardDto.getSideX()
+                        : boardDto.getSideY()) * boardDto.getQuantity())//in standard sideY=width
+                .divide(new BigDecimal(1000), 2, RoundingMode.HALF_UP)
+                .setScale(0, RoundingMode.CEILING)
+                .intValue();
+    }
+
 
     private void calculateHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet, List<ComponentDto> componentList) {
         if (!Arrays.asList(ONE_DOOR, TWO_DOORS, UPWARDS).contains(cabinetRequest.getFrontType())) {
@@ -114,8 +160,7 @@ public class ComponentService {
     //dodanie cen do komponentow
     //TODO przy wielu dla sheet_waste nie znajduje ceny, bo szuka jej po kategori sheet_waste a tworzony jest z chipboard
     public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, ScrapedElementFacade scrapedElementFacade) {
-        componentSet.forEach(componentDto ->
-                {
+        componentSet.forEach(componentDto -> {
                     componentDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(componentDto.getCategory(), componentDto.getModel()));
                     if (componentDto.getScrapedElement().getPrice() != null) {
                         componentDto.setTotalPrice(componentDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(componentDto.getQuantity()))
