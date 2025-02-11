@@ -6,6 +6,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
+import pl.lucki.furniture_api.domain.component.feet.FeetComponent;
+import pl.lucki.furniture_api.domain.component.feet.FeetModelEnum;
 import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hanger.HangerModelEnum;
@@ -48,9 +50,9 @@ public class ComponentService {
         calculateVeneerLength(boardSet, componentList);
         calculateHinges(cabinetRequest, boardSet, componentList);
         calculateHangers(cabinetRequest, componentList);
+        calculateFeets(cabinetRequest, componentList);
         calculateGasLift(cabinetRequest, boardSet, componentList);
 
-        //todo nozki
 
         //todo uchwyty // kliki
 
@@ -77,7 +79,17 @@ public class ComponentService {
                 .model(HangerModelEnum.BLUM_STANDARD.getName())
                 .quantity(2) //TODO zastanwoic jak rozwiazac liczenie zawieszek dla bardziej skomplikowanych szafek
                 .build());
+    }
 
+    private void calculateFeets(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
+        if (cabinetRequest.isHanging() && cabinetRequest.isStandingOnFeet()) {
+            return;
+        }
+        componentList.add(FeetComponent.builder()
+                .category(ComponentCategoryEnum.FEET.getKey())
+                .model(FeetModelEnum.KITCHEN_STANDARD.getName())
+                .quantity(4)
+                .build());
     }
 
     private void calculateHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet, List<ComponentDto> componentList) {

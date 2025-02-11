@@ -39,6 +39,7 @@ public class CabinetRequest {
     private boolean varnishedFront;
     private int drawerQuantity;
     private boolean needBacks;
+    private boolean isStandingOnFeet;
 
     private MaterialRequest materialRequest;
 

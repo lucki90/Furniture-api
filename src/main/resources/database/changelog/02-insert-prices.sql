@@ -30,6 +30,7 @@ VALUES
     ('ComponentCategoryEnum.DRAWER', 'ANTARO | 270 mm', '151.08', 'GENERAL.unit.piece', '', ''),
     ('ComponentCategoryEnum.DRAWER', 'ANTARO | 450 mm', '151.08', 'GENERAL.unit.piece', '', ''),
     ('ComponentCategoryEnum.HINGE', 'HingeTypeEnum.BLUM_STANDARD_QUIET', '8.91', 'GENERAL.unit.piece', '', ''),
+    ('ComponentCategoryEnum.FEET', 'FeetModelEnum.KITCHEN_STANDARD', '0.50', 'GENERAL.unit.piece', '', ''),
     ('ComponentCategoryEnum.SHELF_SUPPORT', 'ShelfSupportModelEnum.STANDARD', '8.91', 'GENERAL.unit.piece', '', ''),
     ('ComponentCategoryEnum.VENEER', 'VeneerModelEnum.BLACK_16', '2.0', 'm', '', ''),
     ('ComponentCategoryEnum.VENEER', 'VeneerModelEnum.BLACK_18', '2.0', 'm', '', ''),
