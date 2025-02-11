@@ -37,5 +37,6 @@ public interface BoardCalculatorInterface {
     int totalDrawerFrontsHeight(CabinetRequest request, int veneerQuantity);
 
     int backWidthHDF(CabinetRequest request);
+
     int backHeightHDF(CabinetRequest request);
 }

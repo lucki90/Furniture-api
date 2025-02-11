@@ -83,6 +83,7 @@ public class BoardService {
         handleDuplicates(boardList, existsBoards);
         return existsBoards;
     }
+
     public Set<BoardDto> sumDuplicates(Collection<BoardDto> newBoards, Set<BoardDto> existsBoards) {
         handleDuplicates(newBoards, existsBoards);
         return existsBoards;

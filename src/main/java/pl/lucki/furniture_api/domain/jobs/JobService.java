@@ -44,7 +44,7 @@ public class JobService {
         //frezowanie wpustow pod hdf
         millingGroove(cabinetRequest, jobList);
 
-        //todo frezy pod zawiasy
+        // frezy pod zawiasy
         hingeMilling(jobList, componentSet);
         // konwersja do setu i sumowanie ilosci
         Set<JobDto> jobSet = sumDuplicatesAndCastToSet(jobList);
@@ -97,7 +97,7 @@ public class JobService {
         return existsJobs;
     }
 
-    public  Set<JobDto> sumDuplicates(Set<JobDto> newJobs, Set<JobDto> existsJobs) {
+    public Set<JobDto> sumDuplicates(Set<JobDto> newJobs, Set<JobDto> existsJobs) {
         handleDuplicates(newJobs, existsJobs);
         return existsJobs;
     }
@@ -121,11 +121,11 @@ public class JobService {
 
     public void assignPriceInfoToJobs(Set<JobDto> jobSet, ScrapedElementFacade scrapedElementFacade) {
         jobSet.forEach(jobDto -> {
-                        jobDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(jobDto.getCategory(), jobDto.getType()));
-                        if (jobDto.getScrapedElement().getPrice() != null) {
-                            jobDto.setTotalPrice(jobDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(jobDto.getQuantity()))
-                                    .setScale(2, RoundingMode.HALF_UP));
-                        }
+                    jobDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(jobDto.getCategory(), jobDto.getType()));
+                    if (jobDto.getScrapedElement().getPrice() != null) {
+                        jobDto.setTotalPrice(jobDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(jobDto.getQuantity()))
+                                .setScale(2, RoundingMode.HALF_UP));
+                    }
                 }
         );
     }

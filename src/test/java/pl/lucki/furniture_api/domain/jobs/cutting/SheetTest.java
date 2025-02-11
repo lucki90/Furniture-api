@@ -11,7 +11,7 @@ class SheetTest {
     @Test
     void shouldPlaceRectangleSuccessfully() {
         //given
-        Sheet sheet = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();;
+        Sheet sheet = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
         Rectangle rectangle = Rectangle.builder().width(1000).height(1000).build();
         Rectangle rectangle2 = Rectangle.builder().width(1000).height(1000).build();
         Rectangle rectangle3 = Rectangle.builder().width(2000).height(2000).build();
@@ -34,7 +34,7 @@ class SheetTest {
 
     @Test
     void shouldFailToPlaceRectangleTooLarge() {
-        Sheet sheet = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();;
+        Sheet sheet = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
         Rectangle rectangle = Rectangle.builder().width(3000).height(3000).build();
 
         boolean result = sheet.placeRectangle(rectangle);
@@ -72,7 +72,7 @@ class SheetTest {
     @Test
     void shouldCalculateWasteAreaCorrectly() {
         //given
-        Sheet sheet = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();;
+        Sheet sheet = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
         sheet.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
         //when
         int wasteArea = sheet.calculateWasteArea();

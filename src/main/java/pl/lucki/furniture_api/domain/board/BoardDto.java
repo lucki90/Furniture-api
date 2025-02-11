@@ -44,7 +44,37 @@ public class BoardDto implements Comparable<BoardDto> {
             return compared;
         }
 
+        compared = Boolean.compare(this.varnished, other.varnished);
+        if (compared != 0) {
+            return compared;
+        }
+
         compared = compareString(this.color, other.color);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = compareString(this.veneerColor, other.veneerColor);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = Integer.compare(this.sideX, other.sideX);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = Integer.compare(this.sideY, other.sideY);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = Integer.compare(this.veneerX, other.veneerX);
+        if (compared != 0) {
+            return compared;
+        }
+
+        compared = Integer.compare(this.veneerY, other.veneerY);
         if (compared != 0) {
             return compared;
         }

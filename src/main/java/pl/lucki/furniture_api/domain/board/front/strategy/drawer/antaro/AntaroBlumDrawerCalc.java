@@ -76,7 +76,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
                 .sideX(intWidth - 75)
                 .sideY(drawerSlideLength - 24)
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
-                .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
+                .veneerColor(null)
                 .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
                 .boardName(BASE_DRAWER_NAME.getKey())
                 .build();

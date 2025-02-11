@@ -20,7 +20,6 @@ public class CabinetRequest {
 
     //todo dac komunikat zeby przy szafkach kuchennych zachowac 4 cm miejsca od sciany ?
     private CabinetTypeEnum cabinetType;
-    //todo dopasowac frontend do nowych parametrow
     @JsonProperty("isCoveredWithCounterTop")
     private boolean isCoveredWithCounterTop; //ta opcja tylko przy stojacych ?
     @JsonProperty("isHanging")

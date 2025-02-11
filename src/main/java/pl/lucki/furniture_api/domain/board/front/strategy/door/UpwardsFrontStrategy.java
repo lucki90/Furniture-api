@@ -3,11 +3,6 @@ package pl.lucki.furniture_api.domain.board.front.strategy.door;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
-import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
-import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
-import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
-import pl.lucki.furniture_api.domain.component.hinge.HingeTypeEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
@@ -33,7 +28,7 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
                 .sideX(frontHeight)
                 .sideY(frontWidth)
                 .color(cabinetRequest.getMaterialRequest().getFrontColor())
-                .veneerColor(cabinetRequest.getMaterialRequest().getFrontVeneerColor())
+                .veneerColor(veneerQuantity == 0 ? null : cabinetRequest.getMaterialRequest().getFrontVeneerColor())
                 .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
                 .varnished(cabinetRequest.isVarnishedFront())
                 .boardName(FRONT_NAME.getKey())

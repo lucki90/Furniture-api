@@ -13,6 +13,7 @@ public class CuttingDto extends JobDto {
     public JobDto copy() {
         return this.toBuilder().build();
     }
+
     private String material;
     private String color;
     private int thickness;

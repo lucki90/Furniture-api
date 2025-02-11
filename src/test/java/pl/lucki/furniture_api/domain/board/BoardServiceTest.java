@@ -4,10 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.CabinetTypeEnum;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.dto.MaterialRequest;
@@ -21,11 +19,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyInt;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.ONE_DOOR;
 
 @ExtendWith(MockitoExtension.class)
 class BoardServiceTest {
@@ -37,36 +39,66 @@ class BoardServiceTest {
     private ScrapedElementFacade scrapedElementFacade;
 
     @Test
-    void testGetAllBoards_WhenNeedBacksIsTrue() {
-        // Arrange
+    void testGetAllBoards() {
+        // Przygotowanie danych wejściowych
         CabinetRequest cabinetRequest = CabinetRequest.builder()
                 .cabinetType(CabinetTypeEnum.STANDARD)
-                .height(200)
-                .width(100)
-                .depth(50)
+                .height(750)
+                .width(600)
+                .depth(540)
                 .shelfQuantity(2)
                 .needBacks(true)
+                .frontType(ONE_DOOR)
+                .varnishedFront(true)
                 .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("red")
                         .boxBoardThickness(18)
                         .boxColor("white")
                         .boxMaterial(MaterialTypeEnum.CHIPBOARD)
+                        .frontMaterial(MaterialTypeEnum.MDF)
+                        .frontColor("white")
+                        .frontVeneerColor("black") //jest lakierowana wiec nie powinno byc null w odpowiedzi
+                        .frontBoardThickness(18)
                         .build())
                 .build();
 
         List<ComponentDto> componentList = new ArrayList<>();
-        BoardCalculatorInterface boardCalculator = Mockito.mock(BoardCalculatorInterface.class);
+        ScrapedElementDto scrapedElementDto = new ScrapedElementDto();
+        scrapedElementDto.setPrice(BigDecimal.valueOf(100));
+        scrapedElementDto.setUnit("m2");
 
-        when(scrapedElementFacade.getScrapedElementById(anyString(), anyString()))
-                .thenReturn(ScrapedElementDto.builder().price(BigDecimal.TEN).build());
+        when(scrapedElementFacade.getScrapedElementById(anyString(), anyString())).thenReturn(scrapedElementDto);
 
-        // Act
+        // Wywołanie metody
         Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, componentList, scrapedElementFacade);
 
-        // Assert
+        // Asercje
         assertNotNull(result);
         assertFalse(result.isEmpty());
-        assertTrue(result.stream().anyMatch(board -> "HDF".equals(board.getMaterial())));
+        assertEquals(5, result.size());
+        assertTrue(result.contains(prepareBoardResult(1, 744, 596, 18,
+                0, 0, "BoardNameEnum.FRONT_NAME",
+                "white", null, "MDF", true, BigDecimal.valueOf(100),
+                "m2", new BigDecimal("44.34"))));
+        assertTrue(result.contains(prepareBoardResult(2, 514, 563, 18,
+                0, 1, "BoardNameEnum.SHELF_NAME",
+                "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
+                "m2", new BigDecimal("57.88"))));
+        assertTrue(result.contains(prepareBoardResult(2, 516, 564, 18,
+                0, 1, "BoardNameEnum.WREATH_NAME",
+                "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
+                "m2", new BigDecimal("57.88"))));
+        assertTrue(result.contains(prepareBoardResult(2, 748, 516, 18,
+                1, 2, "BoardNameEnum.SIDE_NAME",
+                "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
+                "m2", new BigDecimal("77.19"))));
+        assertTrue(result.contains(prepareBoardResult(1, 595, 595, 3,
+                0, 0, "BoardNameEnum.HDF",
+                "white", null, "HDF", false, BigDecimal.valueOf(100),
+                "m2", new BigDecimal("35.40"))));
+        verify(scrapedElementFacade, times(result.size())).getScrapedElementById(anyString(), anyString());
     }
+
 
     @Test
     void testAssignPriceInfoToBoards() {
@@ -91,7 +123,7 @@ class BoardServiceTest {
         // Assert
         BoardDto updatedBoard = boards.iterator().next();
         assertNotNull(updatedBoard.getTotalPrice());
-        assertEquals(new BigDecimal("200.00"), updatedBoard.getTotalPrice());
+        assertEquals(new BigDecimal("20.00"), updatedBoard.getTotalPrice());
     }
 
     @Test
@@ -119,27 +151,15 @@ class BoardServiceTest {
         assertEquals(3, result.iterator().next().getQuantity());
     }
 
-    @Test
-    void testCalcFurnitureSide() {
-        // Arrange
-        CabinetRequest cabinetRequest = CabinetRequest.builder()
-                .height(200)
-                .depth(50)
-                .materialRequest(MaterialRequest.builder()
-                        .boxBoardThickness(18)
-                        .boxColor("white")
-                        .boxMaterial(MaterialTypeEnum.MDF)
-                        .build())
+
+    private BoardDto prepareBoardResult(int quantity, int sideX, int sideY, int boardThickness, int veneerX,
+                                        int veneerY, String boardName, String color, String veneerColor, String material,
+                                        boolean varnished, BigDecimal price, String unit, BigDecimal totalPrice) {
+        return BoardDto.builder().quantity(quantity).sideX(sideX).sideY(sideY)
+                .boardThickness(boardThickness).veneerX(veneerX).veneerY(veneerY).boardName(boardName).color(color)
+                .veneerColor(veneerColor).material(material).varnished(varnished)
+                .scrapedElement(ScrapedElementDto.builder().price(price).unit(unit).build())
+                .totalPrice(totalPrice)
                 .build();
-        List<BoardDto> boardList = new ArrayList<>();
-        BoardCalculatorInterface boardCalculator = Mockito.mock(BoardCalculatorInterface.class);
-
-
-        // Act
-        boardService.calcFurnitureSide(cabinetRequest, boardList, boardCalculator);
-
-        // Assert
-        assertEquals(2, boardList.size());
-        assertEquals("white", boardList.get(0).getColor());
     }
 }

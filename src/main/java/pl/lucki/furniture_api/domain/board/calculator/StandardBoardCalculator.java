@@ -122,7 +122,7 @@ public class StandardBoardCalculator implements BoardCalculatorInterface {
                 - (2 * SPACE_BETWEEN_WREATH_AND_FRONT.getDistance())
                 - (VENEER.getDistance() * veneersNumber);
 
-        if (request.isHanging() && request.isFrontExtended()){
+        if (request.isHanging() && request.isFrontExtended()) {
             frontHeight += EXTENDED_FRONT.getDistance();
         }
 
@@ -172,7 +172,7 @@ public class StandardBoardCalculator implements BoardCalculatorInterface {
 
     @Override
     public int backHeightHDF(CabinetRequest request) {
-        return request.getWidth() - HDF_BORDER_DISTANCE.getDistance();
+        return request.getHeight() - HDF_BORDER_DISTANCE.getDistance();
     }
 
 }

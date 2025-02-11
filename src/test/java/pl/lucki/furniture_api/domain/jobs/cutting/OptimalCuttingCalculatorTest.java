@@ -18,7 +18,7 @@ class OptimalCuttingCalculatorTest {
         sheet1.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
         sheet1.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
 
-        Sheet sheet2 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();;
+        Sheet sheet2 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
         sheet2.placeRectangle(Rectangle.builder().width(500).height(500).build());
 
         List<Sheet> usedSheets = List.of(sheet1, sheet2);
@@ -32,11 +32,11 @@ class OptimalCuttingCalculatorTest {
     @Test
     void shouldCalculateTotalWasteArea() {
         OptimalCuttingCalculator calculator = new OptimalCuttingCalculator();
-        Sheet sheet1 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();;
+        Sheet sheet1 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
         sheet1.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
         sheet1.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
 
-        Sheet sheet2 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();;
+        Sheet sheet2 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
         sheet2.placeRectangle(Rectangle.builder().width(500).height(500).build());
         List<Sheet> usedSheets = List.of(sheet1, sheet2);
         usedSheets.forEach(Sheet::optimizeSheetSize);

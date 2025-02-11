@@ -64,7 +64,6 @@ public class ComponentService {
             boardSet.stream()
                     .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
                     .forEach(boardDto -> componentList.add(GasLiftCalculator.calcGTV(boardDto.getSideY(), boardDto.getSideX())));
-            //todo dorobic opcje wyboru upward na froncie
         }
     }
 
@@ -105,12 +104,12 @@ public class ComponentService {
     public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, ScrapedElementFacade scrapedElementFacade) {
         componentSet.forEach(componentDto ->
                 {
-                        componentDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(componentDto.getCategory(), componentDto.getModel()));
-                        if (componentDto.getScrapedElement().getPrice() != null) {
-                            componentDto.setTotalPrice(componentDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(componentDto.getQuantity()))
-                                    .setScale(2, RoundingMode.HALF_UP));
-                        }
+                    componentDto.setScrapedElement(scrapedElementFacade.getScrapedElementById(componentDto.getCategory(), componentDto.getModel()));
+                    if (componentDto.getScrapedElement().getPrice() != null) {
+                        componentDto.setTotalPrice(componentDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(componentDto.getQuantity()))
+                                .setScale(2, RoundingMode.HALF_UP));
                     }
+                }
         );
     }
 

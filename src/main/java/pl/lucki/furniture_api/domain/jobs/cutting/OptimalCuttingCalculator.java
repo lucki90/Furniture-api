@@ -28,6 +28,7 @@ public class OptimalCuttingCalculator {
      * Przygotowuje obiekt CuttingDto zawierajacy calkowita dlugosc cięć i cene
      */
     //todo czy dla hdf tez liczyc odpad ? /// dodac info, ze mozna znalezc firme ktora robi bez odpadu
+    //to zalezy od hurtowni
     public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
         List<CuttingDto> cuttingDtoList = new ArrayList<>();
         Map<BoardGroupingKey, List<BoardDto>> boardsMap = boardSet.stream()

@@ -82,19 +82,19 @@ public class AloneStandingCabinetService {
             responseList.add(calculate(cabinetRequest));
         }
         Set<BoardDto> boardResult = new TreeSet<>();
-         for (CabinetResponse cabinetResponse : responseList) {
-            boardResult  = boardService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
+        for (CabinetResponse cabinetResponse : responseList) {
+            boardResult = boardService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
         }
         boardService.assignPriceInfoToBoards(boardResult, scrapedElementFacade);
-         //TODO docelowo tak nie moze byc, bo odpad i ciecia moga byc zle liczone
+        //TODO docelowo tak nie moze byc, bo odpad i ciecia moga byc zle liczone
         Set<ComponentDto> componentResult = new TreeSet<>();
-         for (CabinetResponse cabinetResponse : responseList) {
-            componentResult  = componentService.sumDuplicates(cabinetResponse.getComponents(), componentResult);
+        for (CabinetResponse cabinetResponse : responseList) {
+            componentResult = componentService.sumDuplicates(cabinetResponse.getComponents(), componentResult);
         }
-         componentService.assignPriceInfoToComponents(componentResult, scrapedElementFacade);
+        componentService.assignPriceInfoToComponents(componentResult, scrapedElementFacade);
         Set<JobDto> jobResult = new TreeSet<>();
-         for (CabinetResponse cabinetResponse : responseList) {
-            jobResult  = jobService.sumDuplicates(cabinetResponse.getJobs(), jobResult);
+        for (CabinetResponse cabinetResponse : responseList) {
+            jobResult = jobService.sumDuplicates(cabinetResponse.getJobs(), jobResult);
         }
         jobService.assignPriceInfoToJobs(jobResult, scrapedElementFacade);
 
