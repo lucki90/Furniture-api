@@ -83,7 +83,7 @@ public class ComponentService {
     }
 
     private void calculateFeet(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
-        if (cabinetRequest.isHanging() && cabinetRequest.isStandingOnFeet()) {
+        if (cabinetRequest.isHanging() || !cabinetRequest.isStandingOnFeet()) {
             return;
         }
         componentList.add(FeetComponent.builder()
