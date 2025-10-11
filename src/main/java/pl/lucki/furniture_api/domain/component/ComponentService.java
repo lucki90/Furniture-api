@@ -6,16 +6,17 @@ import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.UPWARDS;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
@@ -34,23 +35,45 @@ import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
+import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ComponentService {
 
+  private static final int MM_IN_METER = 1000;
+  private static final int HANGERS_QTY = 2;
+  private static final int FEET_QTY = 4;
   private static final String DASH = "_";
-  private static final ModelMapper modelMapper = createModelMapper();
+  private static final int LENGTH_SCALE = 2; // 2 miejsca po przecinku dla metrów
+  private static final RoundingMode ROUND_HALF_UP = RoundingMode.HALF_UP;
+  private static final RoundingMode ROUND_UP = RoundingMode.CEILING;
 
-  private static ModelMapper createModelMapper() {
-    return ModelMapperFactory.getStrictMapper();
+  private static final java.util.EnumSet<FrontTypeEnum> HINGE_SUPPORTED =
+      java.util.EnumSet.of(ONE_DOOR, TWO_DOORS, UPWARDS);
+
+  // Mapowanie aliasów kategorii dla pricingu
+  private static final Map<String, String> CATEGORY_ALIASES = Map.of(
+      "sheet_waste", "chipboard"
+  );
+
+  // Klucz cache dla cen komponentów
+  private static record PriceKey(String category, String model) {
+
+    static PriceKey of(ComponentDto c) {
+      return new PriceKey(c.getCategory(), c.getModel());
+    }
   }
 
   public Set<ComponentDto> getAllComponents(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
       List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
+    Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
+    Objects.requireNonNull(boardSet, "boardSet cannot be null");
+    Objects.requireNonNull(componentList, "componentList cannot be null");
+    Objects.requireNonNull(scrapedElementFacade, "scrapedElementFacade cannot be null");
+
     calculateVeneerLength(boardSet, componentList);
     calculateHinges(cabinetRequest, boardSet, componentList);
     calculateHangers(cabinetRequest, componentList);
@@ -76,11 +99,10 @@ public class ComponentService {
     if (!cabinetRequest.isHanging()) {
       return;
     }
-    //TODO tutaj moglbym liczyc wage szafki jesli za ciezka
     componentList.add(HangerComponent.builder()
         .category(ComponentCategoryEnum.HANGER.getKey())
         .model(HangerModelEnum.BLUM_STANDARD.getName())
-        .quantity(2) //TODO zastanwoic jak rozwiazac liczenie zawieszek dla bardziej skomplikowanych szafek
+        .quantity(HANGERS_QTY)
         .build());
   }
 
@@ -91,7 +113,7 @@ public class ComponentService {
     componentList.add(FeetComponent.builder()
         .category(ComponentCategoryEnum.FEET.getKey())
         .model(FeetModelEnum.KITCHEN_STANDARD.getName())
-        .quantity(4)
+        .quantity(FEET_QTY)
         .build());
   }
 
@@ -102,51 +124,52 @@ public class ComponentService {
       return;
     }
 
-    if (cabinetRequest.getOpeningType() == OpeningModelEnum.HANDLE) {
-      componentList.add(OpeningComponent.builder()
+    int frontsQty = boardSet.stream()
+        .filter(b -> Set.of(BoardNameEnum.FRONT_NAME.getKey(),BoardNameEnum.FRONT_DRAWER_NAME.getKey()).contains(b.getBoardName()))
+        .mapToInt(BoardDto::getQuantity)
+        .sum();
+
+    switch (cabinetRequest.getOpeningType()) {
+      case HANDLE -> componentList.add(OpeningComponent.builder()
           .category(ComponentCategoryEnum.OPENING.getKey())
           .model(OpeningModelEnum.HANDLE.getName())
-          .quantity(boardSet.stream()
-              .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
-              .mapToInt(BoardDto::getQuantity)
-              .sum())
+          .quantity(frontsQty)
           .build());
-    } else if (cabinetRequest.getOpeningType() == OpeningModelEnum.CLICK) {
-      componentList.add(OpeningComponent.builder()
+      case CLICK -> componentList.add(OpeningComponent.builder()
           .category(ComponentCategoryEnum.OPENING.getKey())
           .model(OpeningModelEnum.CLICK.getName())
-          .quantity(boardSet.stream()
-              .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
-              .mapToInt(BoardDto::getQuantity)
-              .sum())
+          .quantity(frontsQty)
           .build());
-    } else if (cabinetRequest.getOpeningType() == OpeningModelEnum.MILLED) {
-      boardSet.stream()
-          .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
-          .forEach(boardDto -> componentList.add(HingeComponent.builder()
-              .category(ComponentCategoryEnum.OPENING.getKey())
-              .model(OpeningModelEnum.MILLED.getName())
-              .quantity(getFrontMillingLength(cabinetRequest, boardDto))
-              .build()));
+      case MILLED -> boardSet.stream()
+          .filter(b -> b.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+          .forEach(boardDto -> {
+            BigDecimal meters = getFrontMillingLengthMeters(cabinetRequest, boardDto);
+            componentList.add(OpeningComponent.builder()
+                .category(ComponentCategoryEnum.OPENING.getKey())
+                .model(OpeningModelEnum.MILLED.getName())
+                // DTO ma double — ustawiamy precyzyjnie wyliczoną długość
+                .quantity(meters.doubleValue())
+                .build());
+          });
+      default -> { /* nothing */ }
     }
-
   }
 
-  private static int getFrontMillingLength(CabinetRequest cabinetRequest, BoardDto boardDto) {
-    return BigDecimal.valueOf((long) (UPWARDS.equals(cabinetRequest.getFrontType())
-            ? boardDto.getSideX()
-            : boardDto.getSideY()) * boardDto.getQuantity())//in standard sideY=width
-        .divide(new BigDecimal(1000), 2, RoundingMode.HALF_UP)
-        .setScale(0, RoundingMode.CEILING)
-        .intValue();
+  // Długość frezowania frontu w metrach (z precyzją 2 miejsc, zaokrąglenie w górę)
+  private static BigDecimal getFrontMillingLengthMeters(CabinetRequest cabinetRequest, BoardDto boardDto) {
+    long mm = (long) (UPWARDS.equals(cabinetRequest.getFrontType())
+        ? boardDto.getSideX()
+        : boardDto.getSideY()) * boardDto.getQuantity();
+    return BigDecimal.valueOf(mm)
+        .divide(BigDecimal.valueOf(MM_IN_METER), LENGTH_SCALE, ROUND_UP);
   }
-
 
   private void calculateHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
       List<ComponentDto> componentList) {
-    if (!Arrays.asList(ONE_DOOR, TWO_DOORS, UPWARDS).contains(cabinetRequest.getFrontType())) {
+    if (!HINGE_SUPPORTED.contains(cabinetRequest.getFrontType())) {
       return;
     }
+
     boardSet.stream()
         .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
         .forEach(boardDto -> {
@@ -155,76 +178,137 @@ public class ComponentService {
               .category(ComponentCategoryEnum.HINGE.getKey())
               .model(HingeTypeEnum.BLUM_STANDARD_QUIET.getName())
               .quantity(boardDto.getQuantity() * HingeCalculator.hingeQuantityCalc(
-                  upwards ? boardDto.getSideY() : boardDto.getSideX(),//in standard sideX=height
-                  upwards ? boardDto.getSideX() : boardDto.getSideY(),//in standard sideY=width
+                  upwards ? boardDto.getSideY() : boardDto.getSideX(),
+                  upwards ? boardDto.getSideX() : boardDto.getSideY(),
                   cabinetRequest.getMaterialRequest().getFrontBoardThickness(),
                   cabinetRequest.getMaterialRequest().getFrontMaterial()))
               .build());
         });
   }
 
-  //dodanie cen do komponentow
-  //TODO przy wielu dla sheet_waste nie znajduje ceny, bo szuka jej po kategori sheet_waste a tworzony jest z chipboard
+  // dodanie cen do komponentów (z negatywnym cache + alias kategorii + fallback po modelu)
   public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, ScrapedElementFacade scrapedElementFacade) {
-    componentSet.forEach(componentDto -> {
-          componentDto.setScrapedElement(
-              scrapedElementFacade.getScrapedElementById(componentDto.getCategory(), componentDto.getModel()));
-          if (componentDto.getScrapedElement().getPrice() != null) {
-            componentDto.setTotalPrice(
-                componentDto.getScrapedElement().getPrice().multiply(BigDecimal.valueOf(componentDto.getQuantity()))
-                    .setScale(2, RoundingMode.HALF_UP));
+    Objects.requireNonNull(componentSet, "componentSet cannot be null");
+    Objects.requireNonNull(scrapedElementFacade, "scrapedElementFacade cannot be null");
+    if (componentSet.isEmpty()) {
+      log.debug("No components to price.");
+      return;
+    }
+
+    Map<PriceKey, Optional<ScrapedElementDto>> cache = new HashMap<>(Math.max(16, componentSet.size()));
+    Map<String, Optional<ScrapedElementDto>> byModelCache = new HashMap<>();
+
+    for (ComponentDto c : componentSet) {
+      try {
+        if (c.getCategory() == null || c.getModel() == null) {
+          log.warn("Pomijam pricing komponentu z brakującą kategorią/model: {}", c);
+          continue;
+        }
+
+        // 1) (category, model)
+        PriceKey key = PriceKey.of(c);
+        Optional<ScrapedElementDto> opt = cache.computeIfAbsent(
+            key, k -> Optional.ofNullable(scrapedElementFacade.getScrapedElementById(k.category(), k.model()))
+        );
+        ScrapedElementDto scraped = opt.orElse(null);
+
+        // 2) alias kategorii
+        if (scraped == null) {
+          String alias = CATEGORY_ALIASES.getOrDefault(c.getCategory(), c.getCategory());
+          if (!alias.equals(c.getCategory())) {
+            PriceKey aliasKey = new PriceKey(alias, c.getModel());
+            scraped = cache.computeIfAbsent(
+                aliasKey, k -> Optional.ofNullable(scrapedElementFacade.getScrapedElementById(k.category(), k.model()))
+            ).orElse(null);
           }
         }
-    );
+
+        // 3) fallback po modelu
+        if (scraped == null) {
+          scraped = byModelCache.computeIfAbsent(
+              c.getModel(), m -> Optional.ofNullable(scrapedElementFacade.getScrapedElementById(null, m))
+          ).orElse(null);
+        }
+
+        c.setScrapedElement(scraped);
+        if (scraped != null && scraped.getPrice() != null) {
+          c.setTotalPrice(scraped.getPrice()
+              .multiply(BigDecimal.valueOf(c.getQuantity()))
+              .setScale(2, ROUND_HALF_UP));
+        }
+      } catch (Exception ex) {
+        log.warn("Błąd przypisywania ceny do komponentu '{}-{}': {}", c.getCategory(), c.getModel(), ex.getMessage());
+      }
+    }
+    log.debug("Assigned prices to components.");
   }
 
   public Set<ComponentDto> sumDuplicatesAndCastToSet(List<ComponentDto> componentList) {
-    Set<ComponentDto> existsComponents = new TreeSet<>();
-    handleDuplicates(componentList, existsComponents);
-    return existsComponents;
+    Objects.requireNonNull(componentList, "componentList cannot be null");
+    return mergeDuplicates(componentList);
   }
 
-  public Set<ComponentDto> sumDuplicates(Collection<ComponentDto> newComponents, Set<ComponentDto> existsComponents) {
-    handleDuplicates(newComponents, existsComponents);
-    return existsComponents;
+  public Set<ComponentDto> sumDuplicates(Collection<ComponentDto> newComponents, Set<ComponentDto> existingComponents) {
+    Objects.requireNonNull(newComponents, "newComponents cannot be null");
+    Objects.requireNonNull(existingComponents, "existingComponents cannot be null");
+    List<ComponentDto> all = new ArrayList<>(existingComponents.size() + newComponents.size());
+    all.addAll(existingComponents);
+    all.addAll(newComponents);
+    Set<ComponentDto> merged = mergeDuplicates(all);
+    existingComponents.clear();
+    existingComponents.addAll(merged);
+    return existingComponents;
   }
 
-  private static void handleDuplicates(Collection<ComponentDto> newComponents, Set<ComponentDto> existsComponents) {
-    for (ComponentDto newComponent : newComponents) {
-      // Szukamy czy w existsComponents już istnieje taki sam element
-      Optional<ComponentDto> existingComponent = existsComponents.stream()
-          .filter(item -> item.equals(newComponent))
-          .findFirst();
-
-      if (existingComponent.isPresent()) {
-        // Jeśli istnieje, zwiększamy quantity
-        existingComponent.get().setQuantity(existingComponent.get().getQuantity() + newComponent.getQuantity());
+  // O(n) agregacja ilości + finalnie TreeSet dla porządku (sumowanie precyzyjne)
+  private Set<ComponentDto> mergeDuplicates(Collection<ComponentDto> components) {
+    Map<ComponentDto, ComponentDto> map = new HashMap<>();
+    for (ComponentDto c : components) {
+      ComponentDto acc = map.get(c);
+      if (acc == null) {
+        map.put(c, c.copy());
       } else {
-        // Jeśli nie istnieje, dodajemy nowy element
-        existsComponents.add(newComponent.copy());
+        double sum = BigDecimal.valueOf(acc.getQuantity())
+            .add(BigDecimal.valueOf(c.getQuantity()))
+            .doubleValue();
+        acc.setQuantity(sum);
+      }
+    }
+    return new TreeSet<>(map.values());
+  }
+
+  public void calculateVeneerLength(Set<BoardDto> boardSet, List<ComponentDto> componentList) {
+    Objects.requireNonNull(boardSet, "boardSet cannot be null");
+    Objects.requireNonNull(componentList, "componentList cannot be null");
+
+    // Sumowanie długości okleiny w mm per klucz: veneerColor + "\_" + thickness (uwzględnia quantity)
+    Map<String, Long> mmByKey = new HashMap<>();
+    for (BoardDto b : boardSet) {
+      long perBoardMm = (long) b.getVeneerX() * b.getSideX() + (long) b.getVeneerY() * b.getSideY();
+      long totalMm = perBoardMm * b.getQuantity();
+      if (totalMm <= 0) {
+        continue;
+      }
+      String key = b.getVeneerColor() + DASH + b.getBoardThickness();
+      mmByKey.merge(key, totalMm, Long::sum);
+    }
+
+    for (Map.Entry<String, Long> e : mmByKey.entrySet()) {
+      long lengthMm = e.getValue();
+      if (lengthMm > 0) {
+        BigDecimal meters = millimetersToMeters(lengthMm);
+        componentList.add(VeneerComponent.builder()
+            .category(ComponentCategoryEnum.VENEER.getKey())
+            .model(VeneerModelEnum.getVeneerModelEnum(e.getKey()).getName())
+            // DTO ma double — ustawiamy przeliczoną wartość
+            .quantity(meters.doubleValue())
+            .build());
       }
     }
   }
 
-  public void calculateVeneerLength(Set<BoardDto> boardSet, List<ComponentDto> componentList) {
-    boardSet.stream()
-        .collect(Collectors.toMap(
-            board -> board.getVeneerColor() + DASH + board.getBoardThickness(),
-            board -> (double) (board.getVeneerX() * board.getSideX() + board.getVeneerY() * board.getSideY()),
-            Double::sum // Sumowanie wartości dla tego samego klucza
-        ))
-        .forEach((key, length) -> {
-          if (length > 0) {
-            componentList.add(VeneerComponent.builder()
-                .category(ComponentCategoryEnum.VENEER.getKey())
-                .model(VeneerModelEnum.getVeneerModelEnum(key).getName())
-                .quantity(millimetersToMeters(length))
-                .build());
-          }
-        });
-  }
-
-  private static double millimetersToMeters(Double length) {
-    return length / 1000d;
+  private static BigDecimal millimetersToMeters(long lengthMm) {
+    return BigDecimal.valueOf(lengthMm)
+        .divide(BigDecimal.valueOf(MM_IN_METER), LENGTH_SCALE, ROUND_HALF_UP);
   }
 }
