@@ -11,12 +11,12 @@ import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerFrontCalc
 @AllArgsConstructor
 @Getter
 public enum FrontTypeEnum {
-    OPEN(new NoFrontCalcStrategy()),
-    ONE_DOOR(new OneInternalFrontCalcStrategy()),
-    TWO_DOORS(new TwoFrontCalcStrategy()),
-    UPWARDS(new UpwardsFrontStrategy()),
-    DRAWER(new DrawerFrontCalcStrategy());
+  OPEN(new NoFrontCalcStrategy()),
+  ONE_DOOR(new OneInternalFrontCalcStrategy()),
+  TWO_DOORS(new TwoFrontCalcStrategy()),
+  UPWARDS(new UpwardsFrontStrategy()),
+  DRAWER(new DrawerFrontCalcStrategy());
 
-    private final FrontCalcInterface frontCalc;
+  private final FrontCalcInterface frontCalc;
 
 }

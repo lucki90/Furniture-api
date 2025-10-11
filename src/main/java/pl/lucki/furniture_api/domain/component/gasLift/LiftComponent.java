@@ -10,11 +10,11 @@ import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 @SuperBuilder(toBuilder = true)
 public class LiftComponent extends ComponentDto {
 
-    private String force;
+  private String force;
 
-    @Override
-    public ComponentDto copy() {
-        return this.toBuilder().build();
-    }
+  @Override
+  public ComponentDto copy() {
+    return this.toBuilder().build();
+  }
 
 }

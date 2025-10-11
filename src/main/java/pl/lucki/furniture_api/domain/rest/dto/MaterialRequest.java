@@ -14,14 +14,14 @@ import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 @EqualsAndHashCode
 public class MaterialRequest {
 
-    private MaterialTypeEnum boxMaterial;
-    private int boxBoardThickness;
-    private String boxColor;
-    private String boxVeneerColor;
+  private MaterialTypeEnum boxMaterial;
+  private int boxBoardThickness;
+  private String boxColor;
+  private String boxVeneerColor;
 
-    private MaterialTypeEnum frontMaterial;
-    private int frontBoardThickness;
-    private String frontColor;
-    private String frontVeneerColor;
+  private MaterialTypeEnum frontMaterial;
+  private int frontBoardThickness;
+  private String frontColor;
+  private String frontVeneerColor;
 
 }

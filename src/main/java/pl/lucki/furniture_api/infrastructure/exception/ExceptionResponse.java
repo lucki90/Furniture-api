@@ -12,8 +12,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @EqualsAndHashCode
 public class ExceptionResponse {
-    private String error;
-    private String message;
-    private String errorId;
+
+  private String error;
+  private String message;
+  private String errorId;
 }
 

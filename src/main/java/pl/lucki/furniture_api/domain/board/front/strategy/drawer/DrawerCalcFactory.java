@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.NONE)
 public class DrawerCalcFactory {
 
-    public static DrawerCalcInterface createStrategy(DrawerModelEnum drawerModelEnum) {
-        return drawerModelEnum.getDrawerCalc();
-    }
+  public static DrawerCalcInterface createStrategy(DrawerModelEnum drawerModelEnum) {
+    return drawerModelEnum.getDrawerCalc();
+  }
 }

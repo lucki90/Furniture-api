@@ -6,8 +6,8 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum FeetModelEnum {
-    KITCHEN_STANDARD("FeetModelEnum.KITCHEN_STANDARD");
+  KITCHEN_STANDARD("FeetModelEnum.KITCHEN_STANDARD");
 
-    private final String name;
+  private final String name;
 
 }

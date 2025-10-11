@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 public enum LiftTypeEnum {
 
-    GTV("LiftTypeEnum.GTV");
+  GTV("LiftTypeEnum.GTV");
 
-    private final String name;
+  private final String name;
 }

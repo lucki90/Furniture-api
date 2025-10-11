@@ -14,37 +14,38 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ExcelDocDto {
-    @ExcelProperty("Lp")
-    private int lp;
 
-    @ExcelProperty("Ilość")
-    private int quantity;
+  @ExcelProperty("Lp")
+  private int lp;
 
-    @ExcelProperty("Symbol płyty laminowanej")
-    private String symbol;
+  @ExcelProperty("Ilość")
+  private int quantity;
 
-    @ExcelProperty("Grubość mm")
-    private int thickness;
+  @ExcelProperty("Symbol płyty laminowanej")
+  private String symbol;
 
-    @ExcelProperty("Długość (kierunek słoja)")
-    private int length;
+  @ExcelProperty("Grubość mm")
+  private int thickness;
 
-    @ExcelProperty("Okleina długość")
-    private int lengthVeneer;
+  @ExcelProperty("Długość (kierunek słoja)")
+  private int length;
 
-    @ExcelProperty("Szerokość")
-    private int width;
+  @ExcelProperty("Okleina długość")
+  private int lengthVeneer;
 
-    @ExcelProperty("Okleina szerokość")
-    private int widthVeneer;
+  @ExcelProperty("Szerokość")
+  private int width;
 
-    @ExcelProperty("Kolor okleiny")
-    private String veneerColor;
+  @ExcelProperty("Okleina szerokość")
+  private int widthVeneer;
 
-    @ExcelProperty("Naklejka na płycie")
-    private String sticker;
+  @ExcelProperty("Kolor okleiny")
+  private String veneerColor;
 
-    @ExcelProperty("Uwagi")
-    private String remarks;
+  @ExcelProperty("Naklejka na płycie")
+  private String sticker;
+
+  @ExcelProperty("Uwagi")
+  private String remarks;
 
 }

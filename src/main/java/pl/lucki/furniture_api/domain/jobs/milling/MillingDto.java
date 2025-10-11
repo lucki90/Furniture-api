@@ -9,8 +9,9 @@ import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MillingDto extends JobDto {
-    @Override
-    public JobDto copy() {
-        return this.toBuilder().build();
-    }
+
+  @Override
+  public JobDto copy() {
+    return this.toBuilder().build();
+  }
 }

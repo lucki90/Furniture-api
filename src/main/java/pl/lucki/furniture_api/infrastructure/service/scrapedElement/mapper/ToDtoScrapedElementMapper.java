@@ -5,9 +5,10 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.Scrape
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementEntity;
 
 public class ToDtoScrapedElementMapper extends PropertyMap<ScrapedElementEntity, ScrapedElementDto> {
-    @Override
-    protected void configure() {
-        map(source.getScrapedElementId().getCategory(), destination.getCategory());
-        map(source.getScrapedElementId().getKey(), destination.getKey());
-    }
+
+  @Override
+  protected void configure() {
+    map(source.getScrapedElementId().getCategory(), destination.getCategory());
+    map(source.getScrapedElementId().getKey(), destination.getKey());
+  }
 }

@@ -7,7 +7,7 @@ import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 @NoArgsConstructor(access = AccessLevel.NONE)
 public class BoardCalcFactory {
 
-    public static BoardCalculatorInterface getCalculator(CabinetTypeEnum cabinetType) {
-        return cabinetType.getBoardCalculator();
-    }
+  public static BoardCalculatorInterface getCalculator(CabinetTypeEnum cabinetType) {
+    return cabinetType.getBoardCalculator();
+  }
 }

@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/test")
 public class TestController {
 
-    private final ScrapedElementFacade facade;
+  private final ScrapedElementFacade facade;
 
-    @GetMapping(value = "/test")
-    public void test() {
-        facade.updateScrapedElements();
-    }
+  @GetMapping(value = "/test")
+  public void test() {
+    facade.updateScrapedElements();
+  }
 }

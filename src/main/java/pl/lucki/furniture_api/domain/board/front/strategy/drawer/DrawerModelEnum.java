@@ -7,7 +7,7 @@ import pl.lucki.furniture_api.domain.board.front.strategy.drawer.antaro.AntaroBl
 @AllArgsConstructor
 @Getter
 public enum DrawerModelEnum {
-    ANTARO(new AntaroBlumDrawerCalc());
+  ANTARO(new AntaroBlumDrawerCalc());
 
-    private final DrawerCalcInterface drawerCalc;
+  private final DrawerCalcInterface drawerCalc;
 }

@@ -4,7 +4,7 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 public class GeneralAloneCabinetException extends BaseValidationException {
 
-    public GeneralAloneCabinetException(String message) {
-        super(message);
-    }
+  public GeneralAloneCabinetException(String message) {
+    super(message);
+  }
 }

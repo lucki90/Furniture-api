@@ -6,8 +6,8 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum HangerModelEnum {
-    BLUM_STANDARD("HangerModelEnum.BLUM_STANDARD");
+  BLUM_STANDARD("HangerModelEnum.BLUM_STANDARD");
 
-    private final String name;
+  private final String name;
 
 }

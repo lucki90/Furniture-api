@@ -7,4 +7,5 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.Scrape
 
 @Repository
 public interface ScrapedElementRepository extends JpaRepository<ScrapedElementEntity, ScrapedElementId> {
+
 }

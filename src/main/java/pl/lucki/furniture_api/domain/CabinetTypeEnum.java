@@ -9,9 +9,9 @@ import pl.lucki.furniture_api.domain.board.calculator.StandardBoardCalculator;
 @AllArgsConstructor
 @Getter
 public enum CabinetTypeEnum {
-    STANDARD(new StandardBoardCalculator()),
-    INTERNAL(new InternalBoardCalculator());
+  STANDARD(new StandardBoardCalculator()),
+  INTERNAL(new InternalBoardCalculator());
 
 
-    private final BoardCalculatorInterface boardCalculator;
+  private final BoardCalculatorInterface boardCalculator;
 }

@@ -4,7 +4,7 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseCalculationException;
 
 public class NoSpaceForDrawerException extends BaseCalculationException {
 
-    public NoSpaceForDrawerException(String message) {
-        super(message);
-    }
+  public NoSpaceForDrawerException(String message) {
+    super(message);
+  }
 }

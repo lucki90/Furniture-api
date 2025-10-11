@@ -1,6 +1,8 @@
 package pl.lucki.furniture_api.infrastructure.service.scrapedElement;
 
 import jakarta.transaction.Transactional;
+import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -15,64 +17,61 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.Scrape
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.repository.ScrapedElementHistoryRepository;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.repository.ScrapedElementRepository;
 
-import java.util.List;
-import java.util.Optional;
-
 @Service
 @RequiredArgsConstructor
 public class ScrapedElementService {
 
-    private static final String NOT_EXISTS_MESSAGE = "Element does not exist|id=";
-    private final ScrapedElementRepository scrapedElementRepository;
-    private final ScrapedElementHistoryRepository scrapedElementHistoryRepository;
+  private static final String NOT_EXISTS_MESSAGE = "Element does not exist|id=";
+  private final ScrapedElementRepository scrapedElementRepository;
+  private final ScrapedElementHistoryRepository scrapedElementHistoryRepository;
 
-    private static final ModelMapper modelMapper = createModelMapper();
+  private static final ModelMapper modelMapper = createModelMapper();
 
-    private static ModelMapper createModelMapper() {
-        ModelMapper modelMapper = ModelMapperFactory.getStrictMapper();
-        modelMapper.addMappings(new ToDtoScrapedElementMapper());
-        modelMapper.addMappings(new ToEntityScrapedElementMapper());
-        return modelMapper;
-    }
+  private static ModelMapper createModelMapper() {
+    ModelMapper modelMapper = ModelMapperFactory.getStrictMapper();
+    modelMapper.addMappings(new ToDtoScrapedElementMapper());
+    modelMapper.addMappings(new ToEntityScrapedElementMapper());
+    return modelMapper;
+  }
 
-    @Transactional
-    public ScrapedElementEntity updatePrice(final ScrapedElementDto priceDto) {
-        ScrapedElementEntity priceEntity = getPriceEntity(new ScrapedElementId(priceDto.getCategory(), priceDto.getKey()));
-        priceEntity.setPrice(priceDto.getPrice());
-        return scrapedElementRepository.save(priceEntity);
-    }
+  @Transactional
+  public ScrapedElementEntity updatePrice(final ScrapedElementDto priceDto) {
+    ScrapedElementEntity priceEntity = getPriceEntity(new ScrapedElementId(priceDto.getCategory(), priceDto.getKey()));
+    priceEntity.setPrice(priceDto.getPrice());
+    return scrapedElementRepository.save(priceEntity);
+  }
 
-    @Transactional
-    public ScrapedElementHistoryEntity addScrapedElementHistory(ScrapedElementEntity scrapedElementEntity) {
-        ScrapedElementHistoryEntity entity = modelMapper.map(scrapedElementEntity, ScrapedElementHistoryEntity.class);
-        return scrapedElementHistoryRepository.save(entity);
-    }
+  @Transactional
+  public ScrapedElementHistoryEntity addScrapedElementHistory(ScrapedElementEntity scrapedElementEntity) {
+    ScrapedElementHistoryEntity entity = modelMapper.map(scrapedElementEntity, ScrapedElementHistoryEntity.class);
+    return scrapedElementHistoryRepository.save(entity);
+  }
 
-    public ScrapedElementDto getScrapedElementById(String category, String key) {
+  public ScrapedElementDto getScrapedElementById(String category, String key) {
 
-        Optional<ScrapedElementEntity> priceEntity = findPriceEntity(new ScrapedElementId(category, key));
-        return priceEntity
-                .map(entity -> modelMapper.map(entity, ScrapedElementDto.class))
-                .orElseGet(() -> ScrapedElementDto.builder().build());
-    }
+    Optional<ScrapedElementEntity> priceEntity = findPriceEntity(new ScrapedElementId(category, key));
+    return priceEntity
+        .map(entity -> modelMapper.map(entity, ScrapedElementDto.class))
+        .orElseGet(() -> ScrapedElementDto.builder().build());
+  }
 
-    public ScrapedElementEntity getPriceEntity(final ScrapedElementId scrapedElementId) {
-        return findPriceEntity(scrapedElementId)
-                .orElseThrow(() -> new ScrapedElementNotExistsException(NOT_EXISTS_MESSAGE + scrapedElementId));
-    }
+  public ScrapedElementEntity getPriceEntity(final ScrapedElementId scrapedElementId) {
+    return findPriceEntity(scrapedElementId)
+        .orElseThrow(() -> new ScrapedElementNotExistsException(NOT_EXISTS_MESSAGE + scrapedElementId));
+  }
 
-    public Optional<ScrapedElementEntity> findPriceEntity(ScrapedElementId scrapedElementId) {
-        return scrapedElementRepository.findById(scrapedElementId);
-    }
+  public Optional<ScrapedElementEntity> findPriceEntity(ScrapedElementId scrapedElementId) {
+    return scrapedElementRepository.findById(scrapedElementId);
+  }
 
-    public List<ScrapedElementDto> findAllDtos() {
-        return findAllEntities().stream()
-                .map(entity -> modelMapper.map(entity, ScrapedElementDto.class))
-                .toList();
-    }
+  public List<ScrapedElementDto> findAllDtos() {
+    return findAllEntities().stream()
+        .map(entity -> modelMapper.map(entity, ScrapedElementDto.class))
+        .toList();
+  }
 
-    public List<ScrapedElementEntity> findAllEntities() {
-        return scrapedElementRepository.findAll();
-    }
+  public List<ScrapedElementEntity> findAllEntities() {
+    return scrapedElementRepository.findAll();
+  }
 
 }

@@ -8,10 +8,10 @@ import org.modelmapper.convention.MatchingStrategies;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ModelMapperFactory {
 
-    public static ModelMapper getStrictMapper() {
-        ModelMapper modelMapper = new ModelMapper();
-        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-        return modelMapper;
+  public static ModelMapper getStrictMapper() {
+    ModelMapper modelMapper = new ModelMapper();
+    modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+    return modelMapper;
 
-    }
+  }
 }

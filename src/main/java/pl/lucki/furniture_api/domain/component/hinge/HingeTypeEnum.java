@@ -7,9 +7,9 @@ import lombok.Getter;
 @Getter
 public enum HingeTypeEnum {
 
-    GTV_STANDARD_QUIET("HingeTypeEnum.GTV_STANDARD_QUIET"),
-    BLUM_STANDARD_QUIET("HingeTypeEnum.BLUM_STANDARD_QUIET");
+  GTV_STANDARD_QUIET("HingeTypeEnum.GTV_STANDARD_QUIET"),
+  BLUM_STANDARD_QUIET("HingeTypeEnum.BLUM_STANDARD_QUIET");
 
-    private final String name;
+  private final String name;
 }
 

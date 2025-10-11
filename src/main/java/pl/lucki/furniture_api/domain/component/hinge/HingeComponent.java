@@ -9,8 +9,9 @@ import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class HingeComponent extends ComponentDto {
-    @Override
-    public ComponentDto copy() {
-        return this.toBuilder().build();
-    }
+
+  @Override
+  public ComponentDto copy() {
+    return this.toBuilder().build();
+  }
 }

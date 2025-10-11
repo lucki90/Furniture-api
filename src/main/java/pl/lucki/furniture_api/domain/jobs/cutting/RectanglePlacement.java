@@ -8,7 +8,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Builder
 public class RectanglePlacement {
-    private final Rectangle rectangle;
-    private final int coordinateX;
-    private final int coordinateY;
+
+  private final Rectangle rectangle;
+  private final int coordinateX;
+  private final int coordinateY;
 }
