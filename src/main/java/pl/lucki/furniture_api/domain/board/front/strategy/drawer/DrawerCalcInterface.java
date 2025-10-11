@@ -2,7 +2,7 @@ package pl.lucki.furniture_api.domain.board.front.strategy.drawer;
 
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
-import pl.lucki.furniture_api.domain.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 

@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.dto;
+package pl.lucki.furniture_api.domain.rest.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

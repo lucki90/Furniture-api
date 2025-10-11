@@ -19,7 +19,7 @@ import pl.lucki.furniture_api.domain.component.opening.OpeningComponent;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
-import pl.lucki.furniture_api.domain.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.mapper.ModelMapperFactory;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;

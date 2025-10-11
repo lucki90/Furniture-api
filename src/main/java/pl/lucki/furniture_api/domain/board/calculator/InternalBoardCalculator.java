@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.domain.board.calculator;
 
 import lombok.NoArgsConstructor;
-import pl.lucki.furniture_api.domain.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.FRONT_SHIFT;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_BORDER_DISTANCE;

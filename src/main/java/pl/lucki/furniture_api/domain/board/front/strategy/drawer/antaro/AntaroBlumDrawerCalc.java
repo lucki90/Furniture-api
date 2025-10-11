@@ -9,7 +9,7 @@ import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerComponent
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.exception.NoSpaceForDrawerException;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.domain.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 

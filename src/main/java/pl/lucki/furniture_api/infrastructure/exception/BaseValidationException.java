@@ -6,4 +6,8 @@ public class BaseValidationException extends BaseIdException {
         super(message);
     }
 
+    public BaseValidationException(String message, Exception e) {
+        super(message, e);
+    }
+
 }

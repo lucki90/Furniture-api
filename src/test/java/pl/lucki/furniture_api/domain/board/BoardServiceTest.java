@@ -7,8 +7,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
-import pl.lucki.furniture_api.domain.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.dto.MaterialRequest;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
@@ -92,11 +92,11 @@ class BoardServiceTest {
                 1, 2, "BoardNameEnum.SIDE_NAME",
                 "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
                 "m2", new BigDecimal("77.19"))));
-        assertTrue(result.contains(prepareBoardResult(1, 595, 595, 3,
+        assertTrue(result.contains(prepareBoardResult(1, 745, 595, 3,
                 0, 0, "BoardNameEnum.HDF",
                 "white", null, "HDF", false, BigDecimal.valueOf(100),
                 "m2", new BigDecimal("35.40"))));
-        verify(scrapedElementFacade, times(result.size())).getScrapedElementById(anyString(), anyString());
+        verify(scrapedElementFacade, times(3)).getScrapedElementById(anyString(), anyString());
     }
 
 

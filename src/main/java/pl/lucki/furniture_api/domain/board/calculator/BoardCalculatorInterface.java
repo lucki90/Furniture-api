@@ -1,6 +1,6 @@
 package pl.lucki.furniture_api.domain.board.calculator;
 
-import pl.lucki.furniture_api.domain.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 public interface BoardCalculatorInterface {
     //wewnetrze wymiary
