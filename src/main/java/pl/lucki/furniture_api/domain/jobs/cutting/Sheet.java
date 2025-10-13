@@ -45,55 +45,75 @@ public class Sheet {
 
   //nie wiem jak zaimplementowac idealne wyliczanie cięć - cięcie jest liczone z lekkim zapasem
   public int calculateCuttingLength() {
-    int cuttingLength = 0;
+    if (placedRectangles == null || placedRectangles.isEmpty()) return 0;
 
-    // 1. Dodaj cięcia brzegów formatki (4 mm od każdej krawędzi)
-    // Cięcie dolnej krawędzi (poziome)
-    cuttingLength += height; // Pełna długość formatki
-    // Cięcie prawej krawędzi (pionowe)
-    cuttingLength += width; // Pełna szerokość formatki
+    // Ustaw na true, jeśli hurtownia dolicza cięcie krawędzi formatki
+    final boolean includeSheetPerimeter = false;
 
-    // 2. Oblicz cięcia wewnętrzne potrzebne do wycięcia prostokątów
-    for (RectanglePlacement placement1 : placedRectangles) {
-      Rectangle rectangle1 = placement1.getRectangle();
-      int placement1X = placement1.getCoordinateX();
-      int placement1Y = placement1.getCoordinateY();
+    java.util.Map<Integer, java.util.List<IntInterval>> vertical = new java.util.HashMap<>();
+    java.util.Map<Integer, java.util.List<IntInterval>> horizontal = new java.util.HashMap<>();
 
-      // Krawędzie prostokąta
-      int topEdge = rectangle1.getWidth();   // Górna krawędź
-      int leftEdge = rectangle1.getHeight(); // Lewa krawędź
-      int bottomEdge = rectangle1.getWidth(); // Dolna krawędź
-      int rightEdge = rectangle1.getHeight(); // Prawa krawędź
+    for (RectanglePlacement p : placedRectangles) {
+      int x1 = p.getCoordinateX();
+      int y1 = p.getCoordinateY();
+      int x2 = x1 + p.getRectangle().getWidth();
+      int y2 = y1 + p.getRectangle().getHeight();
 
-      // Sprawdzanie wspólnych krawędzi z innymi prostokątami
-      for (RectanglePlacement placement2 : placedRectangles) {
-        if (placement1 == placement2) {
-          continue;
-        }
-
-        Rectangle rectangle2 = placement2.getRectangle();
-        int placement2X = placement2.getCoordinateX();
-        int placement2Y = placement2.getCoordinateY();
-
-        // Górna krawędź wspólna
-        topEdge = getEdge(placement1X, placement2X, placement1Y,
-            placement2Y + rectangle2.getHeight(), topEdge);
-        // Lewa krawędź wspólna
-        leftEdge = getEdge(placement1Y, placement2Y, placement1X,
-            placement2X + rectangle2.getWidth(), leftEdge);
-        // Dolna krawędź wspólna
-        bottomEdge = getEdge(placement1X, placement2X,
-            placement1Y + rectangle1.getHeight(), placement2Y, bottomEdge);
-        // Prawa krawędź wspólna
-        rightEdge = getEdge(placement1Y, placement2Y,
-            placement1X + rectangle1.getWidth(), placement2X, rightEdge);
-      }
-//todo dokonczyc testy wyliczania ciec, optymalizacji formatek i wyliczania odpadow
-      // Dodaj cięcia dla tego prostokąta
-      cuttingLength += topEdge + leftEdge + bottomEdge + rightEdge;
+      // pionowe krawędzie prostokąta
+      addInterval(vertical, x1, y1, y2);
+      addInterval(vertical, x2, y1, y2);
+      // poziome krawędzie prostokąta
+      addInterval(horizontal, y1, x1, x2);
+      addInterval(horizontal, y2, x1, x2);
     }
 
-    return cuttingLength;
+    if (includeSheetPerimeter) {
+      addInterval(vertical, 0, 0, height);
+      addInterval(vertical, width, 0, height);
+      addInterval(horizontal, 0, 0, width);
+      addInterval(horizontal, height, 0, width);
+    }
+
+    return unionLength(vertical) + unionLength(horizontal);
+  }
+
+  // dodaje odcinek [a,b) do mapy linii (x lub y)
+  private static void addInterval(java.util.Map<Integer, java.util.List<IntInterval>> map, int key, int a, int b) {
+    int start = Math.min(a, b);
+    int end = Math.max(a, b);
+    if (start == end) return;
+    map.computeIfAbsent(key, k -> new java.util.ArrayList<>()).add(new IntInterval(start, end));
+  }
+
+  // sumuje długość zmergowanych odcinków na każdej linii
+  private static int unionLength(java.util.Map<Integer, java.util.List<IntInterval>> map) {
+    int sum = 0;
+    for (java.util.List<IntInterval> list : map.values()) {
+      list.sort(java.util.Comparator.comparingInt(i -> i.start));
+      int curStart = -1, curEnd = -1;
+      for (IntInterval in : list) {
+        if (curEnd < 0) {
+          curStart = in.start; curEnd = in.end;
+        } else if (in.start <= curEnd) {
+          curEnd = Math.max(curEnd, in.end);
+        } else {
+          sum += (curEnd - curStart);
+          curStart = in.start; curEnd = in.end;
+        }
+      }
+      if (curEnd >= 0) sum += (curEnd - curStart);
+    }
+    return sum;
+  }
+
+  // prosty przedział całkowitoliczbowy
+  private static final class IntInterval {
+    final int start, end;
+    IntInterval(int start, int end) {
+      if (start > end) throw new IllegalArgumentException("start > end");
+      this.start = start;
+      this.end = end;
+    }
   }
 
   private static int getEdge(int cordinate1, int coordinate2, int coordinate3, int coordinate4, int calculatedEdge) {

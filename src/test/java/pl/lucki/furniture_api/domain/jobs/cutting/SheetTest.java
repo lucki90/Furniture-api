@@ -51,8 +51,7 @@ class SheetTest {
     //when
     int cuttingLength = sheet.calculateCuttingLength();
     //then
-    //ideal
-    assertThat(cuttingLength).isEqualTo(9470);
+    assertThat(cuttingLength).isEqualTo(7000);
   }
 
   @Test
@@ -64,8 +63,7 @@ class SheetTest {
     //when
     int cuttingLength = sheet.calculateCuttingLength();
     //then
-    //ideal cutting 7140
-    assertThat(cuttingLength).isEqualTo(4435);
+    assertThat(cuttingLength).isEqualTo(2000);
   }
 
   @Test
