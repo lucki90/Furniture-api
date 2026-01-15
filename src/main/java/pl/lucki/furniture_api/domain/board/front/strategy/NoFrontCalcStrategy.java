@@ -13,6 +13,6 @@ public class NoFrontCalcStrategy implements FrontCalcInterface {
   @Override
   public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBordList, List<ComponentDto> componentList,
       ScrapedElementFacade scrapedElementFacade, BoardCalculatorInterface boardCalculator) {
-    //empty method because there is noe front to calculate
+    //empty method because there is no front to calculate
   }
 }

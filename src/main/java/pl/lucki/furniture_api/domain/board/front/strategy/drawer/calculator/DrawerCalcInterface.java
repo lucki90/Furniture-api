@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.front.strategy.drawer;
+package pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_DRAWER_NAME;
 
@@ -16,23 +16,6 @@ public interface DrawerCalcInterface {
       List<ComponentDto> componentList,
       ScrapedElementFacade scrapedElementFacade,
       BoardCalculatorInterface boardCalculator);
-
-  void addBoardsAndComponents(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
-      List<ComponentDto> componentList,
-      int drawerSlideLength,
-      int frontHeight,
-      int frontWidth,
-      int intWidth, ScrapedElementFacade scrapedElementFacade);
-
-  void addBoards(CabinetRequest cabinetRequest, List<BoardDto> resultBordList,
-      int drawerSlideLength, int frontHeight, int intWidth, ScrapedElementFacade scrapedElementFacade);
-
-  void addComponent(List<ComponentDto> componentList, int drawerSlideLength, ScrapedElementFacade scrapedElementFacade);
-
-  int drawerSlideLength(int internalDepth);
-
-  int drawerBackHeight(int frontHeight);
 
   default void addFrontBoard(CabinetRequest cabinetRequest, List<BoardDto> resultBordList, int frontHeight,
       int frontWidth, ScrapedElementFacade scrapedElementFacade) {

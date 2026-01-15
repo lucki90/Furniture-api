@@ -26,6 +26,7 @@ import pl.lucki.furniture_api.domain.jobs.milling.MillingTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
+import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
@@ -35,6 +36,7 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.Scrape
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@LogExecutionTime
 public class JobService {
 
   private final OptimalCuttingCalculator optimalCuttingCalculator = new OptimalCuttingCalculator();

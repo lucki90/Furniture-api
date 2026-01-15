@@ -35,12 +35,14 @@ import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@LogExecutionTime
 public class ComponentService {
 
   private static final int MM_IN_METER = 1000;

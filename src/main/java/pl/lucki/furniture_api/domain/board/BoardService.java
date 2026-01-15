@@ -32,12 +32,14 @@ import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportModelEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@LogExecutionTime
 public class BoardService {
 
   private static final String DASH = "_";

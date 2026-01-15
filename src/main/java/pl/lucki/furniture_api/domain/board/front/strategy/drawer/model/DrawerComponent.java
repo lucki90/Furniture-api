@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.front.strategy.drawer;
+package pl.lucki.furniture_api.domain.board.front.strategy.drawer.model;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;

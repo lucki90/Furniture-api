@@ -26,7 +26,7 @@ public class DrawerFrontCalcStrategy implements FrontCalcInterface {
       List<BoardDto> resultBordList,
       List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade,
       BoardCalculatorInterface boardCalculator) {
-    DrawerCalcFactory.createStrategy(DrawerModelEnum.ANTARO)
+    DrawerCalcFactory.createStrategy(cabinetRequest.getDrawerModel())
         .calc(cabinetRequest, resultBordList, componentList, scrapedElementFacade, boardCalculator);
   }
 }

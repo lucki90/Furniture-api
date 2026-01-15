@@ -11,12 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.jobs.JobCategoryEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
 
+@Slf4j
 public class OptimalCuttingCalculator {
 
   private static final int MAX_SHEET_LENGTH = 2800;
@@ -38,6 +40,7 @@ public class OptimalCuttingCalculator {
    */
   //todo czy dla hdf tez liczyc odpad ? /// dodac info, ze mozna znalezc firme ktora robi bez odpadu
   //to zalezy od hurtowni
+  //TODO wolno dziala poprawic wydajnosc !!!!!!!!!!!!!
   public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
     List<CuttingDto> cuttingDtoList = new ArrayList<>();
     Map<BoardGroupingKey, List<BoardDto>> boardsMap = boardSet.stream()

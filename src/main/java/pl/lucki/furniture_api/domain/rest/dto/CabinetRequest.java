@@ -9,6 +9,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 
 @Data
@@ -40,6 +41,9 @@ public class CabinetRequest {
   private FrontTypeEnum frontType;
   private boolean varnishedFront;
   private int drawerQuantity;
+  private DrawerModelEnum drawerModel;
+  private boolean drawerBaseHdf;
+
   private boolean needBacks;
   private boolean isStandingOnFeet;
 
