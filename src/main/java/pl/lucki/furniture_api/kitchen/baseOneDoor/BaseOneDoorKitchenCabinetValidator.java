@@ -17,8 +17,8 @@ public class BaseOneDoorKitchenCabinetValidator implements KitchenCabinetValidat
   private static final int HEIGHT_MIN = 820;
   private static final int HEIGHT_MAX = 870;
 
-  private static final int WIDTH_MIN = 300;
-  private static final int WIDTH_MAX = 800;
+  private static final int WIDTH_MIN = 200;
+  private static final int WIDTH_MAX = 600;
   private static final int WIDTH_STEP = 50;
 
   //30mm od blatu i 10mm od sciany, zeby niwelowac ewentualne nierownosci| jesli sa rury itp to sugerowac mniejsza glebokosc
