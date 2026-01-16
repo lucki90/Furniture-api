@@ -46,9 +46,10 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
   })
   public ResponseEntity<Object> handleValidationException(BaseIdException ex, WebRequest request) {
     StringBuilder stringBuilder = new StringBuilder();
-    log.error(stringBuilder.append(ERROR_ID_PIPE).append(ex.getErrorId())
+    log.error(stringBuilder
             .append(MESSAGE_PIPE).append(ex.getMessage())
             .append(HTTP_STATUS_PIPE).append(HttpStatus.NOT_ACCEPTABLE.name())
+            .append(ERROR_ID_PIPE).append(ex.getErrorId())
             .toString(),
         ex);
 

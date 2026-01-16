@@ -11,6 +11,7 @@ import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.kitchen.KitchenCabinetTypeEnum;
 
 @Data
 @Builder
@@ -19,9 +20,12 @@ import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 @EqualsAndHashCode
 @JsonTypeName(value = "cabinet")
 public class CabinetRequest {
+  //only kitchen cabinets section
+  private KitchenCabinetTypeEnum kitchenCabinetType;
 
+  //universal section
   //todo dac komunikat zeby przy szafkach kuchennych zachowac 4 cm miejsca od sciany ?
-  private CabinetTypeEnum cabinetType;
+  private CabinetTypeEnum cabinetType;//TODO jest bez sensu w ogole ...  nikt nie robi podwójnych płyt, lepiej dac zawias wpuszczany, wiec ma to sens ale mocn odo przerobienia
   private OpeningModelEnum openingType;
   @JsonProperty("isCoveredWithCounterTop")
   private boolean isCoveredWithCounterTop; //ta opcja tylko przy stojacych ?
