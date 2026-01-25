@@ -11,7 +11,7 @@ import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
-import pl.lucki.furniture_api.kitchen.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.kitchenCabinet.KitchenCabinetTypeEnum;
 
 @Data
 @Builder

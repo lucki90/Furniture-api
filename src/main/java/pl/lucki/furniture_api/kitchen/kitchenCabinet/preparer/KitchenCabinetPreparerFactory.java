@@ -1,8 +1,8 @@
-package pl.lucki.furniture_api.kitchen.preparer;
+package pl.lucki.furniture_api.kitchen.kitchenCabinet.preparer;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import pl.lucki.furniture_api.kitchen.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.kitchenCabinet.KitchenCabinetTypeEnum;
 
 @NoArgsConstructor(access = AccessLevel.NONE)
 public class KitchenCabinetPreparerFactory {

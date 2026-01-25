@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.kitchen.validator;
+package pl.lucki.furniture_api.kitchen.kitchenCabinet.validator;
 
 import java.util.List;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;

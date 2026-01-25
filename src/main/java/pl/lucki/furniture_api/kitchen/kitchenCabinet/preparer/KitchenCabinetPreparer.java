@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.kitchen.preparer;
+package pl.lucki.furniture_api.kitchen.kitchenCabinet.preparer;
 
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 

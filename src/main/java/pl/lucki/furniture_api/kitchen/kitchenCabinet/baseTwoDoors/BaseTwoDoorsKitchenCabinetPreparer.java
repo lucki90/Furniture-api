@@ -1,11 +1,11 @@
-package pl.lucki.furniture_api.kitchen.baseTwoDoors;
+package pl.lucki.furniture_api.kitchen.kitchenCabinet.baseTwoDoors;
 
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.kitchen.preparer.KitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.kitchenCabinet.preparer.KitchenCabinetPreparer;
 
 @Service
 public class BaseTwoDoorsKitchenCabinetPreparer implements KitchenCabinetPreparer {

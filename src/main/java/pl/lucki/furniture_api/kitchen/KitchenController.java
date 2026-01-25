@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetResponse;
+import pl.lucki.furniture_api.kitchen.kitchenWall.request.KitchenLayoutRequest;
+import pl.lucki.furniture_api.kitchen.kitchenWall.response.KitchenLayoutResponse;
 
 @RestController
 @RequestMapping("/kitchen")
@@ -36,6 +38,14 @@ public class KitchenController {
   @DeleteMapping(value = "/remove", consumes = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<CabinetResponse> remove(@RequestBody CabinetRequest request) {
     return ResponseEntity.ok(kitchenService.calculate(request));
+  }
+
+  ///  kitchen wall
+  @PostMapping("/layout")
+  public KitchenLayoutResponse calculateLayout(
+      @RequestBody KitchenLayoutRequest request) {
+
+    return kitchenService.calculateLayout(request);
   }
 
 }

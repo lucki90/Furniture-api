@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.kitchen.baseTwoDoors;
+package pl.lucki.furniture_api.kitchen.kitchenCabinet.baseTwoDoors;
 
 
 import java.util.List;
@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
-import pl.lucki.furniture_api.kitchen.validator.KitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.kitchenCabinet.validator.KitchenCabinetValidator;
 
 @Component
 public class BaseTwoDoorsKitchenCabinetValidator implements KitchenCabinetValidator {
