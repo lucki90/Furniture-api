@@ -9,10 +9,10 @@ public class WebConfig implements WebMvcConfigurer {
 
   @Override
   public void addCorsMappings(CorsRegistry registry) {
-    //TODO w przyszlosci dopracowac
-    registry.addMapping("/**") // Dotyczy wszystkich endpointów
-        .allowedOrigins("http://localhost:4200") // Domena frontendu
-        .allowedMethods("GET", "POST", "PUT", "DELETE") // Dozwolone metody HTTP
-        .allowedHeaders("*"); // Dozwolone nagłówki
+    registry.addMapping("/**")
+        .allowedOrigins("http://localhost:4200")
+        .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
+        .allowedHeaders("*")
+        .allowCredentials(true);
   }
 }

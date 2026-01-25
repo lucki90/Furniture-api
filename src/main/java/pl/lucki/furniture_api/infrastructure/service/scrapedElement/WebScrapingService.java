@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -12,12 +11,13 @@ import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class WebScrapingService {
 
-  private static final String PRICE_PATTERN = "(\\d+[.,]?\\d*)";
-  private static final char COMA = ',';
+  private static final int TIMEOUT_MS = 10_000;
+  private static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+  private static final Pattern PRICE_PATTERN = Pattern.compile("(\\d+[.,]?\\d*)");
+  private static final char COMMA = ',';
   private static final char DOT = '.';
 
   public BigDecimal getPriceByFirstSelector(String url, String selector) {
@@ -29,16 +29,16 @@ public class WebScrapingService {
 
   public Optional<String> findPriceByFirstSelector(String url, String selector) {
     try {
-      // Pobranie strony
-      Document doc = Jsoup.connect(url).get();
+      Document doc = Jsoup.connect(url)
+          .userAgent(USER_AGENT)
+          .timeout(TIMEOUT_MS)
+          .get();
 
-      // Znalezienie elementu z ceną
-      Element priceElement = doc.selectFirst(selector); // Dostosuj selektor CSS
+      Element priceElement = doc.selectFirst(selector);
       if (priceElement != null) {
         return Optional.of(priceElement.text());
-      } else {
-        return Optional.empty();
       }
+      return Optional.empty();
     } catch (Exception e) {
       log.error("Error while scraping|url={}|selector={}", url, selector, e);
       return Optional.empty();
@@ -46,19 +46,17 @@ public class WebScrapingService {
   }
 
   private String extractPrice(String input) {
-    if (input.isEmpty()) {
+    if (input == null || input.isEmpty()) {
       throw new IllegalArgumentException("Input string cannot be null or empty");
     }
 
-    // Wyrażenie regularne dopasowujące liczbę (z kropką lub przecinkiem dziesiętnym)
-    Pattern pattern = Pattern.compile(PRICE_PATTERN);
-    Matcher matcher = pattern.matcher(input);
+    Matcher matcher = PRICE_PATTERN.matcher(input);
 
     if (matcher.find()) {
       String rawPrice = matcher.group(1);
-      return rawPrice.replace(COMA, DOT);
+      return rawPrice.replace(COMMA, DOT);
     }
 
-    throw new IllegalArgumentException("No price found in the input string");
+    throw new IllegalArgumentException("No price found in the input string: " + input);
   }
 }

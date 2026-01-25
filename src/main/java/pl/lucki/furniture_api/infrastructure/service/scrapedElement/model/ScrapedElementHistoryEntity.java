@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.infrastructure.service.scrapedElement.model;
 
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,7 +26,10 @@ public class ScrapedElementHistoryEntity extends BaseEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
+
+  @Embedded
   private ScrapedElementId scrapedElementId;
+
   private String url;
   private String unit;
   private BigDecimal price;
@@ -48,11 +52,11 @@ public class ScrapedElementHistoryEntity extends BaseEntity {
       return false;
     }
     ScrapedElementHistoryEntity that = (ScrapedElementHistoryEntity) o;
-    return getScrapedElementId() != null && Objects.equals(getScrapedElementId(), that.getScrapedElementId());
+    return getId() != null && Objects.equals(getId(), that.getId());
   }
 
   @Override
   public final int hashCode() {
-    return Objects.hash(scrapedElementId);
+    return Objects.hash(id);
   }
 }

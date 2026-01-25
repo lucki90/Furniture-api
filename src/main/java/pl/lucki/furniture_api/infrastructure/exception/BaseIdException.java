@@ -12,21 +12,17 @@ public abstract class BaseIdException extends RuntimeException {
     this.errorId = ExceptionIdGenerator.newId();
   }
 
-
   protected BaseIdException(String message, Throwable cause) {
     super(message, cause);
     this.errorId = ExceptionIdGenerator.newId();
   }
-
 
   protected BaseIdException(String message, String errorId) {
     super(message);
     this.errorId = errorId;
   }
 
-  @Override
-  public String getMessage() {
-    return super.getMessage() + "|errorId=" + errorId;
+  public String getOriginalMessage() {
+    return super.getMessage();
   }
-
 }

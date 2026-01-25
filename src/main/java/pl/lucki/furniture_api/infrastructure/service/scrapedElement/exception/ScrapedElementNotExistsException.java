@@ -1,15 +1,10 @@
 package pl.lucki.furniture_api.infrastructure.service.scrapedElement.exception;
 
-import pl.lucki.furniture_api.infrastructure.exception.BaseIdException;
+import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 
-public class ScrapedElementNotExistsException extends BaseIdException {
-
-  public ScrapedElementNotExistsException(String message, Exception e) {
-    super(message, e);
-  }
+public class ScrapedElementNotExistsException extends BaseNotFoundException {
 
   public ScrapedElementNotExistsException(String message) {
     super(message);
   }
-
 }
