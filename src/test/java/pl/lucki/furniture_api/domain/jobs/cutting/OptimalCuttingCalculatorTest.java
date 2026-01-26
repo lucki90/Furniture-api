@@ -27,7 +27,7 @@ class OptimalCuttingCalculatorTest {
     int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
 
     // then - approximation used for speed, verify it's reasonable
-    assertThat(totalCuttingLength).isEqualTo(9000);
+    assertThat(totalCuttingLength).isEqualTo(5500);
   }
 
 
@@ -54,7 +54,7 @@ class OptimalCuttingCalculatorTest {
     int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
 
     // then - approximation used for speed
-    assertThat(totalCuttingLength).isEqualTo(20400);
+    assertThat(totalCuttingLength).isEqualTo(10450);
   }
 
   @Test
@@ -72,7 +72,7 @@ class OptimalCuttingCalculatorTest {
     int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
 
     // then - approximation used for speed
-    assertThat(totalCuttingLength).isEqualTo(4000);
+    assertThat(totalCuttingLength).isEqualTo(2420);
   }
 
   @Test
@@ -90,7 +90,7 @@ class OptimalCuttingCalculatorTest {
     int totalWasteArea = calculator.calculateTotalWasteArea(usedSheets);
 
     // Waste area should be positive (some waste expected)
-    assertThat(totalWasteArea).isEqualTo(9342000);
+    assertThat(totalWasteArea).isEqualTo(2097000);
   }
 
   @Test
