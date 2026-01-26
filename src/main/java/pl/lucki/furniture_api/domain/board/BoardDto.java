@@ -4,14 +4,13 @@ import java.math.BigDecimal;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @Data
 @EqualsAndHashCode
 @Builder(toBuilder = true)
 public class BoardDto implements Comparable<BoardDto> {
 
-  //todo rozwazyc dodanie cichych parametrow height, width, depth - to moga byc przydatne dane
   @EqualsAndHashCode.Exclude
   private int quantity;
   private int sideX;
@@ -24,7 +23,8 @@ public class BoardDto implements Comparable<BoardDto> {
   private String veneerColor;
   private String material;
   private boolean varnished;
-  private ScrapedElementDto scrapedElement;
+  private PriceEntryDto priceEntry;
+
   @EqualsAndHashCode.Exclude
   private BigDecimal totalPrice;
 

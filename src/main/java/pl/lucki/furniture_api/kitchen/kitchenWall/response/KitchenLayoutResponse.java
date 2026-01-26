@@ -5,6 +5,7 @@ import lombok.Data;
 
 @Data
 public class KitchenLayoutResponse {
+
   private int wallLength;
   private int usedWidth;
   private int remainingWidth;

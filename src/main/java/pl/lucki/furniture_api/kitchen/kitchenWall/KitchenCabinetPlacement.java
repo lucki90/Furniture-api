@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class KitchenCabinetPlacement {
+
   private String cabinetId;
 
   // pozycja

@@ -45,7 +45,9 @@ public class Sheet {
 
   //nie wiem jak zaimplementowac idealne wyliczanie cięć - cięcie jest liczone z lekkim zapasem
   public int calculateCuttingLength() {
-    if (placedRectangles == null || placedRectangles.isEmpty()) return 0;
+    if (placedRectangles == null || placedRectangles.isEmpty()) {
+      return 0;
+    }
 
     // Ustaw na true, jeśli hurtownia dolicza cięcie krawędzi formatki
     final boolean includeSheetPerimeter = false;
@@ -81,7 +83,9 @@ public class Sheet {
   private static void addInterval(java.util.Map<Integer, java.util.List<IntInterval>> map, int key, int a, int b) {
     int start = Math.min(a, b);
     int end = Math.max(a, b);
-    if (start == end) return;
+    if (start == end) {
+      return;
+    }
     map.computeIfAbsent(key, k -> new java.util.ArrayList<>()).add(new IntInterval(start, end));
   }
 
@@ -93,24 +97,32 @@ public class Sheet {
       int curStart = -1, curEnd = -1;
       for (IntInterval in : list) {
         if (curEnd < 0) {
-          curStart = in.start; curEnd = in.end;
+          curStart = in.start;
+          curEnd = in.end;
         } else if (in.start <= curEnd) {
           curEnd = Math.max(curEnd, in.end);
         } else {
           sum += (curEnd - curStart);
-          curStart = in.start; curEnd = in.end;
+          curStart = in.start;
+          curEnd = in.end;
         }
       }
-      if (curEnd >= 0) sum += (curEnd - curStart);
+      if (curEnd >= 0) {
+        sum += (curEnd - curStart);
+      }
     }
     return sum;
   }
 
   // prosty przedział całkowitoliczbowy
   private static final class IntInterval {
+
     final int start, end;
+
     IntInterval(int start, int end) {
-      if (start > end) throw new IllegalArgumentException("start > end");
+      if (start > end) {
+        throw new IllegalArgumentException("start > end");
+      }
       this.start = start;
       this.end = end;
     }

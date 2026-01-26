@@ -1,9 +1,8 @@
-    package pl.lucki.furniture_api.domain.jobs.cutting;
+package pl.lucki.furniture_api.domain.jobs.cutting;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -16,16 +15,13 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.jobs.JobCategoryEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @Slf4j
 public class OptimalCuttingCalculator {
 
   private static final int MAX_SHEET_LENGTH = 2800;
   private static final int MAX_SHEET_WIDTH = 2070;
-  private static final String COLOR_KEY = "GENERAL.color.";
-  private static final String MATERIAL_KEY = "GENERAL.material.";
-  private static final String MM = " mm";
 
   // Heurystyki sortowania testowane podczas pakowania
   private enum PackingStrategy {
@@ -58,15 +54,15 @@ public class OptimalCuttingCalculator {
       double totalCuttingInMeters = BigDecimal.valueOf(totalCuttingLength)
           .divide(BigDecimal.valueOf(1000), 0, RoundingMode.CEILING).doubleValue();
       CuttingTypeEnum cuttingTypeEnum = CuttingTypeEnum.getByBoardThickness(key.boardThickness());
+
+      // Type-safe display info for cutting
+      CuttingDisplayInfo cuttingInfo = new CuttingDisplayInfo(key.boardThickness(), key.color(), key.material());
       cuttingDtoList.add(
           CuttingDto.builder()
               .category(JobCategoryEnum.BOARD_CUTTING.name())
               .type(cuttingTypeEnum.name())
               .quantity(totalCuttingInMeters)
-              .additionalInfo(Arrays.asList(key.boardThickness() + MM,
-                  COLOR_KEY + key.color(),
-                  MATERIAL_KEY + key.material()
-              ))
+              .additionalInfo(cuttingInfo.toTranslationKeys())
               .thickness(key.boardThickness())
               .material(key.material())
               .color(key.color())
@@ -75,21 +71,22 @@ public class OptimalCuttingCalculator {
 
       // cena odpadu z pierwszej znalezionej plyty z ceną (jeśli jest)
       BigDecimal sheetWastePrice = boardDtoList.stream()
-          .filter(boardDto -> boardDto.getScrapedElement() != null && boardDto.getScrapedElement().getPrice() != null)
-          .map(boardDto -> boardDto.getScrapedElement().getPrice())
+          .filter(boardDto -> boardDto.getPriceEntry() != null && boardDto.getPriceEntry().hasPrice())
+          .map(boardDto -> boardDto.getPriceEntry().getPrice())
           .findFirst().orElse(BigDecimal.ZERO);
 
       double wasteArea = BigDecimal.valueOf(calculateTotalWasteArea(usedSheets))
           .divide(new BigDecimal(1_000_000), 6, RoundingMode.HALF_UP)
           .setScale(2, RoundingMode.HALF_UP).doubleValue();
+
+      // Type-safe display info for waste
+      WasteDisplayInfo wasteInfo = new WasteDisplayInfo(key.boardThickness(), key.color(), key.material());
       componentSet.add(SheetWasteDto.builder()
           .category(ComponentCategoryEnum.SHEET_WASTE.name())
-          .model(MATERIAL_KEY + key.material())
+          .model(wasteInfo.toModelKey())
           .quantity(wasteArea)
-          .additionalInfo(Arrays.asList(key.boardThickness() + MM,
-              COLOR_KEY + key.color()
-          ))
-          .scrapedElement(ScrapedElementDto.builder()
+          .additionalInfo(wasteInfo.toTranslationKeys())
+          .priceEntry(PriceEntryDto.builder()
               .price(sheetWastePrice)
               .unit("m2")
               .build())
@@ -102,8 +99,8 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Wybiera najlepszy wynik spośród kilku heurystyk sortowania.
-   * Kryteria porównania: najmniejszy odpad, potem krótsze cięcia, potem mniej arkuszy.
+   * Wybiera najlepszy wynik spośród kilku heurystyk sortowania. Kryteria porównania: najmniejszy odpad, potem krótsze
+   * cięcia, potem mniej arkuszy.
    */
   private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList) {
     List<Sheet> best = null;
@@ -142,8 +139,9 @@ public class OptimalCuttingCalculator {
       case AREA_DESC -> cmp = Comparator.<BoardDto>comparingInt(b -> b.getSideX() * b.getSideY()).reversed()
           .thenComparing((BoardDto b) -> Math.max(b.getSideX(), b.getSideY()), Comparator.reverseOrder())
           .thenComparing((BoardDto b) -> Math.min(b.getSideX(), b.getSideY()), Comparator.reverseOrder());
-      case MAX_SIDE_DESC -> cmp = Comparator.<BoardDto>comparingInt(b -> Math.max(b.getSideX(), b.getSideY())).reversed()
-          .thenComparingInt(b -> Math.min(b.getSideX(), b.getSideY())).reversed();
+      case MAX_SIDE_DESC ->
+          cmp = Comparator.<BoardDto>comparingInt(b -> Math.max(b.getSideX(), b.getSideY())).reversed()
+              .thenComparingInt(b -> Math.min(b.getSideX(), b.getSideY())).reversed();
       case HEIGHT_DESC -> cmp = Comparator.<BoardDto>comparingInt(BoardDto::getSideY).reversed()
           .thenComparingInt(BoardDto::getSideX).reversed();
       case WIDTH_DESC -> cmp = Comparator.<BoardDto>comparingInt(BoardDto::getSideX).reversed()
@@ -169,8 +167,8 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Prosty first-fit na istniejących arkuszach, z utworzeniem nowego gdy brak miejsca.
-   * Po zakończeniu optymalizuje rozmiar każdego arkusza.
+   * Prosty first-fit na istniejących arkuszach, z utworzeniem nowego gdy brak miejsca. Po zakończeniu optymalizuje
+   * rozmiar każdego arkusza.
    */
   private List<Sheet> placeRectangles(List<Rectangle> rectangles) {
     List<Sheet> usedSheets = new ArrayList<>();
@@ -211,8 +209,8 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Arkusze potrzebne do ciecia plyty oraz zaznacza playty wycinane na danym arkuszu.
-   * (zachowana dla kompatybilności — teraz deleguje do wersji zoptymalizowanej)
+   * Arkusze potrzebne do ciecia plyty oraz zaznacza playty wycinane na danym arkuszu. (zachowana dla kompatybilności —
+   * teraz deleguje do wersji zoptymalizowanej)
    */
   public List<Sheet> packRectangles(List<BoardDto> boardDtoList) {
     return packRectanglesOptimized(boardDtoList);
@@ -233,4 +231,45 @@ public class OptimalCuttingCalculator {
   }
 }
 
-record BoardGroupingKey(int boardThickness, String color, String material) {}
+record BoardGroupingKey(int boardThickness, String color, String material) {
+
+}
+
+/**
+ * Type-safe display info for cutting jobs. Generates translation keys for frontend display.
+ */
+record CuttingDisplayInfo(int thicknessMm, String color, String material) {
+
+  private static final String MM_SUFFIX = " mm";
+  private static final String COLOR_PREFIX = "COLOR.";
+  private static final String MATERIAL_PREFIX = "MATERIAL.";
+
+  List<String> toTranslationKeys() {
+    return List.of(
+        thicknessMm + MM_SUFFIX,
+        COLOR_PREFIX + color.toUpperCase(),
+        MATERIAL_PREFIX + material.toUpperCase()
+    );
+  }
+}
+
+/**
+ * Type-safe display info for sheet waste. Generates translation keys and model key for frontend display.
+ */
+record WasteDisplayInfo(int thicknessMm, String color, String material) {
+
+  private static final String MM_SUFFIX = " mm";
+  private static final String COLOR_PREFIX = "COLOR.";
+  private static final String MATERIAL_PREFIX = "MATERIAL.";
+
+  String toModelKey() {
+    return MATERIAL_PREFIX + material.toUpperCase();
+  }
+
+  List<String> toTranslationKeys() {
+    return List.of(
+        thicknessMm + MM_SUFFIX,
+        COLOR_PREFIX + color.toUpperCase()
+    );
+  }
+}

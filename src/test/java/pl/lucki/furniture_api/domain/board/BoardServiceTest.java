@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -25,8 +25,9 @@ import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @ExtendWith(MockitoExtension.class)
 class BoardServiceTest {
@@ -35,7 +36,7 @@ class BoardServiceTest {
   private BoardService boardService;
 
   @Mock
-  private ScrapedElementFacade scrapedElementFacade;
+  private PriceCatalogFacade priceCatalogFacade;
 
   @Test
   void testGetAllBoards() {
@@ -62,40 +63,41 @@ class BoardServiceTest {
         .build();
 
     List<ComponentDto> componentList = new ArrayList<>();
-    ScrapedElementDto scrapedElementDto = new ScrapedElementDto();
-    scrapedElementDto.setPrice(BigDecimal.valueOf(100));
-    scrapedElementDto.setUnit("m2");
+    PriceEntryDto priceEntryDto = PriceEntryDto.builder()
+        .price(BigDecimal.valueOf(100))
+        .unit("m2")
+        .build();
 
-    when(scrapedElementFacade.getScrapedElementById(anyString(), anyString())).thenReturn(scrapedElementDto);
+    when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(priceEntryDto));
 
     // Wywołanie metody
-    Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, componentList, scrapedElementFacade);
+    Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, componentList, priceCatalogFacade);
 
     // Asercje
     assertNotNull(result);
     assertFalse(result.isEmpty());
     assertEquals(5, result.size());
     assertTrue(result.contains(prepareBoardResult(1, 744, 596, 18,
-        0, 0, "BoardNameEnum.FRONT_NAME",
+        0, 0, "FRONT_NAME",
         "white", null, "MDF", true, BigDecimal.valueOf(100),
         "m2", new BigDecimal("44.34"))));
     assertTrue(result.contains(prepareBoardResult(2, 514, 563, 18,
-        0, 1, "BoardNameEnum.SHELF_NAME",
+        0, 1, "SHELF_NAME",
         "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
         "m2", new BigDecimal("57.88"))));
     assertTrue(result.contains(prepareBoardResult(2, 516, 564, 18,
-        0, 1, "BoardNameEnum.WREATH_NAME",
+        0, 1, "WREATH_NAME",
         "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
         "m2", new BigDecimal("57.88"))));
     assertTrue(result.contains(prepareBoardResult(2, 748, 516, 18,
-        1, 2, "BoardNameEnum.SIDE_NAME",
+        1, 2, "SIDE_NAME",
         "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
         "m2", new BigDecimal("77.19"))));
     assertTrue(result.contains(prepareBoardResult(1, 745, 595, 3,
-        0, 0, "BoardNameEnum.HDF",
+        0, 0, "HDF_NAME",
         "white", null, "HDF", false, BigDecimal.valueOf(100),
         "m2", new BigDecimal("35.40"))));
-    verify(scrapedElementFacade, times(3)).getScrapedElementById(anyString(), anyString());
+    verify(priceCatalogFacade, times(3)).getPrice(any(BoardPriceKey.class));
   }
 
 
@@ -113,11 +115,11 @@ class BoardServiceTest {
         .build();
     boards.add(board);
 
-    when(scrapedElementFacade.getScrapedElementById(anyString(), anyString()))
-        .thenReturn(ScrapedElementDto.builder().price(BigDecimal.TEN).build());
+    when(priceCatalogFacade.getPrice(any(BoardPriceKey.class)))
+        .thenReturn(java.util.Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
 
     // Act
-    boardService.assignPriceInfoToBoards(boards, scrapedElementFacade);
+    boardService.assignPriceInfoToBoards(boards, priceCatalogFacade);
 
     // Assert
     BoardDto updatedBoard = boards.iterator().next();
@@ -157,7 +159,7 @@ class BoardServiceTest {
     return BoardDto.builder().quantity(quantity).sideX(sideX).sideY(sideY)
         .boardThickness(boardThickness).veneerX(veneerX).veneerY(veneerY).boardName(boardName).color(color)
         .veneerColor(veneerColor).material(material).varnished(varnished)
-        .scrapedElement(ScrapedElementDto.builder().price(price).unit(unit).build())
+        .priceEntry(PriceEntryDto.builder().price(price).unit(unit).build())
         .totalPrice(totalPrice)
         .build();
   }

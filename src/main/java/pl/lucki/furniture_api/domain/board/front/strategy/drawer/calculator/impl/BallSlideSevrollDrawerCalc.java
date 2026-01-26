@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.imp
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BACK_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BASE_DRAWER_NAME;
-import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.HDF_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SIDE_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.STANDARD_BOARD_THICKNESS;
 
@@ -14,16 +13,16 @@ import java.util.TreeMap;
 import lombok.extern.slf4j.Slf4j;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.exception.NoSpaceForDrawerException;
+import pl.lucki.furniture_api.domain.board.front.strategy.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 @Slf4j
 public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
@@ -58,7 +57,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
 
   @Override
   public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBordList, List<ComponentDto> componentList,
-      ScrapedElementFacade scrapedElementFacade, BoardCalculatorInterface boardCalculator) {
+      PriceCatalogFacade priceCatalogFacade, BoardCalculatorInterface boardCalculator) {
     Objects.requireNonNull(cabinetRequest, "cabinetRequest is null");
     Objects.requireNonNull(resultBordList, "resultBordList is null");
     Objects.requireNonNull(componentList, "componentList is null");
@@ -87,7 +86,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
           drawerSlideLength,
           frontHeight,
           frontWidth,
-          scrapedElementFacade,
+          priceCatalogFacade,
           finalDrawerDepth,
           finalDrawerWidth,
           finalDrawerHeight
@@ -102,11 +101,11 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
       int drawerSlideLength,
       int frontHeight,
       int frontWidth,
-      ScrapedElementFacade scrapedElementFacade,
+      PriceCatalogFacade priceCatalogFacade,
       int finalDrawerDepth,
       int finalDrawerWidth,
       int finalDrawerHeight) {
-    addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth, scrapedElementFacade);
+    addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth, priceCatalogFacade);
     addBoards(cabinetRequest, resultBordList, finalDrawerDepth, finalDrawerWidth, finalDrawerHeight);
     addComponent(componentList, drawerSlideLength);
   }
@@ -149,13 +148,15 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
         .quantity(1)
         .veneerX(0)
         .veneerY(0)
-        .boardThickness(cabinetRequest.isDrawerBaseHdf() ? StandardDimensionsEnum.HDF_THICKNESS.getDistance() : cabinetRequest.getMaterialRequest().getBoxBoardThickness())
+        .boardThickness(cabinetRequest.isDrawerBaseHdf() ? StandardDimensionsEnum.HDF_THICKNESS.getDistance()
+            : cabinetRequest.getMaterialRequest().getBoxBoardThickness())
         .sideX(baseWidth)
         .sideY(baseDepth)
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(null)
         .material(
-            cabinetRequest.isDrawerBaseHdf() ? MaterialTypeEnum.HDF.name() : cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+            cabinetRequest.isDrawerBaseHdf() ? MaterialTypeEnum.HDF.name()
+                : cabinetRequest.getMaterialRequest().getBoxMaterial().name())
         .boardName(BASE_DRAWER_NAME.name())
         .build();
   }

@@ -20,6 +20,7 @@ import pl.lucki.furniture_api.kitchen.kitchenCabinet.KitchenCabinetTypeEnum;
 @EqualsAndHashCode
 @JsonTypeName(value = "cabinet")
 public class CabinetRequest {
+
   //only kitchen cabinets section
   private KitchenCabinetTypeEnum kitchenCabinetType;
 

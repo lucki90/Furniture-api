@@ -5,6 +5,7 @@ import lombok.Data;
 
 @Data
 public class KitchenLayout {
+
   private KitchenWall wall;
   private List<KitchenCabinetPlacement> cabinets;
 

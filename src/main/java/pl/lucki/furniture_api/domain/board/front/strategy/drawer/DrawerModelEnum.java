@@ -2,9 +2,9 @@ package pl.lucki.furniture_api.domain.board.front.strategy.drawer;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.impl.AntaroBlumDrawerCalc;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.impl.BallSlideSevrollDrawerCalc;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.DrawerCalcInterface;
 
 @AllArgsConstructor
 @Getter

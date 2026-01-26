@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +26,9 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.JobPriceKey;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
  * Service responsible for generating and processing jobs for cabinet production.
@@ -41,24 +41,16 @@ public class JobService {
 
   private final OptimalCuttingCalculator optimalCuttingCalculator = new OptimalCuttingCalculator();
 
-  // Klucz cache cen (immutowalny, equals/hashCode generowane przez record).
-  private static record PriceKey(String category, String type) {
-
-    static PriceKey of(JobDto j) {
-      return new PriceKey(j.getCategory(), j.getType());
-    }
-  }
-
   /**
    * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment.
    */
   public Set<JobDto> getAllJobs(CabinetRequest cabinetRequest, List<JobDto> jobList, Set<BoardDto> boardSet,
-      Set<ComponentDto> componentSet, ScrapedElementFacade scrapedElementFacade) {
+      Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
     Objects.requireNonNull(jobList, "jobList cannot be null");
     Objects.requireNonNull(boardSet, "boardSet cannot be null");
     Objects.requireNonNull(componentSet, "componentSet cannot be null");
-    Objects.requireNonNull(scrapedElementFacade, "scrapedElementFacade cannot be null");
+    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
 
     try {
       log.info("Starting job generation for cabinet: {}", cabinetRequest);
@@ -72,7 +64,7 @@ public class JobService {
       // konwersja do setu i sumowanie ilości (z zachowaniem kolejności dzięki TreeSet)
       Set<JobDto> jobSet = sumDuplicatesAndCastToSet(jobList);
       // dodanie cen do pracy
-      assignPriceInfoToJobs(jobSet, scrapedElementFacade);
+      assignPriceInfoToJobs(jobSet, priceCatalogFacade);
       log.info("Generated {} jobs.", jobSet.size());
       return jobSet;
     } catch (Exception e) {
@@ -158,39 +150,41 @@ public class JobService {
   }
 
   /**
-   * Assigns price information to each job in the set using the provided facade (with negative cache).
+   * Assigns price information to each job in the set using the price catalog (with negative cache).
    */
-  public void assignPriceInfoToJobs(Set<JobDto> jobSet, ScrapedElementFacade scrapedElementFacade) {
+  public void assignPriceInfoToJobs(Set<JobDto> jobSet, PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(jobSet, "jobSet cannot be null");
-    Objects.requireNonNull(scrapedElementFacade, "scrapedElementFacade cannot be null");
+    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
     if (jobSet.isEmpty()) {
       log.debug("No jobs to price.");
       return;
     }
 
-    // Negatywny cache: Optional.empty() oznacza brak rekordu — nie pytamy ponownie fasady.
-    Map<PriceKey, Optional<ScrapedElementDto>> cache =
-        new HashMap<>(Math.max(16, jobSet.size()));
+    // Cache to avoid repeated lookups - stores PriceEntryDto (never null, use empty())
+    Map<JobPriceKey, PriceEntryDto> cache = new HashMap<>(Math.max(16, jobSet.size()));
 
     for (JobDto jobDto : jobSet) {
       try {
-        PriceKey key = PriceKey.of(jobDto);
-        Optional<ScrapedElementDto> opt = cache.computeIfAbsent(
-            key, k -> Optional.ofNullable(scrapedElementFacade.getScrapedElementById(k.category(), k.type()))
+        JobPriceKey priceKey = JobPriceKey.from(jobDto);
+        PriceEntryDto priceEntry = cache.computeIfAbsent(
+            priceKey, k -> priceCatalogFacade.getPrice(k).orElse(PriceEntryDto.empty())
         );
 
-        ScrapedElementDto scraped = opt.orElse(null);
-        jobDto.setScrapedElement(scraped);
+        jobDto.setPriceEntry(priceEntry);
 
-        if (scraped != null && scraped.getPrice() != null) {
+        if (priceEntry.hasPrice()) {
           jobDto.setTotalPrice(
-              scraped.getPrice()
+              priceEntry.getPrice()
                   .multiply(BigDecimal.valueOf(jobDto.getQuantity()))
                   .setScale(2, RoundingMode.HALF_UP)
           );
         }
       } catch (Exception e) {
         log.warn("Błąd przypisywania ceny do pracy '{}': {}", jobDto.getType(), e.getMessage());
+        // Ensure priceEntry is never null for frontend compatibility
+        if (jobDto.getPriceEntry() == null) {
+          jobDto.setPriceEntry(PriceEntryDto.empty());
+        }
       }
     }
     log.debug("Assigned prices to jobs.");

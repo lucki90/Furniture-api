@@ -54,7 +54,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     return handleExceptionInternal(ex, response, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
   }
 
-  private ResponseEntity<Object> buildErrorResponse(BaseIdException ex, HttpStatus status, String errorType, WebRequest request) {
+  private ResponseEntity<Object> buildErrorResponse(BaseIdException ex, HttpStatus status, String errorType,
+      WebRequest request) {
     log.error("errorId={}|message={}|httpStatus={}", ex.getErrorId(), ex.getOriginalMessage(), status, ex);
 
     ExceptionResponse response = ExceptionResponse.builder()

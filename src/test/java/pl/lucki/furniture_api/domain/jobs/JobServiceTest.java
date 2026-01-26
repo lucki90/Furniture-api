@@ -26,8 +26,9 @@ import pl.lucki.furniture_api.domain.jobs.milling.MillingTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.JobPriceKey;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @ExtendWith(MockitoExtension.class)
 class JobServiceTest {
@@ -36,11 +37,11 @@ class JobServiceTest {
   private JobService jobService;
 
   @Mock
-  private ScrapedElementFacade scrapedElementFacade;
+  private PriceCatalogFacade priceCatalogFacade;
 
   // Stałe do testów
-  private static final String MILLING_CATEGORY = JobCategoryEnum.MILLING.getCategory();
-  private static final String HINGE_MILLING_TYPE = MillingTypeEnum.HINGE_MILLING.getType();
+  private static final String MILLING_CATEGORY = JobCategoryEnum.MILLING.name();
+  private static final String HINGE_MILLING_TYPE = MillingTypeEnum.HINGE_MILLING.name();
   private static final String CATEGORY = "cat";
   private static final String CATEGORY_1 = "cat1";
   private static final String CATEGORY_2 = "cat2";
@@ -55,9 +56,9 @@ class JobServiceTest {
   private static final double QUANTITY_2 = 2.0;
   private static final double QUANTITY_5 = 5.0;
 
-  private static HingeComponent prepareHinge(HingeTypeEnum gtvStandardQuiet, int quantity) {
+  private static HingeComponent prepareHinge(HingeTypeEnum hingeType, int quantity) {
     return HingeComponent.builder()
-        .category(gtvStandardQuiet.getName())
+        .category(hingeType.name())
         .quantity(quantity)
         .build();
   }
@@ -65,10 +66,10 @@ class JobServiceTest {
   @Test
   void shouldCalculateJobPricesUsingMockedJobs() {
     // Przygotowanie danych wejściowych
-    ScrapedElementDto mockedScrapedElement = prepareMockedScrapedElement(BigDecimal.valueOf(10));
+    PriceEntryDto mockedPriceEntry = prepareMockedPriceEntry(BigDecimal.valueOf(10));
     List<JobDto> initialJobs = prepareJobList();
 
-    when(scrapedElementFacade.getScrapedElementById(any(), any())).thenReturn(mockedScrapedElement);
+    when(priceCatalogFacade.getPrice(any(JobPriceKey.class))).thenReturn(java.util.Optional.of(mockedPriceEntry));
 
     // Wywołanie testowanej metody
     Set<JobDto> result = jobService.getAllJobs(
@@ -76,13 +77,13 @@ class JobServiceTest {
         initialJobs,
         Set.of(),
         Set.of(),
-        scrapedElementFacade
+        priceCatalogFacade
     );
 
     // Weryfikacja rezultatów
     assertThat(result).hasSize(1);
     JobDto jobDto = result.iterator().next();
-    assertJobMatchesExpected(jobDto, mockedScrapedElement);
+    assertJobMatchesExpected(jobDto, mockedPriceEntry);
   }
 
   @Test
@@ -108,23 +109,24 @@ class JobServiceTest {
 
   @Test
   void shouldThrowJobServiceExceptionWhenAssignPriceFails() {
-    // given
-    JobDto job = prepareMillingJob(CATEGORY, TYPE, 1);
+    // given - use valid enum value so JobPriceKey can be created
+    JobDto job = prepareMillingJob(MILLING_CATEGORY, HINGE_MILLING_TYPE, 1);
     Set<JobDto> jobs = Set.of(job);
 
-    when(scrapedElementFacade.getScrapedElementById(any(), any()))
+    when(priceCatalogFacade.getPrice(any(JobPriceKey.class)))
         .thenThrow(new RuntimeException("DB error"));
 
     // when + then: metoda ma logować i kontynuować, nie rzucać wyjątku
-    assertThatCode(() -> jobService.assignPriceInfoToJobs(jobs, scrapedElementFacade))
+    assertThatCode(() -> jobService.assignPriceInfoToJobs(jobs, priceCatalogFacade))
         .doesNotThrowAnyException();
 
-    // pricing pominięty
-    assertThat(job.getScrapedElement()).isNull();
+    // pricing pominięty - priceEntry jest ustawiony na empty() dla kompatybilności z frontendem
+    assertThat(job.getPriceEntry()).isNotNull();
+    assertThat(job.getPriceEntry().hasPrice()).isFalse();
     assertThat(job.getTotalPrice()).isNull();
 
     // wywołanie fasady nastąpiło
-    verify(scrapedElementFacade, times(1)).getScrapedElementById(CATEGORY, TYPE);
+    verify(priceCatalogFacade, times(1)).getPrice(any(JobPriceKey.class));
   }
 
   @Test
@@ -143,8 +145,8 @@ class JobServiceTest {
 
     assertThat(jobs).hasSize(1);
     JobDto job = jobs.get(0);
-    assertThat(job.getCategory()).isEqualTo(JobCategoryEnum.MILLING.getCategory());
-    assertThat(job.getType()).isEqualTo(MillingTypeEnum.GROOVE_FOR_HDF.getType());
+    assertThat(job.getCategory()).isEqualTo(JobCategoryEnum.MILLING.name());
+    assertThat(job.getType()).isEqualTo(MillingTypeEnum.GROOVE_FOR_HDF.name());
     assertThat(job.getQuantity()).isGreaterThan(0.0);
   }
 
@@ -172,8 +174,8 @@ class JobServiceTest {
 
     assertThat(jobs).hasSize(1);
     JobDto job = jobs.get(0);
-    assertThat(job.getCategory()).isEqualTo(JobCategoryEnum.MILLING.getCategory());
-    assertThat(job.getType()).isEqualTo(MillingTypeEnum.HINGE_MILLING.getType());
+    assertThat(job.getCategory()).isEqualTo(JobCategoryEnum.MILLING.name());
+    assertThat(job.getType()).isEqualTo(MillingTypeEnum.HINGE_MILLING.name());
     assertThat(job.getQuantity()).isEqualTo(QUANTITY_5);
   }
 
@@ -222,8 +224,15 @@ class JobServiceTest {
   }
 
 
-  private ScrapedElementDto prepareMockedScrapedElement(BigDecimal price) {
-    return new ScrapedElementDto("category", "key", "site.com", ".class", "m", price);
+  private PriceEntryDto prepareMockedPriceEntry(BigDecimal price) {
+    return PriceEntryDto.builder()
+        .category("category")
+        .variantKey("key")
+        .sourceUrl("site.com")
+        .urlSelector(".class")
+        .unit("m")
+        .price(price)
+        .build();
   }
 
   private List<JobDto> prepareJobList() {
@@ -234,21 +243,21 @@ class JobServiceTest {
     );
   }
 
-  private void assertJobMatchesExpected(JobDto jobDto, ScrapedElementDto mockedScrapedElement) {
+  private void assertJobMatchesExpected(JobDto jobDto, PriceEntryDto mockedPriceEntry) {
     assertThat(jobDto).isInstanceOf(MillingDto.class);
     assertThat(jobDto.getCategory()).isEqualTo(MILLING_CATEGORY);
     assertThat(jobDto.getType()).isEqualTo(HINGE_MILLING_TYPE);
     assertThat(jobDto.getQuantity()).isEqualTo(QUANTITY_2);
     assertThat(jobDto.getTotalPrice()).isEqualByComparingTo(BigDecimal.valueOf(20.00));
-    assertScrapedElementMatchesExpected(jobDto.getScrapedElement(), mockedScrapedElement);
+    assertPriceEntryMatchesExpected(jobDto.getPriceEntry(), mockedPriceEntry);
   }
 
-  private void assertScrapedElementMatchesExpected(ScrapedElementDto actual, ScrapedElementDto expected) {
+  private void assertPriceEntryMatchesExpected(PriceEntryDto actual, PriceEntryDto expected) {
     assertThat(actual).isNotNull();
     assertThat(actual.getPrice()).isEqualByComparingTo(expected.getPrice());
     assertThat(actual.getCategory()).isEqualTo(expected.getCategory());
-    assertThat(actual.getKey()).isEqualTo(expected.getKey());
-    assertThat(actual.getUrl()).isEqualTo(expected.getUrl());
+    assertThat(actual.getVariantKey()).isEqualTo(expected.getVariantKey());
+    assertThat(actual.getSourceUrl()).isEqualTo(expected.getSourceUrl());
     assertThat(actual.getUrlSelector()).isEqualTo(expected.getUrlSelector());
     assertThat(actual.getUnit()).isEqualTo(expected.getUnit());
   }

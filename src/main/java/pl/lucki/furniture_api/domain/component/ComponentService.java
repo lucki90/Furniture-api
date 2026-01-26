@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +35,8 @@ import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @Slf4j
 @Service
@@ -61,20 +60,12 @@ public class ComponentService {
       "sheet_waste", "chipboard"
   );
 
-  // Klucz cache dla cen komponentów
-  private static record PriceKey(String category, String model) {
-
-    static PriceKey of(ComponentDto c) {
-      return new PriceKey(c.getCategory(), c.getModel());
-    }
-  }
-
   public Set<ComponentDto> getAllComponents(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
-      List<ComponentDto> componentList, ScrapedElementFacade scrapedElementFacade) {
+      List<ComponentDto> componentList, PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
     Objects.requireNonNull(boardSet, "boardSet cannot be null");
     Objects.requireNonNull(componentList, "componentList cannot be null");
-    Objects.requireNonNull(scrapedElementFacade, "scrapedElementFacade cannot be null");
+    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
 
     calculateVeneerLength(boardSet, componentList);
     calculateHinges(cabinetRequest, boardSet, componentList);
@@ -84,7 +75,7 @@ public class ComponentService {
     calculateOpenings(cabinetRequest, boardSet, componentList);
 
     Set<ComponentDto> componentSet = sumDuplicatesAndCastToSet(componentList);
-    assignPriceInfoToComponents(componentSet, scrapedElementFacade);
+    assignPriceInfoToComponents(componentSet, priceCatalogFacade);
     return componentSet;
   }
 
@@ -127,7 +118,8 @@ public class ComponentService {
     }
 
     int frontsQty = boardSet.stream()
-        .filter(b -> Set.of(BoardNameEnum.FRONT_NAME.name(),BoardNameEnum.FRONT_DRAWER_NAME.name()).contains(b.getBoardName()))
+        .filter(b -> Set.of(BoardNameEnum.FRONT_NAME.name(), BoardNameEnum.FRONT_DRAWER_NAME.name())
+            .contains(b.getBoardName()))
         .mapToInt(BoardDto::getQuantity)
         .sum();
 
@@ -188,58 +180,73 @@ public class ComponentService {
         });
   }
 
-  // dodanie cen do komponentów (z negatywnym cache + alias kategorii + fallback po modelu)
-  public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, ScrapedElementFacade scrapedElementFacade) {
+  // Simple cache key record for component pricing
+  private record PriceKey(String category, String model) {
+
+    static PriceKey of(ComponentDto c) {
+      return new PriceKey(c.getCategory(), c.getModel());
+    }
+  }
+
+  /**
+   * Assigns price information to components using the price catalog. Uses caching with category aliases and model-based
+   * fallback.
+   */
+  public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(componentSet, "componentSet cannot be null");
-    Objects.requireNonNull(scrapedElementFacade, "scrapedElementFacade cannot be null");
+    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
     if (componentSet.isEmpty()) {
       log.debug("No components to price.");
       return;
     }
 
-    Map<PriceKey, Optional<ScrapedElementDto>> cache = new HashMap<>(Math.max(16, componentSet.size()));
-    Map<String, Optional<ScrapedElementDto>> byModelCache = new HashMap<>();
+    Map<PriceKey, PriceEntryDto> cache = new HashMap<>(Math.max(16, componentSet.size()));
+    Map<String, PriceEntryDto> byModelCache = new HashMap<>();
 
     for (ComponentDto c : componentSet) {
       try {
         if (c.getCategory() == null || c.getModel() == null) {
           log.warn("Pomijam pricing komponentu z brakującą kategorią/model: {}", c);
+          c.setPriceEntry(PriceEntryDto.empty());
           continue;
         }
 
-        // 1) (category, model)
-        PriceKey key = PriceKey.of(c);
-        Optional<ScrapedElementDto> opt = cache.computeIfAbsent(
-            key, k -> Optional.ofNullable(scrapedElementFacade.getScrapedElementById(k.category(), k.model()))
+        // 1) Try direct lookup by (category, model)
+        PriceKey priceKey = PriceKey.of(c);
+        PriceEntryDto priceEntry = cache.computeIfAbsent(
+            priceKey, k -> priceCatalogFacade.findPrice(k.category(), k.model()).orElse(null)
         );
-        ScrapedElementDto scraped = opt.orElse(null);
 
-        // 2) alias kategorii
-        if (scraped == null) {
+        // 2) Try with category alias
+        if (priceEntry == null) {
           String alias = CATEGORY_ALIASES.getOrDefault(c.getCategory(), c.getCategory());
           if (!alias.equals(c.getCategory())) {
             PriceKey aliasKey = new PriceKey(alias, c.getModel());
-            scraped = cache.computeIfAbsent(
-                aliasKey, k -> Optional.ofNullable(scrapedElementFacade.getScrapedElementById(k.category(), k.model()))
-            ).orElse(null);
+            priceEntry = cache.computeIfAbsent(aliasKey,
+                k -> priceCatalogFacade.findPrice(k.category(), k.model()).orElse(null));
           }
         }
 
-        // 3) fallback po modelu
-        if (scraped == null) {
-          scraped = byModelCache.computeIfAbsent(
-              c.getModel(), m -> Optional.ofNullable(scrapedElementFacade.getScrapedElementById(null, m))
-          ).orElse(null);
+        // 3) Fallback: lookup by model only
+        if (priceEntry == null) {
+          priceEntry = byModelCache.computeIfAbsent(
+              c.getModel(), m -> priceCatalogFacade.getPriceByVariantKey(m).orElse(null)
+          );
         }
 
-        c.setScrapedElement(scraped);
-        if (scraped != null && scraped.getPrice() != null) {
-          c.setTotalPrice(scraped.getPrice()
+        // Always set priceEntry (never null for frontend compatibility)
+        c.setPriceEntry(priceEntry != null ? priceEntry : PriceEntryDto.empty());
+        if (priceEntry != null && priceEntry.hasPrice()) {
+          c.setTotalPrice(priceEntry.getPrice()
               .multiply(BigDecimal.valueOf(c.getQuantity()))
               .setScale(2, ROUND_HALF_UP));
         }
       } catch (Exception ex) {
         log.warn("Błąd przypisywania ceny do komponentu '{}-{}': {}", c.getCategory(), c.getModel(), ex.getMessage());
+        // Ensure priceEntry is never null for frontend compatibility
+        if (c.getPriceEntry() == null) {
+          c.setPriceEntry(PriceEntryDto.empty());
+        }
       }
     }
     log.debug("Assigned prices to components.");

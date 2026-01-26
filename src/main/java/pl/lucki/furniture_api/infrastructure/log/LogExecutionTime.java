@@ -1,4 +1,5 @@
 package pl.lucki.furniture_api.infrastructure.log;
+
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

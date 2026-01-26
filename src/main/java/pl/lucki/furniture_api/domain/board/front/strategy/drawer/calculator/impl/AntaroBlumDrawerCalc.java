@@ -1,4 +1,4 @@
-    package pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.impl;
+package pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.impl;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BACK_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BASE_DRAWER_NAME;
@@ -9,18 +9,17 @@ import java.util.List;
 import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.TreeMap;
-
 import lombok.extern.slf4j.Slf4j;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.exception.NoSpaceForDrawerException;
+import pl.lucki.furniture_api.domain.board.front.strategy.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 @Slf4j
 public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
@@ -70,7 +69,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
   public void calc(CabinetRequest cabinetRequest,
       List<BoardDto> resultBordList,
       List<ComponentDto> componentList,
-      ScrapedElementFacade scrapedElementFacade,
+      PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface boardCalculator) {
 
     Objects.requireNonNull(cabinetRequest, "cabinetRequest is null");
@@ -93,7 +92,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
           singleFrontHeight,
           frontWidth,
           internalWidth,
-          scrapedElementFacade
+          priceCatalogFacade
       );
     }
   }
@@ -105,18 +104,17 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
       int frontHeight,
       int frontWidth,
       int internalWidth,
-      ScrapedElementFacade scrapedElementFacade) {
-    addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth, scrapedElementFacade);
-    addBoards(cabinetRequest, resultBordList, drawerSlideLength, frontHeight, internalWidth, scrapedElementFacade);
-    addComponent(componentList, drawerSlideLength, scrapedElementFacade);
+      PriceCatalogFacade priceCatalogFacade) {
+    addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth, priceCatalogFacade);
+    addBoards(cabinetRequest, resultBordList, drawerSlideLength, frontHeight, internalWidth);
+    addComponent(componentList, drawerSlideLength);
   }
 
   public void addBoards(CabinetRequest cabinetRequest,
       List<BoardDto> resultBordList,
       int drawerSlideLength,
       int frontHeight,
-      int internalWidth,
-      ScrapedElementFacade scrapedElementFacade) {
+      int internalWidth) {
 
     resultBordList.add(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth));
     resultBordList.add(getDrawerBack(cabinetRequest, frontHeight, internalWidth));
@@ -152,8 +150,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
         .build();
   }
 
-  public void addComponent(List<ComponentDto> componentList, int drawerSlideLength,
-      ScrapedElementFacade scrapedElementFacade) {
+  public void addComponent(List<ComponentDto> componentList, int drawerSlideLength) {
     componentList.add(DrawerComponent.builder()
         .category(ComponentCategoryEnum.DRAWER.name())
         .model(DrawerModelEnum.ANTARO.name() + PIPE + drawerSlideLength + MM)

@@ -5,7 +5,7 @@ import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.SuperBuilder;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @Data
 @EqualsAndHashCode
@@ -15,7 +15,8 @@ public abstract class ComponentDto implements Comparable<ComponentDto> {
   private String category;
   private String model;
   private String info;
-  private ScrapedElementDto scrapedElement;
+  private PriceEntryDto priceEntry;
+
   private List<String> additionalInfo;
   @EqualsAndHashCode.Exclude
   private double quantity;

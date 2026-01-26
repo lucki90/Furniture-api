@@ -33,8 +33,9 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.ScrapedElementDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @Slf4j
 @Service
@@ -42,28 +43,16 @@ import pl.lucki.furniture_api.infrastructure.service.scrapedElement.model.Scrape
 @LogExecutionTime
 public class BoardService {
 
-  private static final String DASH = "_";
-  private static final BigDecimal THOUSAND = BigDecimal.valueOf(1000);
   private static final BigDecimal MILLION = BigDecimal.valueOf(1_000_000); // mm^2 -> m^2
   private static final String DEFAULT_HDF_COLOR = "white";
   private static final int TOP_WREATH_SIDE_X_MM = 80;
 
-  // Klucz cache jako rekord (immutowalny, z poprawnym equals/hashCode)
-  private static record PriceKey(String category, String key) {
-
-    static PriceKey of(BoardDto b) {
-      String category = b.getMaterial() + DASH + b.getBoardThickness();
-      String key = b.getColor() + DASH + b.isVarnished();
-      return new PriceKey(category, key);
-    }
-  }
-
   public Set<BoardDto> getAllBoards(CabinetRequest cabinetRequest,
       List<ComponentDto> componentList,
-      ScrapedElementFacade scrapedElementFacade) {
+      PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
     Objects.requireNonNull(componentList, "componentList cannot be null");
-    Objects.requireNonNull(scrapedElementFacade, "scrapedElementFacade cannot be null");
+    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
     validateRequest(cabinetRequest);
 
     try {
@@ -73,13 +62,13 @@ public class BoardService {
 
       calcFurnitureSide(cabinetRequest, boards, calculator);
       calcFurnitureWreath(cabinetRequest, boards, componentList, calculator);
-      calculateFront(cabinetRequest, boards, componentList, scrapedElementFacade, calculator);
+      calculateFront(cabinetRequest, boards, componentList, priceCatalogFacade, calculator);
       if (cabinetRequest.isNeedBacks()) {
         calcFurnitureHDF(cabinetRequest, boards, calculator);
       }
 
       Set<BoardDto> merged = mergeDuplicates(boards);
-      assignPriceInfoToBoards(merged, scrapedElementFacade);
+      assignPriceInfoToBoards(merged, priceCatalogFacade);
       log.info("Wygenerowano {} płyt.", merged.size());
       return Set.copyOf(merged);
     } catch (BoardServiceException e) {
@@ -90,35 +79,39 @@ public class BoardService {
   }
 
   public void assignPriceInfoToBoards(Set<BoardDto> boardSet,
-      ScrapedElementFacade scrapedElementFacade) {
+      PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(boardSet, "boardSet cannot be null");
-    Objects.requireNonNull(scrapedElementFacade, "scrapedElementFacade cannot be null");
+    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
     if (boardSet.isEmpty()) {
       return;
     }
 
-    Map<PriceKey, ScrapedElementDto> cache = new ConcurrentHashMap<>(Math.max(16, boardSet.size()));
+    Map<BoardPriceKey, PriceEntryDto> cache = new ConcurrentHashMap<>(Math.max(16, boardSet.size()));
 
     for (BoardDto board : boardSet) {
       try {
-        PriceKey pk = PriceKey.of(board);
+        BoardPriceKey priceKey = BoardPriceKey.from(board);
 
-        ScrapedElementDto scraped = cache.computeIfAbsent(
-            pk, k -> scrapedElementFacade.getScrapedElementById(k.category(), k.key())
+        PriceEntryDto priceEntry = cache.computeIfAbsent(
+            priceKey, key -> priceCatalogFacade.getPrice(key).orElse(PriceEntryDto.empty())
         );
 
-        board.setScrapedElement(scraped);
+        board.setPriceEntry(priceEntry);
 
-        if (scraped != null && scraped.getPrice() != null) {
+        if (priceEntry.hasPrice()) {
           BigDecimal areaM2 = computeAreaM2(board.getSideX(), board.getSideY());
           BigDecimal total = areaM2
               .multiply(BigDecimal.valueOf(board.getQuantity()))
-              .multiply(scraped.getPrice())
+              .multiply(priceEntry.getPrice())
               .setScale(2, RoundingMode.HALF_UP);
           board.setTotalPrice(total);
         }
       } catch (Exception ex) {
         log.warn("Nie udało się przypisać ceny do płyty '{}': {}", board.getBoardName(), ex.getMessage());
+        // Ensure priceEntry is never null for frontend compatibility
+        if (board.getPriceEntry() == null) {
+          board.setPriceEntry(PriceEntryDto.empty());
+        }
       }
     }
   }
@@ -157,10 +150,10 @@ public class BoardService {
   private void calculateFront(CabinetRequest cabinetRequest,
       List<BoardDto> boardList,
       List<ComponentDto> componentList,
-      ScrapedElementFacade scrapedElementFacade,
+      PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface calculator) {
     FrontCalcFactory.createStrategy(cabinetRequest.getFrontType())
-        .calc(cabinetRequest, boardList, componentList, scrapedElementFacade, calculator);
+        .calc(cabinetRequest, boardList, componentList, priceCatalogFacade, calculator);
   }
 
   private void calcFurnitureHDF(CabinetRequest cabinetRequest,

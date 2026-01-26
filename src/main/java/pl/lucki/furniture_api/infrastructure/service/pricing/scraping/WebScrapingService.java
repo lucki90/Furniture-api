@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.infrastructure.service.scrapedElement;
+package pl.lucki.furniture_api.infrastructure.service.pricing.scraping;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -10,6 +10,9 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Service;
 
+/**
+ * Service for scraping prices from web pages.
+ */
 @Service
 @Slf4j
 public class WebScrapingService {
@@ -20,14 +23,38 @@ public class WebScrapingService {
   private static final char COMMA = ',';
   private static final char DOT = '.';
 
-  public BigDecimal getPriceByFirstSelector(String url, String selector) {
-    return findPriceByFirstSelector(url, selector)
+  /**
+   * Scrapes price from a URL using CSS selector.
+   *
+   * @param url      the URL to scrape
+   * @param selector CSS selector to find price element
+   * @return the scraped price
+   * @throws IllegalArgumentException if no price found
+   */
+  public BigDecimal scrapePrice(String url, String selector) {
+    return findPriceText(url, selector)
         .map(this::extractPrice)
         .map(BigDecimal::new)
-        .orElseThrow(() -> new IllegalArgumentException("No price found for selector: " + selector));
+        .orElseThrow(() -> new ScrapingException("No price found|url=" + url + "|selector=" + selector));
   }
 
-  public Optional<String> findPriceByFirstSelector(String url, String selector) {
+  /**
+   * Attempts to scrape price, returning empty if failed.
+   */
+  public Optional<BigDecimal> tryScrapePrice(String url, String selector) {
+    return findPriceText(url, selector)
+        .map(this::extractPrice)
+        .map(BigDecimal::new);
+  }
+
+  /**
+   * Finds price text from web page.
+   */
+  public Optional<String> findPriceText(String url, String selector) {
+    if (url == null || url.isBlank() || selector == null || selector.isBlank()) {
+      return Optional.empty();
+    }
+
     try {
       Document doc = Jsoup.connect(url)
           .userAgent(USER_AGENT)
@@ -38,6 +65,7 @@ public class WebScrapingService {
       if (priceElement != null) {
         return Optional.of(priceElement.text());
       }
+      log.warn("Price element not found|url={}|selector={}", url, selector);
       return Optional.empty();
     } catch (Exception e) {
       log.error("Error while scraping|url={}|selector={}", url, selector, e);
@@ -45,6 +73,9 @@ public class WebScrapingService {
     }
   }
 
+  /**
+   * Extracts numeric price from text.
+   */
   private String extractPrice(String input) {
     if (input == null || input.isEmpty()) {
       throw new IllegalArgumentException("Input string cannot be null or empty");
@@ -58,5 +89,15 @@ public class WebScrapingService {
     }
 
     throw new IllegalArgumentException("No price found in the input string: " + input);
+  }
+
+  /**
+   * Exception for scraping failures.
+   */
+  public static class ScrapingException extends RuntimeException {
+
+    public ScrapingException(String message) {
+      super(message);
+    }
   }
 }

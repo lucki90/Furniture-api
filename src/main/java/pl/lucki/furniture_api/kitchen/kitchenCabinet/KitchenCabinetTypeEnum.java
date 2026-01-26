@@ -13,8 +13,7 @@ import pl.lucki.furniture_api.kitchen.kitchenCabinet.validator.KitchenCabinetVal
 @Getter
 public enum KitchenCabinetTypeEnum {
   BASE_ONE_DOOR(new BaseOneDoorKitchenCabinetPreparer(), new BaseOneDoorKitchenCabinetValidator()),
-  BASE_TWO_DOOR(new BaseTwoDoorsKitchenCabinetPreparer(), new BaseTwoDoorsKitchenCabinetValidator())
-  ;
+  BASE_TWO_DOOR(new BaseTwoDoorsKitchenCabinetPreparer(), new BaseTwoDoorsKitchenCabinetValidator());
 
   private final KitchenCabinetPreparer preparer;
   private final KitchenCabinetValidator validator;

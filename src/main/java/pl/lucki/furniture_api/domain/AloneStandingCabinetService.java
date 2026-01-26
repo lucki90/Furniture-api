@@ -20,14 +20,14 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetResponse;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
-import pl.lucki.furniture_api.infrastructure.service.scrapedElement.ScrapedElementFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class AloneStandingCabinetService {
 
-  private final ScrapedElementFacade scrapedElementFacade;
+  private final PriceCatalogFacade priceCatalogFacade;
   private final BoardService boardService;
   private final ComponentService componentService;
   private final JobService jobService;
@@ -56,10 +56,10 @@ public class AloneStandingCabinetService {
     validate(cabinetRequest);
     List<ComponentDto> componentList = new ArrayList<>();
     List<JobDto> jobList = new ArrayList<>();
-    Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, scrapedElementFacade);
+    Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, priceCatalogFacade);
     Set<ComponentDto> componentSet = componentService.getAllComponents(cabinetRequest, boardSet, componentList,
-        scrapedElementFacade);
-    Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet, scrapedElementFacade);
+        priceCatalogFacade);
+    Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet, priceCatalogFacade);
 
     //zliczenie kosztow symarycznych
     BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
@@ -86,18 +86,18 @@ public class AloneStandingCabinetService {
     for (CabinetResponse cabinetResponse : responseList) {
       boardResult = boardService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
     }
-    boardService.assignPriceInfoToBoards(boardResult, scrapedElementFacade);
+    boardService.assignPriceInfoToBoards(boardResult, priceCatalogFacade);
     //TODO docelowo tak nie moze byc, bo odpad i ciecia moga byc zle liczone
     Set<ComponentDto> componentResult = new TreeSet<>();
     for (CabinetResponse cabinetResponse : responseList) {
       componentResult = componentService.sumDuplicates(cabinetResponse.getComponents(), componentResult);
     }
-    componentService.assignPriceInfoToComponents(componentResult, scrapedElementFacade);
+    componentService.assignPriceInfoToComponents(componentResult, priceCatalogFacade);
     Set<JobDto> jobResult = new TreeSet<>();
     for (CabinetResponse cabinetResponse : responseList) {
       jobResult = jobService.sumDuplicates(cabinetResponse.getJobs(), jobResult);
     }
-    jobService.assignPriceInfoToJobs(jobResult, scrapedElementFacade);
+    jobService.assignPriceInfoToJobs(jobResult, priceCatalogFacade);
 
     BigDecimal boardTotalCost = sumTotalPrices(boardResult.stream().map(BoardDto::getTotalPrice));
     BigDecimal componentTotalCost = sumTotalPrices(componentResult.stream().map(ComponentDto::getTotalPrice));
