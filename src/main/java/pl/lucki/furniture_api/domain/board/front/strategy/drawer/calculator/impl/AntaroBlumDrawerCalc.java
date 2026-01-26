@@ -133,7 +133,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(null)
         .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
-        .boardName(BASE_DRAWER_NAME.getKey())
+        .boardName(BASE_DRAWER_NAME.name())
         .build();
   }
 
@@ -148,14 +148,14 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
         .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
-        .boardName(BACK_DRAWER_NAME.getKey())
+        .boardName(BACK_DRAWER_NAME.name())
         .build();
   }
 
   public void addComponent(List<ComponentDto> componentList, int drawerSlideLength,
       ScrapedElementFacade scrapedElementFacade) {
     componentList.add(DrawerComponent.builder()
-        .category(ComponentCategoryEnum.DRAWER.getKey())
+        .category(ComponentCategoryEnum.DRAWER.name())
         .model(DrawerModelEnum.ANTARO.name() + PIPE + drawerSlideLength + MM)
         .quantity(1)
         .build());

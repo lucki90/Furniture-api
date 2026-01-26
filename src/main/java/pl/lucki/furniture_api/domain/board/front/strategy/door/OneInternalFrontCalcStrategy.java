@@ -28,7 +28,7 @@ public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
         .veneerColor(veneerQuantity == 0 ? null : cabinetRequest.getMaterialRequest().getFrontVeneerColor())
         .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
         .varnished(cabinetRequest.isVarnishedFront())
-        .boardName(FRONT_NAME.getKey())
+        .boardName(FRONT_NAME.name())
         .build();
 
     resultBordList.add(frontBoard);

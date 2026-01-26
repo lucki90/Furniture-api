@@ -38,7 +38,7 @@ public class OptimalCuttingCalculator {
   /**
    * Przygotowuje obiekt CuttingDto zawierajacy calkowita dlugosc cięć i cene
    */
-  //todo czy dla hdf tez liczyc odpad ? /// dodac info, ze mozna znalezc firme ktora robi bez odpadu
+  //todo nie liczyc odpadu dla płyt HDF oraz MDF /// dodac info, ze mozna znalezc firme ktora robi bez odpadu
   //to zalezy od hurtowni
   //TODO wolno dziala poprawic wydajnosc !!!!!!!!!!!!!
   public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
@@ -60,8 +60,8 @@ public class OptimalCuttingCalculator {
       CuttingTypeEnum cuttingTypeEnum = CuttingTypeEnum.getByBoardThickness(key.boardThickness());
       cuttingDtoList.add(
           CuttingDto.builder()
-              .category(JobCategoryEnum.BOARD_CUTTING.getCategory())
-              .type(cuttingTypeEnum.getType())
+              .category(JobCategoryEnum.BOARD_CUTTING.name())
+              .type(cuttingTypeEnum.name())
               .quantity(totalCuttingInMeters)
               .additionalInfo(Arrays.asList(key.boardThickness() + MM,
                   COLOR_KEY + key.color(),
@@ -83,7 +83,7 @@ public class OptimalCuttingCalculator {
           .divide(new BigDecimal(1_000_000), 6, RoundingMode.HALF_UP)
           .setScale(2, RoundingMode.HALF_UP).doubleValue();
       componentSet.add(SheetWasteDto.builder()
-          .category(ComponentCategoryEnum.SHEET_WASTE.getKey())
+          .category(ComponentCategoryEnum.SHEET_WASTE.name())
           .model(MATERIAL_KEY + key.material())
           .quantity(wasteArea)
           .additionalInfo(Arrays.asList(key.boardThickness() + MM,

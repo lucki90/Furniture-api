@@ -92,7 +92,7 @@ public class ComponentService {
       List<ComponentDto> componentList) {
     if (UPWARDS.equals(cabinetRequest.getFrontType())) {
       boardSet.stream()
-          .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+          .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.name()))
           .forEach(boardDto -> componentList.add(GasLiftCalculator.calcGTV(boardDto.getSideY(), boardDto.getSideX())));
     }
   }
@@ -102,8 +102,8 @@ public class ComponentService {
       return;
     }
     componentList.add(HangerComponent.builder()
-        .category(ComponentCategoryEnum.HANGER.getKey())
-        .model(HangerModelEnum.BLUM_STANDARD.getName())
+        .category(ComponentCategoryEnum.HANGER.name())
+        .model(HangerModelEnum.BLUM_STANDARD.name())
         .quantity(HANGERS_QTY)
         .build());
   }
@@ -113,8 +113,8 @@ public class ComponentService {
       return;
     }
     componentList.add(FeetComponent.builder()
-        .category(ComponentCategoryEnum.FEET.getKey())
-        .model(FeetModelEnum.KITCHEN_STANDARD.getName())
+        .category(ComponentCategoryEnum.FEET.name())
+        .model(FeetModelEnum.KITCHEN_STANDARD.name())
         .quantity(FEET_QTY)
         .build());
   }
@@ -127,28 +127,28 @@ public class ComponentService {
     }
 
     int frontsQty = boardSet.stream()
-        .filter(b -> Set.of(BoardNameEnum.FRONT_NAME.getKey(),BoardNameEnum.FRONT_DRAWER_NAME.getKey()).contains(b.getBoardName()))
+        .filter(b -> Set.of(BoardNameEnum.FRONT_NAME.name(),BoardNameEnum.FRONT_DRAWER_NAME.name()).contains(b.getBoardName()))
         .mapToInt(BoardDto::getQuantity)
         .sum();
 
     switch (cabinetRequest.getOpeningType()) {
       case HANDLE -> componentList.add(OpeningComponent.builder()
-          .category(ComponentCategoryEnum.OPENING.getKey())
-          .model(OpeningModelEnum.HANDLE.getName())
+          .category(ComponentCategoryEnum.OPENING.name())
+          .model(OpeningModelEnum.HANDLE.name())
           .quantity(frontsQty)
           .build());
       case CLICK -> componentList.add(OpeningComponent.builder()
-          .category(ComponentCategoryEnum.OPENING.getKey())
-          .model(OpeningModelEnum.CLICK.getName())
+          .category(ComponentCategoryEnum.OPENING.name())
+          .model(OpeningModelEnum.CLICK.name())
           .quantity(frontsQty)
           .build());
       case MILLED -> boardSet.stream()
-          .filter(b -> b.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+          .filter(b -> b.getBoardName().equals(BoardNameEnum.FRONT_NAME.name()))
           .forEach(boardDto -> {
             BigDecimal meters = getFrontMillingLengthMeters(cabinetRequest, boardDto);
             componentList.add(OpeningComponent.builder()
-                .category(ComponentCategoryEnum.OPENING.getKey())
-                .model(OpeningModelEnum.MILLED.getName())
+                .category(ComponentCategoryEnum.OPENING.name())
+                .model(OpeningModelEnum.MILLED.name())
                 // DTO ma double — ustawiamy precyzyjnie wyliczoną długość
                 .quantity(meters.doubleValue())
                 .build());
@@ -173,12 +173,12 @@ public class ComponentService {
     }
 
     boardSet.stream()
-        .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.getKey()))
+        .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.name()))
         .forEach(boardDto -> {
           boolean upwards = UPWARDS.equals(cabinetRequest.getFrontType());
           componentList.add(HingeComponent.builder()
-              .category(ComponentCategoryEnum.HINGE.getKey())
-              .model(HingeTypeEnum.BLUM_STANDARD_QUIET.getName())
+              .category(ComponentCategoryEnum.HINGE.name())
+              .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
               .quantity(boardDto.getQuantity() * HingeCalculator.hingeQuantityCalc(
                   upwards ? boardDto.getSideY() : boardDto.getSideX(),
                   upwards ? boardDto.getSideX() : boardDto.getSideY(),
@@ -300,8 +300,8 @@ public class ComponentService {
       if (lengthMm > 0) {
         BigDecimal meters = millimetersToMeters(lengthMm);
         componentList.add(VeneerComponent.builder()
-            .category(ComponentCategoryEnum.VENEER.getKey())
-            .model(VeneerModelEnum.getVeneerModelEnum(e.getKey()).getName())
+            .category(ComponentCategoryEnum.VENEER.name())
+            .model(VeneerModelEnum.getVeneerModelEnum(e.getKey()).name())
             // DTO ma double — ustawiamy przeliczoną wartość
             .quantity(meters.doubleValue())
             .build());

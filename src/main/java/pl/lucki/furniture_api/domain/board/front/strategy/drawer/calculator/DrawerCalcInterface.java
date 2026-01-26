@@ -31,7 +31,7 @@ public interface DrawerCalcInterface {
         .veneerColor(veneerQuantity == 0 ? null : cabinetRequest.getMaterialRequest().getFrontVeneerColor())
         .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
         .varnished(cabinetRequest.isVarnishedFront())
-        .boardName(FRONT_DRAWER_NAME.getKey())
+        .boardName(FRONT_DRAWER_NAME.name())
         .build());
   }
 }

@@ -173,7 +173,7 @@ public class BoardService {
         .boardThickness(HDF_THICKNESS.getDistance())
         .color(DEFAULT_HDF_COLOR)
         .material(MaterialTypeEnum.HDF.name())
-        .boardName(HDF_NAME.getKey())
+        .boardName(HDF_NAME.name())
         .build());
   }
 
@@ -187,7 +187,7 @@ public class BoardService {
         .veneerY(2)
         .sideX(calculator.sideHeight(cabinetRequest))
         .sideY(calculator.sideDepth(cabinetRequest))
-        .boardName(SIDE_NAME.getKey())
+        .boardName(SIDE_NAME.name())
         .boardThickness(m.getBoxBoardThickness())
         .color(m.getBoxColor())
         .veneerColor(m.getBoxVeneerColor())
@@ -222,7 +222,7 @@ public class BoardService {
         .color(m.getBoxColor())
         .veneerColor(m.getBoxVeneerColor())
         .material(m.getBoxMaterial().name())
-        .boardName(TOP_WREATH_NAME.getKey())
+        .boardName(TOP_WREATH_NAME.name())
         .build());
   }
 
@@ -241,7 +241,7 @@ public class BoardService {
         .color(m.getBoxColor())
         .veneerColor(m.getBoxVeneerColor())
         .material(m.getBoxMaterial().name())
-        .boardName(WREATH_NAME.getKey())
+        .boardName(WREATH_NAME.name())
         .build());
   }
 
@@ -254,8 +254,8 @@ public class BoardService {
       return;
     }
     componentList.add(ShelfSupportComponent.builder()
-        .category(ComponentCategoryEnum.SHELF_SUPPORT.getKey())
-        .model(ShelfSupportModelEnum.STANDARD.getName())
+        .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
+        .model(ShelfSupportModelEnum.STANDARD.name())
         .quantity(shelfQuantity * 4)
         .build());
 
@@ -274,7 +274,7 @@ public class BoardService {
           .color(m.getBoxColor())
           .veneerColor(m.getBoxVeneerColor())
           .material(m.getBoxMaterial().name())
-          .boardName(SHELF_NAME.getKey())
+          .boardName(SHELF_NAME.name())
           .build());
     }
   }

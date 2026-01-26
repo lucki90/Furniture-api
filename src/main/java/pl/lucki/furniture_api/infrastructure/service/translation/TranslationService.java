@@ -1,76 +1,77 @@
 package pl.lucki.furniture_api.infrastructure.service.translation;
 
+import jakarta.annotation.PostConstruct;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.infrastructure.service.translation.model.TranslationEntity;
+import pl.lucki.furniture_api.infrastructure.service.translation.repository.TranslationRepository;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TranslationService {
 
-  private static final String EXCEPTION_MESSAGE = "Error loading translation files";
-  private static final String FAIL_TO_LOAD_TRANSLATION_MSG = "Failed to load translation file. Will try load default translation file.|lang=";
-  private final MessageSource messageSource;
+  private final TranslationRepository translationRepository;
+  private final Map<String, Map<String, String>> cache = new ConcurrentHashMap<>();
 
-  @Value("${translation.default.path}")
-  private String defaultTranslationPath;
-
-  public Map<String, String> getTranslation(String lang, String prefix) {
-    Locale locale = Locale.forLanguageTag(lang);
-    Map<String, String> translations;
-
-    // Load all properties
-    Properties props = getProperties(lang);
-
-    // Filter properties with the given prefix
-    translations = props.stringPropertyNames().stream()
-        .filter(key -> key.startsWith(prefix))
-        .collect(Collectors.toMap(key -> key, key -> messageSource.getMessage(key, null, locale), (a, b) -> b));
-
-    return translations;
+  @PostConstruct
+  public void init() {
+    loadCache();
   }
 
-  public String getSpecificTranslation(String lang, String variableName) {
-    Properties props = getProperties(lang);
-    return props.getProperty(variableName);
+  public void loadCache() {
+    cache.clear();
+    List<TranslationEntity> all = translationRepository.findAll();
+    all.forEach(entity -> cache
+        .computeIfAbsent(entity.getCategory(), k -> new ConcurrentHashMap<>())
+        .put(entity.getKey(), entity.getValue()));
+    log.info("Translation cache loaded|categories={}|totalEntries={}", cache.size(), all.size());
   }
 
-  private Properties getProperties(String lang) {
-    Properties props = new Properties();
-    try {
-      props.load(getClass().getResourceAsStream("/translation/messages_" + lang + ".properties"));
-    } catch (Exception e) {
-      try {
-        log.info(FAIL_TO_LOAD_TRANSLATION_MSG + lang);
-        props.load(getClass().getResourceAsStream(defaultTranslationPath));
-      } catch (Exception ex) {
-        log.error(EXCEPTION_MESSAGE, e);
-        throw new TranslationException(EXCEPTION_MESSAGE, e);
-      }
+  public Map<String, String> getByCategory(String category) {
+    Map<String, String> categoryTranslations = cache.get(category);
+    if (categoryTranslations == null) {
+      return Map.of();
     }
-    return props;
+    return categoryTranslations.entrySet().stream()
+        .collect(Collectors.toMap(
+            e -> category + "." + e.getKey(),
+            Map.Entry::getValue
+        ));
   }
 
-  public Map<String, String> getTranslation(String lang, List<String> prefixes) {
-    Locale locale = Locale.forLanguageTag(lang);
-    Map<String, String> translations;
+  public Map<String, String> getByCategories(List<String> categories) {
+    return categories.stream()
+        .flatMap(category -> getByCategory(category).entrySet().stream())
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> b));
+  }
 
-    // Load all properties
-    Properties props = getProperties(lang);
+  public String translate(String category, String key) {
+    Map<String, String> categoryTranslations = cache.get(category);
+    if (categoryTranslations == null) {
+      log.warn("Translation category not found|category={}", category);
+      return key;
+    }
+    String value = categoryTranslations.get(key);
+    if (value == null) {
+      log.warn("Translation key not found|category={}|key={}", category, key);
+      return key;
+    }
+    return value;
+  }
 
-    // Filter properties with the given prefix
-    translations = props.stringPropertyNames().stream()
-        .filter(key -> prefixes.stream().anyMatch(key::startsWith))
-        .collect(Collectors.toMap(key -> key, key -> messageSource.getMessage(key, null, locale), (a, b) -> b));
-
-    return translations;
+  public Map<String, String> getAll() {
+    return cache.entrySet().stream()
+        .flatMap(categoryEntry -> categoryEntry.getValue().entrySet().stream()
+            .map(keyEntry -> Map.entry(
+                categoryEntry.getKey() + "." + keyEntry.getKey(),
+                keyEntry.getValue()
+            )))
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
   }
 }

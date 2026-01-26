@@ -133,7 +133,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
         .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
-        .boardName(BACK_DRAWER_NAME.getKey())
+        .boardName(BACK_DRAWER_NAME.name())
         .build();
   }
 
@@ -156,7 +156,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
         .veneerColor(null)
         .material(
             cabinetRequest.isDrawerBaseHdf() ? MaterialTypeEnum.HDF.name() : cabinetRequest.getMaterialRequest().getBoxMaterial().name())
-        .boardName(BASE_DRAWER_NAME.getKey())
+        .boardName(BASE_DRAWER_NAME.name())
         .build();
   }
 
@@ -171,7 +171,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
         .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
-        .boardName(SIDE_DRAWER_NAME.getKey())
+        .boardName(SIDE_DRAWER_NAME.name())
         .build();
   }
 
@@ -196,7 +196,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
 
   public void addComponent(List<ComponentDto> componentList, int drawerSlideLength) {
     componentList.add(DrawerComponent.builder()
-        .category(ComponentCategoryEnum.DRAWER.getKey())
+        .category(ComponentCategoryEnum.DRAWER.name())
         .model(DrawerModelEnum.SEVROLL_BALL.name() + PIPE + drawerSlideLength + MM)
         .quantity(1)
         .build());

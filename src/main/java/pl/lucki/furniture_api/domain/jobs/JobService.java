@@ -89,8 +89,8 @@ public class JobService {
     if (quantity > 0) {
       jobs.add(
           MillingDto.builder()
-              .category(JobCategoryEnum.MILLING.getCategory())
-              .type(MillingTypeEnum.HINGE_MILLING.getType())
+              .category(JobCategoryEnum.MILLING.name())
+              .type(MillingTypeEnum.HINGE_MILLING.name())
               .quantity(quantity)
               .build());
       log.debug("Added hinge milling: quantity={}", quantity);
@@ -104,8 +104,8 @@ public class JobService {
       BoardCalculatorInterface boardCalculator = BoardCalcFactory.getCalculator(cabinetRequest.getCabinetType());
       jobs.add(
           MillingDto.builder()
-              .category(JobCategoryEnum.MILLING.getCategory())
-              .type(MillingTypeEnum.GROOVE_FOR_HDF.getType())
+              .category(JobCategoryEnum.MILLING.name())
+              .type(MillingTypeEnum.GROOVE_FOR_HDF.name())
               .quantity(BigDecimal.valueOf(boardCalculator.sideHeight(cabinetRequest))
                   .multiply(BigDecimal.valueOf(2))
                   .divide(BigDecimal.valueOf(1000), 0, RoundingMode.CEILING)

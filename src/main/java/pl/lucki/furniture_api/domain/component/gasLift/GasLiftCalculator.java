@@ -46,7 +46,7 @@ public class GasLiftCalculator {
     String[] splittedElement = tableElement.split(SPLITTER);
 
     return LiftComponent.builder()
-        .category(ComponentCategoryEnum.LIFT.getKey())
+        .category(ComponentCategoryEnum.LIFT.name())
         .model(LiftTypeEnum.GTV.name() + "_" + splittedElement[1])
         .quantity(Integer.parseInt(splittedElement[0]))
         .force(splittedElement[1])
