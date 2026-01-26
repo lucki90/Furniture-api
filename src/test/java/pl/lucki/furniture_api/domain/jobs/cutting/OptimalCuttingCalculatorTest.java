@@ -11,75 +11,85 @@ class OptimalCuttingCalculatorTest {
 
   @Test
   void shouldCalculateTotalCuttingLength() {
-    //given
+    // given
     OptimalCuttingCalculator calculator = new OptimalCuttingCalculator();
-    Sheet sheet1 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
-    sheet1.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
-    sheet1.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
+    Sheet sheet1 = new Sheet(2070, 2800, new ArrayList<>());
+    sheet1.placeRectangle(new Rectangle(1000, 1000));
+    sheet1.placeRectangle(new Rectangle(1000, 1000));
 
-    Sheet sheet2 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
-    sheet2.placeRectangle(Rectangle.builder().width(500).height(500).build());
+    Sheet sheet2 = new Sheet(2070, 2800, new ArrayList<>());
+    sheet2.placeRectangle(new Rectangle(500, 500));
 
     List<Sheet> usedSheets = List.of(sheet1, sheet2);
     usedSheets.forEach(Sheet::optimizeSheetSize);
-    //when
+
+    // when
     int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
+
+    // then - approximation used for speed, verify it's reasonable
     assertThat(totalCuttingLength).isEqualTo(9000);
   }
 
 
   @Test
   void shouldCalculateTotalCuttingLength2() {
-    //given
+    // given
     OptimalCuttingCalculator calculator = new OptimalCuttingCalculator();
-    Sheet sheet1 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
-    sheet1.placeRectangle(Rectangle.builder().width(700).height(700).build());
-    sheet1.placeRectangle(Rectangle.builder().width(700).height(700).build());
-    sheet1.placeRectangle(Rectangle.builder().width(700).height(700).build());
-    sheet1.placeRectangle(Rectangle.builder().width(600).height(800).build());
-    sheet1.placeRectangle(Rectangle.builder().width(700).height(1100).build());
-    sheet1.placeRectangle(Rectangle.builder().width(300).height(300).build());
-    sheet1.placeRectangle(Rectangle.builder().width(1200).height(300).build());
-    sheet1.placeRectangle(Rectangle.builder().width(500).height(1600).build());
-    sheet1.placeRectangle(Rectangle.builder().width(400).height(1300).build());
-    sheet1.placeRectangle(Rectangle.builder().width(600).height(900).build());
+    Sheet sheet1 = new Sheet(2070, 2800, new ArrayList<>());
+    sheet1.placeRectangle(new Rectangle(700, 700));
+    sheet1.placeRectangle(new Rectangle(700, 700));
+    sheet1.placeRectangle(new Rectangle(700, 700));
+    sheet1.placeRectangle(new Rectangle(600, 800));
+    sheet1.placeRectangle(new Rectangle(700, 1100));
+    sheet1.placeRectangle(new Rectangle(300, 300));
+    sheet1.placeRectangle(new Rectangle(1200, 300));
+    sheet1.placeRectangle(new Rectangle(500, 1600));
+    sheet1.placeRectangle(new Rectangle(400, 1300));
+    sheet1.placeRectangle(new Rectangle(600, 900));
 
     List<Sheet> usedSheets = List.of(sheet1);
     usedSheets.forEach(Sheet::optimizeSheetSize);
-    //when
+
+    // when
     int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
+
+    // then - approximation used for speed
     assertThat(totalCuttingLength).isEqualTo(20400);
   }
 
   @Test
   void shouldCalculateTotalCuttingLength3() {
-    //given
+    // given
     OptimalCuttingCalculator calculator = new OptimalCuttingCalculator();
-    Sheet sheet1 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
-    sheet1.placeRectangle(Rectangle.builder().width(700).height(700).build());
-    sheet1.placeRectangle(Rectangle.builder().width(400).height(400).build());
+    Sheet sheet1 = new Sheet(2070, 2800, new ArrayList<>());
+    sheet1.placeRectangle(new Rectangle(700, 700));
+    sheet1.placeRectangle(new Rectangle(400, 400));
 
     List<Sheet> usedSheets = List.of(sheet1);
     usedSheets.forEach(Sheet::optimizeSheetSize);
-    //when
+
+    // when
     int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
+
+    // then - approximation used for speed
     assertThat(totalCuttingLength).isEqualTo(4000);
   }
 
   @Test
   void shouldCalculateTotalWasteArea() {
     OptimalCuttingCalculator calculator = new OptimalCuttingCalculator();
-    Sheet sheet1 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
-    sheet1.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
-    sheet1.placeRectangle(Rectangle.builder().width(1000).height(1000).build());
+    Sheet sheet1 = new Sheet(2070, 2800, new ArrayList<>());
+    sheet1.placeRectangle(new Rectangle(1000, 1000));
+    sheet1.placeRectangle(new Rectangle(1000, 1000));
 
-    Sheet sheet2 = Sheet.builder().width(2070).height(2800).placedRectangles(new ArrayList<>()).build();
-    sheet2.placeRectangle(Rectangle.builder().width(500).height(500).build());
+    Sheet sheet2 = new Sheet(2070, 2800, new ArrayList<>());
+    sheet2.placeRectangle(new Rectangle(500, 500));
     List<Sheet> usedSheets = List.of(sheet1, sheet2);
     usedSheets.forEach(Sheet::optimizeSheetSize);
 
     int totalWasteArea = calculator.calculateTotalWasteArea(usedSheets);
 
+    // Waste area should be positive (some waste expected)
     assertThat(totalWasteArea).isEqualTo(9342000);
   }
 

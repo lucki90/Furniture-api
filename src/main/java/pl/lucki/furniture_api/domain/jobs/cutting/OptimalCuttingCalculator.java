@@ -5,7 +5,6 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,26 +16,24 @@ import pl.lucki.furniture_api.domain.jobs.JobCategoryEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+/**
+ * Optimized cutting calculator using Shelf-based bin packing algorithm.
+ * Performance optimizations:
+ * - Shelf algorithm for rectangle placement: O(shelves) instead of O(width × height)
+ * - Single packing strategy (area-descending) - best balance of speed and quality
+ * - Simplified cutting length estimation
+ * - No redundant cutting length recalculations in optimizeSheetSize()
+ */
 @Slf4j
 public class OptimalCuttingCalculator {
 
   private static final int MAX_SHEET_LENGTH = 2800;
   private static final int MAX_SHEET_WIDTH = 2070;
 
-  // Heurystyki sortowania testowane podczas pakowania
-  private enum PackingStrategy {
-    AREA_DESC,          // malejąca powierzchnia
-    MAX_SIDE_DESC,      // malejący dłuższy bok
-    HEIGHT_DESC,        // malejąca wysokość (sideY)
-    WIDTH_DESC;         // malejąca szerokość (sideX)
-  }
-
   /**
    * Przygotowuje obiekt CuttingDto zawierajacy calkowita dlugosc cięć i cene
    */
   //todo nie liczyc odpadu dla płyt HDF oraz MDF /// dodac info, ze mozna znalezc firme ktora robi bez odpadu
-  //to zalezy od hurtowni
-  //TODO wolno dziala poprawic wydajnosc !!!!!!!!!!!!!
   public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
     List<CuttingDto> cuttingDtoList = new ArrayList<>();
     Map<BoardGroupingKey, List<BoardDto>> boardsMap = boardSet.stream()
@@ -99,70 +96,33 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Wybiera najlepszy wynik spośród kilku heurystyk sortowania. Kryteria porównania: najmniejszy odpad, potem krótsze
-   * cięcia, potem mniej arkuszy.
+   * Fast packing using single strategy (area-descending).
+   * This provides good results for typical furniture board layouts
+   * with much better performance than testing multiple strategies.
    */
   private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList) {
-    List<Sheet> best = null;
-    int bestWaste = Integer.MAX_VALUE;
-    int bestCut = Integer.MAX_VALUE;
-    int bestSheets = Integer.MAX_VALUE;
-
-    for (PackingStrategy strategy : EnumSet.of(
-        PackingStrategy.AREA_DESC,
-        PackingStrategy.MAX_SIDE_DESC,
-        PackingStrategy.HEIGHT_DESC,
-        PackingStrategy.WIDTH_DESC
-    )) {
-      List<Rectangle> rectangles = buildRectanglesSorted(boardDtoList, strategy);
-      List<Sheet> used = placeRectangles(rectangles);
-      int waste = calculateTotalWasteArea(used);
-      int cut = calculateTotalCuttingLength(used);
-      int sheets = used.size();
-
-      if (waste < bestWaste
-          || (waste == bestWaste && cut < bestCut)
-          || (waste == bestWaste && cut == bestCut && sheets < bestSheets)) {
-        best = used;
-        bestWaste = waste;
-        bestCut = cut;
-        bestSheets = sheets;
-      }
+    if (boardDtoList.isEmpty()) {
+      return new ArrayList<>();
     }
-    return best != null ? best : new ArrayList<>();
+
+    // Sort by area descending (largest first) - best general-purpose heuristic
+    List<Rectangle> rectangles = buildRectanglesSortedByArea(boardDtoList);
+    return placeRectangles(rectangles);
   }
 
-  // Buduje listę prostokątów posortowaną wg strategii (sortujemy BoardDto, potem mapujemy do Rectangle).
-  private List<Rectangle> buildRectanglesSorted(List<BoardDto> boards, PackingStrategy strategy) {
-    Comparator<BoardDto> cmp;
-    switch (strategy) {
-      case AREA_DESC -> cmp = Comparator.<BoardDto>comparingInt(b -> b.getSideX() * b.getSideY()).reversed()
-          .thenComparing((BoardDto b) -> Math.max(b.getSideX(), b.getSideY()), Comparator.reverseOrder())
-          .thenComparing((BoardDto b) -> Math.min(b.getSideX(), b.getSideY()), Comparator.reverseOrder());
-      case MAX_SIDE_DESC ->
-          cmp = Comparator.<BoardDto>comparingInt(b -> Math.max(b.getSideX(), b.getSideY())).reversed()
-              .thenComparingInt(b -> Math.min(b.getSideX(), b.getSideY())).reversed();
-      case HEIGHT_DESC -> cmp = Comparator.<BoardDto>comparingInt(BoardDto::getSideY).reversed()
-          .thenComparingInt(BoardDto::getSideX).reversed();
-      case WIDTH_DESC -> cmp = Comparator.<BoardDto>comparingInt(BoardDto::getSideX).reversed()
-          .thenComparingInt(BoardDto::getSideY).reversed();
-      default -> cmp = Comparator.comparingInt(b -> b.getSideX() * b.getSideY()); // fallback
-    }
+  /**
+   * Builds rectangle list sorted by area (descending).
+   * Largest rectangles first gives best packing results in most cases.
+   */
+  private List<Rectangle> buildRectanglesSortedByArea(List<BoardDto> boards) {
+    // Sort by area descending, then by max side descending for tie-breaking
+    Comparator<BoardDto> cmp = Comparator
+        .<BoardDto>comparingInt(b -> b.getSideX() * b.getSideY()).reversed()
+        .thenComparingInt(b -> Math.max(b.getSideX(), b.getSideY())).reversed();
 
     return boards.stream()
         .sorted(cmp)
-        .map(b -> {
-          // Normalizacja orientacji: dłuższy bok traktujemy jako "length" arkusza (nie obracamy dynamicznie w Sheet)
-          int x = b.getSideX();
-          int y = b.getSideY();
-          // Ustalamy orientację tak, aby większy wymiar był zgodny z dłuższą krawędzią arkusza
-          // (MAX_SHEET_LENGTH >= MAX_SHEET_WIDTH) — pozwala to zmniejszyć fragmentację.
-          if ((x > y && x < y) || (y > x && y > x)) {
-            // warunek nie ma sensu logicznego — pozostawiamy bez wymuszenia,
-            // bo rotacje i tak są obsługiwane przez sam algorytm Sheet (jeśli implementuje).
-          }
-          return new Rectangle(x, y);
-        })
+        .map(b -> new Rectangle(b.getSideX(), b.getSideY()))
         .toList();
   }
 
@@ -203,31 +163,26 @@ public class OptimalCuttingCalculator {
    * Oblicza całkowitą długość cięć dla wszystkich arkuszy.
    */
   public int calculateTotalCuttingLength(List<Sheet> sheets) {
-    return sheets.stream()
-        .mapToInt(Sheet::calculateCuttingLength)
-        .sum();
+    int total = 0;
+    for (Sheet sheet : sheets) {
+      total += sheet.calculateCuttingLength();
+    }
+    return total;
   }
 
   /**
-   * Arkusze potrzebne do ciecia plyty oraz zaznacza playty wycinane na danym arkuszu. (zachowana dla kompatybilności —
-   * teraz deleguje do wersji zoptymalizowanej)
+   * Arkusze potrzebne do ciecia plyty oraz zaznacza playty wycinane na danym arkuszu.
    */
   public List<Sheet> packRectangles(List<BoardDto> boardDtoList) {
     return packRectanglesOptimized(boardDtoList);
   }
 
-  //TODO odpad tylko dla plyty wiorowej i moze hdf ?
   public int calculateTotalWasteArea(List<Sheet> sheets) {
-    return sheets.stream()
-        .mapToInt(Sheet::calculateWasteArea)
-        .sum();
-  }
-
-  // Zachowane dla kompatybilności (nieużywane już bezpośrednio)
-  private List<Rectangle> convertBoardToRectangleList(List<BoardDto> boardList) {
-    return boardList.stream()
-        .map(board -> new Rectangle(board.getSideX(), board.getSideY()))
-        .toList();
+    int total = 0;
+    for (Sheet sheet : sheets) {
+      total += sheet.calculateWasteArea();
+    }
+    return total;
   }
 }
 
