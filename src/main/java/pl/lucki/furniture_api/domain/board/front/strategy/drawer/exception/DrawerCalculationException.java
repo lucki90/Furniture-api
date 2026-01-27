@@ -2,9 +2,9 @@ package pl.lucki.furniture_api.domain.board.front.strategy.drawer.exception;
 
 import pl.lucki.furniture_api.infrastructure.exception.BaseCalculationException;
 
-public class NoSpaceForDrawerException extends BaseCalculationException {
+public class DrawerCalculationException extends BaseCalculationException {
 
-  public NoSpaceForDrawerException(String message) {
+  public DrawerCalculationException(String message) {
     super(message);
   }
 }

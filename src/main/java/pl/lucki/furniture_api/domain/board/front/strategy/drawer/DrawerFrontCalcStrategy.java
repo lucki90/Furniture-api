@@ -4,6 +4,7 @@ import java.util.List;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
+import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -11,8 +12,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 public class DrawerFrontCalcStrategy implements FrontCalcInterface {
 
   /**
-   * Jesli stworzona zostanie strategia obliczania innych szuflad, np GTV to nalezy dodac do DrawerModelEnum nowy typ z
-   * przypisana mu klasa obliczajaca komponenty do tej szuflady.
+   * Przy dodawaniu nowego typu szfulad nalezy dodac kalkulator i walidator do nowego enuma w DrawerModelEnum
    *
    * @param cabinetRequest     - request wyslany od klienta
    * @param resultBoardList    - lista plyt potrzebnych do szafki
@@ -23,9 +23,15 @@ public class DrawerFrontCalcStrategy implements FrontCalcInterface {
   @Override
   public void calc(CabinetRequest cabinetRequest,
       List<BoardDto> resultBoardList,
-      List<ComponentDto> componentList, PriceCatalogFacade priceCatalogFacade,
+      List<ComponentDto> componentList,
+      PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface boardCalculator) {
-    cabinetRequest.getDrawerModel().getDrawerCalc()
+
+    DrawerModelEnum drawerModel = cabinetRequest.getDrawerModel();
+
+    //calculate
+    DrawerCalcInterface drawerCalculator = drawerModel.createCalculator();
+    drawerCalculator
         .calc(cabinetRequest, resultBoardList, componentList, priceCatalogFacade, boardCalculator);
   }
 }

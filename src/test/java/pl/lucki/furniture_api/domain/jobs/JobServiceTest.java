@@ -120,10 +120,9 @@ class JobServiceTest {
     assertThatCode(() -> jobService.assignPriceInfoToJobs(jobs, priceCatalogFacade))
         .doesNotThrowAnyException();
 
-    // pricing pominięty - priceEntry jest ustawiony na empty() dla kompatybilności z frontendem
     assertThat(job.getPriceEntry()).isNotNull();
     assertThat(job.getPriceEntry().hasPrice()).isFalse();
-    assertThat(job.getTotalPrice()).isNull();
+    assertThat(job.getTotalPrice()).isEqualTo(BigDecimal.ZERO);
 
     // wywołanie fasady nastąpiło
     verify(priceCatalogFacade, times(1)).getPrice(any(JobPriceKey.class));

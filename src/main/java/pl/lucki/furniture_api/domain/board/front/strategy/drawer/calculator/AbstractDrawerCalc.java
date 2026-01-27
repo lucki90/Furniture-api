@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.exception.NoSpaceForDrawerException;
+import pl.lucki.furniture_api.domain.board.front.strategy.drawer.exception.DrawerCalculationException;
 import pl.lucki.furniture_api.domain.board.front.strategy.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
@@ -66,7 +66,7 @@ public abstract class AbstractDrawerCalc implements DrawerCalcInterface {
     final int adjustedDepth = internalDepth - INTERNAL_DEPTH_OFFSET;
     if (adjustedDepth < minSlideAdjustedDepth) {
       log.error("Not enough space for drawer slide length: {}", adjustedDepth);
-      throw new NoSpaceForDrawerException("Not enough space for drawer slide length: " + adjustedDepth);
+      throw new DrawerCalculationException("Not enough space for drawer slide length: " + adjustedDepth);
     }
     return slideLengthMap.ceilingEntry(adjustedDepth).getValue();
   }
@@ -88,7 +88,7 @@ public abstract class AbstractDrawerCalc implements DrawerCalcInterface {
   protected void validateBackHeight(int adjustedHeight, int minHeight) {
     if (adjustedHeight < minHeight) {
       log.error("Not enough space for drawer back height: {}", adjustedHeight);
-      throw new NoSpaceForDrawerException("Not enough space for drawer back height: " + adjustedHeight);
+      throw new DrawerCalculationException("Not enough space for drawer back height: " + adjustedHeight);
     }
   }
 
