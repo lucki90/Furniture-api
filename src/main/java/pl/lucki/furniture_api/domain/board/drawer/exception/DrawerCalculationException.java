@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.front.strategy.drawer.exception;
+package pl.lucki.furniture_api.domain.board.drawer.exception;
 
 import pl.lucki.furniture_api.infrastructure.exception.BaseCalculationException;
 

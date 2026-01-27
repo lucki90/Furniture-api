@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.front.strategy.door;
+package pl.lucki.furniture_api.domain.board.front.strategy;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_NAME;
 
@@ -10,23 +10,20 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
-public class UpwardsFrontStrategy implements FrontCalcInterface {
+public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
 
   @Override
-  public void calc(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBoardList,
-      List<ComponentDto> componentList, PriceCatalogFacade priceCatalogFacade,
-      BoardCalculatorInterface boardCalculator) {
+  public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList, List<ComponentDto> componentList,
+      PriceCatalogFacade priceCatalogFacade, BoardCalculatorInterface boardCalculator) {
+
     int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
-    int frontHeight = boardCalculator.frontHeight(cabinetRequest, veneerQuantity);
-    int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest, veneerQuantity);
     BoardDto frontBoard = BoardDto.builder()
         .quantity(1)
         .veneerX(veneerQuantity)
         .veneerY(veneerQuantity)
         .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
-        .sideX(frontHeight)
-        .sideY(frontWidth)
+        .sideX(boardCalculator.frontHeight(cabinetRequest, veneerQuantity))
+        .sideY(boardCalculator.singleFrontWidth(cabinetRequest, veneerQuantity))
         .color(cabinetRequest.getMaterialRequest().getFrontColor())
         .veneerColor(veneerQuantity == 0 ? null : cabinetRequest.getMaterialRequest().getFrontVeneerColor())
         .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
@@ -35,8 +32,7 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
         .build();
 
     resultBoardList.add(frontBoard);
+
+
   }
-
-
 }
-

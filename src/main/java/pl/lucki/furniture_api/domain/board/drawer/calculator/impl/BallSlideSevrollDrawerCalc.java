@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.impl;
+package pl.lucki.furniture_api.domain.board.drawer.calculator.impl;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BACK_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BASE_DRAWER_NAME;
@@ -11,8 +11,8 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.AbstractDrawerCalc;
+import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;

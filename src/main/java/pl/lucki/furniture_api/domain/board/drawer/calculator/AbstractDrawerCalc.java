@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator;
+package pl.lucki.furniture_api.domain.board.drawer.calculator;
 
 import java.util.Collections;
 import java.util.List;
@@ -8,9 +8,9 @@ import java.util.TreeMap;
 import lombok.extern.slf4j.Slf4j;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.DrawerModelEnum;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.exception.DrawerCalculationException;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.model.DrawerComponent;
+import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
+import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
+import pl.lucki.furniture_api.domain.board.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;

@@ -1,8 +1,8 @@
-package pl.lucki.furniture_api.domain.board.front.strategy.drawer;
+package pl.lucki.furniture_api.domain.board.drawer;
 
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.DrawerCalcInterface;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.impl.AntaroBlumDrawerCalc;
-import pl.lucki.furniture_api.domain.board.front.strategy.drawer.calculator.impl.BallSlideSevrollDrawerCalc;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcInterface;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.impl.AntaroBlumDrawerCalc;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.impl.BallSlideSevrollDrawerCalc;
 
 public enum DrawerModelEnum {
   ANTARO(AntaroBlumDrawerCalc.class),
