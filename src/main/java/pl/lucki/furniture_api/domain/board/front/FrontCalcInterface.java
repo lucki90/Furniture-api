@@ -10,7 +10,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 public interface FrontCalcInterface {
 
   void calc(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface boardCalculator);

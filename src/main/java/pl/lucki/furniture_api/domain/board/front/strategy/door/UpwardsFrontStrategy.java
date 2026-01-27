@@ -14,7 +14,7 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
 
   @Override
   public void calc(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       List<ComponentDto> componentList, PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface boardCalculator) {
     int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
@@ -34,7 +34,7 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
         .boardName(FRONT_NAME.name())
         .build();
 
-    resultBordList.add(frontBoard);
+    resultBoardList.add(frontBoard);
   }
 
 

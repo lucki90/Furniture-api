@@ -56,10 +56,10 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
   }
 
   @Override
-  public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBordList, List<ComponentDto> componentList,
+  public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList, List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade, BoardCalculatorInterface boardCalculator) {
     Objects.requireNonNull(cabinetRequest, "cabinetRequest is null");
-    Objects.requireNonNull(resultBordList, "resultBordList is null");
+    Objects.requireNonNull(resultBoardList, "resultBoardList is null");
     Objects.requireNonNull(componentList, "componentList is null");
     Objects.requireNonNull(boardCalculator, "boardCalculator is null");
 
@@ -67,11 +67,8 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
     final int frontHeight = boardCalculator.totalDrawerFrontsHeight(cabinetRequest, frontVeneerQuantity);
     final int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest, frontVeneerQuantity);
 
-    final int internalDepth =
-        cabinetRequest.getDepth() - cabinetRequest.getMaterialRequest().getFrontBoardThickness() - (
-            cabinetRequest.isNeedBacks() ? 3 : 0);
-    final int internalWidth =
-        cabinetRequest.getWidth() - 2 * cabinetRequest.getMaterialRequest().getBoxBoardThickness();
+    int internalDepth = boardCalculator.internalDepth(cabinetRequest);
+    int internalWidth = boardCalculator.internalWidth(cabinetRequest);
 
     final int drawerSlideLength = drawerSlideLength(internalDepth);
     final int finalDrawerDepth = Math.max(internalDepth - MM_10_OFFSET, drawerSlideLength);
@@ -81,7 +78,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
     for (int i = 0; i < cabinetRequest.getDrawerQuantity(); i++) {
       addBoardsAndComponents(
           cabinetRequest,
-          resultBordList,
+          resultBoardList,
           componentList,
           drawerSlideLength,
           frontHeight,
@@ -96,7 +93,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
   }
 
   public void addBoardsAndComponents(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       int drawerSlideLength,
       int frontHeight,
@@ -105,20 +102,20 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
       int finalDrawerDepth,
       int finalDrawerWidth,
       int finalDrawerHeight) {
-    addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth, priceCatalogFacade);
-    addBoards(cabinetRequest, resultBordList, finalDrawerDepth, finalDrawerWidth, finalDrawerHeight);
+    addFrontBoard(cabinetRequest, resultBoardList, frontHeight, frontWidth, priceCatalogFacade);
+    addBoards(cabinetRequest, resultBoardList, finalDrawerDepth, finalDrawerWidth, finalDrawerHeight);
     addComponent(componentList, drawerSlideLength);
   }
 
   public void addBoards(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       int finalDrawerDepth,
       int finalDrawerWidth,
       int finalDrawerHeight) {
 
-    resultBordList.add(getDrawerBase(cabinetRequest, finalDrawerWidth, finalDrawerDepth));
-    resultBordList.add(getDrawerBack(cabinetRequest, finalDrawerWidth, finalDrawerHeight));
-    resultBordList.add(getDrawerSides(cabinetRequest, finalDrawerHeight, finalDrawerDepth));
+    resultBoardList.add(getDrawerBase(cabinetRequest, finalDrawerWidth, finalDrawerDepth));
+    resultBoardList.add(getDrawerBack(cabinetRequest, finalDrawerWidth, finalDrawerHeight));
+    resultBoardList.add(getDrawerSides(cabinetRequest, finalDrawerHeight, finalDrawerDepth));
   }
 
   private BoardDto getDrawerBack(CabinetRequest cabinetRequest, int finalDrawerWidth, int finalDrawerHeight) {
@@ -174,7 +171,7 @@ public class BallSlideSevrollDrawerCalc implements DrawerCalcInterface {
         .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
         .boardName(SIDE_DRAWER_NAME.name())
         .build();
-  }
+  }//TODO dodac front pomocniczy oraz sprawdzic czy struktura szuflad jest ok
 
 
   public int drawerBackHeight(int frontHeight) {

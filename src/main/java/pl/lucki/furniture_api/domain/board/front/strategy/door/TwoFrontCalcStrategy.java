@@ -3,7 +3,6 @@ package pl.lucki.furniture_api.domain.board.front.strategy.door;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_NAME;
 
 import java.util.List;
-import java.util.stream.IntStream;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
@@ -15,7 +14,7 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
 
   @Override
   public void calc(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       List<ComponentDto> componentList, PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface boardCalculator) {
 
@@ -34,9 +33,8 @@ public class TwoFrontCalcStrategy implements FrontCalcInterface {
         .boardName(FRONT_NAME.name())
         .build();
 
-    IntStream.range(0, 2)
-        .mapToObj(i -> frontBoard)
-        .forEach(resultBordList::add);
+    resultBoardList.add(frontBoard);
+    resultBoardList.add(frontBoard.copy());
   }
 
 }

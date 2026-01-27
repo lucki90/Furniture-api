@@ -6,8 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Represents a sheet of material for cutting optimization.
- * Uses optimized Shelf-based algorithm for fast rectangle placement.
+ * Represents a sheet of material for cutting optimization. Uses optimized Shelf-based algorithm for fast rectangle
+ * placement.
  */
 @Getter
 @Setter
@@ -49,8 +49,7 @@ public class Sheet {
   }
 
   /**
-   * Fast rectangle placement using Shelf algorithm.
-   * Complexity: O(shelves) instead of O(width × height).
+   * Fast rectangle placement using Shelf algorithm. Complexity: O(shelves) instead of O(width × height).
    */
   public boolean placeRectangle(Rectangle rectangle) {
     int rw = rectangle.getWidth();
@@ -134,6 +133,7 @@ public class Sheet {
    * Simple shelf tracking for fast placement.
    */
   private static class ShelfSlot {
+
     int y;          // Y position of shelf
     int height;     // Height of shelf (tallest item)
     int usedWidth;  // How much width is used
@@ -146,9 +146,8 @@ public class Sheet {
   }
 
   /**
-   * Fast cutting length calculation.
-   * Uses simplified estimation: sum of all rectangle perimeters / 2 (shared edges approximation).
-   * This is faster than exact interval merging and accurate enough for pricing.
+   * Fast cutting length calculation. Uses simplified estimation: sum of all rectangle perimeters / 2 (shared edges
+   * approximation). This is faster than exact interval merging and accurate enough for pricing.
    */
   public int calculateCuttingLength() {
     if (placedRectangles == null || placedRectangles.isEmpty()) {
@@ -171,8 +170,7 @@ public class Sheet {
   }
 
   /**
-   * Exact cutting length calculation using interval merging.
-   * Use when precision is critical (slower).
+   * Exact cutting length calculation using interval merging. Use when precision is critical (slower).
    */
   public int calculateCuttingLengthExact() {
     if (placedRectangles == null || placedRectangles.isEmpty()) {
@@ -231,6 +229,7 @@ public class Sheet {
   }
 
   private static final class IntInterval {
+
     final int start, end;
 
     IntInterval(int start, int end) {
@@ -253,8 +252,8 @@ public class Sheet {
   }
 
   /**
-   * Optimizes sheet size to smallest available format that fits all rectangles.
-   * Simplified: no longer recalculates cutting length for each size.
+   * Optimizes sheet size to smallest available format that fits all rectangles. Simplified: no longer recalculates
+   * cutting length for each size.
    */
   public void optimizeSheetSize() {
     int requiredWidth = calculateUsedWidth();

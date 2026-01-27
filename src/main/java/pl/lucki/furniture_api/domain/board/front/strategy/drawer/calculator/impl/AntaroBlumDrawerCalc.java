@@ -67,13 +67,13 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
 
   @Override
   public void calc(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface boardCalculator) {
 
     Objects.requireNonNull(cabinetRequest, "cabinetRequest is null");
-    Objects.requireNonNull(resultBordList, "resultBordList is null");
+    Objects.requireNonNull(resultBoardList, "resultBoardList is null");
     Objects.requireNonNull(componentList, "componentList is null");
     Objects.requireNonNull(boardCalculator, "boardCalculator is null");
 
@@ -86,7 +86,7 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
     for (int i = 0; i < cabinetRequest.getDrawerQuantity(); i++) {
       addBoardsAndComponents(
           cabinetRequest,
-          resultBordList,
+          resultBoardList,
           componentList,
           drawerSlideLength,
           singleFrontHeight,
@@ -98,26 +98,26 @@ public class AntaroBlumDrawerCalc implements DrawerCalcInterface {
   }
 
   public void addBoardsAndComponents(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       int drawerSlideLength,
       int frontHeight,
       int frontWidth,
       int internalWidth,
       PriceCatalogFacade priceCatalogFacade) {
-    addFrontBoard(cabinetRequest, resultBordList, frontHeight, frontWidth, priceCatalogFacade);
-    addBoards(cabinetRequest, resultBordList, drawerSlideLength, frontHeight, internalWidth);
+    addFrontBoard(cabinetRequest, resultBoardList, frontHeight, frontWidth, priceCatalogFacade);
+    addBoards(cabinetRequest, resultBoardList, drawerSlideLength, frontHeight, internalWidth);
     addComponent(componentList, drawerSlideLength);
   }
 
   public void addBoards(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       int drawerSlideLength,
       int frontHeight,
       int internalWidth) {
 
-    resultBordList.add(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth));
-    resultBordList.add(getDrawerBack(cabinetRequest, frontHeight, internalWidth));
+    resultBoardList.add(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth));
+    resultBoardList.add(getDrawerBack(cabinetRequest, frontHeight, internalWidth));
   }
 
   private static BoardDto getDrawerBase(CabinetRequest cabinetRequest, int drawerSlideLength, int internalWidth) {

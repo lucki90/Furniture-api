@@ -56,13 +56,8 @@ public enum MaterialTypeEnum {
    */
   private final BigDecimal density;
 
-  public static BigDecimal getDensityByName(final MaterialTypeEnum type) {
-    for (MaterialTypeEnum value : MaterialTypeEnum.values()) {
-      if (value == type) {
-        return value.getDensity();
-      }
-    }
-    return CHIPBOARD.getDensity();
+  public static BigDecimal getDensityByType(final MaterialTypeEnum type) {
+    return type != null ? type.getDensity() : CHIPBOARD.getDensity();
   }
 
 }

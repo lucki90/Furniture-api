@@ -166,7 +166,7 @@ public class InternalBoardCalculator implements BoardCalculatorInterface {
 
   @Override
   public int backHeightHDF(CabinetRequest request) {
-    return request.getWidth() - HDF_BORDER_DISTANCE.getDistance();
+    return request.getHeight() - HDF_BORDER_DISTANCE.getDistance();
   }
 
 }

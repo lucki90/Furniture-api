@@ -21,10 +21,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalcFactory;
 import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.domain.board.front.FrontCalcFactory;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportComponent;
@@ -57,7 +55,7 @@ public class BoardService {
 
     try {
       log.info("Rozpoczynam generowanie płyt dla szafki: {}", cabinetRequest);
-      BoardCalculatorInterface calculator = BoardCalcFactory.getCalculator(cabinetRequest.getCabinetType());
+      BoardCalculatorInterface calculator = cabinetRequest.getCabinetType().getBoardCalculator();
       List<BoardDto> boards = new ArrayList<>();
 
       calcFurnitureSide(cabinetRequest, boards, calculator);
@@ -147,12 +145,14 @@ public class BoardService {
     return new TreeSet<>(map.values());
   }
 
+  //TODO
   private void calculateFront(CabinetRequest cabinetRequest,
       List<BoardDto> boardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface calculator) {
-    FrontCalcFactory.createStrategy(cabinetRequest.getFrontType())
+    cabinetRequest.getFrontType()
+        .getFrontCalc()
         .calc(cabinetRequest, boardList, componentList, priceCatalogFacade, calculator);
   }
 
@@ -170,10 +170,10 @@ public class BoardService {
         .build());
   }
 
-  public void calcFurnitureSide(CabinetRequest cabinetRequest,
+  public void calcFurnitureSide(CabinetRequest cabinetRequest,//TODO
       List<BoardDto> boardList,
       BoardCalculatorInterface calculator) {
-    MaterialRequest m = materialReq(cabinetRequest);
+    MaterialRequest material = materialReq(cabinetRequest);
     boardList.add(BoardDto.builder()
         .quantity(2)
         .veneerX(1)
@@ -181,10 +181,10 @@ public class BoardService {
         .sideX(calculator.sideHeight(cabinetRequest))
         .sideY(calculator.sideDepth(cabinetRequest))
         .boardName(SIDE_NAME.name())
-        .boardThickness(m.getBoxBoardThickness())
-        .color(m.getBoxColor())
-        .veneerColor(m.getBoxVeneerColor())
-        .material(m.getBoxMaterial().name())
+        .boardThickness(material.getBoxBoardThickness())
+        .color(material.getBoxColor())
+        .veneerColor(material.getBoxVeneerColor())
+        .material(material.getBoxMaterial().name())
         .build());
   }
 

@@ -12,15 +12,15 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 public interface DrawerCalcInterface {
 
   void calc(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBordList,
+      List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
       BoardCalculatorInterface boardCalculator);
 
-  default void addFrontBoard(CabinetRequest cabinetRequest, List<BoardDto> resultBordList, int frontHeight,
+  default void addFrontBoard(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList, int frontHeight,
       int frontWidth, PriceCatalogFacade priceCatalogFacade) {
     int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
-    resultBordList.add(BoardDto.builder()
+    resultBoardList.add(BoardDto.builder()
         .quantity(1)
         .veneerX(veneerQuantity)
         .veneerY(veneerQuantity)

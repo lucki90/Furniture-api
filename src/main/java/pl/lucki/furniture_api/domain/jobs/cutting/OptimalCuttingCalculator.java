@@ -17,12 +17,10 @@ import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
- * Optimized cutting calculator using Shelf-based bin packing algorithm.
- * Performance optimizations:
- * - Shelf algorithm for rectangle placement: O(shelves) instead of O(width × height)
- * - Single packing strategy (area-descending) - best balance of speed and quality
- * - Simplified cutting length estimation
- * - No redundant cutting length recalculations in optimizeSheetSize()
+ * Optimized cutting calculator using Shelf-based bin packing algorithm. Performance optimizations: - Shelf algorithm
+ * for rectangle placement: O(shelves) instead of O(width × height) - Single packing strategy (area-descending) - best
+ * balance of speed and quality - Simplified cutting length estimation - No redundant cutting length recalculations in
+ * optimizeSheetSize()
  */
 @Slf4j
 public class OptimalCuttingCalculator {
@@ -96,9 +94,8 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Fast packing using single strategy (area-descending).
-   * This provides good results for typical furniture board layouts
-   * with much better performance than testing multiple strategies.
+   * Fast packing using single strategy (area-descending). This provides good results for typical furniture board
+   * layouts with much better performance than testing multiple strategies.
    */
   private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList) {
     if (boardDtoList.isEmpty()) {
@@ -111,8 +108,8 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Builds rectangle list sorted by area (descending).
-   * Largest rectangles first gives best packing results in most cases.
+   * Builds rectangle list sorted by area (descending). Largest rectangles first gives best packing results in most
+   * cases.
    */
   private List<Rectangle> buildRectanglesSortedByArea(List<BoardDto> boards) {
     // Sort by area descending, then by max side descending for tie-breaking

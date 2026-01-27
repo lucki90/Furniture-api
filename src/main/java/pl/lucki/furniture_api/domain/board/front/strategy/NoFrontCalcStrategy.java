@@ -11,7 +11,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 public class NoFrontCalcStrategy implements FrontCalcInterface {
 
   @Override
-  public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBordList, List<ComponentDto> componentList,
+  public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList, List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade, BoardCalculatorInterface boardCalculator) {
     //empty method because there is no front to calculate
   }

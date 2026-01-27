@@ -13,7 +13,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
 
   @Override
-  public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBordList, List<ComponentDto> componentList,
+  public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList, List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade, BoardCalculatorInterface boardCalculator) {
 
     int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
@@ -31,7 +31,7 @@ public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
         .boardName(FRONT_NAME.name())
         .build();
 
-    resultBordList.add(frontBoard);
+    resultBoardList.add(frontBoard);
 
 
   }
