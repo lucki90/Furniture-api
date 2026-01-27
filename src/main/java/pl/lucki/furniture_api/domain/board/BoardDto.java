@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.domain.board;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -11,8 +12,21 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 @Builder(toBuilder = true)
 public class BoardDto implements Comparable<BoardDto> {
 
+  private static final Comparator<BoardDto> COMPARATOR = Comparator
+      .comparing(BoardDto::getMaterial, Comparator.nullsFirst(Comparator.naturalOrder()))
+      .thenComparingInt(BoardDto::getBoardThickness)
+      .thenComparing(BoardDto::isVarnished)
+      .thenComparing(BoardDto::getColor, Comparator.nullsFirst(Comparator.naturalOrder()))
+      .thenComparing(BoardDto::getVeneerColor, Comparator.nullsFirst(Comparator.naturalOrder()))
+      .thenComparingInt(BoardDto::getSideX)
+      .thenComparingInt(BoardDto::getSideY)
+      .thenComparingInt(BoardDto::getVeneerX)
+      .thenComparingInt(BoardDto::getVeneerY)
+      .thenComparing(BoardDto::getBoardName, Comparator.nullsFirst(Comparator.naturalOrder()));
+
   @EqualsAndHashCode.Exclude
-  private int quantity;
+  @Builder.Default
+  private int quantity = 0;
   private int sideX;
   private int sideY;
   private int boardThickness;
@@ -26,7 +40,8 @@ public class BoardDto implements Comparable<BoardDto> {
   private PriceEntryDto priceEntry;
 
   @EqualsAndHashCode.Exclude
-  private BigDecimal totalPrice;
+  @Builder.Default
+  private BigDecimal totalPrice = BigDecimal.ZERO;
 
   public BoardDto copy() {
     return this.toBuilder().build();
@@ -34,65 +49,9 @@ public class BoardDto implements Comparable<BoardDto> {
 
   @Override
   public int compareTo(BoardDto other) {
-    Integer compared = compareString(this.material, other.material);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = Integer.compare(this.boardThickness, other.boardThickness);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = Boolean.compare(this.varnished, other.varnished);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = compareString(this.color, other.color);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = compareString(this.veneerColor, other.veneerColor);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = Integer.compare(this.sideX, other.sideX);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = Integer.compare(this.sideY, other.sideY);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = Integer.compare(this.veneerX, other.veneerX);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = Integer.compare(this.veneerY, other.veneerY);
-    if (compared != 0) {
-      return compared;
-    }
-
-    compared = compareString(this.boardName, other.boardName);
-    return compared;
-  }
-
-  private Integer compareString(String el1, String el2) {
-    if (el1 == null && el2 != null) {
-      return -1;
-    }
-    if (el1 != null && el2 == null) {
+    if (other == null) {
       return 1;
     }
-    if (el1 != null) {
-      return el1.compareTo(el2);
-    }
-    return 0;
+    return COMPARATOR.compare(this, other);
   }
 }
