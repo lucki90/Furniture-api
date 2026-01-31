@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.jobs.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.jobs.cutting.OptimalCuttingCalculator;
@@ -92,7 +92,7 @@ public class JobService {
   List<JobDto> generateGrooveMillingJobs(CabinetRequest cabinetRequest) {
     List<JobDto> jobs = new ArrayList<>();
     if (cabinetRequest.isHangingOnRail() || cabinetRequest.isBackInGroove()) {
-      BoardCalculatorInterface boardCalculator = cabinetRequest.getCabinetType().getBoardCalculator();
+      CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType().createCalculator();
       jobs.add(
           MillingDto.builder()
               .category(JobCategoryEnum.MILLING.name())

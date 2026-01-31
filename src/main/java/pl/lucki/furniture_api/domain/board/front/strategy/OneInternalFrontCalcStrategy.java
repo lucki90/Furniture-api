@@ -2,9 +2,10 @@ package pl.lucki.furniture_api.domain.board.front.strategy;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_NAME;
 
+import java.util.ArrayList;
 import java.util.List;
 import pl.lucki.furniture_api.domain.board.BoardDto;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
@@ -13,8 +14,9 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
 
   @Override
-  public void calc(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList, List<ComponentDto> componentList,
-      PriceCatalogFacade priceCatalogFacade, BoardCalculatorInterface boardCalculator) {
+  public List<BoardDto> calcFronts(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList, List<ComponentDto> componentList,
+      PriceCatalogFacade priceCatalogFacade, CabinetTypeCalcFormulaInterface boardCalculator) {
+    List<BoardDto> fronts = new ArrayList<>();
 
     int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
     BoardDto frontBoard = BoardDto.builder()
@@ -31,8 +33,9 @@ public class OneInternalFrontCalcStrategy implements FrontCalcInterface {
         .boardName(FRONT_NAME.name())
         .build();
 
+    fronts.add(frontBoard);
     resultBoardList.add(frontBoard);
 
-
+    return fronts;
   }
 }

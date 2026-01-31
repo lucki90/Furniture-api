@@ -5,6 +5,7 @@ import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.kitchen.kitchenCabinet.preparer.KitchenCabinetPreparer;
 
 @Service
@@ -20,9 +21,12 @@ public class BaseTwoDoorsKitchenCabinetPreparer implements KitchenCabinetPrepare
     cabinetRequest.setFrontExtended(false);
     cabinetRequest.setFrontType(FrontTypeEnum.TWO_DOORS);
 
-    cabinetRequest.setDrawerQuantity(0);
-    cabinetRequest.setDrawerModel(null);
-    cabinetRequest.setDrawerBaseHdf(false);
+    cabinetRequest.setDrawerRequest(DrawerRequest.builder()
+        .drawerQuantity(0)
+        .drawerModel(null)
+        .drawerBaseHdf(false)
+        .build());
+
     cabinetRequest.setNeedBacks(true);
     cabinetRequest.setStandingOnFeet(true);
 

@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.domain.rest.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,6 +12,7 @@ import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.kitchen.kitchenCabinet.KitchenCabinetTypeEnum;
 
 @Data
@@ -39,15 +41,19 @@ public class CabinetRequest {
   @JsonProperty("isFrontExtended")
   private boolean isFrontExtended; //tylko w zwyklych szafkach, NIE W INTERNALACH
 
+  /// wymmiary zewnetrzne
   private int height;
   private int width;
   private int depth;
+
   private int shelfQuantity;
+  /// fronty
   private FrontTypeEnum frontType;
   private boolean varnishedFront;
-  private int drawerQuantity;
-  private DrawerModelEnum drawerModel;
-  private boolean drawerBaseHdf;
+
+  //TODO claode musi dopasowac front do tej zmiany
+  /// szuflady
+  private DrawerRequest drawerRequest;
 
   private boolean needBacks;
   private boolean isStandingOnFeet;

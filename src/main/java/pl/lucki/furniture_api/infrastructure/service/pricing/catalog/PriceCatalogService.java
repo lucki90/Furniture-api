@@ -27,6 +27,7 @@ public class PriceCatalogService {
   /**
    * Finds a price entry by category and variant key.
    */
+  //TODO czy tutaj nie powinno byc @Transactional(readOnly = true) ?
   public Optional<PriceEntryDto> findPrice(String category, String variantKey) {
     return priceEntryRepository.findByKey(category, variantKey)
         .map(PriceEntryDto::fromEntity);

@@ -7,14 +7,17 @@ import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.TH
 import java.util.Collections;
 import java.util.List;
 import java.util.NavigableMap;
+import java.util.Optional;
 import java.util.TreeMap;
 import pl.lucki.furniture_api.domain.board.BoardDto;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
 
@@ -61,18 +64,19 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
       List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
-      BoardCalculatorInterface boardCalculator) {
+      CabinetTypeCalcFormulaInterface boardCalculator) {
 
-    final int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
     final int drawerSlideLength = drawerSlideLength(boardCalculator.internalDepth(cabinetRequest));
-    final int singleFrontHeight = boardCalculator.totalDrawerFrontsHeight(cabinetRequest, veneerQuantity);
-    final int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest, veneerQuantity);
     final int internalWidth = boardCalculator.internalWidth(cabinetRequest);
 
-    for (int i = 0; i < cabinetRequest.getDrawerQuantity(); i++) {
-      addFrontBoard(cabinetRequest, resultBoardList, singleFrontHeight, frontWidth, priceCatalogFacade);
-      addBoards(cabinetRequest, resultBoardList, drawerSlideLength, singleFrontHeight, internalWidth);
-      addComponent(componentList, drawerSlideLength);
+    List<BoardDto> fronts = calcFronts(cabinetRequest, resultBoardList, componentList, priceCatalogFacade,
+        boardCalculator);
+
+    for (BoardDto front : fronts) {
+      int singleFrontHeight = front.getSideX();
+      addBoards(cabinetRequest, resultBoardList, drawerSlideLength, singleFrontHeight, internalWidth,
+          priceCatalogFacade);
+      addComponent(componentList, drawerSlideLength ,priceCatalogFacade);
     }
   }
 
@@ -80,13 +84,17 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
       List<BoardDto> resultBoardList,
       int drawerSlideLength,
       int frontHeight,
-      int internalWidth) {
+      int internalWidth,
+      PriceCatalogFacade priceCatalogFacade) {
 
-    resultBoardList.add(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth));
-    resultBoardList.add(getDrawerBack(cabinetRequest, frontHeight, internalWidth));
+    Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, priceCatalogFacade);
+
+    resultBoardList.add(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth, drawerBoardPrice));
+    resultBoardList.add(getDrawerBack(cabinetRequest, frontHeight, internalWidth, drawerBoardPrice));
   }
 
-  private BoardDto getDrawerBase(CabinetRequest cabinetRequest, int drawerSlideLength, int internalWidth) {
+  private BoardDto getDrawerBase(CabinetRequest cabinetRequest, int drawerSlideLength, int internalWidth,
+      Optional<PriceEntryDto> drawerBoardPrice) {
     return BoardDto.builder()
         .quantity(1)
         .veneerX(0)
@@ -98,10 +106,12 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
         .veneerColor(null)
         .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
         .boardName(BASE_DRAWER_NAME.name())
+        .priceEntry(drawerBoardPrice.orElse(null))
         .build();
   }
 
-  private BoardDto getDrawerBack(CabinetRequest cabinetRequest, int frontHeight, int internalWidth) {
+  private BoardDto getDrawerBack(CabinetRequest cabinetRequest, int frontHeight, int internalWidth,
+      Optional<PriceEntryDto> drawerBoardPrice) {
     return BoardDto.builder()
         .quantity(1)
         .veneerX(1)
@@ -113,6 +123,7 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
         .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
         .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
         .boardName(BACK_DRAWER_NAME.name())
+        .priceEntry(drawerBoardPrice.orElse(null))
         .build();
   }
 
@@ -121,4 +132,14 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     validateBackHeight(adjustedHeight, MIN_BACK_ADJUSTED_HEIGHT);
     return BACK_HEIGHT_BY_ADJUSTED_FRONT.ceilingEntry(adjustedHeight).getValue();
   }
+
+  private Optional<PriceEntryDto> getDrawerBoardPrice(CabinetRequest cabinetRequest,
+      PriceCatalogFacade priceCatalogFacade) {
+    return priceCatalogFacade.getPrice(
+        new BoardPriceKey(cabinetRequest.getMaterialRequest().getBoxMaterial(),
+            THIN_BOARD_THICKNESS.getDistance(),
+            cabinetRequest.getMaterialRequest().getBoxColor(), //TODO lub biała ?
+            false));
+  }
+
 }

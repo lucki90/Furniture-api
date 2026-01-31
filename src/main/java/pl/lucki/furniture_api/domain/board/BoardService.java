@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
@@ -55,7 +55,7 @@ public class BoardService {
 
     try {
       log.info("Rozpoczynam generowanie płyt dla szafki: {}", cabinetRequest);
-      BoardCalculatorInterface calculator = cabinetRequest.getCabinetType().getBoardCalculator();
+      CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator();
       List<BoardDto> boards = new ArrayList<>();
 
       calcFurnitureSide(cabinetRequest, boards, calculator);
@@ -150,15 +150,15 @@ public class BoardService {
       List<BoardDto> boardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
-      BoardCalculatorInterface calculator) {
+      CabinetTypeCalcFormulaInterface calculator) {
     cabinetRequest.getFrontType()
-        .getFrontCalc()
-        .calc(cabinetRequest, boardList, componentList, priceCatalogFacade, calculator);
+        .createCalculator()
+        .calcFronts(cabinetRequest, boardList, componentList, priceCatalogFacade, calculator);
   }
 
   private void calcFurnitureHDF(CabinetRequest cabinetRequest,
       List<BoardDto> boardList,
-      BoardCalculatorInterface calculator) {
+      CabinetTypeCalcFormulaInterface calculator) {
     boardList.add(BoardDto.builder()
         .quantity(1)
         .sideX(calculator.backHeightHDF(cabinetRequest))
@@ -172,7 +172,7 @@ public class BoardService {
 
   public void calcFurnitureSide(CabinetRequest cabinetRequest,//TODO
       List<BoardDto> boardList,
-      BoardCalculatorInterface calculator) {
+      CabinetTypeCalcFormulaInterface calculator) {
     MaterialRequest material = materialReq(cabinetRequest);
     boardList.add(BoardDto.builder()
         .quantity(2)
@@ -191,7 +191,7 @@ public class BoardService {
   private void calcFurnitureWreath(CabinetRequest cabinetRequest,
       List<BoardDto> boardList,
       List<ComponentDto> componentList,
-      BoardCalculatorInterface calculator) {
+      CabinetTypeCalcFormulaInterface calculator) {
     if (cabinetRequest.isCoveredWithCounterTop()) {
       addStandardWreath(cabinetRequest, boardList, calculator, 1);
       addTopWreaths(cabinetRequest, boardList, calculator);
@@ -203,7 +203,7 @@ public class BoardService {
 
   private void addTopWreaths(CabinetRequest cabinetRequest,
       List<BoardDto> boardList,
-      BoardCalculatorInterface calculator) {
+      CabinetTypeCalcFormulaInterface calculator) {
     MaterialRequest m = materialReq(cabinetRequest);
     boardList.add(BoardDto.builder()
         .quantity(2)
@@ -221,7 +221,7 @@ public class BoardService {
 
   private void addStandardWreath(CabinetRequest cabinetRequest,
       List<BoardDto> boardList,
-      BoardCalculatorInterface calculator,
+      CabinetTypeCalcFormulaInterface calculator,
       int quantity) {
     MaterialRequest m = materialReq(cabinetRequest);
     boardList.add(BoardDto.builder()
@@ -241,7 +241,7 @@ public class BoardService {
   private void calcFurnitureShelf(CabinetRequest cabinetRequest,
       List<BoardDto> boardList,
       List<ComponentDto> componentList,
-      BoardCalculatorInterface calculator) {
+      CabinetTypeCalcFormulaInterface calculator) {
     int shelfQuantity = cabinetRequest.getShelfQuantity();
     if (shelfQuantity <= 0) {
       return;

@@ -1,27 +1,34 @@
 package pl.lucki.furniture_api.domain.board.drawer.calculator;
 
+import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.THIN_BOARD_THICKNESS;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.NavigableMap;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeMap;
 import lombok.extern.slf4j.Slf4j;
 import pl.lucki.furniture_api.domain.board.BoardDto;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
 import pl.lucki.furniture_api.domain.board.drawer.model.DrawerComponent;
+import pl.lucki.furniture_api.domain.board.front.strategy.DrawerXFrontsStrategy;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
  * Abstract base class for drawer calculators. Provides common functionality for slide length
  * calculation, component creation, and input validation.
  */
 @Slf4j
-public abstract class AbstractDrawerCalc implements DrawerCalcInterface {
+public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implements DrawerCalcInterface {
 
   protected static final String PIPE = " | ";
   protected static final String MM = " mm";
@@ -40,11 +47,11 @@ public abstract class AbstractDrawerCalc implements DrawerCalcInterface {
   }
 
   @Override
-  public void calc(CabinetRequest cabinetRequest,
+  public void calcDrawers(CabinetRequest cabinetRequest,
       List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
-      BoardCalculatorInterface boardCalculator) {
+      CabinetTypeCalcFormulaInterface boardCalculator) {
 
     validateInputs(cabinetRequest, resultBoardList, componentList, boardCalculator);
     doCalc(cabinetRequest, resultBoardList, componentList, priceCatalogFacade, boardCalculator);
@@ -57,7 +64,7 @@ public abstract class AbstractDrawerCalc implements DrawerCalcInterface {
       List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
-      BoardCalculatorInterface boardCalculator);
+      CabinetTypeCalcFormulaInterface boardCalculator);
 
   /**
    * Calculates drawer slide length based on internal depth.
@@ -74,11 +81,18 @@ public abstract class AbstractDrawerCalc implements DrawerCalcInterface {
   /**
    * Adds drawer component to the component list.
    */
-  public void addComponent(List<ComponentDto> componentList, int drawerSlideLength) {
+  public void addComponent(List<ComponentDto> componentList, int drawerSlideLength,
+      PriceCatalogFacade priceCatalogFacade) {
+
+    Optional<PriceEntryDto> drawerSlidePrice = priceCatalogFacade.getPrice(
+        new ComponentPriceKey(ComponentCategoryEnum.DRAWER,
+            drawerModel.name() + PIPE + drawerSlideLength + MM));
+
     componentList.add(DrawerComponent.builder()
         .category(ComponentCategoryEnum.DRAWER.name())
         .model(drawerModel.name() + PIPE + drawerSlideLength + MM)
         .quantity(1)
+        .priceEntry(drawerSlidePrice.orElse(null))
         .build());
   }
 
@@ -95,7 +109,7 @@ public abstract class AbstractDrawerCalc implements DrawerCalcInterface {
   private void validateInputs(CabinetRequest cabinetRequest,
       List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
-      BoardCalculatorInterface boardCalculator) {
+      CabinetTypeCalcFormulaInterface boardCalculator) {
     Objects.requireNonNull(cabinetRequest, "cabinetRequest is null");
     Objects.requireNonNull(resultBoardList, "resultBoardList is null");
     Objects.requireNonNull(componentList, "componentList is null");

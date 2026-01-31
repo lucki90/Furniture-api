@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.calculator;
+package pl.lucki.furniture_api.domain.board.calculationFormula;
 
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.EXTENDED_FRONT;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.FRONT_SHIFT;
@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 @NoArgsConstructor
-public class StandardBoardCalculator implements BoardCalculatorInterface {
+public class StandardCabinetTypeCalcFormula implements CabinetTypeCalcFormulaInterface {
 
   //wewnetrze wymiary
   @Override
@@ -152,9 +152,9 @@ public class StandardBoardCalculator implements BoardCalculatorInterface {
 
   // szuflada
   @Override
-  public int totalDrawerFrontsHeight(CabinetRequest request, int veneerQuantity) {
+  public int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity) {
     int externalHeight = request.getHeight();
-    int drawerQuantity = request.getDrawerQuantity();
+    int drawerQuantity = request.getDrawerRequest().getDrawerQuantity();
 
     return (externalHeight
         - (2 * SPACE_BETWEEN_SIDE_AND_FRONT.getDistance())

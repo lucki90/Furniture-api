@@ -1,8 +1,8 @@
-package pl.lucki.furniture_api.domain.board.calculator;
+package pl.lucki.furniture_api.domain.board.calculationFormula;
 
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
-public interface BoardCalculatorInterface {
+public interface CabinetTypeCalcFormulaInterface {
 
   //wewnetrze wymiary
   int internalWidth(CabinetRequest request);
@@ -35,7 +35,7 @@ public interface BoardCalculatorInterface {
   int doubleFrontWidth(CabinetRequest request, int veneersNumber);
 
   // szuflada
-  int totalDrawerFrontsHeight(CabinetRequest request, int veneerQuantity);
+  int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity);
 
   int backWidthHDF(CabinetRequest request);
 

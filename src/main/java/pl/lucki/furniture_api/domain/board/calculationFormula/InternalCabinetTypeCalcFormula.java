@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.calculator;
+package pl.lucki.furniture_api.domain.board.calculationFormula;
 
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.FRONT_SHIFT;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_BORDER_DISTANCE;
@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 @NoArgsConstructor
-public class InternalBoardCalculator implements BoardCalculatorInterface {
+public class InternalCabinetTypeCalcFormula implements CabinetTypeCalcFormulaInterface {
 
   //wymiary wewnetrzne
   @Override
@@ -145,10 +145,10 @@ public class InternalBoardCalculator implements BoardCalculatorInterface {
 
   // szuflada
   @Override
-  public int totalDrawerFrontsHeight(CabinetRequest request, int veneerQuantity) {
+  public int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity) {
     int externalHeight = request.getHeight();
     int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
-    int drawerQuantity = request.getDrawerQuantity();
+    int drawerQuantity = request.getDrawerRequest().getDrawerQuantity();
     return (externalHeight
         - (2 * boardThickness)
         - (2 * SPACE_BETWEEN_SIDE_AND_FRONT.getDistance())

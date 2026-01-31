@@ -1,17 +1,24 @@
 package pl.lucki.furniture_api.domain;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
-import pl.lucki.furniture_api.domain.board.calculator.InternalBoardCalculator;
-import pl.lucki.furniture_api.domain.board.calculator.StandardBoardCalculator;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTypeCalcFormula;
 
-@AllArgsConstructor
-@Getter
 public enum CabinetTypeEnum {
-  STANDARD(new StandardBoardCalculator()),
-  INTERNAL(new InternalBoardCalculator());
+  STANDARD(StandardCabinetTypeCalcFormula.class),
+  INTERNAL(InternalCabinetTypeCalcFormula.class);
 
+  private final Class<? extends CabinetTypeCalcFormulaInterface> boardCalculatorClass;
 
-  private final BoardCalculatorInterface boardCalculator;
+  CabinetTypeEnum(Class<? extends CabinetTypeCalcFormulaInterface> boardCalculatorClass) {
+    this.boardCalculatorClass = boardCalculatorClass;
+  }
+
+  public CabinetTypeCalcFormulaInterface createCalculator() {
+    try {
+      return boardCalculatorClass.getDeclaredConstructor().newInstance();
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException("Cannot create cabinet type calculator for " + name(), e);
+    }
+  }
 }

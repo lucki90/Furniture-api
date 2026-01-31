@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 import pl.lucki.furniture_api.domain.board.BoardDto;
-import pl.lucki.furniture_api.domain.board.calculator.BoardCalculatorInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
@@ -54,11 +54,7 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
       List<BoardDto> resultBoardList,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade,
-      BoardCalculatorInterface boardCalculator) {
-
-    final int frontVeneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
-    final int frontHeight = boardCalculator.totalDrawerFrontsHeight(cabinetRequest, frontVeneerQuantity);
-    final int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest, frontVeneerQuantity);
+      CabinetTypeCalcFormulaInterface boardCalculator) {
 
     int internalDepth = boardCalculator.internalDepth(cabinetRequest);
     int internalWidth = boardCalculator.internalWidth(cabinetRequest);
@@ -66,12 +62,15 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
     final int drawerSlideLength = drawerSlideLength(internalDepth);
     final int finalDrawerDepth = Math.max(internalDepth - MM_10_OFFSET, drawerSlideLength);
     final int finalDrawerWidth = internalWidth - DRAWER_WIDTH_OFFSET;
-    final int finalDrawerHeight = drawerBackHeight(frontHeight);
 
-    for (int i = 0; i < cabinetRequest.getDrawerQuantity(); i++) {
-      addFrontBoard(cabinetRequest, resultBoardList, frontHeight, frontWidth, priceCatalogFacade);
+    List<BoardDto> fronts = calcFronts(cabinetRequest, resultBoardList, componentList, priceCatalogFacade,
+        boardCalculator);
+
+    for (BoardDto front : fronts) {
+      int singleFrontHeight = front.getSideX();
+      final int finalDrawerHeight = drawerBackHeight(singleFrontHeight);
       addBoards(cabinetRequest, resultBoardList, finalDrawerDepth, finalDrawerWidth, finalDrawerHeight);
-      addComponent(componentList, drawerSlideLength);
+      addComponent(componentList, drawerSlideLength, priceCatalogFacade);
     }
   }
 
@@ -102,10 +101,10 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
   }
 
   private BoardDto getDrawerBase(CabinetRequest cabinetRequest, int finalDrawerWidth, int finalDrawerDepth) {
-    int baseWidth = cabinetRequest.isDrawerBaseHdf()
+    int baseWidth = cabinetRequest.getDrawerRequest().isDrawerBaseHdf()
         ? finalDrawerWidth - (2 * HDF_DRAWER_BASE_OFFSET)
         : finalDrawerWidth - (2 * cabinetRequest.getMaterialRequest().getBoxBoardThickness());
-    int baseDepth = cabinetRequest.isDrawerBaseHdf()
+    int baseDepth = cabinetRequest.getDrawerRequest().isDrawerBaseHdf()
         ? finalDrawerDepth - HDF_DRAWER_BASE_OFFSET
         : finalDrawerDepth - cabinetRequest.getMaterialRequest().getBoxBoardThickness();
 
@@ -113,14 +112,14 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
         .quantity(1)
         .veneerX(0)
         .veneerY(0)
-        .boardThickness(cabinetRequest.isDrawerBaseHdf()
+        .boardThickness(cabinetRequest.getDrawerRequest().isDrawerBaseHdf()
             ? StandardDimensionsEnum.HDF_THICKNESS.getDistance()
             : cabinetRequest.getMaterialRequest().getBoxBoardThickness())
         .sideX(baseWidth)
         .sideY(baseDepth)
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(null)
-        .material(cabinetRequest.isDrawerBaseHdf()
+        .material(cabinetRequest.getDrawerRequest().isDrawerBaseHdf()
             ? MaterialTypeEnum.HDF.name()
             : cabinetRequest.getMaterialRequest().getBoxMaterial().name())
         .boardName(BASE_DRAWER_NAME.name())
