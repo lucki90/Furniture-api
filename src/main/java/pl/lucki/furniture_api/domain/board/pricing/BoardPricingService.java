@@ -2,11 +2,11 @@ package pl.lucki.furniture_api.domain.board.pricing;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
-import java.util.HashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
@@ -15,8 +15,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPr
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
- * Service responsible for assigning price information to boards.
- * Handles price lookups from the catalog and calculates total prices based on board dimensions.
+ * Service responsible for assigning price information to boards. Handles price lookups from the catalog and calculates
+ * total prices based on board dimensions.
  */
 @Slf4j
 @Service
@@ -25,10 +25,10 @@ public class BoardPricingService {
   private static final BigDecimal MILLION = BigDecimal.valueOf(1_000_000); // mm^2 -> m^2
 
   /**
-   * Assigns price information to all boards in the set.
-   * Uses caching to optimize repeated price lookups for identical board types.
+   * Assigns price information to all boards in the set. Uses caching to optimize repeated price lookups for identical
+   * board types.
    *
-   * @param boardSet the set of boards to price
+   * @param boardSet           the set of boards to price
    * @param priceCatalogFacade the facade for price lookups
    */
   public void assignPrices(Set<BoardDto> boardSet, PriceCatalogFacade priceCatalogFacade) {
@@ -50,11 +50,6 @@ public class BoardPricingService {
       Map<BoardPriceKey, PriceEntryDto> cache) {
     try {
       BoardPriceKey priceKey = BoardPriceKey.from(board);
-      if (priceKey == null) {
-        log.warn("Cannot create price key for board '{}' - missing required data", board.getBoardName());
-        ensurePriceEntryNotNull(board);
-        return;
-      }
 
       PriceEntryDto priceEntry = cache.computeIfAbsent(
           priceKey, key -> priceCatalogFacade.getPrice(key).orElse(PriceEntryDto.empty())

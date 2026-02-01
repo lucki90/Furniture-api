@@ -10,8 +10,8 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 
 /**
- * Orchestrator for cabinet structural board calculations.
- * Delegates to specialized calculators for each structural part (sides, wreaths, shelves, back panel).
+ * Orchestrator for cabinet structural board calculations. Delegates to specialized calculators for each structural part
+ * (sides, wreaths, shelves, back panel).
  *
  * <p>This class follows the Single Responsibility Principle by delegating
  * specific calculations to dedicated calculator classes:</p>

@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 /**
- * Calculation formula for Internal cabinet type.
- * Internal cabinets are built into a niche with sides not visible from outside.
+ * Calculation formula for Internal cabinet type. Internal cabinets are built into a niche with sides not visible from
+ * outside.
  */
 @NoArgsConstructor
 public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula {

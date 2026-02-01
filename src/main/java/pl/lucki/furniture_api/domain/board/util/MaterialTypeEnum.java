@@ -24,7 +24,7 @@ public enum MaterialTypeEnum {
    */
   CARPENTER_BOARD(new BigDecimal("0.45")),
   /**
-   * DREWNO_MIEKKIE_ŚWIERK
+   * DREWNO_MIĘKKIE_ŚWIERK
    */
   SOFTWOOD(new BigDecimal("0.5")),
   /**
@@ -32,7 +32,7 @@ public enum MaterialTypeEnum {
    */
   HARDWOOD(new BigDecimal("0.8")),
   /**
-   * PLYTA_PILŚNIOWA_TWARDA
+   * PŁYTA_PILŚNIOWA_TWARDA
    */
   FIBERBOARD(new BigDecimal("1.0")),
   /**

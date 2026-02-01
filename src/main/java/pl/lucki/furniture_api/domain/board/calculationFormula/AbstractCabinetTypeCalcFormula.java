@@ -18,8 +18,7 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 
 /**
- * Base class for cabinet type calculation formulas.
- * Contains shared logic for Standard and Internal cabinet types.
+ * Base class for cabinet type calculation formulas. Contains shared logic for Standard and Internal cabinet types.
  */
 public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcFormulaInterface {
 
@@ -46,8 +45,7 @@ public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcF
   }
 
   /**
-   * Calculates base internal depth before back panel adjustment.
-   * Override in subclasses if calculation differs.
+   * Calculates base internal depth before back panel adjustment. Override in subclasses if calculation differs.
    */
   protected int calculateBaseInternalDepth(CabinetRequest request) {
     int externalDepth = request.getDepth();
@@ -56,7 +54,7 @@ public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcF
   }
 
   /**
-   * Adjusts depth for back panel (HDF groove or standard).
+   * Adjusts depth for a back panel (HDF groove or standard).
    */
   protected int adjustDepthForBack(CabinetRequest request, int depth) {
     if (!request.isNeedBacks()) {

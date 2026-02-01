@@ -25,7 +25,9 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 @Builder(toBuilder = true)
 public class BoardDto implements Comparable<BoardDto> {
 
-  /** Maximum allowed veneer count per edge */
+  /**
+   * Maximum allowed veneer count per edge
+   */
   private static final int MAX_VENEER_COUNT = 2;
 
   private static final Comparator<BoardDto> COMPARATOR = Comparator

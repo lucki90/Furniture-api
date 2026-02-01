@@ -18,8 +18,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPr
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
- * Strategy for calculating drawer front boards.
- * Supports both equal-height drawers and custom-height drawers defined in DrawerFrontDetails.
+ * Strategy for calculating drawer front boards. Supports both equal-height drawers and custom-height drawers defined in
+ * DrawerFrontDetails.
  */
 public class DrawerXFrontsStrategy implements FrontCalcInterface {
 
@@ -90,7 +90,7 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
   /**
    * Retrieves front price from the catalog.
    *
-   * @param cabinetRequest the cabinet configuration
+   * @param cabinetRequest     the cabinet configuration
    * @param priceCatalogFacade the price catalog facade
    * @return optional price entry, empty if material request is invalid or price not found
    */

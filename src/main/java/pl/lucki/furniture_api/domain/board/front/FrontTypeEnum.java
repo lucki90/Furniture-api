@@ -1,10 +1,10 @@
 package pl.lucki.furniture_api.domain.board.front;
 
+import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
 import pl.lucki.furniture_api.domain.board.front.strategy.NoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.OneInternalFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.TwoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
-import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
 
 /**
  * Enumeration of available front types for cabinets.
@@ -26,32 +26,27 @@ import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyCh
 public enum FrontTypeEnum {
 
   /**
-   * Open cabinet without doors or fronts.
-   * Used for open shelving units where no front boards are needed.
+   * Open cabinet without doors or fronts. Used for open shelving units where no front boards are needed.
    */
   OPEN(NoFrontCalcStrategy.class),
 
   /**
-   * Cabinet with a single hinged door covering the entire front.
-   * The door is hinged on one side (left or right).
+   * Cabinet with a single hinged door covering the entire front. The door is hinged on one side (left or right).
    */
   ONE_DOOR(OneInternalFrontCalcStrategy.class),
 
   /**
-   * Cabinet with two hinged doors split vertically in the middle.
-   * Each door covers half of the front width.
+   * Cabinet with two hinged doors split vertically in the middle. Each door covers half of the front width.
    */
   TWO_DOORS(TwoFrontCalcStrategy.class),
 
   /**
-   * Cabinet with an upward-opening lid using lift-up mechanism.
-   * Common for wall cabinets above the work surface.
+   * Cabinet with an upward-opening lid using lift-up mechanism. Common for wall cabinets above the work surface.
    */
   UPWARDS(UpwardsFrontStrategy.class),
 
   /**
-   * Cabinet with drawer fronts instead of hinged doors.
-   * Requires a DrawerRequest with drawer configuration.
+   * Cabinet with drawer fronts instead of hinged doors. Requires a DrawerRequest with drawer configuration.
    */
   DRAWER(DrawerFrontAndBoardsStrategyChooser.class);
 

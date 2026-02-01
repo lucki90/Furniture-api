@@ -10,12 +10,10 @@ import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 
 /**
- * Strategy chooser for drawer calculations.
- * Delegates to the appropriate drawer calculator based on the drawer model.
+ * Strategy chooser for drawer calculations. Delegates to the appropriate drawer calculator based on the drawer model.
  *
  * <p>This strategy is used when FrontTypeEnum is DRAWER, which means the cabinet
- * has drawer fronts instead of hinged doors. It requires a valid DrawerRequest
- * with a specified drawer model.</p>
+ * has drawer fronts instead of hinged doors. It requires a valid DrawerRequest with a specified drawer model.</p>
  */
 public class DrawerFrontAndBoardsStrategyChooser implements FrontCalcInterface {
 

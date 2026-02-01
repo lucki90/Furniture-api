@@ -22,9 +22,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.Compone
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
- * Abstract base class for drawer calculators.
- * Provides common functionality for slide length calculation, component creation,
- * and input validation.
+ * Abstract base class for drawer calculators. Provides common functionality for slide length calculation, component
+ * creation, and input validation.
  *
  * <p>Subclasses implement the {@link #doCalc(BoardCalculationContext)} method
  * to define specific drawer board calculations.</p>
@@ -32,13 +31,19 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 @Slf4j
 public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implements DrawerCalcInterface {
 
-  /** Separator used in component model name between drawer type and slide length */
+  /**
+   * Separator used in component model name between drawer type and slide length
+   */
   protected static final String COMPONENT_MODEL_SEPARATOR = " | ";
 
-  /** Millimeter unit suffix for display in component model name */
+  /**
+   * Millimeter unit suffix for display in component model name
+   */
   protected static final String MILLIMETER_SUFFIX = " mm";
 
-  /** Offset in mm subtracted from internal depth for slide length calculation */
+  /**
+   * Offset in mm subtracted from internal depth for slide length calculation
+   */
   protected static final int INTERNAL_DEPTH_OFFSET_MM = 3;
 
   private final NavigableMap<Integer, Integer> slideLengthMap;
@@ -94,12 +99,11 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
   }
 
   /**
-   * Helper method for processing drawer fronts.
-   * Reduces code duplication in subclass implementations.
+   * Helper method for processing drawer fronts. Reduces code duplication in subclass implementations.
    *
-   * @param context the board calculation context
+   * @param context           the board calculation context
    * @param drawerSlideLength the calculated drawer slide length
-   * @param frontProcessor a function that processes each front board
+   * @param frontProcessor    a function that processes each front board
    */
   protected void processDrawerFronts(BoardCalculationContext context,
       int drawerSlideLength,
@@ -115,10 +119,10 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
   }
 
   /**
-   * Adds drawer component to the component list.
+   * Adds a drawer component to the component list.
    *
-   * @param componentList the list to add the component to
-   * @param drawerSlideLength the length of the drawer slide
+   * @param componentList      the list to add the component to
+   * @param drawerSlideLength  the length of the drawer slide
    * @param priceCatalogFacade the facade for price lookups
    */
   public void addComponent(List<ComponentDto> componentList, int drawerSlideLength,
@@ -143,7 +147,7 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
    * Validates that drawer back height meets minimum requirements.
    *
    * @param adjustedHeight the calculated height after adjustments
-   * @param minHeight the minimum allowed height
+   * @param minHeight      the minimum allowed height
    * @throws DrawerCalculationException if the height is below minimum
    */
   protected void validateBackHeight(int adjustedHeight, int minHeight) {
@@ -156,8 +160,8 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
   /**
    * Safely retrieves a value from a NavigableMap using ceilingEntry.
    *
-   * @param map the map to search
-   * @param key the key to search for
+   * @param map          the map to search
+   * @param key          the key to search for
    * @param errorMessage the error message if no entry is found
    * @return the value from the ceiling entry
    * @throws DrawerCalculationException if no entry is found
@@ -165,7 +169,8 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
   protected int getCeilingValue(NavigableMap<Integer, Integer> map, int key, String errorMessage) {
     Map.Entry<Integer, Integer> entry = map.ceilingEntry(key);
     if (entry == null) {
-      log.error(errorMessage + ": {}", key);
+      String logMessage = errorMessage + ": {}";
+      log.error(logMessage, key);
       throw new DrawerCalculationException(errorMessage + ": " + key);
     }
     return entry.getValue();

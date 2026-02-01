@@ -11,8 +11,8 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 
 /**
- * Calculator for cabinet wreath boards (top and bottom horizontal boards).
- * Handles both standard wreaths and top wreaths for cabinets covered with countertop.
+ * Calculator for cabinet wreath boards (top and bottom horizontal boards). Handles both standard wreaths and top
+ * wreaths for cabinets covered with countertop.
  */
 @Component
 public class WreathCalculator implements StructurePartCalculator {

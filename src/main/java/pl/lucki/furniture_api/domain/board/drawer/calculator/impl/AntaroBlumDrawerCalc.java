@@ -19,8 +19,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPr
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
- * Calculator for Antaro Blum drawer system.
- * This system uses thin boards (16mm) and specific component sizing.
+ * Calculator for Antaro Blum drawer system. This system uses thin boards (16mm) and specific component sizing.
  *
  * <p>Uses {@link AntaroSystemSpec} for slide length configuration.</p>
  */
@@ -65,9 +64,8 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     // Get price once before processing fronts (optimization)
     Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, priceCatalogFacade);
 
-    processDrawerFronts(context, drawerSlideLength, (front, frontHeight) -> {
-      addBoards(cabinetRequest, context, drawerSlideLength, frontHeight, internalWidth, drawerBoardPrice);
-    });
+    processDrawerFronts(context, drawerSlideLength,
+        (front, frontHeight) -> addBoards(cabinetRequest, context, drawerSlideLength, frontHeight, internalWidth, drawerBoardPrice));
   }
 
   private void addBoards(CabinetRequest cabinetRequest,

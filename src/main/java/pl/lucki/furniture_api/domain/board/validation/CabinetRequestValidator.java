@@ -12,8 +12,8 @@ import pl.lucki.furniture_api.domain.rest.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 
 /**
- * Validates CabinetRequest before board calculations.
- * Collects all validation errors and throws a single exception with all issues.
+ * Validates CabinetRequest before board calculations. Collects all validation errors and throws a single exception with
+ * all issues.
  */
 @Slf4j
 @Component

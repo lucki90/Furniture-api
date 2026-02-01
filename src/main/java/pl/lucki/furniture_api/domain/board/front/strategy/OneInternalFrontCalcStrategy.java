@@ -3,8 +3,7 @@ package pl.lucki.furniture_api.domain.board.front.strategy;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 
 /**
- * Front calculation strategy for cabinets with a single door.
- * Uses single front width calculation.
+ * Front calculation strategy for cabinets with a single door. Uses single front width calculation.
  */
 public class OneInternalFrontCalcStrategy extends AbstractFrontCalcStrategy {
 

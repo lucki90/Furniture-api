@@ -31,11 +31,10 @@ public class BoardMergeService {
   }
 
   /**
-   * Sums duplicates from new boards into existing set.
-   * Creates a new set with merged results.
+   * Sums duplicates from new boards into existing set. Creates a new set with merged results.
    *
    * @param newBoards the new boards to add
-   * @param existing the existing boards
+   * @param existing  the existing boards
    * @return a new set with merged boards
    */
   public Set<BoardDto> sumDuplicates(Set<BoardDto> newBoards, Set<BoardDto> existing) {
@@ -53,7 +52,7 @@ public class BoardMergeService {
    * Merges new boards into an existing set, summing quantities for duplicates.
    *
    * @param newBoards the new boards to add
-   * @param existing the existing set to merge into (will be modified)
+   * @param existing  the existing set to merge into (will be modified)
    * @return the modified existing set
    */
   public Set<BoardDto> mergeInto(Collection<BoardDto> newBoards, Set<BoardDto> existing) {

@@ -10,8 +10,8 @@ import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
  * Front calculation strategy for open cabinets without doors or fronts.
  *
  * <p>This strategy is used when {@link pl.lucki.furniture_api.domain.board.front.FrontTypeEnum#OPEN}
- * is selected for the cabinet. Open cabinets are typically used for shelving units
- * where no doors or drawer fronts are needed.</p>
+ * is selected for the cabinet. Open cabinets are typically used for shelving units where no doors or drawer fronts are
+ * needed.</p>
  *
  * <p>The {@link #calcFronts} method returns an empty list since there are no front
  * boards to calculate for open cabinets.</p>

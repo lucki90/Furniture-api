@@ -11,8 +11,7 @@ import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 /**
- * Calculator for cabinet HDF back panel.
- * Creates a single HDF board for the cabinet back.
+ * Calculator for cabinet HDF back panel. Creates a single HDF board for the cabinet back.
  */
 @Component
 public class BackPanelCalculator implements StructurePartCalculator {

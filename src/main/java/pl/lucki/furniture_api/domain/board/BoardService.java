@@ -20,8 +20,8 @@ import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 /**
- * Main service for calculating all boards needed for a cabinet.
- * Delegates to specialized services for structure calculation, pricing, and merging.
+ * Main service for calculating all boards needed for a cabinet. Delegates to specialized services for structure
+ * calculation, pricing, and merging.
  */
 @Slf4j
 @Service
@@ -37,8 +37,8 @@ public class BoardService {
   /**
    * Calculates all boards needed for a cabinet based on the request.
    *
-   * @param cabinetRequest the cabinet configuration
-   * @param componentList list to populate with required components
+   * @param cabinetRequest     the cabinet configuration
+   * @param componentList      list to populate with required components
    * @param priceCatalogFacade facade for price lookups
    * @return set of calculated boards with prices assigned
    */

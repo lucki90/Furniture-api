@@ -11,6 +11,7 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
+import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
 import pl.lucki.furniture_api.domain.board.drawer.spec.SevrollBallSystemSpec;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
@@ -200,7 +201,7 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
    *
    * @param frontHeight the front height in mm
    * @return the back height in mm
-   * @throws pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException if calculated height is
+   * @throws DrawerCalculationException if calculated height is
    *                                                                                         below minimum
    */
   public int drawerBackHeight(int frontHeight) {
@@ -209,6 +210,3 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
     return adjustedHeight;
   }
 }
-//tyl i front pomocniczy takie same
-//boki takei same i wyzsze o grubosc plyty (przy modernslide boki jeszcze wyzsze )
-//podstawa szerokosc taka jak tyl i dlugosc taka jak bok !

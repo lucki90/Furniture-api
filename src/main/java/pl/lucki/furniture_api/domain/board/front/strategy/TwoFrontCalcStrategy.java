@@ -6,8 +6,8 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 
 /**
- * Front calculation strategy for cabinets with two doors.
- * Uses double front width calculation and creates two front boards.
+ * Front calculation strategy for cabinets with two doors. Uses double front width calculation and creates two front
+ * boards.
  */
 public class TwoFrontCalcStrategy extends AbstractFrontCalcStrategy {
 

@@ -10,8 +10,7 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 
 /**
- * Calculator for cabinet side boards.
- * Creates two side boards with appropriate dimensions and veneer configuration.
+ * Calculator for cabinet side boards. Creates two side boards with appropriate dimensions and veneer configuration.
  */
 @Component
 public class SideCalculator implements StructurePartCalculator {

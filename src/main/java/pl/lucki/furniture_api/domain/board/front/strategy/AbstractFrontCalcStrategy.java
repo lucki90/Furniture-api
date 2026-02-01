@@ -13,8 +13,8 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 
 /**
- * Abstract base class for front calculation strategies using Template Method pattern.
- * Provides common functionality for building front boards with customizable dimensions.
+ * Abstract base class for front calculation strategies using a Template Method pattern. Provides common functionality for
+ * building front boards with customizable dimensions.
  *
  * <p>The Template Method pattern is used here to define the skeleton of the front calculation
  * algorithm, while allowing subclasses to customize specific steps:</p>
@@ -36,8 +36,8 @@ import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
 
   /**
-   * Calculates front boards for a cabinet using the Template Method pattern.
-   * This method is final to ensure the algorithm structure is preserved.
+   * Calculates front boards for a cabinet using the Template Method pattern. This method is final to ensure the
+   * algorithm structure is preserved.
    *
    * <p>The algorithm performs the following steps:</p>
    * <ol>
@@ -68,14 +68,14 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
   }
 
   /**
-   * Calculates the front height in millimeters.
-   * Subclasses can override this method to provide custom height calculation logic.
+   * Calculates the front height in millimeters. Subclasses can override this method to provide custom height
+   * calculation logic.
    *
    * <p>The default implementation uses the board calculator's frontHeight method.</p>
    *
-   * @param context the board calculation context
-   * @param veneerQuantity the veneer quantity (0 for varnished fronts, 2 otherwise)
-   *                       This affects the calculation as veneer adds thickness to the board edges.
+   * @param context        the board calculation context
+   * @param veneerQuantity the veneer quantity (0 for varnished fronts, 2 otherwise) This affects the calculation as
+   *                       the veneer adds thickness to the board edges.
    * @return the calculated front height in mm
    */
   protected int calculateFrontHeight(BoardCalculationContext context, int veneerQuantity) {
@@ -83,8 +83,8 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
   }
 
   /**
-   * Calculates the front width in millimeters.
-   * Subclasses must implement this method to define whether to use single or double front width.
+   * Calculates the front width in millimeters. Subclasses must implement this method to define whether to use single or
+   * double front width.
    *
    * <p>This is the key differentiation point between strategies:</p>
    * <ul>
@@ -92,16 +92,16 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
    *   <li>Two-door strategies should use {@code boardCalculator.doubleFrontWidth()}</li>
    * </ul>
    *
-   * @param context the board calculation context
-   * @param veneerQuantity the veneer quantity (0 for varnished fronts, 2 otherwise)
-   *                       This affects the calculation as veneer adds thickness to the board edges.
+   * @param context        the board calculation context
+   * @param veneerQuantity the veneer quantity (0 for varnished fronts, 2 otherwise) This affects the calculation as
+   *                       veneer adds thickness to the board edges.
    * @return the calculated front width in mm
    */
   protected abstract int calculateFrontWidth(BoardCalculationContext context, int veneerQuantity);
 
   /**
-   * Creates the list of front boards from a single front board template.
-   * Override this method to return multiple fronts (e.g., for two-door cabinets).
+   * Creates the list of front boards from a single front board template. Override this method to return multiple fronts
+   * (e.g., for two-door cabinets).
    *
    * <p>The default implementation returns a list containing only the provided board.
    * Two-door strategies should override this to return two copies of the board.</p>
@@ -127,8 +127,8 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
    * </ul>
    *
    * @param cabinetRequest the cabinet configuration containing material properties
-   * @param height the front height in mm
-   * @param width the front width in mm
+   * @param height         the front height in mm
+   * @param width          the front width in mm
    * @param veneerQuantity the veneer quantity per edge (0 for varnished, 2 for non-varnished)
    * @return a configured BoardDto for the front
    */

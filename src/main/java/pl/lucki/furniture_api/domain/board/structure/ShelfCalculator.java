@@ -13,8 +13,7 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 
 /**
- * Calculator for cabinet shelves.
- * Creates shelf boards and shelf support components.
+ * Calculator for cabinet shelves. Creates shelf boards and shelf support components.
  */
 @Component
 public class ShelfCalculator implements StructurePartCalculator {

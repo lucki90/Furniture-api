@@ -10,8 +10,8 @@ import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 /**
- * Context object that encapsulates all parameters needed for board calculations.
- * This replaces the 5-parameter method signatures in FrontCalcInterface and DrawerCalcInterface.
+ * Context object that encapsulates all parameters needed for board calculations. This replaces the 5-parameter method
+ * signatures in FrontCalcInterface and DrawerCalcInterface.
  *
  * <p>Usage example:</p>
  * <pre>{@code

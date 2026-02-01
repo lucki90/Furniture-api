@@ -10,9 +10,9 @@ import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
  *
  * <p>Antaro features:</p>
  * <ul>
- *   <li>Thin drawer sides (16mm)</li>
+ *   <li>Thin drawer sides (16 mm)</li>
  *   <li>Metal drawer runners with soft-close</li>
- *   <li>Slide lengths: 270mm to 650mm</li>
+ *   <li>Slide lengths: 270 mm to 650 mm</li>
  *   <li>Minimum internal depth: ~273mm (270 + 3mm offset)</li>
  * </ul>
  */

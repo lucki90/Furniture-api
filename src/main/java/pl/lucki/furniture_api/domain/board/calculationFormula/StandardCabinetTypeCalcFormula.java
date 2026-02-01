@@ -10,8 +10,7 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 /**
- * Calculation formula for Standard cabinet type.
- * Standard cabinets have external sides visible from outside.
+ * Calculation formula for Standard cabinet type. Standard cabinets have external sides visible from outside.
  */
 @NoArgsConstructor
 public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula {

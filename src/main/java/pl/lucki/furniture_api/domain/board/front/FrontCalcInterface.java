@@ -10,8 +10,8 @@ import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
- * Interface for front board calculation strategies.
- * Implementations define how front boards (doors, drawers) are calculated for different cabinet types.
+ * Interface for front board calculation strategies. Implementations define how front boards (doors, drawers) are
+ * calculated for different cabinet types.
  */
 public interface FrontCalcInterface {
 
@@ -24,15 +24,15 @@ public interface FrontCalcInterface {
   List<BoardDto> calcFronts(BoardCalculationContext context);
 
   /**
-   * Creates a front board and adds it to the result list.
-   * This is a convenience method for strategies that need to create multiple fronts.
+   * Creates a front board and adds it to the result list. This is a convenience method for strategies that need to
+   * create multiple fronts.
    *
-   * @param frontType the type of front (e.g., FRONT_NAME, DRAWER)
-   * @param cabinetRequest the cabinet configuration
+   * @param frontType       the type of front (e.g., FRONT_NAME, DRAWER)
+   * @param cabinetRequest  the cabinet configuration
    * @param resultBoardList the list to add the created board to
-   * @param height the front height in mm (must be positive)
-   * @param width the front width in mm (must be positive)
-   * @param priceEntryDto optional price information (can be null)
+   * @param height          the front height in mm (must be positive)
+   * @param width           the front width in mm (must be positive)
+   * @param priceEntryDto   optional price information (can be null)
    * @return the created board
    * @throws BoardServiceException if validation fails
    */

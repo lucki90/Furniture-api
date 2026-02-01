@@ -4,7 +4,7 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 public interface CabinetTypeCalcFormulaInterface {
 
-  //wewnetrze wymiary
+  //wewnętrzne wymiary
   int internalWidth(CabinetRequest request);
 
   int internalHeight(CabinetRequest request);
