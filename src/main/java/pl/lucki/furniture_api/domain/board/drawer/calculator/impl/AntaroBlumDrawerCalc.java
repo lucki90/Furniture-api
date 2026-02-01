@@ -5,23 +5,26 @@ import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BASE_DRAWER
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.THIN_BOARD_THICKNESS;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.TreeMap;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
-import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
+import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
+import pl.lucki.furniture_api.domain.board.drawer.spec.AntaroSystemSpec;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+/**
+ * Calculator for Antaro Blum drawer system.
+ * This system uses thin boards (16mm) and specific component sizing.
+ *
+ * <p>Uses {@link AntaroSystemSpec} for slide length configuration.</p>
+ */
 public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
-
-  private static final int MIN_SLIDE_ADJUSTED_DEPTH = 270;
 
   private static final int BASE_X_OFFSET = 75;
   private static final int BASE_Y_OFFSET = 24;
@@ -30,22 +33,9 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
   private static final int BACK_HEIGHT_OFFSET = 10;
   private static final int MIN_BACK_ADJUSTED_HEIGHT = 69;
 
-  private static final NavigableMap<Integer, Integer> SLIDE_LENGTH_MAP;
   private static final NavigableMap<Integer, Integer> BACK_HEIGHT_BY_ADJUSTED_FRONT;
 
   static {
-    TreeMap<Integer, Integer> slide = new TreeMap<>();
-    slide.put(300, 270);
-    slide.put(350, 300);
-    slide.put(400, 350);
-    slide.put(450, 400);
-    slide.put(500, 450);
-    slide.put(550, 500);
-    slide.put(600, 550);
-    slide.put(650, 600);
-    slide.put(Integer.MAX_VALUE, 650);
-    SLIDE_LENGTH_MAP = Collections.unmodifiableNavigableMap(slide);
-
     TreeMap<Integer, Integer> back = new TreeMap<>();
     back.put(84, 69);
     back.put(116, 84);
@@ -56,41 +46,39 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
   }
 
   public AntaroBlumDrawerCalc() {
-    super(DrawerModelEnum.ANTARO, SLIDE_LENGTH_MAP, MIN_SLIDE_ADJUSTED_DEPTH);
+    super(
+        AntaroSystemSpec.INSTANCE.getDrawerModel(),
+        AntaroSystemSpec.INSTANCE.getSlideLengthMap(),
+        AntaroSystemSpec.INSTANCE.getMinSlideAdjustedDepth()
+    );
   }
 
   @Override
-  protected void doCalc(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBoardList,
-      List<ComponentDto> componentList,
-      PriceCatalogFacade priceCatalogFacade,
-      CabinetTypeCalcFormulaInterface boardCalculator) {
+  protected void doCalc(BoardCalculationContext context) {
+    CabinetRequest cabinetRequest = context.cabinetRequest();
+    CabinetTypeCalcFormulaInterface boardCalculator = context.boardCalculator();
+    PriceCatalogFacade priceCatalogFacade = context.priceCatalogFacade();
 
     final int drawerSlideLength = drawerSlideLength(boardCalculator.internalDepth(cabinetRequest));
     final int internalWidth = boardCalculator.internalWidth(cabinetRequest);
 
-    List<BoardDto> fronts = calcFronts(cabinetRequest, resultBoardList, componentList, priceCatalogFacade,
-        boardCalculator);
+    // Get price once before processing fronts (optimization)
+    Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, priceCatalogFacade);
 
-    for (BoardDto front : fronts) {
-      int singleFrontHeight = front.getSideX();
-      addBoards(cabinetRequest, resultBoardList, drawerSlideLength, singleFrontHeight, internalWidth,
-          priceCatalogFacade);
-      addComponent(componentList, drawerSlideLength ,priceCatalogFacade);
-    }
+    processDrawerFronts(context, drawerSlideLength, (front, frontHeight) -> {
+      addBoards(cabinetRequest, context, drawerSlideLength, frontHeight, internalWidth, drawerBoardPrice);
+    });
   }
 
   private void addBoards(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBoardList,
+      BoardCalculationContext context,
       int drawerSlideLength,
       int frontHeight,
       int internalWidth,
-      PriceCatalogFacade priceCatalogFacade) {
+      Optional<PriceEntryDto> drawerBoardPrice) {
 
-    Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, priceCatalogFacade);
-
-    resultBoardList.add(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth, drawerBoardPrice));
-    resultBoardList.add(getDrawerBack(cabinetRequest, frontHeight, internalWidth, drawerBoardPrice));
+    context.addBoard(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth, drawerBoardPrice));
+    context.addBoard(getDrawerBack(cabinetRequest, frontHeight, internalWidth, drawerBoardPrice));
   }
 
   private BoardDto getDrawerBase(CabinetRequest cabinetRequest, int drawerSlideLength, int internalWidth,
@@ -127,10 +115,17 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
         .build();
   }
 
+  /**
+   * Calculates the back height based on front height.
+   *
+   * @param frontHeight the front height in mm
+   * @return the back height in mm
+   */
   public int drawerBackHeight(int frontHeight) {
     final int adjustedHeight = frontHeight - BACK_HEIGHT_OFFSET;
     validateBackHeight(adjustedHeight, MIN_BACK_ADJUSTED_HEIGHT);
-    return BACK_HEIGHT_BY_ADJUSTED_FRONT.ceilingEntry(adjustedHeight).getValue();
+    return getCeilingValue(BACK_HEIGHT_BY_ADJUSTED_FRONT, adjustedHeight,
+        "No back height available for adjusted height");
   }
 
   private Optional<PriceEntryDto> getDrawerBoardPrice(CabinetRequest cabinetRequest,
@@ -138,8 +133,7 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     return priceCatalogFacade.getPrice(
         new BoardPriceKey(cabinetRequest.getMaterialRequest().getBoxMaterial(),
             THIN_BOARD_THICKNESS.getDistance(),
-            cabinetRequest.getMaterialRequest().getBoxColor(), //TODO lub biała ?
+            cabinetRequest.getMaterialRequest().getBoxColor(),
             false));
   }
-
 }

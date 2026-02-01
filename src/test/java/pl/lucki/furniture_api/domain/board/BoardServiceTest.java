@@ -19,9 +19,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
+import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
+import pl.lucki.furniture_api.domain.board.structure.BackPanelCalculator;
+import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
+import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
+import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
+import pl.lucki.furniture_api.domain.board.structure.WreathCalculator;
 import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
+import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
@@ -37,6 +46,23 @@ class BoardServiceTest {
 
   @Mock
   private PriceCatalogFacade priceCatalogFacade;
+
+  @Spy
+  private CabinetStructureCalculator structureCalculator = new CabinetStructureCalculator(
+      new SideCalculator(),
+      new WreathCalculator(),
+      new ShelfCalculator(),
+      new BackPanelCalculator()
+  );
+
+  @Spy
+  private BoardPricingService pricingService = new BoardPricingService();
+
+  @Spy
+  private BoardMergeService mergeService = new BoardMergeService();
+
+  @Spy
+  private CabinetRequestValidator validator = new CabinetRequestValidator();
 
   @Test
   void testGetAllBoards() {
@@ -102,7 +128,7 @@ class BoardServiceTest {
 
 
   @Test
-  void testAssignPriceInfoToBoards() {
+  void testAssignPrices_shouldCalculateTotalPrice() {
     // Arrange
     Set<BoardDto> boards = new HashSet<>();
     BoardDto board = BoardDto.builder()
@@ -118,8 +144,8 @@ class BoardServiceTest {
     when(priceCatalogFacade.getPrice(any(BoardPriceKey.class)))
         .thenReturn(java.util.Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
 
-    // Act
-    boardService.assignPriceInfoToBoards(boards, priceCatalogFacade);
+    // Act - test BoardPricingService directly
+    pricingService.assignPrices(boards, priceCatalogFacade);
 
     // Assert
     BoardDto updatedBoard = boards.iterator().next();
@@ -128,7 +154,7 @@ class BoardServiceTest {
   }
 
   @Test
-  void testSumDuplicatesAndCastToSet() {
+  void testMergeToSet_shouldSumDuplicates() {
     // Arrange
     List<BoardDto> boardList = new ArrayList<>();
     BoardDto board1 = BoardDto.builder()
@@ -144,8 +170,8 @@ class BoardServiceTest {
     boardList.add(board1);
     boardList.add(board2);
 
-    // Act
-    Set<BoardDto> result = boardService.sumDuplicatesAndCastToSet(boardList);
+    // Act - test BoardMergeService directly
+    Set<BoardDto> result = mergeService.mergeToSet(boardList);
 
     // Assert
     assertEquals(1, result.size());

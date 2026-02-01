@@ -1,0 +1,138 @@
+package pl.lucki.furniture_api.domain.board.validation;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
+import pl.lucki.furniture_api.domain.rest.dto.request.DrawerFrontDetail;
+import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
+
+/**
+ * Validates CabinetRequest before board calculations.
+ * Collects all validation errors and throws a single exception with all issues.
+ */
+@Slf4j
+@Component
+public class CabinetRequestValidator {
+
+  private static final int MIN_DIMENSION = 100;
+  private static final int MAX_DIMENSION = 3000;
+  private static final int MAX_SHELF_QUANTITY = 20;
+  private static final int MAX_DRAWER_QUANTITY = 10;
+
+  /**
+   * Validates the cabinet request and throws an exception if validation fails.
+   *
+   * @param request the request to validate
+   * @throws BoardServiceException if validation fails
+   */
+  public void validate(CabinetRequest request) {
+    Objects.requireNonNull(request, "CabinetRequest cannot be null");
+
+    List<String> errors = new ArrayList<>();
+
+    validateBasicFields(request, errors);
+    validateDimensions(request, errors);
+    validateMaterialRequest(request.getMaterialRequest(), errors);
+    validateShelfQuantity(request.getShelfQuantity(), errors);
+    validateDrawerRequest(request, errors);
+
+    if (!errors.isEmpty()) {
+      String errorMessage = String.join("; ", errors);
+      log.warn("Validation failed for CabinetRequest: {}", errorMessage);
+      throw new BoardServiceException("Validation failed: " + errorMessage);
+    }
+  }
+
+  private void validateBasicFields(CabinetRequest request, List<String> errors) {
+    if (request.getCabinetType() == null) {
+      errors.add("CabinetType is required");
+    }
+    if (request.getFrontType() == null) {
+      errors.add("FrontType is required");
+    }
+  }
+
+  private void validateDimensions(CabinetRequest request, List<String> errors) {
+    validateDimension("Width", request.getWidth(), errors);
+    validateDimension("Height", request.getHeight(), errors);
+    validateDimension("Depth", request.getDepth(), errors);
+  }
+
+  private void validateDimension(String name, int value, List<String> errors) {
+    if (value < MIN_DIMENSION) {
+      errors.add(String.format("%s must be at least %d mm (was %d)", name, MIN_DIMENSION, value));
+    }
+    if (value > MAX_DIMENSION) {
+      errors.add(String.format("%s must be at most %d mm (was %d)", name, MAX_DIMENSION, value));
+    }
+  }
+
+  private void validateMaterialRequest(MaterialRequest material, List<String> errors) {
+    if (material == null) {
+      errors.add("MaterialRequest is required");
+      return;
+    }
+    if (material.getBoxMaterial() == null) {
+      errors.add("Box material is required");
+    }
+    if (material.getFrontMaterial() == null) {
+      errors.add("Front material is required");
+    }
+    if (material.getBoxBoardThickness() <= 0) {
+      errors.add("Box board thickness must be positive");
+    }
+    if (material.getFrontBoardThickness() <= 0) {
+      errors.add("Front board thickness must be positive");
+    }
+  }
+
+  private void validateShelfQuantity(int shelfQuantity, List<String> errors) {
+    if (shelfQuantity < 0) {
+      errors.add("Shelf quantity cannot be negative");
+    }
+    if (shelfQuantity > MAX_SHELF_QUANTITY) {
+      errors.add(String.format("Shelf quantity cannot exceed %d (was %d)", MAX_SHELF_QUANTITY, shelfQuantity));
+    }
+  }
+
+  private void validateDrawerRequest(CabinetRequest request, List<String> errors) {
+    DrawerRequest drawerRequest = request.getDrawerRequest();
+    if (drawerRequest == null) {
+      return; // Drawer request is optional
+    }
+
+    int drawerQuantity = drawerRequest.getDrawerQuantity();
+    if (drawerQuantity < 0) {
+      errors.add("Drawer quantity cannot be negative");
+    }
+    if (drawerQuantity > MAX_DRAWER_QUANTITY) {
+      errors.add(String.format("Drawer quantity cannot exceed %d (was %d)", MAX_DRAWER_QUANTITY, drawerQuantity));
+    }
+
+    // Validate custom drawer front heights
+    List<DrawerFrontDetail> frontDetails = drawerRequest.getDrawerFrontDetails();
+    if (frontDetails != null && !frontDetails.isEmpty()) {
+      for (int i = 0; i < frontDetails.size(); i++) {
+        DrawerFrontDetail detail = frontDetails.get(i);
+        if (detail == null) {
+          errors.add(String.format("DrawerFrontDetail at index %d cannot be null", i));
+          continue;
+        }
+        int height = detail.getHeight();
+        if (height < MIN_DIMENSION) {
+          errors.add(String.format("Drawer front height at index %d must be at least %d mm (was %d)",
+              i, MIN_DIMENSION, height));
+        }
+        if (height > MAX_DIMENSION) {
+          errors.add(String.format("Drawer front height at index %d must be at most %d mm (was %d)",
+              i, MAX_DIMENSION, height));
+        }
+      }
+    }
+  }
+}

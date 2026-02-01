@@ -1,21 +1,41 @@
 package pl.lucki.furniture_api.domain.board.front;
 
 import java.util.List;
+import java.util.Objects;
 import pl.lucki.furniture_api.domain.board.BoardDto;
-import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+/**
+ * Interface for front board calculation strategies.
+ * Implementations define how front boards (doors, drawers) are calculated for different cabinet types.
+ */
 public interface FrontCalcInterface {
 
-  List<BoardDto> calcFronts(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBoardList,
-      List<ComponentDto> componentList,
-      PriceCatalogFacade priceCatalogFacade,
-      CabinetTypeCalcFormulaInterface boardCalculator);
+  /**
+   * Calculates front boards for a cabinet.
+   *
+   * @param context the board calculation context containing all necessary data
+   * @return list of calculated front boards
+   */
+  List<BoardDto> calcFronts(BoardCalculationContext context);
 
+  /**
+   * Creates a front board and adds it to the result list.
+   * This is a convenience method for strategies that need to create multiple fronts.
+   *
+   * @param frontType the type of front (e.g., FRONT_NAME, DRAWER)
+   * @param cabinetRequest the cabinet configuration
+   * @param resultBoardList the list to add the created board to
+   * @param height the front height in mm (must be positive)
+   * @param width the front width in mm (must be positive)
+   * @param priceEntryDto optional price information (can be null)
+   * @return the created board
+   * @throws BoardServiceException if validation fails
+   */
   default BoardDto addFrontToList(
       FrontTypeEnum frontType,
       CabinetRequest cabinetRequest,
@@ -24,20 +44,40 @@ public interface FrontCalcInterface {
       int width,
       PriceEntryDto priceEntryDto) {
 
+    // Validate parameters
+    Objects.requireNonNull(frontType, "frontType cannot be null");
+    Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
+    Objects.requireNonNull(resultBoardList, "resultBoardList cannot be null");
+
+    if (height <= 0) {
+      throw new BoardServiceException("Front height must be positive, was: " + height);
+    }
+    if (width <= 0) {
+      throw new BoardServiceException("Front width must be positive, was: " + width);
+    }
+
+    MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
+    if (materialRequest == null) {
+      throw new BoardServiceException("MaterialRequest is required for front calculation");
+    }
+    if (materialRequest.getFrontMaterial() == null) {
+      throw new BoardServiceException("Front material is required");
+    }
+
     boolean varnishedFront = cabinetRequest.isVarnishedFront();
     int veneerQuantity = varnishedFront ? 0 : 2;
-    String veneerColor = veneerQuantity == 0 ? null : cabinetRequest.getMaterialRequest().getFrontVeneerColor();
+    String veneerColor = veneerQuantity == 0 ? null : materialRequest.getFrontVeneerColor();
 
     BoardDto front = BoardDto.builder()
         .quantity(1)
         .veneerX(veneerQuantity)
         .veneerY(veneerQuantity)
-        .boardThickness(cabinetRequest.getMaterialRequest().getFrontBoardThickness())
+        .boardThickness(materialRequest.getFrontBoardThickness())
         .sideX(height)
         .sideY(width)
-        .color(cabinetRequest.getMaterialRequest().getFrontColor())
+        .color(materialRequest.getFrontColor())
         .veneerColor(veneerColor)
-        .material(cabinetRequest.getMaterialRequest().getFrontMaterial().name())
+        .material(materialRequest.getFrontMaterial().name())
         .varnished(varnishedFront)
         .boardName(frontType.name())
         .build();

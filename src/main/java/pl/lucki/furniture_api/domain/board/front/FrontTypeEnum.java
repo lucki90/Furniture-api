@@ -6,11 +6,53 @@ import pl.lucki.furniture_api.domain.board.front.strategy.TwoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
 
+/**
+ * Enumeration of available front types for cabinets.
+ *
+ * <p>Each front type is associated with a specific calculation strategy that determines
+ * how front boards (doors, drawer fronts) are calculated for the cabinet.</p>
+ *
+ * <p>Available front types:</p>
+ * <ul>
+ *   <li>{@link #OPEN} - Cabinet with no doors or fronts (open shelving)</li>
+ *   <li>{@link #ONE_DOOR} - Cabinet with a single hinged door</li>
+ *   <li>{@link #TWO_DOORS} - Cabinet with two hinged doors (split vertically)</li>
+ *   <li>{@link #UPWARDS} - Cabinet with an upward-opening lid (lift-up mechanism)</li>
+ *   <li>{@link #DRAWER} - Cabinet with drawer fronts (no hinged doors)</li>
+ * </ul>
+ *
+ * @see FrontCalcInterface
+ */
 public enum FrontTypeEnum {
+
+  /**
+   * Open cabinet without doors or fronts.
+   * Used for open shelving units where no front boards are needed.
+   */
   OPEN(NoFrontCalcStrategy.class),
+
+  /**
+   * Cabinet with a single hinged door covering the entire front.
+   * The door is hinged on one side (left or right).
+   */
   ONE_DOOR(OneInternalFrontCalcStrategy.class),
+
+  /**
+   * Cabinet with two hinged doors split vertically in the middle.
+   * Each door covers half of the front width.
+   */
   TWO_DOORS(TwoFrontCalcStrategy.class),
+
+  /**
+   * Cabinet with an upward-opening lid using lift-up mechanism.
+   * Common for wall cabinets above the work surface.
+   */
   UPWARDS(UpwardsFrontStrategy.class),
+
+  /**
+   * Cabinet with drawer fronts instead of hinged doors.
+   * Requires a DrawerRequest with drawer configuration.
+   */
   DRAWER(DrawerFrontAndBoardsStrategyChooser.class);
 
   private final Class<? extends FrontCalcInterface> frontCalc;
@@ -19,6 +61,12 @@ public enum FrontTypeEnum {
     this.frontCalc = frontCalc;
   }
 
+  /**
+   * Creates a new instance of the front calculator for this front type.
+   *
+   * @return a new FrontCalcInterface instance
+   * @throws IllegalStateException if the calculator cannot be instantiated
+   */
   public FrontCalcInterface createCalculator() {
     try {
       return frontCalc.getDeclaredConstructor().newInstance();

@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.BoardService;
+import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
+import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.component.ComponentService;
 import pl.lucki.furniture_api.domain.exception.GeneralAloneCabinetException;
 import pl.lucki.furniture_api.domain.jobs.JobService;
@@ -29,6 +31,8 @@ public class AloneStandingCabinetService {
 
   private final PriceCatalogFacade priceCatalogFacade;
   private final BoardService boardService;
+  private final BoardMergeService boardMergeService;
+  private final BoardPricingService boardPricingService;
   private final ComponentService componentService;
   private final JobService jobService;
 
@@ -84,9 +88,9 @@ public class AloneStandingCabinetService {
     }
     Set<BoardDto> boardResult = new TreeSet<>();
     for (CabinetResponse cabinetResponse : responseList) {
-      boardResult = boardService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
+      boardResult = boardMergeService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
     }
-    boardService.assignPriceInfoToBoards(boardResult, priceCatalogFacade);
+    boardPricingService.assignPrices(boardResult, priceCatalogFacade);
     //TODO docelowo tak nie moze byc, bo odpad i ciecia moga byc zle liczone
     Set<ComponentDto> componentResult = new TreeSet<>();
     for (CabinetResponse cabinetResponse : responseList) {

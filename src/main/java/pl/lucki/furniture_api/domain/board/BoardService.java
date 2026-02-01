@@ -1,302 +1,97 @@
 package pl.lucki.furniture_api.domain.board;
 
-import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.HDF_NAME;
-import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_NAME;
-import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SIDE_NAME;
-import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.TOP_WREATH_NAME;
-import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.WREATH_NAME;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_THICKNESS;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeSet;
-import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
-import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportComponent;
-import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportModelEnum;
+import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
+import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
+import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
+import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+/**
+ * Main service for calculating all boards needed for a cabinet.
+ * Delegates to specialized services for structure calculation, pricing, and merging.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 @LogExecutionTime
 public class BoardService {
 
-  private static final BigDecimal MILLION = BigDecimal.valueOf(1_000_000); // mm^2 -> m^2
-  private static final String DEFAULT_HDF_COLOR = "white";
-  private static final int TOP_WREATH_SIDE_X_MM = 80;
+  private final CabinetStructureCalculator structureCalculator;
+  private final BoardPricingService pricingService;
+  private final BoardMergeService mergeService;
+  private final CabinetRequestValidator validator;
 
+  /**
+   * Calculates all boards needed for a cabinet based on the request.
+   *
+   * @param cabinetRequest the cabinet configuration
+   * @param componentList list to populate with required components
+   * @param priceCatalogFacade facade for price lookups
+   * @return set of calculated boards with prices assigned
+   */
   public Set<BoardDto> getAllBoards(CabinetRequest cabinetRequest,
       List<ComponentDto> componentList,
       PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
     Objects.requireNonNull(componentList, "componentList cannot be null");
     Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
-    validateRequest(cabinetRequest);
+    validator.validate(cabinetRequest);
 
     try {
       log.info("Rozpoczynam generowanie płyt dla szafki: {}", cabinetRequest);
       CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator();
       List<BoardDto> boards = new ArrayList<>();
 
-      calcFurnitureSide(cabinetRequest, boards, calculator);
-      calcFurnitureWreath(cabinetRequest, boards, componentList, calculator);
-      calculateFront(cabinetRequest, boards, componentList, priceCatalogFacade, calculator);
-      if (cabinetRequest.isNeedBacks()) {
-        calcFurnitureHDF(cabinetRequest, boards, calculator);
-      }
+      BoardCalculationContext context = BoardCalculationContext.builder()
+          .cabinetRequest(cabinetRequest)
+          .resultBoardList(boards)
+          .componentList(componentList)
+          .priceCatalogFacade(priceCatalogFacade)
+          .boardCalculator(calculator)
+          .build();
 
-      Set<BoardDto> merged = mergeDuplicates(boards);
-      assignPriceInfoToBoards(merged, priceCatalogFacade);
+      // Calculate structural boards (sides, wreaths, shelves, HDF)
+      structureCalculator.calculateStructure(context);
+
+      // Calculate front boards (doors, drawers)
+      calculateFront(context);
+
+      // Merge duplicates and assign prices
+      Set<BoardDto> merged = mergeService.mergeToSet(boards);
+      pricingService.assignPrices(merged, priceCatalogFacade);
+
       log.info("Wygenerowano {} płyt.", merged.size());
       return Set.copyOf(merged);
     } catch (BoardServiceException e) {
       throw e;
     } catch (RuntimeException e) {
-      throw logAndWrap("Błąd podczas generowania płyt", e);
+      String msg = "Błąd podczas generowania płyt";
+      log.error("{}", msg, e);
+      throw new BoardServiceException(msg, e);
     }
   }
 
-  public void assignPriceInfoToBoards(Set<BoardDto> boardSet,
-      PriceCatalogFacade priceCatalogFacade) {
-    Objects.requireNonNull(boardSet, "boardSet cannot be null");
-    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
-    if (boardSet.isEmpty()) {
-      return;
-    }
-
-    Map<BoardPriceKey, PriceEntryDto> cache = new ConcurrentHashMap<>(Math.max(16, boardSet.size()));
-
-    for (BoardDto board : boardSet) {
-      try {
-        BoardPriceKey priceKey = BoardPriceKey.from(board);
-
-        PriceEntryDto priceEntry = cache.computeIfAbsent(
-            priceKey, key -> priceCatalogFacade.getPrice(key).orElse(PriceEntryDto.empty())
-        );
-
-        board.setPriceEntry(priceEntry);
-
-        if (priceEntry.hasPrice()) {
-          BigDecimal areaM2 = computeAreaM2(board.getSideX(), board.getSideY());
-          BigDecimal total = areaM2
-              .multiply(BigDecimal.valueOf(board.getQuantity()))
-              .multiply(priceEntry.getPrice())
-              .setScale(2, RoundingMode.HALF_UP);
-          board.setTotalPrice(total);
-        }
-      } catch (Exception ex) {
-        log.warn("Nie udało się przypisać ceny do płyty '{}': {}", board.getBoardName(), ex.getMessage());
-        // Ensure priceEntry is never null for frontend compatibility
-        if (board.getPriceEntry() == null) {
-          board.setPriceEntry(PriceEntryDto.empty());
-        }
-      }
-    }
-  }
-
-  public Set<BoardDto> sumDuplicatesAndCastToSet(List<BoardDto> boardList) {
-    Objects.requireNonNull(boardList, "boardList cannot be null");
-    return mergeDuplicates(boardList);
-  }
-
-  public Set<BoardDto> sumDuplicates(Collection<BoardDto> newBoards, Set<BoardDto> existing) {
-    Objects.requireNonNull(newBoards, "newBoards cannot be null");
-    Objects.requireNonNull(existing, "existing cannot be null");
-    List<BoardDto> all = new ArrayList<>(existing.size() + newBoards.size());
-    all.addAll(existing);
-    all.addAll(newBoards);
-    Set<BoardDto> merged = mergeDuplicates(all);
-    existing.clear();
-    existing.addAll(merged);
-    log.debug("Zsumowano duplikaty płyt, wynikowy rozmiar: {}", existing.size());
-    return existing;
-  }
-
-  private Set<BoardDto> mergeDuplicates(Collection<BoardDto> boards) {
-    Map<BoardDto, BoardDto> map = new HashMap<>();
-    for (BoardDto b : boards) {
-      BoardDto existing = map.get(b);
-      if (existing == null) {
-        map.put(b, b.copy());
-      } else {
-        existing.setQuantity(existing.getQuantity() + b.getQuantity());
-      }
-    }
-    return new TreeSet<>(map.values());
-  }
-
-  //TODO
-  private void calculateFront(CabinetRequest cabinetRequest,
-      List<BoardDto> boardList,
-      List<ComponentDto> componentList,
-      PriceCatalogFacade priceCatalogFacade,
-      CabinetTypeCalcFormulaInterface calculator) {
-    cabinetRequest.getFrontType()
+  private void calculateFront(BoardCalculationContext context) {
+    context.cabinetRequest().getFrontType()
         .createCalculator()
-        .calcFronts(cabinetRequest, boardList, componentList, priceCatalogFacade, calculator);
-  }
-
-  private void calcFurnitureHDF(CabinetRequest cabinetRequest,
-      List<BoardDto> boardList,
-      CabinetTypeCalcFormulaInterface calculator) {
-    boardList.add(BoardDto.builder()
-        .quantity(1)
-        .sideX(calculator.backHeightHDF(cabinetRequest))
-        .sideY(calculator.backWidthHDF(cabinetRequest))
-        .boardThickness(HDF_THICKNESS.getDistance())
-        .color(DEFAULT_HDF_COLOR)
-        .material(MaterialTypeEnum.HDF.name())
-        .boardName(HDF_NAME.name())
-        .build());
-  }
-
-  public void calcFurnitureSide(CabinetRequest cabinetRequest,//TODO
-      List<BoardDto> boardList,
-      CabinetTypeCalcFormulaInterface calculator) {
-    MaterialRequest material = materialReq(cabinetRequest);
-    boardList.add(BoardDto.builder()
-        .quantity(2)
-        .veneerX(1)
-        .veneerY(2)
-        .sideX(calculator.sideHeight(cabinetRequest))
-        .sideY(calculator.sideDepth(cabinetRequest))
-        .boardName(SIDE_NAME.name())
-        .boardThickness(material.getBoxBoardThickness())
-        .color(material.getBoxColor())
-        .veneerColor(material.getBoxVeneerColor())
-        .material(material.getBoxMaterial().name())
-        .build());
-  }
-
-  private void calcFurnitureWreath(CabinetRequest cabinetRequest,
-      List<BoardDto> boardList,
-      List<ComponentDto> componentList,
-      CabinetTypeCalcFormulaInterface calculator) {
-    if (cabinetRequest.isCoveredWithCounterTop()) {
-      addStandardWreath(cabinetRequest, boardList, calculator, 1);
-      addTopWreaths(cabinetRequest, boardList, calculator);
-    } else {
-      addStandardWreath(cabinetRequest, boardList, calculator, 2);
-    }
-    calcFurnitureShelf(cabinetRequest, boardList, componentList, calculator);
-  }
-
-  private void addTopWreaths(CabinetRequest cabinetRequest,
-      List<BoardDto> boardList,
-      CabinetTypeCalcFormulaInterface calculator) {
-    MaterialRequest m = materialReq(cabinetRequest);
-    boardList.add(BoardDto.builder()
-        .quantity(2)
-        .veneerY(2)
-        .veneerX(0)
-        .sideY(calculator.wreathWidth(cabinetRequest))
-        .sideX(TOP_WREATH_SIDE_X_MM)
-        .boardThickness(m.getBoxBoardThickness())
-        .color(m.getBoxColor())
-        .veneerColor(m.getBoxVeneerColor())
-        .material(m.getBoxMaterial().name())
-        .boardName(TOP_WREATH_NAME.name())
-        .build());
-  }
-
-  private void addStandardWreath(CabinetRequest cabinetRequest,
-      List<BoardDto> boardList,
-      CabinetTypeCalcFormulaInterface calculator,
-      int quantity) {
-    MaterialRequest m = materialReq(cabinetRequest);
-    boardList.add(BoardDto.builder()
-        .quantity(quantity)
-        .veneerY(1)
-        .veneerX(0)
-        .sideY(calculator.wreathWidth(cabinetRequest))
-        .sideX(calculator.wreathDepth(cabinetRequest))
-        .boardThickness(m.getBoxBoardThickness())
-        .color(m.getBoxColor())
-        .veneerColor(m.getBoxVeneerColor())
-        .material(m.getBoxMaterial().name())
-        .boardName(WREATH_NAME.name())
-        .build());
-  }
-
-  private void calcFurnitureShelf(CabinetRequest cabinetRequest,
-      List<BoardDto> boardList,
-      List<ComponentDto> componentList,
-      CabinetTypeCalcFormulaInterface calculator) {
-    int shelfQuantity = cabinetRequest.getShelfQuantity();
-    if (shelfQuantity <= 0) {
-      return;
-    }
-    componentList.add(ShelfSupportComponent.builder()
-        .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
-        .model(ShelfSupportModelEnum.STANDARD.name())
-        .quantity(shelfQuantity * 4)
-        .build());
-
-    MaterialRequest m = materialReq(cabinetRequest);
-    int shelfWidth = calculator.shelfWidth(cabinetRequest);
-    int shelfDepth = calculator.shelfDepth(cabinetRequest);
-
-    for (int i = 0; i < shelfQuantity; i++) {
-      boardList.add(BoardDto.builder()
-          .quantity(1)
-          .veneerY(1)
-          .veneerX(0)
-          .sideY(shelfWidth)
-          .sideX(shelfDepth)
-          .boardThickness(m.getBoxBoardThickness())
-          .color(m.getBoxColor())
-          .veneerColor(m.getBoxVeneerColor())
-          .material(m.getBoxMaterial().name())
-          .boardName(SHELF_NAME.name())
-          .build());
-    }
-  }
-
-  private BigDecimal computeAreaM2(int sideXmm, int sideYmm) {
-    // (mm * mm) / 1_000_000 = m2
-    return BigDecimal.valueOf((long) sideXmm * (long) sideYmm)
-        .divide(MILLION, 4, RoundingMode.HALF_UP);
-  }
-
-  private void validateRequest(CabinetRequest req) {
-    if (req.getShelfQuantity() < 0) {
-      throw new BoardServiceException("Shelf quantity < 0");
-    }
-    if (req.getMaterialRequest() == null) {
-      throw new BoardServiceException("MaterialRequest is null");
-    }
-  }
-
-  private MaterialRequest materialReq(CabinetRequest req) {
-    MaterialRequest m = req.getMaterialRequest();
-    if (m == null) {
-      throw new BoardServiceException("MaterialRequest is null");
-    }
-    return m;
+        .calcFronts(context);
   }
 
   private BoardServiceException logAndWrap(String msg, Exception e) {
-    log.error("{}: {}", msg, e.getMessage(), e);
+    log.error("{}", msg, e);
     return new BoardServiceException(msg, e);
   }
 }

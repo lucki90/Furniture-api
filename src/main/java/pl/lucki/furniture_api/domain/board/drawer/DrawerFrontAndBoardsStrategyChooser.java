@@ -1,42 +1,41 @@
 package pl.lucki.furniture_api.domain.board.drawer;
 
 import java.util.List;
+import java.util.Objects;
 import pl.lucki.furniture_api.domain.board.BoardDto;
-import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
-import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
+import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcInterface;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
+import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 
-//TODO znalezc lepsza nazwe dla tej klasy
+/**
+ * Strategy chooser for drawer calculations.
+ * Delegates to the appropriate drawer calculator based on the drawer model.
+ *
+ * <p>This strategy is used when FrontTypeEnum is DRAWER, which means the cabinet
+ * has drawer fronts instead of hinged doors. It requires a valid DrawerRequest
+ * with a specified drawer model.</p>
+ */
 public class DrawerFrontAndBoardsStrategyChooser implements FrontCalcInterface {
 
-  /**
-   * Przy dodawaniu nowego typu szfulad nalezy dodac kalkulator i walidator do nowego enuma w DrawerModelEnum
-   *
-   * @param cabinetRequest     - request wyslany od klienta
-   * @param resultBoardList    - lista plyt potrzebnych do szafki
-   * @param componentList      - lista komponentow potrzebych do szafki
-   * @param priceCatalogFacade - serwis sluzacy do pobierania aktualnych cen
-   * @param boardCalculator    - kalkulator wymiarów płyt
-   * @return
-   */
   @Override
-  public List<BoardDto> calcFronts(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBoardList,
-      List<ComponentDto> componentList,
-      PriceCatalogFacade priceCatalogFacade,
-      CabinetTypeCalcFormulaInterface boardCalculator) {
+  public List<BoardDto> calcFronts(BoardCalculationContext context) {
+    Objects.requireNonNull(context, "BoardCalculationContext cannot be null");
 
-    DrawerModelEnum drawerModel = cabinetRequest.getDrawerRequest()
-        .getDrawerModel();
+    DrawerRequest drawerRequest = context.cabinetRequest().getDrawerRequest();
+    if (drawerRequest == null) {
+      throw new BoardServiceException("DrawerRequest is required for DRAWER front type");
+    }
 
-    //calculate
+    DrawerModelEnum drawerModel = drawerRequest.getDrawerModel();
+    if (drawerModel == null) {
+      throw new BoardServiceException("DrawerModel is required in DrawerRequest");
+    }
+
     DrawerCalcInterface drawerCalculator = drawerModel.createCalculator();
-    drawerCalculator
-        .calcDrawers(cabinetRequest, resultBoardList, componentList, priceCatalogFacade, boardCalculator);
+    drawerCalculator.calcDrawers(context);
 
-    return resultBoardList;
+    return context.resultBoardList();
   }
 }

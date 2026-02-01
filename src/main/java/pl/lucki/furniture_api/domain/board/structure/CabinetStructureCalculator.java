@@ -1,0 +1,68 @@
+package pl.lucki.furniture_api.domain.board.structure;
+
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
+
+/**
+ * Orchestrator for cabinet structural board calculations.
+ * Delegates to specialized calculators for each structural part (sides, wreaths, shelves, back panel).
+ *
+ * <p>This class follows the Single Responsibility Principle by delegating
+ * specific calculations to dedicated calculator classes:</p>
+ * <ul>
+ *   <li>{@link SideCalculator} - for side boards</li>
+ *   <li>{@link WreathCalculator} - for wreath boards (top/bottom)</li>
+ *   <li>{@link ShelfCalculator} - for shelf boards and supports</li>
+ *   <li>{@link BackPanelCalculator} - for HDF back panel</li>
+ * </ul>
+ */
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class CabinetStructureCalculator {
+
+  private final SideCalculator sideCalculator;
+  private final WreathCalculator wreathCalculator;
+  private final ShelfCalculator shelfCalculator;
+  private final BackPanelCalculator backPanelCalculator;
+
+  /**
+   * Calculates all structural boards for a cabinet using the calculation context.
+   *
+   * @param context the board calculation context containing all necessary data
+   * @throws BoardServiceException if required data is missing
+   */
+  public void calculateStructure(BoardCalculationContext context) {
+    Objects.requireNonNull(context, "BoardCalculationContext cannot be null");
+
+    CabinetRequest cabinetRequest = context.cabinetRequest();
+    validateMaterialRequest(cabinetRequest);
+
+    sideCalculator.calculate(context);
+    wreathCalculator.calculate(context);
+    shelfCalculator.calculate(context);
+    backPanelCalculator.calculate(context);
+  }
+
+  /**
+   * Validates that MaterialRequest and BoxMaterial are present.
+   *
+   * @param cabinetRequest the cabinet request to validate
+   * @throws BoardServiceException if MaterialRequest or BoxMaterial is null
+   */
+  private void validateMaterialRequest(CabinetRequest cabinetRequest) {
+    MaterialRequest m = cabinetRequest.getMaterialRequest();
+    if (m == null) {
+      throw new BoardServiceException("MaterialRequest is required for structure calculation");
+    }
+    if (m.getBoxMaterial() == null) {
+      throw new BoardServiceException("Box material is required");
+    }
+  }
+}

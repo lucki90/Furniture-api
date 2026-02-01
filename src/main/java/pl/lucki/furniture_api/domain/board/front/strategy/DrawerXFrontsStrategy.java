@@ -7,33 +7,42 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+/**
+ * Strategy for calculating drawer front boards.
+ * Supports both equal-height drawers and custom-height drawers defined in DrawerFrontDetails.
+ */
 public class DrawerXFrontsStrategy implements FrontCalcInterface {
 
   @Override
-  public List<BoardDto> calcFronts(CabinetRequest cabinetRequest,
-      List<BoardDto> resultBoardList,
-      List<ComponentDto> componentList,
-      PriceCatalogFacade priceCatalogFacade,
-      CabinetTypeCalcFormulaInterface boardCalculator) {
+  public List<BoardDto> calcFronts(BoardCalculationContext context) {
+    CabinetRequest cabinetRequest = context.cabinetRequest();
+    CabinetTypeCalcFormulaInterface boardCalculator = context.boardCalculator();
+
+    // Validate DrawerRequest is present for drawer calculations
+    if (cabinetRequest.getDrawerRequest() == null) {
+      throw new BoardServiceException("DrawerRequest is required for drawer front calculation");
+    }
 
     int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
     final int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest, veneerQuantity);
 
-    Optional<PriceEntryDto> frontPrice = getFrontPrice(cabinetRequest, priceCatalogFacade);
+    Optional<PriceEntryDto> frontPrice = getFrontPrice(cabinetRequest, context.priceCatalogFacade());
 
     if (isFrontHeightsDefined(cabinetRequest)) {
-      return addDefinedHeightsDrawers(cabinetRequest, resultBoardList, frontWidth, frontPrice);
+      return addDefinedHeightsDrawers(cabinetRequest, context.resultBoardList(), frontWidth, frontPrice);
     }
 
-    return addEqualsHeightDrawers(cabinetRequest, resultBoardList, veneerQuantity, frontWidth, frontPrice,
+    return addEqualsHeightDrawers(cabinetRequest, context.resultBoardList(), veneerQuantity, frontWidth, frontPrice,
         boardCalculator);
   }
 
@@ -60,9 +69,9 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
 
     final int singleFrontHeight = boardCalculator.drawerXEqualsFrontHeight(cabinetRequest, veneerQuantity);
 
-    List<BoardDto> fronts;
     int drawerQuantity = cabinetRequest.getDrawerRequest().getDrawerQuantity();
-    fronts = IntStream.range(0, drawerQuantity).mapToObj(i -> addFrontToList(
+    return IntStream.range(0, drawerQuantity)
+        .mapToObj(i -> addFrontToList(
             FrontTypeEnum.DRAWER,
             cabinetRequest,
             resultBoardList,
@@ -70,22 +79,36 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
             frontWidth,
             frontPrice.orElse(null)))
         .collect(Collectors.toList());
-    return fronts;
   }
 
   private static boolean isFrontHeightsDefined(CabinetRequest cabinetRequest) {
-    return cabinetRequest.getDrawerRequest().getDrawerFrontDetails() != null &&
-        !cabinetRequest.getDrawerRequest().getDrawerFrontDetails().isEmpty();
+    return cabinetRequest.getDrawerRequest() != null
+        && cabinetRequest.getDrawerRequest().getDrawerFrontDetails() != null
+        && !cabinetRequest.getDrawerRequest().getDrawerFrontDetails().isEmpty();
   }
 
+  /**
+   * Retrieves front price from the catalog.
+   *
+   * @param cabinetRequest the cabinet configuration
+   * @param priceCatalogFacade the price catalog facade
+   * @return optional price entry, empty if material request is invalid or price not found
+   */
   private Optional<PriceEntryDto> getFrontPrice(CabinetRequest cabinetRequest,
       PriceCatalogFacade priceCatalogFacade) {
+    MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
+    if (materialRequest == null) {
+      throw new BoardServiceException("MaterialRequest is required for drawer front calculation");
+    }
+    if (materialRequest.getFrontMaterial() == null) {
+      throw new BoardServiceException("Front material is required for drawer front calculation");
+    }
+
     return priceCatalogFacade.getPrice(
-        new BoardPriceKey(cabinetRequest.getMaterialRequest().getFrontMaterial(),
-            cabinetRequest.getMaterialRequest().getFrontBoardThickness(),
-            cabinetRequest.getMaterialRequest().getFrontColor(),
+        new BoardPriceKey(
+            materialRequest.getFrontMaterial(),
+            materialRequest.getFrontBoardThickness(),
+            materialRequest.getFrontColor(),
             cabinetRequest.isVarnishedFront()));
   }
-
 }
-

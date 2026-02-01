@@ -1,0 +1,38 @@
+package pl.lucki.furniture_api.domain.board.structure;
+
+import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SIDE_NAME;
+
+import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
+
+/**
+ * Calculator for cabinet side boards.
+ * Creates two side boards with appropriate dimensions and veneer configuration.
+ */
+@Component
+public class SideCalculator implements StructurePartCalculator {
+
+  @Override
+  public void calculate(BoardCalculationContext context) {
+    CabinetRequest cabinetRequest = context.cabinetRequest();
+    MaterialRequest material = cabinetRequest.getMaterialRequest();
+    CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
+
+    context.addBoard(BoardDto.builder()
+        .quantity(2)
+        .veneerX(1)
+        .veneerY(2)
+        .sideX(calculator.sideHeight(cabinetRequest))
+        .sideY(calculator.sideDepth(cabinetRequest))
+        .boardName(SIDE_NAME.name())
+        .boardThickness(material.getBoxBoardThickness())
+        .color(material.getBoxColor())
+        .veneerColor(material.getBoxVeneerColor())
+        .material(material.getBoxMaterial().name())
+        .build());
+  }
+}
