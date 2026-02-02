@@ -1,15 +1,28 @@
 package pl.lucki.furniture_api.domain.jobs.cutting;
 
-import lombok.Builder;
-import lombok.Data;
-import lombok.RequiredArgsConstructor;
+/**
+ * Represents a rectangle with width and height dimensions for cutting optimization.
+ *
+ * @param width  the width of the rectangle in mm
+ * @param height the height of the rectangle in mm
+ */
+public record Rectangle(int width, int height) {
 
-@Builder
-@Data
-@RequiredArgsConstructor
-public class Rectangle {
+  /**
+   * Calculates the area of the rectangle.
+   *
+   * @return area in square mm
+   */
+  public int area() {
+    return width * height;
+  }
 
-  private final int width;
-  private final int height;
-
+  /**
+   * Returns the longer side of the rectangle.
+   *
+   * @return the maximum of width and height
+   */
+  public int maxSide() {
+    return Math.max(width, height);
+  }
 }

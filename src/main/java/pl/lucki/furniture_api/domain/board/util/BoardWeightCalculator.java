@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.NONE)
 public class BoardWeightCalculator {
 
-  private static final BigDecimal MILLIMETERS_IN_DECIMETERS = BigDecimal.valueOf(1000);
+  private static final BigDecimal MILLIMETERS_IN_DECIMETERS = BigDecimal.valueOf(100);
   private static final int SCALE = 6;
   private static final RoundingMode ROUNDING = RoundingMode.HALF_UP;
   private static final int OUTPUT_SCALE = 3;

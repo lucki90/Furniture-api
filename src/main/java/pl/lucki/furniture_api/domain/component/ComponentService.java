@@ -273,6 +273,10 @@ public class ComponentService {
   private Set<ComponentDto> mergeDuplicates(Collection<ComponentDto> components) {
     Map<ComponentDto, ComponentDto> map = new HashMap<>();
     for (ComponentDto c : components) {
+      if (c == null) {
+        log.warn("Skipping null component in mergeDuplicates");
+        continue;
+      }
       ComponentDto acc = map.get(c);
       if (acc == null) {
         map.put(c, c.copy());

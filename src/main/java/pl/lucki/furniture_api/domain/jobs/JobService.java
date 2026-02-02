@@ -1,5 +1,7 @@
 package pl.lucki.furniture_api.domain.jobs;
 
+import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.MM_IN_METER;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.jobs.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.jobs.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.jobs.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.jobs.exception.JobServiceException;
@@ -38,7 +41,9 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 @LogExecutionTime
 public class JobService {
 
-  private final OptimalCuttingCalculator optimalCuttingCalculator = new OptimalCuttingCalculator();
+  private static final int SIDES_COUNT = 2;
+
+  private final OptimalCuttingCalculator optimalCuttingCalculator;
 
   /**
    * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment.
@@ -98,8 +103,8 @@ public class JobService {
               .category(JobCategoryEnum.MILLING.name())
               .type(MillingTypeEnum.GROOVE_FOR_HDF.name())
               .quantity(BigDecimal.valueOf(boardCalculator.sideHeight(cabinetRequest))
-                  .multiply(BigDecimal.valueOf(2))
-                  .divide(BigDecimal.valueOf(1000), 0, RoundingMode.CEILING)
+                  .multiply(BigDecimal.valueOf(SIDES_COUNT))
+                  .divide(BigDecimal.valueOf(MM_IN_METER), 0, RoundingMode.CEILING)
                   .doubleValue())
               // .additionalInfo(...) // Docelowo można wskazać, której szafki dotyczy
               .build());
@@ -109,7 +114,9 @@ public class JobService {
   }
 
   private List<JobDto> generateCuttingJobs(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
-    List<CuttingDto> cuttings = optimalCuttingCalculator.calculateToCuttingDto(boardSet, componentSet);
+    CuttingCalculationResult result = optimalCuttingCalculator.calculate(boardSet);
+    componentSet.addAll(result.wasteComponents());
+    List<CuttingDto> cuttings = result.cuttingJobs();
     return new ArrayList<>(cuttings);
   }
 
@@ -138,6 +145,10 @@ public class JobService {
   private Set<JobDto> mergeDuplicates(Collection<JobDto> jobs) {
     Map<JobDto, JobDto> map = new HashMap<>();
     for (JobDto j : jobs) {
+      if (j == null) {
+        log.warn("Skipping null job in mergeDuplicates");
+        continue;
+      }
       JobDto acc = map.get(j);
       if (acc == null) {
         map.put(j, j.copy());

@@ -11,6 +11,7 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -53,7 +54,7 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
     cabinetRequest.getDrawerRequest().getDrawerFrontDetails()
         .forEach(height -> fronts.add(
             addFrontToList(
-                FrontTypeEnum.DRAWER,
+                BoardNameEnum.FRONT_DRAWER_NAME,
                 cabinetRequest,
                 resultBoardList,
                 height.getHeight(),
@@ -72,7 +73,7 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
     int drawerQuantity = cabinetRequest.getDrawerRequest().getDrawerQuantity();
     return IntStream.range(0, drawerQuantity)
         .mapToObj(i -> addFrontToList(
-            FrontTypeEnum.DRAWER,
+            BoardNameEnum.FRONT_DRAWER_NAME,
             cabinetRequest,
             resultBoardList,
             singleFrontHeight,

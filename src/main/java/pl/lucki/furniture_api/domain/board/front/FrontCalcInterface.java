@@ -5,6 +5,7 @@ import java.util.Objects;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
@@ -27,7 +28,7 @@ public interface FrontCalcInterface {
    * Creates a front board and adds it to the result list. This is a convenience method for strategies that need to
    * create multiple fronts.
    *
-   * @param frontType       the type of front (e.g., FRONT_NAME, DRAWER)
+   * @param boardName       the type of front (e.g., FRONT_NAME, DRAWER)
    * @param cabinetRequest  the cabinet configuration
    * @param resultBoardList the list to add the created board to
    * @param height          the front height in mm (must be positive)
@@ -37,7 +38,7 @@ public interface FrontCalcInterface {
    * @throws BoardServiceException if validation fails
    */
   default BoardDto addFrontToList(
-      FrontTypeEnum frontType,
+      BoardNameEnum boardName,
       CabinetRequest cabinetRequest,
       List<BoardDto> resultBoardList,
       int height,
@@ -45,7 +46,7 @@ public interface FrontCalcInterface {
       PriceEntryDto priceEntryDto) {
 
     // Validate parameters
-    Objects.requireNonNull(frontType, "frontType cannot be null");
+    Objects.requireNonNull(boardName, "frontType cannot be null");
     Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
     Objects.requireNonNull(resultBoardList, "resultBoardList cannot be null");
 
@@ -79,7 +80,7 @@ public interface FrontCalcInterface {
         .veneerColor(veneerColor)
         .material(materialRequest.getFrontMaterial().name())
         .varnished(varnishedFront)
-        .boardName(frontType.name())
+        .boardName(boardName.name())
         .build();
 
     if (priceEntryDto != null) {

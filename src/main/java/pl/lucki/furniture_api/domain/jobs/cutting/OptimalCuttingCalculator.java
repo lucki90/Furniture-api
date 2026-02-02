@@ -1,5 +1,9 @@
 package pl.lucki.furniture_api.domain.jobs.cutting;
 
+import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.MAX_SHEET_LENGTH;
+import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.MAX_SHEET_WIDTH;
+import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.MM_IN_METER;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -10,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.jobs.JobCategoryEnum;
@@ -17,23 +22,37 @@ import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
- * Optimized cutting calculator using Shelf-based bin packing algorithm. Performance optimizations: - Shelf algorithm
- * for rectangle placement: O(shelves) instead of O(width × height) - Single packing strategy (area-descending) - best
- * balance of speed and quality - Simplified cutting length estimation - No redundant cutting length recalculations in
- * optimizeSheetSize()
+ * Optimized cutting calculator using Shelf-based bin packing algorithm.
+ * <p>
+ * Performance optimizations:
+ * - Shelf algorithm for rectangle placement: O(shelves) instead of O(width × height)
+ * - Single packing strategy (area-descending) - best balance of speed and quality
+ * - Simplified cutting length estimation
+ * - No redundant cutting length recalculations in optimizeSheetSize()
  */
 @Slf4j
+@Component
 public class OptimalCuttingCalculator {
 
-  private static final int MAX_SHEET_LENGTH = 2800;
-  private static final int MAX_SHEET_WIDTH = 2070;
+  private static final int SQ_MM_IN_SQ_METER = 1_000_000;
+  private static final int PRICE_SCALE = 6;
+  private static final int DISPLAY_SCALE = 2;
 
   /**
-   * Przygotowuje obiekt CuttingDto zawierajacy calkowita dlugosc cięć i cene
+   * Calculates cutting jobs and waste components for the given board set.
+   * Returns a result object containing both lists instead of modifying external collections.
+   *
+   * @param boardSet set of boards to cut
+   * @return CuttingCalculationResult containing cutting jobs and waste components
    */
-  //todo nie liczyc odpadu dla płyt HDF oraz MDF /// dodac info, ze mozna znalezc firme ktora robi bez odpadu
-  public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
-    List<CuttingDto> cuttingDtoList = new ArrayList<>();
+  public CuttingCalculationResult calculate(Set<BoardDto> boardSet) {
+    if (boardSet == null || boardSet.isEmpty()) {
+      return CuttingCalculationResult.empty();
+    }
+
+    List<CuttingDto> cuttingJobs = new ArrayList<>();
+    List<SheetWasteDto> wasteComponents = new ArrayList<>();
+
     Map<BoardGroupingKey, List<BoardDto>> boardsMap = boardSet.stream()
         .flatMap(board -> Collections.nCopies(board.getQuantity(), board).stream())
         .collect(Collectors.groupingBy(
@@ -41,61 +60,84 @@ public class OptimalCuttingCalculator {
         ));
 
     boardsMap.forEach((key, boardDtoList) -> {
-      // Ulepszone pakowanie: wybór najlepszej heurystyki
       List<Sheet> usedSheets = packRectanglesOptimized(boardDtoList);
 
-      int totalCuttingLength = calculateTotalCuttingLength(usedSheets);
-      // zaokraglenie w gore do pelnego metra - tak licza hurtownie
-      double totalCuttingInMeters = BigDecimal.valueOf(totalCuttingLength)
-          .divide(BigDecimal.valueOf(1000), 0, RoundingMode.CEILING).doubleValue();
-      CuttingTypeEnum cuttingTypeEnum = CuttingTypeEnum.getByBoardThickness(key.boardThickness());
+      CuttingDto cuttingDto = createCuttingDto(key, usedSheets);
+      cuttingJobs.add(cuttingDto);
 
-      // Type-safe display info for cutting
-      CuttingDisplayInfo cuttingInfo = new CuttingDisplayInfo(key.boardThickness(), key.color(), key.material());
-      cuttingDtoList.add(
-          CuttingDto.builder()
-              .category(JobCategoryEnum.BOARD_CUTTING.name())
-              .type(cuttingTypeEnum.name())
-              .quantity(totalCuttingInMeters)
-              .additionalInfo(cuttingInfo.toTranslationKeys())
-              .thickness(key.boardThickness())
-              .material(key.material())
-              .color(key.color())
-              .build()
-      );
-
-      // cena odpadu z pierwszej znalezionej plyty z ceną (jeśli jest)
-      BigDecimal sheetWastePrice = boardDtoList.stream()
-          .filter(boardDto -> boardDto.getPriceEntry() != null && boardDto.getPriceEntry().hasPrice())
-          .map(boardDto -> boardDto.getPriceEntry().getPrice())
-          .findFirst().orElse(BigDecimal.ZERO);
-
-      double wasteArea = BigDecimal.valueOf(calculateTotalWasteArea(usedSheets))
-          .divide(new BigDecimal(1_000_000), 6, RoundingMode.HALF_UP)
-          .setScale(2, RoundingMode.HALF_UP).doubleValue();
-
-      // Type-safe display info for waste
-      WasteDisplayInfo wasteInfo = new WasteDisplayInfo(key.boardThickness(), key.color(), key.material());
-      componentSet.add(SheetWasteDto.builder()
-          .category(ComponentCategoryEnum.SHEET_WASTE.name())
-          .model(wasteInfo.toModelKey())
-          .quantity(wasteArea)
-          .additionalInfo(wasteInfo.toTranslationKeys())
-          .priceEntry(PriceEntryDto.builder()
-              .price(sheetWastePrice)
-              .unit("m2")
-              .build())
-          .totalPrice(sheetWastePrice.multiply(BigDecimal.valueOf(wasteArea)))
-          .build()
-      );
+      //TODO parametr z frontu czy liczyc koszt odpadu + info ze mozna znalezc firmy ktore nie licza kosztów odpadu
+      SheetWasteDto wasteDto = createWasteDto(key, boardDtoList, usedSheets);
+      wasteComponents.add(wasteDto);
     });
 
-    return cuttingDtoList;
+    return new CuttingCalculationResult(cuttingJobs, wasteComponents);
   }
 
   /**
-   * Fast packing using single strategy (area-descending). This provides good results for typical furniture board
-   * layouts with much better performance than testing multiple strategies.
+   * Calculates cutting jobs and adds waste to component set.
+   *
+   * @deprecated Use {@link #calculate(Set)} instead which returns result without side effects.
+   */
+  @Deprecated(forRemoval = true)
+  public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
+    CuttingCalculationResult result = calculate(boardSet);
+    componentSet.addAll(result.wasteComponents());
+    return result.cuttingJobs();
+  }
+
+  private CuttingDto createCuttingDto(BoardGroupingKey key, List<Sheet> usedSheets) {
+    int totalCuttingLength = calculateTotalCuttingLength(usedSheets);
+    // zaokraglenie w gore do pelnego metra - tak licza hurtownie
+    double totalCuttingInMeters = BigDecimal.valueOf(totalCuttingLength)
+        .divide(BigDecimal.valueOf(MM_IN_METER), 0, RoundingMode.CEILING)
+        .doubleValue();
+
+    CuttingTypeEnum cuttingTypeEnum = CuttingTypeEnum.getByBoardThickness(key.boardThickness());
+    CuttingDisplayInfo cuttingInfo = new CuttingDisplayInfo(key.boardThickness(), key.color(), key.material());
+
+    return CuttingDto.builder()
+        .category(JobCategoryEnum.BOARD_CUTTING.name())
+        .type(cuttingTypeEnum.name())
+        .quantity(totalCuttingInMeters)
+        .additionalInfo(cuttingInfo.toTranslationKeys())
+        .thickness(key.boardThickness())
+        .material(key.material())
+        .color(key.color())
+        .build();
+  }
+
+  private SheetWasteDto createWasteDto(BoardGroupingKey key, List<BoardDto> boardDtoList, List<Sheet> usedSheets) {
+    // cena odpadu z pierwszej znalezionej plyty z ceną (jeśli jest)
+    BigDecimal sheetWastePrice = boardDtoList.stream()
+        .filter(boardDto -> boardDto.getPriceEntry() != null && boardDto.getPriceEntry().hasPrice())
+        .map(boardDto -> boardDto.getPriceEntry().getPrice())
+        .findFirst()
+        .orElse(BigDecimal.ZERO);
+
+    double wasteArea = BigDecimal.valueOf(calculateTotalWasteArea(usedSheets))
+        .divide(new BigDecimal(SQ_MM_IN_SQ_METER), PRICE_SCALE, RoundingMode.HALF_UP)
+        .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)
+        .doubleValue();
+
+    WasteDisplayInfo wasteInfo = new WasteDisplayInfo(key.boardThickness(), key.color(), key.material());
+
+    return SheetWasteDto.builder()
+        .category(ComponentCategoryEnum.SHEET_WASTE.name())
+        .model(wasteInfo.toModelKey())
+        .quantity(wasteArea)
+        .additionalInfo(wasteInfo.toTranslationKeys())
+        .priceEntry(PriceEntryDto.builder()
+            .price(sheetWastePrice)
+            .unit("m2")
+            .build())
+        .totalPrice(sheetWastePrice.multiply(BigDecimal.valueOf(wasteArea)))
+        .build();
+  }
+
+  /**
+   * Fast packing using single strategy (area-descending).
+   * This provides good results for typical furniture board layouts
+   * with much better performance than testing multiple strategies.
    */
   private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList) {
     if (boardDtoList.isEmpty()) {
@@ -108,8 +150,8 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Builds rectangle list sorted by area (descending). Largest rectangles first gives best packing results in most
-   * cases.
+   * Builds rectangle list sorted by area (descending).
+   * Largest rectangles first gives best packing results in most cases.
    */
   private List<Rectangle> buildRectanglesSortedByArea(List<BoardDto> boards) {
     // Sort by area descending, then by max side descending for tie-breaking
@@ -124,31 +166,23 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Prosty first-fit na istniejących arkuszach, z utworzeniem nowego gdy brak miejsca. Po zakończeniu optymalizuje
-   * rozmiar każdego arkusza.
+   * Places rectangles on sheets using first-fit algorithm.
+   * Creates new sheets when rectangles don't fit on existing ones.
+   * Optimizes sheet sizes after all rectangles are placed.
    */
   private List<Sheet> placeRectangles(List<Rectangle> rectangles) {
     List<Sheet> usedSheets = new ArrayList<>();
-    for (Rectangle rectangle : rectangles) {
-      boolean placed = false;
 
-      // Spróbuj na już używanych arkuszach (first-fit)
-      for (Sheet sheet : usedSheets) {
-        if (sheet.placeRectangle(rectangle)) {
-          placed = true;
-          break;
-        }
+    for (Rectangle rectangle : rectangles) {
+      boolean placed = tryPlaceOnExistingSheets(rectangle, usedSheets);
+
+      if (!placed) {
+        placed = createNewSheetAndPlace(rectangle, usedSheets);
       }
 
-      // Jeśli nie weszło — otwórz nowy arkusz
       if (!placed) {
-        Sheet newSheet = new Sheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH, new ArrayList<>());
-        if (newSheet.placeRectangle(rectangle)) {
-          usedSheets.add(newSheet);
-        } else {
-          // Prostokąt większy niż arkusz — nie do upakowania
-          throw new IllegalArgumentException("Rectangle " + rectangle + " is too large to fit on a single sheet.");
-        }
+        throw new IllegalArgumentException(
+            "Rectangle %s is too large to fit on a single sheet.".formatted(rectangle));
       }
     }
 
@@ -156,8 +190,26 @@ public class OptimalCuttingCalculator {
     return usedSheets;
   }
 
+  private boolean tryPlaceOnExistingSheets(Rectangle rectangle, List<Sheet> sheets) {
+    for (Sheet sheet : sheets) {
+      if (sheet.placeRectangle(rectangle)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean createNewSheetAndPlace(Rectangle rectangle, List<Sheet> sheets) {
+    Sheet newSheet = new Sheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH, new ArrayList<>());
+    if (newSheet.placeRectangle(rectangle)) {
+      sheets.add(newSheet);
+      return true;
+    }
+    return false;
+  }
+
   /**
-   * Oblicza całkowitą długość cięć dla wszystkich arkuszy.
+   * Calculates total cutting length for all sheets.
    */
   public int calculateTotalCuttingLength(List<Sheet> sheets) {
     int total = 0;
@@ -168,12 +220,15 @@ public class OptimalCuttingCalculator {
   }
 
   /**
-   * Arkusze potrzebne do ciecia plyty oraz zaznacza playty wycinane na danym arkuszu.
+   * Packs boards into sheets and returns the list of used sheets.
    */
   public List<Sheet> packRectangles(List<BoardDto> boardDtoList) {
     return packRectanglesOptimized(boardDtoList);
   }
 
+  /**
+   * Calculates total waste area for all sheets.
+   */
   public int calculateTotalWasteArea(List<Sheet> sheets) {
     int total = 0;
     for (Sheet sheet : sheets) {
@@ -188,7 +243,8 @@ record BoardGroupingKey(int boardThickness, String color, String material) {
 }
 
 /**
- * Type-safe display info for cutting jobs. Generates translation keys for frontend display.
+ * Type-safe display info for cutting jobs.
+ * Generates translation keys for frontend display.
  */
 record CuttingDisplayInfo(int thicknessMm, String color, String material) {
 
@@ -206,7 +262,8 @@ record CuttingDisplayInfo(int thicknessMm, String color, String material) {
 }
 
 /**
- * Type-safe display info for sheet waste. Generates translation keys and model key for frontend display.
+ * Type-safe display info for sheet waste.
+ * Generates translation keys and model key for frontend display.
  */
 record WasteDisplayInfo(int thicknessMm, String color, String material) {
 

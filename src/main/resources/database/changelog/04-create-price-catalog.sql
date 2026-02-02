@@ -129,5 +129,9 @@ SELECT CASE
 FROM scraped_element_history seh
 WHERE seh.price IS NOT NULL;
 
+-- Drop old tables
+DROP TABLE scraped_element_history;
+DROP TABLE scraped_element;
+
 COMMIT;
 END;

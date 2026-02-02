@@ -21,6 +21,8 @@ import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeTypeEnum;
+import pl.lucki.furniture_api.domain.jobs.cutting.CuttingCalculationResult;
+import pl.lucki.furniture_api.domain.jobs.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.jobs.milling.MillingDto;
 import pl.lucki.furniture_api.domain.jobs.milling.MillingTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
@@ -38,6 +40,9 @@ class JobServiceTest {
 
   @Mock
   private PriceCatalogFacade priceCatalogFacade;
+
+  @Mock
+  private OptimalCuttingCalculator optimalCuttingCalculator;
 
   // Stałe do testów
   private static final String MILLING_CATEGORY = JobCategoryEnum.MILLING.name();
@@ -70,13 +75,14 @@ class JobServiceTest {
     List<JobDto> initialJobs = prepareJobList();
 
     when(priceCatalogFacade.getPrice(any(JobPriceKey.class))).thenReturn(java.util.Optional.of(mockedPriceEntry));
+    when(optimalCuttingCalculator.calculate(any())).thenReturn(CuttingCalculationResult.empty());
 
     // Wywołanie testowanej metody
     Set<JobDto> result = jobService.getAllJobs(
         CabinetRequest.builder().build(),
         initialJobs,
         Set.of(),
-        Set.of(),
+        new TreeSet<>(),
         priceCatalogFacade
     );
 
