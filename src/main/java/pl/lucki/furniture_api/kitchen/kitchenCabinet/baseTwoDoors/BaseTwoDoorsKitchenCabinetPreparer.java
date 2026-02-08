@@ -3,7 +3,7 @@ package pl.lucki.furniture_api.kitchen.kitchenCabinet.baseTwoDoors;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
+import pl.lucki.furniture_api.domain.material.model.constants.MaterialCode;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.kitchen.kitchenCabinet.preparer.KitchenCabinetPreparer;
@@ -30,7 +30,7 @@ public class BaseTwoDoorsKitchenCabinetPreparer implements KitchenCabinetPrepare
     cabinetRequest.setNeedBacks(true);
     cabinetRequest.setStandingOnFeet(true);
 
-    cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialTypeEnum.CHIPBOARD);
+    cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
     cabinetRequest.getMaterialRequest().setBoxBoardThickness(18); //dodac informacje ze to standard na froncie
     cabinetRequest.getMaterialRequest().setFrontBoardThickness(18); //dodac informacje ze to standard na froncie
 

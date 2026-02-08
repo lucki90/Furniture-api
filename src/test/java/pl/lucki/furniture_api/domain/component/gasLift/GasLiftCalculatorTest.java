@@ -2,15 +2,53 @@ package pl.lucki.furniture_api.domain.component.gasLift;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.GasLiftResult;
 
+@ExtendWith(MockitoExtension.class)
 class GasLiftCalculatorTest {
+
+  @Mock
+  private DomainConfigService domainConfigService;
+
+  @Mock
+  private ComponentCatalogService componentCatalogService;
+
+  private GasLiftCalculator gasLiftCalculator;
+
+  @BeforeEach
+  void setUp() {
+    gasLiftCalculator = new GasLiftCalculator(domainConfigService, componentCatalogService);
+  }
+
+  /**
+   * Helper to configure mock for a specific gas lift lookup.
+   */
+  private void mockGasLift(int width, int height, int quantity, int forceNewtons) {
+    when(domainConfigService.findGasLift("GTV", width, height))
+        .thenReturn(Optional.of(new GasLiftResult(quantity, forceNewtons)));
+  }
+
+  private void mockGasLiftEmpty(int width, int height) {
+    when(domainConfigService.findGasLift("GTV", width, height))
+        .thenReturn(Optional.empty());
+  }
 
   @Nested
   class CalcGTV {
@@ -23,9 +61,11 @@ class GasLiftCalculatorTest {
         // given - small front 400x250mm
         int frontWidth = 400;
         int frontHeight = 250;
+        when(domainConfigService.findGasLift("GTV", frontWidth, frontHeight))
+            .thenReturn(Optional.of(new GasLiftResult(2, 60)));
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(frontWidth, frontHeight);
 
         // then
         assertThat(result).isNotNull();
@@ -38,11 +78,10 @@ class GasLiftCalculatorTest {
       @Test
       void shouldReturn2x60NForWidth450Height300() {
         // given - first row, first column in table
-        int frontWidth = 450;
-        int frontHeight = 300;
+        mockGasLift(450, 300, 2, 60);
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(450, 300);
 
         // then
         assertThat(result.getModel()).isEqualTo("GTV_60N");
@@ -53,11 +92,10 @@ class GasLiftCalculatorTest {
       @Test
       void shouldReturn2x80NForWidth600Height300() {
         // given - first row, second column
-        int frontWidth = 600;
-        int frontHeight = 300;
+        mockGasLift(600, 300, 2, 80);
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(600, 300);
 
         // then
         assertThat(result.getModel()).isEqualTo("GTV_80N");
@@ -68,11 +106,10 @@ class GasLiftCalculatorTest {
       @Test
       void shouldReturn1x80NForWidth350Height350() {
         // given - second row, first column (1;80N)
-        int frontWidth = 350;
-        int frontHeight = 350;
+        mockGasLift(350, 350, 1, 80);
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(350, 350);
 
         // then
         assertThat(result.getModel()).isEqualTo("GTV_80N");
@@ -83,11 +120,10 @@ class GasLiftCalculatorTest {
       @Test
       void shouldReturn2x180NForWidth900Height550() {
         // given - sixth row, third column (2;180N)
-        int frontWidth = 900;
-        int frontHeight = 550;
+        mockGasLift(900, 550, 2, 180);
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(900, 550);
 
         // then
         assertThat(result.getModel()).isEqualTo("GTV_180N");
@@ -98,11 +134,10 @@ class GasLiftCalculatorTest {
       @Test
       void shouldReturn2x150NForWidth600Height650() {
         // given - last row, second column
-        int frontWidth = 600;
-        int frontHeight = 650;
+        mockGasLift(600, 650, 2, 150);
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(600, 650);
 
         // then
         assertThat(result.getModel()).isEqualTo("GTV_150N");
@@ -117,8 +152,12 @@ class GasLiftCalculatorTest {
       @ParameterizedTest
       @ValueSource(ints = {50, 100, 200, 300, 400, 450})
       void shouldMapToFirstColumnForWidthUpTo450(int width) {
+        // given
+        when(domainConfigService.findGasLift(eq("GTV"), eq(width), eq(300)))
+            .thenReturn(Optional.of(new GasLiftResult(2, 60)));
+
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(width, 300);
+        LiftComponent result = gasLiftCalculator.calcGTV(width, 300);
 
         // then
         assertThat(result).isNotNull();
@@ -127,8 +166,12 @@ class GasLiftCalculatorTest {
       @ParameterizedTest
       @ValueSource(ints = {451, 500, 550, 600})
       void shouldMapToSecondColumnForWidthBetween451And600(int width) {
+        // given
+        when(domainConfigService.findGasLift(eq("GTV"), eq(width), eq(300)))
+            .thenReturn(Optional.of(new GasLiftResult(2, 80)));
+
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(width, 300);
+        LiftComponent result = gasLiftCalculator.calcGTV(width, 300);
 
         // then
         assertThat(result).isNotNull();
@@ -137,8 +180,12 @@ class GasLiftCalculatorTest {
       @ParameterizedTest
       @ValueSource(ints = {601, 700, 800, 900})
       void shouldMapToThirdColumnForWidthBetween601And900(int width) {
+        // given
+        when(domainConfigService.findGasLift(eq("GTV"), eq(width), eq(300)))
+            .thenReturn(Optional.of(new GasLiftResult(2, 60)));
+
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(width, 300);
+        LiftComponent result = gasLiftCalculator.calcGTV(width, 300);
 
         // then
         assertThat(result).isNotNull();
@@ -147,8 +194,12 @@ class GasLiftCalculatorTest {
       @ParameterizedTest
       @ValueSource(ints = {901, 1000, 1100, 1200})
       void shouldMapToFourthColumnForWidthBetween901And1200(int width) {
+        // given
+        when(domainConfigService.findGasLift(eq("GTV"), eq(width), eq(300)))
+            .thenReturn(Optional.of(new GasLiftResult(2, 80)));
+
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(width, 300);
+        LiftComponent result = gasLiftCalculator.calcGTV(width, 300);
 
         // then
         assertThat(result).isNotNull();
@@ -161,8 +212,12 @@ class GasLiftCalculatorTest {
       @ParameterizedTest
       @ValueSource(ints = {50, 100, 200, 250, 300})
       void shouldMapToFirstRowForHeightUpTo300(int height) {
+        // given
+        when(domainConfigService.findGasLift(eq("GTV"), eq(400), eq(height)))
+            .thenReturn(Optional.of(new GasLiftResult(2, 60)));
+
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(400, height);
+        LiftComponent result = gasLiftCalculator.calcGTV(400, height);
 
         // then
         assertThat(result).isNotNull();
@@ -171,8 +226,12 @@ class GasLiftCalculatorTest {
       @ParameterizedTest
       @ValueSource(ints = {301, 320, 340, 350})
       void shouldMapToSecondRowForHeightBetween301And350(int height) {
+        // given
+        when(domainConfigService.findGasLift(eq("GTV"), eq(400), eq(height)))
+            .thenReturn(Optional.of(new GasLiftResult(1, 80)));
+
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(400, height);
+        LiftComponent result = gasLiftCalculator.calcGTV(400, height);
 
         // then
         assertThat(result).isNotNull();
@@ -189,19 +248,7 @@ class GasLiftCalculatorTest {
         int frontHeight = 300;
 
         // when/then
-        assertThatThrownBy(() -> GasLiftCalculator.calcGTV(frontWidth, frontHeight))
-            .isInstanceOf(GasLiftValidationException.class)
-            .hasMessageContaining("Front width is too short or too long");
-      }
-
-      @Test
-      void shouldThrowExceptionForWidthTooLarge() {
-        // given
-        int frontWidth = 1300; // above MAX_WIDTH (1200)
-        int frontHeight = 300;
-
-        // when/then
-        assertThatThrownBy(() -> GasLiftCalculator.calcGTV(frontWidth, frontHeight))
+        assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
             .isInstanceOf(GasLiftValidationException.class)
             .hasMessageContaining("Front width is too short or too long");
       }
@@ -213,31 +260,46 @@ class GasLiftCalculatorTest {
         int frontHeight = 40; // below MIN_DIMENSION (50)
 
         // when/then
-        assertThatThrownBy(() -> GasLiftCalculator.calcGTV(frontWidth, frontHeight))
+        assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
             .isInstanceOf(GasLiftValidationException.class)
             .hasMessageContaining("Front height is too short or too long");
+      }
+
+      @Test
+      void shouldThrowExceptionForWidthTooLarge() {
+        // given - width exceeds any entry in matrix -> empty result
+        int frontWidth = 1300;
+        int frontHeight = 300;
+        mockGasLiftEmpty(frontWidth, frontHeight);
+
+        // when/then
+        assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
+            .isInstanceOf(GasLiftValidationException.class)
+            .hasMessageContaining("no lift that fits");
       }
 
       @Test
       void shouldThrowExceptionForHeightTooLarge() {
-        // given
+        // given - height exceeds any entry in matrix -> empty result
         int frontWidth = 400;
-        int frontHeight = 700; // above MAX_HEIGHT (650)
+        int frontHeight = 700;
+        mockGasLiftEmpty(frontWidth, frontHeight);
 
         // when/then
-        assertThatThrownBy(() -> GasLiftCalculator.calcGTV(frontWidth, frontHeight))
+        assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
             .isInstanceOf(GasLiftValidationException.class)
-            .hasMessageContaining("Front height is too short or too long");
+            .hasMessageContaining("no lift that fits");
       }
 
       @Test
       void shouldThrowExceptionForEmptyTableCell() {
-        // given - configuration that maps to empty cell in table
-        int frontWidth = 1100; // maps to column 3
-        int frontHeight = 500; // maps to row 4 -> empty cell
+        // given - configuration that maps to empty cell in table (unavailable)
+        int frontWidth = 1100;
+        int frontHeight = 500;
+        mockGasLiftEmpty(frontWidth, frontHeight);
 
         // when/then
-        assertThatThrownBy(() -> GasLiftCalculator.calcGTV(frontWidth, frontHeight))
+        assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
             .isInstanceOf(GasLiftValidationException.class)
             .hasMessageContaining("no lift that fits");
       }
@@ -245,11 +307,12 @@ class GasLiftCalculatorTest {
       @Test
       void shouldThrowExceptionForAnotherEmptyTableCell() {
         // given - another configuration mapping to empty cell
-        int frontWidth = 1000; // maps to column 3
-        int frontHeight = 600; // maps to row 6 -> empty cell
+        int frontWidth = 1000;
+        int frontHeight = 600;
+        mockGasLiftEmpty(frontWidth, frontHeight);
 
         // when/then
-        assertThatThrownBy(() -> GasLiftCalculator.calcGTV(frontWidth, frontHeight))
+        assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
             .isInstanceOf(GasLiftValidationException.class)
             .hasMessageContaining("no lift that fits");
       }
@@ -258,7 +321,7 @@ class GasLiftCalculatorTest {
       @ValueSource(ints = {0, -1, -100})
       void shouldThrowExceptionForNonPositiveWidth(int width) {
         // when/then
-        assertThatThrownBy(() -> GasLiftCalculator.calcGTV(width, 300))
+        assertThatThrownBy(() -> gasLiftCalculator.calcGTV(width, 300))
             .isInstanceOf(GasLiftValidationException.class);
       }
 
@@ -266,7 +329,7 @@ class GasLiftCalculatorTest {
       @ValueSource(ints = {0, -1, -100})
       void shouldThrowExceptionForNonPositiveHeight(int height) {
         // when/then
-        assertThatThrownBy(() -> GasLiftCalculator.calcGTV(400, height))
+        assertThatThrownBy(() -> gasLiftCalculator.calcGTV(400, height))
             .isInstanceOf(GasLiftValidationException.class);
       }
     }
@@ -288,8 +351,13 @@ class GasLiftCalculatorTest {
       })
       void shouldCalculateCorrectLiftConfiguration(int width, int height,
           String expectedModel, int expectedQty, String expectedForce) {
+        // given - extract force from expectedForce (e.g. "60N" -> 60)
+        int forceNewtons = Integer.parseInt(expectedForce.replace("N", ""));
+        when(domainConfigService.findGasLift("GTV", width, height))
+            .thenReturn(Optional.of(new GasLiftResult(expectedQty, forceNewtons)));
+
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(width, height);
+        LiftComponent result = gasLiftCalculator.calcGTV(width, height);
 
         // then
         assertThat(result.getModel()).isEqualTo(expectedModel);
@@ -306,9 +374,11 @@ class GasLiftCalculatorTest {
         // given - minimum valid dimensions
         int frontWidth = 50;
         int frontHeight = 50;
+        when(domainConfigService.findGasLift("GTV", frontWidth, frontHeight))
+            .thenReturn(Optional.of(new GasLiftResult(2, 60)));
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(frontWidth, frontHeight);
 
         // then
         assertThat(result).isNotNull();
@@ -320,9 +390,10 @@ class GasLiftCalculatorTest {
         // given - maximum valid dimensions that have a valid table entry
         int frontWidth = 600;
         int frontHeight = 650;
+        mockGasLift(frontWidth, frontHeight, 2, 150);
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(frontWidth, frontHeight);
 
         // then
         assertThat(result).isNotNull();
@@ -333,9 +404,10 @@ class GasLiftCalculatorTest {
         // given - exactly at column boundary
         int frontWidth = 450;
         int frontHeight = 300;
+        mockGasLift(frontWidth, frontHeight, 2, 60);
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(frontWidth, frontHeight);
 
         // then
         assertThat(result).isNotNull();
@@ -346,9 +418,11 @@ class GasLiftCalculatorTest {
         // given - exactly at row boundary
         int frontWidth = 400;
         int frontHeight = 300;
+        when(domainConfigService.findGasLift("GTV", frontWidth, frontHeight))
+            .thenReturn(Optional.of(new GasLiftResult(2, 60)));
 
         // when
-        LiftComponent result = GasLiftCalculator.calcGTV(frontWidth, frontHeight);
+        LiftComponent result = gasLiftCalculator.calcGTV(frontWidth, frontHeight);
 
         // then
         assertThat(result).isNotNull();

@@ -11,6 +11,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 
 class HangerComponentTest {
 
+  private static final String BLUM_STANDARD = "BLUM_STANDARD";
+
   @Nested
   class Builder {
 
@@ -25,7 +27,7 @@ class HangerComponentTest {
       // when
       HangerComponent component = HangerComponent.builder()
           .category(ComponentCategoryEnum.HANGER.name())
-          .model(HangerModelEnum.BLUM_STANDARD.name())
+          .model(BLUM_STANDARD)
           .quantity(2)
           .priceEntry(priceEntry)
           .totalPrice(new BigDecimal("16.00"))
@@ -58,7 +60,7 @@ class HangerComponentTest {
       // given
       HangerComponent original = HangerComponent.builder()
           .category(ComponentCategoryEnum.HANGER.name())
-          .model(HangerModelEnum.BLUM_STANDARD.name())
+          .model(BLUM_STANDARD)
           .quantity(2)
           .build();
 
@@ -82,7 +84,7 @@ class HangerComponentTest {
       // given
       HangerComponent original = HangerComponent.builder()
           .category(ComponentCategoryEnum.HANGER.name())
-          .model(HangerModelEnum.BLUM_STANDARD.name())
+          .model(BLUM_STANDARD)
           .quantity(2)
           .build();
 
@@ -157,7 +159,7 @@ class HangerComponentTest {
       // given - hanging cabinet typically has 2 hangers
       HangerComponent component = HangerComponent.builder()
           .category(ComponentCategoryEnum.HANGER.name())
-          .model(HangerModelEnum.BLUM_STANDARD.name())
+          .model(BLUM_STANDARD)
           .quantity(2)
           .build();
 

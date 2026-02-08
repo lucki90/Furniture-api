@@ -29,11 +29,11 @@ import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
 import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
 import pl.lucki.furniture_api.domain.board.structure.WreathCalculator;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
@@ -46,6 +46,9 @@ class BoardServiceTest {
 
   @Mock
   private PriceCatalogFacade priceCatalogFacade;
+
+  @Mock
+  private ComponentCatalogService componentCatalogService;
 
   @Spy
   private CabinetStructureCalculator structureCalculator = new CabinetStructureCalculator(
@@ -80,8 +83,8 @@ class BoardServiceTest {
             .boxVeneerColor("red")
             .boxBoardThickness(18)
             .boxColor("white")
-            .boxMaterial(MaterialTypeEnum.CHIPBOARD)
-            .frontMaterial(MaterialTypeEnum.MDF)
+            .boxMaterial("CHIPBOARD")
+            .frontMaterial("MDF")
             .frontColor("white")
             .frontVeneerColor("black") //jest lakierowana wiec nie powinno byc null w odpowiedzi
             .frontBoardThickness(18)

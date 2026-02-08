@@ -12,38 +12,69 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.NavigableMap;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
-import pl.lucki.furniture_api.domain.board.drawer.spec.AntaroSystemSpec;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.DrawerSystemDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+@ExtendWith(MockitoExtension.class)
 class AntaroBlumDrawerCalcTest {
+
+  private static final int MIN_SLIDE_ADJUSTED_DEPTH = 270;
+  private static final NavigableMap<Integer, Integer> SLIDE_LENGTH_MAP;
+
+  static {
+    TreeMap<Integer, Integer> slide = new TreeMap<>();
+    slide.put(300, 270);
+    slide.put(350, 300);
+    slide.put(400, 350);
+    slide.put(450, 400);
+    slide.put(500, 450);
+    slide.put(550, 500);
+    slide.put(600, 550);
+    slide.put(650, 600);
+    slide.put(Integer.MAX_VALUE, 650);
+    SLIDE_LENGTH_MAP = Collections.unmodifiableNavigableMap(slide);
+  }
+
+  @Mock
+  private DomainConfigService domainConfigService;
 
   private AntaroBlumDrawerCalc calculator;
 
   @BeforeEach
   void setUp() {
-    calculator = new AntaroBlumDrawerCalc();
+    when(domainConfigService.getSlideLengthMap("ANTARO")).thenReturn(SLIDE_LENGTH_MAP);
+    when(domainConfigService.getDrawerSystem("ANTARO"))
+        .thenReturn(Optional.of(new DrawerSystemDto("ANTARO", 16, MIN_SLIDE_ADJUSTED_DEPTH, SLIDE_LENGTH_MAP)));
+    calculator = new AntaroBlumDrawerCalc(domainConfigService);
   }
 
   @Nested
@@ -52,16 +83,16 @@ class AntaroBlumDrawerCalcTest {
     @Test
     void constructor_shouldCreateValidInstance() {
       // Act & Assert
-      assertDoesNotThrow(() -> new AntaroBlumDrawerCalc());
+      assertDoesNotThrow(() -> new AntaroBlumDrawerCalc(domainConfigService));
     }
 
     @Test
     void constructor_shouldUseAntaroSystemSpec() {
       // The calculator should use AntaroSystemSpec values
       // We verify this indirectly through slide length calculation
-      AntaroBlumDrawerCalc calc = new AntaroBlumDrawerCalc();
+      AntaroBlumDrawerCalc calc = new AntaroBlumDrawerCalc(domainConfigService);
 
-      // AntaroSystemSpec has MIN_SLIDE_ADJUSTED_DEPTH = 270
+      // MIN_SLIDE_ADJUSTED_DEPTH = 270
       // So internalDepth = 273 (273 - 3 = 270) should be the minimum valid depth
       assertDoesNotThrow(() -> calc.drawerSlideLength(273));
     }
@@ -93,7 +124,7 @@ class AntaroBlumDrawerCalcTest {
     @Test
     void drawerSlideLength_atMinimumValidDepth_shouldReturnMinSlide() {
       // Antaro min adjusted depth is 270, so internal depth = 273 (273 - 3 = 270)
-      int minInternalDepth = AntaroSystemSpec.INSTANCE.getMinSlideAdjustedDepth() + 3;
+      int minInternalDepth = MIN_SLIDE_ADJUSTED_DEPTH + 3;
 
       // Act
       int slideLength = calculator.drawerSlideLength(minInternalDepth);
@@ -197,7 +228,7 @@ class AntaroBlumDrawerCalcTest {
           .toList();
 
       for (BoardDto board : drawerBoards) {
-        assertEquals(MaterialTypeEnum.CHIPBOARD.name(), board.getMaterial(),
+        assertEquals("CHIPBOARD", board.getMaterial(),
             "Drawer board " + board.getBoardName() + " should be CHIPBOARD");
       }
     }
@@ -294,11 +325,11 @@ class AntaroBlumDrawerCalcTest {
         .build();
 
     MaterialRequest materialRequest = MaterialRequest.builder()
-        .boxMaterial(MaterialTypeEnum.CHIPBOARD)
+        .boxMaterial("CHIPBOARD")
         .boxBoardThickness(18)
         .boxColor("white")
         .boxVeneerColor("oak")
-        .frontMaterial(MaterialTypeEnum.MDF)
+        .frontMaterial("MDF")
         .frontBoardThickness(18)
         .frontColor("white")
         .build();
@@ -317,6 +348,7 @@ class AntaroBlumDrawerCalcTest {
         .componentList(new ArrayList<>())
         .priceCatalogFacade(priceFacade)
         .boardCalculator(boardCalculator)
+        .componentCatalogService(mock(ComponentCatalogService.class))
         .build();
   }
 }

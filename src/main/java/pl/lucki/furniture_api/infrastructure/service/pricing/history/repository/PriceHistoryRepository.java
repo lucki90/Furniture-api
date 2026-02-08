@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.infrastructure.service.pricing.history.repository;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,11 +11,9 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.history.model.Price
 @Repository
 public interface PriceHistoryRepository extends JpaRepository<PriceHistoryEntity, Long> {
 
-  @Query("SELECT h FROM PriceHistoryEntity h WHERE h.category = :category AND h.variantKey = :variantKey ORDER BY h.recordedAt DESC")
-  List<PriceHistoryEntity> findByPriceEntry(@Param("category") String category,
-      @Param("variantKey") String variantKey);
+  @Query("SELECT h FROM PriceHistoryEntity h WHERE h.priceEntryId = :priceEntryId ORDER BY h.recordedAt DESC")
+  List<PriceHistoryEntity> findByPriceEntryId(@Param("priceEntryId") Long priceEntryId);
 
-  @Query("SELECT h FROM PriceHistoryEntity h WHERE h.category = :category AND h.variantKey = :variantKey ORDER BY h.recordedAt DESC LIMIT 1")
-  PriceHistoryEntity findLatestByPriceEntry(@Param("category") String category,
-      @Param("variantKey") String variantKey);
+  @Query("SELECT h FROM PriceHistoryEntity h WHERE h.priceEntryId = :priceEntryId ORDER BY h.recordedAt DESC LIMIT 1")
+  Optional<PriceHistoryEntity> findLatestByPriceEntryId(@Param("priceEntryId") Long priceEntryId);
 }

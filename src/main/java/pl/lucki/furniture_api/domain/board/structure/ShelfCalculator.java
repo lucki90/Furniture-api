@@ -2,23 +2,28 @@ package pl.lucki.furniture_api.domain.board.structure;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_NAME;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportComponent;
-import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportModelEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 
 /**
  * Calculator for cabinet shelves. Creates shelf boards and shelf support components.
  */
 @Component
+@RequiredArgsConstructor
 public class ShelfCalculator implements StructurePartCalculator {
 
   private static final int SHELF_SUPPORTS_PER_SHELF = 4;
+  private static final String SHELF_SUPPORT_MODEL_STANDARD = "STANDARD";
+
+  private final ComponentCatalogService componentCatalogService;
 
   @Override
   public void calculate(BoardCalculationContext context) {
@@ -34,10 +39,13 @@ public class ShelfCalculator implements StructurePartCalculator {
   }
 
   private void addShelfSupports(BoardCalculationContext context, int shelfQuantity) {
+    String modelCode = "STANDARD";
+
     context.addComponent(ShelfSupportComponent.builder()
         .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
-        .model(ShelfSupportModelEnum.STANDARD.name())
+        .model(SHELF_SUPPORT_MODEL_STANDARD)
         .quantity(shelfQuantity * SHELF_SUPPORTS_PER_SHELF)
+            .translationKey(getTranslationKey(modelCode))
         .build());
   }
 
@@ -59,9 +67,16 @@ public class ShelfCalculator implements StructurePartCalculator {
           .boardThickness(m.getBoxBoardThickness())
           .color(m.getBoxColor())
           .veneerColor(m.getBoxVeneerColor())
-          .material(m.getBoxMaterial().name())
+          .material(m.getBoxMaterial())
           .boardName(SHELF_NAME.name())
           .build());
     }
   }
+
+  private String getTranslationKey(String modelCode) {
+    return componentCatalogService.getVariant(ComponentCategoryEnum.SHELF_SUPPORT.name(), modelCode)
+        .map(ComponentCatalogService.ComponentVariantDto::translationKey)
+        .orElse(null);
+  }
+
 }

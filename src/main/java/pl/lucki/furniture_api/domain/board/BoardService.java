@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
@@ -17,6 +18,7 @@ import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 /**
@@ -33,6 +35,8 @@ public class BoardService {
   private final BoardPricingService pricingService;
   private final BoardMergeService mergeService;
   private final CabinetRequestValidator validator;
+  private final DrawerCalcFactory drawerCalcFactory;
+  private final ComponentCatalogService componentCatalogService;
 
   /**
    * Calculates all boards needed for a cabinet based on the request.
@@ -61,6 +65,8 @@ public class BoardService {
           .componentList(componentList)
           .priceCatalogFacade(priceCatalogFacade)
           .boardCalculator(calculator)
+          .drawerCalcFactory(drawerCalcFactory)
+          .componentCatalogService(componentCatalogService)
           .build();
 
       // Calculate structural boards (sides, wreaths, shelves, HDF)

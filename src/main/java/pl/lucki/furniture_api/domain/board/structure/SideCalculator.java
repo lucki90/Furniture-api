@@ -31,7 +31,7 @@ public class SideCalculator implements StructurePartCalculator {
         .boardThickness(material.getBoxBoardThickness())
         .color(material.getBoxColor())
         .veneerColor(material.getBoxVeneerColor())
-        .material(material.getBoxMaterial().name())
+        .material(material.getBoxMaterial())
         .build());
   }
 }

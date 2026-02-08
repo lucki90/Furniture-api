@@ -1,8 +1,5 @@
 package pl.lucki.furniture_api.domain.jobs.cutting;
 
-import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.AVAILABLE_SHEET_SIZES;
-import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.CUTTING_LENGTH_FACTOR;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -26,21 +23,28 @@ public class Sheet {
   // Shelf-based state for fast placement
   private List<ShelfSlot> shelves;
 
+  // Configuration from database
+  private final int[][] availableSheetSizes;
+  private final double cuttingLengthFactor;
+
   /**
-   * Creates a new sheet with given dimensions.
+   * Creates a new sheet with given dimensions and configuration.
    */
-  public Sheet(int width, int height, List<RectanglePlacement> placedRectangles) {
+  public Sheet(int width, int height, List<RectanglePlacement> placedRectangles,
+      int[][] availableSheetSizes, double cuttingLengthFactor) {
     this.width = width;
     this.height = height;
     this.placedRectangles = placedRectangles;
     this.shelves = null; // initialized lazily in placeRectangle
+    this.availableSheetSizes = availableSheetSizes;
+    this.cuttingLengthFactor = cuttingLengthFactor;
   }
 
   /**
-   * Factory method for creating new sheets.
+   * Factory method for creating new sheets with configuration.
    */
-  public static Sheet create(int width, int height) {
-    return new Sheet(width, height, new ArrayList<>());
+  public static Sheet create(int width, int height, int[][] availableSheetSizes, double cuttingLengthFactor) {
+    return new Sheet(width, height, new ArrayList<>(), availableSheetSizes, cuttingLengthFactor);
   }
 
   /**
@@ -153,7 +157,7 @@ public class Sheet {
       totalPerimeter += 2 * (w + h);
     }
 
-    return (int) (totalPerimeter * CUTTING_LENGTH_FACTOR);
+    return (int) (totalPerimeter * cuttingLengthFactor);
   }
 
   /**
@@ -247,7 +251,7 @@ public class Sheet {
     int optimalHeight = height;
     int optimalArea = width * height;
 
-    for (int[] size : AVAILABLE_SHEET_SIZES) {
+    for (int[] size : availableSheetSizes) {
       int sheetW = size[0];
       int sheetH = size[1];
       int sheetArea = sheetW * sheetH;

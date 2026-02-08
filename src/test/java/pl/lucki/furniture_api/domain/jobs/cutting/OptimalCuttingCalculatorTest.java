@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.domain.jobs.cutting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -12,19 +13,61 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.jobs.JobCategoryEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class OptimalCuttingCalculatorTest {
+
+  // Default sheet configuration values (matching DB defaults)
+  private static final int MAX_SHEET_WIDTH = 2070;
+  private static final int MAX_SHEET_LENGTH = 2800;
+  private static final int HALF_SHEET_WIDTH = 1035;
+  private static final int HALF_SHEET_LENGTH = 1400;
+  private static final int MM_IN_METER = 1000;
+  private static final double CUTTING_LENGTH_FACTOR = 0.55;
+  private static final int CUTTING_THICKNESS_THRESHOLD = 20;
+
+  private static final int[][] AVAILABLE_SHEET_SIZES = {
+      {MAX_SHEET_WIDTH, MAX_SHEET_LENGTH},
+      {HALF_SHEET_WIDTH, MAX_SHEET_LENGTH},
+      {MAX_SHEET_WIDTH, HALF_SHEET_LENGTH},
+      {HALF_SHEET_WIDTH, HALF_SHEET_LENGTH}
+  };
+
+  @Mock
+  private SheetConfigProvider sheetConfigProvider;
+
+  @Mock
+  private pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService jobCatalogService;
 
   private OptimalCuttingCalculator calculator;
 
   @BeforeEach
   void setUp() {
-    calculator = new OptimalCuttingCalculator();
+    when(sheetConfigProvider.getMaxSheetWidth()).thenReturn(MAX_SHEET_WIDTH);
+    when(sheetConfigProvider.getMaxSheetLength()).thenReturn(MAX_SHEET_LENGTH);
+    when(sheetConfigProvider.getHalfSheetWidth()).thenReturn(HALF_SHEET_WIDTH);
+    when(sheetConfigProvider.getHalfSheetLength()).thenReturn(HALF_SHEET_LENGTH);
+    when(sheetConfigProvider.getMmInMeter()).thenReturn(MM_IN_METER);
+    when(sheetConfigProvider.getCuttingLengthFactor()).thenReturn(CUTTING_LENGTH_FACTOR);
+    when(sheetConfigProvider.getAvailableSheetSizes()).thenReturn(AVAILABLE_SHEET_SIZES);
+    when(sheetConfigProvider.getCuttingThicknessThreshold()).thenReturn(CUTTING_THICKNESS_THRESHOLD);
+
+    calculator = new OptimalCuttingCalculator(sheetConfigProvider, jobCatalogService);
+  }
+
+  private Sheet createTestSheet(int width, int height) {
+    return Sheet.create(width, height, AVAILABLE_SHEET_SIZES, CUTTING_LENGTH_FACTOR);
   }
 
   @Nested
@@ -271,11 +314,11 @@ class OptimalCuttingCalculatorTest {
     @Test
     void shouldCalculateTotalCuttingLength() {
       // given
-      Sheet sheet1 = new Sheet(2070, 2800, new ArrayList<>());
+      Sheet sheet1 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
       sheet1.placeRectangle(new Rectangle(1000, 1000));
       sheet1.placeRectangle(new Rectangle(1000, 1000));
 
-      Sheet sheet2 = new Sheet(2070, 2800, new ArrayList<>());
+      Sheet sheet2 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
       sheet2.placeRectangle(new Rectangle(500, 500));
 
       List<Sheet> usedSheets = List.of(sheet1, sheet2);
@@ -291,7 +334,7 @@ class OptimalCuttingCalculatorTest {
     @Test
     void shouldCalculateTotalCuttingLengthForComplexLayout() {
       // given
-      Sheet sheet1 = new Sheet(2070, 2800, new ArrayList<>());
+      Sheet sheet1 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
       sheet1.placeRectangle(new Rectangle(700, 700));
       sheet1.placeRectangle(new Rectangle(700, 700));
       sheet1.placeRectangle(new Rectangle(700, 700));
@@ -316,7 +359,7 @@ class OptimalCuttingCalculatorTest {
     @Test
     void shouldCalculateTotalCuttingLengthForTwoRectangles() {
       // given
-      Sheet sheet1 = new Sheet(2070, 2800, new ArrayList<>());
+      Sheet sheet1 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
       sheet1.placeRectangle(new Rectangle(700, 700));
       sheet1.placeRectangle(new Rectangle(400, 400));
 
@@ -345,7 +388,7 @@ class OptimalCuttingCalculatorTest {
     @Test
     void shouldReturnZeroForSheetWithNoRectangles() {
       // given
-      Sheet emptySheet = new Sheet(2070, 2800, new ArrayList<>());
+      Sheet emptySheet = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
       List<Sheet> sheets = List.of(emptySheet);
 
       // when
@@ -362,11 +405,11 @@ class OptimalCuttingCalculatorTest {
     @Test
     void shouldCalculateTotalWasteArea() {
       // given
-      Sheet sheet1 = new Sheet(2070, 2800, new ArrayList<>());
+      Sheet sheet1 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
       sheet1.placeRectangle(new Rectangle(1000, 1000));
       sheet1.placeRectangle(new Rectangle(1000, 1000));
 
-      Sheet sheet2 = new Sheet(2070, 2800, new ArrayList<>());
+      Sheet sheet2 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
       sheet2.placeRectangle(new Rectangle(500, 500));
 
       List<Sheet> usedSheets = List.of(sheet1, sheet2);
@@ -394,7 +437,7 @@ class OptimalCuttingCalculatorTest {
     @Test
     void shouldReturnFullSheetAreaForSheetWithNoRectangles() {
       // given
-      Sheet emptySheet = new Sheet(1000, 2000, new ArrayList<>());
+      Sheet emptySheet = createTestSheet(1000, 2000);
       List<Sheet> sheets = List.of(emptySheet);
 
       // when
@@ -497,7 +540,7 @@ class OptimalCuttingCalculatorTest {
       // then - sheet should be optimized to smaller size
       Sheet sheet = sheets.get(0);
       assertThat(sheet.getWidth() * sheet.getHeight())
-          .isLessThan(SheetConstants.MAX_SHEET_WIDTH * SheetConstants.MAX_SHEET_LENGTH);
+          .isLessThan(MAX_SHEET_WIDTH * MAX_SHEET_LENGTH);
     }
   }
 

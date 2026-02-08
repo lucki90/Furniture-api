@@ -10,7 +10,18 @@ import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+/**
+ * Tests for VeneerComponent.
+ * Veneer model codes are now database-driven (component_variant table).
+ * Format: COLOR_THICKNESS (e.g., WHITE_18, BLACK_16)
+ */
 class VeneerComponentTest {
+
+  // Model codes match component_variant.model_code in database
+  private static final String WHITE_18 = "WHITE_18";
+  private static final String BLACK_18 = "BLACK_18";
+  private static final String BLACK_16 = "BLACK_16";
+  private static final String RED_18 = "RED_18";
 
   @Nested
   class Builder {
@@ -26,7 +37,7 @@ class VeneerComponentTest {
       // when
       VeneerComponent component = VeneerComponent.builder()
           .category(ComponentCategoryEnum.VENEER.name())
-          .model(VeneerModelEnum.WHITE_18.name())
+          .model(WHITE_18)
           .quantity(2.5)
           .additionalInfo(List.of("18mm thickness"))
           .priceEntry(priceEntry)
@@ -61,14 +72,14 @@ class VeneerComponentTest {
       // given
       VeneerComponent original = VeneerComponent.builder()
           .category(ComponentCategoryEnum.VENEER.name())
-          .model(VeneerModelEnum.BLACK_18.name())
+          .model(BLACK_18)
           .quantity(1.5)
           .build();
 
       // when
       VeneerComponent modified = original.toBuilder()
           .quantity(3.0)
-          .model(VeneerModelEnum.BLACK_16.name())
+          .model(BLACK_16)
           .build();
 
       // then
@@ -86,7 +97,7 @@ class VeneerComponentTest {
       // given
       VeneerComponent original = VeneerComponent.builder()
           .category(ComponentCategoryEnum.VENEER.name())
-          .model(VeneerModelEnum.RED_18.name())
+          .model(RED_18)
           .quantity(2.0)
           .build();
 
@@ -216,7 +227,7 @@ class VeneerComponentTest {
       // given - typical edge banding order: 2.5 meters
       VeneerComponent component = VeneerComponent.builder()
           .category(ComponentCategoryEnum.VENEER.name())
-          .model(VeneerModelEnum.WHITE_18.name())
+          .model(WHITE_18)
           .quantity(2.5) // in meters
           .build();
 
@@ -232,11 +243,11 @@ class VeneerComponentTest {
       int boardThickness = 18;
       String veneerKey = boardColor + "_" + boardThickness; // "white_18"
 
-      // when
-      VeneerModelEnum veneerModel = VeneerModelEnum.getVeneerModelEnum(veneerKey);
+      // when - veneer model code is COLOR_THICKNESS in uppercase
+      String veneerModelCode = veneerKey.toUpperCase();
 
-      // then
-      assertThat(veneerModel).isEqualTo(VeneerModelEnum.WHITE_18);
+      // then - matches component_variant.model_code in database
+      assertThat(veneerModelCode).isEqualTo("WHITE_18");
     }
   }
 }

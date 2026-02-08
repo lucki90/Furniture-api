@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
+import pl.lucki.furniture_api.domain.material.model.constants.MaterialCode;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 
 /**
@@ -17,7 +17,6 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 public class BackPanelCalculator implements StructurePartCalculator {
 
   private static final String DEFAULT_HDF_COLOR = "white";
-
   @Override
   public void calculate(BoardCalculationContext context) {
     CabinetRequest cabinetRequest = context.cabinetRequest();
@@ -34,7 +33,7 @@ public class BackPanelCalculator implements StructurePartCalculator {
         .sideY(calculator.backWidthHDF(cabinetRequest))
         .boardThickness(HDF_THICKNESS.getDistance())
         .color(DEFAULT_HDF_COLOR)
-        .material(MaterialTypeEnum.HDF.name())
+        .material(MaterialCode.BOARD_HDF)
         .boardName(HDF_NAME.name())
         .build());
   }

@@ -1,9 +1,5 @@
 package pl.lucki.furniture_api.domain.jobs.cutting;
 
-import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.MAX_SHEET_LENGTH;
-import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.MAX_SHEET_WIDTH;
-import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.MM_IN_METER;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -13,12 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.jobs.JobCategoryEnum;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
@@ -32,7 +30,11 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class OptimalCuttingCalculator {
+
+  private final SheetConfigProvider sheetConfigProvider;
+  private final JobCatalogService jobCatalogService;
 
   private static final int SQ_MM_IN_SQ_METER = 1_000_000;
   private static final int PRICE_SCALE = 6;
@@ -89,15 +91,23 @@ public class OptimalCuttingCalculator {
     int totalCuttingLength = calculateTotalCuttingLength(usedSheets);
     // zaokraglenie w gore do pelnego metra - tak licza hurtownie
     double totalCuttingInMeters = BigDecimal.valueOf(totalCuttingLength)
-        .divide(BigDecimal.valueOf(MM_IN_METER), 0, RoundingMode.CEILING)
+        .divide(BigDecimal.valueOf(sheetConfigProvider.getMmInMeter()), 0, RoundingMode.CEILING)
         .doubleValue();
 
-    CuttingTypeEnum cuttingTypeEnum = CuttingTypeEnum.getByBoardThickness(key.boardThickness());
+    CuttingTypeEnum cuttingTypeEnum = CuttingTypeEnum.getByBoardThickness(
+        key.boardThickness(), sheetConfigProvider.getCuttingThicknessThreshold());
     CuttingDisplayInfo cuttingInfo = new CuttingDisplayInfo(key.boardThickness(), key.color(), key.material());
 
+    String jobCode = JobCategoryEnum.BOARD_CUTTING.name();
+    String variantCode = cuttingTypeEnum.name();
+    String translationKey = jobCatalogService.getVariant(jobCode, variantCode)
+        .map(JobCatalogService.JobVariantDto::translationKey)
+        .orElse(null);
+
     return CuttingDto.builder()
-        .category(JobCategoryEnum.BOARD_CUTTING.name())
-        .type(cuttingTypeEnum.name())
+        .category(jobCode)
+        .type(variantCode)
+        .translationKey(translationKey)
         .quantity(totalCuttingInMeters)
         .additionalInfo(cuttingInfo.toTranslationKeys())
         .thickness(key.boardThickness())
@@ -200,7 +210,11 @@ public class OptimalCuttingCalculator {
   }
 
   private boolean createNewSheetAndPlace(Rectangle rectangle, List<Sheet> sheets) {
-    Sheet newSheet = new Sheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH, new ArrayList<>());
+    Sheet newSheet = Sheet.create(
+        sheetConfigProvider.getMaxSheetWidth(),
+        sheetConfigProvider.getMaxSheetLength(),
+        sheetConfigProvider.getAvailableSheetSizes(),
+        sheetConfigProvider.getCuttingLengthFactor());
     if (newSheet.placeRectangle(rectangle)) {
       sheets.add(newSheet);
       return true;

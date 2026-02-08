@@ -16,10 +16,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PriceEntryDto {
 
-  private String category;
-  private String variantKey;
+  private Long id;
   private BigDecimal price;
   private String unit;
+  private String currency;
 
   @JsonIgnore
   private String sourceUrl;
@@ -52,13 +52,20 @@ public class PriceEntryDto {
       return empty();
     }
     return PriceEntryDto.builder()
-        .category(entity.getCategory())
-        .variantKey(entity.getVariantKey())
-        .price(entity.getPrice())
+        .id(entity.getId())
+        .price(entity.getCurrentPrice())
         .unit(entity.getUnit())
+        .currency(entity.getCurrency())
         .sourceUrl(entity.getSourceUrl())
         .urlSelector(entity.getUrlSelector())
         .isActive(entity.getIsActive())
         .build();
+  }
+
+  /**
+   * Gets price (alias for backwards compatibility).
+   */
+  public BigDecimal getPrice() {
+    return price;
   }
 }

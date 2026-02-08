@@ -25,7 +25,7 @@ public abstract class ComponentDto implements Comparable<ComponentDto> {
   private String model;
   private String info;
   private PriceEntryDto priceEntry;
-
+  private String translationKey;
   private List<String> additionalInfo;
 
   @Builder.Default

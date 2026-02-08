@@ -1,155 +1,121 @@
 package pl.lucki.furniture_api.infrastructure.service.pricing.catalog;
 
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.domain.material.repository.BoardVariantRepository;
+import pl.lucki.furniture_api.infrastructure.service.component.repository.ComponentVariantRepository;
+import pl.lucki.furniture_api.infrastructure.service.job.repository.JobVariantRepository;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.JobPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryId;
 
 /**
- * Main facade for price catalog operations. Provides type-safe methods for price lookups.
+ * Main facade for price catalog operations. Provides methods for price lookups by ID
+ * and convenience methods using type-safe keys (BoardPriceKey, ComponentPriceKey, JobPriceKey).
+ *
+ * Prices are accessed via price_entry_id from variant tables
+ * (board_variant, veneer_variant, component_variant, job_variant).
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class PriceCatalogFacade {
 
-  private final PriceCatalogService priceCatalogService;
+  private static final Long SYSTEM_USER_ID = 1L;
 
-  // ==================== Type-safe getters ====================
+  private final PriceCatalogService priceCatalogService;
+  private final BoardVariantRepository boardVariantRepository;
+  private final ComponentVariantRepository componentVariantRepository;
+  private final JobVariantRepository jobVariantRepository;
 
   /**
-   * Gets price for a board.
+   * Gets price entry by ID.
+   */
+  public Optional<PriceEntryDto> getPrice(Long priceEntryId) {
+    return priceCatalogService.findById(priceEntryId);
+  }
+
+  /**
+   * Gets price for a board based on material, thickness, color, and varnish status.
+   * Uses system user for lookups (default prices).
+   * Looks up the board_variant table to find the price_entry_id.
    */
   public Optional<PriceEntryDto> getPrice(BoardPriceKey key) {
-    return priceCatalogService.findPrice(key.toCategory(), key.toVariantKey());
+    return boardVariantRepository.findByMaterialCodeAndParams(
+            key.material(),
+            key.thickness(),
+            key.color(),
+            key.varnished(),
+            SYSTEM_USER_ID)
+        .flatMap(variant -> priceCatalogService.findById(variant.getPriceEntryId()));
   }
 
   /**
-   * Gets price for a component.
+   * Gets price for a board for a specific user.
+   * First checks user's own variants, then falls back to system variants.
+   */
+  public Optional<PriceEntryDto> getPrice(BoardPriceKey key, Long userId) {
+    // First try user's own variant
+    if (userId != null && !userId.equals(SYSTEM_USER_ID)) {
+      var userVariant = boardVariantRepository.findByMaterialCodeAndParams(
+          key.material(),
+          key.thickness(),
+          key.color(),
+          key.varnished(),
+          userId);
+      if (userVariant.isPresent()) {
+        return priceCatalogService.findById(userVariant.get().getPriceEntryId());
+      }
+    }
+    // Fall back to system variant
+    return getPrice(key);
+  }
+
+  /**
+   * Gets price for a component based on category and model.
+   * Looks up the component_variant table to find the price_entry_id.
    */
   public Optional<PriceEntryDto> getPrice(ComponentPriceKey key) {
-    return priceCatalogService.findPrice(key.toCategory(), key.toVariantKey());
+    return componentVariantRepository.findByComponentCodeAndModelCode(
+            key.category().name(),
+            key.model())
+        .flatMap(variant -> priceCatalogService.findById(variant.getPriceEntryId()));
   }
 
   /**
-   * Gets price for a job.
+   * Gets price for a job based on category and type.
+   * Looks up the job_variant table to find the price_entry_id.
    */
   public Optional<PriceEntryDto> getPrice(JobPriceKey key) {
-    return priceCatalogService.findPrice(key.toCategory(), key.toVariantKey());
-  }
-
-  // ==================== Batch operations ====================
-
-  /**
-   * Batch lookup for board prices.
-   */
-  public Map<BoardPriceKey, PriceEntryDto> getPrices(Set<BoardPriceKey> keys) {
-    if (keys.isEmpty()) {
-      return Map.of();
-    }
-
-    Set<PriceEntryId> ids = keys.stream()
-        .map(k -> new PriceEntryId(k.toCategory(), k.toVariantKey()))
-        .collect(Collectors.toSet());
-
-    Map<String, PriceEntryDto> resultMap = priceCatalogService.findPricesBatch(ids);
-
-    Map<BoardPriceKey, PriceEntryDto> priceMap = new HashMap<>();
-    for (BoardPriceKey key : keys) {
-      String lookupKey = key.toCategory() + ":" + key.toVariantKey();
-      PriceEntryDto price = resultMap.get(lookupKey);
-      if (price != null) {
-        priceMap.put(key, price);
-      }
-    }
-    return priceMap;
+    return jobVariantRepository.findByJobCodeAndVariantCode(
+            key.category().name(),
+            key.type())
+        .flatMap(variant -> priceCatalogService.findById(variant.getPriceEntryId()));
   }
 
   /**
-   * Batch lookup for component prices.
+   * Gets price entry by ID or returns empty DTO if not found.
    */
-  public Map<ComponentPriceKey, PriceEntryDto> getComponentPrices(Set<ComponentPriceKey> keys) {
-    if (keys.isEmpty()) {
-      return Map.of();
-    }
-
-    Set<PriceEntryId> ids = keys.stream()
-        .map(k -> new PriceEntryId(k.toCategory(), k.toVariantKey()))
-        .collect(Collectors.toSet());
-
-    Map<String, PriceEntryDto> resultMap = priceCatalogService.findPricesBatch(ids);
-
-    Map<ComponentPriceKey, PriceEntryDto> priceMap = new HashMap<>();
-    for (ComponentPriceKey key : keys) {
-      String lookupKey = key.toCategory() + ":" + key.toVariantKey();
-      PriceEntryDto price = resultMap.get(lookupKey);
-      if (price != null) {
-        priceMap.put(key, price);
-      }
-    }
-    return priceMap;
+  public PriceEntryDto getPriceOrEmpty(Long priceEntryId) {
+    return priceCatalogService.getById(priceEntryId);
   }
 
   /**
-   * Batch lookup for job prices.
+   * Batch lookup for prices by IDs.
    */
-  public Map<JobPriceKey, PriceEntryDto> getJobPrices(Set<JobPriceKey> keys) {
-    if (keys.isEmpty()) {
-      return Map.of();
-    }
-
-    Set<PriceEntryId> ids = keys.stream()
-        .map(k -> new PriceEntryId(k.toCategory(), k.toVariantKey()))
-        .collect(Collectors.toSet());
-
-    Map<String, PriceEntryDto> resultMap = priceCatalogService.findPricesBatch(ids);
-
-    Map<JobPriceKey, PriceEntryDto> priceMap = new HashMap<>();
-    for (JobPriceKey key : keys) {
-      String lookupKey = key.toCategory() + ":" + key.toVariantKey();
-      PriceEntryDto price = resultMap.get(lookupKey);
-      if (price != null) {
-        priceMap.put(key, price);
-      }
-    }
-    return priceMap;
-  }
-
-  // ==================== Generic lookups ====================
-
-  /**
-   * Generic price lookup by category and variant key strings. Use when type-safe keys are not applicable.
-   */
-  public Optional<PriceEntryDto> findPrice(String category, String variantKey) {
-    return priceCatalogService.findPrice(category, variantKey);
+  public Map<Long, PriceEntryDto> getPrices(List<Long> priceEntryIds) {
+    return priceCatalogService.findPricesBatch(priceEntryIds);
   }
 
   /**
-   * Fallback lookup by variant key only (used when category is unknown). Searches across all categories for a matching
-   * variant key.
+   * Gets all active price entries.
    */
-  public Optional<PriceEntryDto> getPriceByVariantKey(String variantKey) {
-    return priceCatalogService.findByVariantKey(variantKey);
-  }
-
-  // ==================== Legacy compatibility ====================
-
-  /**
-   * Legacy method for backward compatibility. Use type-safe methods instead.
-   *
-   * @deprecated Use getPrice(BoardPriceKey), getPrice(ComponentPriceKey), or getPrice(JobPriceKey) instead.
-   */
-  @Deprecated
-  public PriceEntryDto getScrapedElementById(String category, String variantKey) {
-    return priceCatalogService.getPrice(category, variantKey);
+  public List<PriceEntryDto> getAllActive() {
+    return priceCatalogService.findAllActive();
   }
 }

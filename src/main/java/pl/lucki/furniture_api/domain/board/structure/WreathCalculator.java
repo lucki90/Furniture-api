@@ -47,7 +47,7 @@ public class WreathCalculator implements StructurePartCalculator {
         .boardThickness(m.getBoxBoardThickness())
         .color(m.getBoxColor())
         .veneerColor(m.getBoxVeneerColor())
-        .material(m.getBoxMaterial().name())
+        .material(m.getBoxMaterial())
         .boardName(WREATH_NAME.name())
         .build());
   }
@@ -66,7 +66,7 @@ public class WreathCalculator implements StructurePartCalculator {
         .boardThickness(m.getBoxBoardThickness())
         .color(m.getBoxColor())
         .veneerColor(m.getBoxVeneerColor())
-        .material(m.getBoxMaterial().name())
+        .material(m.getBoxMaterial())
         .boardName(TOP_WREATH_NAME.name())
         .build());
   }

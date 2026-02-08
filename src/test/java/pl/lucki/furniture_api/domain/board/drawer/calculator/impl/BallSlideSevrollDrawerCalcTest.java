@@ -12,38 +12,83 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.NavigableMap;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
-import pl.lucki.furniture_api.domain.board.drawer.spec.SevrollBallSystemSpec;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.DrawerSystemDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
+@ExtendWith(MockitoExtension.class)
 class BallSlideSevrollDrawerCalcTest {
+
+  private static final int SEVROLL_MIN_SLIDE_ADJUSTED_DEPTH = 250;
+  private static final int ANTARO_MIN_SLIDE_ADJUSTED_DEPTH = 270;
+  private static final NavigableMap<Integer, Integer> SEVROLL_SLIDE_LENGTH_MAP;
+  private static final NavigableMap<Integer, Integer> ANTARO_SLIDE_LENGTH_MAP;
+
+  static {
+    TreeMap<Integer, Integer> sevrollSlide = new TreeMap<>();
+    sevrollSlide.put(300, 250);
+    sevrollSlide.put(350, 300);
+    sevrollSlide.put(400, 350);
+    sevrollSlide.put(450, 400);
+    sevrollSlide.put(500, 450);
+    sevrollSlide.put(550, 500);
+    sevrollSlide.put(600, 550);
+    sevrollSlide.put(650, 600);
+    sevrollSlide.put(Integer.MAX_VALUE, 650);
+    SEVROLL_SLIDE_LENGTH_MAP = Collections.unmodifiableNavigableMap(sevrollSlide);
+
+    TreeMap<Integer, Integer> antaroSlide = new TreeMap<>();
+    antaroSlide.put(300, 270);
+    antaroSlide.put(350, 300);
+    antaroSlide.put(400, 350);
+    antaroSlide.put(450, 400);
+    antaroSlide.put(500, 450);
+    antaroSlide.put(550, 500);
+    antaroSlide.put(600, 550);
+    antaroSlide.put(650, 600);
+    antaroSlide.put(Integer.MAX_VALUE, 650);
+    ANTARO_SLIDE_LENGTH_MAP = Collections.unmodifiableNavigableMap(antaroSlide);
+  }
+
+  @Mock
+  private DomainConfigService domainConfigService;
 
   private BallSlideSevrollDrawerCalc calculator;
 
   @BeforeEach
   void setUp() {
-    calculator = new BallSlideSevrollDrawerCalc();
+    when(domainConfigService.getSlideLengthMap("SEVROLL_BALL")).thenReturn(SEVROLL_SLIDE_LENGTH_MAP);
+    when(domainConfigService.getDrawerSystem("SEVROLL_BALL"))
+        .thenReturn(Optional.of(new DrawerSystemDto("SEVROLL_BALL", 18, SEVROLL_MIN_SLIDE_ADJUSTED_DEPTH, SEVROLL_SLIDE_LENGTH_MAP)));
+    calculator = new BallSlideSevrollDrawerCalc(domainConfigService);
   }
 
   @Nested
@@ -52,15 +97,15 @@ class BallSlideSevrollDrawerCalcTest {
     @Test
     void constructor_shouldCreateValidInstance() {
       // Act & Assert
-      assertDoesNotThrow(() -> new BallSlideSevrollDrawerCalc());
+      assertDoesNotThrow(() -> new BallSlideSevrollDrawerCalc(domainConfigService));
     }
 
     @Test
     void constructor_shouldUseSevrollBallSystemSpec() {
       // The calculator should use SevrollBallSystemSpec values
-      // SevrollBallSystemSpec has MIN_SLIDE_ADJUSTED_DEPTH = 250
+      // SEVROLL_MIN_SLIDE_ADJUSTED_DEPTH = 250
       // So internalDepth = 253 (253 - 3 = 250) should be the minimum valid depth
-      BallSlideSevrollDrawerCalc calc = new BallSlideSevrollDrawerCalc();
+      BallSlideSevrollDrawerCalc calc = new BallSlideSevrollDrawerCalc(domainConfigService);
       assertDoesNotThrow(() -> calc.drawerSlideLength(253));
     }
   }
@@ -91,7 +136,7 @@ class BallSlideSevrollDrawerCalcTest {
     @Test
     void drawerSlideLength_atMinimumValidDepth_shouldReturnMinSlide() {
       // Sevroll min adjusted depth is 250, so internal depth = 253 (253 - 3 = 250)
-      int minInternalDepth = SevrollBallSystemSpec.INSTANCE.getMinSlideAdjustedDepth() + 3;
+      int minInternalDepth = SEVROLL_MIN_SLIDE_ADJUSTED_DEPTH + 3;
 
       // Act
       int slideLength = calculator.drawerSlideLength(minInternalDepth);
@@ -110,10 +155,13 @@ class BallSlideSevrollDrawerCalcTest {
 
     @Test
     void sevrollShouldSupportSmallerDepthThanAntaro() {
-      // Sevroll: min internal depth = 253 (250 + 3)
-      // Antaro: min internal depth = 273 (270 + 3)
-      BallSlideSevrollDrawerCalc sevroll = new BallSlideSevrollDrawerCalc();
-      AntaroBlumDrawerCalc antaro = new AntaroBlumDrawerCalc();
+      // Setup Antaro mock
+      when(domainConfigService.getSlideLengthMap("ANTARO")).thenReturn(ANTARO_SLIDE_LENGTH_MAP);
+      when(domainConfigService.getDrawerSystem("ANTARO"))
+          .thenReturn(Optional.of(new DrawerSystemDto("ANTARO", 16, ANTARO_MIN_SLIDE_ADJUSTED_DEPTH, ANTARO_SLIDE_LENGTH_MAP)));
+
+      BallSlideSevrollDrawerCalc sevroll = new BallSlideSevrollDrawerCalc(domainConfigService);
+      AntaroBlumDrawerCalc antaro = new AntaroBlumDrawerCalc(domainConfigService);
 
       // 260 should work for Sevroll but not for Antaro
       assertAll(
@@ -227,7 +275,7 @@ class BallSlideSevrollDrawerCalcTest {
           .findFirst()
           .orElseThrow();
 
-      assertEquals(MaterialTypeEnum.CHIPBOARD.name(), baseBoard.getMaterial());
+      assertEquals("CHIPBOARD", baseBoard.getMaterial());
     }
 
     @Test
@@ -374,11 +422,11 @@ class BallSlideSevrollDrawerCalcTest {
         .build();
 
     MaterialRequest materialRequest = MaterialRequest.builder()
-        .boxMaterial(MaterialTypeEnum.CHIPBOARD)
+        .boxMaterial("CHIPBOARD")
         .boxBoardThickness(18)
         .boxColor("white")
         .boxVeneerColor("oak")
-        .frontMaterial(MaterialTypeEnum.MDF)
+        .frontMaterial("MDF")
         .frontBoardThickness(18)
         .frontColor("white")
         .build();
@@ -397,6 +445,7 @@ class BallSlideSevrollDrawerCalcTest {
         .componentList(new ArrayList<>())
         .priceCatalogFacade(priceFacade)
         .boardCalculator(boardCalculator)
+        .componentCatalogService(mock(ComponentCatalogService.class))
         .build();
   }
 
@@ -425,11 +474,11 @@ class BallSlideSevrollDrawerCalcTest {
         .build();
 
     MaterialRequest materialRequest = MaterialRequest.builder()
-        .boxMaterial(MaterialTypeEnum.CHIPBOARD)
+        .boxMaterial("CHIPBOARD")
         .boxBoardThickness(18)
         .boxColor("white")
         .boxVeneerColor("oak")
-        .frontMaterial(MaterialTypeEnum.MDF)
+        .frontMaterial("MDF")
         .frontBoardThickness(18)
         .frontColor("white")
         .build();
@@ -448,6 +497,7 @@ class BallSlideSevrollDrawerCalcTest {
         .componentList(new ArrayList<>())
         .priceCatalogFacade(priceFacade)
         .boardCalculator(boardCalculator)
+        .componentCatalogService(mock(ComponentCatalogService.class))
         .build();
   }
 }

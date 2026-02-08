@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 
 @Data
 @Builder
@@ -14,12 +13,12 @@ import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 @EqualsAndHashCode
 public class MaterialRequest {
 
-  private MaterialTypeEnum boxMaterial;
+  private String boxMaterial;
   private int boxBoardThickness;
   private String boxColor;
   private String boxVeneerColor;
 
-  private MaterialTypeEnum frontMaterial;
+  private String frontMaterial;
   private int frontBoardThickness;
   private String frontColor;
   private String frontVeneerColor;

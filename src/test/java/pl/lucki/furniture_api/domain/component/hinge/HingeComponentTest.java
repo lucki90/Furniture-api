@@ -12,6 +12,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 
 class HingeComponentTest {
 
+  private static final String BLUM_STANDARD_QUIET = "BLUM_STANDARD_QUIET";
+
   @Nested
   class Builder {
 
@@ -26,7 +28,7 @@ class HingeComponentTest {
       // when
       HingeComponent component = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(BLUM_STANDARD_QUIET)
           .quantity(4)
           .additionalInfo(List.of("soft close"))
           .priceEntry(priceEntry)
@@ -61,7 +63,7 @@ class HingeComponentTest {
       // given
       HingeComponent original = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(BLUM_STANDARD_QUIET)
           .quantity(2)
           .build();
 
@@ -85,7 +87,7 @@ class HingeComponentTest {
       // given
       HingeComponent original = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(BLUM_STANDARD_QUIET)
           .quantity(3)
           .build();
 

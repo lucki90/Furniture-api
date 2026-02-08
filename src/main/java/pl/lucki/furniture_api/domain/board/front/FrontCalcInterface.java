@@ -78,7 +78,7 @@ public interface FrontCalcInterface {
         .sideY(width)
         .color(materialRequest.getFrontColor())
         .veneerColor(veneerColor)
-        .material(materialRequest.getFrontMaterial().name())
+        .material(materialRequest.getFrontMaterial())
         .varnished(varnishedFront)
         .boardName(boardName.name())
         .build();

@@ -21,21 +21,19 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.feet.FeetComponent;
-import pl.lucki.furniture_api.domain.component.feet.FeetModelEnum;
 import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
-import pl.lucki.furniture_api.domain.component.hanger.HangerModelEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
-import pl.lucki.furniture_api.domain.component.hinge.HingeTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningComponent;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
-import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @Slf4j
@@ -52,6 +50,11 @@ public class ComponentService {
   private static final RoundingMode ROUND_HALF_UP = RoundingMode.HALF_UP;
   private static final RoundingMode ROUND_UP = RoundingMode.CEILING;
 
+  // Component model codes - match component_variant.model_code in database
+  private static final String HINGE_MODEL_BLUM_STANDARD_QUIET = "BLUM_STANDARD_QUIET";
+  private static final String HANGER_MODEL_BLUM_STANDARD = "BLUM_STANDARD";
+  private static final String FEET_MODEL_KITCHEN_STANDARD = "KITCHEN_STANDARD";
+
   private static final java.util.EnumSet<FrontTypeEnum> HINGE_SUPPORTED =
       java.util.EnumSet.of(ONE_DOOR, TWO_DOORS, UPWARDS);
 
@@ -59,6 +62,10 @@ public class ComponentService {
   private static final Map<String, String> CATEGORY_ALIASES = Map.of(
       "sheet_waste", "chipboard"
   );
+
+  private final HingeCalculator hingeCalculator;
+  private final GasLiftCalculator gasLiftCalculator;
+  private final ComponentCatalogService componentCatalogService;
 
   public Set<ComponentDto> getAllComponents(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
       List<ComponentDto> componentList, PriceCatalogFacade priceCatalogFacade) {
@@ -79,12 +86,12 @@ public class ComponentService {
     return componentSet;
   }
 
-  private static void calculateGasLift(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
+  private void calculateGasLift(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
       List<ComponentDto> componentList) {
     if (UPWARDS.equals(cabinetRequest.getFrontType())) {
       boardSet.stream()
           .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.name()))
-          .forEach(boardDto -> componentList.add(GasLiftCalculator.calcGTV(boardDto.getSideY(), boardDto.getSideX())));
+          .forEach(boardDto -> componentList.add(gasLiftCalculator.calcGTV(boardDto.getSideY(), boardDto.getSideX())));
     }
   }
 
@@ -94,7 +101,8 @@ public class ComponentService {
     }
     componentList.add(HangerComponent.builder()
         .category(ComponentCategoryEnum.HANGER.name())
-        .model(HangerModelEnum.BLUM_STANDARD.name())
+        .model(HANGER_MODEL_BLUM_STANDARD)
+        .translationKey(getTranslationKey(ComponentCategoryEnum.HANGER.name(), HANGER_MODEL_BLUM_STANDARD))
         .quantity(HANGERS_QTY)
         .build());
   }
@@ -105,7 +113,8 @@ public class ComponentService {
     }
     componentList.add(FeetComponent.builder()
         .category(ComponentCategoryEnum.FEET.name())
-        .model(FeetModelEnum.KITCHEN_STANDARD.name())
+        .model(FEET_MODEL_KITCHEN_STANDARD)
+        .translationKey(getTranslationKey(ComponentCategoryEnum.FEET.name(), FEET_MODEL_KITCHEN_STANDARD))
         .quantity(FEET_QTY)
         .build());
   }
@@ -127,11 +136,13 @@ public class ComponentService {
       case HANDLE -> componentList.add(OpeningComponent.builder()
           .category(ComponentCategoryEnum.OPENING.name())
           .model(OpeningModelEnum.HANDLE.name())
+          .translationKey(getTranslationKey(ComponentCategoryEnum.OPENING.name(), OpeningModelEnum.HANDLE.name()))
           .quantity(frontsQty)
           .build());
       case CLICK -> componentList.add(OpeningComponent.builder()
           .category(ComponentCategoryEnum.OPENING.name())
           .model(OpeningModelEnum.CLICK.name())
+          .translationKey(getTranslationKey(ComponentCategoryEnum.OPENING.name(), OpeningModelEnum.CLICK.name()))
           .quantity(frontsQty)
           .build());
       case MILLED -> boardSet.stream()
@@ -141,6 +152,7 @@ public class ComponentService {
             componentList.add(OpeningComponent.builder()
                 .category(ComponentCategoryEnum.OPENING.name())
                 .model(OpeningModelEnum.MILLED.name())
+                .translationKey(getTranslationKey(ComponentCategoryEnum.OPENING.name(), OpeningModelEnum.MILLED.name()))
                 // DTO ma double — ustawiamy precyzyjnie wyliczoną długość
                 .quantity(meters.doubleValue())
                 .build());
@@ -170,8 +182,9 @@ public class ComponentService {
           boolean upwards = UPWARDS.equals(cabinetRequest.getFrontType());
           componentList.add(HingeComponent.builder()
               .category(ComponentCategoryEnum.HINGE.name())
-              .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
-              .quantity(boardDto.getQuantity() * HingeCalculator.hingeQuantityCalc(
+              .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
+              .translationKey(getTranslationKey(ComponentCategoryEnum.HINGE.name(), HINGE_MODEL_BLUM_STANDARD_QUIET))
+              .quantity(boardDto.getQuantity() * hingeCalculator.hingeQuantityCalc(
                   upwards ? boardDto.getSideY() : boardDto.getSideX(),
                   upwards ? boardDto.getSideX() : boardDto.getSideY(),
                   cabinetRequest.getMaterialRequest().getFrontBoardThickness(),
@@ -180,17 +193,9 @@ public class ComponentService {
         });
   }
 
-  // Simple cache key record for component pricing
-  private record PriceKey(String category, String model) {
-
-    static PriceKey of(ComponentDto c) {
-      return new PriceKey(c.getCategory(), c.getModel());
-    }
-  }
-
   /**
-   * Assigns price information to components using the price catalog. Uses caching with category aliases and model-based
-   * fallback.
+   * Assigns price information to components using the price catalog.
+   * Uses ComponentPriceKey for type-safe lookups via component_variant table.
    */
   public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(componentSet, "componentSet cannot be null");
@@ -200,8 +205,8 @@ public class ComponentService {
       return;
     }
 
-    Map<PriceKey, PriceEntryDto> cache = new HashMap<>(Math.max(16, componentSet.size()));
-    Map<String, PriceEntryDto> byModelCache = new HashMap<>();
+    // Cache for price lookups by ComponentPriceKey
+    Map<ComponentPriceKey, PriceEntryDto> cache = new HashMap<>(Math.max(16, componentSet.size()));
 
     for (ComponentDto c : componentSet) {
       try {
@@ -211,27 +216,24 @@ public class ComponentService {
           continue;
         }
 
-        // 1) Try direct lookup by (category, model)
-        PriceKey priceKey = PriceKey.of(c);
+        // Try to create ComponentPriceKey and lookup price
+        ComponentPriceKey priceKey = ComponentPriceKey.from(c);
         PriceEntryDto priceEntry = cache.computeIfAbsent(
-            priceKey, k -> priceCatalogFacade.findPrice(k.category(), k.model()).orElse(null)
+            priceKey, k -> priceCatalogFacade.getPrice(k).orElse(null)
         );
 
-        // 2) Try with category alias
+        // If not found, try with category alias (e.g., sheet_waste -> chipboard)
         if (priceEntry == null) {
           String alias = CATEGORY_ALIASES.getOrDefault(c.getCategory(), c.getCategory());
           if (!alias.equals(c.getCategory())) {
-            PriceKey aliasKey = new PriceKey(alias, c.getModel());
-            priceEntry = cache.computeIfAbsent(aliasKey,
-                k -> priceCatalogFacade.findPrice(k.category(), k.model()).orElse(null));
+            try {
+              ComponentPriceKey aliasKey = ComponentPriceKey.fromStrings(alias.toUpperCase(), c.getModel());
+              priceEntry = cache.computeIfAbsent(aliasKey,
+                  k -> priceCatalogFacade.getPrice(k).orElse(null));
+            } catch (IllegalArgumentException ignored) {
+              // Alias is not a valid ComponentCategoryEnum - skip
+            }
           }
-        }
-
-        // 3) Fallback: lookup by model only
-        if (priceEntry == null) {
-          priceEntry = byModelCache.computeIfAbsent(
-              c.getModel(), m -> priceCatalogFacade.getPriceByVariantKey(m).orElse(null)
-          );
         }
 
         // Always set priceEntry (never null for frontend compatibility)
@@ -310,10 +312,13 @@ public class ComponentService {
       long lengthMm = e.getValue();
       if (lengthMm > 0) {
         BigDecimal meters = millimetersToMeters(lengthMm);
+        // Model code format: COLOR_THICKNESS (e.g., WHITE_18, BLACK_16)
+        // Matches component_variant.model_code in database
+        String modelCode = e.getKey().toUpperCase();
         componentList.add(VeneerComponent.builder()
             .category(ComponentCategoryEnum.VENEER.name())
-            .model(VeneerModelEnum.getVeneerModelEnum(e.getKey()).name())
-            // DTO ma double — ustawiamy przeliczoną wartość
+            .model(modelCode)
+            .translationKey(getTranslationKey(ComponentCategoryEnum.VENEER.name(), modelCode))
             .quantity(meters.doubleValue())
             .build());
       }
@@ -323,5 +328,15 @@ public class ComponentService {
   private static BigDecimal millimetersToMeters(long lengthMm) {
     return BigDecimal.valueOf(lengthMm)
         .divide(BigDecimal.valueOf(MM_IN_METER), LENGTH_SCALE, ROUND_HALF_UP);
+  }
+
+  /**
+   * Gets translation key from component catalog for given category and model.
+   * Returns null if not found.
+   */
+  private String getTranslationKey(String componentCode, String modelCode) {
+    return componentCatalogService.getVariant(componentCode, modelCode)
+        .map(ComponentCatalogService.ComponentVariantDto::translationKey)
+        .orElse(null);
   }
 }

@@ -154,7 +154,7 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
         .sideY(width)
         .color(material.getFrontColor())
         .veneerColor(veneerColor)
-        .material(material.getFrontMaterial().name())
+        .material(material.getFrontMaterial())
         .varnished(cabinetRequest.isVarnishedFront())
         .boardName(FRONT_NAME.name())
         .build();

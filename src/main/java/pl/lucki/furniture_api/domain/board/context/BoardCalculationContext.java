@@ -5,8 +5,10 @@ import java.util.Objects;
 import lombok.Builder;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 /**
@@ -30,7 +32,9 @@ public record BoardCalculationContext(
     List<BoardDto> resultBoardList,
     List<ComponentDto> componentList,
     PriceCatalogFacade priceCatalogFacade,
-    CabinetTypeCalcFormulaInterface boardCalculator
+    CabinetTypeCalcFormulaInterface boardCalculator,
+    DrawerCalcFactory drawerCalcFactory,
+    ComponentCatalogService componentCatalogService
 ) {
 
   public BoardCalculationContext {
@@ -39,6 +43,21 @@ public record BoardCalculationContext(
     Objects.requireNonNull(componentList, "componentList cannot be null");
     Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
     Objects.requireNonNull(boardCalculator, "boardCalculator cannot be null");
+    Objects.requireNonNull(componentCatalogService, "componentCatalogService cannot be null");
+    // drawerCalcFactory może być null dla frontów które nie są szufladami
+  }
+
+  /**
+   * Gets translation key for a component variant from the catalog.
+   *
+   * @param componentCode the component category code
+   * @param modelCode     the model code
+   * @return the translation key or null if not found
+   */
+  public String getComponentTranslationKey(String componentCode, String modelCode) {
+    return componentCatalogService.getVariant(componentCode, modelCode)
+        .map(ComponentCatalogService.ComponentVariantDto::translationKey)
+        .orElse(null);
   }
 
   /**

@@ -1,21 +1,20 @@
 package pl.lucki.furniture_api.infrastructure.service.pricing.catalog;
 
 import jakarta.transaction.Transactional;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryEntity;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryId;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.repository.PriceEntryRepository;
 
 /**
- * Service for price catalog CRUD operations.
+ * Service for price catalog CRUD operations. Uses ID-based price entries.
  */
 @Slf4j
 @Service
@@ -25,28 +24,18 @@ public class PriceCatalogService {
   private final PriceEntryRepository priceEntryRepository;
 
   /**
-   * Finds a price entry by category and variant key.
+   * Finds a price entry by ID.
    */
-  //TODO czy tutaj nie powinno byc @Transactional(readOnly = true) ?
-  public Optional<PriceEntryDto> findPrice(String category, String variantKey) {
-    return priceEntryRepository.findByKey(category, variantKey)
+  public Optional<PriceEntryDto> findById(Long id) {
+    return priceEntryRepository.findById(id)
         .map(PriceEntryDto::fromEntity);
   }
 
   /**
-   * Gets a price entry or returns empty DTO if not found.
+   * Gets a price entry by ID or returns empty DTO if not found.
    */
-  public PriceEntryDto getPrice(String category, String variantKey) {
-    return findPrice(category, variantKey).orElse(PriceEntryDto.empty());
-  }
-
-  /**
-   * Finds all prices for a given category.
-   */
-  public List<PriceEntryDto> findByCategory(String category) {
-    return priceEntryRepository.findByCategory(category).stream()
-        .map(PriceEntryDto::fromEntity)
-        .toList();
+  public PriceEntryDto getById(Long id) {
+    return findById(id).orElse(PriceEntryDto.empty());
   }
 
   /**
@@ -59,27 +48,18 @@ public class PriceCatalogService {
   }
 
   /**
-   * Finds a price entry by variant key only (fallback when category is unknown). Returns first match if multiple
-   * entries exist with same variant key.
+   * Batch lookup for prices by IDs - returns map keyed by price entry ID.
    */
-  public Optional<PriceEntryDto> findByVariantKey(String variantKey) {
-    return priceEntryRepository.findByVariantKey(variantKey)
-        .map(PriceEntryDto::fromEntity);
-  }
-
-  /**
-   * Batch lookup for prices - returns map keyed by category:variantKey.
-   */
-  public Map<String, PriceEntryDto> findPricesBatch(Set<PriceEntryId> keys) {
-    if (keys.isEmpty()) {
+  public Map<Long, PriceEntryDto> findPricesBatch(List<Long> ids) {
+    if (ids.isEmpty()) {
       return Map.of();
     }
 
-    List<PriceEntryEntity> entities = priceEntryRepository.findAllById(keys);
+    List<PriceEntryEntity> entities = priceEntryRepository.findActiveByIds(ids);
 
     return entities.stream()
         .collect(Collectors.toMap(
-            e -> e.getCategory() + ":" + e.getVariantKey(),
+            PriceEntryEntity::getId,
             PriceEntryDto::fromEntity
         ));
   }
@@ -88,24 +68,23 @@ public class PriceCatalogService {
    * Updates the price of an existing entry.
    */
   @Transactional
-  public PriceEntryEntity updatePrice(String category, String variantKey, java.math.BigDecimal newPrice) {
-    PriceEntryId id = new PriceEntryId(category, variantKey);
+  public PriceEntryEntity updatePrice(Long id, BigDecimal newPrice) {
     PriceEntryEntity entity = priceEntryRepository.findById(id)
         .orElseThrow(() -> new PriceEntryNotFoundException("Price entry not found: " + id));
 
-    entity.setPrice(newPrice);
+    entity.setCurrentPrice(newPrice);
     return priceEntryRepository.save(entity);
   }
 
   /**
-   * Gets entity for updating (used by scraping).
+   * Gets entity for updating.
    */
-  public Optional<PriceEntryEntity> findEntity(String category, String variantKey) {
-    return priceEntryRepository.findByKey(category, variantKey);
+  public Optional<PriceEntryEntity> findEntity(Long id) {
+    return priceEntryRepository.findById(id);
   }
 
   /**
-   * Saves entity (used by scraping).
+   * Saves entity.
    */
   @Transactional
   public PriceEntryEntity save(PriceEntryEntity entity) {
@@ -113,7 +92,7 @@ public class PriceCatalogService {
   }
 
   /**
-   * Gets all entries (for scraping iteration).
+   * Gets all entries.
    */
   public List<PriceEntryDto> findAll() {
     return priceEntryRepository.findAll().stream()

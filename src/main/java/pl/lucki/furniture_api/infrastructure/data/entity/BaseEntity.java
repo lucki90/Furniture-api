@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.infrastructure.data.entity;
 
 
+import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
 import java.io.Serializable;
@@ -18,7 +19,10 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 public abstract class BaseEntity implements Serializable {
 
   @LastModifiedDate
-  private LocalDateTime updated;
+  @Column(name = "updated_at")
+  private LocalDateTime updatedAt;
+
   @CreationTimestamp
-  private LocalDateTime created;
+  @Column(name = "created_at")
+  private LocalDateTime createdAt;
 }

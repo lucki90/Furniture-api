@@ -2,15 +2,36 @@ package pl.lucki.furniture_api.domain.jobs.cutting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 
 class SheetTest {
 
+  // Default configuration values matching SheetConfigProvider defaults
+  private static final int MAX_SHEET_WIDTH = 2070;
+  private static final int MAX_SHEET_LENGTH = 2800;
+  private static final int HALF_SHEET_WIDTH = 1035;
+  private static final int HALF_SHEET_LENGTH = 1400;
+  private static final double CUTTING_LENGTH_FACTOR = 0.55;
+
+  private static final int[][] AVAILABLE_SHEET_SIZES = {
+      {MAX_SHEET_WIDTH, MAX_SHEET_LENGTH},
+      {HALF_SHEET_WIDTH, MAX_SHEET_LENGTH},
+      {MAX_SHEET_WIDTH, HALF_SHEET_LENGTH},
+      {HALF_SHEET_WIDTH, HALF_SHEET_LENGTH}
+  };
+
+  private Sheet createDefaultSheet() {
+    return Sheet.create(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH, AVAILABLE_SHEET_SIZES, CUTTING_LENGTH_FACTOR);
+  }
+
+  private Sheet createSheet(int width, int height) {
+    return Sheet.create(width, height, AVAILABLE_SHEET_SIZES, CUTTING_LENGTH_FACTOR);
+  }
+
   @Test
   void shouldPlaceRectangleSuccessfully() {
     // given
-    Sheet sheet = new Sheet(2070, 2800, new ArrayList<>());
+    Sheet sheet = createDefaultSheet();
     Rectangle rectangle = new Rectangle(1000, 1000);
     Rectangle rectangle2 = new Rectangle(1000, 1000);
     Rectangle rectangle3 = new Rectangle(2000, 2000);
@@ -39,7 +60,7 @@ class SheetTest {
 
   @Test
   void shouldFailToPlaceRectangleTooLarge() {
-    Sheet sheet = new Sheet(2070, 2800, new ArrayList<>());
+    Sheet sheet = createDefaultSheet();
     Rectangle rectangle = new Rectangle(3000, 3000);
 
     boolean result = sheet.placeRectangle(rectangle);
@@ -50,7 +71,7 @@ class SheetTest {
   @Test
   void shouldCalculateCuttingLengthCorrectly() {
     // given
-    Sheet sheet = new Sheet(2070, 2800, new ArrayList<>());
+    Sheet sheet = createDefaultSheet();
     sheet.placeRectangle(new Rectangle(1000, 1000));
     sheet.placeRectangle(new Rectangle(1000, 1000));
     sheet.optimizeSheetSize();
@@ -68,7 +89,7 @@ class SheetTest {
   @Test
   void shouldCalculateCuttingLengthCorrectly2() {
     // given
-    Sheet sheet = new Sheet(2070, 2800, new ArrayList<>());
+    Sheet sheet = createDefaultSheet();
     sheet.placeRectangle(new Rectangle(500, 500));
     sheet.optimizeSheetSize();
 
@@ -85,20 +106,20 @@ class SheetTest {
   @Test
   void shouldCalculateWasteAreaCorrectly() {
     // given
-    Sheet sheet = new Sheet(2070, 2800, new ArrayList<>());
+    Sheet sheet = createDefaultSheet();
     sheet.placeRectangle(new Rectangle(1000, 1000));
 
     // when
     int wasteArea = sheet.calculateWasteArea();
 
     // then
-    assertThat(wasteArea).isEqualTo((2070 * 2800) - (1000 * 1000));
+    assertThat(wasteArea).isEqualTo((MAX_SHEET_WIDTH * MAX_SHEET_LENGTH) - (1000 * 1000));
   }
 
   @Test
   void shouldRotateRectangleToFit() {
     // given - sheet is 1000 wide, 2000 high
-    Sheet sheet = new Sheet(1000, 2000, new ArrayList<>());
+    Sheet sheet = createSheet(1000, 2000);
     // Rectangle 1500 x 800 - won't fit normally (1500 > 1000 width)
     // but rotated (800 x 1500) will fit
     Rectangle rectangle = new Rectangle(1500, 800);
@@ -114,7 +135,7 @@ class SheetTest {
   @Test
   void shouldOptimizeSheetSizeToSmallest() {
     // given
-    Sheet sheet = new Sheet(2070, 2800, new ArrayList<>());
+    Sheet sheet = createDefaultSheet();
     sheet.placeRectangle(new Rectangle(500, 500));
 
     // when
@@ -122,6 +143,6 @@ class SheetTest {
 
     // then - should fit on smallest sheet (1035 x 1400)
     int area = sheet.getWidth() * sheet.getHeight();
-    assertThat(area).isLessThan(2070 * 2800);
+    assertThat(area).isLessThan(MAX_SHEET_WIDTH * MAX_SHEET_LENGTH);
   }
 }

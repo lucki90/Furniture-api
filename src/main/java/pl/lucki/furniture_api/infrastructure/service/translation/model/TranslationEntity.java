@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.infrastructure.service.translation.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -7,16 +8,21 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.Objects;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.proxy.HibernateProxy;
 import pl.lucki.furniture_api.infrastructure.data.entity.BaseEntity;
 
+/**
+ * Entity representing a translation entry. Supports multiple languages using translation_key + lang.
+ */
 @Entity
 @Table(name = "translation")
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @Getter
 @Setter
 public class TranslationEntity extends BaseEntity {
@@ -25,8 +31,13 @@ public class TranslationEntity extends BaseEntity {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  private String category;
-  private String key;
+  @Column(name = "translation_key", nullable = false, length = 255)
+  private String translationKey;
+
+  @Column(name = "lang", nullable = false, length = 10)
+  private String lang;
+
+  @Column(name = "value", nullable = false, columnDefinition = "TEXT")
   private String value;
 
   @Override

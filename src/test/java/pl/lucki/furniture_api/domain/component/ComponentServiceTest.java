@@ -2,7 +2,9 @@ package pl.lucki.furniture_api.domain.component;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -21,32 +23,44 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.component.feet.FeetComponent;
-import pl.lucki.furniture_api.domain.component.feet.FeetModelEnum;
-import pl.lucki.furniture_api.domain.component.hanger.HangerModelEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
-import pl.lucki.furniture_api.domain.component.hinge.HingeTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
-import pl.lucki.furniture_api.domain.component.veneer.VeneerModelEnum;
+import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
+import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @ExtendWith(MockitoExtension.class)
 class ComponentServiceTest {
 
+  // Component model codes - match component_variant.model_code in database
+  private static final String HINGE_MODEL_BLUM_STANDARD_QUIET = "BLUM_STANDARD_QUIET";
+  private static final String HANGER_MODEL_BLUM_STANDARD = "BLUM_STANDARD";
+  private static final String FEET_MODEL_KITCHEN_STANDARD = "KITCHEN_STANDARD";
+
   @Mock
   private PriceCatalogFacade priceCatalogFacade;
+
+  @Mock
+  private HingeCalculator hingeCalculator;
+
+  @Mock
+  private GasLiftCalculator gasLiftCalculator;
+
+  @Mock
+  private pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService componentCatalogService;
 
   private ComponentService componentService;
 
   @BeforeEach
   void setUp() {
-    componentService = new ComponentService();
+    componentService = new ComponentService(hingeCalculator, gasLiftCalculator, componentCatalogService);
   }
 
   @Nested
@@ -187,7 +201,7 @@ class ComponentServiceTest {
       assertThat(componentList).hasSize(1);
       VeneerComponent veneer = (VeneerComponent) componentList.get(0);
       assertThat(veneer.getCategory()).isEqualTo("VENEER");
-      assertThat(veneer.getModel()).isEqualTo(VeneerModelEnum.WHITE_18.name());
+      assertThat(veneer.getModel()).isEqualTo("WHITE_18");
       // 2 * 600mm = 1200mm = 1.2m
       assertThat(veneer.getQuantity()).isEqualTo(1.2);
     }
@@ -215,7 +229,7 @@ class ComponentServiceTest {
       VeneerComponent veneer = (VeneerComponent) componentList.get(0);
       // 2*600 + 2*400 = 1200 + 800 = 2000mm = 2.0m
       assertThat(veneer.getQuantity()).isEqualTo(2.0);
-      assertThat(veneer.getModel()).isEqualTo(VeneerModelEnum.BLACK_18.name());
+      assertThat(veneer.getModel()).isEqualTo("BLACK_18");
     }
 
     @Test
@@ -325,12 +339,12 @@ class ComponentServiceTest {
       // given
       HingeComponent hinge1 = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(2)
           .build();
       HingeComponent hinge2 = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(3)
           .build();
       List<ComponentDto> componentList = List.of(hinge1, hinge2);
@@ -349,12 +363,12 @@ class ComponentServiceTest {
       // given
       HingeComponent hinge = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(2)
           .build();
       FeetComponent feet = FeetComponent.builder()
           .category(ComponentCategoryEnum.FEET.name())
-          .model(FeetModelEnum.KITCHEN_STANDARD.name())
+          .model(FEET_MODEL_KITCHEN_STANDARD)
           .quantity(4)
           .build();
       List<ComponentDto> componentList = List.of(hinge, feet);
@@ -371,7 +385,7 @@ class ComponentServiceTest {
       // given
       HingeComponent hinge = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(2)
           .build();
       List<ComponentDto> componentList = new ArrayList<>();
@@ -390,12 +404,12 @@ class ComponentServiceTest {
       // given
       FeetComponent feet = FeetComponent.builder()
           .category(ComponentCategoryEnum.FEET.name())
-          .model(FeetModelEnum.KITCHEN_STANDARD.name())
+          .model(FEET_MODEL_KITCHEN_STANDARD)
           .quantity(4)
           .build();
       HingeComponent hinge = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(2)
           .build();
       List<ComponentDto> componentList = List.of(feet, hinge);
@@ -434,12 +448,12 @@ class ComponentServiceTest {
       // given
       HingeComponent existing = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(2)
           .build();
       HingeComponent newComponent = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(3)
           .build();
 
@@ -494,7 +508,7 @@ class ComponentServiceTest {
       // given
       HingeComponent hinge = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(4)
           .build();
       Set<ComponentDto> componentSet = new TreeSet<>();
@@ -505,7 +519,7 @@ class ComponentServiceTest {
           .unit("szt")
           .build();
 
-      when(priceCatalogFacade.findPrice(anyString(), anyString()))
+      when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class)))
           .thenReturn(Optional.of(priceEntry));
 
       // when
@@ -522,7 +536,7 @@ class ComponentServiceTest {
       // given
       HingeComponent hinge = HingeComponent.builder()
           .category(null)
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(2)
           .build();
       Set<ComponentDto> componentSet = new TreeSet<>();
@@ -557,48 +571,17 @@ class ComponentServiceTest {
     }
 
     @Test
-    void shouldFallbackToModelLookupWhenCategoryLookupFails() {
+    void shouldSetEmptyPriceEntryWhenComponentPriceLookupFails() {
       // given
       HingeComponent hinge = HingeComponent.builder()
           .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
+          .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
           .quantity(2)
           .build();
       Set<ComponentDto> componentSet = new TreeSet<>();
       componentSet.add(hinge);
 
-      PriceEntryDto priceEntry = PriceEntryDto.builder()
-          .price(new BigDecimal("10.00"))
-          .unit("szt")
-          .build();
-
-      when(priceCatalogFacade.findPrice(anyString(), anyString()))
-          .thenReturn(Optional.empty());
-      when(priceCatalogFacade.getPriceByVariantKey(anyString()))
-          .thenReturn(Optional.of(priceEntry));
-
-      // when
-      componentService.assignPriceInfoToComponents(componentSet, priceCatalogFacade);
-
-      // then
-      ComponentDto result = componentSet.iterator().next();
-      assertThat(result.getPriceEntry()).isEqualTo(priceEntry);
-    }
-
-    @Test
-    void shouldSetEmptyPriceEntryWhenAllLookupsFail() {
-      // given
-      HingeComponent hinge = HingeComponent.builder()
-          .category(ComponentCategoryEnum.HINGE.name())
-          .model(HingeTypeEnum.BLUM_STANDARD_QUIET.name())
-          .quantity(2)
-          .build();
-      Set<ComponentDto> componentSet = new TreeSet<>();
-      componentSet.add(hinge);
-
-      when(priceCatalogFacade.findPrice(anyString(), anyString()))
-          .thenReturn(Optional.empty());
-      when(priceCatalogFacade.getPriceByVariantKey(anyString()))
+      when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class)))
           .thenReturn(Optional.empty());
 
       // when
@@ -607,6 +590,7 @@ class ComponentServiceTest {
       // then
       ComponentDto result = componentSet.iterator().next();
       assertThat(result.getPriceEntry()).isNotNull();
+      assertThat(result.getPriceEntry().getPrice()).isNull();
     }
   }
 
@@ -638,7 +622,7 @@ class ComponentServiceTest {
       // given
       MaterialRequest materialRequest = MaterialRequest.builder()
           .frontBoardThickness(18)
-          .frontMaterial(MaterialTypeEnum.CHIPBOARD)
+          .frontMaterial("CHIPBOARD")
           .build();
       CabinetRequest request = CabinetRequest.builder()
           .frontType(FrontTypeEnum.ONE_DOOR)
@@ -657,6 +641,9 @@ class ComponentServiceTest {
       Set<BoardDto> boardSet = Set.of(frontBoard);
       List<ComponentDto> componentList = new ArrayList<>();
 
+      when(hingeCalculator.hingeQuantityCalc(anyInt(), anyInt(), anyInt(), anyString()))
+          .thenReturn(2);
+
       // when
       Set<ComponentDto> result = componentService.getAllComponents(
           request, boardSet, componentList, priceCatalogFacade);
@@ -666,7 +653,7 @@ class ComponentServiceTest {
           .filter(c -> ComponentCategoryEnum.HINGE.name().equals(c.getCategory()))
           .findFirst();
       assertThat(hingeOpt).isPresent();
-      assertThat(hingeOpt.get().getModel()).isEqualTo(HingeTypeEnum.BLUM_STANDARD_QUIET.name());
+      assertThat(hingeOpt.get().getModel()).isEqualTo(HINGE_MODEL_BLUM_STANDARD_QUIET);
     }
   }
 
@@ -694,7 +681,7 @@ class ComponentServiceTest {
           .findFirst();
       assertThat(hangerOpt).isPresent();
       assertThat(hangerOpt.get().getQuantity()).isEqualTo(2);
-      assertThat(hangerOpt.get().getModel()).isEqualTo(HangerModelEnum.BLUM_STANDARD.name());
+      assertThat(hangerOpt.get().getModel()).isEqualTo(HANGER_MODEL_BLUM_STANDARD);
     }
 
     @Test
@@ -744,7 +731,7 @@ class ComponentServiceTest {
           .findFirst();
       assertThat(feetOpt).isPresent();
       assertThat(feetOpt.get().getQuantity()).isEqualTo(4);
-      assertThat(feetOpt.get().getModel()).isEqualTo(FeetModelEnum.KITCHEN_STANDARD.name());
+      assertThat(feetOpt.get().getModel()).isEqualTo(FEET_MODEL_KITCHEN_STANDARD);
     }
 
     @Test
@@ -781,7 +768,7 @@ class ComponentServiceTest {
           .openingType(OpeningModelEnum.HANDLE)
           .materialRequest(MaterialRequest.builder()
               .frontBoardThickness(18)
-              .frontMaterial(MaterialTypeEnum.CHIPBOARD)
+              .frontMaterial("CHIPBOARD")
               .build())
           .build();
 
@@ -794,6 +781,9 @@ class ComponentServiceTest {
           .build();
       Set<BoardDto> boardSet = Set.of(frontBoard);
       List<ComponentDto> componentList = new ArrayList<>();
+
+      when(hingeCalculator.hingeQuantityCalc(anyInt(), anyInt(), anyInt(), anyString()))
+          .thenReturn(2);
 
       // when
       Set<ComponentDto> result = componentService.getAllComponents(
@@ -816,7 +806,7 @@ class ComponentServiceTest {
           .openingType(OpeningModelEnum.NONE)
           .materialRequest(MaterialRequest.builder()
               .frontBoardThickness(18)
-              .frontMaterial(MaterialTypeEnum.CHIPBOARD)
+              .frontMaterial("CHIPBOARD")
               .build())
           .build();
 
@@ -829,6 +819,9 @@ class ComponentServiceTest {
           .build();
       Set<BoardDto> boardSet = Set.of(frontBoard);
       List<ComponentDto> componentList = new ArrayList<>();
+
+      when(hingeCalculator.hingeQuantityCalc(anyInt(), anyInt(), anyInt(), anyString()))
+          .thenReturn(2);
 
       // when
       Set<ComponentDto> result = componentService.getAllComponents(

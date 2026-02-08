@@ -11,9 +11,10 @@ import java.util.TreeMap;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
-import pl.lucki.furniture_api.domain.board.drawer.spec.AntaroSystemSpec;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
@@ -21,9 +22,11 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 /**
  * Calculator for Antaro Blum drawer system. This system uses thin boards (16mm) and specific component sizing.
  *
- * <p>Uses {@link AntaroSystemSpec} for slide length configuration.</p>
+ * <p>Uses drawer system configuration from database via {@link DomainConfigService}.</p>
  */
 public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
+//TODO zwracanie w nazwie prowadnicy wysokosci
+  private static final String DRAWER_SYSTEM_CODE = "ANTARO";
 
   private static final int BASE_X_OFFSET = 75;
   private static final int BASE_Y_OFFSET = 24;
@@ -44,11 +47,18 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     BACK_HEIGHT_BY_ADJUSTED_FRONT = Collections.unmodifiableNavigableMap(back);
   }
 
-  public AntaroBlumDrawerCalc() {
+  /**
+   * Creates a new Antaro Blum drawer calculator using configuration from database.
+   *
+   * @param domainConfigService service providing drawer system configuration
+   */
+  public AntaroBlumDrawerCalc(DomainConfigService domainConfigService) {
     super(
-        AntaroSystemSpec.INSTANCE.getDrawerModel(),
-        AntaroSystemSpec.INSTANCE.getSlideLengthMap(),
-        AntaroSystemSpec.INSTANCE.getMinSlideAdjustedDepth()
+        DrawerModelEnum.ANTARO,
+        domainConfigService.getSlideLengthMap(DRAWER_SYSTEM_CODE),
+        domainConfigService.getDrawerSystem(DRAWER_SYSTEM_CODE)
+            .map(DomainConfigService.DrawerSystemDto::minSlideAdjustedDepth)
+            .orElseThrow(() -> new IllegalStateException("Drawer system not found: " + DRAWER_SYSTEM_CODE))
     );
   }
 
@@ -90,7 +100,7 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
         .sideY(drawerSlideLength - BASE_Y_OFFSET)
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(null)
-        .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+        .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
         .boardName(BASE_DRAWER_NAME.name())
         .priceEntry(drawerBoardPrice.orElse(null))
         .build();
@@ -107,7 +117,7 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
         .sideY(drawerBackHeight(frontHeight))
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
-        .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+        .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
         .boardName(BACK_DRAWER_NAME.name())
         .priceEntry(drawerBoardPrice.orElse(null))
         .build();

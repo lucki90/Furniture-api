@@ -16,8 +16,6 @@ import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationExc
 import pl.lucki.furniture_api.domain.board.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.board.front.strategy.DrawerXFrontsStrategy;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
@@ -34,12 +32,12 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
   /**
    * Separator used in component model name between drawer type and slide length
    */
-  protected static final String COMPONENT_MODEL_SEPARATOR = " | ";
+  protected static final String COMPONENT_MODEL_SEPARATOR = "_";
 
   /**
    * Millimeter unit suffix for display in component model name
    */
-  protected static final String MILLIMETER_SUFFIX = " mm";
+  protected static final String MILLIMETER_SUFFIX = "mm";
 
   /**
    * Offset in mm subtracted from internal depth for slide length calculation
@@ -114,30 +112,37 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
     for (BoardDto front : fronts) {
       int singleFrontHeight = front.getSideX();
       frontProcessor.accept(front, singleFrontHeight);
-      addComponent(context.componentList(), drawerSlideLength, context.priceCatalogFacade());
+      addComponent(context, drawerSlideLength);
     }
   }
 
   /**
    * Adds a drawer component to the component list.
    *
-   * @param componentList      the list to add the component to
-   * @param drawerSlideLength  the length of the drawer slide
-   * @param priceCatalogFacade the facade for price lookups
+   * @param context           the board calculation context
+   * @param drawerSlideLength the length of the drawer slide
    */
-  public void addComponent(List<ComponentDto> componentList, int drawerSlideLength,
-      PriceCatalogFacade priceCatalogFacade) {
-    Objects.requireNonNull(componentList, "componentList cannot be null");
-    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
+  public void addComponent(BoardCalculationContext context, int drawerSlideLength) {
+    Objects.requireNonNull(context, "context cannot be null");
 
-    String componentModel = drawerModel.name() + COMPONENT_MODEL_SEPARATOR + drawerSlideLength + MILLIMETER_SUFFIX;
+    // Full model with length for pricing (e.g., "SEVROLL_BALL_300_mm")
+    String componentModel = drawerModel.name() + COMPONENT_MODEL_SEPARATOR
+        + drawerSlideLength + COMPONENT_MODEL_SEPARATOR + MILLIMETER_SUFFIX;
 
-    Optional<PriceEntryDto> drawerSlidePrice = priceCatalogFacade.getPrice(
+    // Base model for translation lookup (e.g., "SEVROLL_BALL")
+    String baseModel = drawerModel.name();
+
+    Optional<PriceEntryDto> drawerSlidePrice = context.priceCatalogFacade().getPrice(
         new ComponentPriceKey(ComponentCategoryEnum.DRAWER, componentModel));
 
-    componentList.add(DrawerComponent.builder()
+    // Translation is based on drawer system type, not specific length
+    String translationKey = context.getComponentTranslationKey(
+        ComponentCategoryEnum.DRAWER.name(), componentModel);
+
+    context.componentList().add(DrawerComponent.builder()
         .category(ComponentCategoryEnum.DRAWER.name())
         .model(componentModel)
+        .translationKey(translationKey)
         .quantity(1)
         .priceEntry(drawerSlidePrice.orElse(null))
         .build());

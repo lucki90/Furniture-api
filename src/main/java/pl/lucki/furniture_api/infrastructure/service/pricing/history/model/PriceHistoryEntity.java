@@ -17,7 +17,7 @@ import lombok.Setter;
 import org.hibernate.proxy.HibernateProxy;
 
 /**
- * Entity for tracking price history.
+ * Entity for tracking price history. References price_entry by ID.
  */
 @Entity
 @Table(name = "price_history")
@@ -32,16 +32,13 @@ public class PriceHistoryEntity {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Column(name = "category", nullable = false, length = 50)
-  private String category;
-
-  @Column(name = "variant_key", nullable = false, length = 100)
-  private String variantKey;
+  @Column(name = "price_entry_id", nullable = false)
+  private Long priceEntryId;
 
   @Column(name = "price", nullable = false, precision = 12, scale = 2)
   private BigDecimal price;
 
-  @Column(name = "source", length = 50)
+  @Column(name = "source", length = 255)
   private String source;
 
   @Column(name = "recorded_at", nullable = false)

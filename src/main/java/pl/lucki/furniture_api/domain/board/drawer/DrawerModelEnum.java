@@ -1,8 +1,6 @@
 package pl.lucki.furniture_api.domain.board.drawer;
 
-import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcInterface;
-import pl.lucki.furniture_api.domain.board.drawer.calculator.impl.AntaroBlumDrawerCalc;
-import pl.lucki.furniture_api.domain.board.drawer.calculator.impl.BallSlideSevrollDrawerCalc;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 
 /**
  * Enumeration of available drawer slide/runner systems.
@@ -18,7 +16,8 @@ import pl.lucki.furniture_api.domain.board.drawer.calculator.impl.BallSlideSevro
  *       wooden drawer box construction (18mm sides).</li>
  * </ul>
  *
- * @see DrawerCalcInterface
+ * <p>Drawer calculators are created via {@link DrawerCalcFactory} which loads
+ * configuration from the database.</p>
  */
 public enum DrawerModelEnum {
 
@@ -33,7 +32,7 @@ public enum DrawerModelEnum {
    *   <li>Higher price point, premium quality</li>
    * </ul>
    */
-  ANTARO(AntaroBlumDrawerCalc.class),
+  ANTARO,
 
   /**
    * Sevroll ball-bearing slide system.
@@ -46,25 +45,5 @@ public enum DrawerModelEnum {
    *   <li>Full extension with smooth operation</li>
    * </ul>
    */
-  SEVROLL_BALL(BallSlideSevrollDrawerCalc.class);
-
-  private final Class<? extends DrawerCalcInterface> drawerCalc;
-
-  DrawerModelEnum(Class<? extends DrawerCalcInterface> drawerCalc) {
-    this.drawerCalc = drawerCalc;
-  }
-
-  /**
-   * Creates a new instance of the drawer calculator for this drawer model.
-   *
-   * @return a new DrawerCalcInterface instance
-   * @throws IllegalStateException if the calculator cannot be instantiated
-   */
-  public DrawerCalcInterface createCalculator() {
-    try {
-      return drawerCalc.getDeclaredConstructor().newInstance();
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException("Cannot create calculator for " + name(), e);
-    }
-  }
+  SEVROLL_BALL
 }

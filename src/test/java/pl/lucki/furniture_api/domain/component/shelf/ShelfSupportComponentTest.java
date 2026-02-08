@@ -11,6 +11,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 
 class ShelfSupportComponentTest {
 
+  private static final String STANDARD = "STANDARD";
+
   @Nested
   class Builder {
 
@@ -25,7 +27,7 @@ class ShelfSupportComponentTest {
       // when
       ShelfSupportComponent component = ShelfSupportComponent.builder()
           .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
-          .model(ShelfSupportModelEnum.STANDARD.name())
+          .model(STANDARD)
           .quantity(8) // 4 per shelf x 2 shelves
           .priceEntry(priceEntry)
           .totalPrice(new BigDecimal("4.00"))
@@ -58,7 +60,7 @@ class ShelfSupportComponentTest {
       // given
       ShelfSupportComponent original = ShelfSupportComponent.builder()
           .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
-          .model(ShelfSupportModelEnum.STANDARD.name())
+          .model(STANDARD)
           .quantity(4)
           .build();
 
@@ -82,7 +84,7 @@ class ShelfSupportComponentTest {
       // given
       ShelfSupportComponent original = ShelfSupportComponent.builder()
           .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
-          .model(ShelfSupportModelEnum.STANDARD.name())
+          .model(STANDARD)
           .quantity(4)
           .build();
 
@@ -160,7 +162,7 @@ class ShelfSupportComponentTest {
 
       ShelfSupportComponent component = ShelfSupportComponent.builder()
           .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
-          .model(ShelfSupportModelEnum.STANDARD.name())
+          .model(STANDARD)
           .quantity(shelfCount * supportsPerShelf)
           .build();
 

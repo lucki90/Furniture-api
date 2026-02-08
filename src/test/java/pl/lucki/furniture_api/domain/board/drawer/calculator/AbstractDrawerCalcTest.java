@@ -22,10 +22,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
+import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
@@ -172,16 +176,26 @@ class AbstractDrawerCalcTest {
       // Arrange
       List<ComponentDto> componentList = new ArrayList<>();
       PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+      ComponentCatalogService componentCatalogService = mock(ComponentCatalogService.class);
       when(priceFacade.getPrice(any(ComponentPriceKey.class)))
           .thenReturn(Optional.of(PriceEntryDto.builder().build()));
 
+      BoardCalculationContext context = BoardCalculationContext.builder()
+          .cabinetRequest(mock(CabinetRequest.class))
+          .resultBoardList(new ArrayList<BoardDto>())
+          .componentList(componentList)
+          .priceCatalogFacade(priceFacade)
+          .boardCalculator(mock(CabinetTypeCalcFormulaInterface.class))
+          .componentCatalogService(componentCatalogService)
+          .build();
+
       // Act
-      drawerCalc.addComponent(componentList, 300, priceFacade);
+      drawerCalc.addComponent(context, 300);
 
       // Assert
       assertAll(
           () -> assertEquals(1, componentList.size(), "Should add one component"),
-          () -> assertEquals("SEVROLL_BALL | 300 mm", componentList.get(0).getModel(),
+          () -> assertEquals("SEVROLL_BALL_300_mm", componentList.get(0).getModel(),
               "Component model should contain drawer type and slide length"),
           () -> assertEquals(1, componentList.get(0).getQuantity(), "Quantity should be 1")
       );
@@ -192,33 +206,30 @@ class AbstractDrawerCalcTest {
       // Arrange
       List<ComponentDto> componentList = new ArrayList<>();
       PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+      ComponentCatalogService componentCatalogService = mock(ComponentCatalogService.class);
       when(priceFacade.getPrice(any(ComponentPriceKey.class))).thenReturn(Optional.empty());
 
+      BoardCalculationContext context = BoardCalculationContext.builder()
+          .cabinetRequest(mock(CabinetRequest.class))
+          .resultBoardList(new ArrayList<BoardDto>())
+          .componentList(componentList)
+          .priceCatalogFacade(priceFacade)
+          .boardCalculator(mock(CabinetTypeCalcFormulaInterface.class))
+          .componentCatalogService(componentCatalogService)
+          .build();
+
       // Act
-      drawerCalc.addComponent(componentList, 300, priceFacade);
+      drawerCalc.addComponent(context, 300);
 
       // Assert
       verify(priceFacade).getPrice(any(ComponentPriceKey.class));
     }
 
     @Test
-    void addComponent_withNullComponentList_shouldThrowNPE() {
-      // Arrange
-      PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
-
+    void addComponent_withNullContext_shouldThrowNPE() {
       // Act & Assert
       assertThrows(NullPointerException.class,
-          () -> drawerCalc.addComponent(null, 300, priceFacade));
-    }
-
-    @Test
-    void addComponent_withNullPriceFacade_shouldThrowNPE() {
-      // Arrange
-      List<ComponentDto> componentList = new ArrayList<>();
-
-      // Act & Assert
-      assertThrows(NullPointerException.class,
-          () -> drawerCalc.addComponent(componentList, 300, null));
+          () -> drawerCalc.addComponent(null, 300));
     }
   }
 

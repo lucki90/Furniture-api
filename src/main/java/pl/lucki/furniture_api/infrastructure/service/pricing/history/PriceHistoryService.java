@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,16 +32,15 @@ public class PriceHistoryService {
   @Transactional
   public PriceHistoryEntity recordPriceChange(PriceEntryEntity priceEntry, String source) {
     PriceHistoryEntity historyEntry = PriceHistoryEntity.builder()
-        .category(priceEntry.getCategory())
-        .variantKey(priceEntry.getVariantKey())
-        .price(priceEntry.getPrice())
+        .priceEntryId(priceEntry.getId())
+        .price(priceEntry.getCurrentPrice())
         .source(source)
         .recordedAt(LocalDateTime.now())
         .build();
 
     PriceHistoryEntity saved = priceHistoryRepository.save(historyEntry);
-    log.debug("Recorded price history|category={}|variantKey={}|price={}|source={}",
-        priceEntry.getCategory(), priceEntry.getVariantKey(), priceEntry.getPrice(), source);
+    log.debug("Recorded price history|priceEntryId={}|price={}|source={}",
+        priceEntry.getId(), priceEntry.getCurrentPrice(), source);
     return saved;
   }
 
@@ -48,10 +48,9 @@ public class PriceHistoryService {
    * Records a price change from scraping.
    */
   @Transactional
-  public PriceHistoryEntity recordScrapingResult(String category, String variantKey, BigDecimal price) {
+  public PriceHistoryEntity recordScrapingResult(Long priceEntryId, BigDecimal price) {
     PriceHistoryEntity historyEntry = PriceHistoryEntity.builder()
-        .category(category)
-        .variantKey(variantKey)
+        .priceEntryId(priceEntryId)
         .price(price)
         .source(SOURCE_SCRAPING)
         .recordedAt(LocalDateTime.now())
@@ -63,14 +62,14 @@ public class PriceHistoryService {
   /**
    * Gets price history for an entry.
    */
-  public List<PriceHistoryEntity> getHistory(String category, String variantKey) {
-    return priceHistoryRepository.findByPriceEntry(category, variantKey);
+  public List<PriceHistoryEntity> getHistory(Long priceEntryId) {
+    return priceHistoryRepository.findByPriceEntryId(priceEntryId);
   }
 
   /**
    * Gets the latest recorded price for an entry.
    */
-  public PriceHistoryEntity getLatest(String category, String variantKey) {
-    return priceHistoryRepository.findLatestByPriceEntry(category, variantKey);
+  public Optional<PriceHistoryEntity> getLatest(Long priceEntryId) {
+    return priceHistoryRepository.findLatestByPriceEntryId(priceEntryId);
   }
 }

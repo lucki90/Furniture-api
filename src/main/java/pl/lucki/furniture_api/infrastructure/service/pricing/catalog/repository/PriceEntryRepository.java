@@ -7,24 +7,19 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryEntity;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryId;
 
+/**
+ * Repository for price entries. Uses Long ID as primary key.
+ */
 @Repository
-public interface PriceEntryRepository extends JpaRepository<PriceEntryEntity, PriceEntryId> {
-
-  @Query("SELECT p FROM PriceEntryEntity p WHERE p.priceEntryId.category = :category")
-  List<PriceEntryEntity> findByCategory(@Param("category") String category);
+public interface PriceEntryRepository extends JpaRepository<PriceEntryEntity, Long> {
 
   @Query("SELECT p FROM PriceEntryEntity p WHERE p.isActive = true")
   List<PriceEntryEntity> findAllActive();
 
-  @Query("SELECT p FROM PriceEntryEntity p WHERE p.isActive = true AND p.priceEntryId.category = :category")
-  List<PriceEntryEntity> findActiveByCat(@Param("category") String category);
-
-  default Optional<PriceEntryEntity> findByKey(String category, String variantKey) {
-    return findById(new PriceEntryId(category, variantKey));
-  }
-
-  @Query("SELECT p FROM PriceEntryEntity p WHERE p.priceEntryId.variantKey = :variantKey AND p.isActive = true")
-  Optional<PriceEntryEntity> findByVariantKey(@Param("variantKey") String variantKey);
+  /**
+   * Finds all active price entries with given IDs.
+   */
+  @Query("SELECT p FROM PriceEntryEntity p WHERE p.id IN :ids AND p.isActive = true")
+  List<PriceEntryEntity> findActiveByIds(@Param("ids") List<Long> ids);
 }

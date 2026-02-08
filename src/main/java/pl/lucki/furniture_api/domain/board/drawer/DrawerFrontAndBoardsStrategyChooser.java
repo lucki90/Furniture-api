@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
@@ -31,7 +32,12 @@ public class DrawerFrontAndBoardsStrategyChooser implements FrontCalcInterface {
       throw new BoardServiceException("DrawerModel is required in DrawerRequest");
     }
 
-    DrawerCalcInterface drawerCalculator = drawerModel.createCalculator();
+    DrawerCalcFactory drawerCalcFactory = context.drawerCalcFactory();
+    if (drawerCalcFactory == null) {
+      throw new BoardServiceException("DrawerCalcFactory is required in context for DRAWER front type");
+    }
+
+    DrawerCalcInterface drawerCalculator = drawerCalcFactory.createCalculator(drawerModel);
     drawerCalculator.calcDrawers(context);
 
     return context.resultBoardList();

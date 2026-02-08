@@ -4,7 +4,7 @@ package pl.lucki.furniture_api.kitchen.kitchenCabinet.baseOneDoor;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
+import pl.lucki.furniture_api.domain.material.model.constants.MaterialCode;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 import pl.lucki.furniture_api.kitchen.kitchenCabinet.validator.KitchenCabinetValidator;
@@ -57,12 +57,12 @@ public class BaseOneDoorKitchenCabinetValidator implements KitchenCabinetValidat
     }
   }
 
-  private static void validateVarnishedFront(CabinetRequest request, List<String> errors) {
+  private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
     if (request.isVarnishedFront()) {
       if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
         errors.add(MSG_FRONT_MATERIAL_NULL);
-      } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialTypeEnum.MDF)) {
-        errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial().name()));
+      } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
+        errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
       }
     }
   }

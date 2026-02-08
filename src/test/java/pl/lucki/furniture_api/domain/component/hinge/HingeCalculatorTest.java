@@ -2,14 +2,56 @@ package pl.lucki.furniture_api.domain.component.hinge;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import pl.lucki.furniture_api.domain.board.util.BoardWeightCalculator;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.HingeThresholdDto;
 
+@ExtendWith(MockitoExtension.class)
 class HingeCalculatorTest {
+
+  private static final String CHIPBOARD = "CHIPBOARD";
+  private static final String MDF = "MDF";
+  private static final String GLASS = "GLASS";
+
+  @Mock
+  private DomainConfigService domainConfigService;
+
+  @Mock
+  private BoardWeightCalculator boardWeightCalculator;
+
+  private HingeCalculator hingeCalculator;
+
+  /**
+   * Standard hinge thresholds matching production data from 15-insert-config.sql:
+   * (900mm, 6kg, 2 hinges), (1500mm, 12kg, 3 hinges),
+   * (2000mm, 17kg, 4 hinges), (2500mm, 22kg, 5 hinges)
+   */
+  private static final List<HingeThresholdDto> STANDARD_THRESHOLDS = List.of(
+      new HingeThresholdDto(900, new BigDecimal("6.00"), 2),
+      new HingeThresholdDto(1500, new BigDecimal("12.00"), 3),
+      new HingeThresholdDto(2000, new BigDecimal("17.00"), 4),
+      new HingeThresholdDto(2500, new BigDecimal("22.00"), 5)
+  );
+
+  @BeforeEach
+  void setUp() {
+    hingeCalculator = new HingeCalculator(domainConfigService, boardWeightCalculator);
+    when(domainConfigService.getHingeThresholds()).thenReturn(STANDARD_THRESHOLDS);
+  }
 
   @Nested
   class HingeQuantityCalc {
@@ -19,13 +61,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldReturnTwoHingesForSmallLightDoor() {
-        // given - small door 500x400mm, 18mm CHIPBOARD -> light weight
-        int sideWithHinges = 500;
-        int sideLength = 400;
-        int thickness = 18;
+        // given - small door 500x400mm, 18mm CHIPBOARD -> light weight (~2.5kg)
+        when(boardWeightCalculator.calcWeight(500, 400, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("2.520"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(500, 400, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(2);
@@ -33,13 +74,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldReturnTwoHingesForMaxHeightWithinThreshold() {
-        // given - 900mm height, small width -> within 2-hinge threshold
-        int sideWithHinges = 900;
-        int sideLength = 300;
-        int thickness = 18;
+        // given - 900mm height, small width -> within 2-hinge threshold (~3.4kg)
+        when(boardWeightCalculator.calcWeight(900, 300, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("3.402"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(900, 300, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(2);
@@ -51,13 +91,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldReturnThreeHingesForMediumDoor() {
-        // given - 1200mm height door
-        int sideWithHinges = 1200;
-        int sideLength = 400;
-        int thickness = 18;
+        // given - 1200mm height door (~6kg)
+        when(boardWeightCalculator.calcWeight(1200, 400, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("6.048"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(1200, 400, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(3);
@@ -65,13 +104,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldReturnThreeHingesForHeightJustAbove900() {
-        // given - just above 2-hinge threshold
-        int sideWithHinges = 950;
-        int sideLength = 400;
-        int thickness = 18;
+        // given - just above 2-hinge threshold (~4.8kg)
+        when(boardWeightCalculator.calcWeight(950, 400, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("4.788"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(950, 400, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(3);
@@ -83,13 +121,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldReturnFourHingesForTallDoor() {
-        // given - 1800mm height door
-        int sideWithHinges = 1800;
-        int sideLength = 500;
-        int thickness = 18;
+        // given - 1800mm height door (~11.3kg)
+        when(boardWeightCalculator.calcWeight(1800, 500, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("11.340"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(1800, 500, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(4);
@@ -97,13 +134,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldReturnFourHingesForMaxHeightWithinThreshold() {
-        // given - 2000mm height door
-        int sideWithHinges = 2000;
-        int sideLength = 400;
-        int thickness = 18;
+        // given - 2000mm height door (~10kg)
+        when(boardWeightCalculator.calcWeight(2000, 400, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("10.080"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(2000, 400, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(4);
@@ -115,13 +151,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldReturnFiveHingesForVeryTallDoor() {
-        // given - 2300mm height door
-        int sideWithHinges = 2300;
-        int sideLength = 400;
-        int thickness = 18;
+        // given - 2300mm height door (~11.6kg)
+        when(boardWeightCalculator.calcWeight(2300, 400, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("11.592"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(2300, 400, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(5);
@@ -129,13 +164,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldReturnFiveHingesForMaxAllowedHeight() {
-        // given - 2500mm height door (max in threshold table)
-        int sideWithHinges = 2500;
-        int sideLength = 400;
-        int thickness = 18;
+        // given - 2500mm height door (max in threshold table, ~12.6kg)
+        when(boardWeightCalculator.calcWeight(2500, 400, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("12.600"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(2500, 400, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(5);
@@ -147,13 +181,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldConsiderMDFWeightForHingeCalculation() {
-        // given - MDF is heavier than CHIPBOARD
-        int sideWithHinges = 800;
-        int sideLength = 500;
-        int thickness = 18;
+        // given - MDF is heavier than CHIPBOARD (~6.5kg)
+        when(boardWeightCalculator.calcWeight(800, 500, 18, MDF))
+            .thenReturn(new BigDecimal("6.480"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.MDF);
+        int hinges = hingeCalculator.hingeQuantityCalc(800, 500, 18, MDF);
 
         // then
         assertThat(hinges).isPositive();
@@ -161,13 +194,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldConsiderChipboardWeightForHingeCalculation() {
-        // given
-        int sideWithHinges = 800;
-        int sideLength = 500;
-        int thickness = 18;
+        // given (~5kg)
+        when(boardWeightCalculator.calcWeight(800, 500, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("5.040"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(800, 500, 18, CHIPBOARD);
 
         // then
         assertThat(hinges).isPositive();
@@ -179,13 +211,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldHandleThinBoards() {
-        // given - 16mm thickness
-        int sideWithHinges = 700;
-        int sideLength = 400;
-        int thickness = 16;
+        // given - 16mm thickness (~3.1kg)
+        when(boardWeightCalculator.calcWeight(700, 400, 16, CHIPBOARD))
+            .thenReturn(new BigDecimal("3.136"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(700, 400, 16, CHIPBOARD);
 
         // then
         assertThat(hinges).isEqualTo(2);
@@ -193,13 +224,12 @@ class HingeCalculatorTest {
 
       @Test
       void shouldHandleThickBoards() {
-        // given - 25mm thickness (heavier)
-        int sideWithHinges = 700;
-        int sideLength = 400;
-        int thickness = 25;
+        // given - 25mm thickness (heavier, ~4.9kg)
+        when(boardWeightCalculator.calcWeight(700, 400, 25, CHIPBOARD))
+            .thenReturn(new BigDecimal("4.900"));
 
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD);
+        int hinges = hingeCalculator.hingeQuantityCalc(700, 400, 25, CHIPBOARD);
 
         // then
         assertThat(hinges).isPositive();
@@ -211,42 +241,39 @@ class HingeCalculatorTest {
 
       @Test
       void shouldThrowExceptionForTooHighDoor() {
-        // given - door higher than max threshold (2500mm)
-        int sideWithHinges = 3000;
-        int sideLength = 400;
-        int thickness = 18;
+        // given - door higher than max threshold (2500mm) -> ~25kg (too heavy)
+        when(boardWeightCalculator.calcWeight(3000, 400, 18, CHIPBOARD))
+            .thenReturn(new BigDecimal("25.000"));
 
         // when/then
         assertThatThrownBy(() ->
-            HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.CHIPBOARD))
+            hingeCalculator.hingeQuantityCalc(3000, 400, 18, CHIPBOARD))
             .isInstanceOf(HingeValidationException.class)
             .hasMessageContaining("too heavy or too high");
       }
 
       @Test
       void shouldThrowExceptionForDoorExceedingMaxHeight() {
-        // given - door height exceeds maximum threshold (2500mm)
-        // Even with light weight, height > 2500mm will fail
-        int sideWithHinges = 2600; // exceeds max height threshold
-        int sideLength = 400;
-        int thickness = 18;
+        // given - door height exceeds maximum threshold (2500mm) -> ~23kg (too heavy)
+        when(boardWeightCalculator.calcWeight(2600, 400, 18, MDF))
+            .thenReturn(new BigDecimal("23.000"));
 
         // when/then
         assertThatThrownBy(() ->
-            HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.MDF))
+            hingeCalculator.hingeQuantityCalc(2600, 400, 18, MDF))
             .isInstanceOf(HingeValidationException.class)
             .hasMessageContaining("too heavy or too high");
       }
 
       @Test
       void shouldThrowExceptionForDoorExceedingMaxWeight() {
-        int sideWithHinges = 2400;
-        int sideLength = 800;
-        int thickness = 18;
+        // given - glass is heavy -> ~90kg (way too heavy)
+        when(boardWeightCalculator.calcWeight(2400, 800, 18, GLASS))
+            .thenReturn(new BigDecimal("90.000"));
 
         // when/then
         assertThatThrownBy(() ->
-            HingeCalculator.hingeQuantityCalc(sideWithHinges, sideLength, thickness, MaterialTypeEnum.GLASS))
+            hingeCalculator.hingeQuantityCalc(2400, 800, 18, GLASS))
             .isInstanceOf(HingeValidationException.class)
             .hasMessageContaining("too heavy or too high");
       }
@@ -257,20 +284,23 @@ class HingeCalculatorTest {
 
       @ParameterizedTest
       @CsvSource({
-          "500, 400, 18, CHIPBOARD, 2",
-          "900, 300, 18, CHIPBOARD, 2",
-          "1200, 400, 18, CHIPBOARD, 3",
-          "1500, 400, 18, CHIPBOARD, 3",
-          "1800, 500, 18, CHIPBOARD, 4",
-          "2000, 400, 18, CHIPBOARD, 4",
-          "2300, 400, 18, CHIPBOARD, 5",
-          "800, 400, 18, GLASS, 4"
+          "500, 400, 18, CHIPBOARD, 2.520, 2",
+          "900, 300, 18, CHIPBOARD, 3.402, 2",
+          "1200, 400, 18, CHIPBOARD, 6.048, 3",
+          "1500, 400, 18, CHIPBOARD, 7.560, 3",
+          "1800, 500, 18, CHIPBOARD, 11.340, 4",
+          "2000, 400, 18, CHIPBOARD, 10.080, 4",
+          "2300, 400, 18, CHIPBOARD, 11.592, 5",
+          "800, 400, 18, GLASS, 15.000, 4"
       })
       void shouldCalculateCorrectHingeCount(int height, int width, int thickness,
-          String material, int expectedHinges) {
+          String material, String weight, int expectedHinges) {
+        // given
+        when(boardWeightCalculator.calcWeight(height, width, thickness, material))
+            .thenReturn(new BigDecimal(weight));
+
         // when
-        int hinges = HingeCalculator.hingeQuantityCalc(height, width, thickness,
-            MaterialTypeEnum.valueOf(material));
+        int hinges = hingeCalculator.hingeQuantityCalc(height, width, thickness, material);
 
         // then
         assertThat(hinges).isEqualTo(expectedHinges);

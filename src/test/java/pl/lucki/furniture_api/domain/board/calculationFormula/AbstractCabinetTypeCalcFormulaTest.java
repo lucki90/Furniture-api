@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
@@ -323,10 +322,10 @@ class AbstractCabinetTypeCalcFormulaTest {
         .isBackInGroove(backInGroove)
         .isHangingOnRail(hangingOnRail)
         .materialRequest(MaterialRequest.builder()
-            .boxMaterial(MaterialTypeEnum.CHIPBOARD)
+            .boxMaterial("CHIPBOARD")
             .boxBoardThickness(thickness)
             .boxColor("white")
-            .frontMaterial(MaterialTypeEnum.MDF)
+            .frontMaterial("MDF")
             .frontBoardThickness(18)
             .frontColor("white")
             .build())
@@ -342,10 +341,10 @@ class AbstractCabinetTypeCalcFormulaTest {
             .drawerQuantity(drawerQuantity)
             .build())
         .materialRequest(MaterialRequest.builder()
-            .boxMaterial(MaterialTypeEnum.CHIPBOARD)
+            .boxMaterial("CHIPBOARD")
             .boxBoardThickness(18)
             .boxColor("white")
-            .frontMaterial(MaterialTypeEnum.MDF)
+            .frontMaterial("MDF")
             .frontBoardThickness(18)
             .frontColor("white")
             .build())

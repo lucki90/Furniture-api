@@ -11,12 +11,20 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.service.translation.model.TranslationEntity;
 import pl.lucki.furniture_api.infrastructure.service.translation.repository.TranslationRepository;
 
+/**
+ * Service for translation lookups. Uses cache with translation_key + lang structure.
+ * Translation keys follow the format: CATEGORY.KEY (e.g., MATERIAL.CHIPBOARD)
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TranslationService {
 
+  private static final String DEFAULT_LANG = "PL";
+
   private final TranslationRepository translationRepository;
+
+  // Cache structure: lang -> translationKey -> value
   private final Map<String, Map<String, String>> cache = new ConcurrentHashMap<>();
 
   @PostConstruct
@@ -28,50 +36,96 @@ public class TranslationService {
     cache.clear();
     List<TranslationEntity> all = translationRepository.findAll();
     all.forEach(entity -> cache
-        .computeIfAbsent(entity.getCategory(), k -> new ConcurrentHashMap<>())
-        .put(entity.getKey(), entity.getValue()));
-    log.info("Translation cache loaded|categories={}|totalEntries={}", cache.size(), all.size());
+        .computeIfAbsent(entity.getLang(), k -> new ConcurrentHashMap<>())
+        .put(entity.getTranslationKey(), entity.getValue()));
+    log.info("Translation cache loaded|languages={}|totalEntries={}", cache.size(), all.size());
   }
 
-  public Map<String, String> getByCategory(String category) {
-    Map<String, String> categoryTranslations = cache.get(category);
-    if (categoryTranslations == null) {
+  /**
+   * Gets all translations for a language.
+   */
+  public Map<String, String> getAllByLang(String lang) {
+    Map<String, String> langTranslations = cache.get(lang);
+    if (langTranslations == null) {
       return Map.of();
     }
-    return categoryTranslations.entrySet().stream()
-        .collect(Collectors.toMap(
-            e -> category + "." + e.getKey(),
-            Map.Entry::getValue
-        ));
+    return Map.copyOf(langTranslations);
   }
 
+  /**
+   * Gets all translations for the default language (PL).
+   */
+  public Map<String, String> getAll() {
+    return getAllByLang(DEFAULT_LANG);
+  }
+
+  /**
+   * Gets translations by category prefix (e.g., "MATERIAL" returns all MATERIAL.* keys).
+   */
+  public Map<String, String> getByCategory(String category) {
+    return getByCategory(category, DEFAULT_LANG);
+  }
+
+  /**
+   * Gets translations by category prefix for a specific language.
+   */
+  public Map<String, String> getByCategory(String category, String lang) {
+    Map<String, String> langTranslations = cache.get(lang);
+    if (langTranslations == null) {
+      return Map.of();
+    }
+    String prefix = category + ".";
+    return langTranslations.entrySet().stream()
+        .filter(e -> e.getKey().startsWith(prefix))
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+  }
+
+  /**
+   * Gets translations by multiple category prefixes.
+   */
   public Map<String, String> getByCategories(List<String> categories) {
+    return getByCategories(categories, DEFAULT_LANG);
+  }
+
+  /**
+   * Gets translations by multiple category prefixes for a specific language.
+   */
+  public Map<String, String> getByCategories(List<String> categories, String lang) {
     return categories.stream()
-        .flatMap(category -> getByCategory(category).entrySet().stream())
+        .flatMap(category -> getByCategory(category, lang).entrySet().stream())
         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> b));
   }
 
-  public String translate(String category, String key) {
-    Map<String, String> categoryTranslations = cache.get(category);
-    if (categoryTranslations == null) {
-      log.warn("Translation category not found|category={}", category);
-      return key;
+  /**
+   * Translates a key using the default language.
+   */
+  public String translate(String translationKey) {
+    return translate(translationKey, DEFAULT_LANG);
+  }
+
+  /**
+   * Translates a key for a specific language.
+   */
+  public String translate(String translationKey, String lang) {
+    Map<String, String> langTranslations = cache.get(lang);
+    if (langTranslations == null) {
+      log.warn("Translation language not found|lang={}", lang);
+      return translationKey;
     }
-    String value = categoryTranslations.get(key);
+    String value = langTranslations.get(translationKey);
     if (value == null) {
-      log.warn("Translation key not found|category={}|key={}", category, key);
-      return key;
+      log.warn("Translation key not found|key={}|lang={}", translationKey, lang);
+      return translationKey;
     }
     return value;
   }
 
-  public Map<String, String> getAll() {
-    return cache.entrySet().stream()
-        .flatMap(categoryEntry -> categoryEntry.getValue().entrySet().stream()
-            .map(keyEntry -> Map.entry(
-                categoryEntry.getKey() + "." + keyEntry.getKey(),
-                keyEntry.getValue()
-            )))
-        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+  /**
+   * Legacy method for backward compatibility - translates using category and key separately.
+   * @deprecated Use translate(String translationKey) instead where translationKey = "category.key"
+   */
+  @Deprecated
+  public String translateLegacy(String category, String key) {
+    return translate(category + "." + key, DEFAULT_LANG);
   }
 }

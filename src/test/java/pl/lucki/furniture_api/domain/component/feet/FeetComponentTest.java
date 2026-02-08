@@ -11,6 +11,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 
 class FeetComponentTest {
 
+  private static final String KITCHEN_STANDARD = "KITCHEN_STANDARD";
+
   @Nested
   class Builder {
 
@@ -25,7 +27,7 @@ class FeetComponentTest {
       // when
       FeetComponent component = FeetComponent.builder()
           .category(ComponentCategoryEnum.FEET.name())
-          .model(FeetModelEnum.KITCHEN_STANDARD.name())
+          .model(KITCHEN_STANDARD)
           .quantity(4)
           .priceEntry(priceEntry)
           .totalPrice(new BigDecimal("12.00"))
@@ -58,7 +60,7 @@ class FeetComponentTest {
       // given
       FeetComponent original = FeetComponent.builder()
           .category(ComponentCategoryEnum.FEET.name())
-          .model(FeetModelEnum.KITCHEN_STANDARD.name())
+          .model(KITCHEN_STANDARD)
           .quantity(4)
           .build();
 
@@ -82,7 +84,7 @@ class FeetComponentTest {
       // given
       FeetComponent original = FeetComponent.builder()
           .category(ComponentCategoryEnum.FEET.name())
-          .model(FeetModelEnum.KITCHEN_STANDARD.name())
+          .model(KITCHEN_STANDARD)
           .quantity(4)
           .build();
 
@@ -157,7 +159,7 @@ class FeetComponentTest {
       // given - typical cabinet has 4 feet
       FeetComponent component = FeetComponent.builder()
           .category(ComponentCategoryEnum.FEET.name())
-          .model(FeetModelEnum.KITCHEN_STANDARD.name())
+          .model(KITCHEN_STANDARD)
           .quantity(4)
           .build();
 

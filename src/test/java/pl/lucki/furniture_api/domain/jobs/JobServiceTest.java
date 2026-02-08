@@ -12,15 +12,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.lucki.furniture_api.domain.jobs.cutting.SheetConfigProvider;
 import pl.lucki.furniture_api.domain.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
-import pl.lucki.furniture_api.domain.component.hinge.HingeTypeEnum;
 import pl.lucki.furniture_api.domain.jobs.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.jobs.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.jobs.milling.MillingDto;
@@ -28,6 +29,7 @@ import pl.lucki.furniture_api.domain.jobs.milling.MillingTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
+import pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.JobPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
@@ -43,6 +45,17 @@ class JobServiceTest {
 
   @Mock
   private OptimalCuttingCalculator optimalCuttingCalculator;
+
+  @Mock
+  private SheetConfigProvider sheetConfigProvider;
+
+  @Mock
+  private JobCatalogService jobCatalogService;
+
+  @BeforeEach
+  void setUp() {
+    org.mockito.Mockito.lenient().when(sheetConfigProvider.getMmInMeter()).thenReturn(1000);
+  }
 
   // Stałe do testów
   private static final String MILLING_CATEGORY = JobCategoryEnum.MILLING.name();
@@ -61,9 +74,13 @@ class JobServiceTest {
   private static final double QUANTITY_2 = 2.0;
   private static final double QUANTITY_5 = 5.0;
 
-  private static HingeComponent prepareHinge(HingeTypeEnum hingeType, int quantity) {
+  // Component model codes
+  private static final String GTV_STANDARD_QUIET = "GTV_STANDARD_QUIET";
+  private static final String BLUM_STANDARD_QUIET = "BLUM_STANDARD_QUIET";
+
+  private static HingeComponent prepareHinge(String hingeModel, int quantity) {
     return HingeComponent.builder()
-        .category(hingeType.name())
+        .category(hingeModel)
         .quantity(quantity)
         .build();
   }
@@ -170,8 +187,8 @@ class JobServiceTest {
 
   @Test
   void shouldGenerateHingeMillingJobWhenQuantityIsGreaterThanZero() {
-    HingeComponent hinge1 = prepareHinge(HingeTypeEnum.GTV_STANDARD_QUIET, 2);
-    HingeComponent hinge2 = prepareHinge(HingeTypeEnum.BLUM_STANDARD_QUIET, 3);
+    HingeComponent hinge1 = prepareHinge(GTV_STANDARD_QUIET, 2);
+    HingeComponent hinge2 = prepareHinge(BLUM_STANDARD_QUIET, 3);
 
     Set<ComponentDto> components = Set.of(hinge1, hinge2);
 
@@ -231,8 +248,7 @@ class JobServiceTest {
 
   private PriceEntryDto prepareMockedPriceEntry(BigDecimal price) {
     return PriceEntryDto.builder()
-        .category("category")
-        .variantKey("key")
+        .id(1L)
         .sourceUrl("site.com")
         .urlSelector(".class")
         .unit("m")
@@ -260,8 +276,7 @@ class JobServiceTest {
   private void assertPriceEntryMatchesExpected(PriceEntryDto actual, PriceEntryDto expected) {
     assertThat(actual).isNotNull();
     assertThat(actual.getPrice()).isEqualByComparingTo(expected.getPrice());
-    assertThat(actual.getCategory()).isEqualTo(expected.getCategory());
-    assertThat(actual.getVariantKey()).isEqualTo(expected.getVariantKey());
+    assertThat(actual.getId()).isEqualTo(expected.getId());
     assertThat(actual.getSourceUrl()).isEqualTo(expected.getSourceUrl());
     assertThat(actual.getUrlSelector()).isEqualTo(expected.getUrlSelector());
     assertThat(actual.getUnit()).isEqualTo(expected.getUnit());

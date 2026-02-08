@@ -1,7 +1,5 @@
 package pl.lucki.furniture_api.domain.jobs;
 
-import static pl.lucki.furniture_api.domain.jobs.cutting.SheetConstants.MM_IN_METER;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -21,6 +19,7 @@ import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.jobs.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.jobs.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.jobs.cutting.OptimalCuttingCalculator;
+import pl.lucki.furniture_api.domain.jobs.cutting.SheetConfigProvider;
 import pl.lucki.furniture_api.domain.jobs.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.jobs.milling.MillingDto;
 import pl.lucki.furniture_api.domain.jobs.milling.MillingTypeEnum;
@@ -28,6 +27,7 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.data.dto.JobDto;
 import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
+import pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.JobPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
@@ -44,6 +44,8 @@ public class JobService {
   private static final int SIDES_COUNT = 2;
 
   private final OptimalCuttingCalculator optimalCuttingCalculator;
+  private final SheetConfigProvider sheetConfigProvider;
+  private final JobCatalogService jobCatalogService;
 
   /**
    * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment.
@@ -83,10 +85,13 @@ public class JobService {
         .mapToDouble(ComponentDto::getQuantity)
         .sum();
     if (quantity > 0) {
+      String jobCode = JobCategoryEnum.MILLING.name();
+      String variantCode = MillingTypeEnum.HINGE_MILLING.name();
       jobs.add(
           MillingDto.builder()
-              .category(JobCategoryEnum.MILLING.name())
-              .type(MillingTypeEnum.HINGE_MILLING.name())
+              .category(jobCode)
+              .type(variantCode)
+              .translationKey(getJobTranslationKey(jobCode, variantCode))
               .quantity(quantity)
               .build());
       log.debug("Added hinge milling: quantity={}", quantity);
@@ -98,13 +103,16 @@ public class JobService {
     List<JobDto> jobs = new ArrayList<>();
     if (cabinetRequest.isHangingOnRail() || cabinetRequest.isBackInGroove()) {
       CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType().createCalculator();
+      String jobCode = JobCategoryEnum.MILLING.name();
+      String variantCode = MillingTypeEnum.GROOVE_FOR_HDF.name();
       jobs.add(
           MillingDto.builder()
-              .category(JobCategoryEnum.MILLING.name())
-              .type(MillingTypeEnum.GROOVE_FOR_HDF.name())
+              .category(jobCode)
+              .type(variantCode)
+              .translationKey(getJobTranslationKey(jobCode, variantCode))
               .quantity(BigDecimal.valueOf(boardCalculator.sideHeight(cabinetRequest))
                   .multiply(BigDecimal.valueOf(SIDES_COUNT))
-                  .divide(BigDecimal.valueOf(MM_IN_METER), 0, RoundingMode.CEILING)
+                  .divide(BigDecimal.valueOf(sheetConfigProvider.getMmInMeter()), 0, RoundingMode.CEILING)
                   .doubleValue())
               // .additionalInfo(...) // Docelowo można wskazać, której szafki dotyczy
               .build());
@@ -203,5 +211,15 @@ public class JobService {
   private JobServiceException handleException(String message, Exception e) {
     log.error("{}: {}", message, e.getMessage(), e);
     return new JobServiceException(message, e);
+  }
+
+  /**
+   * Gets translation key from job catalog for given job code and variant code.
+   * Returns null if not found.
+   */
+  private String getJobTranslationKey(String jobCode, String variantCode) {
+    return jobCatalogService.getVariant(jobCode, variantCode)
+        .map(JobCatalogService.JobVariantDto::translationKey)
+        .orElse(null);
   }
 }

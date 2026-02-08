@@ -10,11 +10,12 @@ import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.ST
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
-import pl.lucki.furniture_api.domain.board.drawer.spec.SevrollBallSystemSpec;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
+import pl.lucki.furniture_api.domain.material.model.constants.MaterialCode;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 
 /**
  * Calculator for Ball Slide Sevroll drawer system.
@@ -29,9 +30,11 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
  *   <li>1x base board (HDF or chipboard depending on configuration)</li>
  * </ul>
  *
- * @see SevrollBallSystemSpec for slide length specifications
+ * <p>Uses drawer system configuration from database via {@link DomainConfigService}.</p>
  */
 public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
+
+  private static final String DRAWER_SYSTEM_CODE = "SEVROLL_BALL";
 
   /**
    * Offset subtracted from internal depth to calculate final drawer depth
@@ -59,13 +62,17 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
   private static final int HDF_BASE_OFFSET_MM = 5;
 
   /**
-   * Creates a new Sevroll ball slide drawer calculator. Uses specifications from {@link SevrollBallSystemSpec}.
+   * Creates a new Sevroll ball slide drawer calculator using configuration from database.
+   *
+   * @param domainConfigService service providing drawer system configuration
    */
-  public BallSlideSevrollDrawerCalc() {
+  public BallSlideSevrollDrawerCalc(DomainConfigService domainConfigService) {
     super(
-        SevrollBallSystemSpec.INSTANCE.getDrawerModel(),
-        SevrollBallSystemSpec.INSTANCE.getSlideLengthMap(),
-        SevrollBallSystemSpec.INSTANCE.getMinSlideAdjustedDepth()
+        DrawerModelEnum.SEVROLL_BALL,
+        domainConfigService.getSlideLengthMap(DRAWER_SYSTEM_CODE),
+        domainConfigService.getDrawerSystem(DRAWER_SYSTEM_CODE)
+            .map(DomainConfigService.DrawerSystemDto::minSlideAdjustedDepth)
+            .orElseThrow(() -> new IllegalStateException("Drawer system not found: " + DRAWER_SYSTEM_CODE))
     );
   }
 
@@ -117,7 +124,7 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
         .sideY(backHeight)
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
-        .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+        .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
         .boardName(BACK_DRAWER_NAME.name())
         .build();
   }
@@ -140,7 +147,7 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
         .sideY(backHeight)
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
-        .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+        .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
         .boardName(FRONT_SUPPORTER_DRAWER_NAME.name())
         .build();
   }
@@ -168,8 +175,8 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(null)
         .material(isHdfBase
-            ? MaterialTypeEnum.HDF.name()
-            : cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+            ? MaterialCode.BOARD_HDF
+            : cabinetRequest.getMaterialRequest().getBoxMaterial())
         .boardName(BASE_DRAWER_NAME.name())
         .build();
   }
@@ -191,7 +198,7 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
         .sideY(sideHeight)
         .color(cabinetRequest.getMaterialRequest().getBoxColor())
         .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
-        .material(cabinetRequest.getMaterialRequest().getBoxMaterial().name())
+        .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
         .boardName(SIDE_DRAWER_NAME.name())
         .build();
   }

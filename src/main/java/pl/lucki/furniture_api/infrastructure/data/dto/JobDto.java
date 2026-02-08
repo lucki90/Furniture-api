@@ -22,6 +22,7 @@ public abstract class JobDto implements Comparable<JobDto> {
 
   private String category;
   private String type;
+  private String translationKey;
   private List<String> additionalInfo;
   private PriceEntryDto priceEntry;
 

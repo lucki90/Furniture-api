@@ -45,19 +45,16 @@ public class PriceScrapingFacade {
         );
 
         if (newPrice.isPresent()) {
-          updatePriceAndRecordHistory(dto.getCategory(), dto.getVariantKey(), newPrice.get());
+          updatePriceAndRecordHistory(dto.getId(), newPrice.get());
           successCount++;
-          log.debug("Updated price|category={}|variantKey={}|price={}",
-              dto.getCategory(), dto.getVariantKey(), newPrice.get());
+          log.debug("Updated price|priceEntryId={}|price={}", dto.getId(), newPrice.get());
         } else {
           failCount++;
-          log.warn("Could not scrape price|category={}|variantKey={}",
-              dto.getCategory(), dto.getVariantKey());
+          log.warn("Could not scrape price|priceEntryId={}", dto.getId());
         }
       } catch (Exception e) {
         failCount++;
-        log.error("Failed to update price|category={}|variantKey={}|url={}",
-            dto.getCategory(), dto.getVariantKey(), dto.getSourceUrl(), e);
+        log.error("Failed to update price|priceEntryId={}|url={}", dto.getId(), dto.getSourceUrl(), e);
       }
     }
 
@@ -68,19 +65,19 @@ public class PriceScrapingFacade {
   }
 
   /**
-   * Updates a single price entry.
+   * Updates a single price entry by ID.
    */
-  public boolean updatePrice(String category, String variantKey) {
-    Optional<PriceEntryDto> entry = priceCatalogService.findPrice(category, variantKey);
+  public boolean updatePrice(Long priceEntryId) {
+    Optional<PriceEntryDto> entry = priceCatalogService.findById(priceEntryId);
 
     if (entry.isEmpty()) {
-      log.warn("Price entry not found|category={}|variantKey={}", category, variantKey);
+      log.warn("Price entry not found|priceEntryId={}", priceEntryId);
       return false;
     }
 
     PriceEntryDto dto = entry.get();
     if (dto.getSourceUrl() == null || dto.getSourceUrl().isBlank()) {
-      log.warn("No source URL configured|category={}|variantKey={}", category, variantKey);
+      log.warn("No source URL configured|priceEntryId={}", priceEntryId);
       return false;
     }
 
@@ -90,15 +87,15 @@ public class PriceScrapingFacade {
     );
 
     if (newPrice.isPresent()) {
-      updatePriceAndRecordHistory(category, variantKey, newPrice.get());
+      updatePriceAndRecordHistory(priceEntryId, newPrice.get());
       return true;
     }
 
     return false;
   }
 
-  private void updatePriceAndRecordHistory(String category, String variantKey, BigDecimal newPrice) {
-    PriceEntryEntity updated = priceCatalogService.updatePrice(category, variantKey, newPrice);
+  private void updatePriceAndRecordHistory(Long priceEntryId, BigDecimal newPrice) {
+    PriceEntryEntity updated = priceCatalogService.updatePrice(priceEntryId, newPrice);
     priceHistoryService.recordPriceChange(updated, PriceHistoryService.SOURCE_SCRAPING);
   }
 

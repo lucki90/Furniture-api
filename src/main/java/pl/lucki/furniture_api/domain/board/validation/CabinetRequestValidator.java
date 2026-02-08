@@ -1,5 +1,7 @@
 package pl.lucki.furniture_api.domain.board.validation;
 
+import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.DRAWER;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -102,13 +104,13 @@ public class CabinetRequestValidator {
 
   private void validateDrawerRequest(CabinetRequest request, List<String> errors) {
     DrawerRequest drawerRequest = request.getDrawerRequest();
-    if (drawerRequest == null) {
+    if (drawerRequest == null ) {
       return; // Drawer request is optional
     }
 
     int drawerQuantity = drawerRequest.getDrawerQuantity();
-    if (drawerQuantity < 0) {
-      errors.add("Drawer quantity cannot be negative");
+    if (drawerQuantity < 1 && request.getFrontType().equals(DRAWER)) {
+      errors.add("Drawer quantity has to be at least 1 when front type is DRAWER");
     }
     if (drawerQuantity > MAX_DRAWER_QUANTITY) {
       errors.add(String.format("Drawer quantity cannot exceed %d (was %d)", MAX_DRAWER_QUANTITY, drawerQuantity));

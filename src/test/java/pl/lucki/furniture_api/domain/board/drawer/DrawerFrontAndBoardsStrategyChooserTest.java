@@ -12,7 +12,9 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NavigableMap;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,13 +23,15 @@ import org.junit.jupiter.params.provider.EnumSource;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.domain.board.util.MaterialTypeEnum;
 import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
+import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
@@ -36,10 +40,48 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
 class DrawerFrontAndBoardsStrategyChooserTest {
 
   private DrawerFrontAndBoardsStrategyChooser strategyChooser;
+  private DrawerCalcFactory drawerCalcFactory;
 
   @BeforeEach
   void setUp() {
     strategyChooser = new DrawerFrontAndBoardsStrategyChooser();
+
+    // Create mock DomainConfigService for DrawerCalcFactory
+    DomainConfigService domainConfigService = mock(DomainConfigService.class);
+
+    // Setup slide length maps for both drawer systems
+    NavigableMap<Integer, Integer> antaroSlideMap = new TreeMap<>();
+    antaroSlideMap.put(301, 270);
+    antaroSlideMap.put(351, 300);
+    antaroSlideMap.put(421, 350);
+    antaroSlideMap.put(471, 400);
+    antaroSlideMap.put(521, 450);
+    antaroSlideMap.put(571, 500);
+    antaroSlideMap.put(621, 550);
+    antaroSlideMap.put(Integer.MAX_VALUE, 650);
+
+    NavigableMap<Integer, Integer> sevrollSlideMap = new TreeMap<>();
+    sevrollSlideMap.put(300, 250);
+    sevrollSlideMap.put(350, 300);
+    sevrollSlideMap.put(400, 350);
+    sevrollSlideMap.put(450, 400);
+    sevrollSlideMap.put(500, 450);
+    sevrollSlideMap.put(550, 500);
+    sevrollSlideMap.put(600, 550);
+    sevrollSlideMap.put(Integer.MAX_VALUE, 650);
+
+    when(domainConfigService.getSlideLengthMap("ANTARO")).thenReturn(antaroSlideMap);
+    when(domainConfigService.getSlideLengthMap("SEVROLL_BALL")).thenReturn(sevrollSlideMap);
+
+    DomainConfigService.DrawerSystemDto antaroSystem =
+        new DomainConfigService.DrawerSystemDto("ANTARO", 16, 270, antaroSlideMap);
+    DomainConfigService.DrawerSystemDto sevrollSystem =
+        new DomainConfigService.DrawerSystemDto("SEVROLL_BALL", 18, 250, sevrollSlideMap);
+
+    when(domainConfigService.getDrawerSystem("ANTARO")).thenReturn(Optional.of(antaroSystem));
+    when(domainConfigService.getDrawerSystem("SEVROLL_BALL")).thenReturn(Optional.of(sevrollSystem));
+
+    drawerCalcFactory = new DrawerCalcFactory(domainConfigService);
   }
 
   @Nested
@@ -215,6 +257,8 @@ class DrawerFrontAndBoardsStrategyChooserTest {
         .componentList(new ArrayList<>())
         .priceCatalogFacade(priceFacade)
         .boardCalculator(boardCalculator)
+        .drawerCalcFactory(drawerCalcFactory)
+        .componentCatalogService(mock(ComponentCatalogService.class))
         .build();
   }
 
@@ -242,6 +286,8 @@ class DrawerFrontAndBoardsStrategyChooserTest {
         .componentList(new ArrayList<>())
         .priceCatalogFacade(priceFacade)
         .boardCalculator(boardCalculator)
+        .drawerCalcFactory(drawerCalcFactory)
+        .componentCatalogService(mock(ComponentCatalogService.class))
         .build();
   }
 
@@ -283,16 +329,18 @@ class DrawerFrontAndBoardsStrategyChooserTest {
         .componentList(new ArrayList<>())
         .priceCatalogFacade(priceFacade)
         .boardCalculator(boardCalculator)
+        .drawerCalcFactory(drawerCalcFactory)
+        .componentCatalogService(mock(ComponentCatalogService.class))
         .build();
   }
 
   private MaterialRequest createMaterialRequest() {
     return MaterialRequest.builder()
-        .boxMaterial(MaterialTypeEnum.CHIPBOARD)
+        .boxMaterial("CHIPBOARD")
         .boxBoardThickness(18)
         .boxColor("white")
         .boxVeneerColor("oak")
-        .frontMaterial(MaterialTypeEnum.MDF)
+        .frontMaterial("MDF")
         .frontBoardThickness(18)
         .frontColor("white")
         .build();
