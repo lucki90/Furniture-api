@@ -5,16 +5,16 @@ import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_NAME;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 
 /**
- * Abstract base class for front calculation strategies using a Template Method pattern. Provides common functionality for
- * building front boards with customizable dimensions.
+ * Abstract base class for front calculation strategies using a Template Method pattern. Provides common functionality
+ * for building front boards with customizable dimensions.
  *
  * <p>The Template Method pattern is used here to define the skeleton of the front calculation
  * algorithm, while allowing subclasses to customize specific steps:</p>
@@ -74,8 +74,8 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
    * <p>The default implementation uses the board calculator's frontHeight method.</p>
    *
    * @param context        the board calculation context
-   * @param veneerQuantity the veneer quantity (0 for varnished fronts, 2 otherwise) This affects the calculation as
-   *                       the veneer adds thickness to the board edges.
+   * @param veneerQuantity the veneer quantity (0 for varnished fronts, 2 otherwise) This affects the calculation as the
+   *                       veneer adds thickness to the board edges.
    * @return the calculated front height in mm
    */
   protected int calculateFrontHeight(BoardCalculationContext context, int veneerQuantity) {

@@ -9,17 +9,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.domain.material.model.EntityDtoMapper;
-import pl.lucki.furniture_api.domain.material.model.dto.BoardVariantDto;
-import pl.lucki.furniture_api.domain.material.model.dto.MaterialDto;
-import pl.lucki.furniture_api.domain.material.model.entity.BoardVariantEntity;
-import pl.lucki.furniture_api.domain.material.model.entity.MaterialEntity;
-import pl.lucki.furniture_api.domain.material.repository.BoardVariantRepository;
-import pl.lucki.furniture_api.domain.material.repository.MaterialRepository;
+import pl.lucki.furniture_api.domain.material.dto.BoardVariantDto;
+import pl.lucki.furniture_api.domain.material.dto.MaterialDto;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.material.BoardVariantEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.material.MaterialEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.material.BoardVariantRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.material.MaterialRepository;
 
 /**
- * Service for accessing material data (materials, board variants).
- * Veneer is now a component (see ComponentService).
+ * Service for accessing material data (materials, board variants). Veneer is now a component (see ComponentService).
  * Uses in-memory cache loaded at startup for fast access.
  */
 @Slf4j
@@ -45,8 +43,7 @@ public class MaterialService {
   }
 
   /**
-   * Returns the density for a given board variant.
-   * Falls back to default density if not found.
+   * Returns the density for a given board variant. Falls back to default density if not found.
    */
   public BigDecimal getBoardVariantDensity(String materialCode) {
     Optional<BoardVariantEntity> variant = boardVariantRepository
@@ -77,8 +74,8 @@ public class MaterialService {
   }
 
   /**
-   * Finds a board variant by material code, thickness, color, and varnish flag.
-   * Returns system variant or user's own variant.
+   * Finds a board variant by material code, thickness, color, and varnish flag. Returns system variant or user's own
+   * variant.
    */
   public Optional<BoardVariantEntity> findBoardVariant(
       String materialCode, int thickness, String colorCode, boolean isVarnished, Long userId) {

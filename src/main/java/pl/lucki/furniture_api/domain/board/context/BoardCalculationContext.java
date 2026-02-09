@@ -3,11 +3,11 @@ package pl.lucki.furniture_api.domain.board.context;
 import java.util.List;
 import java.util.Objects;
 import lombok.Builder;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 

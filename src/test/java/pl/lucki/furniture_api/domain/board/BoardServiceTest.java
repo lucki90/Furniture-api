@@ -15,13 +15,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import pl.lucki.furniture_api.domain.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.board.structure.BackPanelCalculator;
@@ -30,18 +30,18 @@ import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
 import pl.lucki.furniture_api.domain.board.structure.WreathCalculator;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 @ExtendWith(MockitoExtension.class)
 class BoardServiceTest {
 
-  @InjectMocks
   private BoardService boardService;
 
   @Mock
@@ -50,13 +50,8 @@ class BoardServiceTest {
   @Mock
   private ComponentCatalogService componentCatalogService;
 
-  @Spy
-  private CabinetStructureCalculator structureCalculator = new CabinetStructureCalculator(
-      new SideCalculator(),
-      new WreathCalculator(),
-      new ShelfCalculator(),
-      new BackPanelCalculator()
-  );
+  @Mock
+  private DrawerCalcFactory drawerCalcFactory;
 
   @Spy
   private BoardPricingService pricingService = new BoardPricingService();
@@ -66,6 +61,27 @@ class BoardServiceTest {
 
   @Spy
   private CabinetRequestValidator validator = new CabinetRequestValidator();
+
+  private CabinetStructureCalculator structureCalculator;
+
+  @BeforeEach
+  void setUp() {
+    structureCalculator = new CabinetStructureCalculator(
+        new SideCalculator(),
+        new WreathCalculator(),
+        new ShelfCalculator(componentCatalogService),
+        new BackPanelCalculator()
+    );
+
+    boardService = new BoardService(
+        structureCalculator,
+        pricingService,
+        mergeService,
+        validator,
+        drawerCalcFactory,
+        componentCatalogService
+    );
+  }
 
   @Test
   void testGetAllBoards() {

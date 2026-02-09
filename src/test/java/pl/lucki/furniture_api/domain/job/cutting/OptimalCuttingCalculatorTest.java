@@ -1,0 +1,688 @@
+package pl.lucki.furniture_api.domain.job.cutting;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
+import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
+
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class OptimalCuttingCalculatorTest {
+
+  // Default sheet configuration values (matching DB defaults)
+  private static final int MAX_SHEET_WIDTH = 2070;
+  private static final int MAX_SHEET_LENGTH = 2800;
+  private static final int HALF_SHEET_WIDTH = 1035;
+  private static final int HALF_SHEET_LENGTH = 1400;
+  private static final int MM_IN_METER = 1000;
+  private static final double CUTTING_LENGTH_FACTOR = 0.55;
+  private static final int CUTTING_THICKNESS_THRESHOLD = 20;
+
+  private static final int[][] AVAILABLE_SHEET_SIZES = {
+      {MAX_SHEET_WIDTH, MAX_SHEET_LENGTH},
+      {HALF_SHEET_WIDTH, MAX_SHEET_LENGTH},
+      {MAX_SHEET_WIDTH, HALF_SHEET_LENGTH},
+      {HALF_SHEET_WIDTH, HALF_SHEET_LENGTH}
+  };
+
+  @Mock
+  private SheetConfigProvider sheetConfigProvider;
+
+  @Mock
+  private pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService jobCatalogService;
+
+  private OptimalCuttingCalculator calculator;
+
+  @BeforeEach
+  void setUp() {
+    when(sheetConfigProvider.getMaxSheetWidth()).thenReturn(MAX_SHEET_WIDTH);
+    when(sheetConfigProvider.getMaxSheetLength()).thenReturn(MAX_SHEET_LENGTH);
+    when(sheetConfigProvider.getHalfSheetWidth()).thenReturn(HALF_SHEET_WIDTH);
+    when(sheetConfigProvider.getHalfSheetLength()).thenReturn(HALF_SHEET_LENGTH);
+    when(sheetConfigProvider.getMmInMeter()).thenReturn(MM_IN_METER);
+    when(sheetConfigProvider.getCuttingLengthFactor()).thenReturn(CUTTING_LENGTH_FACTOR);
+    when(sheetConfigProvider.getAvailableSheetSizes()).thenReturn(AVAILABLE_SHEET_SIZES);
+    when(sheetConfigProvider.getCuttingThicknessThreshold()).thenReturn(CUTTING_THICKNESS_THRESHOLD);
+
+    calculator = new OptimalCuttingCalculator(sheetConfigProvider, jobCatalogService);
+  }
+
+  private Sheet createTestSheet(int width, int height) {
+    return Sheet.create(width, height, AVAILABLE_SHEET_SIZES, CUTTING_LENGTH_FACTOR);
+  }
+
+  @Nested
+  class CalculateMethod {
+
+    @Test
+    void shouldReturnEmptyResultForNullBoardSet() {
+      // when
+      CuttingCalculationResult result = calculator.calculate(null);
+
+      // then
+      assertThat(result).isNotNull();
+      assertThat(result.cuttingJobs()).isEmpty();
+      assertThat(result.wasteComponents()).isEmpty();
+    }
+
+    @Test
+    void shouldReturnEmptyResultForEmptyBoardSet() {
+      // given
+      Set<BoardDto> emptySet = new HashSet<>();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(emptySet);
+
+      // then
+      assertThat(result).isNotNull();
+      assertThat(result.cuttingJobs()).isEmpty();
+      assertThat(result.wasteComponents()).isEmpty();
+    }
+
+    @Test
+    void shouldReturnCuttingJobAndWasteForSingleBoard() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500)
+          .sideY(600)
+          .quantity(1)
+          .boardThickness(18)
+          .color("white")
+          .material("CHIPBOARD")
+          .build();
+
+      Set<BoardDto> boardSet = Set.of(board);
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(boardSet);
+
+      // then
+      assertThat(result.cuttingJobs()).hasSize(1);
+      assertThat(result.wasteComponents()).hasSize(1);
+
+      CuttingDto cuttingJob = result.cuttingJobs().get(0);
+      assertThat(cuttingJob.getCategory()).isEqualTo(JobCategoryEnum.BOARD_CUTTING.name());
+      assertThat(cuttingJob.getType()).isEqualTo(CuttingTypeEnum.NORMAL_LESS_THAN_20.name());
+      assertThat(cuttingJob.getThickness()).isEqualTo(18);
+      assertThat(cuttingJob.getColor()).isEqualTo("white");
+      assertThat(cuttingJob.getMaterial()).isEqualTo("CHIPBOARD");
+    }
+
+    @Test
+    void shouldGroupBoardsByThicknessColorAndMaterial() {
+      // given
+      BoardDto board1 = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+      BoardDto board2 = BoardDto.builder()
+          .sideX(400).sideY(500).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+      BoardDto board3 = BoardDto.builder()
+          .sideX(300).sideY(400).quantity(1)
+          .boardThickness(25).color("black").material("MDF")
+          .build();
+
+      Set<BoardDto> boardSet = Set.of(board1, board2, board3);
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(boardSet);
+
+      // then
+      assertThat(result.cuttingJobs()).hasSize(2);
+      assertThat(result.wasteComponents()).hasSize(2);
+    }
+
+    @Test
+    void shouldUseCuttingTypeLessThan20ForThinBoards() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(16).color("white").material("CHIPBOARD")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      assertThat(result.cuttingJobs().get(0).getType())
+          .isEqualTo(CuttingTypeEnum.NORMAL_LESS_THAN_20.name());
+    }
+
+    @Test
+    void shouldUseCuttingTypeMoreThan20ForThickBoards() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(25).color("white").material("CHIPBOARD")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      assertThat(result.cuttingJobs().get(0).getType())
+          .isEqualTo(CuttingTypeEnum.NORMAL_MORE_THAN_20.name());
+    }
+
+    @Test
+    void shouldIncludeAdditionalInfoWithTranslationKeys() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      CuttingDto cuttingJob = result.cuttingJobs().get(0);
+      assertThat(cuttingJob.getAdditionalInfo())
+          .contains("18 mm", "COLOR.WHITE", "MATERIAL.CHIPBOARD");
+    }
+
+    @Test
+    void shouldCalculateWasteWithCorrectCategory() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
+      assertThat(wasteDto.getCategory()).isEqualTo(ComponentCategoryEnum.SHEET_WASTE.name());
+    }
+
+    @Test
+    void shouldUseWastePriceFromBoardPriceEntry() {
+      // given
+      BigDecimal boardPrice = new BigDecimal("150.00");
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .priceEntry(PriceEntryDto.builder().price(boardPrice).unit("m2").build())
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
+      assertThat(wasteDto.getPriceEntry().getPrice()).isEqualTo(boardPrice);
+    }
+
+    @Test
+    void shouldHandleBoardQuantityGreaterThanOne() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(3)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      assertThat(result.cuttingJobs()).hasSize(1);
+      // Cutting length should reflect 3 boards
+      assertThat(result.cuttingJobs().get(0).getQuantity()).isPositive();
+    }
+
+    @Test
+    void shouldCalculateCuttingLengthInMeters() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(1000).sideY(1000).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      // Cutting length should be positive and represent meters (rounded up)
+      assertThat(result.cuttingJobs().get(0).getQuantity()).isPositive();
+    }
+  }
+
+  @Nested
+  class DeprecatedCalculateToCuttingDto {
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void shouldAddWasteToComponentSet() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+      Set<BoardDto> boardSet = Set.of(board);
+      Set<ComponentDto> componentSet = new TreeSet<>();
+
+      // when
+      List<CuttingDto> cuttingJobs = calculator.calculateToCuttingDto(boardSet, componentSet);
+
+      // then
+      assertThat(cuttingJobs).hasSize(1);
+      assertThat(componentSet).hasSize(1);
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void shouldReturnEmptyListForEmptyBoardSet() {
+      // given
+      Set<BoardDto> boardSet = Set.of();
+      Set<ComponentDto> componentSet = new TreeSet<>();
+
+      // when
+      List<CuttingDto> cuttingJobs = calculator.calculateToCuttingDto(boardSet, componentSet);
+
+      // then
+      assertThat(cuttingJobs).isEmpty();
+      assertThat(componentSet).isEmpty();
+    }
+  }
+
+  @Nested
+  class TotalCuttingLength {
+
+    @Test
+    void shouldCalculateTotalCuttingLength() {
+      // given
+      Sheet sheet1 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
+      sheet1.placeRectangle(new Rectangle(1000, 1000));
+      sheet1.placeRectangle(new Rectangle(1000, 1000));
+
+      Sheet sheet2 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
+      sheet2.placeRectangle(new Rectangle(500, 500));
+
+      List<Sheet> usedSheets = List.of(sheet1, sheet2);
+      usedSheets.forEach(Sheet::optimizeSheetSize);
+
+      // when
+      int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
+
+      // then - approximation used for speed, verify it's reasonable
+      assertThat(totalCuttingLength).isEqualTo(5500);
+    }
+
+    @Test
+    void shouldCalculateTotalCuttingLengthForComplexLayout() {
+      // given
+      Sheet sheet1 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
+      sheet1.placeRectangle(new Rectangle(700, 700));
+      sheet1.placeRectangle(new Rectangle(700, 700));
+      sheet1.placeRectangle(new Rectangle(700, 700));
+      sheet1.placeRectangle(new Rectangle(600, 800));
+      sheet1.placeRectangle(new Rectangle(700, 1100));
+      sheet1.placeRectangle(new Rectangle(300, 300));
+      sheet1.placeRectangle(new Rectangle(1200, 300));
+      sheet1.placeRectangle(new Rectangle(500, 1600));
+      sheet1.placeRectangle(new Rectangle(400, 1300));
+      sheet1.placeRectangle(new Rectangle(600, 900));
+
+      List<Sheet> usedSheets = List.of(sheet1);
+      usedSheets.forEach(Sheet::optimizeSheetSize);
+
+      // when
+      int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
+
+      // then - approximation used for speed
+      assertThat(totalCuttingLength).isEqualTo(10450);
+    }
+
+    @Test
+    void shouldCalculateTotalCuttingLengthForTwoRectangles() {
+      // given
+      Sheet sheet1 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
+      sheet1.placeRectangle(new Rectangle(700, 700));
+      sheet1.placeRectangle(new Rectangle(400, 400));
+
+      List<Sheet> usedSheets = List.of(sheet1);
+      usedSheets.forEach(Sheet::optimizeSheetSize);
+
+      // when
+      int totalCuttingLength = calculator.calculateTotalCuttingLength(usedSheets);
+
+      // then - approximation used for speed
+      assertThat(totalCuttingLength).isEqualTo(2420);
+    }
+
+    @Test
+    void shouldReturnZeroForEmptySheetList() {
+      // given
+      List<Sheet> emptySheets = List.of();
+
+      // when
+      int totalCuttingLength = calculator.calculateTotalCuttingLength(emptySheets);
+
+      // then
+      assertThat(totalCuttingLength).isZero();
+    }
+
+    @Test
+    void shouldReturnZeroForSheetWithNoRectangles() {
+      // given
+      Sheet emptySheet = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
+      List<Sheet> sheets = List.of(emptySheet);
+
+      // when
+      int totalCuttingLength = calculator.calculateTotalCuttingLength(sheets);
+
+      // then
+      assertThat(totalCuttingLength).isZero();
+    }
+  }
+
+  @Nested
+  class TotalWasteArea {
+
+    @Test
+    void shouldCalculateTotalWasteArea() {
+      // given
+      Sheet sheet1 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
+      sheet1.placeRectangle(new Rectangle(1000, 1000));
+      sheet1.placeRectangle(new Rectangle(1000, 1000));
+
+      Sheet sheet2 = createTestSheet(MAX_SHEET_WIDTH, MAX_SHEET_LENGTH);
+      sheet2.placeRectangle(new Rectangle(500, 500));
+
+      List<Sheet> usedSheets = List.of(sheet1, sheet2);
+      usedSheets.forEach(Sheet::optimizeSheetSize);
+
+      // when
+      int totalWasteArea = calculator.calculateTotalWasteArea(usedSheets);
+
+      // then - Waste area should be positive (some waste expected)
+      assertThat(totalWasteArea).isEqualTo(2097000);
+    }
+
+    @Test
+    void shouldReturnZeroForEmptySheetList() {
+      // given
+      List<Sheet> emptySheets = List.of();
+
+      // when
+      int totalWasteArea = calculator.calculateTotalWasteArea(emptySheets);
+
+      // then
+      assertThat(totalWasteArea).isZero();
+    }
+
+    @Test
+    void shouldReturnFullSheetAreaForSheetWithNoRectangles() {
+      // given
+      Sheet emptySheet = createTestSheet(1000, 2000);
+      List<Sheet> sheets = List.of(emptySheet);
+
+      // when
+      int totalWasteArea = calculator.calculateTotalWasteArea(sheets);
+
+      // then
+      assertThat(totalWasteArea).isEqualTo(1000 * 2000);
+    }
+  }
+
+  @Nested
+  class PackRectangles {
+
+    @Test
+    void shouldPackRectanglesIntoSheetsCorrectly() {
+      // given
+      List<BoardDto> boards = List.of(
+          BoardDto.builder().sideX(1000).sideY(1000).quantity(1).build(),
+          BoardDto.builder().sideX(500).sideY(500).quantity(1).build()
+      );
+
+      // when
+      List<Sheet> sheets = calculator.packRectangles(boards);
+
+      // then
+      assertThat(sheets).isNotEmpty();
+      assertThat(sheets.stream().flatMap(sheet -> sheet.getPlacedRectangles().stream()))
+          .hasSize(2);
+    }
+
+    @Test
+    void shouldReturnEmptyListForEmptyBoardList() {
+      // given
+      List<BoardDto> emptyBoards = List.of();
+
+      // when
+      List<Sheet> sheets = calculator.packRectangles(emptyBoards);
+
+      // then
+      assertThat(sheets).isEmpty();
+    }
+
+    @Test
+    void shouldSortBoardsByAreaDescending() {
+      // given - smaller boards listed first
+      List<BoardDto> boards = List.of(
+          BoardDto.builder().sideX(200).sideY(200).quantity(1).build(),
+          BoardDto.builder().sideX(1000).sideY(1000).quantity(1).build(),
+          BoardDto.builder().sideX(500).sideY(500).quantity(1).build()
+      );
+
+      // when
+      List<Sheet> sheets = calculator.packRectangles(boards);
+
+      // then - all rectangles should be placed
+      int totalRectangles = sheets.stream()
+          .mapToInt(s -> s.getPlacedRectangles().size())
+          .sum();
+      assertThat(totalRectangles).isEqualTo(3);
+    }
+
+    @Test
+    void shouldCreateNewSheetWhenRectangleDoesNotFit() {
+      // given - two large rectangles that won't fit on one sheet together
+      List<BoardDto> boards = List.of(
+          BoardDto.builder().sideX(2000).sideY(2000).quantity(1).build(),
+          BoardDto.builder().sideX(2000).sideY(2000).quantity(1).build()
+      );
+
+      // when
+      List<Sheet> sheets = calculator.packRectangles(boards);
+
+      // then
+      assertThat(sheets).hasSize(2);
+    }
+
+    @Test
+    void shouldThrowExceptionForOversizedRectangle() {
+      // given - rectangle larger than max sheet size
+      List<BoardDto> boards = List.of(
+          BoardDto.builder().sideX(3000).sideY(3000).quantity(1).build()
+      );
+
+      // when/then
+      assertThatThrownBy(() -> calculator.packRectangles(boards))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("too large to fit");
+    }
+
+    @Test
+    void shouldOptimizeSheetSizesAfterPacking() {
+      // given - small rectangles that don't need full sheet
+      List<BoardDto> boards = List.of(
+          BoardDto.builder().sideX(500).sideY(500).quantity(1).build()
+      );
+
+      // when
+      List<Sheet> sheets = calculator.packRectangles(boards);
+
+      // then - sheet should be optimized to smaller size
+      Sheet sheet = sheets.get(0);
+      assertThat(sheet.getWidth() * sheet.getHeight())
+          .isLessThan(MAX_SHEET_WIDTH * MAX_SHEET_LENGTH);
+    }
+  }
+
+  @Nested
+  class BoardGroupingKeyTests {
+
+    @Test
+    void shouldGroupBoardsWithSameKeyTogether() {
+      // given
+      BoardDto board1 = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+      BoardDto board2 = BoardDto.builder()
+          .sideX(300).sideY(400).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+
+      Set<BoardDto> boardSet = Set.of(board1, board2);
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(boardSet);
+
+      // then - should be grouped into single cutting job
+      assertThat(result.cuttingJobs()).hasSize(1);
+    }
+
+    @Test
+    void shouldSeparateBoardsWithDifferentThickness() {
+      // given
+      BoardDto board1 = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+      BoardDto board2 = BoardDto.builder()
+          .sideX(300).sideY(400).quantity(1)
+          .boardThickness(25).color("white").material("CHIPBOARD")
+          .build();
+
+      Set<BoardDto> boardSet = Set.of(board1, board2);
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(boardSet);
+
+      // then - should be separate cutting jobs
+      assertThat(result.cuttingJobs()).hasSize(2);
+    }
+
+    @Test
+    void shouldSeparateBoardsWithDifferentColor() {
+      // given
+      BoardDto board1 = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+      BoardDto board2 = BoardDto.builder()
+          .sideX(300).sideY(400).quantity(1)
+          .boardThickness(18).color("black").material("CHIPBOARD")
+          .build();
+
+      Set<BoardDto> boardSet = Set.of(board1, board2);
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(boardSet);
+
+      // then - should be separate cutting jobs
+      assertThat(result.cuttingJobs()).hasSize(2);
+    }
+
+    @Test
+    void shouldSeparateBoardsWithDifferentMaterial() {
+      // given
+      BoardDto board1 = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+      BoardDto board2 = BoardDto.builder()
+          .sideX(300).sideY(400).quantity(1)
+          .boardThickness(18).color("white").material("MDF")
+          .build();
+
+      Set<BoardDto> boardSet = Set.of(board1, board2);
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(boardSet);
+
+      // then - should be separate cutting jobs
+      assertThat(result.cuttingJobs()).hasSize(2);
+    }
+  }
+
+  @Nested
+  class DisplayInfoRecords {
+
+    @Test
+    void shouldGenerateCorrectTranslationKeysForCutting() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("black").material("MDF")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      CuttingDto cuttingJob = result.cuttingJobs().get(0);
+      assertThat(cuttingJob.getAdditionalInfo())
+          .containsExactlyInAnyOrder("18 mm", "COLOR.BLACK", "MATERIAL.MDF");
+    }
+
+    @Test
+    void shouldGenerateCorrectModelKeyForWaste() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(18).color("white").material("CHIPBOARD")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
+      assertThat(wasteDto.getModel()).isEqualTo("MATERIAL.CHIPBOARD");
+    }
+
+    @Test
+    void shouldGenerateCorrectAdditionalInfoForWaste() {
+      // given
+      BoardDto board = BoardDto.builder()
+          .sideX(500).sideY(600).quantity(1)
+          .boardThickness(25).color("red").material("MDF")
+          .build();
+
+      // when
+      CuttingCalculationResult result = calculator.calculate(Set.of(board));
+
+      // then
+      SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
+      assertThat(wasteDto.getAdditionalInfo())
+          .containsExactlyInAnyOrder("25 mm", "COLOR.RED");
+    }
+  }
+}

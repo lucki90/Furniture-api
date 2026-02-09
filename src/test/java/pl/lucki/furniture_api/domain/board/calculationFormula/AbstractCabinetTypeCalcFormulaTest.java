@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
-import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 
 /**
  * Tests for AbstractCabinetTypeCalcFormula using a concrete implementation.

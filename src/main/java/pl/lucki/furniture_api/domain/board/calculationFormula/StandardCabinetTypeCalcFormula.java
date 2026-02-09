@@ -7,7 +7,7 @@ import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HD
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.VENEER;
 
 import lombok.NoArgsConstructor;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
 /**
  * Calculation formula for Standard cabinet type. Standard cabinets have external sides visible from outside.

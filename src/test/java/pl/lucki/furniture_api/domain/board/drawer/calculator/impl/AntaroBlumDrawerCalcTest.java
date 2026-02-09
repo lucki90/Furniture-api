@@ -31,18 +31,18 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFor
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
-import pl.lucki.furniture_api.domain.rest.dto.request.DrawerFrontDetail;
-import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.DrawerSystemDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
+import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 @ExtendWith(MockitoExtension.class)
 class AntaroBlumDrawerCalcTest {

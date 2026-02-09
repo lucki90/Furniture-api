@@ -17,6 +17,7 @@ import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
@@ -25,16 +26,15 @@ import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.opening.OpeningComponent;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.log.LogExecutionTime;
+import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 @Slf4j
 @Service
@@ -194,8 +194,8 @@ public class ComponentService {
   }
 
   /**
-   * Assigns price information to components using the price catalog.
-   * Uses ComponentPriceKey for type-safe lookups via component_variant table.
+   * Assigns price information to components using the price catalog. Uses ComponentPriceKey for type-safe lookups via
+   * component_variant table.
    */
   public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {
     Objects.requireNonNull(componentSet, "componentSet cannot be null");
@@ -331,8 +331,7 @@ public class ComponentService {
   }
 
   /**
-   * Gets translation key from component catalog for given category and model.
-   * Returns null if not found.
+   * Gets translation key from component catalog for given category and model. Returns null if not found.
    */
   private String getTranslationKey(String componentCode, String modelCode) {
     return componentCatalogService.getVariant(componentCode, modelCode)

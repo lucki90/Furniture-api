@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.material.MaterialService;
 
 /**
- * Calculates the weight of a board based on its dimensions and material density.
- * Material density is fetched from database via MaterialService.
+ * Calculates the weight of a board based on its dimensions and material density. Material density is fetched from
+ * database via MaterialService.
  */
 @Component
 @RequiredArgsConstructor

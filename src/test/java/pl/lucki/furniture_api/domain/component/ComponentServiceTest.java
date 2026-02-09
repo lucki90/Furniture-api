@@ -29,12 +29,12 @@ import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
 import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 @ExtendWith(MockitoExtension.class)
 class ComponentServiceTest {

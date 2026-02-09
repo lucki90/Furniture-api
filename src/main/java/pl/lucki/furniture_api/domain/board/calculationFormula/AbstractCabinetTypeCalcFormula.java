@@ -13,9 +13,9 @@ import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.SP
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.SPACE_BETWEEN_WREATH_AND_FRONT;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.VENEER;
 
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 
 /**
  * Base class for cabinet type calculation formulas. Contains shared logic for Standard and Internal cabinet types.

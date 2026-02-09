@@ -1,0 +1,71 @@
+package pl.lucki.furniture_api.infrastructure.persistance.repository.material;
+
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.material.BoardVariantEntity;
+
+@Repository
+public interface BoardVariantRepository extends JpaRepository<BoardVariantEntity, Long> {
+
+  /**
+   * Finds the first active board variant for a given material code. Used to get density for a material.
+   *
+   * @param code
+   * @return
+   */
+  Optional<BoardVariantEntity> findFirstByMaterial_CodeAndMaterial_ActiveTrue(String code);
+
+  /**
+   * Finds a board variant by material code, thickness, color, varnish flag and creator.
+   */
+  @Query("""
+      SELECT bv FROM BoardVariantEntity bv
+      JOIN bv.material m
+      WHERE m.code = :materialCode
+        AND bv.thicknessMm = :thicknessMm
+        AND bv.colorCode = :colorCode
+        AND bv.varnished = :isVarnished
+        AND bv.createdBy.id = :createdById
+        AND bv.active = true
+      """)
+  Optional<BoardVariantEntity> findByMaterialCodeAndParams(
+      String materialCode, int thicknessMm, String colorCode, boolean isVarnished, Long createdById);
+
+  /**
+   * Finds all active board variants for a given material.
+   */
+  @Query("""
+      SELECT bv FROM BoardVariantEntity bv
+      WHERE bv.material.id = :materialId
+        AND bv.active = true
+      ORDER BY bv.thicknessMm, bv.colorCode
+      """)
+  List<BoardVariantEntity> findByMaterialId(Long materialId);
+
+  /**
+   * Finds all board variants visible to a user (system variants + user's own variants).
+   */
+  @Query("""
+      SELECT bv FROM BoardVariantEntity bv
+      JOIN bv.material m
+      WHERE bv.active = true
+        AND (bv.createdBy.id = :userId OR bv.createdBy.id = :systemUserId)
+      ORDER BY m.code, bv.thicknessMm, bv.colorCode
+      """)
+  List<BoardVariantEntity> findAllForUser(Long userId, Long systemUserId);
+
+  /**
+   * Finds all system board variants.
+   */
+  @Query("""
+      SELECT bv FROM BoardVariantEntity bv
+      JOIN bv.material m
+      WHERE bv.active = true
+        AND bv.createdBy.id = :systemUserId
+      ORDER BY m.code, bv.thicknessMm, bv.colorCode
+      """)
+  List<BoardVariantEntity> findAllSystemVariants(Long systemUserId);
+}

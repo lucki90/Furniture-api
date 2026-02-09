@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.infrastructure.service.component;
 
 import jakarta.annotation.PostConstruct;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -10,14 +9,14 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.infrastructure.service.component.model.ComponentEntity;
-import pl.lucki.furniture_api.infrastructure.service.component.model.ComponentVariantEntity;
-import pl.lucki.furniture_api.infrastructure.service.component.repository.ComponentRepository;
-import pl.lucki.furniture_api.infrastructure.service.component.repository.ComponentVariantRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.component.ComponentEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.component.ComponentVariantEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.component.ComponentRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.component.ComponentVariantRepository;
 
 /**
- * Service for accessing component catalog data (categories, variants, prices).
- * Uses in-memory cache loaded at startup for fast access.
+ * Service for accessing component catalog data (categories, variants, prices). Uses in-memory cache loaded at startup
+ * for fast access.
  */
 @Slf4j
 @Service

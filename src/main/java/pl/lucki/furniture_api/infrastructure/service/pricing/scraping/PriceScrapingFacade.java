@@ -6,9 +6,9 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistoryService;
 
 /**

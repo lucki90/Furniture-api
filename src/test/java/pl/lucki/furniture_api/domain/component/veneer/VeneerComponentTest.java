@@ -7,8 +7,8 @@ import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 /**
  * Tests for VeneerComponent.

@@ -3,7 +3,7 @@ package pl.lucki.furniture_api.domain.component.veneer;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.SuperBuilder;
-import pl.lucki.furniture_api.infrastructure.data.dto.ComponentDto;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 
 @Data
 @EqualsAndHashCode(callSuper = true)

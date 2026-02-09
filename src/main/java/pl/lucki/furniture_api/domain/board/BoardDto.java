@@ -5,7 +5,7 @@ import java.util.Comparator;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 /**
  * Data Transfer Object representing a board (piece of material) in furniture manufacturing.

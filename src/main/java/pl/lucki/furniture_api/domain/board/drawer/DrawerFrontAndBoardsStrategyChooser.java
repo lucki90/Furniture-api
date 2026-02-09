@@ -2,13 +2,13 @@ package pl.lucki.furniture_api.domain.board.drawer;
 
 import java.util.List;
 import java.util.Objects;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcInterface;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
-import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 
 /**
  * Strategy chooser for drawer calculations. Delegates to the appropriate drawer calculator based on the drawer model.

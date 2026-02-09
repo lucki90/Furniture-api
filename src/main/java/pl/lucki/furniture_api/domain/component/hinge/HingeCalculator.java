@@ -9,9 +9,8 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.HingeThresholdDto;
 
 /**
- * Calculator for determining the required number of hinges for a door panel.
- * Thresholds are loaded from the database via DomainConfigService.
- * Source: Standard furniture industry specifications for Blum hinges.
+ * Calculator for determining the required number of hinges for a door panel. Thresholds are loaded from the database
+ * via DomainConfigService. Source: Standard furniture industry specifications for Blum hinges.
  */
 @Component
 @RequiredArgsConstructor

@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
-import pl.lucki.furniture_api.domain.rest.dto.request.DrawerFrontDetail;
-import pl.lucki.furniture_api.domain.rest.dto.request.DrawerRequest;
 
 /**
  * Validates CabinetRequest before board calculations. Collects all validation errors and throws a single exception with
@@ -104,7 +104,7 @@ public class CabinetRequestValidator {
 
   private void validateDrawerRequest(CabinetRequest request, List<String> errors) {
     DrawerRequest drawerRequest = request.getDrawerRequest();
-    if (drawerRequest == null ) {
+    if (drawerRequest == null) {
       return; // Drawer request is optional
     }
 

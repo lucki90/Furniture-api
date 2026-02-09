@@ -9,14 +9,14 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.infrastructure.service.job.model.JobEntity;
-import pl.lucki.furniture_api.infrastructure.service.job.model.JobVariantEntity;
-import pl.lucki.furniture_api.infrastructure.service.job.repository.JobRepository;
-import pl.lucki.furniture_api.infrastructure.service.job.repository.JobVariantRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.job.JobEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.job.JobVariantEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.job.JobRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.job.JobVariantRepository;
 
 /**
- * Service for accessing job catalog data (cutting types, milling types, prices).
- * Uses in-memory cache loaded at startup for fast access.
+ * Service for accessing job catalog data (cutting types, milling types, prices). Uses in-memory cache loaded at startup
+ * for fast access.
  */
 @Slf4j
 @Service

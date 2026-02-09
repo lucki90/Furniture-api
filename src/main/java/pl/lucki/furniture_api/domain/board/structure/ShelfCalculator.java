@@ -4,13 +4,13 @@ import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_NAME;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportComponent;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 
 /**
@@ -45,7 +45,7 @@ public class ShelfCalculator implements StructurePartCalculator {
         .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
         .model(SHELF_SUPPORT_MODEL_STANDARD)
         .quantity(shelfQuantity * SHELF_SUPPORTS_PER_SHELF)
-            .translationKey(getTranslationKey(modelCode))
+        .translationKey(getTranslationKey(modelCode))
         .build());
   }
 

@@ -8,16 +8,16 @@ import java.util.Collections;
 import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.TreeMap;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
 
 /**
  * Calculator for Antaro Blum drawer system. This system uses thin boards (16mm) and specific component sizing.
@@ -25,7 +25,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.Price
  * <p>Uses drawer system configuration from database via {@link DomainConfigService}.</p>
  */
 public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
-//TODO zwracanie w nazwie prowadnicy wysokosci
+
+  //TODO zwracanie w nazwie prowadnicy wysokosci
   private static final String DRAWER_SYSTEM_CODE = "ANTARO";
 
   private static final int BASE_X_OFFSET = 75;
@@ -75,7 +76,8 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, priceCatalogFacade);
 
     processDrawerFronts(context, drawerSlideLength,
-        (front, frontHeight) -> addBoards(cabinetRequest, context, drawerSlideLength, frontHeight, internalWidth, drawerBoardPrice));
+        (front, frontHeight) -> addBoards(cabinetRequest, context, drawerSlideLength, frontHeight, internalWidth,
+            drawerBoardPrice));
   }
 
   private void addBoards(CabinetRequest cabinetRequest,

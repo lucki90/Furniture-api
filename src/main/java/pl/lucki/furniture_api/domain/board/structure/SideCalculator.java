@@ -3,11 +3,11 @@ package pl.lucki.furniture_api.domain.board.structure;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SIDE_NAME;
 
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 
 /**
  * Calculator for cabinet side boards. Creates two side boards with appropriate dimensions and veneer configuration.

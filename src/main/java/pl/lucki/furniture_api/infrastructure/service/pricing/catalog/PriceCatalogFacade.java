@@ -6,20 +6,20 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.domain.material.repository.BoardVariantRepository;
-import pl.lucki.furniture_api.infrastructure.service.component.repository.ComponentVariantRepository;
-import pl.lucki.furniture_api.infrastructure.service.job.repository.JobVariantRepository;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.BoardPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.JobPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
+import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
+import pl.lucki.furniture_api.domain.pricing.key.JobPriceKey;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.component.ComponentVariantRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.job.JobVariantRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.material.BoardVariantRepository;
 
 /**
- * Main facade for price catalog operations. Provides methods for price lookups by ID
- * and convenience methods using type-safe keys (BoardPriceKey, ComponentPriceKey, JobPriceKey).
- *
- * Prices are accessed via price_entry_id from variant tables
- * (board_variant, veneer_variant, component_variant, job_variant).
+ * Main facade for price catalog operations. Provides methods for price lookups by ID and convenience methods using
+ * type-safe keys (BoardPriceKey, ComponentPriceKey, JobPriceKey).
+ * <p>
+ * Prices are accessed via price_entry_id from variant tables (board_variant, veneer_variant, component_variant,
+ * job_variant).
  */
 @Slf4j
 @Service
@@ -41,9 +41,8 @@ public class PriceCatalogFacade {
   }
 
   /**
-   * Gets price for a board based on material, thickness, color, and varnish status.
-   * Uses system user for lookups (default prices).
-   * Looks up the board_variant table to find the price_entry_id.
+   * Gets price for a board based on material, thickness, color, and varnish status. Uses system user for lookups
+   * (default prices). Looks up the board_variant table to find the price_entry_id.
    */
   public Optional<PriceEntryDto> getPrice(BoardPriceKey key) {
     return boardVariantRepository.findByMaterialCodeAndParams(
@@ -56,8 +55,7 @@ public class PriceCatalogFacade {
   }
 
   /**
-   * Gets price for a board for a specific user.
-   * First checks user's own variants, then falls back to system variants.
+   * Gets price for a board for a specific user. First checks user's own variants, then falls back to system variants.
    */
   public Optional<PriceEntryDto> getPrice(BoardPriceKey key, Long userId) {
     // First try user's own variant
@@ -77,8 +75,8 @@ public class PriceCatalogFacade {
   }
 
   /**
-   * Gets price for a component based on category and model.
-   * Looks up the component_variant table to find the price_entry_id.
+   * Gets price for a component based on category and model. Looks up the component_variant table to find the
+   * price_entry_id.
    */
   public Optional<PriceEntryDto> getPrice(ComponentPriceKey key) {
     return componentVariantRepository.findByComponentCodeAndModelCode(
@@ -88,8 +86,7 @@ public class PriceCatalogFacade {
   }
 
   /**
-   * Gets price for a job based on category and type.
-   * Looks up the job_variant table to find the price_entry_id.
+   * Gets price for a job based on category and type. Looks up the job_variant table to find the price_entry_id.
    */
   public Optional<PriceEntryDto> getPrice(JobPriceKey key) {
     return jobVariantRepository.findByJobCodeAndVariantCode(

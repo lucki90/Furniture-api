@@ -8,9 +8,9 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.GasLiftResult;
 
 /**
- * Calculator for selecting the correct gas lift based on front panel dimensions.
- * The selection matrix is loaded from the database via DomainConfigService.
- * Source: https://www.fermag.pl/dokumenty/images/F/dobor_ilosci_podnosnika_gazowego_nn.pdf
+ * Calculator for selecting the correct gas lift based on front panel dimensions. The selection matrix is loaded from
+ * the database via DomainConfigService. Source:
+ * https://www.fermag.pl/dokumenty/images/F/dobor_ilosci_podnosnika_gazowego_nn.pdf
  */
 @Component
 @RequiredArgsConstructor

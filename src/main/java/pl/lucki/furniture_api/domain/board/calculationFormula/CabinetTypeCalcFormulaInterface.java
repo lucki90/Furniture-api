@@ -1,6 +1,6 @@
 package pl.lucki.furniture_api.domain.board.calculationFormula;
 
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
 public interface CabinetTypeCalcFormulaInterface {
 

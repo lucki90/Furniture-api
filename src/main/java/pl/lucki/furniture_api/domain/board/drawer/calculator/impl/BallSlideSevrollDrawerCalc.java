@@ -7,14 +7,14 @@ import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SIDE_DRAWER
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_THICKNESS;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.STANDARD_BOARD_THICKNESS;
 
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
-import pl.lucki.furniture_api.domain.material.model.constants.MaterialCode;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 
 /**
@@ -208,8 +208,7 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
    *
    * @param frontHeight the front height in mm
    * @return the back height in mm
-   * @throws DrawerCalculationException if calculated height is
-   *                                                                                         below minimum
+   * @throws DrawerCalculationException if calculated height is below minimum
    */
   public int drawerBackHeight(int frontHeight) {
     final int adjustedHeight = frontHeight - BACK_HEIGHT_OFFSET_MM;

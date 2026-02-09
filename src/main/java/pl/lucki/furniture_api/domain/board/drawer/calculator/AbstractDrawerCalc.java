@@ -16,8 +16,8 @@ import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationExc
 import pl.lucki.furniture_api.domain.board.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.board.front.strategy.DrawerXFrontsStrategy;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.key.ComponentPriceKey;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 /**
  * Abstract base class for drawer calculators. Provides common functionality for slide length calculation, component

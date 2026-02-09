@@ -4,11 +4,11 @@ import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.HDF_NAME;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_THICKNESS;
 
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
-import pl.lucki.furniture_api.domain.material.model.constants.MaterialCode;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
 
 /**
  * Calculator for cabinet HDF back panel. Creates a single HDF board for the cabinet back.
@@ -17,6 +17,7 @@ import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
 public class BackPanelCalculator implements StructurePartCalculator {
 
   private static final String DEFAULT_HDF_COLOR = "white";
+
   @Override
   public void calculate(BoardCalculationContext context) {
     CabinetRequest cabinetRequest = context.cabinetRequest();

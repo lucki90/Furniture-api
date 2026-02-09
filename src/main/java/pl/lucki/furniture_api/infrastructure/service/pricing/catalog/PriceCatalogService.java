@@ -9,9 +9,9 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.model.PriceEntryEntity;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.repository.PriceEntryRepository;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.pricing.catalog.PriceEntryEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.pricing.catalog.PriceEntryRepository;
 
 /**
  * Service for price catalog CRUD operations. Uses ID-based price entries.

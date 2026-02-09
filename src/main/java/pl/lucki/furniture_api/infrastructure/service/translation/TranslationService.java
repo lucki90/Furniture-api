@@ -8,12 +8,12 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.infrastructure.service.translation.model.TranslationEntity;
-import pl.lucki.furniture_api.infrastructure.service.translation.repository.TranslationRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.translation.TranslationEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.translation.TranslationRepository;
 
 /**
- * Service for translation lookups. Uses cache with translation_key + lang structure.
- * Translation keys follow the format: CATEGORY.KEY (e.g., MATERIAL.CHIPBOARD)
+ * Service for translation lookups. Uses cache with translation_key + lang structure. Translation keys follow the
+ * format: CATEGORY.KEY (e.g., MATERIAL.CHIPBOARD)
  */
 @Slf4j
 @Service
@@ -122,6 +122,7 @@ public class TranslationService {
 
   /**
    * Legacy method for backward compatibility - translates using category and key separately.
+   *
    * @deprecated Use translate(String translationKey) instead where translationKey = "category.key"
    */
   @Deprecated

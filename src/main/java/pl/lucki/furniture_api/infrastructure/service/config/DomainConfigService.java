@@ -14,20 +14,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.infrastructure.service.config.model.DrawerSlideMappingEntity;
-import pl.lucki.furniture_api.infrastructure.service.config.model.DrawerSystemEntity;
-import pl.lucki.furniture_api.infrastructure.service.config.model.GasLiftMatrixEntity;
-import pl.lucki.furniture_api.infrastructure.service.config.model.HingeThresholdEntity;
-import pl.lucki.furniture_api.infrastructure.service.config.model.SheetConfigEntity;
-import pl.lucki.furniture_api.infrastructure.service.config.repository.DrawerSystemRepository;
-import pl.lucki.furniture_api.infrastructure.service.config.repository.GasLiftMatrixRepository;
-import pl.lucki.furniture_api.infrastructure.service.config.repository.HingeThresholdRepository;
-import pl.lucki.furniture_api.infrastructure.service.config.repository.SheetConfigRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.config.DrawerSlideMappingEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.config.DrawerSystemEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.config.GasLiftMatrixEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.config.DrawerSystemRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.config.GasLiftMatrixRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.config.HingeThresholdRepository;
+import pl.lucki.furniture_api.infrastructure.persistance.repository.config.SheetConfigRepository;
 
 /**
- * Service for domain configuration data used by calculators.
- * Loads hinge thresholds, gas lift matrix, drawer systems, and sheet constants at startup.
- * Uses ConcurrentHashMap caches for thread-safe O(1) access.
+ * Service for domain configuration data used by calculators. Loads hinge thresholds, gas lift matrix, drawer systems,
+ * and sheet constants at startup. Uses ConcurrentHashMap caches for thread-safe O(1) access.
  */
 @Slf4j
 @Service
@@ -66,8 +63,8 @@ public class DomainConfigService {
   // ============ GAS LIFT MATRIX ============
 
   /**
-   * Finds the matching gas lift entry for given dimensions.
-   * Uses ceiling-key logic (finds the smallest entry that fits the given dimensions).
+   * Finds the matching gas lift entry for given dimensions. Uses ceiling-key logic (finds the smallest entry that fits
+   * the given dimensions).
    */
   public Optional<GasLiftResult> findGasLift(String liftType, int width, int height) {
     List<GasLiftMatrixEntry> matrix = gasLiftCache.get(liftType);
@@ -122,8 +119,7 @@ public class DomainConfigService {
   }
 
   /**
-   * Returns the slide length map for a drawer system.
-   * Keys are max depth values, values are slide lengths.
+   * Returns the slide length map for a drawer system. Keys are max depth values, values are slide lengths.
    */
   public NavigableMap<Integer, Integer> getSlideLengthMap(String systemCode) {
     DrawerSystemDto system = drawerSystemCache.get(systemCode);

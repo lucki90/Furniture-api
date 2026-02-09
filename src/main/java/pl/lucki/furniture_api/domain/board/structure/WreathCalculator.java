@@ -4,11 +4,11 @@ import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.TOP_WREATH_
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.WREATH_NAME;
 
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
-import pl.lucki.furniture_api.domain.rest.dto.CabinetRequest;
-import pl.lucki.furniture_api.domain.rest.dto.MaterialRequest;
 
 /**
  * Calculator for cabinet wreath boards (top and bottom horizontal boards). Handles both standard wreaths and top
