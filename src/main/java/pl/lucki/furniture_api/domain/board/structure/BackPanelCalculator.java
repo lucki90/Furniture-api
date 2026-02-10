@@ -16,7 +16,7 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
 @Component
 public class BackPanelCalculator implements StructurePartCalculator {
 
-  private static final String DEFAULT_HDF_COLOR = "white";
+  private static final String DEFAULT_HDF_COLOR = "WHITE";
 
   @Override
   public void calculate(BoardCalculationContext context) {

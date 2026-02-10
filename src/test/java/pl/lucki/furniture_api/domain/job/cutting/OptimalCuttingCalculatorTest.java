@@ -106,7 +106,7 @@ class OptimalCuttingCalculatorTest {
           .sideY(600)
           .quantity(1)
           .boardThickness(18)
-          .color("white")
+          .color("WHITE")
           .material("CHIPBOARD")
           .build();
 
@@ -123,7 +123,7 @@ class OptimalCuttingCalculatorTest {
       assertThat(cuttingJob.getCategory()).isEqualTo(JobCategoryEnum.BOARD_CUTTING.name());
       assertThat(cuttingJob.getType()).isEqualTo(CuttingTypeEnum.NORMAL_LESS_THAN_20.name());
       assertThat(cuttingJob.getThickness()).isEqualTo(18);
-      assertThat(cuttingJob.getColor()).isEqualTo("white");
+      assertThat(cuttingJob.getColor()).isEqualTo("WHITE");
       assertThat(cuttingJob.getMaterial()).isEqualTo("CHIPBOARD");
     }
 
@@ -132,15 +132,15 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board1 = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
       BoardDto board2 = BoardDto.builder()
           .sideX(400).sideY(500).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
       BoardDto board3 = BoardDto.builder()
           .sideX(300).sideY(400).quantity(1)
-          .boardThickness(25).color("black").material("MDF")
+          .boardThickness(25).color("BLACK").material("MDF")
           .build();
 
       Set<BoardDto> boardSet = Set.of(board1, board2, board3);
@@ -158,7 +158,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(16).color("white").material("CHIPBOARD")
+          .boardThickness(16).color("WHITE").material("CHIPBOARD")
           .build();
 
       // when
@@ -174,7 +174,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(25).color("white").material("CHIPBOARD")
+          .boardThickness(25).color("WHITE").material("CHIPBOARD")
           .build();
 
       // when
@@ -190,7 +190,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
 
       // when
@@ -207,7 +207,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
 
       // when
@@ -224,7 +224,7 @@ class OptimalCuttingCalculatorTest {
       BigDecimal boardPrice = new BigDecimal("150.00");
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .priceEntry(PriceEntryDto.builder().price(boardPrice).unit("m2").build())
           .build();
 
@@ -241,7 +241,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(3)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
 
       // when
@@ -258,7 +258,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(1000).sideY(1000).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
 
       // when
@@ -279,7 +279,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
       Set<BoardDto> boardSet = Set.of(board);
       Set<ComponentDto> componentSet = new TreeSet<>();
@@ -552,11 +552,11 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board1 = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
       BoardDto board2 = BoardDto.builder()
           .sideX(300).sideY(400).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
 
       Set<BoardDto> boardSet = Set.of(board1, board2);
@@ -573,11 +573,11 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board1 = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
       BoardDto board2 = BoardDto.builder()
           .sideX(300).sideY(400).quantity(1)
-          .boardThickness(25).color("white").material("CHIPBOARD")
+          .boardThickness(25).color("WHITE").material("CHIPBOARD")
           .build();
 
       Set<BoardDto> boardSet = Set.of(board1, board2);
@@ -594,11 +594,11 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board1 = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
       BoardDto board2 = BoardDto.builder()
           .sideX(300).sideY(400).quantity(1)
-          .boardThickness(18).color("black").material("CHIPBOARD")
+          .boardThickness(18).color("BLACK").material("CHIPBOARD")
           .build();
 
       Set<BoardDto> boardSet = Set.of(board1, board2);
@@ -615,11 +615,11 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board1 = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
       BoardDto board2 = BoardDto.builder()
           .sideX(300).sideY(400).quantity(1)
-          .boardThickness(18).color("white").material("MDF")
+          .boardThickness(18).color("WHITE").material("MDF")
           .build();
 
       Set<BoardDto> boardSet = Set.of(board1, board2);
@@ -640,7 +640,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("black").material("MDF")
+          .boardThickness(18).color("BLACK").material("MDF")
           .build();
 
       // when
@@ -657,7 +657,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(18).color("white").material("CHIPBOARD")
+          .boardThickness(18).color("WHITE").material("CHIPBOARD")
           .build();
 
       // when
@@ -673,7 +673,7 @@ class OptimalCuttingCalculatorTest {
       // given
       BoardDto board = BoardDto.builder()
           .sideX(500).sideY(600).quantity(1)
-          .boardThickness(25).color("red").material("MDF")
+          .boardThickness(25).color("RED").material("MDF")
           .build();
 
       // when

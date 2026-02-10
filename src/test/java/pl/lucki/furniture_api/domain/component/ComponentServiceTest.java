@@ -187,7 +187,7 @@ class ComponentServiceTest {
           .sideY(400)
           .veneerX(2) // veneer on both X sides
           .veneerY(0)
-          .veneerColor("white")
+          .veneerColor("WHITE")
           .boardThickness(18)
           .quantity(1)
           .build();
@@ -214,7 +214,7 @@ class ComponentServiceTest {
           .sideY(400)
           .veneerX(2) // veneer on both X sides
           .veneerY(2) // veneer on both Y sides
-          .veneerColor("black")
+          .veneerColor("BLACK")
           .boardThickness(18)
           .quantity(1)
           .build();
@@ -240,7 +240,7 @@ class ComponentServiceTest {
           .sideY(500)
           .veneerX(1)
           .veneerY(0)
-          .veneerColor("red")
+          .veneerColor("RED")
           .boardThickness(18)
           .quantity(3)
           .build();
@@ -263,13 +263,13 @@ class ComponentServiceTest {
       BoardDto board1 = BoardDto.builder()
           .sideX(500).sideY(300)
           .veneerX(1).veneerY(0)
-          .veneerColor("white").boardThickness(18)
+          .veneerColor("WHITE").boardThickness(18)
           .quantity(1)
           .build();
       BoardDto board2 = BoardDto.builder()
           .sideX(400).sideY(200)
           .veneerX(1).veneerY(0)
-          .veneerColor("white").boardThickness(18)
+          .veneerColor("WHITE").boardThickness(18)
           .quantity(1)
           .build();
       Set<BoardDto> boardSet = Set.of(board1, board2);
@@ -291,13 +291,13 @@ class ComponentServiceTest {
       BoardDto board1 = BoardDto.builder()
           .sideX(500).sideY(300)
           .veneerX(1).veneerY(0)
-          .veneerColor("white").boardThickness(18)
+          .veneerColor("WHITE").boardThickness(18)
           .quantity(1)
           .build();
       BoardDto board2 = BoardDto.builder()
           .sideX(400).sideY(200)
           .veneerX(1).veneerY(0)
-          .veneerColor("black").boardThickness(18)
+          .veneerColor("BLACK").boardThickness(18)
           .quantity(1)
           .build();
       Set<BoardDto> boardSet = Set.of(board1, board2);

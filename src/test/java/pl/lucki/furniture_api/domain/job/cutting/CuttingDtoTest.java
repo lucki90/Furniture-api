@@ -24,7 +24,7 @@ class CuttingDtoTest {
           .quantity(5.0)
           .additionalInfo(List.of("18 mm", "COLOR.WHITE"))
           .material("CHIPBOARD")
-          .color("white")
+          .color("WHITE")
           .thickness(18)
           .build();
 
@@ -34,7 +34,7 @@ class CuttingDtoTest {
       assertThat(cuttingDto.getQuantity()).isEqualTo(5.0);
       assertThat(cuttingDto.getAdditionalInfo()).containsExactly("18 mm", "COLOR.WHITE");
       assertThat(cuttingDto.getMaterial()).isEqualTo("CHIPBOARD");
-      assertThat(cuttingDto.getColor()).isEqualTo("white");
+      assertThat(cuttingDto.getColor()).isEqualTo("WHITE");
       assertThat(cuttingDto.getThickness()).isEqualTo(18);
     }
 
@@ -74,19 +74,19 @@ class CuttingDtoTest {
           .type(CuttingTypeEnum.NORMAL_LESS_THAN_20.name())
           .quantity(5.0)
           .material("CHIPBOARD")
-          .color("white")
+          .color("WHITE")
           .thickness(18)
           .build();
 
       // when
       CuttingDto modified = original.toBuilder()
           .quantity(10.0)
-          .color("black")
+          .color("BLACK")
           .build();
 
       // then
       assertThat(modified.getQuantity()).isEqualTo(10.0);
-      assertThat(modified.getColor()).isEqualTo("black");
+      assertThat(modified.getColor()).isEqualTo("BLACK");
       assertThat(modified.getMaterial()).isEqualTo("CHIPBOARD"); // unchanged
       assertThat(modified.getThickness()).isEqualTo(18); // unchanged
     }
@@ -103,7 +103,7 @@ class CuttingDtoTest {
           .type(CuttingTypeEnum.NORMAL_LESS_THAN_20.name())
           .quantity(5.0)
           .material("CHIPBOARD")
-          .color("white")
+          .color("WHITE")
           .thickness(18)
           .additionalInfo(List.of("18 mm"))
           .build();
@@ -191,11 +191,11 @@ class CuttingDtoTest {
     void shouldStoreColor() {
       // given/when
       CuttingDto cuttingDto = CuttingDto.builder()
-          .color("black")
+          .color("BLACK")
           .build();
 
       // then
-      assertThat(cuttingDto.getColor()).isEqualTo("black");
+      assertThat(cuttingDto.getColor()).isEqualTo("BLACK");
     }
 
     @Test
@@ -221,7 +221,7 @@ class CuttingDtoTest {
           .type("NORMAL_LESS_THAN_20")
           .additionalInfo(List.of("18 mm"))
           .material("CHIPBOARD")
-          .color("white")
+          .color("WHITE")
           .thickness(18)
           .build();
 
@@ -230,7 +230,7 @@ class CuttingDtoTest {
           .type("NORMAL_LESS_THAN_20")
           .additionalInfo(List.of("18 mm"))
           .material("CHIPBOARD")
-          .color("white")
+          .color("WHITE")
           .thickness(18)
           .build();
 

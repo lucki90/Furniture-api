@@ -96,13 +96,13 @@ class BoardServiceTest {
         .frontType(ONE_DOOR)
         .varnishedFront(true)
         .materialRequest(MaterialRequest.builder()
-            .boxVeneerColor("red")
+            .boxVeneerColor("RED")
             .boxBoardThickness(18)
-            .boxColor("white")
+            .boxColor("WHITE")
             .boxMaterial("CHIPBOARD")
             .frontMaterial("MDF")
-            .frontColor("white")
-            .frontVeneerColor("black") //jest lakierowana wiec nie powinno byc null w odpowiedzi
+            .frontColor("WHITE")
+            .frontVeneerColor("BLACK") //jest lakierowana wiec nie powinno byc null w odpowiedzi
             .frontBoardThickness(18)
             .build())
         .build();
@@ -124,23 +124,23 @@ class BoardServiceTest {
     assertEquals(5, result.size());
     assertTrue(result.contains(prepareBoardResult(1, 744, 596, 18,
         0, 0, "FRONT_NAME",
-        "white", null, "MDF", true, BigDecimal.valueOf(100),
+        "WHITE", null, "MDF", true, BigDecimal.valueOf(100),
         "m2", new BigDecimal("44.34"))));
     assertTrue(result.contains(prepareBoardResult(2, 514, 563, 18,
         0, 1, "SHELF_NAME",
-        "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
+        "WHITE", "RED", "CHIPBOARD", false, BigDecimal.valueOf(100),
         "m2", new BigDecimal("57.88"))));
     assertTrue(result.contains(prepareBoardResult(2, 516, 564, 18,
         0, 1, "WREATH_NAME",
-        "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
+        "WHITE", "RED", "CHIPBOARD", false, BigDecimal.valueOf(100),
         "m2", new BigDecimal("57.88"))));
     assertTrue(result.contains(prepareBoardResult(2, 748, 516, 18,
         1, 2, "SIDE_NAME",
-        "white", "red", "CHIPBOARD", false, BigDecimal.valueOf(100),
+        "WHITE", "RED", "CHIPBOARD", false, BigDecimal.valueOf(100),
         "m2", new BigDecimal("77.19"))));
     assertTrue(result.contains(prepareBoardResult(1, 745, 595, 3,
         0, 0, "HDF_NAME",
-        "white", null, "HDF", false, BigDecimal.valueOf(100),
+        "WHITE", null, "HDF", false, BigDecimal.valueOf(100),
         "m2", new BigDecimal("35.40"))));
     verify(priceCatalogFacade, times(3)).getPrice(any(BoardPriceKey.class));
   }
@@ -155,7 +155,7 @@ class BoardServiceTest {
         .sideX(1000)
         .sideY(2000)
         .boardThickness(18)
-        .color("white")
+        .color("WHITE")
         .material("MDF")
         .build();
     boards.add(board);

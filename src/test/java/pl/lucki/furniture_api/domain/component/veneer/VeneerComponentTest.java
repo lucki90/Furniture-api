@@ -239,9 +239,9 @@ class VeneerComponentTest {
     @Test
     void shouldMatchVeneerToBoard() {
       // given - veneer should match board color and thickness
-      String boardColor = "white";
+      String boardColor = "WHITE";
       int boardThickness = 18;
-      String veneerKey = boardColor + "_" + boardThickness; // "white_18"
+      String veneerKey = boardColor + "_" + boardThickness; // "WHITE"_18"
 
       // when - veneer model code is COLOR_THICKNESS in uppercase
       String veneerModelCode = veneerKey.toUpperCase();

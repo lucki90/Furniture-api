@@ -54,8 +54,8 @@ class CuttingCalculationResultTest {
     @Test
     void shouldHandleMultipleCuttingJobs() {
       // given
-      CuttingDto cutting1 = createCuttingDto("white", "CHIPBOARD", 18);
-      CuttingDto cutting2 = createCuttingDto("black", "MDF", 25);
+      CuttingDto cutting1 = createCuttingDto("WHITE", "CHIPBOARD", 18);
+      CuttingDto cutting2 = createCuttingDto("BLACK", "MDF", 25);
       SheetWasteDto waste1 = createWasteDto();
       SheetWasteDto waste2 = createWasteDto();
 
@@ -122,9 +122,9 @@ class CuttingCalculationResultTest {
     @Test
     void shouldPreserveOrderOfCuttingJobs() {
       // given
-      CuttingDto cutting1 = createCuttingDto("white", "CHIPBOARD", 18);
-      CuttingDto cutting2 = createCuttingDto("black", "MDF", 25);
-      CuttingDto cutting3 = createCuttingDto("red", "CHIPBOARD", 16);
+      CuttingDto cutting1 = createCuttingDto("WHITE", "CHIPBOARD", 18);
+      CuttingDto cutting2 = createCuttingDto("BLACK", "MDF", 25);
+      CuttingDto cutting3 = createCuttingDto("RED", "CHIPBOARD", 16);
 
       // when
       CuttingCalculationResult result = new CuttingCalculationResult(
@@ -162,7 +162,7 @@ class CuttingCalculationResultTest {
   }
 
   private CuttingDto createCuttingDto() {
-    return createCuttingDto("white", "CHIPBOARD", 18);
+    return createCuttingDto("WHITE", "CHIPBOARD", 18);
   }
 
   private CuttingDto createCuttingDto(String color, String material, int thickness) {

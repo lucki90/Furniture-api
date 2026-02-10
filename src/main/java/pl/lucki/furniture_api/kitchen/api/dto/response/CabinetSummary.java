@@ -1,0 +1,85 @@
+package pl.lucki.furniture_api.kitchen.api.dto.response;
+
+import java.math.BigDecimal;
+import java.util.Set;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.job.model.JobDto;
+
+/**
+ * Podsumowanie pojedynczej szafki w projekcie.
+ * Zawiera pozycję, wymiary, szczegóły kalkulacji i koszty.
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CabinetSummary {
+
+  // ============ Identyfikacja ============
+
+  /**
+   * ID szafki (z requestu).
+   */
+  private String cabinetId;
+
+  /**
+   * Typ szafki kuchennej.
+   */
+  private String kitchenCabinetType;
+
+  // ============ Pozycja i wymiary ============
+
+  /**
+   * Pozycja X od lewej krawędzi ściany (w mm).
+   */
+  private int positionX;
+
+  /**
+   * Pozycja Y od podłogi (w mm).
+   */
+  private int positionY;
+
+  /**
+   * Szerokość szafki (w mm).
+   */
+  private int width;
+
+  /**
+   * Wysokość szafki (w mm).
+   */
+  private int height;
+
+  /**
+   * Głębokość szafki (w mm).
+   */
+  private int depth;
+
+  // ============ Szczegóły kalkulacji ============
+
+  /**
+   * Deski do rozcięcia.
+   */
+  private Set<BoardDto> boards;
+
+  /**
+   * Komponenty (zawiasy, prowadnice, itp.).
+   */
+  private Set<ComponentDto> components;
+
+  /**
+   * Prace (cięcie, montaż, itp.).
+   */
+  private Set<JobDto> jobs;
+
+  // ============ Koszty ============
+
+  private BigDecimal boardCost;
+  private BigDecimal componentCost;
+  private BigDecimal jobCost;
+  private BigDecimal totalCost;
+}

@@ -447,10 +447,10 @@ class InternalCabinetTypeCalcFormulaTest {
     return MaterialRequest.builder()
         .boxMaterial("CHIPBOARD")
         .boxBoardThickness(18)
-        .boxColor("white")
+        .boxColor("WHITE")
         .frontMaterial("MDF")
         .frontBoardThickness(18)
-        .frontColor("white")
+        .frontColor("WHITE")
         .build();
   }
 }

@@ -327,11 +327,11 @@ class AntaroBlumDrawerCalcTest {
     MaterialRequest materialRequest = MaterialRequest.builder()
         .boxMaterial("CHIPBOARD")
         .boxBoardThickness(18)
-        .boxColor("white")
+        .boxColor("WHITE")
         .boxVeneerColor("oak")
         .frontMaterial("MDF")
         .frontBoardThickness(18)
-        .frontColor("white")
+        .frontColor("WHITE")
         .build();
 
     CabinetRequest cabinetRequest = CabinetRequest.builder()
