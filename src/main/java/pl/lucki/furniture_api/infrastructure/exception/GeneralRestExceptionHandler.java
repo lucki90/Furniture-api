@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -25,38 +26,35 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationExce
 /**
  * Globalny handler wyjątków dla API REST.
  * Obsługuje wszystkie typy wyjątków i zwraca ustandaryzowane odpowiedzi błędów.
+ * Komunikaty są tłumaczone na podstawie ErrorCode i aktualnego języka (Accept-Language).
  */
 @ControllerAdvice
+@RequiredArgsConstructor
 @Slf4j
 public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler {
 
-  private static final String VALIDATION_ERROR = "Validation error";
-  private static final String NOT_FOUND_ERROR = "Not found";
-  private static final String CALCULATION_ERROR = "Calculation error";
-  private static final String TRANSLATION_ERROR = "Translation error";
-  private static final String INTERNAL_ERROR = "Internal server error";
-  private static final String BAD_REQUEST_ERROR = "Bad request";
+  private final ErrorMessageService errorMessageService;
 
   // ============ Obsługa wyjątków domenowych ============
 
   @ExceptionHandler(BaseNotFoundException.class)
   public ResponseEntity<Object> handleNotFoundException(BaseNotFoundException ex, WebRequest request) {
-    return buildErrorResponse(ex, HttpStatus.NOT_FOUND, NOT_FOUND_ERROR, request);
+    return buildErrorResponse(ex, HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND_ERROR, request);
   }
 
   @ExceptionHandler(TranslationException.class)
   public ResponseEntity<Object> handleTranslationException(TranslationException ex, WebRequest request) {
-    return buildErrorResponse(ex, HttpStatus.NOT_FOUND, TRANSLATION_ERROR, request);
+    return buildErrorResponse(ex, HttpStatus.NOT_FOUND, ErrorCode.TRANSLATION_ERROR, request);
   }
 
   @ExceptionHandler(BaseCalculationException.class)
   public ResponseEntity<Object> handleCalculationException(BaseCalculationException ex, WebRequest request) {
-    return buildErrorResponse(ex, HttpStatus.INTERNAL_SERVER_ERROR, CALCULATION_ERROR, request);
+    return buildErrorResponse(ex, HttpStatus.INTERNAL_SERVER_ERROR, ErrorCode.CALCULATION_ERROR, request);
   }
 
   @ExceptionHandler(BaseValidationException.class)
   public ResponseEntity<Object> handleValidationException(BaseValidationException ex, WebRequest request) {
-    return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, VALIDATION_ERROR, request);
+    return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, request);
   }
 
   // ============ Obsługa walidacji @Valid (Bean Validation) ============
@@ -86,9 +84,9 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         errorId, globalErrors, fieldErrors, HttpStatus.BAD_REQUEST);
 
     ExceptionResponse response = ExceptionResponse.builder()
-        .error(VALIDATION_ERROR)
+        .error(errorMessageService.translate(ErrorCode.VALIDATION_ERROR))
         .errorId(errorId)
-        .message("Request validation failed")
+        .message(errorMessageService.translate(ErrorCode.VALIDATION_FAILED))
         .status(HttpStatus.BAD_REQUEST.value())
         .path(getRequestPath(request))
         .validationErrors(globalErrors.isEmpty() ? null : globalErrors)
@@ -112,9 +110,9 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         errorId, violations, HttpStatus.BAD_REQUEST);
 
     ExceptionResponse response = ExceptionResponse.builder()
-        .error(VALIDATION_ERROR)
+        .error(errorMessageService.translate(ErrorCode.VALIDATION_ERROR))
         .errorId(errorId)
-        .message("Constraint validation failed")
+        .message(errorMessageService.translate(ErrorCode.CONSTRAINT_VALIDATION_FAILED))
         .status(HttpStatus.BAD_REQUEST.value())
         .path(getRequestPath(request))
         .validationErrors(violations)
@@ -133,12 +131,21 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
       WebRequest request) {
 
     String errorId = ExceptionIdGenerator.newId();
-    String userMessage = extractJsonErrorMessage(ex);
+    ErrorCode jsonErrorCode = extractJsonErrorCode(ex);
+    String userMessage = errorMessageService.translate(jsonErrorCode);
+
+    // For missing field, append the field name
+    if (jsonErrorCode == ErrorCode.JSON_MISSING_FIELD) {
+      String fieldName = extractMissingFieldName(ex);
+      if (fieldName != null) {
+        userMessage = userMessage + ": " + fieldName;
+      }
+    }
 
     log.warn("errorId={}|message={}|httpStatus={}", errorId, ex.getMessage(), HttpStatus.BAD_REQUEST);
 
     ExceptionResponse response = ExceptionResponse.builder()
-        .error(BAD_REQUEST_ERROR)
+        .error(errorMessageService.translate(ErrorCode.BAD_REQUEST_ERROR))
         .errorId(errorId)
         .message(userMessage)
         .status(HttpStatus.BAD_REQUEST.value())
@@ -156,9 +163,9 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     log.error("errorId={}|message={}|httpStatus={}", errorId, ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR, ex);
 
     ExceptionResponse response = ExceptionResponse.builder()
-        .error(INTERNAL_ERROR)
+        .error(errorMessageService.translate(ErrorCode.INTERNAL_ERROR))
         .errorId(errorId)
-        .message("An unexpected error occurred")
+        .message(errorMessageService.translate(ErrorCode.UNEXPECTED_ERROR))
         .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
         .path(getRequestPath(request))
         .build();
@@ -168,12 +175,12 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
 
   // ============ Metody pomocnicze ============
 
-  private ResponseEntity<Object> buildErrorResponse(BaseIdException ex, HttpStatus status, String errorType,
+  private ResponseEntity<Object> buildErrorResponse(BaseIdException ex, HttpStatus status, ErrorCode errorCode,
       WebRequest request) {
     log.error("errorId={}|message={}|httpStatus={}", ex.getErrorId(), ex.getOriginalMessage(), status, ex);
 
     ExceptionResponse response = ExceptionResponse.builder()
-        .error(errorType)
+        .error(errorMessageService.translate(errorCode))
         .errorId(ex.getErrorId())
         .message(ex.getOriginalMessage())
         .status(status.value())
@@ -199,30 +206,37 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     return propertyPath + ": " + violation.getMessage();
   }
 
-  private String extractJsonErrorMessage(HttpMessageNotReadableException ex) {
+  private ErrorCode extractJsonErrorCode(HttpMessageNotReadableException ex) {
     String message = ex.getMessage();
     if (message == null) {
-      return "Malformed JSON request";
+      return ErrorCode.JSON_MALFORMED;
     }
 
-    // Wyciągnij czytelniejszy komunikat dla użytkownika
     if (message.contains("Cannot deserialize value of type")) {
-      return "Invalid value type in JSON request";
+      return ErrorCode.JSON_INVALID_VALUE;
     }
     if (message.contains("Unexpected character")) {
-      return "Malformed JSON: unexpected character in request";
+      return ErrorCode.JSON_UNEXPECTED_CHAR;
     }
     if (message.contains("Unexpected end-of-input")) {
-      return "Malformed JSON: incomplete request body";
+      return ErrorCode.JSON_INCOMPLETE;
     }
     if (message.contains("Missing required creator property")) {
+      return ErrorCode.JSON_MISSING_FIELD;
+    }
+
+    return ErrorCode.JSON_INVALID_FORMAT;
+  }
+
+  private String extractMissingFieldName(HttpMessageNotReadableException ex) {
+    String message = ex.getMessage();
+    if (message != null && message.contains("Missing required creator property")) {
       int start = message.indexOf("'");
       int end = message.indexOf("'", start + 1);
       if (start > 0 && end > start) {
-        return "Missing required field: " + message.substring(start + 1, end);
+        return message.substring(start + 1, end);
       }
     }
-
-    return "Invalid JSON request format";
+    return null;
   }
 }

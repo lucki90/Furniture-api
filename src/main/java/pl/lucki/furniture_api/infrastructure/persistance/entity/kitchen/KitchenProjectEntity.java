@@ -1,0 +1,128 @@
+package pl.lucki.furniture_api.infrastructure.persistance.entity.kitchen;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.proxy.HibernateProxy;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.BaseEntity;
+import pl.lucki.furniture_api.infrastructure.persistance.entity.user.AppUserEntity;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
+
+/**
+ * Entity representing a kitchen project.
+ * Contains walls with cabinet placements and calculation results.
+ */
+@Entity
+@Table(
+    name = "kitchen_project",
+    indexes = {
+        @Index(name = "idx_kitchen_project_owner", columnList = "owner_id"),
+        @Index(name = "idx_kitchen_project_status", columnList = "status"),
+        @Index(name = "idx_kitchen_project_active", columnList = "is_active")
+    }
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class KitchenProjectEntity extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "name", nullable = false, length = 255)
+    private String name;
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private AppUserEntity owner;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 50)
+    @Builder.Default
+    private ProjectStatusEnum status = ProjectStatusEnum.DRAFT;
+
+    @Column(name = "total_cost", precision = 12, scale = 2)
+    private BigDecimal totalCost;
+
+    @Column(name = "total_boards_cost", precision = 12, scale = 2)
+    private BigDecimal totalBoardsCost;
+
+    @Column(name = "total_components_cost", precision = 12, scale = 2)
+    private BigDecimal totalComponentsCost;
+
+    @Column(name = "total_jobs_cost", precision = 12, scale = 2)
+    private BigDecimal totalJobsCost;
+
+    @Column(name = "version", nullable = false)
+    @Builder.Default
+    private Integer version = 1;
+
+    @Column(name = "is_active", nullable = false)
+    @Builder.Default
+    private Boolean isActive = true;
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("wallType ASC")
+    @Builder.Default
+    private List<KitchenWallEntity> walls = new ArrayList<>();
+
+    // Helper methods
+    public void addWall(KitchenWallEntity wall) {
+        walls.add(wall);
+        wall.setProject(this);
+    }
+
+    public void removeWall(KitchenWallEntity wall) {
+        walls.remove(wall);
+        wall.setProject(null);
+    }
+
+    @Override
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null) return false;
+        Class<?> oEffectiveClass = o instanceof HibernateProxy
+            ? ((HibernateProxy) o).getHibernateLazyInitializer().getPersistentClass()
+            : o.getClass();
+        Class<?> thisEffectiveClass = this instanceof HibernateProxy
+            ? ((HibernateProxy) this).getHibernateLazyInitializer().getPersistentClass()
+            : this.getClass();
+        if (thisEffectiveClass != oEffectiveClass) return false;
+        KitchenProjectEntity that = (KitchenProjectEntity) o;
+        return getId() != null && Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public final int hashCode() {
+        return this instanceof HibernateProxy
+            ? ((HibernateProxy) this).getHibernateLazyInitializer().getPersistentClass().hashCode()
+            : getClass().hashCode();
+    }
+}

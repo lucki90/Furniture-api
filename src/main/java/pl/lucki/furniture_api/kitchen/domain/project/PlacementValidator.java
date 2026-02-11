@@ -38,6 +38,63 @@ public class PlacementValidator {
   }
 
   /**
+   * Waliduje rozmieszczenie szafek na ścianie z określonym typem.
+   *
+   * @param wallType typ ściany
+   * @param widthMm  szerokość ściany w mm
+   * @param heightMm wysokość ściany w mm
+   * @param cabinets lista szafek z pozycjami
+   * @throws KitchenLayoutException jeśli szafki nie mieszczą się lub nakładają
+   */
+  public void validateForWall(WallTypeEnum wallType, int widthMm, int heightMm,
+      List<ProjectCabinetRequest> cabinets) {
+    log.debug("Validating placement for {} cabinets on {} wall {}x{}mm",
+        cabinets.size(), wallType, widthMm, heightMm);
+
+    for (ProjectCabinetRequest cabinet : cabinets) {
+      validateCabinetBoundsGeneric(widthMm, heightMm, cabinet, wallType.name());
+    }
+
+    validateNoOverlaps(cabinets);
+
+    log.debug("Placement validation passed for all {} cabinets on {} wall",
+        cabinets.size(), wallType);
+  }
+
+  /**
+   * Sprawdza czy szafka mieści się w granicach ściany (generic version).
+   */
+  private void validateCabinetBoundsGeneric(int wallWidth, int wallHeight,
+      ProjectCabinetRequest cabinet, String wallName) {
+    int cabinetEndX = cabinet.getPositionX() + cabinet.getWidth();
+    int cabinetTopY = cabinet.getPositionY() + cabinet.getHeight();
+
+    // Sprawdź szerokość (X)
+    if (cabinetEndX > wallWidth) {
+      throw KitchenLayoutException.cabinetExceedsWallWidth(
+          cabinet.getCabinetId(), cabinetEndX, wallWidth);
+    }
+
+    // Sprawdź wysokość (Y)
+    if (cabinetTopY > wallHeight) {
+      throw KitchenLayoutException.cabinetExceedsWallHeight(
+          cabinet.getCabinetId(), cabinetTopY, wallHeight);
+    }
+
+    // Sprawdź czy pozycja X nie jest ujemna
+    if (cabinet.getPositionX() < 0) {
+      throw KitchenLayoutException.invalidPosition(
+          cabinet.getCabinetId(), "Position X cannot be negative");
+    }
+
+    // Sprawdź czy pozycja Y nie jest ujemna
+    if (cabinet.getPositionY() < 0) {
+      throw KitchenLayoutException.invalidPosition(
+          cabinet.getCabinetId(), "Position Y cannot be negative");
+    }
+  }
+
+  /**
    * Sprawdza czy szafka mieści się w granicach ściany.
    */
   private void validateCabinetBounds(KitchenWallRequest wall, ProjectCabinetRequest cabinet) {

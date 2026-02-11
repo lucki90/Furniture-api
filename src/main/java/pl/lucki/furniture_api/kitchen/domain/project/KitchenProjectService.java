@@ -58,6 +58,14 @@ public class KitchenProjectService {
 
   /**
    * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie.
+   * Public version for use by other services.
+   */
+  public CabinetSummary calculateSingleCabinetPublic(ProjectCabinetRequest cabinetRequest) {
+    return calculateSingleCabinet(cabinetRequest);
+  }
+
+  /**
+   * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie.
    */
   private CabinetSummary calculateSingleCabinet(ProjectCabinetRequest cabinetRequest) {
     log.debug("Calculating cabinet '{}' of type {}",

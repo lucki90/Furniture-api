@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.cabinet.AloneCabinetFacade;
+import pl.lucki.furniture_api.domain.validation.DimensionValidator;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetPositionDto;
@@ -26,9 +27,11 @@ public class KitchenService {
 
   private final AloneCabinetFacade aloneCabinetFacade;
   private final KitchenLayoutCalculator kitchenLayoutCalculator;
+  private final DimensionValidator dimensionValidator;
 
   public CabinetResponse calculate(CabinetRequest cabinetRequest) {
     validate(cabinetRequest);
+    validateDimensions(cabinetRequest);
 
     CabinetRequest validatedRequest = prepareRequest(cabinetRequest);
 
@@ -50,6 +53,17 @@ public class KitchenService {
     if (!errors.isEmpty()) {
       throw new KitchenServiceValidationException(errors);
     }
+  }
+
+  /**
+   * Validates cabinet dimensions against physical constraints (max sheet size, etc.).
+   */
+  private void validateDimensions(CabinetRequest request) {
+    dimensionValidator.validateCabinetDimensions(
+        request.getWidth(),
+        request.getHeight(),
+        request.getDepth()
+    );
   }
 
   /// kitchen wall

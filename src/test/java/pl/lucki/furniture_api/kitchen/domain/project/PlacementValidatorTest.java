@@ -1,0 +1,388 @@
+package pl.lucki.furniture_api.kitchen.domain.project;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
+
+@DisplayName("PlacementValidator Tests")
+class PlacementValidatorTest {
+
+    private PlacementValidator validator;
+
+    @BeforeEach
+    void setUp() {
+        validator = new PlacementValidator();
+    }
+
+    // Helper method to create wall request
+    private KitchenWallRequest createWall(int length, int height) {
+        return KitchenWallRequest.builder()
+            .length(length)
+            .height(height)
+            .build();
+    }
+
+    // Helper method to create cabinet request
+    private ProjectCabinetRequest createCabinet(String id, int posX, int posY, int width, int height) {
+        return ProjectCabinetRequest.builder()
+            .cabinetId(id)
+            .positionX(posX)
+            .positionY(posY)
+            .width(width)
+            .height(height)
+            .depth(600) // default depth
+            .build();
+    }
+
+    @Nested
+    @DisplayName("Wall bounds validation")
+    class WallBoundsTests {
+
+        @Test
+        @DisplayName("Should pass when cabinet fits within wall bounds")
+        void shouldPassWhenCabinetFitsWithinWall() {
+            // given
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cabinet = createCabinet("cab1", 0, 0, 600, 720);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, List.of(cabinet)))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass when cabinet exactly fills wall width")
+        void shouldPassWhenCabinetExactlyFillsWallWidth() {
+            // given
+            KitchenWallRequest wall = createWall(600, 2400);
+            ProjectCabinetRequest cabinet = createCabinet("cab1", 0, 0, 600, 720);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, List.of(cabinet)))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when cabinet exceeds wall width")
+        void shouldFailWhenCabinetExceedsWallWidth() {
+            // given
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cabinet = createCabinet("cab1", 2500, 0, 600, 720);
+            // Cabinet ends at 2500 + 600 = 3100mm, wall is 3000mm
+
+            // when/then
+            assertThatThrownBy(() -> validator.validate(wall, List.of(cabinet)))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("cab1")
+                .hasMessageContaining("exceeds wall width");
+        }
+
+        @Test
+        @DisplayName("Should fail when cabinet exceeds wall height")
+        void shouldFailWhenCabinetExceedsWallHeight() {
+            // given
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cabinet = createCabinet("cab1", 0, 1800, 600, 720);
+            // Cabinet top at 1800 + 720 = 2520mm, wall is 2400mm
+
+            // when/then
+            assertThatThrownBy(() -> validator.validate(wall, List.of(cabinet)))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("cab1")
+                .hasMessageContaining("exceeds wall height");
+        }
+
+        @ParameterizedTest
+        @DisplayName("Should fail for negative position X")
+        @CsvSource({
+            "-1, 0",
+            "-100, 0",
+            "-1000, 0"
+        })
+        void shouldFailForNegativePositionX(int posX, int posY) {
+            // given
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cabinet = createCabinet("cab1", posX, posY, 600, 720);
+
+            // when/then
+            assertThatThrownBy(() -> validator.validate(wall, List.of(cabinet)))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("cab1")
+                .hasMessageContaining("Position X");
+        }
+
+        @ParameterizedTest
+        @DisplayName("Should fail for negative position Y")
+        @CsvSource({
+            "0, -1",
+            "0, -100",
+            "0, -1000"
+        })
+        void shouldFailForNegativePositionY(int posX, int posY) {
+            // given
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cabinet = createCabinet("cab1", posX, posY, 600, 720);
+
+            // when/then
+            assertThatThrownBy(() -> validator.validate(wall, List.of(cabinet)))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("cab1")
+                .hasMessageContaining("Position Y");
+        }
+    }
+
+    @Nested
+    @DisplayName("Overlap detection")
+    class OverlapTests {
+
+        @Test
+        @DisplayName("Should pass when cabinets don't overlap")
+        void shouldPassWhenCabinetsDontOverlap() {
+            // given
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cab1 = createCabinet("cab1", 0, 0, 600, 720);
+            ProjectCabinetRequest cab2 = createCabinet("cab2", 600, 0, 600, 720);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, Arrays.asList(cab1, cab2)))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass when cabinets touch but don't overlap (X axis)")
+        void shouldPassWhenCabinetsTouchOnXAxis() {
+            // given - cabinets touching at X=600
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cab1 = createCabinet("cab1", 0, 0, 600, 720);
+            ProjectCabinetRequest cab2 = createCabinet("cab2", 600, 0, 600, 720);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, Arrays.asList(cab1, cab2)))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass when cabinets at different Y levels (base vs hanging)")
+        void shouldPassWhenCabinetsAtDifferentYLevels() {
+            // given - base cabinet at Y=0, hanging cabinet at Y=1400
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest baseCab = createCabinet("base", 0, 0, 600, 720);
+            ProjectCabinetRequest hangingCab = createCabinet("hanging", 0, 1400, 600, 600);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, Arrays.asList(baseCab, hangingCab)))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when cabinets fully overlap")
+        void shouldFailWhenCabinetsFullyOverlap() {
+            // given - same position and size
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cab1 = createCabinet("cab1", 0, 0, 600, 720);
+            ProjectCabinetRequest cab2 = createCabinet("cab2", 0, 0, 600, 720);
+
+            // when/then
+            assertThatThrownBy(() -> validator.validate(wall, Arrays.asList(cab1, cab2)))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("cab1")
+                .hasMessageContaining("cab2")
+                .hasMessageContaining("overlap");
+        }
+
+        @Test
+        @DisplayName("Should fail when cabinets partially overlap")
+        void shouldFailWhenCabinetsPartiallyOverlap() {
+            // given - cab2 starts at 300, overlapping with cab1 (0-600)
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cab1 = createCabinet("cab1", 0, 0, 600, 720);
+            ProjectCabinetRequest cab2 = createCabinet("cab2", 300, 0, 600, 720);
+
+            // when/then
+            assertThatThrownBy(() -> validator.validate(wall, Arrays.asList(cab1, cab2)))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("overlap");
+        }
+
+        @Test
+        @DisplayName("Should fail when cabinet is nested inside another")
+        void shouldFailWhenCabinetIsNestedInsideAnother() {
+            // given - small cabinet inside larger one
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest large = createCabinet("large", 0, 0, 1200, 900);
+            ProjectCabinetRequest small = createCabinet("small", 300, 100, 600, 500);
+
+            // when/then
+            assertThatThrownBy(() -> validator.validate(wall, Arrays.asList(large, small)))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("overlap");
+        }
+
+        @Test
+        @DisplayName("Should pass for multiple non-overlapping cabinets in a row")
+        void shouldPassForMultipleNonOverlappingCabinets() {
+            // given - 5 cabinets in a row
+            KitchenWallRequest wall = createWall(3000, 2400);
+            List<ProjectCabinetRequest> cabinets = Arrays.asList(
+                createCabinet("cab1", 0, 0, 600, 720),
+                createCabinet("cab2", 600, 0, 600, 720),
+                createCabinet("cab3", 1200, 0, 600, 720),
+                createCabinet("cab4", 1800, 0, 600, 720),
+                createCabinet("cab5", 2400, 0, 600, 720)
+            );
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, cabinets))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when any pair of cabinets overlap (middle cabinets)")
+        void shouldFailWhenMiddleCabinetsOverlap() {
+            // given - cab3 overlaps with cab2
+            KitchenWallRequest wall = createWall(3000, 2400);
+            List<ProjectCabinetRequest> cabinets = Arrays.asList(
+                createCabinet("cab1", 0, 0, 600, 720),
+                createCabinet("cab2", 600, 0, 600, 720),
+                createCabinet("cab3", 900, 0, 600, 720), // overlaps with cab2
+                createCabinet("cab4", 1500, 0, 600, 720)
+            );
+
+            // when/then
+            assertThatThrownBy(() -> validator.validate(wall, cabinets))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("overlap");
+        }
+    }
+
+    @Nested
+    @DisplayName("Multiple wall types validation")
+    class MultipleWallTypesTests {
+
+        @Test
+        @DisplayName("Should validate cabinets on MAIN wall")
+        void shouldValidateCabinetsOnMainWall() {
+            // given
+            List<ProjectCabinetRequest> cabinets = Arrays.asList(
+                createCabinet("base1", 0, 0, 600, 720),
+                createCabinet("base2", 600, 0, 600, 720)
+            );
+
+            // when/then
+            assertThatCode(() -> validator.validateForWall(
+                WallTypeEnum.MAIN, 3000, 2400, cabinets))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should validate cabinets on LEFT wall")
+        void shouldValidateCabinetsOnLeftWall() {
+            // given
+            List<ProjectCabinetRequest> cabinets = List.of(
+                createCabinet("corner", 0, 0, 600, 720)
+            );
+
+            // when/then
+            assertThatCode(() -> validator.validateForWall(
+                WallTypeEnum.LEFT, 2000, 2400, cabinets))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when cabinet exceeds LEFT wall width")
+        void shouldFailWhenCabinetExceedsLeftWallWidth() {
+            // given - LEFT wall is narrower
+            List<ProjectCabinetRequest> cabinets = List.of(
+                createCabinet("corner", 1500, 0, 600, 720)
+            );
+
+            // when/then
+            assertThatThrownBy(() -> validator.validateForWall(
+                WallTypeEnum.LEFT, 2000, 2400, cabinets))
+                .isInstanceOf(KitchenLayoutException.class)
+                .hasMessageContaining("exceeds wall width");
+        }
+
+        @Test
+        @DisplayName("Should validate cabinets on ISLAND (no height restriction for Y)")
+        void shouldValidateCabinetsOnIsland() {
+            // given - island cabinets are typically at Y=0
+            List<ProjectCabinetRequest> cabinets = List.of(
+                createCabinet("island1", 0, 0, 1200, 900),
+                createCabinet("island2", 1200, 0, 1200, 900)
+            );
+
+            // when/then
+            assertThatCode(() -> validator.validateForWall(
+                WallTypeEnum.ISLAND, 3000, 1500, cabinets))
+                .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("Edge cases")
+    class EdgeCases {
+
+        @Test
+        @DisplayName("Should pass for empty cabinet list")
+        void shouldPassForEmptyCabinetList() {
+            // given
+            KitchenWallRequest wall = createWall(3000, 2400);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, Collections.emptyList()))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for single cabinet")
+        void shouldPassForSingleCabinet() {
+            // given
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cabinet = createCabinet("single", 0, 0, 600, 720);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, List.of(cabinet)))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should handle cabinet at exact wall edge")
+        void shouldHandleCabinetAtExactWallEdge() {
+            // given - cabinet ends exactly at wall width
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cabinet = createCabinet("edge", 2400, 0, 600, 720);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, List.of(cabinet)))
+                .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should handle large number of cabinets")
+        void shouldHandleLargeNumberOfCabinets() {
+            // given - 20 small cabinets
+            KitchenWallRequest wall = createWall(10000, 2400);
+            List<ProjectCabinetRequest> cabinets = new java.util.ArrayList<>();
+            for (int i = 0; i < 20; i++) {
+                cabinets.add(createCabinet("cab" + i, i * 500, 0, 400, 720));
+            }
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, cabinets))
+                .doesNotThrowAnyException();
+        }
+    }
+}
