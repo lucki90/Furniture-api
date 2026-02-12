@@ -2,8 +2,11 @@ package pl.lucki.furniture_api.infrastructure.persistance.repository.material;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pl.lucki.furniture_api.infrastructure.persistance.entity.material.BoardVariantEntity;
 
@@ -68,4 +71,39 @@ public interface BoardVariantRepository extends JpaRepository<BoardVariantEntity
       ORDER BY m.code, bv.thicknessMm, bv.colorCode
       """)
   List<BoardVariantEntity> findAllSystemVariants(Long systemUserId);
+
+  /**
+   * Finds all board variants with pagination.
+   */
+  @Query("""
+      SELECT bv FROM BoardVariantEntity bv
+      JOIN FETCH bv.material m
+      LEFT JOIN FETCH bv.createdBy
+      ORDER BY m.code, bv.thicknessMm
+      """)
+  Page<BoardVariantEntity> findAllPaged(Pageable pageable);
+
+  /**
+   * Finds active board variants with pagination.
+   */
+  @Query("""
+      SELECT bv FROM BoardVariantEntity bv
+      JOIN FETCH bv.material m
+      LEFT JOIN FETCH bv.createdBy
+      WHERE bv.active = true
+      ORDER BY m.code, bv.thicknessMm
+      """)
+  Page<BoardVariantEntity> findAllActivePaged(Pageable pageable);
+
+  /**
+   * Searches board variants by material code.
+   */
+  @Query("""
+      SELECT bv FROM BoardVariantEntity bv
+      JOIN FETCH bv.material m
+      LEFT JOIN FETCH bv.createdBy
+      WHERE LOWER(m.code) LIKE LOWER(CONCAT('%', :materialCode, '%'))
+      ORDER BY m.code, bv.thicknessMm
+      """)
+  Page<BoardVariantEntity> searchByMaterialCode(@Param("materialCode") String materialCode, Pageable pageable);
 }
