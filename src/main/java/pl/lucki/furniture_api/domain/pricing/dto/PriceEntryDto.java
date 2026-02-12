@@ -18,6 +18,8 @@ import pl.lucki.furniture_api.infrastructure.persistance.entity.pricing.catalog.
 public class PriceEntryDto {
 
   private Long id;
+  private String name;
+  private String description;
   private BigDecimal price;
   private String unit;
   private String currency;
@@ -54,6 +56,8 @@ public class PriceEntryDto {
     }
     return PriceEntryDto.builder()
         .id(entity.getId())
+        .name(entity.getName())
+        .description(entity.getDescription())
         .price(entity.getCurrentPrice())
         .unit(entity.getUnit())
         .currency(entity.getCurrency())

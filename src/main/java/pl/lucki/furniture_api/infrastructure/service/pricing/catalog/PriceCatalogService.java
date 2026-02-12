@@ -8,6 +8,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.persistance.entity.pricing.catalog.PriceEntryEntity;
@@ -98,6 +100,31 @@ public class PriceCatalogService {
     return priceEntryRepository.findAll().stream()
         .map(PriceEntryDto::fromEntity)
         .toList();
+  }
+
+  /**
+   * Gets all entities (for admin operations).
+   */
+  public List<PriceEntryEntity> findAllEntities() {
+    return priceEntryRepository.findAll();
+  }
+
+  /**
+   * Gets all entries with pagination and optional filtering.
+   *
+   * @param name       optional name filter
+   * @param activeOnly if true, return only active entries
+   * @param pageable   pagination parameters
+   * @return page of price entries
+   */
+  public Page<PriceEntryEntity> findAllPaged(String name, boolean activeOnly, Pageable pageable) {
+    if (name != null && !name.isBlank()) {
+      return priceEntryRepository.searchByName(name, pageable);
+    }
+    if (activeOnly) {
+      return priceEntryRepository.findAllActivePaged(pageable);
+    }
+    return priceEntryRepository.findAllPaged(pageable);
   }
 
   /**

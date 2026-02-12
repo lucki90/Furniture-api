@@ -72,4 +72,18 @@ public class PriceHistoryService {
   public Optional<PriceHistoryEntity> getLatest(Long priceEntryId) {
     return priceHistoryRepository.findLatestByPriceEntryId(priceEntryId);
   }
+
+  /**
+   * Gets price history for an entry within a date range.
+   * Results are sorted chronologically (oldest first) for charts.
+   *
+   * @param priceEntryId ID pozycji cenowej
+   * @param from         data początkowa (włącznie)
+   * @param to           data końcowa (włącznie)
+   * @return lista historii cen posortowana chronologicznie
+   */
+  public List<PriceHistoryEntity> getHistoryInDateRange(Long priceEntryId, LocalDateTime from, LocalDateTime to) {
+    log.debug("Getting price history|priceEntryId={}|from={}|to={}", priceEntryId, from, to);
+    return priceHistoryRepository.findByPriceEntryIdAndDateRange(priceEntryId, from, to);
+  }
 }

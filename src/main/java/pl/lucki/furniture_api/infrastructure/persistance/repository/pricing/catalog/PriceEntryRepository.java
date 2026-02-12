@@ -1,6 +1,8 @@
 package pl.lucki.furniture_api.infrastructure.persistance.repository.pricing.catalog;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,4 +23,22 @@ public interface PriceEntryRepository extends JpaRepository<PriceEntryEntity, Lo
    */
   @Query("SELECT p FROM PriceEntryEntity p WHERE p.id IN :ids AND p.isActive = true")
   List<PriceEntryEntity> findActiveByIds(@Param("ids") List<Long> ids);
+
+  /**
+   * Finds all price entries with pagination support.
+   */
+  @Query("SELECT p FROM PriceEntryEntity p ORDER BY p.id ASC")
+  Page<PriceEntryEntity> findAllPaged(Pageable pageable);
+
+  /**
+   * Finds active price entries with pagination support.
+   */
+  @Query("SELECT p FROM PriceEntryEntity p WHERE p.isActive = true ORDER BY p.id ASC")
+  Page<PriceEntryEntity> findAllActivePaged(Pageable pageable);
+
+  /**
+   * Searches price entries by name (case-insensitive).
+   */
+  @Query("SELECT p FROM PriceEntryEntity p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))")
+  Page<PriceEntryEntity> searchByName(@Param("name") String name, Pageable pageable);
 }
