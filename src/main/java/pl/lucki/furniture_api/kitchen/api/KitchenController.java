@@ -21,11 +21,13 @@ import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenLayoutResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
@@ -80,6 +82,25 @@ public class KitchenController {
         request.getCabinets().size());
 
     KitchenProjectResponse response = kitchenProjectService.calculateProject(request);
+
+    return ResponseEntity.ok(response);
+  }
+
+  /**
+   * Kalkuluje projekt kuchni z wieloma ścianami - bez zapisu do bazy.
+   * Waliduje placement szafek na każdej ścianie, oblicza koszty i agreguje wyniki.
+   *
+   * @param request lista ścian z szafkami
+   * @return kalkulacja per ściana + zagregowane podsumowanie
+   */
+  @PostMapping(value = "/project/calculate-all", consumes = MediaType.APPLICATION_JSON_VALUE)
+  public ResponseEntity<MultiWallCalculateResponse> calculateMultiWall(
+      @Valid @RequestBody MultiWallCalculateRequest request) {
+
+    log.info("Received multi-wall calculation request with {} walls",
+        request.getWalls().size());
+
+    MultiWallCalculateResponse response = kitchenProjectService.calculateMultiWall(request);
 
     return ResponseEntity.ok(response);
   }
