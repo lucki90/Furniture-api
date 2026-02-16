@@ -28,7 +28,7 @@ public class DrawerCalcFactory {
    */
   public DrawerCalcInterface createCalculator(DrawerModelEnum drawerModel) {
     return switch (drawerModel) {
-      case ANTARO -> new AntaroBlumDrawerCalc(domainConfigService);
+      case ANTARO_TANDEMBOX -> new AntaroBlumDrawerCalc(domainConfigService);
       case SEVROLL_BALL -> new BallSlideSevrollDrawerCalc(domainConfigService);
     };
   }

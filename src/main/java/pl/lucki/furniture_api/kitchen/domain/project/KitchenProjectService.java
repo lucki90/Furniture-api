@@ -114,6 +114,7 @@ public class KitchenProjectService {
         .shelfQuantity(pcr.getShelfQuantity())
         .varnishedFront(pcr.isVarnishedFront())
         .materialRequest(pcr.getMaterialRequest())
+        .drawerRequest(pcr.getDrawerRequest())
         .build();
   }
 

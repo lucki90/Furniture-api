@@ -94,7 +94,7 @@ class AbstractDrawerCalcTest {
     void constructor_withValidParams_shouldCreateInstance() {
       // Act & Assert
       assertDoesNotThrow(() -> new TestableDrawerCalc(
-          DrawerModelEnum.ANTARO,
+          DrawerModelEnum.ANTARO_TANDEMBOX,
           TEST_SLIDE_LENGTH_MAP,
           MIN_SLIDE_ADJUSTED_DEPTH
       ));
@@ -296,10 +296,10 @@ class AbstractDrawerCalcTest {
     void getDrawerModel_shouldReturnConfiguredModel() {
       // Arrange
       TestableDrawerCalc antaro = new TestableDrawerCalc(
-          DrawerModelEnum.ANTARO, TEST_SLIDE_LENGTH_MAP, MIN_SLIDE_ADJUSTED_DEPTH);
+          DrawerModelEnum.ANTARO_TANDEMBOX, TEST_SLIDE_LENGTH_MAP, MIN_SLIDE_ADJUSTED_DEPTH);
 
       // Act & Assert
-      assertEquals(DrawerModelEnum.ANTARO, antaro.callGetDrawerModel());
+      assertEquals(DrawerModelEnum.ANTARO_TANDEMBOX, antaro.callGetDrawerModel());
     }
   }
 

@@ -142,7 +142,7 @@ class DrawerFrontAndBoardsStrategyChooserTest {
     @Test
     void calcFronts_withAntaro_shouldProduceAntaroBoards() {
       // Arrange
-      BoardCalculationContext context = createValidContext(DrawerModelEnum.ANTARO);
+      BoardCalculationContext context = createValidContext(DrawerModelEnum.ANTARO_TANDEMBOX);
 
       // Act
       List<BoardDto> result = strategyChooser.calcFronts(context);
@@ -224,7 +224,7 @@ class DrawerFrontAndBoardsStrategyChooserTest {
     @Test
     void calcFronts_shouldReturnSameListAsContext() {
       // Arrange
-      BoardCalculationContext context = createValidContext(DrawerModelEnum.ANTARO);
+      BoardCalculationContext context = createValidContext(DrawerModelEnum.ANTARO_TANDEMBOX);
 
       // Act
       List<BoardDto> result = strategyChooser.calcFronts(context);

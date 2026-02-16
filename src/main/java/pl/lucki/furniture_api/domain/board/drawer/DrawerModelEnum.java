@@ -10,7 +10,7 @@ import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
  *
  * <p>Available drawer systems:</p>
  * <ul>
- *   <li>{@link #ANTARO} - Blum Antaro system with thin drawer sides (16mm)
+ *   <li>{@link #ANTARO_TANDEMBOX} - Blum Antaro system with thin drawer sides (16mm)
  *       and metal drawer runners. Premium soft-close system.</li>
  *   <li>{@link #SEVROLL_BALL} - Sevroll ball-bearing slide system with traditional
  *       wooden drawer box construction (18mm sides).</li>
@@ -32,7 +32,7 @@ public enum DrawerModelEnum {
    *   <li>Higher price point, premium quality</li>
    * </ul>
    */
-  ANTARO,
+  ANTARO_TANDEMBOX,
 
   /**
    * Sevroll ball-bearing slide system.

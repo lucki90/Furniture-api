@@ -319,7 +319,7 @@ class AntaroBlumDrawerCalcTest {
     );
 
     DrawerRequest drawerRequest = DrawerRequest.builder()
-        .drawerModel(DrawerModelEnum.ANTARO)
+        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
         .drawerQuantity(1)
         .drawerFrontDetails(frontDetails)
         .build();

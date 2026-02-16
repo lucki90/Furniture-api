@@ -55,7 +55,7 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
    */
   public AntaroBlumDrawerCalc(DomainConfigService domainConfigService) {
     super(
-        DrawerModelEnum.ANTARO,
+        DrawerModelEnum.ANTARO_TANDEMBOX,
         domainConfigService.getSlideLengthMap(DRAWER_SYSTEM_CODE),
         domainConfigService.getDrawerSystem(DRAWER_SYSTEM_CODE)
             .map(DomainConfigService.DrawerSystemDto::minSlideAdjustedDepth)

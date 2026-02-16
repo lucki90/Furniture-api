@@ -25,7 +25,7 @@ class DrawerModelEnumTest {
   void valueOf_shouldReturnCorrectEnum() {
     // Act & Assert
     assertAll(
-        () -> assertEquals(DrawerModelEnum.ANTARO, DrawerModelEnum.valueOf("ANTARO")),
+        () -> assertEquals(DrawerModelEnum.ANTARO_TANDEMBOX, DrawerModelEnum.valueOf("ANTARO")),
         () -> assertEquals(DrawerModelEnum.SEVROLL_BALL, DrawerModelEnum.valueOf("SEVROLL_BALL"))
     );
   }
