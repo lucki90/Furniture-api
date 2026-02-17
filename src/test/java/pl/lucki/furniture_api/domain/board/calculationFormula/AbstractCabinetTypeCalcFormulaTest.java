@@ -271,9 +271,9 @@ class AbstractCabinetTypeCalcFormulaTest {
     void spacingConstants_shouldReturnCorrectValues() {
       assertAll(
           () -> assertEquals(2, formula.callSpaceBetweenSideAndFront()),
-          () -> assertEquals(2, formula.callSpaceBetweenTwoFronts()),
+          () -> assertEquals(4, formula.callVerticallySpaceBetweenTwoFronts()),
           () -> assertEquals(3, formula.callSpaceBetweenWreathAndFront()),
-          () -> assertEquals(3, formula.callSpaceBetweenTwoDrawers()),
+          () -> assertEquals(3, formula.callHorizontallySpaceBetweenTwoFronts()),
           () -> assertEquals(2, formula.callShelfCutoutDepth()),
           () -> assertEquals(2, formula.callFrontShift()),
           () -> assertEquals(1, formula.callVeneerThickness()),
@@ -400,16 +400,22 @@ class AbstractCabinetTypeCalcFormulaTest {
       return spaceBetweenSideAndFront();
     }
 
-    int callSpaceBetweenTwoFronts() {
-      return spaceBetweenTwoFronts();
+    int callVerticallySpaceBetweenTwoFronts() {
+      return verticallySpaceBetweenTwoFronts();
     }
 
     int callSpaceBetweenWreathAndFront() {
       return spaceBetweenWreathAndFront();
     }
 
-    int callSpaceBetweenTwoDrawers() {
-      return spaceBetweenTwoDrawers();
+    int callHorizontallySpaceBetweenTwoFronts() {
+      return horizontallySpaceBetweenTwoFronts();
+    }
+
+    @Override
+    public int frontHeight(int externalHeight, int boardThickness, int veneerQuantity, boolean isHanging,
+        boolean isFrontExtended) {
+      return 0;
     }
 
     int callShelfCutoutDepth() {

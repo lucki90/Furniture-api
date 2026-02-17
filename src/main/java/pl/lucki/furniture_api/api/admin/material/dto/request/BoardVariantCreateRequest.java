@@ -31,6 +31,7 @@ public class BoardVariantCreateRequest {
   @Size(max = 100, message = "Color code must be at most 100 characters")
   private String colorCode;
 
+  @Builder.Default
   private boolean varnished = false;
 
   @DecimalMin(value = "0.0", message = "Density must be positive")

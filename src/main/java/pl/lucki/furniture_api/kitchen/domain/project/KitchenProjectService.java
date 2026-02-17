@@ -115,6 +115,7 @@ public class KitchenProjectService {
         .varnishedFront(pcr.isVarnishedFront())
         .materialRequest(pcr.getMaterialRequest())
         .drawerRequest(pcr.getDrawerRequest())
+        .segments(pcr.getSegments())  // dla TALL_CABINET
         .build();
   }
 

@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.api.cabinet.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -57,5 +58,11 @@ public class CabinetRequest {
   @JsonProperty("isBackInGroove")
   private boolean isBackInGroove; // to automatycznie furmularz to tez zaznacza na true
 
+  /**
+   * Lista segmentów dla szafek wielosegmentowych (np. słupek TALL_CABINET).
+   * Jeśli null lub pusta - szafka jest jednosegmentowa (kompatybilność wsteczna).
+   * Suma wysokości segmentów musi być równa wysokości netto szafki.
+   */
+  private List<SegmentRequest> segments;
 
 }

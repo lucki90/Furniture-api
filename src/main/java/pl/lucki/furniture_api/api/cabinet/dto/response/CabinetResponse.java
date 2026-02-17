@@ -21,10 +21,13 @@ import pl.lucki.furniture_api.domain.job.model.JobDto;
 @JsonTypeName(value = "cabinet")
 public class CabinetResponse {
 
+  @Builder.Default
   private Set<BoardDto> boards = new TreeSet<>();
   private BigDecimal boardTotalCost;
+  @Builder.Default
   private Set<ComponentDto> components = new TreeSet<>();
   private BigDecimal componentTotalCost;
+  @Builder.Default
   private Set<JobDto> jobs = new TreeSet<>();
   private BigDecimal jobTotalCost;
   private BigDecimal summaryCosts;

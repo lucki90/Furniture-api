@@ -12,9 +12,11 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFor
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.domain.board.front.strategy.SegmentedFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
+import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
@@ -91,9 +93,17 @@ public class BoardService {
   }
 
   private void calculateFront(BoardCalculationContext context) {
-    context.cabinetRequest().getFrontType()
-        .createCalculator()
-        .calcFronts(context);
+    CabinetRequest cabinetRequest = context.cabinetRequest();
+
+    // Use SegmentedFrontCalcStrategy for segmented cabinets
+    if (SegmentCalculator.hasSegments(cabinetRequest)) {
+      new SegmentedFrontCalcStrategy().calcFronts(context);
+    } else if (cabinetRequest.getFrontType() != null) {
+      cabinetRequest.getFrontType()
+          .createCalculator()
+          .calcFronts(context);
+    }
+    // If frontType is null and no segments, no fronts to calculate
   }
 
   private BoardServiceException logAndWrap(String msg, Exception e) {

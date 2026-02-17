@@ -258,9 +258,9 @@ class StandardCabinetTypeCalcFormulaTest {
 
     @ParameterizedTest
     @CsvSource({
-        "600, 0, 297",   // (600 - 4 - 2 - 0) / 2 = 297
-        "600, 2, 295",   // (600 - 4 - 2 - 4) / 2 = 295
-        "800, 0, 397",   // (800 - 4 - 2 - 0) / 2 = 397
+        "600, 0, 296",   // (600 - 4 - 2 - 0) / 2 = 297
+        "600, 2, 294",   // (600 - 4 - 2 - 4) / 2 = 295
+        "800, 0, 396",   // (800 - 4 - 2 - 0) / 2 = 397
     })
     void doubleFrontWidth_shouldCalculateCorrectly(int width, int veneers, int expected) {
       // Arrange
@@ -281,16 +281,14 @@ class StandardCabinetTypeCalcFormulaTest {
     @Test
     void drawerXEqualsFrontHeight_withSingleDrawer_shouldCalculateCorrectly() {
       // Arrange - 1 drawer
-      // height=720, SPACE_BETWEEN_SIDE_AND_FRONT=2
-      // (720 - (2*2) - 0*3) / 1 - veneerAdjustment
-      // = (720 - 4) / 1 = 716
+      // = (720 - 6) / 1 = 714
       CabinetRequest request = createRequestWithDrawers(720, 600, 560, 1, 0);
 
       // Act
       int result = formula.drawerXEqualsFrontHeight(request, 0);
 
       // Assert
-      assertEquals(716, result);
+      assertEquals(714, result);
     }
 
     @Test
@@ -309,18 +307,16 @@ class StandardCabinetTypeCalcFormulaTest {
 
     @Test
     void drawerXEqualsFrontHeight_withVeneer_shouldSubtractVeneerAdjustment() {
-      // Arrange - 2 drawers, veneerQuantity = 2
-      // base = (720 - 4 - 3) / 2 = 356 (before veneer)
-      // veneerAdjustment = 2 * 2 = 4
-      // result = 356 - 4 = 352
+      //(TOTAL_HEIGT -(2*SPACE_BETWEEN_WREATH_AND_FRONT) - ((DRAWE_QUANTITY-1)*horizontallySpaceBetweenTwoFronts))/drawerQuantity) - veneerQuantity * veneerThickness
+      //((720 - (2*3) - (2*3))/2) - 2
       CabinetRequest request = createRequestWithDrawers(720, 600, 560, 2, 0);
 
       // Act
       int result = formula.drawerXEqualsFrontHeight(request, 2);
 
       // Assert
-      // (720 - 4 - 3) / 2 - (2 * 2) = 713/2 - 4 = 356 - 4 = 352
-      assertEquals(352, result);
+      // //((720 - (2*3) - (2*3))/2) - 2 = 353
+      assertEquals(353, result);
     }
 
     @Test

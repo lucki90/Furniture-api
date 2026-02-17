@@ -88,14 +88,14 @@ public enum StandardDimensionsEnum {
   SPACE_BETWEEN_WREATH_AND_FRONT(3),
 
   /**
-   * Gap between two adjacent front doors (2 mm). Prevents doors from rubbing against each other.
+   * Gap between two adjacent front doors (4 mm). Prevents doors from rubbing against each other.
    */
-  SPACE_BETWEEN_TWO_FRONTS(2),
+  VERTICALLY_SPACE_BETWEEN_TWO_FRONTS(4),
 
   /**
    * Gap between two adjacent drawer fronts (3 mm). Ensures smooth drawer operation.
    */
-  SPACE_BETWEEN_TWO_DRAWERS(3),
+  HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS(3),
 
   /**
    * Width reduction for shelf cutout (1 mm per side). Allows shelf to fit between sides with tolerance.

@@ -11,5 +11,6 @@ public enum BoardNameEnum {
   FRONT_SUPPORTER_DRAWER_NAME,
   SIDE_DRAWER_NAME,
   SHELF_NAME,
-  HDF_NAME
+  HDF_NAME,
+  SEGMENT_DIVIDER_NAME  // Przegroda pozioma między segmentami
 }

@@ -51,6 +51,7 @@ public class MaterialEntity extends BaseEntity {
   private String translationKey;
 
   @Column(name = "is_active", nullable = false)
+  @Builder.Default
   private boolean active = true;
 
 }

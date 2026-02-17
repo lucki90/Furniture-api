@@ -19,6 +19,7 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
  *   <li>{@link SideCalculator} - for side boards</li>
  *   <li>{@link WreathCalculator} - for wreath boards (top/bottom)</li>
  *   <li>{@link ShelfCalculator} - for shelf boards and supports</li>
+ *   <li>{@link SegmentCalculator} - for segmented cabinets (dividers, segment shelves)</li>
  *   <li>{@link BackPanelCalculator} - for HDF back panel</li>
  * </ul>
  */
@@ -30,6 +31,7 @@ public class CabinetStructureCalculator {
   private final SideCalculator sideCalculator;
   private final WreathCalculator wreathCalculator;
   private final ShelfCalculator shelfCalculator;
+  private final SegmentCalculator segmentCalculator;
   private final BackPanelCalculator backPanelCalculator;
 
   /**
@@ -46,7 +48,14 @@ public class CabinetStructureCalculator {
 
     sideCalculator.calculate(context);
     wreathCalculator.calculate(context);
-    shelfCalculator.calculate(context);
+
+    // Use SegmentCalculator for segmented cabinets, ShelfCalculator for standard cabinets
+    if (SegmentCalculator.hasSegments(cabinetRequest)) {
+      segmentCalculator.calculate(context);
+    } else {
+      shelfCalculator.calculate(context);
+    }
+
     backPanelCalculator.calculate(context);
   }
 

@@ -172,9 +172,10 @@ public class ComponentService {
 
   private void calculateHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
       List<ComponentDto> componentList) {
-    if (!HINGE_SUPPORTED.contains(cabinetRequest.getFrontType())) {
-      return;
-    }
+    //TODO ten warunek chyba jest zbedny, bo jesli nie ma frontow pod zawiasy, to ponizsza lista sie nie wykona
+//    if (!HINGE_SUPPORTED.contains(cabinetRequest.getFrontType())) {
+//      return;
+//    }
 
     boardSet.stream()
         .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.name()))

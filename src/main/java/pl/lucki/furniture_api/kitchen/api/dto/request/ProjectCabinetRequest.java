@@ -4,12 +4,14 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 
@@ -84,4 +86,13 @@ public class ProjectCabinetRequest {
   // ============ Szuflady ============
 
   private DrawerRequest drawerRequest;
+
+  // ============ Segmenty (dla TALL_CABINET) ============
+
+  /**
+   * Lista segmentów szafki (dla typów wielosegmentowych jak TALL_CABINET).
+   * Każdy segment może być szufladami, drzwiami lub otwartą półką.
+   */
+  @Valid
+  private List<SegmentRequest> segments;
 }

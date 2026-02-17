@@ -28,6 +28,8 @@ public interface CabinetTypeCalcFormulaInterface {
 
   // 1 front
   int frontHeight(CabinetRequest request, int veneersNumber);
+  int frontHeight(int externalHeight, int boardThickness, int veneerQuantity, boolean isHanging,
+      boolean isFrontExtended);
 
   int singleFrontWidth(CabinetRequest request, int veneersNumber);
 

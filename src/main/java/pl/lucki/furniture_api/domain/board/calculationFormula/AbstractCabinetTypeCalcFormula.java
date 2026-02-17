@@ -8,8 +8,8 @@ import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HD
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.SHELF_CUTOUT_DEPTH;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.SHELF_CUTOUT_WIDTH;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.SPACE_BETWEEN_SIDE_AND_FRONT;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.SPACE_BETWEEN_TWO_DRAWERS;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.SPACE_BETWEEN_TWO_FRONTS;
+import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS;
+import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.VERTICALLY_SPACE_BETWEEN_TWO_FRONTS;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.SPACE_BETWEEN_WREATH_AND_FRONT;
 import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.VENEER;
 
@@ -148,8 +148,8 @@ public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcF
   /**
    * Gets spacing between two fronts.
    */
-  protected int spaceBetweenTwoFronts() {
-    return SPACE_BETWEEN_TWO_FRONTS.getDistance();
+  protected int verticallySpaceBetweenTwoFronts() {
+    return VERTICALLY_SPACE_BETWEEN_TWO_FRONTS.getDistance();
   }
 
   /**
@@ -162,8 +162,8 @@ public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcF
   /**
    * Gets spacing between two drawers.
    */
-  protected int spaceBetweenTwoDrawers() {
-    return SPACE_BETWEEN_TWO_DRAWERS.getDistance();
+  protected int horizontallySpaceBetweenTwoFronts() {
+    return HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS.getDistance();
   }
 
   /**

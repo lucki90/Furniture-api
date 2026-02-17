@@ -11,7 +11,9 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 
 /**
  * Validates CabinetRequest before board calculations. Collects all validation errors and throws a single exception with
@@ -54,8 +56,29 @@ public class CabinetRequestValidator {
     if (request.getCabinetType() == null) {
       errors.add("CabinetType is required");
     }
-    if (request.getFrontType() == null) {
+    // Dla szafek z segmentami frontType jest null - fronty są definiowane per segment
+    if (request.getFrontType() == null && !SegmentCalculator.hasSegments(request)) {
       errors.add("FrontType is required");
+    }
+    // Walidacja segmentów jeśli są obecne
+    validateSegments(request, errors);
+  }
+
+  private void validateSegments(CabinetRequest request, List<String> errors) {
+    List<SegmentRequest> segments = request.getSegments();
+    if (segments == null || segments.isEmpty()) {
+      return; // Brak segmentów - standardowa szafka
+    }
+
+    // Każdy segment musi mieć typ i wysokość
+    for (int i = 0; i < segments.size(); i++) {
+      SegmentRequest segment = segments.get(i);
+      if (segment.getSegmentType() == null) {
+        errors.add(String.format("Segment %d: segmentType is required", i));
+      }
+      if (segment.getHeight() < MIN_DIMENSION) {
+        errors.add(String.format("Segment %d: height must be at least %d mm", i, MIN_DIMENSION));
+      }
     }
   }
 
@@ -109,7 +132,7 @@ public class CabinetRequestValidator {
     }
 
     int drawerQuantity = drawerRequest.getDrawerQuantity();
-    if (drawerQuantity < 1 && request.getFrontType().equals(DRAWER)) {
+    if (drawerQuantity < 1 && DRAWER.equals(request.getFrontType())) {
       errors.add("Drawer quantity has to be at least 1 when front type is DRAWER");
     }
     if (drawerQuantity > MAX_DRAWER_QUANTITY) {

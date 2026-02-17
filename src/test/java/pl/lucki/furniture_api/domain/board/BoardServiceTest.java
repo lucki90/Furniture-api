@@ -21,23 +21,24 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.board.structure.BackPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
+import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
 import pl.lucki.furniture_api.domain.board.structure.WreathCalculator;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
-import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
-import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
-import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 @ExtendWith(MockitoExtension.class)
 class BoardServiceTest {
@@ -70,7 +71,8 @@ class BoardServiceTest {
         new SideCalculator(),
         new WreathCalculator(),
         new ShelfCalculator(componentCatalogService),
-        new BackPanelCalculator()
+        new SegmentCalculator(componentCatalogService),
+        new  BackPanelCalculator()
     );
 
     boardService = new BoardService(

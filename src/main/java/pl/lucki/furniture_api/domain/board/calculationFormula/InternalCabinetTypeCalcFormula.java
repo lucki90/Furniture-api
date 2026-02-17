@@ -55,10 +55,17 @@ public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
   @Override
   public int frontHeight(CabinetRequest request, int veneersNumber) {
     int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
-    return request.getHeight()
+    return frontHeight(request.getHeight(), boardThickness, veneersNumber,
+        request.isHanging(), request.isFrontExtended());
+  }
+
+  @Override
+  public int frontHeight(int externalHeight, int boardThickness, int veneerQuantity, boolean isHanging,
+      boolean isFrontExtended) {
+    return externalHeight
         - (2 * boardThickness)
         - (2 * spaceBetweenWreathAndFront())
-        - veneerAdjustment(veneersNumber);
+        - veneerAdjustment(veneerQuantity);
   }
 
   @Override
@@ -80,7 +87,7 @@ public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
     return (externalWidth
         - (2 * boardThickness)
         - (2 * spaceBetweenSideAndFront())
-        - spaceBetweenTwoFronts()
+        - verticallySpaceBetweenTwoFronts()
         - veneerAdjustment(veneersNumber * 2)) / 2;
   }
 
@@ -93,7 +100,7 @@ public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
     return (externalHeight
         - (2 * boardThickness)
         - (2 * spaceBetweenSideAndFront())
-        - ((drawerQuantity - 1) * spaceBetweenTwoDrawers())) / drawerQuantity
+        - ((drawerQuantity - 1) * horizontallySpaceBetweenTwoFronts())) / drawerQuantity
         - veneerAdjustment(veneerQuantity * drawerQuantity);
   }
 }

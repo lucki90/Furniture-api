@@ -65,6 +65,7 @@ public class BoardVariantEntity extends BaseEntity {
   private String colorCode;
 
   @Column(name = "is_varnished", nullable = false)
+  @Builder.Default
   private boolean varnished = false;
 
   @Column(name = "density_kg_dm3", precision = 6, scale = 4)
@@ -77,6 +78,7 @@ public class BoardVariantEntity extends BaseEntity {
   private String translationKey;
 
   @Column(name = "is_active", nullable = false)
+  @Builder.Default
   private boolean active = true;
 
   @ManyToOne
