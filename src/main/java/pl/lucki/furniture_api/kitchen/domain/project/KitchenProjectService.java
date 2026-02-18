@@ -116,6 +116,7 @@ public class KitchenProjectService {
         .materialRequest(pcr.getMaterialRequest())
         .drawerRequest(pcr.getDrawerRequest())
         .segments(pcr.getSegments())  // dla TALL_CABINET
+        .cornerRequest(pcr.getCornerRequest())  // dla CORNER_CABINET
         .build();
   }
 

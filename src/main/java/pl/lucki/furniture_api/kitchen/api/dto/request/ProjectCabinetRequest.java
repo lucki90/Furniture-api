@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
@@ -95,4 +96,13 @@ public class ProjectCabinetRequest {
    */
   @Valid
   private List<SegmentRequest> segments;
+
+  // ============ Narożnik (dla CORNER_CABINET) ============
+
+  /**
+   * Konfiguracja szafki narożnej (CORNER_CABINET).
+   * Zawiera wymiary na obu ścianach i typ mechanizmu organizacji wewnętrznej.
+   */
+  @Valid
+  private CornerCabinetRequest cornerRequest;
 }

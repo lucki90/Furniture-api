@@ -9,5 +9,6 @@ public enum ComponentCategoryEnum {
   HANGER,
   FEET,
   OPENING,
-  LIFT
+  LIFT,
+  CORNER_MECHANISM
 }

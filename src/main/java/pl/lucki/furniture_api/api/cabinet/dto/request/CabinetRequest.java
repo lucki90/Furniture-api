@@ -65,4 +65,11 @@ public class CabinetRequest {
    */
   private List<SegmentRequest> segments;
 
+  /**
+   * Konfiguracja szafki narożnej (CORNER_CABINET).
+   * Zawiera wymiary na obu ścianach i typ mechanizmu organizacji wewnętrznej.
+   * Jeśli null - szafka nie jest narożna.
+   */
+  private CornerCabinetRequest cornerRequest;
+
 }

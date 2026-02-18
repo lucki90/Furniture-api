@@ -1,12 +1,14 @@
 package pl.lucki.furniture_api.domain.cabinet;
 
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CornerCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTypeCalcFormula;
 
 public enum CabinetTypeEnum {
   STANDARD(StandardCabinetTypeCalcFormula.class),
-  INTERNAL(InternalCabinetTypeCalcFormula.class);
+  INTERNAL(InternalCabinetTypeCalcFormula.class),
+  CORNER(CornerCabinetTypeCalcFormula.class);
 
   private final Class<? extends CabinetTypeCalcFormulaInterface> boardCalculatorClass;
 

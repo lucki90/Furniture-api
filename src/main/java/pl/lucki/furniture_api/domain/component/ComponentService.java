@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
@@ -29,6 +31,7 @@ import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.opening.OpeningComponent;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.domain.component.corner.CornerMechanismComponent;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
 import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -80,6 +83,7 @@ public class ComponentService {
     calculateFeet(cabinetRequest, componentList);
     calculateGasLift(cabinetRequest, boardSet, componentList);
     calculateOpenings(cabinetRequest, boardSet, componentList);
+    calculateCornerMechanism(cabinetRequest, componentList);
 
     Set<ComponentDto> componentSet = sumDuplicatesAndCastToSet(componentList);
     assignPriceInfoToComponents(componentSet, priceCatalogFacade);
@@ -116,6 +120,36 @@ public class ComponentService {
         .model(FEET_MODEL_KITCHEN_STANDARD)
         .translationKey(getTranslationKey(ComponentCategoryEnum.FEET.name(), FEET_MODEL_KITCHEN_STANDARD))
         .quantity(FEET_QTY)
+        .build());
+  }
+
+  /**
+   * Calculates corner cabinet mechanism component (Magic Corner, carousel, Le Mans, etc.).
+   * Only applicable when cornerRequest is present and mechanism is not FIXED_SHELVES or NONE.
+   */
+  private void calculateCornerMechanism(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
+    CornerCabinetRequest cornerRequest = cabinetRequest.getCornerRequest();
+    if (cornerRequest == null) {
+      return;
+    }
+
+    CornerMechanismTypeEnum mechanism = cornerRequest.getMechanism();
+    if (mechanism == null || mechanism == CornerMechanismTypeEnum.FIXED_SHELVES
+        || mechanism == CornerMechanismTypeEnum.NONE) {
+      // No special mechanism to add - shelves are calculated as regular boards
+      return;
+    }
+
+    // Add corner mechanism component
+    String modelCode = mechanism.name();
+    componentList.add(CornerMechanismComponent.builder()
+        .category(ComponentCategoryEnum.CORNER_MECHANISM.name())
+        .model(modelCode)
+        .translationKey(getTranslationKey(ComponentCategoryEnum.CORNER_MECHANISM.name(), modelCode))
+        .quantity(1) // One mechanism per cabinet
+        .mechanismModel(modelCode)
+        .cabinetWidthA(cornerRequest.getWidthA())
+        .cabinetWidthB(cornerRequest.getWidthB())
         .build());
   }
 
