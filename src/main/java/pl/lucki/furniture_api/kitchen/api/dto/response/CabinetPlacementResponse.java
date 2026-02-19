@@ -1,10 +1,12 @@
 package pl.lucki.furniture_api.kitchen.api.dto.response;
 
 import java.math.BigDecimal;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 
 /**
@@ -39,6 +41,21 @@ public class CabinetPlacementResponse {
 
     // Opening
     private String openingType;
+
+    // Additional configuration - drawers
+    private Integer drawerQuantity;
+    private String drawerModel;
+    private Integer shelfQuantity;
+
+    // Additional configuration - corner cabinet
+    private Integer cornerWidthA;
+    private Integer cornerWidthB;
+    private String cornerMechanism;
+    private Integer cornerShelfQuantity;
+    private Boolean isUpperCorner;
+
+    // Additional configuration - tall cabinet segments
+    private List<SegmentRequest> segments;
 
     // Costs
     private BigDecimal boardsCost;

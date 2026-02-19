@@ -16,9 +16,9 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -91,7 +91,7 @@ public class KitchenProjectEntity extends BaseEntity {
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("wallType ASC")
     @Builder.Default
-    private List<KitchenWallEntity> walls = new ArrayList<>();
+    private Set<KitchenWallEntity> walls = new LinkedHashSet<>();
 
     // Helper methods
     public void addWall(KitchenWallEntity wall) {

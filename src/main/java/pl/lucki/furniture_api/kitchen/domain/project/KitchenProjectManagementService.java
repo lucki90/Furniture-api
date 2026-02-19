@@ -337,6 +337,49 @@ public class KitchenProjectManagementService {
     }
 
     private CabinetPlacementResponse mapToCabinetResponse(KitchenCabinetPlacementEntity entity) {
+        // Deserialize configuration JSON to extract additional fields
+        Integer drawerQuantity = null;
+        String drawerModel = null;
+        Integer shelfQuantity = null;
+        Integer cornerWidthA = null;
+        Integer cornerWidthB = null;
+        String cornerMechanism = null;
+        Integer cornerShelfQuantity = null;
+        Boolean isUpperCorner = null;
+        List<pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest> segments = null;
+
+        if (entity.getConfigurationJson() != null) {
+            try {
+                ProjectCabinetRequest config = objectMapper.readValue(
+                    entity.getConfigurationJson(), ProjectCabinetRequest.class);
+
+                // Drawer configuration
+                if (config.getDrawerRequest() != null) {
+                    drawerQuantity = config.getDrawerRequest().getDrawerQuantity();
+                    drawerModel = config.getDrawerRequest().getDrawerModel() != null
+                        ? config.getDrawerRequest().getDrawerModel().name() : null;
+                }
+                shelfQuantity = config.getShelfQuantity();
+
+                // Corner cabinet configuration
+                if (config.getCornerRequest() != null) {
+                    cornerWidthA = config.getCornerRequest().getWidthA();
+                    cornerWidthB = config.getCornerRequest().getWidthB();
+                    cornerMechanism = config.getCornerRequest().getMechanism() != null
+                        ? config.getCornerRequest().getMechanism().name() : null;
+                    cornerShelfQuantity = config.getCornerRequest().getShelfQuantity();
+                    isUpperCorner = config.getCornerRequest().isUpperCabinet();
+                }
+
+                // Tall cabinet segments
+                if (config.getSegments() != null && !config.getSegments().isEmpty()) {
+                    segments = config.getSegments();
+                }
+            } catch (JsonProcessingException e) {
+                log.warn("Failed to deserialize cabinet config for entity {}", entity.getId(), e);
+            }
+        }
+
         return CabinetPlacementResponse.builder()
             .id(entity.getId())
             .cabinetType(entity.getCabinetType())
@@ -352,6 +395,15 @@ public class KitchenProjectManagementService {
             .frontThicknessMm(entity.getFrontThicknessMm())
             .frontColorCode(entity.getFrontColorCode())
             .openingType(entity.getOpeningType())
+            .drawerQuantity(drawerQuantity)
+            .drawerModel(drawerModel)
+            .shelfQuantity(shelfQuantity)
+            .cornerWidthA(cornerWidthA)
+            .cornerWidthB(cornerWidthB)
+            .cornerMechanism(cornerMechanism)
+            .cornerShelfQuantity(cornerShelfQuantity)
+            .isUpperCorner(isUpperCorner)
+            .segments(segments)
             .boardsCost(entity.getBoardsCost())
             .componentsCost(entity.getComponentsCost())
             .jobsCost(entity.getJobsCost())
