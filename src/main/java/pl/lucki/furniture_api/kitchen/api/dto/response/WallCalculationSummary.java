@@ -38,6 +38,21 @@ public class WallCalculationSummary {
      */
     private List<CabinetSummary> cabinets;
 
+    /**
+     * Kalkulacja blatu dla tej ściany.
+     */
+    private CountertopResponse countertop;
+
+    /**
+     * Kalkulacja cokołu dla tej ściany.
+     */
+    private PlinthResponse plinth;
+
+    /**
+     * Lista blend (paneli wypełniających) dla tej ściany.
+     */
+    private List<FillerPanelResponse> fillerPanels;
+
     // ============ Layout summary ============
 
     /**
@@ -88,7 +103,27 @@ public class WallCalculationSummary {
     private BigDecimal jobCost;
 
     /**
-     * Całkowity koszt tej ściany.
+     * Koszt szafek (suma boardCost + componentCost + jobCost).
+     */
+    private BigDecimal cabinetsCost;
+
+    /**
+     * Koszt blatu.
+     */
+    private BigDecimal countertopCost;
+
+    /**
+     * Koszt cokołu.
+     */
+    private BigDecimal plinthCost;
+
+    /**
+     * Koszt blend.
+     */
+    private BigDecimal fillerPanelsCost;
+
+    /**
+     * Całkowity koszt tej ściany (szafki + blat + cokół + blendy).
      */
     private BigDecimal wallTotalCost;
 }

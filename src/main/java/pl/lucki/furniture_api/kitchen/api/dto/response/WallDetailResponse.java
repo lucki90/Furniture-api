@@ -9,7 +9,8 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
- * DTO for wall details including dimensions and cabinet placements.
+ * DTO for wall details including dimensions, cabinet placements,
+ * countertop, plinth and filler panels.
  */
 @Data
 @Builder
@@ -26,8 +27,23 @@ public class WallDetailResponse {
     // Cabinet placements on this wall
     private List<CabinetPlacementResponse> cabinets;
 
+    // Countertop (blat)
+    private CountertopResponse countertop;
+
+    // Plinth (cokół)
+    private PlinthResponse plinth;
+
+    // Filler panels (blendy)
+    private List<FillerPanelResponse> fillerPanels;
+
     // Summary
     private int cabinetCount;
     private int usedWidthMm;
     private int remainingWidthMm;
+
+    // Cost breakdown
+    private BigDecimal cabinetsCost;
+    private BigDecimal countertopCost;
+    private BigDecimal plinthCost;
+    private BigDecimal fillerPanelsCost;
 }

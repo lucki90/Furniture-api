@@ -8,23 +8,31 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
 
 /**
  * Serwis do kalkulacji całego projektu kuchni.
- * Orchestruje walidację placementu, kalkulację poszczególnych szafek
- * i agregację wyników.
+ * Orchestruje walidację placementu, kalkulację poszczególnych szafek,
+ * blatów, cokołów i blend oraz agregację wyników.
  */
 @Service
 @RequiredArgsConstructor
@@ -33,6 +41,9 @@ public class KitchenProjectService {
 
   private final PlacementValidator placementValidator;
   private final KitchenService kitchenService;
+  private final CountertopCalculationService countertopService;
+  private final PlinthCalculationService plinthService;
+  private final FillerPanelCalculationService fillerPanelService;
 
   /**
    * Kalkuluje cały projekt kuchni.
@@ -244,7 +255,7 @@ public class KitchenProjectService {
   }
 
   /**
-   * Kalkuluje pojedynczą ścianę z jej szafkami.
+   * Kalkuluje pojedynczą ścianę z jej szafkami, blatem, cokołem i blendami.
    */
   private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest) {
     log.debug("Calculating wall {} with {} cabinets",
@@ -270,13 +281,28 @@ public class KitchenProjectService {
       cabinetSummaries.add(summary);
     }
 
+    // Kalkulacja blatu
+    CountertopResponse countertopResponse = countertopService.calculateCountertop(
+        cabinets,
+        wallRequest.getCountertop(),
+        wallRequest.getWidthMm());
+
+    // Kalkulacja cokołu
+    PlinthResponse plinthResponse = plinthService.calculatePlinth(
+        cabinets,
+        wallRequest.getPlinth());
+
+    // Kalkulacja blend
+    List<FillerPanelResponse> fillerPanelResponses = fillerPanelService.calculateFillerPanels(
+        wallRequest.getFillerPanels());
+
     // Oblicz zużycie szerokości
     int usedWidthBottom = 0;
     int usedWidthTop = 0;
+    BigDecimal cabinetsCost = BigDecimal.ZERO;
     BigDecimal boardCost = BigDecimal.ZERO;
     BigDecimal componentCost = BigDecimal.ZERO;
     BigDecimal jobCost = BigDecimal.ZERO;
-    BigDecimal wallTotalCost = BigDecimal.ZERO;
 
     for (CabinetSummary cabinet : cabinetSummaries) {
       if (isBottomCabinet(cabinet)) {
@@ -287,8 +313,29 @@ public class KitchenProjectService {
       boardCost = boardCost.add(nullSafe(cabinet.getBoardCost()));
       componentCost = componentCost.add(nullSafe(cabinet.getComponentCost()));
       jobCost = jobCost.add(nullSafe(cabinet.getJobCost()));
-      wallTotalCost = wallTotalCost.add(nullSafe(cabinet.getTotalCost()));
+      cabinetsCost = cabinetsCost.add(nullSafe(cabinet.getTotalCost()));
     }
+
+    // Koszt blatu
+    BigDecimal countertopCost = countertopResponse.isEnabled()
+        ? nullSafe(countertopResponse.getTotalCost())
+        : BigDecimal.ZERO;
+
+    // Koszt cokołu
+    BigDecimal plinthCost = plinthResponse.isEnabled()
+        ? nullSafe(plinthResponse.getTotalCost())
+        : BigDecimal.ZERO;
+
+    // Koszt blend
+    BigDecimal fillerPanelsCost = fillerPanelResponses.stream()
+        .map(FillerPanelResponse::getTotalCost)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+    // Całkowity koszt ściany
+    BigDecimal wallTotalCost = cabinetsCost
+        .add(countertopCost)
+        .add(plinthCost)
+        .add(fillerPanelsCost);
 
     boolean fits = usedWidthBottom <= wallRequest.getWidthMm()
         && usedWidthTop <= wallRequest.getWidthMm();
@@ -298,6 +345,9 @@ public class KitchenProjectService {
         .widthMm(wallRequest.getWidthMm())
         .heightMm(wallRequest.getHeightMm())
         .cabinets(cabinetSummaries)
+        .countertop(countertopResponse)
+        .plinth(plinthResponse)
+        .fillerPanels(fillerPanelResponses)
         .cabinetCount(cabinetSummaries.size())
         .usedWidthBottom(usedWidthBottom)
         .remainingWidthBottom(wallRequest.getWidthMm() - usedWidthBottom)
@@ -307,6 +357,10 @@ public class KitchenProjectService {
         .boardCost(boardCost)
         .componentCost(componentCost)
         .jobCost(jobCost)
+        .cabinetsCost(cabinetsCost)
+        .countertopCost(countertopCost)
+        .plinthCost(plinthCost)
+        .fillerPanelsCost(fillerPanelsCost)
         .wallTotalCost(wallTotalCost)
         .build();
   }
