@@ -1,91 +1,167 @@
 package pl.lucki.furniture_api.infrastructure.exception;
 
+import java.util.Map;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Unified error codes with translation keys.
- * All error messages should reference these codes for consistent i18n support.
+ * Zunifikowane kody błędów dla API.
+ *
+ * Kody są przekazywane do frontendu, który sam tłumaczy je na odpowiedni język.
+ * Format kodu: kategoria.element.typ (np. "wall.height.min")
+ *
+ * Tłumaczenia są przechowywane w tabeli 'translation' z kluczem = kod błędu.
  */
 @Getter
 @RequiredArgsConstructor
 public enum ErrorCode {
 
-    // ============ GENERAL ERRORS ============
-    VALIDATION_ERROR("ERROR.VALIDATION", "Validation error"),
-    NOT_FOUND_ERROR("ERROR.NOT_FOUND", "Not found"),
-    CALCULATION_ERROR("ERROR.CALCULATION", "Calculation error"),
-    TRANSLATION_ERROR("ERROR.TRANSLATION", "Translation error"),
-    INTERNAL_ERROR("ERROR.INTERNAL", "Internal server error"),
-    BAD_REQUEST_ERROR("ERROR.BAD_REQUEST", "Bad request"),
-    ACCESS_DENIED("ERROR.ACCESS_DENIED", "Access denied"),
+    // ============ OGÓLNE BŁĘDY (tytuły) ============
+    VALIDATION_ERROR("validation.error"),
+    NOT_FOUND("not.found"),
+    INTERNAL_ERROR("internal.error"),
+    BAD_REQUEST("bad.request"),
+    ACCESS_DENIED("access.denied"),
+    CALCULATION_ERROR("calculation.error"),
 
-    // ============ VALIDATION MESSAGES ============
-    VALIDATION_FAILED("ERROR.VALIDATION_FAILED", "Request validation failed"),
-    CONSTRAINT_VALIDATION_FAILED("ERROR.CONSTRAINT_VALIDATION_FAILED", "Constraint validation failed"),
+    // ============ WALIDACJA - ŚCIANY ============
+    WALL_TYPE_REQUIRED("wall.type.required"),
+    WALL_WIDTH_MIN("wall.width.min"),
+    WALL_WIDTH_MAX("wall.width.max"),
+    WALL_HEIGHT_MIN("wall.height.min"),
+    WALL_HEIGHT_MAX("wall.height.max"),
 
-    // ============ JSON PARSING ERRORS ============
-    JSON_MALFORMED("ERROR.JSON_MALFORMED", "Malformed JSON request"),
-    JSON_INVALID_VALUE("ERROR.JSON_INVALID_VALUE", "Invalid value type in JSON request"),
-    JSON_UNEXPECTED_CHAR("ERROR.JSON_UNEXPECTED_CHAR", "Malformed JSON: unexpected character"),
-    JSON_INCOMPLETE("ERROR.JSON_INCOMPLETE", "Malformed JSON: incomplete request body"),
-    JSON_MISSING_FIELD("ERROR.JSON_MISSING_FIELD", "Missing required field"),
-    JSON_INVALID_FORMAT("ERROR.JSON_INVALID_FORMAT", "Invalid JSON request format"),
+    // ============ WALIDACJA - SZAFKI ============
+    CABINET_TYPE_REQUIRED("cabinet.type.required"),
+    CABINET_WIDTH_MIN("cabinet.width.min"),
+    CABINET_WIDTH_MAX("cabinet.width.max"),
+    CABINET_HEIGHT_MIN("cabinet.height.min"),
+    CABINET_HEIGHT_MAX("cabinet.height.max"),
+    CABINET_DEPTH_MIN("cabinet.depth.min"),
+    CABINET_DEPTH_MAX("cabinet.depth.max"),
+    CABINET_EXCEEDS_WALL_WIDTH("cabinet.exceeds.wall.width"),
+    CABINET_EXCEEDS_WALL_HEIGHT("cabinet.exceeds.wall.height"),
+    CABINETS_OVERLAP("cabinets.overlap"),
+    INVALID_CABINET_POSITION("cabinet.position.invalid"),
 
-    // ============ UNEXPECTED ERROR ============
-    UNEXPECTED_ERROR("ERROR.UNEXPECTED", "An unexpected error occurred"),
+    // ============ WALIDACJA - OGÓLNE POLA ============
+    FIELD_REQUIRED("field.required"),
+    FIELD_NOT_BLANK("field.not.blank"),
+    FIELD_MIN("field.min"),
+    FIELD_MAX("field.max"),
+    FIELD_SIZE("field.size"),
+    FIELD_EMAIL_INVALID("field.email.invalid"),
 
-    // ============ RESOURCE NOT FOUND ============
-    USER_NOT_FOUND("ERROR.USER_NOT_FOUND", "User not found"),
-    PROJECT_NOT_FOUND("ERROR.PROJECT_NOT_FOUND", "Project not found"),
-    MATERIAL_NOT_FOUND("ERROR.MATERIAL_NOT_FOUND", "Material not found"),
-    COMPONENT_NOT_FOUND("ERROR.COMPONENT_NOT_FOUND", "Component not found"),
-    PRICE_NOT_FOUND("ERROR.PRICE_NOT_FOUND", "Price not found"),
-    CONFIG_NOT_FOUND("ERROR.CONFIG_NOT_FOUND", "Configuration not found"),
-    DRAWER_SYSTEM_NOT_FOUND("ERROR.DRAWER_SYSTEM_NOT_FOUND", "Drawer system not found"),
+    // ============ BŁĘDY JSON ============
+    JSON_MALFORMED("json.malformed"),
+    JSON_INVALID_VALUE("json.invalid.value"),
+    JSON_UNEXPECTED_CHAR("json.unexpected.char"),
+    JSON_INCOMPLETE("json.incomplete"),
+    JSON_MISSING_FIELD("json.missing.field"),
+    JSON_INVALID_FORMAT("json.invalid.format"),
 
-    // ============ KITCHEN PROJECT ERRORS ============
-    CABINET_EXCEEDS_WALL_WIDTH("ERROR.CABINET_EXCEEDS_WALL_WIDTH", "Cabinet exceeds wall width"),
-    CABINET_EXCEEDS_WALL_HEIGHT("ERROR.CABINET_EXCEEDS_WALL_HEIGHT", "Cabinet exceeds wall height"),
-    CABINETS_OVERLAP("ERROR.CABINETS_OVERLAP", "Cabinets overlap on the wall"),
-    INVALID_CABINET_POSITION("ERROR.INVALID_CABINET_POSITION", "Invalid cabinet position"),
-    KITCHEN_CABINET_TYPE_REQUIRED("ERROR.KITCHEN_CABINET_TYPE_REQUIRED", "Kitchen cabinet type is required"),
-    PROJECT_ACCESS_DENIED("ERROR.PROJECT_ACCESS_DENIED", "You don't own this project"),
+    // ============ ZASOBY NIE ZNALEZIONE ============
+    USER_NOT_FOUND("user.not.found"),
+    PROJECT_NOT_FOUND("project.not.found"),
+    MATERIAL_NOT_FOUND("material.not.found"),
+    COMPONENT_NOT_FOUND("component.not.found"),
+    PRICE_NOT_FOUND("price.not.found"),
+    CONFIG_NOT_FOUND("config.not.found"),
+    DRAWER_SYSTEM_NOT_FOUND("drawer.system.not.found"),
+    TRANSLATION_NOT_FOUND("translation.not.found"),
 
-    // ============ DIMENSION VALIDATION ============
-    DIMENSION_TOO_SMALL("ERROR.DIMENSION_TOO_SMALL", "Dimension is too small"),
-    DIMENSION_TOO_LARGE("ERROR.DIMENSION_TOO_LARGE", "Dimension is too large"),
-    DIMENSION_EXCEEDS_SHEET("ERROR.DIMENSION_EXCEEDS_SHEET", "Dimension exceeds maximum sheet size"),
-    HEIGHT_EXCEEDS_MAX("ERROR.HEIGHT_EXCEEDS_MAX", "Height exceeds maximum allowed"),
-    WIDTH_EXCEEDS_MAX("ERROR.WIDTH_EXCEEDS_MAX", "Width exceeds maximum allowed"),
-    DEPTH_EXCEEDS_MAX("ERROR.DEPTH_EXCEEDS_MAX", "Depth exceeds maximum allowed"),
+    // ============ BŁĘDY OBLICZEŃ ============
+    HINGE_CALCULATION_ERROR("hinge.calculation.error"),
+    LIFT_CALCULATION_ERROR("lift.calculation.error"),
+    DRAWER_CALCULATION_ERROR("drawer.calculation.error"),
+    BOARD_CALCULATION_ERROR("board.calculation.error"),
+    FRONT_CALCULATION_ERROR("front.calculation.error"),
+    PRICE_CALCULATION_ERROR("price.calculation.error"),
 
-    // ============ CALCULATION ERRORS ============
-    HINGE_CALCULATION_ERROR("ERROR.HINGE_CALCULATION", "Error calculating hinges"),
-    LIFT_CALCULATION_ERROR("ERROR.LIFT_CALCULATION", "Error calculating gas lifts"),
-    DRAWER_CALCULATION_ERROR("ERROR.DRAWER_CALCULATION", "Error calculating drawer"),
-    BOARD_CALCULATION_ERROR("ERROR.BOARD_CALCULATION", "Error calculating board"),
-    FRONT_CALCULATION_ERROR("ERROR.FRONT_CALCULATION", "Error calculating front"),
-    PRICE_CALCULATION_ERROR("ERROR.PRICE_CALCULATION", "Error calculating price"),
+    // ============ BŁĘDY CEN ============
+    PRICE_NOT_AVAILABLE("price.not.available"),
+    PRICE_ENTRY_MISSING("price.entry.missing"),
 
-    // ============ PRICE ERRORS ============
-    PRICE_NOT_AVAILABLE("ERROR.PRICE_NOT_AVAILABLE", "Price not available for this configuration"),
-    PRICE_ENTRY_MISSING("ERROR.PRICE_ENTRY_MISSING", "Price entry is missing");
+    // ============ WYMIARY ============
+    DIMENSION_TOO_SMALL("dimension.too.small"),
+    DIMENSION_TOO_LARGE("dimension.too.large"),
+    DIMENSION_EXCEEDS_SHEET("dimension.exceeds.sheet"),
+    HEIGHT_EXCEEDS_MAX("dimension.height.exceeds.max"),
+    WIDTH_EXCEEDS_MAX("dimension.width.exceeds.max"),
+    DEPTH_EXCEEDS_MAX("dimension.depth.exceeds.max"),
 
-    private final String translationKey;
-    private final String defaultMessage;
+    // ============ DOSTĘP ============
+    PROJECT_ACCESS_DENIED("project.access.denied");
 
     /**
-     * Returns the translation key for this error code.
+     * Kod błędu używany jako klucz tłumaczenia.
+     * Format: kategoria.element.typ (np. "wall.height.min")
      */
-    public String getKey() {
-        return translationKey;
+    private final String code;
+
+    /**
+     * Tworzy FieldErrorDetail bez pola (dla błędów globalnych).
+     */
+    public FieldErrorDetail toError() {
+        return FieldErrorDetail.builder()
+            .code(this.code)
+            .build();
     }
 
     /**
-     * Returns the default English message (used as fallback).
+     * Tworzy FieldErrorDetail z nazwą pola.
      */
-    public String getDefault() {
-        return defaultMessage;
+    public FieldErrorDetail toError(String field) {
+        return FieldErrorDetail.builder()
+            .field(field)
+            .code(this.code)
+            .build();
+    }
+
+    /**
+     * Tworzy FieldErrorDetail z nazwą pola i jednym argumentem.
+     */
+    public FieldErrorDetail toError(String field, String argName, Object argValue) {
+        return FieldErrorDetail.builder()
+            .field(field)
+            .code(this.code)
+            .arguments(Map.of(argName, argValue))
+            .build();
+    }
+
+    /**
+     * Tworzy FieldErrorDetail z nazwą pola i wieloma argumentami.
+     */
+    public FieldErrorDetail toError(String field, Map<String, Object> arguments) {
+        return FieldErrorDetail.builder()
+            .field(field)
+            .code(this.code)
+            .arguments(arguments)
+            .build();
+    }
+
+    /**
+     * Tworzy FieldErrorDetail bez pola ale z argumentami.
+     */
+    public FieldErrorDetail toErrorWithArgs(Map<String, Object> arguments) {
+        return FieldErrorDetail.builder()
+            .code(this.code)
+            .arguments(arguments)
+            .build();
+    }
+
+    /**
+     * Tworzy FieldErrorDetail bez pola ale z jednym argumentem.
+     */
+    public FieldErrorDetail toErrorWithArgs(String argName, Object argValue) {
+        return FieldErrorDetail.builder()
+            .code(this.code)
+            .arguments(Map.of(argName, argValue))
+            .build();
+    }
+
+    @Override
+    public String toString() {
+        return this.code;
     }
 }

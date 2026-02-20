@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.infrastructure.exception;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -10,8 +9,13 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
 
 /**
- * Service for translating error messages based on current locale.
- * Supports fallback to English when translation is not available.
+ * Serwis do tłumaczenia komunikatów błędów.
+ *
+ * UWAGA: W nowym podejściu API zwraca kody błędów, a frontend je tłumaczy.
+ * Ten serwis jest używany głównie do:
+ * - Logowania błędów w czytelnej formie
+ * - Wewnętrznych komunikatów (np. w wyjątkach domenowych)
+ * - Tłumaczeń dla innych celów niż API responses
  */
 @Service
 @RequiredArgsConstructor
@@ -19,37 +23,43 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
 public class ErrorMessageService {
 
     private static final String DEFAULT_LANG = "PL";
-    private static final String FALLBACK_LANG = "EN";
 
     private final TranslationService translationService;
 
-    // Cache for quick lookup: lang -> (key -> message)
-    private final Map<String, Map<String, String>> errorCache = new ConcurrentHashMap<>();
-
     /**
-     * Translates an error code to a localized message.
-     * Uses the current locale from LocaleContextHolder.
+     * Tłumaczy kod błędu na komunikat w aktualnym języku.
+     * Używane głównie do logowania.
      */
     public String translate(ErrorCode errorCode) {
-        String lang = getCurrentLanguage();
-        return translate(errorCode, lang);
+        return translate(errorCode.getCode(), getCurrentLanguage());
     }
 
     /**
-     * Translates an error code to a message in specified language.
+     * Tłumaczy kod błędu na komunikat w określonym języku.
      */
     public String translate(ErrorCode errorCode, String lang) {
-        String message = getTranslation(errorCode.getKey(), lang);
-        if (message == null || message.equals(errorCode.getKey())) {
-            // Fallback to default message
-            return errorCode.getDefault();
-        }
-        return message;
+        return translate(errorCode.getCode(), lang);
     }
 
     /**
-     * Translates an error code with dynamic parameters.
-     * Parameters are inserted using {0}, {1}, etc. placeholders.
+     * Tłumaczy kod (String) na komunikat.
+     */
+    public String translate(String code, String lang) {
+        try {
+            String translation = translationService.translate(code, lang);
+            if (translation != null && !translation.equals(code)) {
+                return translation;
+            }
+        } catch (Exception e) {
+            log.warn("Failed to translate error code|code={}|lang={}", code, lang);
+        }
+        // Fallback - zwróć sam kod
+        return code;
+    }
+
+    /**
+     * Tłumaczy kod błędu z parametrami pozycyjnymi.
+     * Parametry są wstawiane jako {0}, {1}, etc.
      */
     public String translate(ErrorCode errorCode, Object... params) {
         String message = translate(errorCode);
@@ -57,8 +67,8 @@ public class ErrorMessageService {
     }
 
     /**
-     * Translates an error code with named parameters.
-     * Parameters are inserted using {name} placeholders.
+     * Tłumaczy kod błędu z nazwanymi parametrami.
+     * Parametry są wstawiane jako {{name}}.
      */
     public String translateWithParams(ErrorCode errorCode, Map<String, Object> params) {
         String message = translate(errorCode);
@@ -66,33 +76,20 @@ public class ErrorMessageService {
     }
 
     /**
-     * Gets translation by key.
-     */
-    public String getTranslation(String key, String lang) {
-        try {
-            return translationService.translate(key, lang);
-        } catch (Exception e) {
-            log.warn("Failed to translate error key|key={}|lang={}", key, lang);
-            return key;
-        }
-    }
-
-    /**
-     * Gets the current language from LocaleContextHolder.
+     * Zwraca aktualny język z LocaleContextHolder.
      */
     public String getCurrentLanguage() {
         Locale locale = LocaleContextHolder.getLocale();
         String language = locale.getLanguage().toUpperCase();
 
-        // Map locale to supported languages
         if ("PL".equals(language)) {
             return "PL";
         }
-        return "EN"; // Default to English for other languages
+        return "EN"; // Domyślnie angielski
     }
 
     /**
-     * Formats message with positional parameters.
+     * Formatuje komunikat z parametrami pozycyjnymi {0}, {1}, etc.
      */
     private String formatMessage(String message, Object... params) {
         if (params == null || params.length == 0) {
@@ -109,7 +106,7 @@ public class ErrorMessageService {
     }
 
     /**
-     * Formats message with named parameters.
+     * Formatuje komunikat z nazwanymi parametrami {{name}}.
      */
     private String formatMessageWithNamedParams(String message, Map<String, Object> params) {
         if (params == null || params.isEmpty()) {
@@ -118,9 +115,12 @@ public class ErrorMessageService {
 
         String result = message;
         for (Map.Entry<String, Object> entry : params.entrySet()) {
-            String placeholder = "{" + entry.getKey() + "}";
+            // Obsługuj oba formaty: {name} i {{name}}
+            String placeholder1 = "{" + entry.getKey() + "}";
+            String placeholder2 = "{{" + entry.getKey() + "}}";
             String value = entry.getValue() != null ? entry.getValue().toString() : "";
-            result = result.replace(placeholder, value);
+            result = result.replace(placeholder1, value);
+            result = result.replace(placeholder2, value);
         }
         return result;
     }

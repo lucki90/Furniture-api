@@ -21,15 +21,15 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 @AllArgsConstructor
 public class ProjectWallRequest {
 
-    @NotNull(message = "Wall type is required")
+    @NotNull(message = "wall.type.required")
     private WallTypeEnum wallType;
 
-    @Min(value = 500, message = "Wall width must be at least 500mm")
-    @Max(value = 10000, message = "Wall width must be at most 10000mm")
+    @Min(value = 500, message = "wall.width.min")
+    @Max(value = 10000, message = "wall.width.max")
     private int widthMm;
 
-    @Min(value = 1500, message = "Wall height must be at least 1500mm")
-    @Max(value = 3500, message = "Wall height must be at most 3500mm")
+    @Min(value = 1500, message = "wall.height.min")
+    @Max(value = 3500, message = "wall.height.max")
     private int heightMm;
 
     @Valid
