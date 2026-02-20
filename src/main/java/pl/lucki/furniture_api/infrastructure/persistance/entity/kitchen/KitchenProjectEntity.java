@@ -16,6 +16,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -27,6 +28,7 @@ import lombok.Setter;
 import org.hibernate.proxy.HibernateProxy;
 import pl.lucki.furniture_api.infrastructure.persistance.entity.BaseEntity;
 import pl.lucki.furniture_api.infrastructure.persistance.entity.user.AppUserEntity;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectStateMachine;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
 
 /**
@@ -88,12 +90,58 @@ public class KitchenProjectEntity extends BaseEntity {
     @Builder.Default
     private Boolean isActive = true;
 
+    // ============ WORKFLOW TIMESTAMPS ============
+
+    @Column(name = "offer_sent_at")
+    private LocalDateTime offerSentAt;
+
+    @Column(name = "accepted_at")
+    private LocalDateTime acceptedAt;
+
+    @Column(name = "production_started_at")
+    private LocalDateTime productionStartedAt;
+
+    @Column(name = "installation_started_at")
+    private LocalDateTime installationStartedAt;
+
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
+
+    // ============ RELATIONSHIPS ============
+
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("wallType ASC")
     @Builder.Default
     private Set<KitchenWallEntity> walls = new LinkedHashSet<>();
 
-    // Helper methods
+    // ============ DOMAIN METHODS ============
+
+    /**
+     * Zmienia status projektu z walidacja przejscia.
+     * Ustawia odpowiedni timestamp przy pierwszym wejsciu w dany status.
+     */
+    public void changeStatus(ProjectStatusEnum newStatus) {
+        ProjectStateMachine.assertTransitionAllowed(this.status, newStatus);
+
+        this.status = newStatus;
+
+        LocalDateTime now = LocalDateTime.now();
+        switch (newStatus) {
+            case OFFER_SENT -> { if (offerSentAt == null) offerSentAt = now; }
+            case ACCEPTED -> { if (acceptedAt == null) acceptedAt = now; }
+            case IN_PRODUCTION -> { if (productionStartedAt == null) productionStartedAt = now; }
+            case IN_INSTALLATION -> { if (installationStartedAt == null) installationStartedAt = now; }
+            case COMPLETED -> { if (completedAt == null) completedAt = now; }
+            case CANCELLED -> { if (cancelledAt == null) cancelledAt = now; }
+            default -> { /* DRAFT - brak dodatkowego timestampu */ }
+        }
+    }
+
+    // ============ HELPER METHODS ============
+
     public void addWall(KitchenWallEntity wall) {
         walls.add(wall);
         wall.setProject(this);

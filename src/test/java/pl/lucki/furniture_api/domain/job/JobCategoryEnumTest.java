@@ -16,12 +16,12 @@ class JobCategoryEnumTest {
   class EnumValues {
 
     @Test
-    void shouldHaveExactlyTwoValues() {
+    void shouldHaveExpectedNumberOfValues() {
       // when
       JobCategoryEnum[] values = JobCategoryEnum.values();
 
       // then
-      assertThat(values).hasSize(2);
+      assertThat(values).hasSize(8);
     }
 
     @Test

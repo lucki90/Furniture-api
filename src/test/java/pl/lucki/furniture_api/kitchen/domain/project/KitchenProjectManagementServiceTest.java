@@ -14,7 +14,6 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -113,7 +112,7 @@ class KitchenProjectManagementServiceTest {
             assertThat(response).isNotNull();
             assertThat(response.getId()).isEqualTo(PROJECT_ID);
             assertThat(response.getName()).isEqualTo("Test Kitchen");
-            assertThat(response.getStatus()).isEqualTo(ProjectStatusEnum.CALCULATED);
+            assertThat(response.getStatus()).isEqualTo(ProjectStatusEnum.DRAFT);
             assertThat(response.getWalls()).hasSize(1);
             assertThat(response.getWalls().get(0).getCabinets()).hasSize(1);
 
@@ -311,7 +310,7 @@ class KitchenProjectManagementServiceTest {
             UpdateKitchenProjectRequest updateRequest = UpdateKitchenProjectRequest.builder()
                 .name("Updated Kitchen")
                 .description("Updated description")
-                .status(ProjectStatusEnum.CONFIRMED)
+                .status(ProjectStatusEnum.OFFER_SENT)
                 .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
                 .build();
 
@@ -330,7 +329,7 @@ class KitchenProjectManagementServiceTest {
 
             // then
             assertThat(response.getName()).isEqualTo("Updated Kitchen");
-            assertThat(response.getStatus()).isEqualTo(ProjectStatusEnum.CONFIRMED);
+            assertThat(response.getStatus()).isEqualTo(ProjectStatusEnum.OFFER_SENT);
             assertThat(response.getVersion()).isEqualTo(2); // Incremented version
 
             verify(projectRepository).save(projectCaptor.capture());
@@ -513,7 +512,7 @@ class KitchenProjectManagementServiceTest {
         KitchenProjectEntity project = KitchenProjectEntity.builder()
             .id(id)
             .name(name)
-            .status(ProjectStatusEnum.CALCULATED)
+            .status(ProjectStatusEnum.DRAFT)
             .totalCost(BigDecimal.valueOf(1500))
             .totalBoardsCost(BigDecimal.valueOf(800))
             .totalComponentsCost(BigDecimal.valueOf(400))
@@ -521,7 +520,7 @@ class KitchenProjectManagementServiceTest {
             .version(1)
             .isActive(true)
             .owner(testUser)
-            .walls(new ArrayList<>())
+            .walls(new HashSet<>())
             .build();
         project.setCreatedAt(LocalDateTime.now());
         project.setUpdatedAt(LocalDateTime.now());
@@ -537,7 +536,7 @@ class KitchenProjectManagementServiceTest {
             .widthMm(3000)
             .heightMm(2400)
             .wallCost(BigDecimal.valueOf(1500))
-            .cabinetPlacements(new ArrayList<>())
+            .cabinetPlacements(new HashSet<>())
             .build();
 
         KitchenCabinetPlacementEntity cabinet1 = createCabinetPlacement(1L, 0);

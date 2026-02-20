@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ChangeProjectStatusRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
@@ -179,6 +181,29 @@ public class KitchenController {
     log.info("Updating kitchen project {} for user {}", projectId, userId);
 
     KitchenProjectDetailResponse response = projectManagementService.updateProject(projectId, request, userId);
+
+    return ResponseEntity.ok(response);
+  }
+
+  /**
+   * Changes the status of a kitchen project.
+   * Uses state machine to validate allowed transitions.
+   *
+   * @param projectId project ID
+   * @param request   new status
+   * @param userId    owner ID
+   * @return updated project
+   */
+  @PatchMapping(value = "/projects/{projectId}/status", consumes = MediaType.APPLICATION_JSON_VALUE)
+  public ResponseEntity<KitchenProjectDetailResponse> changeProjectStatus(
+      @PathVariable Long projectId,
+      @Valid @RequestBody ChangeProjectStatusRequest request,
+      @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId) {
+
+    log.info("Changing status of project {} to {} for user {}", projectId, request.getStatus(), userId);
+
+    KitchenProjectDetailResponse response = projectManagementService.changeProjectStatus(
+        projectId, request.getStatus(), userId);
 
     return ResponseEntity.ok(response);
   }

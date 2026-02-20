@@ -85,7 +85,6 @@ public class KitchenProjectManagementService {
         project.setTotalComponentsCost(totalComponentsCost);
         project.setTotalJobsCost(totalJobsCost);
         project.setTotalCost(totalBoardsCost.add(totalComponentsCost).add(totalJobsCost));
-        project.setStatus(ProjectStatusEnum.CALCULATED);
 
         // Save
         KitchenProjectEntity saved = projectRepository.save(project);
@@ -139,7 +138,7 @@ public class KitchenProjectManagementService {
         project.setName(request.getName());
         project.setDescription(request.getDescription());
         if (request.getStatus() != null) {
-            project.setStatus(request.getStatus());
+            project.changeStatus(request.getStatus());
         }
         project.setVersion(project.getVersion() + 1);
 
@@ -193,6 +192,30 @@ public class KitchenProjectManagementService {
         projectRepository.save(project);
 
         log.info("Soft deleted kitchen project {}", projectId);
+    }
+
+    /**
+     * Changes the status of a project using the state machine.
+     */
+    @Transactional
+    public KitchenProjectDetailResponse changeProjectStatus(Long projectId, ProjectStatusEnum newStatus, Long ownerId) {
+        log.info("Changing status of project {} to {} for user {}", projectId, newStatus, ownerId);
+
+        KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
+            .orElseThrow(() -> new KitchenLayoutException("Project not found: " + projectId));
+
+        // Verify ownership
+        if (!project.getOwner().getId().equals(ownerId)) {
+            throw new KitchenLayoutException("Access denied: you don't own this project");
+        }
+
+        // Delegate to domain method (validates transition + sets timestamp)
+        project.changeStatus(newStatus);
+
+        KitchenProjectEntity saved = projectRepository.save(project);
+        log.info("Changed status of project {} from {} to {}", projectId, project.getStatus(), newStatus);
+
+        return mapToDetailResponse(saved);
     }
 
     // ============ Private helpers ============
@@ -304,11 +327,18 @@ public class KitchenProjectManagementService {
             .description(entity.getDescription())
             .status(entity.getStatus())
             .version(entity.getVersion())
+            .allowedTransitions(ProjectStateMachine.getAllowedTransitions(entity.getStatus()))
             .totalCost(entity.getTotalCost())
             .totalBoardsCost(entity.getTotalBoardsCost())
             .totalComponentsCost(entity.getTotalComponentsCost())
             .totalJobsCost(entity.getTotalJobsCost())
             .walls(walls)
+            .offerSentAt(entity.getOfferSentAt())
+            .acceptedAt(entity.getAcceptedAt())
+            .productionStartedAt(entity.getProductionStartedAt())
+            .installationStartedAt(entity.getInstallationStartedAt())
+            .completedAt(entity.getCompletedAt())
+            .cancelledAt(entity.getCancelledAt())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

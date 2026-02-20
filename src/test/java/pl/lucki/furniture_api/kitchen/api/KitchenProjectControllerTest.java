@@ -108,7 +108,7 @@ class KitchenProjectControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(PROJECT_ID))
                 .andExpect(jsonPath("$.name").value("Test Kitchen"))
-                .andExpect(jsonPath("$.status").value("CALCULATED"))
+                .andExpect(jsonPath("$.status").value("DRAFT"))
                 .andExpect(jsonPath("$.totalCost").value(1500.00))
                 .andExpect(jsonPath("$.walls").isArray())
                 .andExpect(jsonPath("$.walls.length()").value(1));
@@ -148,7 +148,7 @@ class KitchenProjectControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(PROJECT_ID))
                 .andExpect(jsonPath("$[0].name").value("Test Kitchen"))
-                .andExpect(jsonPath("$[0].status").value("CALCULATED"))
+                .andExpect(jsonPath("$[0].status").value("DRAFT"))
                 .andExpect(jsonPath("$[0].wallCount").value(1))
                 .andExpect(jsonPath("$[0].cabinetCount").value(2));
         }
@@ -185,7 +185,7 @@ class KitchenProjectControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(PROJECT_ID))
                 .andExpect(jsonPath("$.name").value("Test Kitchen"))
-                .andExpect(jsonPath("$.status").value("CALCULATED"))
+                .andExpect(jsonPath("$.status").value("DRAFT"))
                 .andExpect(jsonPath("$.totalCost").value(1500.00))
                 .andExpect(jsonPath("$.totalBoardsCost").value(800.00))
                 .andExpect(jsonPath("$.totalComponentsCost").value(400.00))
@@ -207,7 +207,7 @@ class KitchenProjectControllerTest {
             UpdateKitchenProjectRequest updateRequest = UpdateKitchenProjectRequest.builder()
                 .name("Updated Kitchen")
                 .description("Updated description")
-                .status(ProjectStatusEnum.CONFIRMED)
+                .status(ProjectStatusEnum.OFFER_SENT)
                 .walls(List.of(createValidWallRequest()))
                 .build();
 
@@ -332,7 +332,7 @@ class KitchenProjectControllerTest {
             .id(PROJECT_ID)
             .name("Test Kitchen")
             .description("Test kitchen project")
-            .status(ProjectStatusEnum.CALCULATED)
+            .status(ProjectStatusEnum.DRAFT)
             .version(1)
             .totalCost(BigDecimal.valueOf(1500))
             .totalBoardsCost(BigDecimal.valueOf(800))
@@ -349,7 +349,7 @@ class KitchenProjectControllerTest {
             .id(PROJECT_ID)
             .name("Test Kitchen")
             .description("Test kitchen project")
-            .status(ProjectStatusEnum.CALCULATED)
+            .status(ProjectStatusEnum.DRAFT)
             .totalCost(BigDecimal.valueOf(1500))
             .wallCount(1)
             .cabinetCount(2)

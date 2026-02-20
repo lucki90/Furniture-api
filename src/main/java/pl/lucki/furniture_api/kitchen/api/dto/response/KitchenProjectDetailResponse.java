@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.kitchen.api.dto.response;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -24,6 +25,9 @@ public class KitchenProjectDetailResponse {
     private ProjectStatusEnum status;
     private Integer version;
 
+    // Dozwolone przejscia statusu z aktualnego stanu
+    private Set<ProjectStatusEnum> allowedTransitions;
+
     // Aggregated costs
     private BigDecimal totalCost;
     private BigDecimal totalBoardsCost;
@@ -32,6 +36,14 @@ public class KitchenProjectDetailResponse {
 
     // Walls with cabinets
     private List<WallDetailResponse> walls;
+
+    // Workflow timestamps
+    private LocalDateTime offerSentAt;
+    private LocalDateTime acceptedAt;
+    private LocalDateTime productionStartedAt;
+    private LocalDateTime installationStartedAt;
+    private LocalDateTime completedAt;
+    private LocalDateTime cancelledAt;
 
     // Metadata
     private LocalDateTime createdAt;

@@ -16,12 +16,12 @@ class ComponentCategoryEnumTest {
   class EnumValues {
 
     @Test
-    void shouldHaveExactlyNineValues() {
+    void shouldHaveExpectedNumberOfValues() {
       // when
       ComponentCategoryEnum[] values = ComponentCategoryEnum.values();
 
       // then
-      assertThat(values).hasSize(9);
+      assertThat(values).hasSize(16);
     }
 
     @Test
@@ -36,7 +36,14 @@ class ComponentCategoryEnumTest {
           ComponentCategoryEnum.HANGER,
           ComponentCategoryEnum.FEET,
           ComponentCategoryEnum.OPENING,
-          ComponentCategoryEnum.LIFT
+          ComponentCategoryEnum.LIFT,
+          ComponentCategoryEnum.CORNER_MECHANISM,
+          ComponentCategoryEnum.COUNTERTOP_JOIN_BOLT,
+          ComponentCategoryEnum.COUNTERTOP_STRIP,
+          ComponentCategoryEnum.COUNTERTOP_EDGE,
+          ComponentCategoryEnum.PLINTH_CLIP,
+          ComponentCategoryEnum.PLINTH_CONNECTOR,
+          ComponentCategoryEnum.FILLER_CONNECTOR
       );
     }
 
@@ -52,6 +59,13 @@ class ComponentCategoryEnumTest {
       assertThat(ComponentCategoryEnum.FEET.ordinal()).isEqualTo(6);
       assertThat(ComponentCategoryEnum.OPENING.ordinal()).isEqualTo(7);
       assertThat(ComponentCategoryEnum.LIFT.ordinal()).isEqualTo(8);
+      assertThat(ComponentCategoryEnum.CORNER_MECHANISM.ordinal()).isEqualTo(9);
+      assertThat(ComponentCategoryEnum.COUNTERTOP_JOIN_BOLT.ordinal()).isEqualTo(10);
+      assertThat(ComponentCategoryEnum.COUNTERTOP_STRIP.ordinal()).isEqualTo(11);
+      assertThat(ComponentCategoryEnum.COUNTERTOP_EDGE.ordinal()).isEqualTo(12);
+      assertThat(ComponentCategoryEnum.PLINTH_CLIP.ordinal()).isEqualTo(13);
+      assertThat(ComponentCategoryEnum.PLINTH_CONNECTOR.ordinal()).isEqualTo(14);
+      assertThat(ComponentCategoryEnum.FILLER_CONNECTOR.ordinal()).isEqualTo(15);
     }
   }
 

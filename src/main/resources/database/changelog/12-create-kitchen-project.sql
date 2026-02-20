@@ -18,6 +18,14 @@ CREATE TABLE kitchen_project (
     total_jobs_cost NUMERIC(12,2),
     version INTEGER NOT NULL DEFAULT 1,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    -- Workflow timestamps
+    offer_sent_at TIMESTAMP,
+    accepted_at TIMESTAMP,
+    production_started_at TIMESTAMP,
+    installation_started_at TIMESTAMP,
+    completed_at TIMESTAMP,
+    cancelled_at TIMESTAMP,
+    -- Metadata
     created_at TIMESTAMP NOT NULL DEFAULT now(),
     updated_at TIMESTAMP NOT NULL DEFAULT now()
 );
@@ -77,12 +85,14 @@ CREATE INDEX idx_cabinet_placement_type ON kitchen_cabinet_placement(cabinet_typ
 INSERT INTO translation (translation_key, lang, value) VALUES
     ('PROJECT_STATUS.DRAFT', 'PL', 'Szkic'),
     ('PROJECT_STATUS.DRAFT', 'EN', 'Draft'),
-    ('PROJECT_STATUS.CALCULATED', 'PL', 'Obliczony'),
-    ('PROJECT_STATUS.CALCULATED', 'EN', 'Calculated'),
-    ('PROJECT_STATUS.CONFIRMED', 'PL', 'Potwierdzony'),
-    ('PROJECT_STATUS.CONFIRMED', 'EN', 'Confirmed'),
+    ('PROJECT_STATUS.OFFER_SENT', 'PL', 'Oferta wysłana'),
+    ('PROJECT_STATUS.OFFER_SENT', 'EN', 'Offer sent'),
+    ('PROJECT_STATUS.ACCEPTED', 'PL', 'Zaakceptowany'),
+    ('PROJECT_STATUS.ACCEPTED', 'EN', 'Accepted'),
     ('PROJECT_STATUS.IN_PRODUCTION', 'PL', 'W produkcji'),
     ('PROJECT_STATUS.IN_PRODUCTION', 'EN', 'In production'),
+    ('PROJECT_STATUS.IN_INSTALLATION', 'PL', 'W montażu'),
+    ('PROJECT_STATUS.IN_INSTALLATION', 'EN', 'In installation'),
     ('PROJECT_STATUS.COMPLETED', 'PL', 'Zakończony'),
     ('PROJECT_STATUS.COMPLETED', 'EN', 'Completed'),
     ('PROJECT_STATUS.CANCELLED', 'PL', 'Anulowany'),
