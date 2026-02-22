@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.domain.board.drawer;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -20,329 +21,329 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
-import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
+import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
-import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
-import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 class DrawerFrontAndBoardsStrategyChooserTest {
 
-  private DrawerFrontAndBoardsStrategyChooser strategyChooser;
-  private DrawerCalcFactory drawerCalcFactory;
+    private DrawerFrontAndBoardsStrategyChooser strategyChooser;
+    private DrawerCalcFactory drawerCalcFactory;
 
-  @BeforeEach
-  void setUp() {
-    strategyChooser = new DrawerFrontAndBoardsStrategyChooser();
+    @BeforeEach
+    void setUp() {
+        strategyChooser = new DrawerFrontAndBoardsStrategyChooser();
 
-    // Create mock DomainConfigService for DrawerCalcFactory
-    DomainConfigService domainConfigService = mock(DomainConfigService.class);
+        // Create mock DomainConfigService for DrawerCalcFactory
+        DomainConfigService domainConfigService = mock(DomainConfigService.class);
 
-    // Setup slide length maps for both drawer systems
-    NavigableMap<Integer, Integer> antaroSlideMap = new TreeMap<>();
-    antaroSlideMap.put(301, 270);
-    antaroSlideMap.put(351, 300);
-    antaroSlideMap.put(421, 350);
-    antaroSlideMap.put(471, 400);
-    antaroSlideMap.put(521, 450);
-    antaroSlideMap.put(571, 500);
-    antaroSlideMap.put(621, 550);
-    antaroSlideMap.put(Integer.MAX_VALUE, 650);
+        // Setup slide length maps for both drawer systems
+        NavigableMap<Integer, Integer> antaroSlideMap = new TreeMap<>();
+        antaroSlideMap.put(301, 270);
+        antaroSlideMap.put(351, 300);
+        antaroSlideMap.put(421, 350);
+        antaroSlideMap.put(471, 400);
+        antaroSlideMap.put(521, 450);
+        antaroSlideMap.put(571, 500);
+        antaroSlideMap.put(621, 550);
+        antaroSlideMap.put(Integer.MAX_VALUE, 650);
 
-    NavigableMap<Integer, Integer> sevrollSlideMap = new TreeMap<>();
-    sevrollSlideMap.put(300, 250);
-    sevrollSlideMap.put(350, 300);
-    sevrollSlideMap.put(400, 350);
-    sevrollSlideMap.put(450, 400);
-    sevrollSlideMap.put(500, 450);
-    sevrollSlideMap.put(550, 500);
-    sevrollSlideMap.put(600, 550);
-    sevrollSlideMap.put(Integer.MAX_VALUE, 650);
+        NavigableMap<Integer, Integer> sevrollSlideMap = new TreeMap<>();
+        sevrollSlideMap.put(300, 250);
+        sevrollSlideMap.put(350, 300);
+        sevrollSlideMap.put(400, 350);
+        sevrollSlideMap.put(450, 400);
+        sevrollSlideMap.put(500, 450);
+        sevrollSlideMap.put(550, 500);
+        sevrollSlideMap.put(600, 550);
+        sevrollSlideMap.put(Integer.MAX_VALUE, 650);
 
-    when(domainConfigService.getSlideLengthMap("ANTARO")).thenReturn(antaroSlideMap);
-    when(domainConfigService.getSlideLengthMap("SEVROLL_BALL")).thenReturn(sevrollSlideMap);
+        when(domainConfigService.getSlideLengthMap("ANTARO")).thenReturn(antaroSlideMap);
+        when(domainConfigService.getSlideLengthMap("SEVROLL_BALL")).thenReturn(sevrollSlideMap);
 
-    DomainConfigService.DrawerSystemDto antaroSystem =
-        new DomainConfigService.DrawerSystemDto("ANTARO", 16, 270, antaroSlideMap);
-    DomainConfigService.DrawerSystemDto sevrollSystem =
-        new DomainConfigService.DrawerSystemDto("SEVROLL_BALL", 18, 250, sevrollSlideMap);
+        DomainConfigService.DrawerSystemDto antaroSystem =
+                new DomainConfigService.DrawerSystemDto("ANTARO", 16, 270, antaroSlideMap);
+        DomainConfigService.DrawerSystemDto sevrollSystem =
+                new DomainConfigService.DrawerSystemDto("SEVROLL_BALL", 18, 250, sevrollSlideMap);
 
-    when(domainConfigService.getDrawerSystem("ANTARO")).thenReturn(Optional.of(antaroSystem));
-    when(domainConfigService.getDrawerSystem("SEVROLL_BALL")).thenReturn(Optional.of(sevrollSystem));
+        when(domainConfigService.getDrawerSystem("ANTARO")).thenReturn(Optional.of(antaroSystem));
+        when(domainConfigService.getDrawerSystem("SEVROLL_BALL")).thenReturn(Optional.of(sevrollSystem));
 
-    drawerCalcFactory = new DrawerCalcFactory(domainConfigService);
-  }
-
-  @Nested
-  class CalcFronts_NullValidation {
-
-    @Test
-    void calcFronts_withNullContext_shouldThrowNPE() {
-      // Act & Assert
-      assertThrows(NullPointerException.class,
-          () -> strategyChooser.calcFronts(null),
-          "Should throw NPE for null context");
+        drawerCalcFactory = new DrawerCalcFactory(domainConfigService);
     }
 
-    @Test
-    void calcFronts_withNullDrawerRequest_shouldThrowBoardServiceException() {
-      // Arrange
-      BoardCalculationContext context = createContextWithoutDrawerRequest();
+    @Nested
+    class CalcFronts_NullValidation {
 
-      // Act & Assert
-      BoardServiceException exception = assertThrows(BoardServiceException.class,
-          () -> strategyChooser.calcFronts(context));
+        @Test
+        void calcFronts_withNullContext_shouldThrowNPE() {
+            // Act & Assert
+            assertThrows(NullPointerException.class,
+                    () -> strategyChooser.calcFronts(null),
+                    "Should throw NPE for null context");
+        }
 
-      assertEquals("DrawerRequest is required for DRAWER front type", exception.getMessage());
+        @Test
+        void calcFronts_withNullDrawerRequest_shouldThrowBoardServiceException() {
+            // Arrange
+            BoardCalculationContext context = createContextWithoutDrawerRequest();
+
+            // Act & Assert
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> strategyChooser.calcFronts(context));
+
+            assertEquals("DrawerRequest is required for DRAWER front type", exception.getMessage());
+        }
+
+        @Test
+        void calcFronts_withNullDrawerModel_shouldThrowBoardServiceException() {
+            // Arrange
+            BoardCalculationContext context = createContextWithNullDrawerModel();
+
+            // Act & Assert
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> strategyChooser.calcFronts(context));
+
+            assertEquals("DrawerModel is required in DrawerRequest", exception.getMessage());
+        }
     }
 
-    @Test
-    void calcFronts_withNullDrawerModel_shouldThrowBoardServiceException() {
-      // Arrange
-      BoardCalculationContext context = createContextWithNullDrawerModel();
+    @Nested
+    class CalcFronts_DelegationToCalculator {
 
-      // Act & Assert
-      BoardServiceException exception = assertThrows(BoardServiceException.class,
-          () -> strategyChooser.calcFronts(context));
+        @ParameterizedTest
+        @EnumSource(DrawerModelEnum.class)
+        void calcFronts_shouldDelegateToCorrectCalculator(DrawerModelEnum drawerModel) {
+            // Arrange
+            BoardCalculationContext context = createValidContext(drawerModel);
 
-      assertEquals("DrawerModel is required in DrawerRequest", exception.getMessage());
-    }
-  }
+            // Act
+            List<BoardDto> result = strategyChooser.calcFronts(context);
 
-  @Nested
-  class CalcFronts_DelegationToCalculator {
+            // Assert
+            assertAll(
+                    () -> assertNotNull(result, "Result should not be null"),
+                    () -> assertTrue(result.size() > 0, "Should produce boards for " + drawerModel)
+            );
+        }
 
-    @ParameterizedTest
-    @EnumSource(DrawerModelEnum.class)
-    void calcFronts_shouldDelegateToCorrectCalculator(DrawerModelEnum drawerModel) {
-      // Arrange
-      BoardCalculationContext context = createValidContext(drawerModel);
+        @Test
+        void calcFronts_withAntaro_shouldProduceAntaroBoards() {
+            // Arrange
+            BoardCalculationContext context = createValidContext(DrawerModelEnum.ANTARO_TANDEMBOX);
 
-      // Act
-      List<BoardDto> result = strategyChooser.calcFronts(context);
+            // Act
+            List<BoardDto> result = strategyChooser.calcFronts(context);
 
-      // Assert
-      assertAll(
-          () -> assertNotNull(result, "Result should not be null"),
-          () -> assertTrue(result.size() > 0, "Should produce boards for " + drawerModel)
-      );
-    }
+            // Assert - Antaro produces base and back boards with 16mm thickness
+            boolean hasBaseboard = result.stream()
+                    .anyMatch(b -> "BASE_DRAWER_NAME".equals(b.getBoardName()));
+            boolean hasBackBoard = result.stream()
+                    .anyMatch(b -> "BACK_DRAWER_NAME".equals(b.getBoardName()));
 
-    @Test
-    void calcFronts_withAntaro_shouldProduceAntaroBoards() {
-      // Arrange
-      BoardCalculationContext context = createValidContext(DrawerModelEnum.ANTARO_TANDEMBOX);
+            assertAll(
+                    () -> assertTrue(hasBaseboard, "Should have drawer base board"),
+                    () -> assertTrue(hasBackBoard, "Should have drawer back board")
+            );
+        }
 
-      // Act
-      List<BoardDto> result = strategyChooser.calcFronts(context);
+        @Test
+        void calcFronts_withSevrollBall_shouldProduceSevrollBoards() {
+            // Arrange
+            BoardCalculationContext context = createValidContext(DrawerModelEnum.SEVROLL_BALL);
 
-      // Assert - Antaro produces base and back boards with 16mm thickness
-      boolean hasBaseboard = result.stream()
-          .anyMatch(b -> "BASE_DRAWER_NAME".equals(b.getBoardName()));
-      boolean hasBackBoard = result.stream()
-          .anyMatch(b -> "BACK_DRAWER_NAME".equals(b.getBoardName()));
+            // Act
+            List<BoardDto> result = strategyChooser.calcFronts(context);
 
-      assertAll(
-          () -> assertTrue(hasBaseboard, "Should have drawer base board"),
-          () -> assertTrue(hasBackBoard, "Should have drawer back board")
-      );
-    }
+            // Assert - Sevroll produces base, back, front supporter, and sides boards
+            boolean hasBaseboard = result.stream()
+                    .anyMatch(b -> "BASE_DRAWER_NAME".equals(b.getBoardName()));
+            boolean hasBackBoard = result.stream()
+                    .anyMatch(b -> "BACK_DRAWER_NAME".equals(b.getBoardName()));
+            boolean hasSidesBoard = result.stream()
+                    .anyMatch(b -> "SIDE_DRAWER_NAME".equals(b.getBoardName()));
 
-    @Test
-    void calcFronts_withSevrollBall_shouldProduceSevrollBoards() {
-      // Arrange
-      BoardCalculationContext context = createValidContext(DrawerModelEnum.SEVROLL_BALL);
-
-      // Act
-      List<BoardDto> result = strategyChooser.calcFronts(context);
-
-      // Assert - Sevroll produces base, back, front supporter, and sides boards
-      boolean hasBaseboard = result.stream()
-          .anyMatch(b -> "BASE_DRAWER_NAME".equals(b.getBoardName()));
-      boolean hasBackBoard = result.stream()
-          .anyMatch(b -> "BACK_DRAWER_NAME".equals(b.getBoardName()));
-      boolean hasSidesBoard = result.stream()
-          .anyMatch(b -> "SIDE_DRAWER_NAME".equals(b.getBoardName()));
-
-      assertAll(
-          () -> assertTrue(hasBaseboard, "Should have drawer base board"),
-          () -> assertTrue(hasBackBoard, "Should have drawer back board"),
-          () -> assertTrue(hasSidesBoard, "Should have drawer sides board")
-      );
-    }
-  }
-
-  @Nested
-  class CalcFronts_ComponentGeneration {
-
-    @ParameterizedTest
-    @EnumSource(DrawerModelEnum.class)
-    void calcFronts_shouldAddComponentsToContext(DrawerModelEnum drawerModel) {
-      // Arrange
-      BoardCalculationContext context = createValidContext(drawerModel);
-
-      // Act
-      strategyChooser.calcFronts(context);
-
-      // Assert
-      List<ComponentDto> components = context.componentList();
-      assertAll(
-          () -> assertNotNull(components),
-          () -> assertEquals(1, components.size(), "Should add one drawer component")
-      );
+            assertAll(
+                    () -> assertTrue(hasBaseboard, "Should have drawer base board"),
+                    () -> assertTrue(hasBackBoard, "Should have drawer back board"),
+                    () -> assertTrue(hasSidesBoard, "Should have drawer sides board")
+            );
+        }
     }
 
-    @Test
-    void calcFronts_componentShouldHaveCorrectModel() {
-      // Arrange
-      BoardCalculationContext context = createValidContext(DrawerModelEnum.SEVROLL_BALL);
+    @Nested
+    class CalcFronts_ComponentGeneration {
 
-      // Act
-      strategyChooser.calcFronts(context);
+        @ParameterizedTest
+        @EnumSource(DrawerModelEnum.class)
+        void calcFronts_shouldAddComponentsToContext(DrawerModelEnum drawerModel) {
+            // Arrange
+            BoardCalculationContext context = createValidContext(drawerModel);
 
-      // Assert
-      ComponentDto component = context.componentList().get(0);
-      assertTrue(component.getModel().startsWith("SEVROLL_BALL"),
-          "Component model should start with drawer model name");
+            // Act
+            strategyChooser.calcFronts(context);
+
+            // Assert
+            List<ComponentDto> components = context.componentList();
+            assertAll(
+                    () -> assertNotNull(components),
+                    () -> assertEquals(1, components.size(), "Should add one drawer component")
+            );
+        }
+
+        @Test
+        void calcFronts_componentShouldHaveCorrectModel() {
+            // Arrange
+            BoardCalculationContext context = createValidContext(DrawerModelEnum.SEVROLL_BALL);
+
+            // Act
+            strategyChooser.calcFronts(context);
+
+            // Assert
+            ComponentDto component = context.componentList().get(0);
+            assertTrue(component.getModel().startsWith("SEVROLL_BALL"),
+                    "Component model should start with drawer model name");
+        }
     }
-  }
 
-  @Nested
-  class CalcFronts_ResultListReference {
+    @Nested
+    class CalcFronts_ResultListReference {
 
-    @Test
-    void calcFronts_shouldReturnSameListAsContext() {
-      // Arrange
-      BoardCalculationContext context = createValidContext(DrawerModelEnum.ANTARO_TANDEMBOX);
+        @Test
+        void calcFronts_shouldReturnSameListAsContext() {
+            // Arrange
+            BoardCalculationContext context = createValidContext(DrawerModelEnum.ANTARO_TANDEMBOX);
 
-      // Act
-      List<BoardDto> result = strategyChooser.calcFronts(context);
+            // Act
+            List<BoardDto> result = strategyChooser.calcFronts(context);
 
-      // Assert - should return the same list reference
-      assertAll(
-          () -> assertEquals(context.resultBoardList(), result),
-          () -> assertTrue(context.resultBoardList() == result,
-              "Should return the same list reference from context")
-      );
+            // Assert - should return the same list reference
+            assertAll(
+                    () -> assertEquals(context.resultBoardList(), result),
+                    () -> assertSame(context.resultBoardList(), result,
+                            "Should return the same list reference from context")
+            );
+        }
     }
-  }
 
-  private BoardCalculationContext createContextWithoutDrawerRequest() {
-    CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
-    PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+    private BoardCalculationContext createContextWithoutDrawerRequest() {
+        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
+        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
 
-    MaterialRequest materialRequest = createMaterialRequest();
-    CabinetRequest cabinetRequest = CabinetRequest.builder()
-        .drawerRequest(null)  // No drawer request
-        .materialRequest(materialRequest)
-        .height(720)
-        .width(600)
-        .depth(560)
-        .build();
+        MaterialRequest materialRequest = createMaterialRequest();
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .drawerRequest(null)  // No drawer request
+                .materialRequest(materialRequest)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .build();
 
-    return BoardCalculationContext.builder()
-        .cabinetRequest(cabinetRequest)
-        .resultBoardList(new ArrayList<>())
-        .componentList(new ArrayList<>())
-        .priceCatalogFacade(priceFacade)
-        .boardCalculator(boardCalculator)
-        .drawerCalcFactory(drawerCalcFactory)
-        .componentCatalogService(mock(ComponentCatalogService.class))
-        .build();
-  }
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceFacade)
+                .boardCalculator(boardCalculator)
+                .drawerCalcFactory(drawerCalcFactory)
+                .componentCatalogService(mock(ComponentCatalogService.class))
+                .build();
+    }
 
-  private BoardCalculationContext createContextWithNullDrawerModel() {
-    CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
-    PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+    private BoardCalculationContext createContextWithNullDrawerModel() {
+        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
+        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
 
-    DrawerRequest drawerRequest = DrawerRequest.builder()
-        .drawerModel(null)  // Null drawer model
-        .drawerQuantity(1)
-        .build();
+        DrawerRequest drawerRequest = DrawerRequest.builder()
+                .drawerModel(null)  // Null drawer model
+                .drawerQuantity(1)
+                .build();
 
-    MaterialRequest materialRequest = createMaterialRequest();
-    CabinetRequest cabinetRequest = CabinetRequest.builder()
-        .drawerRequest(drawerRequest)
-        .materialRequest(materialRequest)
-        .height(720)
-        .width(600)
-        .depth(560)
-        .build();
+        MaterialRequest materialRequest = createMaterialRequest();
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .drawerRequest(drawerRequest)
+                .materialRequest(materialRequest)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .build();
 
-    return BoardCalculationContext.builder()
-        .cabinetRequest(cabinetRequest)
-        .resultBoardList(new ArrayList<>())
-        .componentList(new ArrayList<>())
-        .priceCatalogFacade(priceFacade)
-        .boardCalculator(boardCalculator)
-        .drawerCalcFactory(drawerCalcFactory)
-        .componentCatalogService(mock(ComponentCatalogService.class))
-        .build();
-  }
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceFacade)
+                .boardCalculator(boardCalculator)
+                .drawerCalcFactory(drawerCalcFactory)
+                .componentCatalogService(mock(ComponentCatalogService.class))
+                .build();
+    }
 
-  private BoardCalculationContext createValidContext(DrawerModelEnum drawerModel) {
-    CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
-    when(boardCalculator.internalDepth(any())).thenReturn(400);
-    when(boardCalculator.internalWidth(any())).thenReturn(600);
-    when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(596);
+    private BoardCalculationContext createValidContext(DrawerModelEnum drawerModel) {
+        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
+        when(boardCalculator.internalDepth(any())).thenReturn(400);
+        when(boardCalculator.internalWidth(any())).thenReturn(600);
+        when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(596);
 
-    PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
-    when(priceFacade.getPrice(any(BoardPriceKey.class)))
-        .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
-    when(priceFacade.getPrice(any(ComponentPriceKey.class)))
-        .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
+        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+        when(priceFacade.getPrice(any(BoardPriceKey.class)))
+                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
+        when(priceFacade.getPrice(any(ComponentPriceKey.class)))
+                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
 
-    List<DrawerFrontDetail> frontDetails = List.of(
-        DrawerFrontDetail.builder().height(150).name("Front1").build()
-    );
+        List<DrawerFrontDetail> frontDetails = List.of(
+                DrawerFrontDetail.builder().height(150).name("Front1").build()
+        );
 
-    DrawerRequest drawerRequest = DrawerRequest.builder()
-        .drawerModel(drawerModel)
-        .drawerQuantity(1)
-        .drawerBaseHdf(false)
-        .drawerFrontDetails(frontDetails)
-        .build();
+        DrawerRequest drawerRequest = DrawerRequest.builder()
+                .drawerModel(drawerModel)
+                .drawerQuantity(1)
+                .drawerBaseHdf(false)
+                .drawerFrontDetails(frontDetails)
+                .build();
 
-    MaterialRequest materialRequest = createMaterialRequest();
-    CabinetRequest cabinetRequest = CabinetRequest.builder()
-        .drawerRequest(drawerRequest)
-        .materialRequest(materialRequest)
-        .height(720)
-        .width(600)
-        .depth(560)
-        .build();
+        MaterialRequest materialRequest = createMaterialRequest();
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .drawerRequest(drawerRequest)
+                .materialRequest(materialRequest)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .build();
 
-    return BoardCalculationContext.builder()
-        .cabinetRequest(cabinetRequest)
-        .resultBoardList(new ArrayList<>())
-        .componentList(new ArrayList<>())
-        .priceCatalogFacade(priceFacade)
-        .boardCalculator(boardCalculator)
-        .drawerCalcFactory(drawerCalcFactory)
-        .componentCatalogService(mock(ComponentCatalogService.class))
-        .build();
-  }
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceFacade)
+                .boardCalculator(boardCalculator)
+                .drawerCalcFactory(drawerCalcFactory)
+                .componentCatalogService(mock(ComponentCatalogService.class))
+                .build();
+    }
 
-  private MaterialRequest createMaterialRequest() {
-    return MaterialRequest.builder()
-        .boxMaterial("CHIPBOARD")
-        .boxBoardThickness(18)
-        .boxColor("WHITE")
-        .boxVeneerColor("oak")
-        .frontMaterial("MDF")
-        .frontBoardThickness(18)
-        .frontColor("WHITE")
-        .build();
-  }
+    private MaterialRequest createMaterialRequest() {
+        return MaterialRequest.builder()
+                .boxMaterial("CHIPBOARD")
+                .boxBoardThickness(18)
+                .boxColor("WHITE")
+                .boxVeneerColor("oak")
+                .frontMaterial("MDF")
+                .frontBoardThickness(18)
+                .frontColor("WHITE")
+                .build();
+    }
 }

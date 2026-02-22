@@ -8,8 +8,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Odpowiedź z kalkulacji projektu kuchni z wieloma ścianami.
- * Zawiera szczegóły per ściana oraz zagregowane podsumowanie.
+ * Odpowiedź z kalkulacji projektu kuchni z wieloma ścianami. Zawiera szczegóły per ściana oraz zagregowane
+ * podsumowanie.
  */
 @Data
 @Builder

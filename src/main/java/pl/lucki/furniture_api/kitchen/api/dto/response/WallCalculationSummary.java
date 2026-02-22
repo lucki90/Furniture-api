@@ -9,8 +9,7 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
- * Podsumowanie kalkulacji dla pojedynczej ściany.
- * Używane w odpowiedzi kalkulacji wielu ścian.
+ * Podsumowanie kalkulacji dla pojedynczej ściany. Używane w odpowiedzi kalkulacji wielu ścian.
  */
 @Data
 @Builder

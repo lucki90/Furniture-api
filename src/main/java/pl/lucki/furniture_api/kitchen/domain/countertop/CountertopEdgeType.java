@@ -1,13 +1,11 @@
 package pl.lucki.furniture_api.kitchen.domain.countertop;
 
 /**
- * Typ wykończenia krawędzi blatu (oklejina).
- * Określa jak wykończyć widoczne krawędzie blatu.
+ * Typ wykończenia krawędzi blatu (oklejina). Określa jak wykończyć widoczne krawędzie blatu.
  */
 public enum CountertopEdgeType {
     /**
-     * Standardowa oklejina ABS/PVC (najtańsza).
-     * Grubość typowo 0.5-2mm.
+     * Standardowa oklejina ABS/PVC (najtańsza). Grubość typowo 0.5-2mm.
      */
     ABS_EDGE,
 
@@ -17,20 +15,17 @@ public enum CountertopEdgeType {
     WOOD_EDGE,
 
     /**
-     * Listewka aluminiowa zakończeniowa.
-     * Estetyczna, chroni przed wilgocią.
+     * Listewka aluminiowa zakończeniowa. Estetyczna, chroni przed wilgocią.
      */
     ALUMINUM_EDGE,
 
     /**
-     * Krawędź zaokrąglona (postforming).
-     * Dla blatów laminowanych z zaokrągloną krawędzią od producenta.
+     * Krawędź zaokrąglona (postforming). Dla blatów laminowanych z zaokrągloną krawędzią od producenta.
      */
     POSTFORMED,
 
     /**
-     * Krawędź frezowana (dla kamienia, composite).
-     * Fazowana lub profilowa.
+     * Krawędź frezowana (dla kamienia, composite). Fazowana lub profilowa.
      */
     PROFILED,
 

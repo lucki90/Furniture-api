@@ -16,20 +16,20 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BoardVariantAdminResponse {
 
-  private Long id;
-  private Long materialId;
-  private String materialCode;
-  private String materialName;
-  private Integer thicknessMm;
-  private String colorCode;
-  private boolean varnished;
-  private BigDecimal densityKgDm3;
-  private Long priceEntryId;
-  private BigDecimal currentPrice;
-  private String translationKey;
-  private boolean active;
-  private Long createdById;
-  private String createdByName;
-  private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
+    private Long id;
+    private Long materialId;
+    private String materialCode;
+    private String materialName;
+    private Integer thicknessMm;
+    private String colorCode;
+    private boolean varnished;
+    private BigDecimal densityKgDm3;
+    private Long priceEntryId;
+    private BigDecimal currentPrice;
+    private String translationKey;
+    private boolean active;
+    private Long createdById;
+    private String createdByName;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

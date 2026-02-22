@@ -14,15 +14,15 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ExcelRowRequest {
 
-  private int lp;
-  private int quantity;
-  private String symbol;
-  private int thickness;
-  private int length;
-  private int lengthVeneer;
-  private int width;
-  private int widthVeneer;
-  private String veneerColor;
-  private String sticker;
-  private String remarks;
+    private int lp;
+    private int quantity;
+    private String symbol;
+    private int thickness;
+    private int length;
+    private int lengthVeneer;
+    private int width;
+    private int widthVeneer;
+    private String veneerColor;
+    private String sticker;
+    private String remarks;
 }

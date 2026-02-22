@@ -16,44 +16,38 @@ package pl.lucki.furniture_api.api.cabinet.dto.request;
 public enum CornerMechanismTypeEnum {
 
     /**
-     * Magic Corner - wysuwane półki typu Blum/Hettich.
-     * Tylko dla szafki dolnej.
+     * Magic Corner - wysuwane półki typu Blum/Hettich. Tylko dla szafki dolnej.
      */
     MAGIC_CORNER,
 
     /**
-     * Karuzela obrotowa 270°.
-     * Tylko dla szafki dolnej.
+     * Karuzela obrotowa 270°. Tylko dla szafki dolnej.
      */
     CAROUSEL_270,
 
     /**
-     * Karuzela obrotowa 360° (pełna rotacja).
-     * Tylko dla szafki dolnej.
+     * Karuzela obrotowa 360° (pełna rotacja). Tylko dla szafki dolnej.
      */
     CAROUSEL_360,
 
     /**
-     * Fasolka (Le Mans) - wysuwane półki w kształcie nerki.
-     * Tylko dla szafki dolnej.
+     * Fasolka (Le Mans) - wysuwane półki w kształcie nerki. Tylko dla szafki dolnej.
      */
     LE_MANS,
 
     /**
-     * Półki stałe - tradycyjne półki wewnątrz szafki.
-     * Dla szafki dolnej i górnej.
+     * Półki stałe - tradycyjne półki wewnątrz szafki. Dla szafki dolnej i górnej.
      */
     FIXED_SHELVES,
 
     /**
-     * Brak mechanizmu - pusta szafka.
-     * Dla szafki dolnej i górnej.
+     * Brak mechanizmu - pusta szafka. Dla szafki dolnej i górnej.
      */
     NONE;
 
     /**
-     * Checks if this mechanism is allowed for upper (hanging) corner cabinets.
-     * Only FIXED_SHELVES and NONE are allowed for upper cabinets.
+     * Checks if this mechanism is allowed for upper (hanging) corner cabinets. Only FIXED_SHELVES and NONE are allowed
+     * for upper cabinets.
      *
      * @return true if mechanism can be used in upper cabinet
      */

@@ -8,10 +8,8 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthMaterialType;
 
 /**
- * Pojedynczy segment cokołu.
- * Cokół może być podzielony na segmenty gdy:
- * - Przekracza maksymalną długość (2800mm)
- * - Jest przerwany przez słupek
+ * Pojedynczy segment cokołu. Cokół może być podzielony na segmenty gdy: - Przekracza maksymalną długość (2800mm) - Jest
+ * przerwany przez słupek
  */
 @Data
 @Builder
@@ -70,8 +68,7 @@ public class PlinthSegmentResponse {
     private String endCabinetId;
 
     /**
-     * Liczba uchwytów mocujących w tym segmencie.
-     * 2 uchwyty na każdą szafkę pokrytą tym segmentem.
+     * Liczba uchwytów mocujących w tym segmencie. 2 uchwyty na każdą szafkę pokrytą tym segmentem.
      */
     private int mountingClipCount;
 

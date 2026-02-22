@@ -33,81 +33,77 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 @LogExecutionTime
 public class BoardService {
 
-  private final CabinetStructureCalculator structureCalculator;
-  private final BoardPricingService pricingService;
-  private final BoardMergeService mergeService;
-  private final CabinetRequestValidator validator;
-  private final DrawerCalcFactory drawerCalcFactory;
-  private final ComponentCatalogService componentCatalogService;
+    private final CabinetStructureCalculator structureCalculator;
+    private final BoardPricingService pricingService;
+    private final BoardMergeService mergeService;
+    private final CabinetRequestValidator validator;
+    private final DrawerCalcFactory drawerCalcFactory;
+    private final ComponentCatalogService componentCatalogService;
 
-  /**
-   * Calculates all boards needed for a cabinet based on the request.
-   *
-   * @param cabinetRequest     the cabinet configuration
-   * @param componentList      list to populate with required components
-   * @param priceCatalogFacade facade for price lookups
-   * @return set of calculated boards with prices assigned
-   */
-  public Set<BoardDto> getAllBoards(CabinetRequest cabinetRequest,
-      List<ComponentDto> componentList,
-      PriceCatalogFacade priceCatalogFacade) {
-    Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
-    Objects.requireNonNull(componentList, "componentList cannot be null");
-    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
-    validator.validate(cabinetRequest);
+    /**
+     * Calculates all boards needed for a cabinet based on the request.
+     *
+     * @param cabinetRequest     the cabinet configuration
+     * @param componentList      list to populate with required components
+     * @param priceCatalogFacade facade for price lookups
+     * @return set of calculated boards with prices assigned
+     */
+    public Set<BoardDto> getAllBoards(CabinetRequest cabinetRequest,
+            List<ComponentDto> componentList,
+            PriceCatalogFacade priceCatalogFacade) {
+        Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
+        Objects.requireNonNull(componentList, "componentList cannot be null");
+        Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
+        validator.validate(cabinetRequest);
 
-    try {
-      log.info("Rozpoczynam generowanie płyt dla szafki: {}", cabinetRequest);
-      CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator();
-      List<BoardDto> boards = new ArrayList<>();
+        try {
+            log.info("Rozpoczynam generowanie płyt dla szafki: {}", cabinetRequest);
+            CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator();
+            List<BoardDto> boards = new ArrayList<>();
 
-      BoardCalculationContext context = BoardCalculationContext.builder()
-          .cabinetRequest(cabinetRequest)
-          .resultBoardList(boards)
-          .componentList(componentList)
-          .priceCatalogFacade(priceCatalogFacade)
-          .boardCalculator(calculator)
-          .drawerCalcFactory(drawerCalcFactory)
-          .componentCatalogService(componentCatalogService)
-          .build();
+            BoardCalculationContext context = BoardCalculationContext.builder()
+                    .cabinetRequest(cabinetRequest)
+                    .resultBoardList(boards)
+                    .componentList(componentList)
+                    .priceCatalogFacade(priceCatalogFacade)
+                    .boardCalculator(calculator)
+                    .drawerCalcFactory(drawerCalcFactory)
+                    .componentCatalogService(componentCatalogService)
+                    .build();
 
-      // Calculate structural boards (sides, wreaths, shelves, HDF)
-      structureCalculator.calculateStructure(context);
+            // Calculate structural boards (sides, wreaths, shelves, HDF)
+            structureCalculator.calculateStructure(context);
 
-      // Calculate front boards (doors, drawers)
-      calculateFront(context);
+            // Calculate front boards (doors, drawers)
+            calculateFront(context);
 
-      // Merge duplicates and assign prices
-      Set<BoardDto> merged = mergeService.mergeToSet(boards);
-      pricingService.assignPrices(merged, priceCatalogFacade);
+            // Merge duplicates and assign prices
+            Set<BoardDto> merged = mergeService.mergeToSet(boards);
+            pricingService.assignPrices(merged, priceCatalogFacade);
 
-      log.info("Wygenerowano {} płyt.", merged.size());
-      return Set.copyOf(merged);
-    } catch (BoardServiceException e) {
-      throw e;
-    } catch (RuntimeException e) {
-      String msg = "Błąd podczas generowania płyt";
-      log.error("{}", msg, e);
-      throw new BoardServiceException(msg, e);
+            log.info("Wygenerowano {} płyt.", merged.size());
+            return Set.copyOf(merged);
+        } catch (BoardServiceException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            String msg = "Błąd podczas generowania płyt";
+            log.error("{}", msg, e);
+            throw new BoardServiceException(msg, e);
+        }
     }
-  }
 
-  private void calculateFront(BoardCalculationContext context) {
-    CabinetRequest cabinetRequest = context.cabinetRequest();
+    private void calculateFront(BoardCalculationContext context) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
 
-    // Use SegmentedFrontCalcStrategy for segmented cabinets
-    if (SegmentCalculator.hasSegments(cabinetRequest)) {
-      new SegmentedFrontCalcStrategy().calcFronts(context);
-    } else if (cabinetRequest.getFrontType() != null) {
-      cabinetRequest.getFrontType()
-          .createCalculator()
-          .calcFronts(context);
+        // Use SegmentedFrontCalcStrategy for segmented cabinets
+        if (SegmentCalculator.hasSegments(cabinetRequest)) {
+            new SegmentedFrontCalcStrategy().calcFronts(context);
+        } else if (cabinetRequest.getFrontType() != null) {
+            cabinetRequest.getFrontType()
+                    .createCalculator()
+                    .calcFronts(context);
+        }
+        // If frontType is null and no segments, no fronts to calculate
     }
-    // If frontType is null and no segments, no fronts to calculate
-  }
 
-  private BoardServiceException logAndWrap(String msg, Exception e) {
-    log.error("{}", msg, e);
-    return new BoardServiceException(msg, e);
-  }
 }

@@ -16,21 +16,21 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class JobVariantUpdateRequest {
 
-  @Size(max = 100, message = "Variant code must be at most 100 characters")
-  private String variantCode;
+    @Size(max = 100, message = "Variant code must be at most 100 characters")
+    private String variantCode;
 
-  @Size(max = 50, message = "Unit must be at most 50 characters")
-  private String unit;
+    @Size(max = 50, message = "Unit must be at most 50 characters")
+    private String unit;
 
-  private Long materialId;
+    private Long materialId;
 
-  @Min(value = 1, message = "Thickness threshold must be at least 1 mm")
-  private Integer thicknessThresholdMm;
+    @Min(value = 1, message = "Thickness threshold must be at least 1 mm")
+    private Integer thicknessThresholdMm;
 
-  private Long priceEntryId;
+    private Long priceEntryId;
 
-  @Size(max = 255, message = "Translation key must be at most 255 characters")
-  private String translationKey;
+    @Size(max = 255, message = "Translation key must be at most 255 characters")
+    private String translationKey;
 
-  private Boolean active;
+    private Boolean active;
 }

@@ -41,12 +41,12 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
         if (cornerRequest == null) {
             // Should not happen if validator runs first, but be defensive
             cornerRequest = CornerCabinetRequest.builder()
-                .widthA(900)
-                .widthB(900)
-                .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
-                .shelfQuantity(DEFAULT_SHELF_QUANTITY)
-                .upperCabinet(false)
-                .build();
+                    .widthA(900)
+                    .widthB(900)
+                    .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                    .shelfQuantity(DEFAULT_SHELF_QUANTITY)
+                    .upperCabinet(false)
+                    .build();
             cabinetRequest.setCornerRequest(cornerRequest);
         }
 
@@ -59,7 +59,7 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
         if (cornerRequest.isUpperCabinet()) {
             prepareUpperCabinet(cabinetRequest, cornerRequest);
         } else {
-            prepareBaseCabinet(cabinetRequest, cornerRequest);
+            prepareBaseCabinet(cabinetRequest);
         }
 
         // Prepare default mechanism if not set
@@ -69,7 +69,7 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
 
         // Set default shelf quantity for FIXED_SHELVES
         if (cornerRequest.getMechanism() == CornerMechanismTypeEnum.FIXED_SHELVES
-            && cornerRequest.getShelfQuantity() == null) {
+                && cornerRequest.getShelfQuantity() == null) {
             cornerRequest.setShelfQuantity(DEFAULT_SHELF_QUANTITY);
         }
 
@@ -95,8 +95,8 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
         // Set shelf quantity from corner request
         if (cornerRequest.getMechanism() == CornerMechanismTypeEnum.FIXED_SHELVES) {
             cabinetRequest.setShelfQuantity(cornerRequest.getShelfQuantity() != null
-                ? cornerRequest.getShelfQuantity()
-                : DEFAULT_SHELF_QUANTITY);
+                    ? cornerRequest.getShelfQuantity()
+                    : DEFAULT_SHELF_QUANTITY);
         } else {
             // Mechanisms like Magic Corner, carousel have their own internal structure
             cabinetRequest.setShelfQuantity(0);
@@ -105,7 +105,7 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
         return cabinetRequest;
     }
 
-    private void prepareBaseCabinet(CabinetRequest cabinetRequest, CornerCabinetRequest cornerRequest) {
+    private void prepareBaseCabinet(CabinetRequest cabinetRequest) {
         // Base cabinet settings
         cabinetRequest.setCoveredWithCounterTop(true);
         cabinetRequest.setStandingOnFeet(true);
@@ -129,7 +129,7 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
 
         // Ensure mechanism is allowed for upper cabinet
         if (cornerRequest.getMechanism() != null &&
-            !cornerRequest.getMechanism().isAllowedForUpperCabinet()) {
+                !cornerRequest.getMechanism().isAllowedForUpperCabinet()) {
             cornerRequest.setMechanism(CornerMechanismTypeEnum.FIXED_SHELVES);
         }
 

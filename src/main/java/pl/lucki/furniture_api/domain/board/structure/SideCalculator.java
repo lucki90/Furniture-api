@@ -15,23 +15,23 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 @Component
 public class SideCalculator implements StructurePartCalculator {
 
-  @Override
-  public void calculate(BoardCalculationContext context) {
-    CabinetRequest cabinetRequest = context.cabinetRequest();
-    MaterialRequest material = cabinetRequest.getMaterialRequest();
-    CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
+    @Override
+    public void calculate(BoardCalculationContext context) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        MaterialRequest material = cabinetRequest.getMaterialRequest();
+        CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
 
-    context.addBoard(BoardDto.builder()
-        .quantity(2)
-        .veneerX(1)
-        .veneerY(2)
-        .sideX(calculator.sideHeight(cabinetRequest))
-        .sideY(calculator.sideDepth(cabinetRequest))
-        .boardName(SIDE_NAME.name())
-        .boardThickness(material.getBoxBoardThickness())
-        .color(material.getBoxColor())
-        .veneerColor(material.getBoxVeneerColor())
-        .material(material.getBoxMaterial())
-        .build());
-  }
+        context.addBoard(BoardDto.builder()
+                .quantity(2)
+                .veneerX(1)
+                .veneerY(2)
+                .sideX(calculator.sideHeight(cabinetRequest))
+                .sideY(calculator.sideDepth(cabinetRequest))
+                .boardName(SIDE_NAME.name())
+                .boardThickness(material.getBoxBoardThickness())
+                .color(material.getBoxColor())
+                .veneerColor(material.getBoxVeneerColor())
+                .material(material.getBoxMaterial())
+                .build());
+    }
 }

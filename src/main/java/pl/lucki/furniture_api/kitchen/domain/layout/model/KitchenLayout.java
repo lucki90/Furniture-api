@@ -6,11 +6,11 @@ import lombok.Data;
 @Data
 public class KitchenLayout {
 
-  private KitchenWall wall;
-  private List<KitchenCabinetPlacement> cabinets;
+    private KitchenWall wall;
+    private List<KitchenCabinetPlacement> cabinets;
 
-  // wynik
-  private int usedWidth;
-  private int remainingWidth;
-  private boolean fits;
+    // wynik
+    private int usedWidth;
+    private int remainingWidth;
+    private boolean fits;
 }

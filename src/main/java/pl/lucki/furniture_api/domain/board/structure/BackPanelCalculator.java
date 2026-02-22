@@ -16,26 +16,26 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
 @Component
 public class BackPanelCalculator implements StructurePartCalculator {
 
-  private static final String DEFAULT_HDF_COLOR = "WHITE";
+    private static final String DEFAULT_HDF_COLOR = "WHITE";
 
-  @Override
-  public void calculate(BoardCalculationContext context) {
-    CabinetRequest cabinetRequest = context.cabinetRequest();
+    @Override
+    public void calculate(BoardCalculationContext context) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
 
-    if (!cabinetRequest.isNeedBacks()) {
-      return;
+        if (!cabinetRequest.isNeedBacks()) {
+            return;
+        }
+
+        CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
+
+        context.addBoard(BoardDto.builder()
+                .quantity(1)
+                .sideX(calculator.backHeightHDF(cabinetRequest))
+                .sideY(calculator.backWidthHDF(cabinetRequest))
+                .boardThickness(HDF_THICKNESS.getDistance())
+                .color(DEFAULT_HDF_COLOR)
+                .material(MaterialCode.BOARD_HDF)
+                .boardName(HDF_NAME.name())
+                .build());
     }
-
-    CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
-
-    context.addBoard(BoardDto.builder()
-        .quantity(1)
-        .sideX(calculator.backHeightHDF(cabinetRequest))
-        .sideY(calculator.backWidthHDF(cabinetRequest))
-        .boardThickness(HDF_THICKNESS.getDistance())
-        .color(DEFAULT_HDF_COLOR)
-        .material(MaterialCode.BOARD_HDF)
-        .boardName(HDF_NAME.name())
-        .build());
-  }
 }

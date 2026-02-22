@@ -45,8 +45,8 @@ import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
- * Unit tests for KitchenController project management endpoints.
- * Uses standalone MockMvc setup with mocked dependencies.
+ * Unit tests for KitchenController project management endpoints. Uses standalone MockMvc setup with mocked
+ * dependencies.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("KitchenProject Controller Tests")
@@ -82,7 +82,7 @@ class KitchenProjectControllerTest {
         objectMapper.findAndRegisterModules(); // For Java 8 date/time support
 
         mockMvc = MockMvcBuilders.standaloneSetup(kitchenController)
-            .build();
+                .build();
 
         validCreateRequest = createValidProjectRequest();
         detailResponse = createDetailResponse();
@@ -98,20 +98,20 @@ class KitchenProjectControllerTest {
         void shouldCreateProjectSuccessfully() throws Exception {
             // given
             when(projectManagementService.createProject(any(), eq(USER_ID)))
-                .thenReturn(detailResponse);
+                    .thenReturn(detailResponse);
 
             // when/then
             mockMvc.perform(post(BASE_URL)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header("X-User-Id", USER_ID)
-                    .content(objectMapper.writeValueAsString(validCreateRequest)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(PROJECT_ID))
-                .andExpect(jsonPath("$.name").value("Test Kitchen"))
-                .andExpect(jsonPath("$.status").value("DRAFT"))
-                .andExpect(jsonPath("$.totalCost").value(1500.00))
-                .andExpect(jsonPath("$.walls").isArray())
-                .andExpect(jsonPath("$.walls.length()").value(1));
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .header("X-User-Id", USER_ID)
+                            .content(objectMapper.writeValueAsString(validCreateRequest)))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.id").value(PROJECT_ID))
+                    .andExpect(jsonPath("$.name").value("Test Kitchen"))
+                    .andExpect(jsonPath("$.status").value("DRAFT"))
+                    .andExpect(jsonPath("$.totalCost").value(1500.00))
+                    .andExpect(jsonPath("$.walls").isArray())
+                    .andExpect(jsonPath("$.walls.length()").value(1));
         }
 
         @Test
@@ -119,13 +119,13 @@ class KitchenProjectControllerTest {
         void shouldUseDefaultUserId() throws Exception {
             // given
             when(projectManagementService.createProject(any(), eq(1L)))
-                .thenReturn(detailResponse);
+                    .thenReturn(detailResponse);
 
             // when/then
             mockMvc.perform(post(BASE_URL)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(validCreateRequest)))
-                .andExpect(status().isCreated());
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(validCreateRequest)))
+                    .andExpect(status().isCreated());
         }
     }
 
@@ -138,19 +138,19 @@ class KitchenProjectControllerTest {
         void shouldReturnProjectsList() throws Exception {
             // given
             when(projectManagementService.getProjectsForUser(USER_ID))
-                .thenReturn(List.of(listResponse));
+                    .thenReturn(List.of(listResponse));
 
             // when/then
             mockMvc.perform(get(BASE_URL)
-                    .header("X-User-Id", USER_ID))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(PROJECT_ID))
-                .andExpect(jsonPath("$[0].name").value("Test Kitchen"))
-                .andExpect(jsonPath("$[0].status").value("DRAFT"))
-                .andExpect(jsonPath("$[0].wallCount").value(1))
-                .andExpect(jsonPath("$[0].cabinetCount").value(2));
+                            .header("X-User-Id", USER_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$[0].id").value(PROJECT_ID))
+                    .andExpect(jsonPath("$[0].name").value("Test Kitchen"))
+                    .andExpect(jsonPath("$[0].status").value("DRAFT"))
+                    .andExpect(jsonPath("$[0].wallCount").value(1))
+                    .andExpect(jsonPath("$[0].cabinetCount").value(2));
         }
 
         @Test
@@ -158,14 +158,14 @@ class KitchenProjectControllerTest {
         void shouldReturnEmptyList() throws Exception {
             // given
             when(projectManagementService.getProjectsForUser(USER_ID))
-                .thenReturn(Collections.emptyList());
+                    .thenReturn(Collections.emptyList());
 
             // when/then
             mockMvc.perform(get(BASE_URL)
-                    .header("X-User-Id", USER_ID))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(0));
+                            .header("X-User-Id", USER_ID))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray())
+                    .andExpect(jsonPath("$.length()").value(0));
         }
     }
 
@@ -178,21 +178,21 @@ class KitchenProjectControllerTest {
         void shouldReturnProjectDetails() throws Exception {
             // given
             when(projectManagementService.getProjectById(PROJECT_ID))
-                .thenReturn(detailResponse);
+                    .thenReturn(detailResponse);
 
             // when/then
             mockMvc.perform(get(BASE_URL + "/{projectId}", PROJECT_ID))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(PROJECT_ID))
-                .andExpect(jsonPath("$.name").value("Test Kitchen"))
-                .andExpect(jsonPath("$.status").value("DRAFT"))
-                .andExpect(jsonPath("$.totalCost").value(1500.00))
-                .andExpect(jsonPath("$.totalBoardsCost").value(800.00))
-                .andExpect(jsonPath("$.totalComponentsCost").value(400.00))
-                .andExpect(jsonPath("$.totalJobsCost").value(300.00))
-                .andExpect(jsonPath("$.walls").isArray())
-                .andExpect(jsonPath("$.walls[0].wallType").value("MAIN"))
-                .andExpect(jsonPath("$.walls[0].cabinets").isArray());
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(PROJECT_ID))
+                    .andExpect(jsonPath("$.name").value("Test Kitchen"))
+                    .andExpect(jsonPath("$.status").value("DRAFT"))
+                    .andExpect(jsonPath("$.totalCost").value(1500.00))
+                    .andExpect(jsonPath("$.totalBoardsCost").value(800.00))
+                    .andExpect(jsonPath("$.totalComponentsCost").value(400.00))
+                    .andExpect(jsonPath("$.totalJobsCost").value(300.00))
+                    .andExpect(jsonPath("$.walls").isArray())
+                    .andExpect(jsonPath("$.walls[0].wallType").value("MAIN"))
+                    .andExpect(jsonPath("$.walls[0].cabinets").isArray());
         }
     }
 
@@ -205,27 +205,27 @@ class KitchenProjectControllerTest {
         void shouldUpdateProjectSuccessfully() throws Exception {
             // given
             UpdateKitchenProjectRequest updateRequest = UpdateKitchenProjectRequest.builder()
-                .name("Updated Kitchen")
-                .description("Updated description")
-                .status(ProjectStatusEnum.OFFER_SENT)
-                .walls(List.of(createValidWallRequest()))
-                .build();
+                    .name("Updated Kitchen")
+                    .description("Updated description")
+                    .status(ProjectStatusEnum.OFFER_SENT)
+                    .walls(List.of(createValidWallRequest()))
+                    .build();
 
             KitchenProjectDetailResponse updatedResponse = createDetailResponse();
             updatedResponse.setName("Updated Kitchen");
             updatedResponse.setVersion(2);
 
             when(projectManagementService.updateProject(eq(PROJECT_ID), any(), eq(USER_ID)))
-                .thenReturn(updatedResponse);
+                    .thenReturn(updatedResponse);
 
             // when/then
             mockMvc.perform(put(BASE_URL + "/{projectId}", PROJECT_ID)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header("X-User-Id", USER_ID)
-                    .content(objectMapper.writeValueAsString(updateRequest)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Updated Kitchen"))
-                .andExpect(jsonPath("$.version").value(2));
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .header("X-User-Id", USER_ID)
+                            .content(objectMapper.writeValueAsString(updateRequest)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.name").value("Updated Kitchen"))
+                    .andExpect(jsonPath("$.version").value(2));
         }
     }
 
@@ -241,8 +241,8 @@ class KitchenProjectControllerTest {
 
             // when/then
             mockMvc.perform(delete(BASE_URL + "/{projectId}", PROJECT_ID)
-                    .header("X-User-Id", USER_ID))
-                .andExpect(status().isNoContent());
+                            .header("X-User-Id", USER_ID))
+                    .andExpect(status().isNoContent());
         }
     }
 
@@ -250,112 +250,112 @@ class KitchenProjectControllerTest {
 
     private CreateKitchenProjectRequest createValidProjectRequest() {
         return CreateKitchenProjectRequest.builder()
-            .name("Test Kitchen")
-            .description("Test kitchen project")
-            .walls(List.of(createValidWallRequest()))
-            .build();
+                .name("Test Kitchen")
+                .description("Test kitchen project")
+                .walls(List.of(createValidWallRequest()))
+                .build();
     }
 
     private ProjectWallRequest createValidWallRequest() {
         return ProjectWallRequest.builder()
-            .wallType(WallTypeEnum.MAIN)
-            .widthMm(3000)
-            .heightMm(2400)
-            .cabinets(List.of(createValidCabinetRequest("cab1", 0)))
-            .build();
+                .wallType(WallTypeEnum.MAIN)
+                .widthMm(3000)
+                .heightMm(2400)
+                .cabinets(List.of(createValidCabinetRequest("cab1", 0)))
+                .build();
     }
 
     private ProjectCabinetRequest createValidCabinetRequest(String cabinetId, int positionX) {
         return ProjectCabinetRequest.builder()
-            .cabinetId(cabinetId)
-            .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
-            .openingType(OpeningModelEnum.HANDLE)
-            .height(720)
-            .width(600)
-            .depth(560)
-            .positionX(positionX)
-            .positionY(0)
-            .shelfQuantity(1)
-            .varnishedFront(false)
-            .materialRequest(createMaterialRequest())
-            .build();
+                .cabinetId(cabinetId)
+                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .openingType(OpeningModelEnum.HANDLE)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .positionX(positionX)
+                .positionY(0)
+                .shelfQuantity(1)
+                .varnishedFront(false)
+                .materialRequest(createMaterialRequest())
+                .build();
     }
 
     private MaterialRequest createMaterialRequest() {
         return MaterialRequest.builder()
-            .boxMaterial("CHIPBOARD")
-            .boxBoardThickness(18)
-            .boxColor("WHITE")
-            .boxVeneerColor("WHITE")
-            .frontMaterial("MDF")
-            .frontBoardThickness(18)
-            .frontColor("WHITE")
-            .frontVeneerColor(null)
-            .build();
+                .boxMaterial("CHIPBOARD")
+                .boxBoardThickness(18)
+                .boxColor("WHITE")
+                .boxVeneerColor("WHITE")
+                .frontMaterial("MDF")
+                .frontBoardThickness(18)
+                .frontColor("WHITE")
+                .frontVeneerColor(null)
+                .build();
     }
 
     private KitchenProjectDetailResponse createDetailResponse() {
         CabinetPlacementResponse cabinet = CabinetPlacementResponse.builder()
-            .id(1L)
-            .cabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
-            .positionX(0)
-            .positionY(0)
-            .widthMm(600)
-            .heightMm(720)
-            .depthMm(560)
-            .boxMaterialCode("CHIPBOARD")
-            .boxThicknessMm(18)
-            .boxColorCode("WHITE")
-            .frontMaterialCode("MDF")
-            .frontThicknessMm(18)
-            .frontColorCode("WHITE")
-            .boardsCost(BigDecimal.valueOf(400))
-            .componentsCost(BigDecimal.valueOf(200))
-            .jobsCost(BigDecimal.valueOf(150))
-            .totalCost(BigDecimal.valueOf(750))
-            .displayOrder(0)
-            .build();
+                .id(1L)
+                .cabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .positionX(0)
+                .positionY(0)
+                .widthMm(600)
+                .heightMm(720)
+                .depthMm(560)
+                .boxMaterialCode("CHIPBOARD")
+                .boxThicknessMm(18)
+                .boxColorCode("WHITE")
+                .frontMaterialCode("MDF")
+                .frontThicknessMm(18)
+                .frontColorCode("WHITE")
+                .boardsCost(BigDecimal.valueOf(400))
+                .componentsCost(BigDecimal.valueOf(200))
+                .jobsCost(BigDecimal.valueOf(150))
+                .totalCost(BigDecimal.valueOf(750))
+                .displayOrder(0)
+                .build();
 
         WallDetailResponse wall = WallDetailResponse.builder()
-            .id(1L)
-            .wallType(WallTypeEnum.MAIN)
-            .widthMm(3000)
-            .heightMm(2400)
-            .wallCost(BigDecimal.valueOf(1500))
-            .cabinets(List.of(cabinet))
-            .cabinetCount(1)
-            .usedWidthMm(600)
-            .remainingWidthMm(2400)
-            .build();
+                .id(1L)
+                .wallType(WallTypeEnum.MAIN)
+                .widthMm(3000)
+                .heightMm(2400)
+                .wallCost(BigDecimal.valueOf(1500))
+                .cabinets(List.of(cabinet))
+                .cabinetCount(1)
+                .usedWidthMm(600)
+                .remainingWidthMm(2400)
+                .build();
 
         return KitchenProjectDetailResponse.builder()
-            .id(PROJECT_ID)
-            .name("Test Kitchen")
-            .description("Test kitchen project")
-            .status(ProjectStatusEnum.DRAFT)
-            .version(1)
-            .totalCost(BigDecimal.valueOf(1500))
-            .totalBoardsCost(BigDecimal.valueOf(800))
-            .totalComponentsCost(BigDecimal.valueOf(400))
-            .totalJobsCost(BigDecimal.valueOf(300))
-            .walls(List.of(wall))
-            .createdAt(LocalDateTime.now())
-            .updatedAt(LocalDateTime.now())
-            .build();
+                .id(PROJECT_ID)
+                .name("Test Kitchen")
+                .description("Test kitchen project")
+                .status(ProjectStatusEnum.DRAFT)
+                .version(1)
+                .totalCost(BigDecimal.valueOf(1500))
+                .totalBoardsCost(BigDecimal.valueOf(800))
+                .totalComponentsCost(BigDecimal.valueOf(400))
+                .totalJobsCost(BigDecimal.valueOf(300))
+                .walls(List.of(wall))
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
     }
 
     private KitchenProjectListResponse createListResponse() {
         return KitchenProjectListResponse.builder()
-            .id(PROJECT_ID)
-            .name("Test Kitchen")
-            .description("Test kitchen project")
-            .status(ProjectStatusEnum.DRAFT)
-            .totalCost(BigDecimal.valueOf(1500))
-            .wallCount(1)
-            .cabinetCount(2)
-            .version(1)
-            .createdAt(LocalDateTime.now())
-            .updatedAt(LocalDateTime.now())
-            .build();
+                .id(PROJECT_ID)
+                .name("Test Kitchen")
+                .description("Test kitchen project")
+                .status(ProjectStatusEnum.DRAFT)
+                .totalCost(BigDecimal.valueOf(1500))
+                .wallCount(1)
+                .cabinetCount(2)
+                .version(1)
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
     }
 }

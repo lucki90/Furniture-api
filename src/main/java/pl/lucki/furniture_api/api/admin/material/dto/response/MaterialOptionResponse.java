@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class MaterialOptionResponse {
 
-  private Long id;
-  private String code;
-  private String translationKey;
+    private Long id;
+    private String code;
+    private String translationKey;
 }

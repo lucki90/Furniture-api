@@ -9,7 +9,7 @@ public class IllegalStatusTransitionException extends BaseValidationException {
 
     public IllegalStatusTransitionException(ProjectStatusEnum from, ProjectStatusEnum to) {
         super(String.format(
-            "Niedozwolone przejście statusu: %s -> %s", from.name(), to.name()
+                "Niedozwolone przejście statusu: %s -> %s", from.name(), to.name()
         ));
     }
 }

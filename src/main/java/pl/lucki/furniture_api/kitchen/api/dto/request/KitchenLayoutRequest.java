@@ -7,7 +7,7 @@ import pl.lucki.furniture_api.kitchen.domain.layout.model.KitchenWall;
 @Data
 public class KitchenLayoutRequest {
 
-  private KitchenWall wall;
+    private KitchenWall wall;
 
-  private List<KitchenCabinetRequest> cabinets;
+    private List<KitchenCabinetRequest> cabinets;
 }

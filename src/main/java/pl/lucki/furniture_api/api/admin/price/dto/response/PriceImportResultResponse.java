@@ -15,18 +15,19 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PriceImportResultResponse {
 
-  private int totalRows;
-  private int successfulImports;
-  private int failedImports;
-  private List<ImportError> errors;
+    private int totalRows;
+    private int successfulImports;
+    private int failedImports;
+    private List<ImportError> errors;
 
-  @Data
-  @Builder
-  @NoArgsConstructor
-  @AllArgsConstructor
-  public static class ImportError {
-    private int rowNumber;
-    private String field;
-    private String message;
-  }
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ImportError {
+
+        private int rowNumber;
+        private String field;
+        private String message;
+    }
 }

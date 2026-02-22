@@ -16,18 +16,18 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class JobVariantAdminResponse {
 
-  private Long id;
-  private Long jobId;
-  private String jobCode;
-  private String jobCategory;
-  private String variantCode;
-  private String unit;
-  private Long materialId;
-  private Integer thicknessThresholdMm;
-  private Long priceEntryId;
-  private BigDecimal currentPrice;
-  private String translationKey;
-  private boolean active;
-  private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
+    private Long id;
+    private Long jobId;
+    private String jobCode;
+    private String jobCategory;
+    private String variantCode;
+    private String unit;
+    private Long materialId;
+    private Integer thicknessThresholdMm;
+    private Long priceEntryId;
+    private BigDecimal currentPrice;
+    private String translationKey;
+    private boolean active;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

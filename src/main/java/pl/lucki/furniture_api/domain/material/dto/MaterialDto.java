@@ -14,11 +14,11 @@ import lombok.Setter;
 @Builder
 public class MaterialDto {
 
-  private Long id;
-  private Long materialTypeId;
-  private String code;
-  private String translationKey;
-  private boolean active;
-  private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
+    private Long id;
+    private Long materialTypeId;
+    private String code;
+    private String translationKey;
+    private boolean active;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

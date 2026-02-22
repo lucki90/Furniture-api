@@ -8,8 +8,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 @EnableJpaAuditing
 public class FurnitureApiApplication {
 
-  public static void main(String[] args) {
-    SpringApplication.run(FurnitureApiApplication.class, args);
-  }
+    public static void main(String[] args) {
+        SpringApplication.run(FurnitureApiApplication.class, args);
+    }
 
 }

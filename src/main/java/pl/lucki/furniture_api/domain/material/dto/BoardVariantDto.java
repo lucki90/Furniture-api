@@ -15,16 +15,16 @@ import lombok.Setter;
 @Builder
 public class BoardVariantDto {
 
-  private Long id;
-  private Long materialId;
-  private Integer thicknessMm;
-  private String colorCode;
-  private boolean varnished;
-  private BigDecimal densityKgDm3;
-  private Long priceEntryId;
-  private String translationKey;
-  private boolean active;
-  private Long createdBy;
-  private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
+    private Long id;
+    private Long materialId;
+    private Integer thicknessMm;
+    private String colorCode;
+    private boolean varnished;
+    private BigDecimal densityKgDm3;
+    private Long priceEntryId;
+    private String translationKey;
+    private boolean active;
+    private Long createdBy;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

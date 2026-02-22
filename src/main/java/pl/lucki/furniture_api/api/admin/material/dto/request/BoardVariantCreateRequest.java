@@ -20,26 +20,26 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BoardVariantCreateRequest {
 
-  @NotNull(message = "Material ID is required")
-  private Long materialId;
+    @NotNull(message = "Material ID is required")
+    private Long materialId;
 
-  @NotNull(message = "Thickness is required")
-  @Min(value = 1, message = "Thickness must be at least 1 mm")
-  private Integer thicknessMm;
+    @NotNull(message = "Thickness is required")
+    @Min(value = 1, message = "Thickness must be at least 1 mm")
+    private Integer thicknessMm;
 
-  @NotBlank(message = "Color code is required")
-  @Size(max = 100, message = "Color code must be at most 100 characters")
-  private String colorCode;
+    @NotBlank(message = "Color code is required")
+    @Size(max = 100, message = "Color code must be at most 100 characters")
+    private String colorCode;
 
-  @Builder.Default
-  private boolean varnished = false;
+    @Builder.Default
+    private boolean varnished = false;
 
-  @DecimalMin(value = "0.0", message = "Density must be positive")
-  private BigDecimal densityKgDm3;
+    @DecimalMin(value = "0.0", message = "Density must be positive")
+    private BigDecimal densityKgDm3;
 
-  @NotNull(message = "Price entry ID is required")
-  private Long priceEntryId;
+    @NotNull(message = "Price entry ID is required")
+    private Long priceEntryId;
 
-  @Size(max = 255, message = "Translation key must be at most 255 characters")
-  private String translationKey;
+    @Size(max = 255, message = "Translation key must be at most 255 characters")
+    private String translationKey;
 }

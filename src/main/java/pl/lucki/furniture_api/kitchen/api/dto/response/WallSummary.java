@@ -14,6 +14,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class WallSummary {
 
-  private int length;
-  private int height;
+    private int length;
+    private int height;
 }

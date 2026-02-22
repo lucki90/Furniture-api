@@ -6,10 +6,10 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Zunifikowane kody błędów dla API.
- *
- * Kody są przekazywane do frontendu, który sam tłumaczy je na odpowiedni język.
- * Format kodu: kategoria.element.typ (np. "wall.height.min")
- *
+ * <p>
+ * Kody są przekazywane do frontendu, który sam tłumaczy je na odpowiedni język. Format kodu: kategoria.element.typ (np.
+ * "wall.height.min")
+ * <p>
  * Tłumaczenia są przechowywane w tabeli 'translation' z kluczem = kod błędu.
  */
 @Getter
@@ -94,8 +94,7 @@ public enum ErrorCode {
     PROJECT_ACCESS_DENIED("project.access.denied");
 
     /**
-     * Kod błędu używany jako klucz tłumaczenia.
-     * Format: kategoria.element.typ (np. "wall.height.min")
+     * Kod błędu używany jako klucz tłumaczenia. Format: kategoria.element.typ (np. "wall.height.min")
      */
     private final String code;
 
@@ -104,8 +103,8 @@ public enum ErrorCode {
      */
     public FieldErrorDetail toError() {
         return FieldErrorDetail.builder()
-            .code(this.code)
-            .build();
+                .code(this.code)
+                .build();
     }
 
     /**
@@ -113,9 +112,9 @@ public enum ErrorCode {
      */
     public FieldErrorDetail toError(String field) {
         return FieldErrorDetail.builder()
-            .field(field)
-            .code(this.code)
-            .build();
+                .field(field)
+                .code(this.code)
+                .build();
     }
 
     /**
@@ -123,10 +122,10 @@ public enum ErrorCode {
      */
     public FieldErrorDetail toError(String field, String argName, Object argValue) {
         return FieldErrorDetail.builder()
-            .field(field)
-            .code(this.code)
-            .arguments(Map.of(argName, argValue))
-            .build();
+                .field(field)
+                .code(this.code)
+                .arguments(Map.of(argName, argValue))
+                .build();
     }
 
     /**
@@ -134,10 +133,10 @@ public enum ErrorCode {
      */
     public FieldErrorDetail toError(String field, Map<String, Object> arguments) {
         return FieldErrorDetail.builder()
-            .field(field)
-            .code(this.code)
-            .arguments(arguments)
-            .build();
+                .field(field)
+                .code(this.code)
+                .arguments(arguments)
+                .build();
     }
 
     /**
@@ -145,9 +144,9 @@ public enum ErrorCode {
      */
     public FieldErrorDetail toErrorWithArgs(Map<String, Object> arguments) {
         return FieldErrorDetail.builder()
-            .code(this.code)
-            .arguments(arguments)
-            .build();
+                .code(this.code)
+                .arguments(arguments)
+                .build();
     }
 
     /**
@@ -155,9 +154,9 @@ public enum ErrorCode {
      */
     public FieldErrorDetail toErrorWithArgs(String argName, Object argValue) {
         return FieldErrorDetail.builder()
-            .code(this.code)
-            .arguments(Map.of(argName, argValue))
-            .build();
+                .code(this.code)
+                .arguments(Map.of(argName, argValue))
+                .build();
     }
 
     @Override

@@ -24,55 +24,55 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
 @RequiredArgsConstructor
 public class BaseWithDrawersKitchenCabinetPreparer implements KitchenCabinetPreparer {
 
-  private static final int DEFAULT_DRAWER_QUANTITY = 3;
+    private static final int DEFAULT_DRAWER_QUANTITY = 3;
 
-  @Override
-  public CabinetRequest prepare(CabinetRequest cabinetRequest) {
-    // Standard base cabinet settings
-    cabinetRequest.setCabinetType(CabinetTypeEnum.STANDARD);
-    cabinetRequest.setCoveredWithCounterTop(true);
-    cabinetRequest.setHanging(false);
-    cabinetRequest.setHangingOnRail(false);
-    cabinetRequest.setBackInGroove(false);
-    cabinetRequest.setFrontExtended(false);
+    @Override
+    public CabinetRequest prepare(CabinetRequest cabinetRequest) {
+        // Standard base cabinet settings
+        cabinetRequest.setCabinetType(CabinetTypeEnum.STANDARD);
+        cabinetRequest.setCoveredWithCounterTop(true);
+        cabinetRequest.setHanging(false);
+        cabinetRequest.setHangingOnRail(false);
+        cabinetRequest.setBackInGroove(false);
+        cabinetRequest.setFrontExtended(false);
 
-    // Set front type to DRAWER
-    cabinetRequest.setFrontType(FrontTypeEnum.DRAWER);
+        // Set front type to DRAWER
+        cabinetRequest.setFrontType(FrontTypeEnum.DRAWER);
 
-    // Configure drawer request
-    DrawerRequest existingDrawerRequest = cabinetRequest.getDrawerRequest();
-    int drawerQuantity = (existingDrawerRequest != null && existingDrawerRequest.getDrawerQuantity() > 0)
-        ? existingDrawerRequest.getDrawerQuantity()
-        : DEFAULT_DRAWER_QUANTITY;
+        // Configure drawer request
+        DrawerRequest existingDrawerRequest = cabinetRequest.getDrawerRequest();
+        int drawerQuantity = (existingDrawerRequest != null && existingDrawerRequest.getDrawerQuantity() > 0)
+                ? existingDrawerRequest.getDrawerQuantity()
+                : DEFAULT_DRAWER_QUANTITY;
 
-    DrawerModelEnum drawerModel = (existingDrawerRequest != null && existingDrawerRequest.getDrawerModel() != null)
-        ? existingDrawerRequest.getDrawerModel()
-        : DrawerModelEnum.ANTARO_TANDEMBOX;
+        DrawerModelEnum drawerModel = (existingDrawerRequest != null && existingDrawerRequest.getDrawerModel() != null)
+                ? existingDrawerRequest.getDrawerModel()
+                : DrawerModelEnum.ANTARO_TANDEMBOX;
 
-    boolean drawerBaseHdf = existingDrawerRequest != null && existingDrawerRequest.isDrawerBaseHdf();
+        boolean drawerBaseHdf = existingDrawerRequest != null && existingDrawerRequest.isDrawerBaseHdf();
 
-    cabinetRequest.setDrawerRequest(DrawerRequest.builder()
-        .drawerQuantity(drawerQuantity)
-        .drawerModel(drawerModel)
-        .drawerBaseHdf(drawerBaseHdf)
-        .drawerFrontDetails(null) // equal height drawers - no custom details
-        .build());
+        cabinetRequest.setDrawerRequest(DrawerRequest.builder()
+                .drawerQuantity(drawerQuantity)
+                .drawerModel(drawerModel)
+                .drawerBaseHdf(drawerBaseHdf)
+                .drawerFrontDetails(null) // equal height drawers - no custom details
+                .build());
 
-    // No shelves in drawer cabinet
-    cabinetRequest.setShelfQuantity(0);
+        // No shelves in drawer cabinet
+        cabinetRequest.setShelfQuantity(0);
 
-    // Standard cabinet features
-    cabinetRequest.setNeedBacks(true);
-    cabinetRequest.setStandingOnFeet(true);
+        // Standard cabinet features
+        cabinetRequest.setNeedBacks(true);
+        cabinetRequest.setStandingOnFeet(true);
 
-    // Material settings
-    cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
-    cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
-    cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
+        // Material settings
+        cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
+        cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
+        cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
 
-    // Adjust height: subtract counter top (40mm) and base/feet (100mm)
-    cabinetRequest.setHeight(cabinetRequest.getHeight() - 100 - 40);
+        // Adjust height: subtract counter top (40mm) and base/feet (100mm)
+        cabinetRequest.setHeight(cabinetRequest.getHeight() - 100 - 40);
 
-    return cabinetRequest;
-  }
+        return cabinetRequest;
+    }
 }

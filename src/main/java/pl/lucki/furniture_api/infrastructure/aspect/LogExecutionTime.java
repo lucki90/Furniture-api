@@ -7,29 +7,26 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Adnotacja do logowania czasu wykonania metody lub wszystkich metod w klasie.
- * Można ustawić próg czasowy, poniżej którego logi nie będą generowane.
+ * Adnotacja do logowania czasu wykonania metody lub wszystkich metod w klasie. Można ustawić próg czasowy, poniżej
+ * którego logi nie będą generowane.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.TYPE})
 public @interface LogExecutionTime {
 
-  /**
-   * Minimalna liczba milisekund, od której logujemy czas wykonania.
-   * Domyślnie 0 = loguj zawsze.
-   */
-  long thresholdMs() default 0;
+    /**
+     * Minimalna liczba milisekund, od której logujemy czas wykonania. Domyślnie 0 = loguj zawsze.
+     */
+    long thresholdMs() default 0;
 
-  /**
-   * Czy logować argumenty metody (może być obszerne dla dużych obiektów).
-   * Domyślnie false.
-   */
-  boolean logArgs() default false;
+    /**
+     * Czy logować argumenty metody (może być obszerne dla dużych obiektów). Domyślnie false.
+     */
+    boolean logArgs() default false;
 
-  /**
-   * Czy logować wartość zwracaną (może być obszerne dla dużych obiektów).
-   * Domyślnie false.
-   */
-  boolean logResult() default false;
+    /**
+     * Czy logować wartość zwracaną (może być obszerne dla dużych obiektów). Domyślnie false.
+     */
+    boolean logResult() default false;
 }

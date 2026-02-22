@@ -18,21 +18,21 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BoardVariantUpdateRequest {
 
-  @Min(value = 1, message = "Thickness must be at least 1 mm")
-  private Integer thicknessMm;
+    @Min(value = 1, message = "Thickness must be at least 1 mm")
+    private Integer thicknessMm;
 
-  @Size(max = 100, message = "Color code must be at most 100 characters")
-  private String colorCode;
+    @Size(max = 100, message = "Color code must be at most 100 characters")
+    private String colorCode;
 
-  private Boolean varnished;
+    private Boolean varnished;
 
-  @DecimalMin(value = "0.0", message = "Density must be positive")
-  private BigDecimal densityKgDm3;
+    @DecimalMin(value = "0.0", message = "Density must be positive")
+    private BigDecimal densityKgDm3;
 
-  private Long priceEntryId;
+    private Long priceEntryId;
 
-  @Size(max = 255, message = "Translation key must be at most 255 characters")
-  private String translationKey;
+    @Size(max = 255, message = "Translation key must be at most 255 characters")
+    private String translationKey;
 
-  private Boolean active;
+    private Boolean active;
 }

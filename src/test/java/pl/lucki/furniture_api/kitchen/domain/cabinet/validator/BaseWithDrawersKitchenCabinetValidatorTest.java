@@ -30,16 +30,16 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
 
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
-            .width(450)      // valid: 300-600
-            .height(850)     // valid: 820-870
-            .depth(530)      // valid: 500-560
-            .varnishedFront(false)
-            .materialRequest(MaterialRequest.builder().build())
-            .drawerRequest(DrawerRequest.builder()
-                .drawerQuantity(3)
-                .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                .build())
-            .build();
+                .width(450)      // valid: 300-600
+                .height(850)     // valid: 820-870
+                .depth(530)      // valid: 500-560
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder().build())
+                .drawerRequest(DrawerRequest.builder()
+                        .drawerQuantity(3)
+                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                        .build())
+                .build();
     }
 
     @Nested
@@ -52,7 +52,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(null, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
 
@@ -69,43 +69,19 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {100, 200, 250, 299})
-        @DisplayName("Should fail when width below minimum (300mm)")
-        void shouldFailWhenWidthBelowMinimum(int width) {
+        @ValueSource(ints = {100, 200, 250, 299, 601, 650, 700, 1000, 315, 325, 375, 425, 575})
+        @DisplayName("Should fail for invalid widths (below min, above max or not in 50mm steps)")
+        void shouldFailForInvalidWidths(int width) {
             CabinetRequest request = createValidRequest();
             request.setWidth(width);
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
-        }
-
-        @ParameterizedTest
-        @ValueSource(ints = {601, 650, 700, 1000})
-        @DisplayName("Should fail when width above maximum (600mm)")
-        void shouldFailWhenWidthAboveMaximum(int width) {
-            CabinetRequest request = createValidRequest();
-            request.setWidth(width);
-            List<String> errors = new ArrayList<>();
-
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
-        }
-
-        @ParameterizedTest
-        @ValueSource(ints = {315, 325, 375, 425, 575})
-        @DisplayName("Should fail when width not in 50mm steps")
-        void shouldFailWhenWidthNotInSteps(int width) {
-            CabinetRequest request = createValidRequest();
-            request.setWidth(width);
-            List<String> errors = new ArrayList<>();
-
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
 
@@ -122,31 +98,19 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {700, 750, 800, 819})
-        @DisplayName("Should fail when height below minimum (820mm)")
-        void shouldFailWhenHeightBelowMinimum(int height) {
+        @ValueSource(ints = {700, 750, 800, 819, 871, 900, 1000})
+        @DisplayName("Should fail for invalid heights (below min or above max)")
+        void shouldFailForInvalidHeights(int height) {
             CabinetRequest request = createValidRequest();
             request.setHeight(height);
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
-        }
-
-        @ParameterizedTest
-        @ValueSource(ints = {871, 900, 1000})
-        @DisplayName("Should fail when height above maximum (870mm)")
-        void shouldFailWhenHeightAboveMaximum(int height) {
-            CabinetRequest request = createValidRequest();
-            request.setHeight(height);
-            List<String> errors = new ArrayList<>();
-
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
 
@@ -163,31 +127,19 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {400, 450, 499})
-        @DisplayName("Should fail when depth below minimum (500mm)")
-        void shouldFailWhenDepthBelowMinimum(int depth) {
+        @ValueSource(ints = {400, 450, 499, 561, 600, 700})
+        @DisplayName("Should fail for invalid depths (below min or above max)")
+        void shouldFailForInvalidDepths(int depth) {
             CabinetRequest request = createValidRequest();
             request.setDepth(depth);
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
-        }
-
-        @ParameterizedTest
-        @ValueSource(ints = {561, 600, 700})
-        @DisplayName("Should fail when depth above maximum (560mm)")
-        void shouldFailWhenDepthAboveMaximum(int depth) {
-            CabinetRequest request = createValidRequest();
-            request.setDepth(depth);
-            List<String> errors = new ArrayList<>();
-
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
 
@@ -204,31 +156,19 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {0, 1})
-        @DisplayName("Should fail when drawer quantity below minimum (2)")
-        void shouldFailWhenDrawerQuantityBelowMinimum(int quantity) {
+        @ValueSource(ints = {0, 1, 7, 8, 10})
+        @DisplayName("Should fail for invalid drawer quantities (below min or above max)")
+        void shouldFailForInvalidDrawerQuantities(int quantity) {
             CabinetRequest request = createValidRequest();
             request.getDrawerRequest().setDrawerQuantity(quantity);
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
-        }
-
-        @ParameterizedTest
-        @ValueSource(ints = {7, 8, 10})
-        @DisplayName("Should fail when drawer quantity above maximum (6)")
-        void shouldFailWhenDrawerQuantityAboveMaximum(int quantity) {
-            CabinetRequest request = createValidRequest();
-            request.getDrawerRequest().setDrawerQuantity(quantity);
-            List<String> errors = new ArrayList<>();
-
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
@@ -239,7 +179,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
@@ -250,7 +190,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
@@ -261,7 +201,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
 
         @Test
@@ -272,7 +212,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
     }
 
@@ -286,12 +226,12 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
             request.setVarnishedFront(true);
             request.setMaterialRequest(MaterialRequest.builder()
-                .frontMaterial(MaterialCode.BOARD_MDF)
-                .build());
+                    .frontMaterial(MaterialCode.BOARD_MDF)
+                    .build());
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
 
         @Test
@@ -303,7 +243,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
@@ -312,12 +252,12 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
             request.setVarnishedFront(true);
             request.setMaterialRequest(MaterialRequest.builder()
-                .frontMaterial(MaterialCode.BOARD_CHIPBOARD)
-                .build());
+                    .frontMaterial(MaterialCode.BOARD_CHIPBOARD)
+                    .build());
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
 
@@ -329,40 +269,40 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
         @DisplayName("Should pass for minimum valid values")
         void shouldPassForMinimumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
-                .width(300)       // minimum
-                .height(820)      // minimum
-                .depth(500)       // minimum
-                .varnishedFront(false)
-                .materialRequest(MaterialRequest.builder().build())
-                .drawerRequest(DrawerRequest.builder()
-                    .drawerQuantity(2)  // minimum
-                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                    .build())
-                .build();
+                    .width(300)       // minimum
+                    .height(820)      // minimum
+                    .depth(500)       // minimum
+                    .varnishedFront(false)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .drawerRequest(DrawerRequest.builder()
+                            .drawerQuantity(2)  // minimum
+                            .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                            .build())
+                    .build();
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
 
         @Test
         @DisplayName("Should pass for maximum valid values")
         void shouldPassForMaximumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
-                .width(600)       // maximum
-                .height(870)      // maximum
-                .depth(560)       // maximum
-                .varnishedFront(false)
-                .materialRequest(MaterialRequest.builder().build())
-                .drawerRequest(DrawerRequest.builder()
-                    .drawerQuantity(6)  // maximum
-                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                    .build())
-                .build();
+                    .width(600)       // maximum
+                    .height(870)      // maximum
+                    .depth(560)       // maximum
+                    .varnishedFront(false)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .drawerRequest(DrawerRequest.builder()
+                            .drawerQuantity(6)  // maximum
+                            .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                            .build())
+                    .build();
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
-                .doesNotThrowAnyException();
+                    .doesNotThrowAnyException();
         }
     }
 }

@@ -69,9 +69,7 @@ public class FillerPanelResponse {
     private boolean leftSide;
 
     /**
-     * Lista komponentów blendy:
-     * - Oklejiny (VENEER)
-     * - Łączniki (jeśli będą w przyszłości)
+     * Lista komponentów blendy: - Oklejiny (VENEER) - Łączniki (jeśli będą w przyszłości)
      */
     private List<ComponentDto> components;
 

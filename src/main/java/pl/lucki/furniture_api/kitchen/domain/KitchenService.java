@@ -25,96 +25,96 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 @RequiredArgsConstructor
 public class KitchenService {
 
-  private final AloneCabinetFacade aloneCabinetFacade;
-  private final KitchenLayoutCalculator kitchenLayoutCalculator;
-  private final DimensionValidator dimensionValidator;
+    private final AloneCabinetFacade aloneCabinetFacade;
+    private final KitchenLayoutCalculator kitchenLayoutCalculator;
+    private final DimensionValidator dimensionValidator;
 
-  public CabinetResponse calculate(CabinetRequest cabinetRequest) {
-    validate(cabinetRequest);
-    validateDimensions(cabinetRequest);
+    public CabinetResponse calculate(CabinetRequest cabinetRequest) {
+        validate(cabinetRequest);
+        validateDimensions(cabinetRequest);
 
-    CabinetRequest validatedRequest = prepareRequest(cabinetRequest);
+        CabinetRequest validatedRequest = prepareRequest(cabinetRequest);
 
-    return aloneCabinetFacade.calculate(validatedRequest);
-  }
-
-  private static CabinetRequest prepareRequest(CabinetRequest cabinetRequest) {
-    return KitchenCabinetPreparerFactory.createStrategy(cabinetRequest.getKitchenCabinetType())
-        .prepare(cabinetRequest);
-  }
-
-  private static void validate(CabinetRequest cabinetRequest) {
-    if (cabinetRequest.getKitchenCabinetType() == null) {
-      throw new KitchenServiceValidationException("Kitchen cabinet type must be provided");
+        return aloneCabinetFacade.calculate(validatedRequest);
     }
-    List<String> errors = new ArrayList<>();
-    KitchenValidatorFactory.createStrategy(cabinetRequest.getKitchenCabinetType())
-        .validate(cabinetRequest, errors);
-    if (!errors.isEmpty()) {
-      throw new KitchenServiceValidationException(errors);
+
+    private static CabinetRequest prepareRequest(CabinetRequest cabinetRequest) {
+        return KitchenCabinetPreparerFactory.createStrategy(cabinetRequest.getKitchenCabinetType())
+                .prepare(cabinetRequest);
     }
-  }
 
-  /**
-   * Validates cabinet dimensions against physical constraints (max sheet size, etc.).
-   */
-  private void validateDimensions(CabinetRequest request) {
-    dimensionValidator.validateCabinetDimensions(
-        request.getWidth(),
-        request.getHeight(),
-        request.getDepth()
-    );
-  }
+    private static void validate(CabinetRequest cabinetRequest) {
+        if (cabinetRequest.getKitchenCabinetType() == null) {
+            throw new KitchenServiceValidationException("Kitchen cabinet type must be provided");
+        }
+        List<String> errors = new ArrayList<>();
+        KitchenValidatorFactory.createStrategy(cabinetRequest.getKitchenCabinetType())
+                .validate(cabinetRequest, errors);
+        if (!errors.isEmpty()) {
+            throw new KitchenServiceValidationException(errors);
+        }
+    }
 
-  /// kitchen wall
-  public KitchenLayoutResponse calculateLayout(KitchenLayoutRequest request
-  ) {
-    KitchenLayout layout =
-        kitchenLayoutCalculator.calculate(
-            request.getWall(),
-            mapToPlacements(request.getCabinets())
+    /**
+     * Validates cabinet dimensions against physical constraints (max sheet size, etc.).
+     */
+    private void validateDimensions(CabinetRequest request) {
+        dimensionValidator.validateCabinetDimensions(
+                request.getWidth(),
+                request.getHeight(),
+                request.getDepth()
         );
+    }
 
-    return mapToResponse(layout);
-  }
+    /// kitchen wall
+    public KitchenLayoutResponse calculateLayout(KitchenLayoutRequest request
+    ) {
+        KitchenLayout layout =
+                kitchenLayoutCalculator.calculate(
+                        request.getWall(),
+                        mapToPlacements(request.getCabinets())
+                );
 
-  private List<KitchenCabinetPlacement> mapToPlacements(
-      List<KitchenCabinetRequest> cabinets
-  ) {
-    return cabinets.stream()
-        .map(req -> {
-          KitchenCabinetPlacement p = new KitchenCabinetPlacement();
-          p.setCabinetId(req.getCabinetId());
-          p.setWidth(req.getWidth());
-          p.setHeight(req.getHeight());
-          return p;
-        })
-        .toList();
-  }
+        return mapToResponse(layout);
+    }
 
-  private KitchenLayoutResponse mapToResponse(KitchenLayout layout) {
+    private List<KitchenCabinetPlacement> mapToPlacements(
+            List<KitchenCabinetRequest> cabinets
+    ) {
+        return cabinets.stream()
+                .map(req -> {
+                    KitchenCabinetPlacement p = new KitchenCabinetPlacement();
+                    p.setCabinetId(req.getCabinetId());
+                    p.setWidth(req.getWidth());
+                    p.setHeight(req.getHeight());
+                    return p;
+                })
+                .toList();
+    }
 
-    KitchenLayoutResponse response = new KitchenLayoutResponse();
-    response.setWallLength(layout.getWall().getLength());
-    response.setUsedWidth(layout.getUsedWidth());
-    response.setRemainingWidth(layout.getRemainingWidth());
-    response.setFits(layout.isFits());
+    private KitchenLayoutResponse mapToResponse(KitchenLayout layout) {
 
-    List<CabinetPositionDto> cabinetDtos =
-        layout.getCabinets().stream()
-            .map(c -> {
-              CabinetPositionDto dto = new CabinetPositionDto();
-              dto.setCabinetId(c.getCabinetId());
-              dto.setX(c.getX());
-              dto.setY(c.getY());
-              dto.setWidth(c.getWidth());
-              dto.setHeight(c.getHeight());
-              return dto;
-            })
-            .toList();
+        KitchenLayoutResponse response = new KitchenLayoutResponse();
+        response.setWallLength(layout.getWall().getLength());
+        response.setUsedWidth(layout.getUsedWidth());
+        response.setRemainingWidth(layout.getRemainingWidth());
+        response.setFits(layout.isFits());
 
-    response.setCabinets(cabinetDtos);
-    return response;
-  }
+        List<CabinetPositionDto> cabinetDtos =
+                layout.getCabinets().stream()
+                        .map(c -> {
+                            CabinetPositionDto dto = new CabinetPositionDto();
+                            dto.setCabinetId(c.getCabinetId());
+                            dto.setX(c.getX());
+                            dto.setY(c.getY());
+                            dto.setWidth(c.getWidth());
+                            dto.setHeight(c.getHeight());
+                            return dto;
+                        })
+                        .toList();
+
+        response.setCabinets(cabinetDtos);
+        return response;
+    }
 
 }

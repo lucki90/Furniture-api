@@ -16,36 +16,36 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.
 @RequiredArgsConstructor
 public class HingeCalculator {
 
-  private static final String ERROR_MSG =
-      "Front door is too heavy or too high to fit hinges!|actualWeight=%s|actualHeight=%s";
+    private static final String ERROR_MSG =
+            "Front door is too heavy or too high to fit hinges!|actualWeight=%s|actualHeight=%s";
 
-  private final DomainConfigService domainConfigService;
-  private final BoardWeightCalculator boardWeightCalculator;
+    private final DomainConfigService domainConfigService;
+    private final BoardWeightCalculator boardWeightCalculator;
 
-  /**
-   * Calculates the required number of hinges for a door panel.
-   *
-   * @param sideWithHinges the height of the door (side where hinges are mounted) in mm
-   * @param sideLength     the width of the door in mm
-   * @param thickness      the board thickness in mm
-   * @param materialCode   the material code for weight calculation (e.g., "CHIPBOARD", "MDF")
-   * @return the number of hinges required
-   * @throws HingeValidationException if the door is too heavy or too high for available hinges
-   */
-  public int hingeQuantityCalc(int sideWithHinges, int sideLength, int thickness,
-      String materialCode) {
-    BigDecimal weight = boardWeightCalculator.calcWeight(sideWithHinges, sideLength, thickness, materialCode);
-    return calculateHingeCount(weight, sideWithHinges);
-  }
+    /**
+     * Calculates the required number of hinges for a door panel.
+     *
+     * @param sideWithHinges the height of the door (side where hinges are mounted) in mm
+     * @param sideLength     the width of the door in mm
+     * @param thickness      the board thickness in mm
+     * @param materialCode   the material code for weight calculation (e.g., "CHIPBOARD", "MDF")
+     * @return the number of hinges required
+     * @throws HingeValidationException if the door is too heavy or too high for available hinges
+     */
+    public int hingeQuantityCalc(int sideWithHinges, int sideLength, int thickness,
+            String materialCode) {
+        BigDecimal weight = boardWeightCalculator.calcWeight(sideWithHinges, sideLength, thickness, materialCode);
+        return calculateHingeCount(weight, sideWithHinges);
+    }
 
-  private int calculateHingeCount(BigDecimal weight, int height) {
-    List<HingeThresholdDto> thresholds = domainConfigService.getHingeThresholds();
+    private int calculateHingeCount(BigDecimal weight, int height) {
+        List<HingeThresholdDto> thresholds = domainConfigService.getHingeThresholds();
 
-    return thresholds.stream()
-        .filter(threshold -> threshold.matches(height, weight))
-        .findFirst()
-        .map(HingeThresholdDto::hingeCount)
-        .orElseThrow(() -> new HingeValidationException(
-            String.format(ERROR_MSG, weight, height)));
-  }
+        return thresholds.stream()
+                .filter(threshold -> threshold.matches(height, weight))
+                .findFirst()
+                .map(HingeThresholdDto::hingeCount)
+                .orElseThrow(() -> new HingeValidationException(
+                        String.format(ERROR_MSG, weight, height)));
+    }
 }

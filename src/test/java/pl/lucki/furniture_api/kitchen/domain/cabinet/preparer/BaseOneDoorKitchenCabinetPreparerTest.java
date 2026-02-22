@@ -24,12 +24,12 @@ class BaseOneDoorKitchenCabinetPreparerTest {
 
     private CabinetRequest createInputRequest(int height) {
         return CabinetRequest.builder()
-            .width(400)
-            .height(height)
-            .depth(530)
-            .shelfQuantity(2)
-            .materialRequest(MaterialRequest.builder().build())
-            .build();
+                .width(400)
+                .height(height)
+                .depth(530)
+                .shelfQuantity(2)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
     }
 
     @Nested
@@ -144,7 +144,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getDrawerRequest()).isNotNull();
-            assertThat(result.getDrawerRequest().getDrawerQuantity()).isEqualTo(0);
+            assertThat(result.getDrawerRequest().getDrawerQuantity()).isZero();
         }
 
         @Test
@@ -180,7 +180,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getMaterialRequest().getBoxMaterial())
-                .isEqualTo(MaterialCode.BOARD_CHIPBOARD);
+                    .isEqualTo(MaterialCode.BOARD_CHIPBOARD);
         }
 
         @Test

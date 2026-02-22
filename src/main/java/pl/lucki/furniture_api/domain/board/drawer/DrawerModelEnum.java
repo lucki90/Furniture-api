@@ -21,29 +21,29 @@ import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
  */
 public enum DrawerModelEnum {
 
-  /**
-   * Blum Antaro drawer system.
-   *
-   * <p>Features:</p>
-   * <ul>
-   *   <li>Thin drawer sides (16mm chipboard or MDF)</li>
-   *   <li>Metal drawer runners with soft-close mechanism</li>
-   *   <li>Clean, modern design with integrated handles</li>
-   *   <li>Higher price point, premium quality</li>
-   * </ul>
-   */
-  ANTARO_TANDEMBOX,
+    /**
+     * Blum Antaro drawer system.
+     *
+     * <p>Features:</p>
+     * <ul>
+     *   <li>Thin drawer sides (16mm chipboard or MDF)</li>
+     *   <li>Metal drawer runners with soft-close mechanism</li>
+     *   <li>Clean, modern design with integrated handles</li>
+     *   <li>Higher price point, premium quality</li>
+     * </ul>
+     */
+    ANTARO_TANDEMBOX,
 
-  /**
-   * Sevroll ball-bearing slide system.
-   *
-   * <p>Features:</p>
-   * <ul>
-   *   <li>Traditional wooden drawer box (18mm chipboard sides)</li>
-   *   <li>Ball-bearing slides mounted on cabinet sides</li>
-   *   <li>Cost-effective solution for standard applications</li>
-   *   <li>Full extension with smooth operation</li>
-   * </ul>
-   */
-  SEVROLL_BALL
+    /**
+     * Sevroll ball-bearing slide system.
+     *
+     * <p>Features:</p>
+     * <ul>
+     *   <li>Traditional wooden drawer box (18mm chipboard sides)</li>
+     *   <li>Ball-bearing slides mounted on cabinet sides</li>
+     *   <li>Cost-effective solution for standard applications</li>
+     *   <li>Full extension with smooth operation</li>
+     * </ul>
+     */
+    SEVROLL_BALL
 }

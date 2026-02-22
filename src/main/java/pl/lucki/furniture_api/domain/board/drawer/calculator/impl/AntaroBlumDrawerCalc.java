@@ -14,8 +14,8 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFor
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
-import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
@@ -26,124 +26,125 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
  */
 public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
 
-  //TODO zwracanie w nazwie prowadnicy wysokosci
-  private static final String DRAWER_SYSTEM_CODE = "ANTARO";
+    //TODO zwracanie w nazwie wysokosci wysokosci prowadnicy
+    private static final String DRAWER_SYSTEM_CODE = "ANTARO";
 
-  private static final int BASE_X_OFFSET = 75;
-  private static final int BASE_Y_OFFSET = 24;
+    private static final int BASE_X_OFFSET = 75;
+    private static final int BASE_Y_OFFSET = 24;
 
-  private static final int BACK_X_OFFSET = 87;
-  private static final int BACK_HEIGHT_OFFSET = 10;
-  private static final int MIN_BACK_ADJUSTED_HEIGHT = 69;
+    private static final int BACK_X_OFFSET = 87;
+    private static final int BACK_HEIGHT_OFFSET = 10;
+    private static final int MIN_BACK_ADJUSTED_HEIGHT = 69;
 
-  private static final NavigableMap<Integer, Integer> BACK_HEIGHT_BY_ADJUSTED_FRONT;
+    private static final NavigableMap<Integer, Integer> BACK_HEIGHT_BY_ADJUSTED_FRONT;
 
-  static {
-    TreeMap<Integer, Integer> back = new TreeMap<>();
-    back.put(84, 69);
-    back.put(116, 84);
-    back.put(135, 116);
-    back.put(167, 167);
-    back.put(Integer.MAX_VALUE, 199);
-    BACK_HEIGHT_BY_ADJUSTED_FRONT = Collections.unmodifiableNavigableMap(back);
-  }
+    static {
+        TreeMap<Integer, Integer> back = new TreeMap<>();
+        back.put(84, 69);
+        back.put(116, 84);
+        back.put(135, 116);
+        back.put(167, 167);
+        back.put(Integer.MAX_VALUE, 199);
+        BACK_HEIGHT_BY_ADJUSTED_FRONT = Collections.unmodifiableNavigableMap(back);
+    }
 
-  /**
-   * Creates a new Antaro Blum drawer calculator using configuration from database.
-   *
-   * @param domainConfigService service providing drawer system configuration
-   */
-  public AntaroBlumDrawerCalc(DomainConfigService domainConfigService) {
-    super(
-        DrawerModelEnum.ANTARO_TANDEMBOX,
-        domainConfigService.getSlideLengthMap(DRAWER_SYSTEM_CODE),
-        domainConfigService.getDrawerSystem(DRAWER_SYSTEM_CODE)
-            .map(DomainConfigService.DrawerSystemDto::minSlideAdjustedDepth)
-            .orElseThrow(() -> new IllegalStateException("Drawer system not found: " + DRAWER_SYSTEM_CODE))
-    );
-  }
+    /**
+     * Creates a new Antaro Blum drawer calculator using configuration from database.
+     *
+     * @param domainConfigService service providing drawer system configuration
+     */
+    public AntaroBlumDrawerCalc(DomainConfigService domainConfigService) {
+        super(
+                DrawerModelEnum.ANTARO_TANDEMBOX,
+                domainConfigService.getSlideLengthMap(DRAWER_SYSTEM_CODE),
+                domainConfigService.getDrawerSystem(DRAWER_SYSTEM_CODE)
+                        .map(DomainConfigService.DrawerSystemDto::minSlideAdjustedDepth)
+                        .orElseThrow(() -> new IllegalStateException("Drawer system not found: " + DRAWER_SYSTEM_CODE))
+        );
+    }
 
-  @Override
-  protected void doCalc(BoardCalculationContext context) {
-    CabinetRequest cabinetRequest = context.cabinetRequest();
-    CabinetTypeCalcFormulaInterface boardCalculator = context.boardCalculator();
-    PriceCatalogFacade priceCatalogFacade = context.priceCatalogFacade();
+    @Override
+    protected void doCalc(BoardCalculationContext context) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        CabinetTypeCalcFormulaInterface boardCalculator = context.boardCalculator();
+        PriceCatalogFacade priceCatalogFacade = context.priceCatalogFacade();
 
-    final int drawerSlideLength = drawerSlideLength(boardCalculator.internalDepth(cabinetRequest));
-    final int internalWidth = boardCalculator.internalWidth(cabinetRequest);
+        final int drawerSlideLength = drawerSlideLength(boardCalculator.internalDepth(cabinetRequest));
+        final int internalWidth = boardCalculator.internalWidth(cabinetRequest);
 
-    // Get price once before processing fronts (optimization)
-    Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, priceCatalogFacade);
+        // Get price once before processing fronts (optimization)
+        Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, priceCatalogFacade);
 
-    processDrawerFronts(context, drawerSlideLength,
-        (front, frontHeight) -> addBoards(cabinetRequest, context, drawerSlideLength, frontHeight, internalWidth,
-            drawerBoardPrice));
-  }
+        processDrawerFronts(context, drawerSlideLength,
+                (front, frontHeight) -> addBoards(cabinetRequest, context, drawerSlideLength, frontHeight,
+                        internalWidth,
+                        drawerBoardPrice));
+    }
 
-  private void addBoards(CabinetRequest cabinetRequest,
-      BoardCalculationContext context,
-      int drawerSlideLength,
-      int frontHeight,
-      int internalWidth,
-      Optional<PriceEntryDto> drawerBoardPrice) {
+    private void addBoards(CabinetRequest cabinetRequest,
+            BoardCalculationContext context,
+            int drawerSlideLength,
+            int frontHeight,
+            int internalWidth,
+            Optional<PriceEntryDto> drawerBoardPrice) {
 
-    context.addBoard(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth, drawerBoardPrice));
-    context.addBoard(getDrawerBack(cabinetRequest, frontHeight, internalWidth, drawerBoardPrice));
-  }
+        context.addBoard(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth, drawerBoardPrice));
+        context.addBoard(getDrawerBack(cabinetRequest, frontHeight, internalWidth, drawerBoardPrice));
+    }
 
-  private BoardDto getDrawerBase(CabinetRequest cabinetRequest, int drawerSlideLength, int internalWidth,
-      Optional<PriceEntryDto> drawerBoardPrice) {
-    return BoardDto.builder()
-        .quantity(1)
-        .veneerX(0)
-        .veneerY(0)
-        .boardThickness(THIN_BOARD_THICKNESS.getDistance())
-        .sideX(internalWidth - BASE_X_OFFSET)
-        .sideY(drawerSlideLength - BASE_Y_OFFSET)
-        .color(cabinetRequest.getMaterialRequest().getBoxColor())
-        .veneerColor(null)
-        .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
-        .boardName(BASE_DRAWER_NAME.name())
-        .priceEntry(drawerBoardPrice.orElse(null))
-        .build();
-  }
+    private BoardDto getDrawerBase(CabinetRequest cabinetRequest, int drawerSlideLength, int internalWidth,
+            Optional<PriceEntryDto> drawerBoardPrice) {
+        return BoardDto.builder()
+                .quantity(1)
+                .veneerX(0)
+                .veneerY(0)
+                .boardThickness(THIN_BOARD_THICKNESS.getDistance())
+                .sideX(internalWidth - BASE_X_OFFSET)
+                .sideY(drawerSlideLength - BASE_Y_OFFSET)
+                .color(cabinetRequest.getMaterialRequest().getBoxColor())
+                .veneerColor(null)
+                .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
+                .boardName(BASE_DRAWER_NAME.name())
+                .priceEntry(drawerBoardPrice.orElse(null))
+                .build();
+    }
 
-  private BoardDto getDrawerBack(CabinetRequest cabinetRequest, int frontHeight, int internalWidth,
-      Optional<PriceEntryDto> drawerBoardPrice) {
-    return BoardDto.builder()
-        .quantity(1)
-        .veneerX(1)
-        .veneerY(0)
-        .boardThickness(THIN_BOARD_THICKNESS.getDistance())
-        .sideX(internalWidth - BACK_X_OFFSET)
-        .sideY(drawerBackHeight(frontHeight))
-        .color(cabinetRequest.getMaterialRequest().getBoxColor())
-        .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
-        .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
-        .boardName(BACK_DRAWER_NAME.name())
-        .priceEntry(drawerBoardPrice.orElse(null))
-        .build();
-  }
+    private BoardDto getDrawerBack(CabinetRequest cabinetRequest, int frontHeight, int internalWidth,
+            Optional<PriceEntryDto> drawerBoardPrice) {
+        return BoardDto.builder()
+                .quantity(1)
+                .veneerX(1)
+                .veneerY(0)
+                .boardThickness(THIN_BOARD_THICKNESS.getDistance())
+                .sideX(internalWidth - BACK_X_OFFSET)
+                .sideY(drawerBackHeight(frontHeight))
+                .color(cabinetRequest.getMaterialRequest().getBoxColor())
+                .veneerColor(cabinetRequest.getMaterialRequest().getBoxVeneerColor())
+                .material(cabinetRequest.getMaterialRequest().getBoxMaterial())
+                .boardName(BACK_DRAWER_NAME.name())
+                .priceEntry(drawerBoardPrice.orElse(null))
+                .build();
+    }
 
-  /**
-   * Calculates the back height based on front height.
-   *
-   * @param frontHeight the front height in mm
-   * @return the back height in mm
-   */
-  public int drawerBackHeight(int frontHeight) {
-    final int adjustedHeight = frontHeight - BACK_HEIGHT_OFFSET;
-    validateBackHeight(adjustedHeight, MIN_BACK_ADJUSTED_HEIGHT);
-    return getCeilingValue(BACK_HEIGHT_BY_ADJUSTED_FRONT, adjustedHeight,
-        "No back height available for adjusted height");
-  }
+    /**
+     * Calculates the back height based on front height.
+     *
+     * @param frontHeight the front height in mm
+     * @return the back height in mm
+     */
+    public int drawerBackHeight(int frontHeight) {
+        final int adjustedHeight = frontHeight - BACK_HEIGHT_OFFSET;
+        validateBackHeight(adjustedHeight, MIN_BACK_ADJUSTED_HEIGHT);
+        return getCeilingValue(BACK_HEIGHT_BY_ADJUSTED_FRONT, adjustedHeight,
+                "No back height available for adjusted height");
+    }
 
-  private Optional<PriceEntryDto> getDrawerBoardPrice(CabinetRequest cabinetRequest,
-      PriceCatalogFacade priceCatalogFacade) {
-    return priceCatalogFacade.getPrice(
-        new BoardPriceKey(cabinetRequest.getMaterialRequest().getBoxMaterial(),
-            THIN_BOARD_THICKNESS.getDistance(),
-            cabinetRequest.getMaterialRequest().getBoxColor(),
-            false));
-  }
+    private Optional<PriceEntryDto> getDrawerBoardPrice(CabinetRequest cabinetRequest,
+            PriceCatalogFacade priceCatalogFacade) {
+        return priceCatalogFacade.getPrice(
+                new BoardPriceKey(cabinetRequest.getMaterialRequest().getBoxMaterial(),
+                        THIN_BOARD_THICKNESS.getDistance(),
+                        cabinetRequest.getMaterialRequest().getBoxColor(),
+                        false));
+    }
 }

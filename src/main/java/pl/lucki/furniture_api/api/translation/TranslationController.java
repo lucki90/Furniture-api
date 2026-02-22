@@ -15,25 +15,25 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
 @RequiredArgsConstructor
 public class TranslationController {
 
-  private final TranslationService translationService;
+    private final TranslationService translationService;
 
-  @GetMapping
-  public Map<String, String> getByCategory(@RequestParam String category) {
-    return translationService.getByCategory(category);
-  }
+    @GetMapping
+    public Map<String, String> getByCategory(@RequestParam String category) {
+        return translationService.getByCategory(category);
+    }
 
-  @GetMapping("/batch")
-  public Map<String, String> getByCategories(@RequestParam List<String> categories) {
-    return translationService.getByCategories(categories);
-  }
+    @GetMapping("/batch")
+    public Map<String, String> getByCategories(@RequestParam List<String> categories) {
+        return translationService.getByCategories(categories);
+    }
 
-  @GetMapping("/all")
-  public Map<String, String> getAll() {
-    return translationService.getAll();
-  }
+    @GetMapping("/all")
+    public Map<String, String> getAll() {
+        return translationService.getAll();
+    }
 
-  @PostMapping("/reload")
-  public void reloadCache() {
-    translationService.loadCache();
-  }
+    @PostMapping("/reload")
+    public void reloadCache() {
+        translationService.loadCache();
+    }
 }

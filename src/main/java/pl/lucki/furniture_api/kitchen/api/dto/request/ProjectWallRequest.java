@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
- * Request dla pojedynczej ściany w projekcie kuchni.
- * Zawiera typ ściany, wymiary, szafki oraz konfigurację blatu i cokołu.
+ * Request dla pojedynczej ściany w projekcie kuchni. Zawiera typ ściany, wymiary, szafki oraz konfigurację blatu i
+ * cokołu.
  */
 @Data
 @Builder
@@ -36,22 +36,19 @@ public class ProjectWallRequest {
     private List<ProjectCabinetRequest> cabinets;
 
     /**
-     * Konfiguracja blatu dla tej ściany.
-     * Jeśli null - używane są wartości domyślne (blat włączony, laminat 38mm).
+     * Konfiguracja blatu dla tej ściany. Jeśli null - używane są wartości domyślne (blat włączony, laminat 38mm).
      */
     @Valid
     private CountertopRequest countertop;
 
     /**
-     * Konfiguracja cokołu dla tej ściany.
-     * Jeśli null - używane są wartości domyślne (cokół włączony, nóżki 100mm).
+     * Konfiguracja cokołu dla tej ściany. Jeśli null - używane są wartości domyślne (cokół włączony, nóżki 100mm).
      */
     @Valid
     private PlinthRequest plinth;
 
     /**
-     * Lista blend (paneli wypełniających) dla tej ściany.
-     * Blendy są dodawane ręcznie przez użytkownika.
+     * Lista blend (paneli wypełniających) dla tej ściany. Blendy są dodawane ręcznie przez użytkownika.
      */
     @Valid
     private List<FillerPanelRequest> fillerPanels;

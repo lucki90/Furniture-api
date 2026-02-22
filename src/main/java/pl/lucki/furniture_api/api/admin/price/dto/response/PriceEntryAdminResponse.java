@@ -16,15 +16,15 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PriceEntryAdminResponse {
 
-  private Long id;
-  private String name;
-  private String description;
-  private String unit;
-  private String currency;
-  private BigDecimal currentPrice;
-  private String sourceUrl;
-  private String urlSelector;
-  private Boolean isActive;
-  private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
+    private Long id;
+    private String name;
+    private String description;
+    private String unit;
+    private String currency;
+    private BigDecimal currentPrice;
+    private String sourceUrl;
+    private String urlSelector;
+    private Boolean isActive;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

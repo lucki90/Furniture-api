@@ -15,9 +15,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ScrapingAllResultResponse {
 
-  private int totalPriceEntries;
-  private int successfulScrapes;
-  private int failedScrapes;
-  private int skippedNoUrl;
-  private List<ScrapingResultResponse> results;
+    private int totalPriceEntries;
+    private int successfulScrapes;
+    private int failedScrapes;
+    private int skippedNoUrl;
+    private List<ScrapingResultResponse> results;
 }

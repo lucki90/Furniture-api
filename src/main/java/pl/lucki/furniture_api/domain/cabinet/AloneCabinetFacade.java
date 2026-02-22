@@ -10,16 +10,16 @@ import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 @RequiredArgsConstructor
 public class AloneCabinetFacade {
 
-  private final AloneStandingCabinetService service;
+    private final AloneStandingCabinetService service;
 
-  public CabinetResponse calculate(CabinetRequest request) {
+    public CabinetResponse calculate(CabinetRequest request) {
 
-    return service.calculate(request);
-  }
+        return service.calculate(request);
+    }
 
-  public CabinetResponse calculate(List<CabinetRequest> requests) {
+    public CabinetResponse calculate(List<CabinetRequest> requests) {
 
-    return service.calculate(requests);
-  }
+        return service.calculate(requests);
+    }
 
 }

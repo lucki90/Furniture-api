@@ -11,8 +11,8 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 public class SheetWasteDto extends ComponentDto {
 
 
-  @Override
-  public ComponentDto copy() {
-    return this.toBuilder().build();
-  }
+    @Override
+    public ComponentDto copy() {
+        return this.toBuilder().build();
+    }
 }

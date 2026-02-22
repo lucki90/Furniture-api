@@ -10,12 +10,10 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
 
 /**
  * Serwis do tłumaczenia komunikatów błędów.
- *
- * UWAGA: W nowym podejściu API zwraca kody błędów, a frontend je tłumaczy.
- * Ten serwis jest używany głównie do:
- * - Logowania błędów w czytelnej formie
- * - Wewnętrznych komunikatów (np. w wyjątkach domenowych)
- * - Tłumaczeń dla innych celów niż API responses
+ * <p>
+ * UWAGA: W nowym podejściu API zwraca kody błędów, a frontend je tłumaczy. Ten serwis jest używany głównie do: -
+ * Logowania błędów w czytelnej formie - Wewnętrznych komunikatów (np. w wyjątkach domenowych) - Tłumaczeń dla innych
+ * celów niż API responses
  */
 @Service
 @RequiredArgsConstructor
@@ -27,8 +25,7 @@ public class ErrorMessageService {
     private final TranslationService translationService;
 
     /**
-     * Tłumaczy kod błędu na komunikat w aktualnym języku.
-     * Używane głównie do logowania.
+     * Tłumaczy kod błędu na komunikat w aktualnym języku. Używane głównie do logowania.
      */
     public String translate(ErrorCode errorCode) {
         return translate(errorCode.getCode(), getCurrentLanguage());
@@ -58,8 +55,7 @@ public class ErrorMessageService {
     }
 
     /**
-     * Tłumaczy kod błędu z parametrami pozycyjnymi.
-     * Parametry są wstawiane jako {0}, {1}, etc.
+     * Tłumaczy kod błędu z parametrami pozycyjnymi. Parametry są wstawiane jako {0}, {1}, etc.
      */
     public String translate(ErrorCode errorCode, Object... params) {
         String message = translate(errorCode);
@@ -67,8 +63,7 @@ public class ErrorMessageService {
     }
 
     /**
-     * Tłumaczy kod błędu z nazwanymi parametrami.
-     * Parametry są wstawiane jako {{name}}.
+     * Tłumaczy kod błędu z nazwanymi parametrami. Parametry są wstawiane jako {{name}}.
      */
     public String translateWithParams(ErrorCode errorCode, Map<String, Object> params) {
         String message = translate(errorCode);

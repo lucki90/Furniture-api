@@ -28,50 +28,50 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 @RequiredArgsConstructor
 public class CabinetStructureCalculator {
 
-  private final SideCalculator sideCalculator;
-  private final WreathCalculator wreathCalculator;
-  private final ShelfCalculator shelfCalculator;
-  private final SegmentCalculator segmentCalculator;
-  private final BackPanelCalculator backPanelCalculator;
+    private final SideCalculator sideCalculator;
+    private final WreathCalculator wreathCalculator;
+    private final ShelfCalculator shelfCalculator;
+    private final SegmentCalculator segmentCalculator;
+    private final BackPanelCalculator backPanelCalculator;
 
-  /**
-   * Calculates all structural boards for a cabinet using the calculation context.
-   *
-   * @param context the board calculation context containing all necessary data
-   * @throws BoardServiceException if required data is missing
-   */
-  public void calculateStructure(BoardCalculationContext context) {
-    Objects.requireNonNull(context, "BoardCalculationContext cannot be null");
+    /**
+     * Calculates all structural boards for a cabinet using the calculation context.
+     *
+     * @param context the board calculation context containing all necessary data
+     * @throws BoardServiceException if required data is missing
+     */
+    public void calculateStructure(BoardCalculationContext context) {
+        Objects.requireNonNull(context, "BoardCalculationContext cannot be null");
 
-    CabinetRequest cabinetRequest = context.cabinetRequest();
-    validateMaterialRequest(cabinetRequest);
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        validateMaterialRequest(cabinetRequest);
 
-    sideCalculator.calculate(context);
-    wreathCalculator.calculate(context);
+        sideCalculator.calculate(context);
+        wreathCalculator.calculate(context);
 
-    // Use SegmentCalculator for segmented cabinets, ShelfCalculator for standard cabinets
-    if (SegmentCalculator.hasSegments(cabinetRequest)) {
-      segmentCalculator.calculate(context);
-    } else {
-      shelfCalculator.calculate(context);
+        // Use SegmentCalculator for segmented cabinets, ShelfCalculator for standard cabinets
+        if (SegmentCalculator.hasSegments(cabinetRequest)) {
+            segmentCalculator.calculate(context);
+        } else {
+            shelfCalculator.calculate(context);
+        }
+
+        backPanelCalculator.calculate(context);
     }
 
-    backPanelCalculator.calculate(context);
-  }
-
-  /**
-   * Validates that MaterialRequest and BoxMaterial are present.
-   *
-   * @param cabinetRequest the cabinet request to validate
-   * @throws BoardServiceException if MaterialRequest or BoxMaterial is null
-   */
-  private void validateMaterialRequest(CabinetRequest cabinetRequest) {
-    MaterialRequest m = cabinetRequest.getMaterialRequest();
-    if (m == null) {
-      throw new BoardServiceException("MaterialRequest is required for structure calculation");
+    /**
+     * Validates that MaterialRequest and BoxMaterial are present.
+     *
+     * @param cabinetRequest the cabinet request to validate
+     * @throws BoardServiceException if MaterialRequest or BoxMaterial is null
+     */
+    private void validateMaterialRequest(CabinetRequest cabinetRequest) {
+        MaterialRequest m = cabinetRequest.getMaterialRequest();
+        if (m == null) {
+            throw new BoardServiceException("MaterialRequest is required for structure calculation");
+        }
+        if (m.getBoxMaterial() == null) {
+            throw new BoardServiceException("Box material is required");
+        }
     }
-    if (m.getBoxMaterial() == null) {
-      throw new BoardServiceException("Box material is required");
-    }
-  }
 }

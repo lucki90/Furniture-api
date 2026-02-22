@@ -13,14 +13,14 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode
 public class MaterialRequest {
 
-  private String boxMaterial;
-  private int boxBoardThickness;
-  private String boxColor;
-  private String boxVeneerColor;
+    private String boxMaterial;
+    private int boxBoardThickness;
+    private String boxColor;
+    private String boxVeneerColor;
 
-  private String frontMaterial;
-  private int frontBoardThickness;
-  private String frontColor;
-  private String frontVeneerColor;
+    private String frontMaterial;
+    private int frontBoardThickness;
+    private String frontColor;
+    private String frontVeneerColor;
 
 }

@@ -15,15 +15,15 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ComponentVariantUpdateRequest {
 
-  @Size(max = 100, message = "Model code must be at most 100 characters")
-  private String modelCode;
+    @Size(max = 100, message = "Model code must be at most 100 characters")
+    private String modelCode;
 
-  private String additionalInfo;
+    private String additionalInfo;
 
-  private Long priceEntryId;
+    private Long priceEntryId;
 
-  @Size(max = 255, message = "Translation key must be at most 255 characters")
-  private String translationKey;
+    @Size(max = 255, message = "Translation key must be at most 255 characters")
+    private String translationKey;
 
-  private Boolean active;
+    private Boolean active;
 }

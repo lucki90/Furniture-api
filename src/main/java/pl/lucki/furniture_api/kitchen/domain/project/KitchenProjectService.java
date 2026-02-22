@@ -8,11 +8,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
-import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
-import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
@@ -24,14 +22,12 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
 
 /**
- * Serwis do kalkulacji całego projektu kuchni.
- * Orchestruje walidację placementu, kalkulację poszczególnych szafek,
+ * Serwis do kalkulacji całego projektu kuchni. Orchestruje walidację placementu, kalkulację poszczególnych szafek,
  * blatów, cokołów i blend oraz agregację wyników.
  */
 @Service
@@ -39,329 +35,328 @@ import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
 @Slf4j
 public class KitchenProjectService {
 
-  private final PlacementValidator placementValidator;
-  private final KitchenService kitchenService;
-  private final CountertopCalculationService countertopService;
-  private final PlinthCalculationService plinthService;
-  private final FillerPanelCalculationService fillerPanelService;
+    private final PlacementValidator placementValidator;
+    private final KitchenService kitchenService;
+    private final CountertopCalculationService countertopService;
+    private final PlinthCalculationService plinthService;
+    private final FillerPanelCalculationService fillerPanelService;
 
-  /**
-   * Kalkuluje cały projekt kuchni.
-   *
-   * @param request żądanie z wymiarami ściany i listą szafek
-   * @return odpowiedź z layoutem i kosztami
-   */
-  public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
-    log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
-        request.getCabinets().size(),
-        request.getWall().getLength(),
-        request.getWall().getHeight());
+    /**
+     * Kalkuluje cały projekt kuchni.
+     *
+     * @param request żądanie z wymiarami ściany i listą szafek
+     * @return odpowiedź z layoutem i kosztami
+     */
+    public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
+        log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
+                request.getCabinets().size(),
+                request.getWall().getLength(),
+                request.getWall().getHeight());
 
-    // 1. Walidacja placementu - rzuci wyjątek jeśli szafki się nie mieszczą
-    placementValidator.validate(request.getWall(), request.getCabinets());
+        // 1. Walidacja placementu - rzuci wyjątek jeśli szafki się nie mieszczą
+        placementValidator.validate(request.getWall(), request.getCabinets());
 
-    // 2. Kalkulacja każdej szafki
-    List<CabinetSummary> cabinetSummaries = new ArrayList<>();
-    for (ProjectCabinetRequest cabinetRequest : request.getCabinets()) {
-      CabinetSummary summary = calculateSingleCabinet(cabinetRequest);
-      cabinetSummaries.add(summary);
+        // 2. Kalkulacja każdej szafki
+        List<CabinetSummary> cabinetSummaries = new ArrayList<>();
+        for (ProjectCabinetRequest cabinetRequest : request.getCabinets()) {
+            CabinetSummary summary = calculateSingleCabinet(cabinetRequest);
+            cabinetSummaries.add(summary);
+        }
+
+        // 3. Agregacja wyników
+        return buildProjectResponse(request.getWall(), cabinetSummaries);
     }
 
-    // 3. Agregacja wyników
-    return buildProjectResponse(request.getWall(), cabinetSummaries);
-  }
-
-  /**
-   * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie.
-   * Public version for use by other services.
-   */
-  public CabinetSummary calculateSingleCabinetPublic(ProjectCabinetRequest cabinetRequest) {
-    return calculateSingleCabinet(cabinetRequest);
-  }
-
-  /**
-   * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie.
-   */
-  private CabinetSummary calculateSingleCabinet(ProjectCabinetRequest cabinetRequest) {
-    log.debug("Calculating cabinet '{}' of type {}",
-        cabinetRequest.getCabinetId(),
-        cabinetRequest.getKitchenCabinetType());
-
-    // Konwertuj na CabinetRequest używany przez istniejący serwis
-    CabinetRequest request = mapToCabinetRequest(cabinetRequest);
-
-    // Wykonaj kalkulację przez istniejący serwis
-    CabinetResponse response = kitchenService.calculate(request);
-
-    // Zmapuj wynik na CabinetSummary
-    return CabinetSummary.builder()
-        .cabinetId(cabinetRequest.getCabinetId())
-        .kitchenCabinetType(cabinetRequest.getKitchenCabinetType().name())
-        .positionX(cabinetRequest.getPositionX())
-        .positionY(cabinetRequest.getPositionY())
-        .width(cabinetRequest.getWidth())
-        .height(cabinetRequest.getHeight())
-        .depth(cabinetRequest.getDepth())
-        .boards(response.getBoards())
-        .components(response.getComponents())
-        .jobs(response.getJobs())
-        .boardCost(response.getBoardTotalCost())
-        .componentCost(response.getComponentTotalCost())
-        .jobCost(response.getJobTotalCost())
-        .totalCost(response.getSummaryCosts())
-        .build();
-  }
-
-  /**
-   * Mapuje ProjectCabinetRequest na CabinetRequest.
-   */
-  private CabinetRequest mapToCabinetRequest(ProjectCabinetRequest pcr) {
-    return CabinetRequest.builder()
-        .kitchenCabinetType(pcr.getKitchenCabinetType())
-        .openingType(pcr.getOpeningType())
-        .height(pcr.getHeight())
-        .width(pcr.getWidth())
-        .depth(pcr.getDepth())
-        .shelfQuantity(pcr.getShelfQuantity())
-        .varnishedFront(pcr.isVarnishedFront())
-        .materialRequest(pcr.getMaterialRequest())
-        .drawerRequest(pcr.getDrawerRequest())
-        .segments(pcr.getSegments())  // dla TALL_CABINET
-        .cornerRequest(pcr.getCornerRequest())  // dla CORNER_CABINET
-        .build();
-  }
-
-  /**
-   * Buduje odpowiedź projektu z agregacją kosztów.
-   */
-  private KitchenProjectResponse buildProjectResponse(
-      KitchenWallRequest wall,
-      List<CabinetSummary> cabinets) {
-
-    // Oblicz zużycie szerokości dla szafek dolnych (Y = 0) i górnych (Y > 0)
-    int usedWidthBottom = 0;
-    int usedWidthTop = 0;
-
-    for (CabinetSummary cabinet : cabinets) {
-      if (isBottomCabinet(cabinet)) {
-        usedWidthBottom += cabinet.getWidth();
-      } else {
-        usedWidthTop += cabinet.getWidth();
-      }
+    /**
+     * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie. Public version for use by other services.
+     */
+    public CabinetSummary calculateSingleCabinetPublic(ProjectCabinetRequest cabinetRequest) {
+        return calculateSingleCabinet(cabinetRequest);
     }
 
-    // Agregacja kosztów
-    BigDecimal totalBoardCost = BigDecimal.ZERO;
-    BigDecimal totalComponentCost = BigDecimal.ZERO;
-    BigDecimal totalJobCost = BigDecimal.ZERO;
-    BigDecimal totalProjectCost = BigDecimal.ZERO;
+    /**
+     * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie.
+     */
+    private CabinetSummary calculateSingleCabinet(ProjectCabinetRequest cabinetRequest) {
+        log.debug("Calculating cabinet '{}' of type {}",
+                cabinetRequest.getCabinetId(),
+                cabinetRequest.getKitchenCabinetType());
 
-    for (CabinetSummary cabinet : cabinets) {
-      totalBoardCost = totalBoardCost.add(nullSafe(cabinet.getBoardCost()));
-      totalComponentCost = totalComponentCost.add(nullSafe(cabinet.getComponentCost()));
-      totalJobCost = totalJobCost.add(nullSafe(cabinet.getJobCost()));
-      totalProjectCost = totalProjectCost.add(nullSafe(cabinet.getTotalCost()));
+        // Konwertuj na CabinetRequest używany przez istniejący serwis
+        CabinetRequest request = mapToCabinetRequest(cabinetRequest);
+
+        // Wykonaj kalkulację przez istniejący serwis
+        CabinetResponse response = kitchenService.calculate(request);
+
+        // Zmapuj wynik na CabinetSummary
+        return CabinetSummary.builder()
+                .cabinetId(cabinetRequest.getCabinetId())
+                .kitchenCabinetType(cabinetRequest.getKitchenCabinetType().name())
+                .positionX(cabinetRequest.getPositionX())
+                .positionY(cabinetRequest.getPositionY())
+                .width(cabinetRequest.getWidth())
+                .height(cabinetRequest.getHeight())
+                .depth(cabinetRequest.getDepth())
+                .boards(response.getBoards())
+                .components(response.getComponents())
+                .jobs(response.getJobs())
+                .boardCost(response.getBoardTotalCost())
+                .componentCost(response.getComponentTotalCost())
+                .jobCost(response.getJobTotalCost())
+                .totalCost(response.getSummaryCosts())
+                .build();
     }
 
-    // Sprawdź czy wszystko się mieści
-    boolean fits = usedWidthBottom <= wall.getLength() && usedWidthTop <= wall.getLength();
-
-    log.info("Kitchen project calculated: {} cabinets, total cost: {}, fits: {}",
-        cabinets.size(), totalProjectCost, fits);
-
-    return KitchenProjectResponse.builder()
-        .wall(WallSummary.builder()
-            .length(wall.getLength())
-            .height(wall.getHeight())
-            .build())
-        .cabinets(cabinets)
-        .usedWidthBottom(usedWidthBottom)
-        .remainingWidthBottom(wall.getLength() - usedWidthBottom)
-        .usedWidthTop(usedWidthTop)
-        .remainingWidthTop(wall.getLength() - usedWidthTop)
-        .fits(fits)
-        .totalBoardCost(totalBoardCost)
-        .totalComponentCost(totalComponentCost)
-        .totalJobCost(totalJobCost)
-        .totalProjectCost(totalProjectCost)
-        .build();
-  }
-
-  /**
-   * Szafka dolna ma pozycję Y = 0 (stoi na podłodze).
-   */
-  private boolean isBottomCabinet(CabinetSummary cabinet) {
-    // Przyjmujemy że szafki z Y < 500mm są dolne (stojące)
-    // Szafki górne mają Y >= 500mm (np. 1400mm od podłogi)
-    return cabinet.getPositionY() < 500;
-  }
-
-  private BigDecimal nullSafe(BigDecimal value) {
-    return value != null ? value : BigDecimal.ZERO;
-  }
-
-  // ============ Multi-wall calculation ============
-
-  /**
-   * Kalkuluje projekt kuchni z wieloma ścianami.
-   *
-   * @param request żądanie z listą ścian i ich szafkami
-   * @return odpowiedź z kalkulacją per ściana i agregacją
-   */
-  public MultiWallCalculateResponse calculateMultiWall(MultiWallCalculateRequest request) {
-    log.info("Starting multi-wall kitchen calculation for {} walls",
-        request.getWalls().size());
-
-    List<WallCalculationSummary> wallSummaries = new ArrayList<>();
-
-    // Agregacja globalna
-    BigDecimal totalBoardCost = BigDecimal.ZERO;
-    BigDecimal totalComponentCost = BigDecimal.ZERO;
-    BigDecimal totalJobCost = BigDecimal.ZERO;
-    BigDecimal totalProjectCost = BigDecimal.ZERO;
-    int totalCabinetCount = 0;
-    boolean allFit = true;
-
-    // Kalkuluj każdą ścianę
-    for (ProjectWallRequest wallRequest : request.getWalls()) {
-      WallCalculationSummary wallSummary = calculateSingleWall(wallRequest);
-      wallSummaries.add(wallSummary);
-
-      // Agreguj koszty
-      totalBoardCost = totalBoardCost.add(nullSafe(wallSummary.getBoardCost()));
-      totalComponentCost = totalComponentCost.add(nullSafe(wallSummary.getComponentCost()));
-      totalJobCost = totalJobCost.add(nullSafe(wallSummary.getJobCost()));
-      totalProjectCost = totalProjectCost.add(nullSafe(wallSummary.getWallTotalCost()));
-      totalCabinetCount += wallSummary.getCabinetCount();
-
-      if (!wallSummary.isFits()) {
-        allFit = false;
-      }
+    /**
+     * Mapuje ProjectCabinetRequest na CabinetRequest.
+     */
+    private CabinetRequest mapToCabinetRequest(ProjectCabinetRequest pcr) {
+        return CabinetRequest.builder()
+                .kitchenCabinetType(pcr.getKitchenCabinetType())
+                .openingType(pcr.getOpeningType())
+                .height(pcr.getHeight())
+                .width(pcr.getWidth())
+                .depth(pcr.getDepth())
+                .shelfQuantity(pcr.getShelfQuantity())
+                .varnishedFront(pcr.isVarnishedFront())
+                .materialRequest(pcr.getMaterialRequest())
+                .drawerRequest(pcr.getDrawerRequest())
+                .segments(pcr.getSegments())  // dla TALL_CABINET
+                .cornerRequest(pcr.getCornerRequest())  // dla CORNER_CABINET
+                .build();
     }
 
-    log.info("Multi-wall calculation completed: {} walls, {} cabinets, total cost: {}, all fit: {}",
-        wallSummaries.size(), totalCabinetCount, totalProjectCost, allFit);
+    /**
+     * Buduje odpowiedź projektu z agregacją kosztów.
+     */
+    private KitchenProjectResponse buildProjectResponse(
+            KitchenWallRequest wall,
+            List<CabinetSummary> cabinets) {
 
-    return MultiWallCalculateResponse.builder()
-        .walls(wallSummaries)
-        .wallCount(wallSummaries.size())
-        .totalCabinetCount(totalCabinetCount)
-        .allFit(allFit)
-        .totalBoardCost(totalBoardCost)
-        .totalComponentCost(totalComponentCost)
-        .totalJobCost(totalJobCost)
-        .totalProjectCost(totalProjectCost)
-        .build();
-  }
+        // Oblicz zużycie szerokości dla szafek dolnych (Y = 0) i górnych (Y > 0)
+        int usedWidthBottom = 0;
+        int usedWidthTop = 0;
 
-  /**
-   * Kalkuluje pojedynczą ścianę z jej szafkami, blatem, cokołem i blendami.
-   */
-  private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest) {
-    log.debug("Calculating wall {} with {} cabinets",
-        wallRequest.getWallType(),
-        wallRequest.getCabinets() != null ? wallRequest.getCabinets().size() : 0);
+        for (CabinetSummary cabinet : cabinets) {
+            if (isBottomCabinet(cabinet)) {
+                usedWidthBottom += cabinet.getWidth();
+            } else {
+                usedWidthTop += cabinet.getWidth();
+            }
+        }
 
-    List<ProjectCabinetRequest> cabinets = wallRequest.getCabinets();
-    if (cabinets == null) {
-      cabinets = new ArrayList<>();
+        // Agregacja kosztów
+        BigDecimal totalBoardCost = BigDecimal.ZERO;
+        BigDecimal totalComponentCost = BigDecimal.ZERO;
+        BigDecimal totalJobCost = BigDecimal.ZERO;
+        BigDecimal totalProjectCost = BigDecimal.ZERO;
+
+        for (CabinetSummary cabinet : cabinets) {
+            totalBoardCost = totalBoardCost.add(nullSafe(cabinet.getBoardCost()));
+            totalComponentCost = totalComponentCost.add(nullSafe(cabinet.getComponentCost()));
+            totalJobCost = totalJobCost.add(nullSafe(cabinet.getJobCost()));
+            totalProjectCost = totalProjectCost.add(nullSafe(cabinet.getTotalCost()));
+        }
+
+        // Sprawdź czy wszystko się mieści
+        boolean fits = usedWidthBottom <= wall.getLength() && usedWidthTop <= wall.getLength();
+
+        log.info("Kitchen project calculated: {} cabinets, total cost: {}, fits: {}",
+                cabinets.size(), totalProjectCost, fits);
+
+        return KitchenProjectResponse.builder()
+                .wall(WallSummary.builder()
+                        .length(wall.getLength())
+                        .height(wall.getHeight())
+                        .build())
+                .cabinets(cabinets)
+                .usedWidthBottom(usedWidthBottom)
+                .remainingWidthBottom(wall.getLength() - usedWidthBottom)
+                .usedWidthTop(usedWidthTop)
+                .remainingWidthTop(wall.getLength() - usedWidthTop)
+                .fits(fits)
+                .totalBoardCost(totalBoardCost)
+                .totalComponentCost(totalComponentCost)
+                .totalJobCost(totalJobCost)
+                .totalProjectCost(totalProjectCost)
+                .build();
     }
 
-    // Walidacja placementu dla tej ściany
-    placementValidator.validateForWall(
-        wallRequest.getWallType(),
-        wallRequest.getWidthMm(),
-        wallRequest.getHeightMm(),
-        cabinets);
-
-    // Kalkulacja każdej szafki
-    List<CabinetSummary> cabinetSummaries = new ArrayList<>();
-    for (ProjectCabinetRequest cabinetRequest : cabinets) {
-      CabinetSummary summary = calculateSingleCabinet(cabinetRequest);
-      cabinetSummaries.add(summary);
+    /**
+     * Szafka dolna ma pozycję Y = 0 (stoi na podłodze).
+     */
+    private boolean isBottomCabinet(CabinetSummary cabinet) {
+        // Przyjmujemy że szafki z Y < 500mm są dolne (stojące)
+        // Szafki górne mają Y >= 500mm (np. 1400mm od podłogi)
+        return cabinet.getPositionY() < 500;
     }
 
-    // Kalkulacja blatu
-    CountertopResponse countertopResponse = countertopService.calculateCountertop(
-        cabinets,
-        wallRequest.getCountertop(),
-        wallRequest.getWidthMm());
-
-    // Kalkulacja cokołu
-    PlinthResponse plinthResponse = plinthService.calculatePlinth(
-        cabinets,
-        wallRequest.getPlinth());
-
-    // Kalkulacja blend
-    List<FillerPanelResponse> fillerPanelResponses = fillerPanelService.calculateFillerPanels(
-        wallRequest.getFillerPanels());
-
-    // Oblicz zużycie szerokości
-    int usedWidthBottom = 0;
-    int usedWidthTop = 0;
-    BigDecimal cabinetsCost = BigDecimal.ZERO;
-    BigDecimal boardCost = BigDecimal.ZERO;
-    BigDecimal componentCost = BigDecimal.ZERO;
-    BigDecimal jobCost = BigDecimal.ZERO;
-
-    for (CabinetSummary cabinet : cabinetSummaries) {
-      if (isBottomCabinet(cabinet)) {
-        usedWidthBottom += cabinet.getWidth();
-      } else {
-        usedWidthTop += cabinet.getWidth();
-      }
-      boardCost = boardCost.add(nullSafe(cabinet.getBoardCost()));
-      componentCost = componentCost.add(nullSafe(cabinet.getComponentCost()));
-      jobCost = jobCost.add(nullSafe(cabinet.getJobCost()));
-      cabinetsCost = cabinetsCost.add(nullSafe(cabinet.getTotalCost()));
+    private BigDecimal nullSafe(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
     }
 
-    // Koszt blatu
-    BigDecimal countertopCost = countertopResponse.isEnabled()
-        ? nullSafe(countertopResponse.getTotalCost())
-        : BigDecimal.ZERO;
+    // ============ Multi-wall calculation ============
 
-    // Koszt cokołu
-    BigDecimal plinthCost = plinthResponse.isEnabled()
-        ? nullSafe(plinthResponse.getTotalCost())
-        : BigDecimal.ZERO;
+    /**
+     * Kalkuluje projekt kuchni z wieloma ścianami.
+     *
+     * @param request żądanie z listą ścian i ich szafkami
+     * @return odpowiedź z kalkulacją per ściana i agregacją
+     */
+    public MultiWallCalculateResponse calculateMultiWall(MultiWallCalculateRequest request) {
+        log.info("Starting multi-wall kitchen calculation for {} walls",
+                request.getWalls().size());
 
-    // Koszt blend
-    BigDecimal fillerPanelsCost = fillerPanelResponses.stream()
-        .map(FillerPanelResponse::getTotalCost)
-        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        List<WallCalculationSummary> wallSummaries = new ArrayList<>();
 
-    // Całkowity koszt ściany
-    BigDecimal wallTotalCost = cabinetsCost
-        .add(countertopCost)
-        .add(plinthCost)
-        .add(fillerPanelsCost);
+        // Agregacja globalna
+        BigDecimal totalBoardCost = BigDecimal.ZERO;
+        BigDecimal totalComponentCost = BigDecimal.ZERO;
+        BigDecimal totalJobCost = BigDecimal.ZERO;
+        BigDecimal totalProjectCost = BigDecimal.ZERO;
+        int totalCabinetCount = 0;
+        boolean allFit = true;
 
-    boolean fits = usedWidthBottom <= wallRequest.getWidthMm()
-        && usedWidthTop <= wallRequest.getWidthMm();
+        // Kalkuluj każdą ścianę
+        for (ProjectWallRequest wallRequest : request.getWalls()) {
+            WallCalculationSummary wallSummary = calculateSingleWall(wallRequest);
+            wallSummaries.add(wallSummary);
 
-    return WallCalculationSummary.builder()
-        .wallType(wallRequest.getWallType())
-        .widthMm(wallRequest.getWidthMm())
-        .heightMm(wallRequest.getHeightMm())
-        .cabinets(cabinetSummaries)
-        .countertop(countertopResponse)
-        .plinth(plinthResponse)
-        .fillerPanels(fillerPanelResponses)
-        .cabinetCount(cabinetSummaries.size())
-        .usedWidthBottom(usedWidthBottom)
-        .remainingWidthBottom(wallRequest.getWidthMm() - usedWidthBottom)
-        .usedWidthTop(usedWidthTop)
-        .remainingWidthTop(wallRequest.getWidthMm() - usedWidthTop)
-        .fits(fits)
-        .boardCost(boardCost)
-        .componentCost(componentCost)
-        .jobCost(jobCost)
-        .cabinetsCost(cabinetsCost)
-        .countertopCost(countertopCost)
-        .plinthCost(plinthCost)
-        .fillerPanelsCost(fillerPanelsCost)
-        .wallTotalCost(wallTotalCost)
-        .build();
-  }
+            // Agreguj koszty
+            totalBoardCost = totalBoardCost.add(nullSafe(wallSummary.getBoardCost()));
+            totalComponentCost = totalComponentCost.add(nullSafe(wallSummary.getComponentCost()));
+            totalJobCost = totalJobCost.add(nullSafe(wallSummary.getJobCost()));
+            totalProjectCost = totalProjectCost.add(nullSafe(wallSummary.getWallTotalCost()));
+            totalCabinetCount += wallSummary.getCabinetCount();
+
+            if (!wallSummary.isFits()) {
+                allFit = false;
+            }
+        }
+
+        log.info("Multi-wall calculation completed: {} walls, {} cabinets, total cost: {}, all fit: {}",
+                wallSummaries.size(), totalCabinetCount, totalProjectCost, allFit);
+
+        return MultiWallCalculateResponse.builder()
+                .walls(wallSummaries)
+                .wallCount(wallSummaries.size())
+                .totalCabinetCount(totalCabinetCount)
+                .allFit(allFit)
+                .totalBoardCost(totalBoardCost)
+                .totalComponentCost(totalComponentCost)
+                .totalJobCost(totalJobCost)
+                .totalProjectCost(totalProjectCost)
+                .build();
+    }
+
+    /**
+     * Kalkuluje pojedynczą ścianę z jej szafkami, blatem, cokołem i blendami.
+     */
+    private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest) {
+        log.debug("Calculating wall {} with {} cabinets",
+                wallRequest.getWallType(),
+                wallRequest.getCabinets() != null ? wallRequest.getCabinets().size() : 0);
+
+        List<ProjectCabinetRequest> cabinets = wallRequest.getCabinets();
+        if (cabinets == null) {
+            cabinets = new ArrayList<>();
+        }
+
+        // Walidacja placementu dla tej ściany
+        placementValidator.validateForWall(
+                wallRequest.getWallType(),
+                wallRequest.getWidthMm(),
+                wallRequest.getHeightMm(),
+                cabinets);
+
+        // Kalkulacja każdej szafki
+        List<CabinetSummary> cabinetSummaries = new ArrayList<>();
+        for (ProjectCabinetRequest cabinetRequest : cabinets) {
+            CabinetSummary summary = calculateSingleCabinet(cabinetRequest);
+            cabinetSummaries.add(summary);
+        }
+
+        // Kalkulacja blatu
+        CountertopResponse countertopResponse = countertopService.calculateCountertop(
+                cabinets,
+                wallRequest.getCountertop(),
+                wallRequest.getWidthMm());
+
+        // Kalkulacja cokołu
+        PlinthResponse plinthResponse = plinthService.calculatePlinth(
+                cabinets,
+                wallRequest.getPlinth());
+
+        // Kalkulacja blend
+        List<FillerPanelResponse> fillerPanelResponses = fillerPanelService.calculateFillerPanels(
+                wallRequest.getFillerPanels());
+
+        // Oblicz zużycie szerokości
+        int usedWidthBottom = 0;
+        int usedWidthTop = 0;
+        BigDecimal cabinetsCost = BigDecimal.ZERO;
+        BigDecimal boardCost = BigDecimal.ZERO;
+        BigDecimal componentCost = BigDecimal.ZERO;
+        BigDecimal jobCost = BigDecimal.ZERO;
+
+        for (CabinetSummary cabinet : cabinetSummaries) {
+            if (isBottomCabinet(cabinet)) {
+                usedWidthBottom += cabinet.getWidth();
+            } else {
+                usedWidthTop += cabinet.getWidth();
+            }
+            boardCost = boardCost.add(nullSafe(cabinet.getBoardCost()));
+            componentCost = componentCost.add(nullSafe(cabinet.getComponentCost()));
+            jobCost = jobCost.add(nullSafe(cabinet.getJobCost()));
+            cabinetsCost = cabinetsCost.add(nullSafe(cabinet.getTotalCost()));
+        }
+
+        // Koszt blatu
+        BigDecimal countertopCost = countertopResponse.isEnabled()
+                ? nullSafe(countertopResponse.getTotalCost())
+                : BigDecimal.ZERO;
+
+        // Koszt cokołu
+        BigDecimal plinthCost = plinthResponse.isEnabled()
+                ? nullSafe(plinthResponse.getTotalCost())
+                : BigDecimal.ZERO;
+
+        // Koszt blend
+        BigDecimal fillerPanelsCost = fillerPanelResponses.stream()
+                .map(FillerPanelResponse::getTotalCost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Całkowity koszt ściany
+        BigDecimal wallTotalCost = cabinetsCost
+                .add(countertopCost)
+                .add(plinthCost)
+                .add(fillerPanelsCost);
+
+        boolean fits = usedWidthBottom <= wallRequest.getWidthMm()
+                && usedWidthTop <= wallRequest.getWidthMm();
+
+        return WallCalculationSummary.builder()
+                .wallType(wallRequest.getWallType())
+                .widthMm(wallRequest.getWidthMm())
+                .heightMm(wallRequest.getHeightMm())
+                .cabinets(cabinetSummaries)
+                .countertop(countertopResponse)
+                .plinth(plinthResponse)
+                .fillerPanels(fillerPanelResponses)
+                .cabinetCount(cabinetSummaries.size())
+                .usedWidthBottom(usedWidthBottom)
+                .remainingWidthBottom(wallRequest.getWidthMm() - usedWidthBottom)
+                .usedWidthTop(usedWidthTop)
+                .remainingWidthTop(wallRequest.getWidthMm() - usedWidthTop)
+                .fits(fits)
+                .boardCost(boardCost)
+                .componentCost(componentCost)
+                .jobCost(jobCost)
+                .cabinetsCost(cabinetsCost)
+                .countertopCost(countertopCost)
+                .plinthCost(plinthCost)
+                .fillerPanelsCost(fillerPanelsCost)
+                .wallTotalCost(wallTotalCost)
+                .build();
+    }
 }

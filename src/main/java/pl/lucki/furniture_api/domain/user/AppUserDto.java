@@ -14,10 +14,10 @@ import lombok.Setter;
 @Builder
 public class AppUserDto {
 
-  private Long id;
-  private String email;
-  private String role;
-  private boolean active;
-  private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
+    private Long id;
+    private String email;
+    private String role;
+    private boolean active;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

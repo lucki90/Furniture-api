@@ -18,28 +18,28 @@ import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
  */
 public class DrawerFrontAndBoardsStrategyChooser implements FrontCalcInterface {
 
-  @Override
-  public List<BoardDto> calcFronts(BoardCalculationContext context) {
-    Objects.requireNonNull(context, "BoardCalculationContext cannot be null");
+    @Override
+    public List<BoardDto> calcFronts(BoardCalculationContext context) {
+        Objects.requireNonNull(context, "BoardCalculationContext cannot be null");
 
-    DrawerRequest drawerRequest = context.cabinetRequest().getDrawerRequest();
-    if (drawerRequest == null) {
-      throw new BoardServiceException("DrawerRequest is required for DRAWER front type");
+        DrawerRequest drawerRequest = context.cabinetRequest().getDrawerRequest();
+        if (drawerRequest == null) {
+            throw new BoardServiceException("DrawerRequest is required for DRAWER front type");
+        }
+
+        DrawerModelEnum drawerModel = drawerRequest.getDrawerModel();
+        if (drawerModel == null) {
+            throw new BoardServiceException("DrawerModel is required in DrawerRequest");
+        }
+
+        DrawerCalcFactory drawerCalcFactory = context.drawerCalcFactory();
+        if (drawerCalcFactory == null) {
+            throw new BoardServiceException("DrawerCalcFactory is required in context for DRAWER front type");
+        }
+
+        DrawerCalcInterface drawerCalculator = drawerCalcFactory.createCalculator(drawerModel);
+        drawerCalculator.calcDrawers(context);
+
+        return context.resultBoardList();
     }
-
-    DrawerModelEnum drawerModel = drawerRequest.getDrawerModel();
-    if (drawerModel == null) {
-      throw new BoardServiceException("DrawerModel is required in DrawerRequest");
-    }
-
-    DrawerCalcFactory drawerCalcFactory = context.drawerCalcFactory();
-    if (drawerCalcFactory == null) {
-      throw new BoardServiceException("DrawerCalcFactory is required in context for DRAWER front type");
-    }
-
-    DrawerCalcInterface drawerCalculator = drawerCalcFactory.createCalculator(drawerModel);
-    drawerCalculator.calcDrawers(context);
-
-    return context.resultBoardList();
-  }
 }

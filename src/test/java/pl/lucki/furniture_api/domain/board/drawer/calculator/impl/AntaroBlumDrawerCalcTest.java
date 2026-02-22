@@ -26,329 +26,329 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
-import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
-import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
+import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.DrawerSystemDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
-import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
-import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 @ExtendWith(MockitoExtension.class)
 class AntaroBlumDrawerCalcTest {
 
-  private static final int MIN_SLIDE_ADJUSTED_DEPTH = 270;
-  private static final NavigableMap<Integer, Integer> SLIDE_LENGTH_MAP;
+    private static final int MIN_SLIDE_ADJUSTED_DEPTH = 270;
+    private static final NavigableMap<Integer, Integer> SLIDE_LENGTH_MAP;
 
-  static {
-    TreeMap<Integer, Integer> slide = new TreeMap<>();
-    slide.put(300, 270);
-    slide.put(350, 300);
-    slide.put(400, 350);
-    slide.put(450, 400);
-    slide.put(500, 450);
-    slide.put(550, 500);
-    slide.put(600, 550);
-    slide.put(650, 600);
-    slide.put(Integer.MAX_VALUE, 650);
-    SLIDE_LENGTH_MAP = Collections.unmodifiableNavigableMap(slide);
-  }
-
-  @Mock
-  private DomainConfigService domainConfigService;
-
-  private AntaroBlumDrawerCalc calculator;
-
-  @BeforeEach
-  void setUp() {
-    when(domainConfigService.getSlideLengthMap("ANTARO")).thenReturn(SLIDE_LENGTH_MAP);
-    when(domainConfigService.getDrawerSystem("ANTARO"))
-        .thenReturn(Optional.of(new DrawerSystemDto("ANTARO", 16, MIN_SLIDE_ADJUSTED_DEPTH, SLIDE_LENGTH_MAP)));
-    calculator = new AntaroBlumDrawerCalc(domainConfigService);
-  }
-
-  @Nested
-  class Constructor {
-
-    @Test
-    void constructor_shouldCreateValidInstance() {
-      // Act & Assert
-      assertDoesNotThrow(() -> new AntaroBlumDrawerCalc(domainConfigService));
+    static {
+        TreeMap<Integer, Integer> slide = new TreeMap<>();
+        slide.put(300, 270);
+        slide.put(350, 300);
+        slide.put(400, 350);
+        slide.put(450, 400);
+        slide.put(500, 450);
+        slide.put(550, 500);
+        slide.put(600, 550);
+        slide.put(650, 600);
+        slide.put(Integer.MAX_VALUE, 650);
+        SLIDE_LENGTH_MAP = Collections.unmodifiableNavigableMap(slide);
     }
 
-    @Test
-    void constructor_shouldUseAntaroSystemSpec() {
-      // The calculator should use AntaroSystemSpec values
-      // We verify this indirectly through slide length calculation
-      AntaroBlumDrawerCalc calc = new AntaroBlumDrawerCalc(domainConfigService);
+    @Mock
+    private DomainConfigService domainConfigService;
 
-      // MIN_SLIDE_ADJUSTED_DEPTH = 270
-      // So internalDepth = 273 (273 - 3 = 270) should be the minimum valid depth
-      assertDoesNotThrow(() -> calc.drawerSlideLength(273));
-    }
-  }
+    private AntaroBlumDrawerCalc calculator;
 
-  @Nested
-  class DrawerSlideLength {
-
-    @ParameterizedTest
-    @CsvSource({
-        "303, 270",   // adjustedDepth = 300, slide = 270
-        "353, 300",   // adjustedDepth = 350, slide = 300
-        "403, 350",   // adjustedDepth = 400, slide = 350
-        "453, 400",   // adjustedDepth = 450, slide = 400
-        "503, 450",   // adjustedDepth = 500, slide = 450
-        "553, 500",   // adjustedDepth = 550, slide = 500
-        "603, 550",   // adjustedDepth = 600, slide = 550
-        "653, 600",   // adjustedDepth = 650, slide = 600
-        "700, 650",   // adjustedDepth = 697, slide = 650 (MAX_VALUE)
-    })
-    void drawerSlideLength_shouldReturnCorrectValue(int internalDepth, int expectedSlide) {
-      // Act
-      int slideLength = calculator.drawerSlideLength(internalDepth);
-
-      // Assert
-      assertEquals(expectedSlide, slideLength);
+    @BeforeEach
+    void setUp() {
+        when(domainConfigService.getSlideLengthMap("ANTARO")).thenReturn(SLIDE_LENGTH_MAP);
+        when(domainConfigService.getDrawerSystem("ANTARO"))
+                .thenReturn(Optional.of(new DrawerSystemDto("ANTARO", 16, MIN_SLIDE_ADJUSTED_DEPTH, SLIDE_LENGTH_MAP)));
+        calculator = new AntaroBlumDrawerCalc(domainConfigService);
     }
 
-    @Test
-    void drawerSlideLength_atMinimumValidDepth_shouldReturnMinSlide() {
-      // Antaro min adjusted depth is 270, so internal depth = 273 (273 - 3 = 270)
-      int minInternalDepth = MIN_SLIDE_ADJUSTED_DEPTH + 3;
+    @Nested
+    class Constructor {
 
-      // Act
-      int slideLength = calculator.drawerSlideLength(minInternalDepth);
+        @Test
+        void constructor_shouldCreateValidInstance() {
+            // Act & Assert
+            assertDoesNotThrow(() -> new AntaroBlumDrawerCalc(domainConfigService));
+        }
 
-      // Assert
-      assertEquals(270, slideLength);
+        @Test
+        void constructor_shouldUseAntaroSystemSpec() {
+            // The calculator should use AntaroSystemSpec values
+            // We verify this indirectly through slide length calculation
+            AntaroBlumDrawerCalc calc = new AntaroBlumDrawerCalc(domainConfigService);
+
+            // MIN_SLIDE_ADJUSTED_DEPTH = 270
+            // So internalDepth = 273 (273 - 3 = 270) should be the minimum valid depth
+            assertDoesNotThrow(() -> calc.drawerSlideLength(273));
+        }
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = {272, 250, 200, 100})
-    void drawerSlideLength_withTooShallowDepth_shouldThrowException(int internalDepth) {
-      // Act & Assert
-      assertThrows(DrawerCalculationException.class,
-          () -> calculator.drawerSlideLength(internalDepth));
-    }
-  }
+    @Nested
+    class DrawerSlideLength {
 
-  @Nested
-  class DrawerBackHeight {
+        @ParameterizedTest
+        @CsvSource({
+                "303, 270",   // adjustedDepth = 300, slide = 270
+                "353, 300",   // adjustedDepth = 350, slide = 300
+                "403, 350",   // adjustedDepth = 400, slide = 350
+                "453, 400",   // adjustedDepth = 450, slide = 400
+                "503, 450",   // adjustedDepth = 500, slide = 450
+                "553, 500",   // adjustedDepth = 550, slide = 500
+                "603, 550",   // adjustedDepth = 600, slide = 550
+                "653, 600",   // adjustedDepth = 650, slide = 600
+                "700, 650",   // adjustedDepth = 697, slide = 650 (MAX_VALUE)
+        })
+        void drawerSlideLength_shouldReturnCorrectValue(int internalDepth, int expectedSlide) {
+            // Act
+            int slideLength = calculator.drawerSlideLength(internalDepth);
 
-    @ParameterizedTest
-    @CsvSource({
-        "94, 69",    // adjustedHeight = 84, ceiling entry (key 84) gives 69
-        "126, 84",   // adjustedHeight = 116, ceiling entry (key 116) gives 84
-        "145, 116",  // adjustedHeight = 135, ceiling entry (key 135) gives 116
-        "177, 167",  // adjustedHeight = 167, ceiling entry (key 167) gives 167
-        "200, 199",  // adjustedHeight = 190, ceiling entry (key MAX_VALUE) gives 199
-    })
-    void drawerBackHeight_shouldReturnCorrectValue(int frontHeight, int expectedBackHeight) {
-      // Act
-      int backHeight = calculator.drawerBackHeight(frontHeight);
+            // Assert
+            assertEquals(expectedSlide, slideLength);
+        }
 
-      // Assert
-      assertEquals(expectedBackHeight, backHeight);
-    }
+        @Test
+        void drawerSlideLength_atMinimumValidDepth_shouldReturnMinSlide() {
+            // Antaro min adjusted depth is 270, so internal depth = 273 (273 - 3 = 270)
+            int minInternalDepth = MIN_SLIDE_ADJUSTED_DEPTH + 3;
 
-    @Test
-    void drawerBackHeight_atMinimumValidHeight_shouldNotThrow() {
-      // MIN_BACK_ADJUSTED_HEIGHT = 69
-      // BACK_HEIGHT_OFFSET = 10
-      // So frontHeight = 79 gives adjustedHeight = 69
-      assertDoesNotThrow(() -> calculator.drawerBackHeight(79));
-    }
+            // Act
+            int slideLength = calculator.drawerSlideLength(minInternalDepth);
 
-    @ParameterizedTest
-    @ValueSource(ints = {78, 70, 50, 0})
-    void drawerBackHeight_withTooShortHeight_shouldThrowException(int frontHeight) {
-      // Act & Assert
-      assertThrows(DrawerCalculationException.class,
-          () -> calculator.drawerBackHeight(frontHeight));
-    }
-  }
+            // Assert
+            assertEquals(270, slideLength);
+        }
 
-  @Nested
-  class CalcDrawers {
-
-    @Test
-    void calcDrawers_shouldAddBoardsToContext() {
-      // Arrange
-      BoardCalculationContext context = createTestContext(400, 600, 150);
-
-      // Act
-      calculator.calcDrawers(context);
-
-      // Assert
-      List<BoardDto> boards = context.resultBoardList();
-      assertAll(
-          () -> assertNotNull(boards),
-          () -> assertTrue(boards.size() >= 2, "Should add at least base and back boards")
-      );
+        @ParameterizedTest
+        @ValueSource(ints = {272, 250, 200, 100})
+        void drawerSlideLength_withTooShallowDepth_shouldThrowException(int internalDepth) {
+            // Act & Assert
+            assertThrows(DrawerCalculationException.class,
+                    () -> calculator.drawerSlideLength(internalDepth));
+        }
     }
 
-    @Test
-    void calcDrawers_shouldAddComponentsForEachDrawer() {
-      // Arrange
-      BoardCalculationContext context = createTestContext(400, 600, 150);
+    @Nested
+    class DrawerBackHeight {
 
-      // Act
-      calculator.calcDrawers(context);
+        @ParameterizedTest
+        @CsvSource({
+                "94, 69",    // adjustedHeight = 84, ceiling entry (key 84) gives 69
+                "126, 84",   // adjustedHeight = 116, ceiling entry (key 116) gives 84
+                "145, 116",  // adjustedHeight = 135, ceiling entry (key 135) gives 116
+                "177, 167",  // adjustedHeight = 167, ceiling entry (key 167) gives 167
+                "200, 199",  // adjustedHeight = 190, ceiling entry (key MAX_VALUE) gives 199
+        })
+        void drawerBackHeight_shouldReturnCorrectValue(int frontHeight, int expectedBackHeight) {
+            // Act
+            int backHeight = calculator.drawerBackHeight(frontHeight);
 
-      // Assert
-      List<ComponentDto> components = context.componentList();
-      assertAll(
-          () -> assertNotNull(components),
-          () -> assertEquals(1, components.size(), "Should add one component per drawer front")
-      );
+            // Assert
+            assertEquals(expectedBackHeight, backHeight);
+        }
+
+        @Test
+        void drawerBackHeight_atMinimumValidHeight_shouldNotThrow() {
+            // MIN_BACK_ADJUSTED_HEIGHT = 69
+            // BACK_HEIGHT_OFFSET = 10
+            // So frontHeight = 79 gives adjustedHeight = 69
+            assertDoesNotThrow(() -> calculator.drawerBackHeight(79));
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {78, 70, 50, 0})
+        void drawerBackHeight_withTooShortHeight_shouldThrowException(int frontHeight) {
+            // Act & Assert
+            assertThrows(DrawerCalculationException.class,
+                    () -> calculator.drawerBackHeight(frontHeight));
+        }
     }
 
-    @Test
-    void calcDrawers_drawerBoardsShouldHaveCorrectMaterial() {
-      // Arrange
-      BoardCalculationContext context = createTestContext(400, 600, 150);
+    @Nested
+    class CalcDrawers {
 
-      // Act
-      calculator.calcDrawers(context);
+        @Test
+        void calcDrawers_shouldAddBoardsToContext() {
+            // Arrange
+            BoardCalculationContext context = createTestContext(400, 600, 150);
 
-      // Assert - only check drawer boards (not front boards)
-      List<BoardDto> drawerBoards = context.resultBoardList().stream()
-          .filter(b -> "BASE_DRAWER_NAME".equals(b.getBoardName())
-              || "BACK_DRAWER_NAME".equals(b.getBoardName()))
-          .toList();
+            // Act
+            calculator.calcDrawers(context);
 
-      for (BoardDto board : drawerBoards) {
-        assertEquals("CHIPBOARD", board.getMaterial(),
-            "Drawer board " + board.getBoardName() + " should be CHIPBOARD");
-      }
+            // Assert
+            List<BoardDto> boards = context.resultBoardList();
+            assertAll(
+                    () -> assertNotNull(boards),
+                    () -> assertTrue(boards.size() >= 2, "Should add at least base and back boards")
+            );
+        }
+
+        @Test
+        void calcDrawers_shouldAddComponentsForEachDrawer() {
+            // Arrange
+            BoardCalculationContext context = createTestContext(400, 600, 150);
+
+            // Act
+            calculator.calcDrawers(context);
+
+            // Assert
+            List<ComponentDto> components = context.componentList();
+            assertAll(
+                    () -> assertNotNull(components),
+                    () -> assertEquals(1, components.size(), "Should add one component per drawer front")
+            );
+        }
+
+        @Test
+        void calcDrawers_drawerBoardsShouldHaveCorrectMaterial() {
+            // Arrange
+            BoardCalculationContext context = createTestContext(400, 600, 150);
+
+            // Act
+            calculator.calcDrawers(context);
+
+            // Assert - only check drawer boards (not front boards)
+            List<BoardDto> drawerBoards = context.resultBoardList().stream()
+                    .filter(b -> "BASE_DRAWER_NAME".equals(b.getBoardName())
+                            || "BACK_DRAWER_NAME".equals(b.getBoardName()))
+                    .toList();
+
+            for (BoardDto board : drawerBoards) {
+                assertEquals("CHIPBOARD", board.getMaterial(),
+                        "Drawer board " + board.getBoardName() + " should be CHIPBOARD");
+            }
+        }
+
+        @Test
+        void calcDrawers_baseBoardShouldHaveCorrectDimensions() {
+            // Arrange
+            int internalDepth = 400;
+            int internalWidth = 600;
+            BoardCalculationContext context = createTestContext(internalDepth, internalWidth, 150);
+
+            // Act
+            calculator.calcDrawers(context);
+
+            // Assert
+            BoardDto baseBoard = context.resultBoardList().stream()
+                    .filter(b -> "BASE_DRAWER_NAME".equals(b.getBoardName()))
+                    .findFirst()
+                    .orElseThrow();
+
+            // BASE_X_OFFSET = 75, BASE_Y_OFFSET = 24
+            // drawerSlideLength for depth 400 (adjusted 397) -> 350
+            assertAll(
+                    () -> assertEquals(internalWidth - 75, baseBoard.getSideX()),
+                    () -> assertEquals(350 - 24, baseBoard.getSideY())
+            );
+        }
+
+        @Test
+        void calcDrawers_backBoardShouldHaveCorrectDimensions() {
+            // Arrange
+            int internalDepth = 400;
+            int internalWidth = 600;
+            int frontHeight = 150;
+            BoardCalculationContext context = createTestContext(internalDepth, internalWidth, frontHeight);
+
+            // Act
+            calculator.calcDrawers(context);
+
+            // Assert
+            BoardDto backBoard = context.resultBoardList().stream()
+                    .filter(b -> "BACK_DRAWER_NAME".equals(b.getBoardName()))
+                    .findFirst()
+                    .orElseThrow();
+
+            // BACK_X_OFFSET = 87
+            assertAll(
+                    () -> assertEquals(internalWidth - 87, backBoard.getSideX()),
+                    () -> assertEquals(calculator.drawerBackHeight(frontHeight), backBoard.getSideY())
+            );
+        }
+
+        @Test
+        void calcDrawers_drawerBoardsShouldHaveThinBoardThickness() {
+            // Arrange
+            BoardCalculationContext context = createTestContext(400, 600, 150);
+
+            // Act
+            calculator.calcDrawers(context);
+
+            // Assert - Antaro drawer boards use 16mm (THIN_BOARD_THICKNESS), not front boards
+            List<BoardDto> drawerBoards = context.resultBoardList().stream()
+                    .filter(b -> "BASE_DRAWER_NAME".equals(b.getBoardName())
+                            || "BACK_DRAWER_NAME".equals(b.getBoardName()))
+                    .toList();
+
+            for (BoardDto board : drawerBoards) {
+                assertEquals(16, board.getBoardThickness(),
+                        "Antaro drawer board " + board.getBoardName() + " should use 16mm thickness");
+            }
+        }
     }
 
-    @Test
-    void calcDrawers_baseBoardShouldHaveCorrectDimensions() {
-      // Arrange
-      int internalDepth = 400;
-      int internalWidth = 600;
-      BoardCalculationContext context = createTestContext(internalDepth, internalWidth, 150);
+    private BoardCalculationContext createTestContext(int internalDepth, int internalWidth, int frontHeight) {
+        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
+        when(boardCalculator.internalDepth(any())).thenReturn(internalDepth);
+        when(boardCalculator.internalWidth(any())).thenReturn(internalWidth);
+        when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(internalWidth - 4);
 
-      // Act
-      calculator.calcDrawers(context);
+        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+        when(priceFacade.getPrice(any(BoardPriceKey.class)))
+                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
+        when(priceFacade.getPrice(any(ComponentPriceKey.class)))
+                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
 
-      // Assert
-      BoardDto baseBoard = context.resultBoardList().stream()
-          .filter(b -> "BASE_DRAWER_NAME".equals(b.getBoardName()))
-          .findFirst()
-          .orElseThrow();
+        List<DrawerFrontDetail> frontDetails = List.of(
+                DrawerFrontDetail.builder().height(frontHeight).name("Front1").build()
+        );
 
-      // BASE_X_OFFSET = 75, BASE_Y_OFFSET = 24
-      // drawerSlideLength for depth 400 (adjusted 397) -> 350
-      assertAll(
-          () -> assertEquals(internalWidth - 75, baseBoard.getSideX()),
-          () -> assertEquals(350 - 24, baseBoard.getSideY())
-      );
+        DrawerRequest drawerRequest = DrawerRequest.builder()
+                .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                .drawerQuantity(1)
+                .drawerFrontDetails(frontDetails)
+                .build();
+
+        MaterialRequest materialRequest = MaterialRequest.builder()
+                .boxMaterial("CHIPBOARD")
+                .boxBoardThickness(18)
+                .boxColor("WHITE")
+                .boxVeneerColor("oak")
+                .frontMaterial("MDF")
+                .frontBoardThickness(18)
+                .frontColor("WHITE")
+                .build();
+
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .drawerRequest(drawerRequest)
+                .materialRequest(materialRequest)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .build();
+
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceFacade)
+                .boardCalculator(boardCalculator)
+                .componentCatalogService(mock(ComponentCatalogService.class))
+                .build();
     }
-
-    @Test
-    void calcDrawers_backBoardShouldHaveCorrectDimensions() {
-      // Arrange
-      int internalDepth = 400;
-      int internalWidth = 600;
-      int frontHeight = 150;
-      BoardCalculationContext context = createTestContext(internalDepth, internalWidth, frontHeight);
-
-      // Act
-      calculator.calcDrawers(context);
-
-      // Assert
-      BoardDto backBoard = context.resultBoardList().stream()
-          .filter(b -> "BACK_DRAWER_NAME".equals(b.getBoardName()))
-          .findFirst()
-          .orElseThrow();
-
-      // BACK_X_OFFSET = 87
-      assertAll(
-          () -> assertEquals(internalWidth - 87, backBoard.getSideX()),
-          () -> assertEquals(calculator.drawerBackHeight(frontHeight), backBoard.getSideY())
-      );
-    }
-
-    @Test
-    void calcDrawers_drawerBoardsShouldHaveThinBoardThickness() {
-      // Arrange
-      BoardCalculationContext context = createTestContext(400, 600, 150);
-
-      // Act
-      calculator.calcDrawers(context);
-
-      // Assert - Antaro drawer boards use 16mm (THIN_BOARD_THICKNESS), not front boards
-      List<BoardDto> drawerBoards = context.resultBoardList().stream()
-          .filter(b -> "BASE_DRAWER_NAME".equals(b.getBoardName())
-              || "BACK_DRAWER_NAME".equals(b.getBoardName()))
-          .toList();
-
-      for (BoardDto board : drawerBoards) {
-        assertEquals(16, board.getBoardThickness(),
-            "Antaro drawer board " + board.getBoardName() + " should use 16mm thickness");
-      }
-    }
-  }
-
-  private BoardCalculationContext createTestContext(int internalDepth, int internalWidth, int frontHeight) {
-    CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
-    when(boardCalculator.internalDepth(any())).thenReturn(internalDepth);
-    when(boardCalculator.internalWidth(any())).thenReturn(internalWidth);
-    when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(internalWidth - 4);
-
-    PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
-    when(priceFacade.getPrice(any(BoardPriceKey.class)))
-        .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
-    when(priceFacade.getPrice(any(ComponentPriceKey.class)))
-        .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
-
-    List<DrawerFrontDetail> frontDetails = List.of(
-        DrawerFrontDetail.builder().height(frontHeight).name("Front1").build()
-    );
-
-    DrawerRequest drawerRequest = DrawerRequest.builder()
-        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-        .drawerQuantity(1)
-        .drawerFrontDetails(frontDetails)
-        .build();
-
-    MaterialRequest materialRequest = MaterialRequest.builder()
-        .boxMaterial("CHIPBOARD")
-        .boxBoardThickness(18)
-        .boxColor("WHITE")
-        .boxVeneerColor("oak")
-        .frontMaterial("MDF")
-        .frontBoardThickness(18)
-        .frontColor("WHITE")
-        .build();
-
-    CabinetRequest cabinetRequest = CabinetRequest.builder()
-        .drawerRequest(drawerRequest)
-        .materialRequest(materialRequest)
-        .height(720)
-        .width(600)
-        .depth(560)
-        .build();
-
-    return BoardCalculationContext.builder()
-        .cabinetRequest(cabinetRequest)
-        .resultBoardList(new ArrayList<>())
-        .componentList(new ArrayList<>())
-        .priceCatalogFacade(priceFacade)
-        .boardCalculator(boardCalculator)
-        .componentCatalogService(mock(ComponentCatalogService.class))
-        .build();
-  }
 }

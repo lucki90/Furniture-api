@@ -107,7 +107,7 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
 
         // Set default shelf quantity for DOOR and OPEN_SHELF segments
         if ((segmentType == SegmentTypeEnum.DOOR || segmentType == SegmentTypeEnum.OPEN_SHELF)
-            && segment.getShelfQuantity() == null) {
+                && segment.getShelfQuantity() == null) {
             segment.setShelfQuantity(0);
         }
     }
@@ -116,21 +116,21 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
         DrawerRequest existingDrawerRequest = segment.getDrawerRequest();
 
         int drawerQuantity = (existingDrawerRequest != null && existingDrawerRequest.getDrawerQuantity() > 0)
-            ? existingDrawerRequest.getDrawerQuantity()
-            : DEFAULT_DRAWER_QUANTITY;
+                ? existingDrawerRequest.getDrawerQuantity()
+                : DEFAULT_DRAWER_QUANTITY;
 
         DrawerModelEnum drawerModel = (existingDrawerRequest != null && existingDrawerRequest.getDrawerModel() != null)
-            ? existingDrawerRequest.getDrawerModel()
-            : DrawerModelEnum.ANTARO_TANDEMBOX;
+                ? existingDrawerRequest.getDrawerModel()
+                : DrawerModelEnum.ANTARO_TANDEMBOX;
 
         boolean drawerBaseHdf = existingDrawerRequest != null && existingDrawerRequest.isDrawerBaseHdf();
 
         segment.setDrawerRequest(DrawerRequest.builder()
-            .drawerQuantity(drawerQuantity)
-            .drawerModel(drawerModel)
-            .drawerBaseHdf(drawerBaseHdf)
-            .drawerFrontDetails(null) // equal height drawers
-            .build());
+                .drawerQuantity(drawerQuantity)
+                .drawerModel(drawerModel)
+                .drawerBaseHdf(drawerBaseHdf)
+                .drawerFrontDetails(null) // equal height drawers
+                .build());
     }
 
     private FrontTypeEnum getDefaultFrontType(SegmentTypeEnum segmentType) {

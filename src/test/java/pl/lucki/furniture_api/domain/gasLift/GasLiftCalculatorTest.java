@@ -18,29 +18,29 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.
 @ExtendWith(MockitoExtension.class)
 class GasLiftCalculatorTest {
 
-  @Mock
-  private DomainConfigService domainConfigService;
+    @Mock
+    private DomainConfigService domainConfigService;
 
-  @Mock
-  private ComponentCatalogService componentCatalogService;
+    @Mock
+    private ComponentCatalogService componentCatalogService;
 
-  private GasLiftCalculator gasLiftCalculator;
+    private GasLiftCalculator gasLiftCalculator;
 
-  @BeforeEach
-  void setUp() {
-    gasLiftCalculator = new GasLiftCalculator(domainConfigService, componentCatalogService);
-  }
+    @BeforeEach
+    void setUp() {
+        gasLiftCalculator = new GasLiftCalculator(domainConfigService, componentCatalogService);
+    }
 
-  @Test
-  void getGTVColumn() {
-    int h = 400;
-    int w = 400;
+    @Test
+    void getGTVColumn() {
+        int h = 400;
+        int w = 400;
 
-    when(domainConfigService.findGasLift("GTV", h, w))
-        .thenReturn(Optional.of(new GasLiftResult(2, 50)));
+        when(domainConfigService.findGasLift("GTV", h, w))
+                .thenReturn(Optional.of(new GasLiftResult(2, 50)));
 
-    LiftComponent old = gasLiftCalculator.calcGTV(h, w);
+        LiftComponent old = gasLiftCalculator.calcGTV(h, w);
 
-    assertEquals("50N", old.getForce());
-  }
+        assertEquals("50N", old.getForce());
+    }
 }

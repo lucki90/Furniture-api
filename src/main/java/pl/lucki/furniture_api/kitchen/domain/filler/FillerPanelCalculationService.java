@@ -14,8 +14,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.FillerPanelRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 
 /**
- * Serwis kalkulacji blend (paneli wypełniających).
- * Oblicza materiał, cięcie i oklejiny dla blend.
+ * Serwis kalkulacji blend (paneli wypełniających). Oblicza materiał, cięcie i oklejiny dla blend.
  */
 @Slf4j
 @Service

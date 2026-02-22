@@ -10,8 +10,8 @@ import pl.lucki.furniture_api.domain.job.model.JobDto;
 @SuperBuilder(toBuilder = true)
 public class MillingDto extends JobDto {
 
-  @Override
-  public JobDto copy() {
-    return this.toBuilder().build();
-  }
+    @Override
+    public JobDto copy() {
+        return this.toBuilder().build();
+    }
 }

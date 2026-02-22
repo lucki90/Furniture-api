@@ -18,25 +18,25 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class JobVariantCreateRequest {
 
-  @NotNull(message = "Job ID is required")
-  private Long jobId;
+    @NotNull(message = "Job ID is required")
+    private Long jobId;
 
-  @NotBlank(message = "Variant code is required")
-  @Size(max = 100, message = "Variant code must be at most 100 characters")
-  private String variantCode;
+    @NotBlank(message = "Variant code is required")
+    @Size(max = 100, message = "Variant code must be at most 100 characters")
+    private String variantCode;
 
-  @NotBlank(message = "Unit is required")
-  @Size(max = 50, message = "Unit must be at most 50 characters")
-  private String unit;
+    @NotBlank(message = "Unit is required")
+    @Size(max = 50, message = "Unit must be at most 50 characters")
+    private String unit;
 
-  private Long materialId;
+    private Long materialId;
 
-  @Min(value = 1, message = "Thickness threshold must be at least 1 mm")
-  private Integer thicknessThresholdMm;
+    @Min(value = 1, message = "Thickness threshold must be at least 1 mm")
+    private Integer thicknessThresholdMm;
 
-  @NotNull(message = "Price entry ID is required")
-  private Long priceEntryId;
+    @NotNull(message = "Price entry ID is required")
+    private Long priceEntryId;
 
-  @Size(max = 255, message = "Translation key must be at most 255 characters")
-  private String translationKey;
+    @Size(max = 255, message = "Translation key must be at most 255 characters")
+    private String translationKey;
 }

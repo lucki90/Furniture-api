@@ -17,19 +17,19 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 @RequiredArgsConstructor
 public class DrawerCalcFactory {
 
-  private final DomainConfigService domainConfigService;
+    private final DomainConfigService domainConfigService;
 
-  /**
-   * Creates a drawer calculator for the specified drawer model.
-   *
-   * @param drawerModel the drawer model enum
-   * @return the appropriate drawer calculator
-   * @throws IllegalArgumentException if the drawer model is not supported
-   */
-  public DrawerCalcInterface createCalculator(DrawerModelEnum drawerModel) {
-    return switch (drawerModel) {
-      case ANTARO_TANDEMBOX -> new AntaroBlumDrawerCalc(domainConfigService);
-      case SEVROLL_BALL -> new BallSlideSevrollDrawerCalc(domainConfigService);
-    };
-  }
+    /**
+     * Creates a drawer calculator for the specified drawer model.
+     *
+     * @param drawerModel the drawer model enum
+     * @return the appropriate drawer calculator
+     * @throws IllegalArgumentException if the drawer model is not supported
+     */
+    public DrawerCalcInterface createCalculator(DrawerModelEnum drawerModel) {
+        return switch (drawerModel) {
+            case ANTARO_TANDEMBOX -> new AntaroBlumDrawerCalc(domainConfigService);
+            case SEVROLL_BALL -> new BallSlideSevrollDrawerCalc(domainConfigService);
+        };
+    }
 }

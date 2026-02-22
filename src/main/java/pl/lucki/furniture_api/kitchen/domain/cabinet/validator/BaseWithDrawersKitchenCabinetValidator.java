@@ -23,101 +23,101 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 @Component
 public class BaseWithDrawersKitchenCabinetValidator implements KitchenCabinetValidator {
 
-  // Height constraints (including counter top and base)
-  private static final int HEIGHT_MIN = 820;
-  private static final int HEIGHT_MAX = 870;
+    // Height constraints (including counter top and base)
+    private static final int HEIGHT_MIN = 820;
+    private static final int HEIGHT_MAX = 870;
 
-  // Width constraints - drawer cabinets typically 300-600mm
-  private static final int WIDTH_MIN = 300;
-  private static final int WIDTH_MAX = 600;
-  private static final int WIDTH_STEP = 50;
+    // Width constraints - drawer cabinets typically 300-600mm
+    private static final int WIDTH_MIN = 300;
+    private static final int WIDTH_MAX = 600;
+    private static final int WIDTH_STEP = 50;
 
-  // Depth constraints
-  private static final int DEPTH_MIN = 500;
-  private static final int DEPTH_MAX = 560;
+    // Depth constraints
+    private static final int DEPTH_MIN = 500;
+    private static final int DEPTH_MAX = 560;
 
-  // Drawer constraints
-  private static final int DRAWER_Q_MIN = 2;
-  private static final int DRAWER_Q_MAX = 6;
+    // Drawer constraints
+    private static final int DRAWER_Q_MIN = 2;
+    private static final int DRAWER_Q_MAX = 6;
 
-  // Error messages
-  private static final String REQ_NULL = "Request must not be null|request=null";
-  private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
-  private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-  private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 300, 350, 400)|width=%s";
-  private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
-  private static final String MSG_DRAWER_Q = "Drawer quantity must be between %d and %d|drawerQuantity=%s";
-  private static final String MSG_DRAWER_MODEL_NULL = "Drawer model must be specified|drawerModel=null";
-  private static final String MSG_DRAWER_REQUEST_NULL = "Drawer request must not be null|drawerRequest=null";
-  private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
-  private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
+    // Error messages
+    private static final String REQ_NULL = "Request must not be null|request=null";
+    private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
+    private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
+    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 300, 350, 400)|width=%s";
+    private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
+    private static final String MSG_DRAWER_Q = "Drawer quantity must be between %d and %d|drawerQuantity=%s";
+    private static final String MSG_DRAWER_MODEL_NULL = "Drawer model must be specified|drawerModel=null";
+    private static final String MSG_DRAWER_REQUEST_NULL = "Drawer request must not be null|drawerRequest=null";
+    private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
+    private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
 
-  @Override
-  public void validate(CabinetRequest request, List<String> errors) {
-    if (request == null) {
-      errors.add(REQ_NULL);
-      throw new KitchenServiceValidationException(errors);
+    @Override
+    public void validate(CabinetRequest request, List<String> errors) {
+        if (request == null) {
+            errors.add(REQ_NULL);
+            throw new KitchenServiceValidationException(errors);
+        }
+
+        validateHeight(request, errors);
+        validateWidth(request, errors);
+        validateDepth(request, errors);
+        validateDrawers(request, errors);
+        validateVarnishedFront(request, errors);
+
+        if (!errors.isEmpty()) {
+            throw new KitchenServiceValidationException(errors);
+        }
     }
 
-    validateHeight(request, errors);
-    validateWidth(request, errors);
-    validateDepth(request, errors);
-    validateDrawers(request, errors);
-    validateVarnishedFront(request, errors);
+    private void validateDrawers(CabinetRequest request, List<String> errors) {
+        DrawerRequest drawerRequest = request.getDrawerRequest();
 
-    if (!errors.isEmpty()) {
-      throw new KitchenServiceValidationException(errors);
-    }
-  }
+        if (drawerRequest == null) {
+            errors.add(MSG_DRAWER_REQUEST_NULL);
+            return;
+        }
 
-  private void validateDrawers(CabinetRequest request, List<String> errors) {
-    DrawerRequest drawerRequest = request.getDrawerRequest();
+        if (drawerRequest.getDrawerModel() == null) {
+            errors.add(MSG_DRAWER_MODEL_NULL);
+        }
 
-    if (drawerRequest == null) {
-      errors.add(MSG_DRAWER_REQUEST_NULL);
-      return;
-    }
-
-    if (drawerRequest.getDrawerModel() == null) {
-      errors.add(MSG_DRAWER_MODEL_NULL);
+        int drawerQuantity = drawerRequest.getDrawerQuantity();
+        if (drawerQuantity < DRAWER_Q_MIN || drawerQuantity > DRAWER_Q_MAX) {
+            errors.add(String.format(MSG_DRAWER_Q, DRAWER_Q_MIN, DRAWER_Q_MAX, drawerQuantity));
+        }
     }
 
-    int drawerQuantity = drawerRequest.getDrawerQuantity();
-    if (drawerQuantity < DRAWER_Q_MIN || drawerQuantity > DRAWER_Q_MAX) {
-      errors.add(String.format(MSG_DRAWER_Q, DRAWER_Q_MIN, DRAWER_Q_MAX, drawerQuantity));
+    private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
+        if (request.isVarnishedFront()) {
+            if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
+                errors.add(MSG_FRONT_MATERIAL_NULL);
+            } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
+                errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
+            }
+        }
     }
-  }
 
-  private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
-    if (request.isVarnishedFront()) {
-      if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
-        errors.add(MSG_FRONT_MATERIAL_NULL);
-      } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
-        errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
-      }
+    private static void validateDepth(CabinetRequest request, List<String> errors) {
+        int depth = request.getDepth();
+        if (depth < DEPTH_MIN || depth > DEPTH_MAX) {
+            errors.add(String.format(MSG_DEPTH, DEPTH_MIN, DEPTH_MAX, depth));
+        }
     }
-  }
 
-  private static void validateDepth(CabinetRequest request, List<String> errors) {
-    int depth = request.getDepth();
-    if (depth < DEPTH_MIN || depth > DEPTH_MAX) {
-      errors.add(String.format(MSG_DEPTH, DEPTH_MIN, DEPTH_MAX, depth));
+    private static void validateWidth(CabinetRequest request, List<String> errors) {
+        int width = request.getWidth();
+        if (width < WIDTH_MIN || width > WIDTH_MAX) {
+            errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
+        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
+            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
+        }
     }
-  }
 
-  private static void validateWidth(CabinetRequest request, List<String> errors) {
-    int width = request.getWidth();
-    if (width < WIDTH_MIN || width > WIDTH_MAX) {
-      errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-    } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-      errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
+    private static void validateHeight(CabinetRequest request, List<String> errors) {
+        int height = request.getHeight();
+        if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
+            errors.add(String.format(MSG_HEIGHT, HEIGHT_MIN, HEIGHT_MAX, height));
+        }
     }
-  }
-
-  private static void validateHeight(CabinetRequest request, List<String> errors) {
-    int height = request.getHeight();
-    if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
-      errors.add(String.format(MSG_HEIGHT, HEIGHT_MIN, HEIGHT_MAX, height));
-    }
-  }
 }

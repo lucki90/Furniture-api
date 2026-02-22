@@ -18,15 +18,16 @@ import pl.lucki.furniture_api.domain.document.excel.ExcelDocService;
 @RequiredArgsConstructor
 public class PrintDocController {
 
-  private final ExcelDocService docService;
+    private final ExcelDocService docService;
 
-  @PostMapping("/excel")
-  public ResponseEntity<ByteArrayResource> downloadExcel(@RequestBody List<ExcelRowRequest> data) {
-    byte[] excelBytes = docService.generateExcel(data);
+    @PostMapping("/excel")
+    public ResponseEntity<ByteArrayResource> downloadExcel(@RequestBody List<ExcelRowRequest> data) {
+        byte[] excelBytes = docService.generateExcel(data);
 
-    return ResponseEntity.ok()
-        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=szafka.xlsx")
-        .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-        .body(new ByteArrayResource(excelBytes));
-  }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=szafka.xlsx")
+                .contentType(
+                        MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(new ByteArrayResource(excelBytes));
+    }
 }

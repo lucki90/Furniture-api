@@ -11,8 +11,7 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 
 /**
- * Podsumowanie pojedynczej szafki w projekcie.
- * Zawiera pozycję, wymiary, szczegóły kalkulacji i koszty.
+ * Podsumowanie pojedynczej szafki w projekcie. Zawiera pozycję, wymiary, szczegóły kalkulacji i koszty.
  */
 @Data
 @Builder
@@ -20,66 +19,66 @@ import pl.lucki.furniture_api.domain.job.model.JobDto;
 @AllArgsConstructor
 public class CabinetSummary {
 
-  // ============ Identyfikacja ============
+    // ============ Identyfikacja ============
 
-  /**
-   * ID szafki (z requestu).
-   */
-  private String cabinetId;
+    /**
+     * ID szafki (z requestu).
+     */
+    private String cabinetId;
 
-  /**
-   * Typ szafki kuchennej.
-   */
-  private String kitchenCabinetType;
+    /**
+     * Typ szafki kuchennej.
+     */
+    private String kitchenCabinetType;
 
-  // ============ Pozycja i wymiary ============
+    // ============ Pozycja i wymiary ============
 
-  /**
-   * Pozycja X od lewej krawędzi ściany (w mm).
-   */
-  private int positionX;
+    /**
+     * Pozycja X od lewej krawędzi ściany (w mm).
+     */
+    private int positionX;
 
-  /**
-   * Pozycja Y od podłogi (w mm).
-   */
-  private int positionY;
+    /**
+     * Pozycja Y od podłogi (w mm).
+     */
+    private int positionY;
 
-  /**
-   * Szerokość szafki (w mm).
-   */
-  private int width;
+    /**
+     * Szerokość szafki (w mm).
+     */
+    private int width;
 
-  /**
-   * Wysokość szafki (w mm).
-   */
-  private int height;
+    /**
+     * Wysokość szafki (w mm).
+     */
+    private int height;
 
-  /**
-   * Głębokość szafki (w mm).
-   */
-  private int depth;
+    /**
+     * Głębokość szafki (w mm).
+     */
+    private int depth;
 
-  // ============ Szczegóły kalkulacji ============
+    // ============ Szczegóły kalkulacji ============
 
-  /**
-   * Deski do rozcięcia.
-   */
-  private Set<BoardDto> boards;
+    /**
+     * Deski do rozcięcia.
+     */
+    private Set<BoardDto> boards;
 
-  /**
-   * Komponenty (zawiasy, prowadnice, itp.).
-   */
-  private Set<ComponentDto> components;
+    /**
+     * Komponenty (zawiasy, prowadnice, itp.).
+     */
+    private Set<ComponentDto> components;
 
-  /**
-   * Prace (cięcie, montaż, itp.).
-   */
-  private Set<JobDto> jobs;
+    /**
+     * Prace (cięcie, montaż, itp.).
+     */
+    private Set<JobDto> jobs;
 
-  // ============ Koszty ============
+    // ============ Koszty ============
 
-  private BigDecimal boardCost;
-  private BigDecimal componentCost;
-  private BigDecimal jobCost;
-  private BigDecimal totalCost;
+    private BigDecimal boardCost;
+    private BigDecimal componentCost;
+    private BigDecimal jobCost;
+    private BigDecimal totalCost;
 }

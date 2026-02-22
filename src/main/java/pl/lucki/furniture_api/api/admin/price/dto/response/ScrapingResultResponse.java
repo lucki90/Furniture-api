@@ -16,12 +16,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ScrapingResultResponse {
 
-  private Long priceEntryId;
-  private String priceEntryName;
-  private boolean success;
-  private BigDecimal previousPrice;
-  private BigDecimal newPrice;
-  private BigDecimal priceDifference;
-  private String errorMessage;
-  private LocalDateTime scrapedAt;
+    private Long priceEntryId;
+    private String priceEntryName;
+    private boolean success;
+    private BigDecimal previousPrice;
+    private BigDecimal newPrice;
+    private BigDecimal priceDifference;
+    private String errorMessage;
+    private LocalDateTime scrapedAt;
 }

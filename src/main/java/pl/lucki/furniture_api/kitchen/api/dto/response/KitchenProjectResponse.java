@@ -8,8 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Odpowiedź z kalkulacji całego projektu kuchni.
- * Zawiera layout szafek oraz podsumowanie kosztów.
+ * Odpowiedź z kalkulacji całego projektu kuchni. Zawiera layout szafek oraz podsumowanie kosztów.
  */
 @Data
 @Builder
@@ -17,64 +16,64 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class KitchenProjectResponse {
 
-  // ============ Layout ============
+    // ============ Layout ============
 
-  /**
-   * Wymiary ściany.
-   */
-  private WallSummary wall;
+    /**
+     * Wymiary ściany.
+     */
+    private WallSummary wall;
 
-  /**
-   * Lista szafek z pozycjami i kosztami.
-   */
-  private List<CabinetSummary> cabinets;
+    /**
+     * Lista szafek z pozycjami i kosztami.
+     */
+    private List<CabinetSummary> cabinets;
 
-  // ============ Podsumowanie layoutu ============
+    // ============ Podsumowanie layoutu ============
 
-  /**
-   * Użyta szerokość na ścianie (suma szerokości szafek dolnych).
-   */
-  private int usedWidthBottom;
+    /**
+     * Użyta szerokość na ścianie (suma szerokości szafek dolnych).
+     */
+    private int usedWidthBottom;
 
-  /**
-   * Pozostała szerokość na ścianie (dla szafek dolnych).
-   */
-  private int remainingWidthBottom;
+    /**
+     * Pozostała szerokość na ścianie (dla szafek dolnych).
+     */
+    private int remainingWidthBottom;
 
-  /**
-   * Użyta szerokość dla szafek górnych.
-   */
-  private int usedWidthTop;
+    /**
+     * Użyta szerokość dla szafek górnych.
+     */
+    private int usedWidthTop;
 
-  /**
-   * Pozostała szerokość dla szafek górnych.
-   */
-  private int remainingWidthTop;
+    /**
+     * Pozostała szerokość dla szafek górnych.
+     */
+    private int remainingWidthTop;
 
-  /**
-   * Czy wszystkie szafki mieszczą się na ścianie.
-   */
-  private boolean fits;
+    /**
+     * Czy wszystkie szafki mieszczą się na ścianie.
+     */
+    private boolean fits;
 
-  // ============ Podsumowanie kosztów ============
+    // ============ Podsumowanie kosztów ============
 
-  /**
-   * Suma kosztów wszystkich desek.
-   */
-  private BigDecimal totalBoardCost;
+    /**
+     * Suma kosztów wszystkich desek.
+     */
+    private BigDecimal totalBoardCost;
 
-  /**
-   * Suma kosztów wszystkich komponentów.
-   */
-  private BigDecimal totalComponentCost;
+    /**
+     * Suma kosztów wszystkich komponentów.
+     */
+    private BigDecimal totalComponentCost;
 
-  /**
-   * Suma kosztów wszystkich prac.
-   */
-  private BigDecimal totalJobCost;
+    /**
+     * Suma kosztów wszystkich prac.
+     */
+    private BigDecimal totalJobCost;
 
-  /**
-   * Całkowity koszt projektu.
-   */
-  private BigDecimal totalProjectCost;
+    /**
+     * Całkowity koszt projektu.
+     */
+    private BigDecimal totalProjectCost;
 }

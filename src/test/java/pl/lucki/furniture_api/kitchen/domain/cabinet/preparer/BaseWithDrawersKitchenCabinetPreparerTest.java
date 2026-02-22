@@ -26,25 +26,25 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
 
     private CabinetRequest createInputRequest(int height) {
         return CabinetRequest.builder()
-            .width(450)
-            .height(height)
-            .depth(530)
-            .materialRequest(MaterialRequest.builder().build())
-            .build();
+                .width(450)
+                .height(height)
+                .depth(530)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
     }
 
     private CabinetRequest createInputRequestWithDrawer(int height, int drawerQuantity, DrawerModelEnum model) {
         return CabinetRequest.builder()
-            .width(450)
-            .height(height)
-            .depth(530)
-            .materialRequest(MaterialRequest.builder().build())
-            .drawerRequest(DrawerRequest.builder()
-                .drawerQuantity(drawerQuantity)
-                .drawerModel(model)
-                .drawerBaseHdf(true)
-                .build())
-            .build();
+                .width(450)
+                .height(height)
+                .depth(530)
+                .materialRequest(MaterialRequest.builder().build())
+                .drawerRequest(DrawerRequest.builder()
+                        .drawerQuantity(drawerQuantity)
+                        .drawerModel(model)
+                        .drawerBaseHdf(true)
+                        .build())
+                .build();
     }
 
     @Nested
@@ -154,7 +154,7 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getShelfQuantity()).isZero();
         }
     }
 
@@ -181,7 +181,7 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getDrawerRequest().getDrawerModel())
-                .isEqualTo(DrawerModelEnum.ANTARO_TANDEMBOX);
+                    .isEqualTo(DrawerModelEnum.ANTARO_TANDEMBOX);
         }
 
         @Test
@@ -202,7 +202,7 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getDrawerRequest().getDrawerModel())
-                .isEqualTo(DrawerModelEnum.SEVROLL_BALL);
+                    .isEqualTo(DrawerModelEnum.SEVROLL_BALL);
         }
 
         @Test
@@ -238,7 +238,7 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getMaterialRequest().getBoxMaterial())
-                .isEqualTo(MaterialCode.BOARD_CHIPBOARD);
+                    .isEqualTo(MaterialCode.BOARD_CHIPBOARD);
         }
 
         @Test

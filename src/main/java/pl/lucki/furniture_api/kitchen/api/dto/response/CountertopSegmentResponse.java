@@ -10,11 +10,8 @@ import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 
 /**
- * Pojedynczy segment blatu.
- * Blat może być podzielony na segmenty gdy:
- * - Przekracza maksymalną długość (4100mm)
- * - Jest przerwany przez słupek (TALL_CABINET)
- * - Łączy się w narożniku z innym blatem
+ * Pojedynczy segment blatu. Blat może być podzielony na segmenty gdy: - Przekracza maksymalną długość (4100mm) - Jest
+ * przerwany przez słupek (TALL_CABINET) - Łączy się w narożniku z innym blatem
  */
 @Data
 @Builder
@@ -58,8 +55,7 @@ public class CountertopSegmentResponse {
     private int positionX;
 
     /**
-     * Pozycja Y segmentu (wysokość od podłogi w mm).
-     * Dla szafek dolnych: wysokość szafki - grubość blatu.
+     * Pozycja Y segmentu (wysokość od podłogi w mm). Dla szafek dolnych: wysokość szafki - grubość blatu.
      */
     private int positionY;
 
@@ -94,8 +90,8 @@ public class CountertopSegmentResponse {
     private CountertopEdgeType backEdgeType;
 
     /**
-     * Czy ten segment wymaga informacji dla użytkownika
-     * (np. gdy został automatycznie podzielony z powodu przekroczenia max. długości).
+     * Czy ten segment wymaga informacji dla użytkownika (np. gdy został automatycznie podzielony z powodu przekroczenia
+     * max. długości).
      */
     private boolean hasUserNotice;
 

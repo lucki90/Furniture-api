@@ -31,12 +31,12 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.kitchen.KitchenCabinetPlacementEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.kitchen.KitchenProjectEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.kitchen.KitchenWallEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.user.AppUserEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.kitchen.KitchenProjectRepository;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenWallEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
@@ -130,13 +130,13 @@ class KitchenProjectManagementServiceTest {
         void shouldCreateProjectWithMultipleWalls() {
             // given
             CreateKitchenProjectRequest multiWallRequest = CreateKitchenProjectRequest.builder()
-                .name("Multi Wall Kitchen")
-                .walls(List.of(
-                    createWallRequest(WallTypeEnum.MAIN, 3000),
-                    createWallRequest(WallTypeEnum.LEFT, 2000),
-                    createWallRequest(WallTypeEnum.RIGHT, 2000)
-                ))
-                .build();
+                    .name("Multi Wall Kitchen")
+                    .walls(List.of(
+                            createWallRequest(WallTypeEnum.MAIN, 3000),
+                            createWallRequest(WallTypeEnum.LEFT, 2000),
+                            createWallRequest(WallTypeEnum.RIGHT, 2000)
+                    ))
+                    .build();
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
@@ -166,8 +166,8 @@ class KitchenProjectManagementServiceTest {
 
             // when/then
             assertThatThrownBy(() -> managementService.createProject(createRequest, USER_ID))
-                .isInstanceOf(KitchenLayoutException.class)
-                .hasMessageContaining("User not found");
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("User not found");
 
             verify(projectRepository, never()).save(any());
         }
@@ -178,12 +178,12 @@ class KitchenProjectManagementServiceTest {
             // given
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doThrow(new KitchenLayoutException("Cabinets 'cab1' and 'cab2' overlap"))
-                .when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
+                    .when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
 
             // when/then
             assertThatThrownBy(() -> managementService.createProject(createRequest, USER_ID))
-                .isInstanceOf(KitchenLayoutException.class)
-                .hasMessageContaining("overlap");
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("overlap");
 
             verify(projectRepository, never()).save(any());
         }
@@ -193,16 +193,16 @@ class KitchenProjectManagementServiceTest {
         void shouldCreateProjectWithEmptyWalls() {
             // given
             CreateKitchenProjectRequest emptyWallRequest = CreateKitchenProjectRequest.builder()
-                .name("Empty Wall Kitchen")
-                .walls(List.of(
-                    ProjectWallRequest.builder()
-                        .wallType(WallTypeEnum.MAIN)
-                        .widthMm(3000)
-                        .heightMm(2400)
-                        .cabinets(Collections.emptyList())
-                        .build()
-                ))
-                .build();
+                    .name("Empty Wall Kitchen")
+                    .walls(List.of(
+                            ProjectWallRequest.builder()
+                                    .wallType(WallTypeEnum.MAIN)
+                                    .widthMm(3000)
+                                    .heightMm(2400)
+                                    .cabinets(Collections.emptyList())
+                                    .build()
+                    ))
+                    .build();
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
@@ -238,7 +238,7 @@ class KitchenProjectManagementServiceTest {
             KitchenProjectEntity project2 = createProjectEntity(101L, "Kitchen 2");
 
             when(projectRepository.findByOwnerIdAndIsActiveTrueOrderByCreatedAtDesc(USER_ID))
-                .thenReturn(List.of(project1, project2));
+                    .thenReturn(List.of(project1, project2));
 
             // when
             List<KitchenProjectListResponse> projects = managementService.getProjectsForUser(USER_ID);
@@ -254,7 +254,7 @@ class KitchenProjectManagementServiceTest {
         void shouldReturnEmptyListWhenNoProjects() {
             // given
             when(projectRepository.findByOwnerIdAndIsActiveTrueOrderByCreatedAtDesc(USER_ID))
-                .thenReturn(Collections.emptyList());
+                    .thenReturn(Collections.emptyList());
 
             // when
             List<KitchenProjectListResponse> projects = managementService.getProjectsForUser(USER_ID);
@@ -270,7 +270,7 @@ class KitchenProjectManagementServiceTest {
             KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
 
             when(projectRepository.findByIdWithWallsAndCabinets(PROJECT_ID))
-                .thenReturn(Optional.of(project));
+                    .thenReturn(Optional.of(project));
 
             // when
             KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID);
@@ -287,12 +287,12 @@ class KitchenProjectManagementServiceTest {
         void shouldThrowExceptionWhenProjectNotFound() {
             // given
             when(projectRepository.findByIdWithWallsAndCabinets(999L))
-                .thenReturn(Optional.empty());
+                    .thenReturn(Optional.empty());
 
             // when/then
             assertThatThrownBy(() -> managementService.getProjectById(999L))
-                .isInstanceOf(KitchenLayoutException.class)
-                .hasMessageContaining("Project not found");
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("Project not found");
         }
     }
 
@@ -308,14 +308,14 @@ class KitchenProjectManagementServiceTest {
             existingProject.setOwner(testUser);
 
             UpdateKitchenProjectRequest updateRequest = UpdateKitchenProjectRequest.builder()
-                .name("Updated Kitchen")
-                .description("Updated description")
-                .status(ProjectStatusEnum.OFFER_SENT)
-                .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
-                .build();
+                    .name("Updated Kitchen")
+                    .description("Updated description")
+                    .status(ProjectStatusEnum.OFFER_SENT)
+                    .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
+                    .build();
 
             when(projectRepository.findByIdWithWallsAndCabinets(PROJECT_ID))
-                .thenReturn(Optional.of(existingProject));
+                    .thenReturn(Optional.of(existingProject));
             doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
             when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
@@ -346,17 +346,17 @@ class KitchenProjectManagementServiceTest {
             existingProject.setOwner(otherUser);
 
             UpdateKitchenProjectRequest updateRequest = UpdateKitchenProjectRequest.builder()
-                .name("Updated Kitchen")
-                .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
-                .build();
+                    .name("Updated Kitchen")
+                    .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
+                    .build();
 
             when(projectRepository.findByIdWithWallsAndCabinets(PROJECT_ID))
-                .thenReturn(Optional.of(existingProject));
+                    .thenReturn(Optional.of(existingProject));
 
             // when/then
             assertThatThrownBy(() -> managementService.updateProject(PROJECT_ID, updateRequest, USER_ID))
-                .isInstanceOf(KitchenLayoutException.class)
-                .hasMessageContaining("Access denied");
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("Access denied");
         }
 
         @Test
@@ -364,17 +364,17 @@ class KitchenProjectManagementServiceTest {
         void shouldThrowExceptionWhenProjectNotFoundForUpdate() {
             // given
             UpdateKitchenProjectRequest updateRequest = UpdateKitchenProjectRequest.builder()
-                .name("Updated Kitchen")
-                .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
-                .build();
+                    .name("Updated Kitchen")
+                    .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
+                    .build();
 
             when(projectRepository.findByIdWithWallsAndCabinets(999L))
-                .thenReturn(Optional.empty());
+                    .thenReturn(Optional.empty());
 
             // when/then
             assertThatThrownBy(() -> managementService.updateProject(999L, updateRequest, USER_ID))
-                .isInstanceOf(KitchenLayoutException.class)
-                .hasMessageContaining("Project not found");
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("Project not found");
         }
     }
 
@@ -390,7 +390,7 @@ class KitchenProjectManagementServiceTest {
             existingProject.setOwner(testUser);
 
             when(projectRepository.findById(PROJECT_ID))
-                .thenReturn(Optional.of(existingProject));
+                    .thenReturn(Optional.of(existingProject));
             when(projectRepository.save(any())).thenReturn(existingProject);
 
             // when
@@ -412,12 +412,12 @@ class KitchenProjectManagementServiceTest {
             existingProject.setOwner(otherUser);
 
             when(projectRepository.findById(PROJECT_ID))
-                .thenReturn(Optional.of(existingProject));
+                    .thenReturn(Optional.of(existingProject));
 
             // when/then
             assertThatThrownBy(() -> managementService.deleteProject(PROJECT_ID, USER_ID))
-                .isInstanceOf(KitchenLayoutException.class)
-                .hasMessageContaining("Access denied");
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("Access denied");
 
             verify(projectRepository, never()).save(any());
         }
@@ -427,12 +427,12 @@ class KitchenProjectManagementServiceTest {
         void shouldThrowExceptionWhenProjectNotFoundForDelete() {
             // given
             when(projectRepository.findById(999L))
-                .thenReturn(Optional.empty());
+                    .thenReturn(Optional.empty());
 
             // when/then
             assertThatThrownBy(() -> managementService.deleteProject(999L, USER_ID))
-                .isInstanceOf(KitchenLayoutException.class)
-                .hasMessageContaining("Project not found");
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("Project not found");
         }
     }
 
@@ -450,78 +450,78 @@ class KitchenProjectManagementServiceTest {
 
     private CreateKitchenProjectRequest createValidProjectRequest() {
         return CreateKitchenProjectRequest.builder()
-            .name("Test Kitchen")
-            .description("Test kitchen project")
-            .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
-            .build();
+                .name("Test Kitchen")
+                .description("Test kitchen project")
+                .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
+                .build();
     }
 
     private ProjectWallRequest createWallRequest(WallTypeEnum wallType, int widthMm) {
         return ProjectWallRequest.builder()
-            .wallType(wallType)
-            .widthMm(widthMm)
-            .heightMm(2400)
-            .cabinets(List.of(createCabinetRequest("cab1", 0)))
-            .build();
+                .wallType(wallType)
+                .widthMm(widthMm)
+                .heightMm(2400)
+                .cabinets(List.of(createCabinetRequest("cab1", 0)))
+                .build();
     }
 
     private ProjectCabinetRequest createCabinetRequest(String cabinetId, int positionX) {
         return ProjectCabinetRequest.builder()
-            .cabinetId(cabinetId)
-            .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
-            .openingType(OpeningModelEnum.HANDLE)
-            .height(720)
-            .width(600)
-            .depth(560)
-            .positionX(positionX)
-            .positionY(0)
-            .shelfQuantity(1)
-            .varnishedFront(false)
-            .materialRequest(MaterialRequest.builder()
-                .boxMaterial("CHIPBOARD")
-                .boxBoardThickness(18)
-                .boxColor("WHITE")
-                .boxVeneerColor("WHITE")
-                .frontMaterial("MDF")
-                .frontBoardThickness(18)
-                .frontColor("WHITE")
-                .build())
-            .build();
+                .cabinetId(cabinetId)
+                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .openingType(OpeningModelEnum.HANDLE)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .positionX(positionX)
+                .positionY(0)
+                .shelfQuantity(1)
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder()
+                        .boxMaterial("CHIPBOARD")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxVeneerColor("WHITE")
+                        .frontMaterial("MDF")
+                        .frontBoardThickness(18)
+                        .frontColor("WHITE")
+                        .build())
+                .build();
     }
 
     private CabinetSummary createCabinetSummary() {
         return CabinetSummary.builder()
-            .cabinetId("cab1")
-            .kitchenCabinetType("BASE_ONE_DOOR")
-            .positionX(0)
-            .positionY(0)
-            .width(600)
-            .height(720)
-            .depth(560)
-            .boardCost(BigDecimal.valueOf(400))
-            .componentCost(BigDecimal.valueOf(200))
-            .jobCost(BigDecimal.valueOf(150))
-            .totalCost(BigDecimal.valueOf(750))
-            .boards(new HashSet<>())
-            .components(new HashSet<>())
-            .jobs(new HashSet<>())
-            .build();
+                .cabinetId("cab1")
+                .kitchenCabinetType("BASE_ONE_DOOR")
+                .positionX(0)
+                .positionY(0)
+                .width(600)
+                .height(720)
+                .depth(560)
+                .boardCost(BigDecimal.valueOf(400))
+                .componentCost(BigDecimal.valueOf(200))
+                .jobCost(BigDecimal.valueOf(150))
+                .totalCost(BigDecimal.valueOf(750))
+                .boards(new HashSet<>())
+                .components(new HashSet<>())
+                .jobs(new HashSet<>())
+                .build();
     }
 
     private KitchenProjectEntity createProjectEntity(Long id, String name) {
         KitchenProjectEntity project = KitchenProjectEntity.builder()
-            .id(id)
-            .name(name)
-            .status(ProjectStatusEnum.DRAFT)
-            .totalCost(BigDecimal.valueOf(1500))
-            .totalBoardsCost(BigDecimal.valueOf(800))
-            .totalComponentsCost(BigDecimal.valueOf(400))
-            .totalJobsCost(BigDecimal.valueOf(300))
-            .version(1)
-            .isActive(true)
-            .owner(testUser)
-            .walls(new HashSet<>())
-            .build();
+                .id(id)
+                .name(name)
+                .status(ProjectStatusEnum.DRAFT)
+                .totalCost(BigDecimal.valueOf(1500))
+                .totalBoardsCost(BigDecimal.valueOf(800))
+                .totalComponentsCost(BigDecimal.valueOf(400))
+                .totalJobsCost(BigDecimal.valueOf(300))
+                .version(1)
+                .isActive(true)
+                .owner(testUser)
+                .walls(new HashSet<>())
+                .build();
         project.setCreatedAt(LocalDateTime.now());
         project.setUpdatedAt(LocalDateTime.now());
         return project;
@@ -531,13 +531,13 @@ class KitchenProjectManagementServiceTest {
         KitchenProjectEntity project = createProjectEntity(PROJECT_ID, "Test Kitchen");
 
         KitchenWallEntity wall = KitchenWallEntity.builder()
-            .id(1L)
-            .wallType(WallTypeEnum.MAIN)
-            .widthMm(3000)
-            .heightMm(2400)
-            .wallCost(BigDecimal.valueOf(1500))
-            .cabinetPlacements(new HashSet<>())
-            .build();
+                .id(1L)
+                .wallType(WallTypeEnum.MAIN)
+                .widthMm(3000)
+                .heightMm(2400)
+                .wallCost(BigDecimal.valueOf(1500))
+                .cabinetPlacements(new HashSet<>())
+                .build();
 
         KitchenCabinetPlacementEntity cabinet1 = createCabinetPlacement(1L, 0);
         KitchenCabinetPlacementEntity cabinet2 = createCabinetPlacement(2L, 600);
@@ -551,24 +551,24 @@ class KitchenProjectManagementServiceTest {
 
     private KitchenCabinetPlacementEntity createCabinetPlacement(Long id, int positionX) {
         return KitchenCabinetPlacementEntity.builder()
-            .id(id)
-            .positionX(positionX)
-            .positionY(0)
-            .cabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
-            .widthMm(600)
-            .heightMm(720)
-            .depthMm(560)
-            .boxMaterialCode("CHIPBOARD")
-            .boxThicknessMm(18)
-            .boxColorCode("WHITE")
-            .frontMaterialCode("MDF")
-            .frontThicknessMm(18)
-            .frontColorCode("WHITE")
-            .boardsCost(BigDecimal.valueOf(400))
-            .componentsCost(BigDecimal.valueOf(200))
-            .jobsCost(BigDecimal.valueOf(150))
-            .totalCost(BigDecimal.valueOf(750))
-            .displayOrder(0)
-            .build();
+                .id(id)
+                .positionX(positionX)
+                .positionY(0)
+                .cabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .widthMm(600)
+                .heightMm(720)
+                .depthMm(560)
+                .boxMaterialCode("CHIPBOARD")
+                .boxThicknessMm(18)
+                .boxColorCode("WHITE")
+                .frontMaterialCode("MDF")
+                .frontThicknessMm(18)
+                .frontColorCode("WHITE")
+                .boardsCost(BigDecimal.valueOf(400))
+                .componentsCost(BigDecimal.valueOf(200))
+                .jobsCost(BigDecimal.valueOf(150))
+                .totalCost(BigDecimal.valueOf(750))
+                .displayOrder(0)
+                .build();
     }
 }

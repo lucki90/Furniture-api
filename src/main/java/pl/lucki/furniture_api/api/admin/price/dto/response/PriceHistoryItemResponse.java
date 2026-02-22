@@ -16,8 +16,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PriceHistoryItemResponse {
 
-  private Long id;
-  private BigDecimal price;
-  private String source;
-  private LocalDateTime recordedAt;
+    private Long id;
+    private BigDecimal price;
+    private String source;
+    private LocalDateTime recordedAt;
 }

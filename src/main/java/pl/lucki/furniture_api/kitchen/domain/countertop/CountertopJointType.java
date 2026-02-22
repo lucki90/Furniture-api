@@ -5,20 +5,19 @@ package pl.lucki.furniture_api.kitchen.domain.countertop;
  */
 public enum CountertopJointType {
     /**
-     * Łączenie na listewkę łączeniową aluminiową.
-     * Standardowe, widoczna listewka. Najprostsze i najtańsze.
+     * Łączenie na listewkę łączeniową aluminiową. Standardowe, widoczna listewka. Najprostsze i najtańsze.
      */
     ALUMINUM_STRIP,
 
     /**
-     * Łączenie na łyżwę (skos 45° lub trapez).
-     * Wymaga precyzyjnego cięcia, klejone na styk. Estetyczne, prawie niewidoczne.
+     * Łączenie na łyżwę (skos 45° lub trapez). Wymaga precyzyjnego cięcia, klejone na styk. Estetyczne, prawie
+     * niewidoczne.
      */
     MITER_JOINT,
 
     /**
-     * Łączenie bezszwowe (tylko dla compact/corian).
-     * Specjalistyczne klejenie, szlifowanie - efekt jednorodnej powierzchni.
+     * Łączenie bezszwowe (tylko dla compact/corian). Specjalistyczne klejenie, szlifowanie - efekt jednorodnej
+     * powierzchni.
      */
     SEAMLESS,
 

@@ -15,17 +15,18 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BulkPriceUpdateResponse {
 
-  private int totalRequested;
-  private int successfulUpdates;
-  private int failedUpdates;
-  private List<UpdateError> errors;
+    private int totalRequested;
+    private int successfulUpdates;
+    private int failedUpdates;
+    private List<UpdateError> errors;
 
-  @Data
-  @Builder
-  @NoArgsConstructor
-  @AllArgsConstructor
-  public static class UpdateError {
-    private Long priceEntryId;
-    private String message;
-  }
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UpdateError {
+
+        private Long priceEntryId;
+        private String message;
+    }
 }

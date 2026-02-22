@@ -8,89 +8,89 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 class HingeValidationExceptionTest {
 
-  @Nested
-  class Constructor {
+    @Nested
+    class Constructor {
 
-    @Test
-    void shouldCreateExceptionWithMessage() {
-      // given
-      String message = "Front door is too heavy!";
+        @Test
+        void shouldCreateExceptionWithMessage() {
+            // given
+            String message = "Front door is too heavy!";
 
-      // when
-      HingeValidationException exception = new HingeValidationException(message);
+            // when
+            HingeValidationException exception = new HingeValidationException(message);
 
-      // then
-      assertThat(exception.getMessage()).isEqualTo(message);
+            // then
+            assertThat(exception.getMessage()).isEqualTo(message);
+        }
+
+        @Test
+        void shouldCreateExceptionWithNullMessage() {
+            // when
+            HingeValidationException exception = new HingeValidationException(null);
+
+            // then
+            assertThat(exception.getMessage()).isNull();
+        }
+
+        @Test
+        void shouldCreateExceptionWithFormattedMessage() {
+            // given
+            String message = "Door too heavy: weight=15kg, height=2000mm";
+
+            // when
+            HingeValidationException exception = new HingeValidationException(message);
+
+            // then
+            assertThat(exception.getMessage()).contains("weight=15kg");
+            assertThat(exception.getMessage()).contains("height=2000mm");
+        }
     }
 
-    @Test
-    void shouldCreateExceptionWithNullMessage() {
-      // when
-      HingeValidationException exception = new HingeValidationException(null);
+    @Nested
+    class Inheritance {
 
-      // then
-      assertThat(exception.getMessage()).isNull();
+        @Test
+        void shouldExtendBaseValidationException() {
+            // given
+            HingeValidationException exception = new HingeValidationException("test");
+
+            // then
+            assertThat(exception).isInstanceOf(BaseValidationException.class);
+        }
+
+        @Test
+        void shouldExtendRuntimeException() {
+            // given
+            HingeValidationException exception = new HingeValidationException("test");
+
+            // then
+            assertThat(exception).isInstanceOf(RuntimeException.class);
+        }
     }
 
-    @Test
-    void shouldCreateExceptionWithFormattedMessage() {
-      // given
-      String message = "Door too heavy: weight=15kg, height=2000mm";
+    @Nested
+    class ExceptionBehavior {
 
-      // when
-      HingeValidationException exception = new HingeValidationException(message);
+        @Test
+        void shouldBeThrowableAndCatchable() {
+            // given
+            String message = "Hinge validation failed";
 
-      // then
-      assertThat(exception.getMessage()).contains("weight=15kg");
-      assertThat(exception.getMessage()).contains("height=2000mm");
+            // when/then
+            try {
+                throw new HingeValidationException(message);
+            } catch (HingeValidationException e) {
+                assertThat(e.getMessage()).isEqualTo(message);
+            }
+        }
+
+        @Test
+        void shouldHaveStackTrace() {
+            // given
+            HingeValidationException exception = new HingeValidationException("test");
+
+            // then
+            assertThat(exception.getStackTrace()).isNotEmpty();
+        }
     }
-  }
-
-  @Nested
-  class Inheritance {
-
-    @Test
-    void shouldExtendBaseValidationException() {
-      // given
-      HingeValidationException exception = new HingeValidationException("test");
-
-      // then
-      assertThat(exception).isInstanceOf(BaseValidationException.class);
-    }
-
-    @Test
-    void shouldExtendRuntimeException() {
-      // given
-      HingeValidationException exception = new HingeValidationException("test");
-
-      // then
-      assertThat(exception).isInstanceOf(RuntimeException.class);
-    }
-  }
-
-  @Nested
-  class ExceptionBehavior {
-
-    @Test
-    void shouldBeThrowableAndCatchable() {
-      // given
-      String message = "Hinge validation failed";
-
-      // when/then
-      try {
-        throw new HingeValidationException(message);
-      } catch (HingeValidationException e) {
-        assertThat(e.getMessage()).isEqualTo(message);
-      }
-    }
-
-    @Test
-    void shouldHaveStackTrace() {
-      // given
-      HingeValidationException exception = new HingeValidationException("test");
-
-      // then
-      assertThat(exception.getStackTrace()).isNotEmpty();
-    }
-  }
 }

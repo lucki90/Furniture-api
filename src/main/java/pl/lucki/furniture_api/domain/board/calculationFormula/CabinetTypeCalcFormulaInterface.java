@@ -4,42 +4,43 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
 public interface CabinetTypeCalcFormulaInterface {
 
-  //wewnętrzne wymiary
-  int internalWidth(CabinetRequest request);
+    //wewnętrzne wymiary
+    int internalWidth(CabinetRequest request);
 
-  int internalHeight(CabinetRequest request);
+    int internalHeight(CabinetRequest request);
 
-  int internalDepth(CabinetRequest request);
+    int internalDepth(CabinetRequest request);
 
-  //bok szafki
-  int sideHeight(CabinetRequest request);
+    //bok szafki
+    int sideHeight(CabinetRequest request);
 
-  int sideDepth(CabinetRequest request);
+    int sideDepth(CabinetRequest request);
 
-  //wieniec
-  int wreathWidth(CabinetRequest request);
+    //wieniec
+    int wreathWidth(CabinetRequest request);
 
-  int wreathDepth(CabinetRequest request);
+    int wreathDepth(CabinetRequest request);
 
-  //polka
-  int shelfWidth(CabinetRequest request);
+    //polka
+    int shelfWidth(CabinetRequest request);
 
-  int shelfDepth(CabinetRequest request);
+    int shelfDepth(CabinetRequest request);
 
-  // 1 front
-  int frontHeight(CabinetRequest request, int veneersNumber);
-  int frontHeight(int externalHeight, int boardThickness, int veneerQuantity, boolean isHanging,
-      boolean isFrontExtended);
+    // 1 front
+    int frontHeight(CabinetRequest request, int veneersNumber);
 
-  int singleFrontWidth(CabinetRequest request, int veneersNumber);
+    int frontHeight(int externalHeight, int boardThickness, int veneerQuantity, boolean isHanging,
+            boolean isFrontExtended);
 
-  // 2 fronty
-  int doubleFrontWidth(CabinetRequest request, int veneersNumber);
+    int singleFrontWidth(CabinetRequest request, int veneersNumber);
 
-  // szuflada
-  int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity);
+    // 2 fronty
+    int doubleFrontWidth(CabinetRequest request, int veneersNumber);
 
-  int backWidthHDF(CabinetRequest request);
+    // szuflada
+    int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity);
 
-  int backHeightHDF(CabinetRequest request);
+    int backWidthHDF(CabinetRequest request);
+
+    int backHeightHDF(CabinetRequest request);
 }

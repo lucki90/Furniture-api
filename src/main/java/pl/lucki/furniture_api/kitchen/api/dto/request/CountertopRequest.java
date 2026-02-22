@@ -11,9 +11,8 @@ import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 
 /**
- * Request konfiguracji blatu dla ściany kuchennej.
- * Blat jest obliczany automatycznie na podstawie szafek dolnych,
- * ale użytkownik może ręcznie dostosować parametry.
+ * Request konfiguracji blatu dla ściany kuchennej. Blat jest obliczany automatycznie na podstawie szafek dolnych, ale
+ * użytkownik może ręcznie dostosować parametry.
  */
 @Data
 @Builder
@@ -22,8 +21,7 @@ import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 public class CountertopRequest {
 
     /**
-     * Czy blat jest włączony dla tej ściany.
-     * Domyślnie true dla ścian z szafkami dolnymi.
+     * Czy blat jest włączony dla tej ściany. Domyślnie true dla ścian z szafkami dolnymi.
      */
     @Builder.Default
     private boolean enabled = true;
@@ -40,8 +38,7 @@ public class CountertopRequest {
     private String colorCode;
 
     /**
-     * Grubość blatu w mm.
-     * Standardowo: 28mm, 38mm (laminat), 20-40mm (drewno), 20-30mm (kamień).
+     * Grubość blatu w mm. Standardowo: 28mm, 38mm (laminat), 20-40mm (drewno), 20-30mm (kamień).
      */
     @Min(value = 18, message = "Countertop thickness must be at least 18mm")
     @Max(value = 60, message = "Countertop thickness must be at most 60mm")
@@ -49,24 +46,21 @@ public class CountertopRequest {
     private int thicknessMm = 38;
 
     /**
-     * Ręczne nadpisanie długości blatu (mm).
-     * Jeśli null - obliczana automatycznie na podstawie szafek dolnych.
+     * Ręczne nadpisanie długości blatu (mm). Jeśli null - obliczana automatycznie na podstawie szafek dolnych.
      */
     @Min(value = 100, message = "Countertop length must be at least 100mm")
     @Max(value = 6000, message = "Countertop length must be at most 6000mm")
     private Integer manualLengthMm;
 
     /**
-     * Ręczne nadpisanie głębokości blatu (mm).
-     * Jeśli null - obliczana automatycznie (głębokość szafki + wysunięcie).
+     * Ręczne nadpisanie głębokości blatu (mm). Jeśli null - obliczana automatycznie (głębokość szafki + wysunięcie).
      */
     @Min(value = 100, message = "Countertop depth must be at least 100mm")
     @Max(value = 1200, message = "Countertop depth must be at most 1200mm")
     private Integer manualDepthMm;
 
     /**
-     * Wysunięcie blatu przed front szafki (mm).
-     * Standardowo 20-40mm.
+     * Wysunięcie blatu przed front szafki (mm). Standardowo 20-40mm.
      */
     @Min(value = 0, message = "Front overhang cannot be negative")
     @Max(value = 100, message = "Front overhang cannot exceed 100mm")
@@ -74,8 +68,7 @@ public class CountertopRequest {
     private int frontOverhangMm = 30;
 
     /**
-     * Wysunięcie blatu za tylnią część szafki (mm).
-     * Zwykle 0, czasem ujemne jeśli blat nie dochodzi do ściany.
+     * Wysunięcie blatu za tylnią część szafki (mm). Zwykle 0, czasem ujemne jeśli blat nie dochodzi do ściany.
      */
     @Min(value = -50, message = "Back overhang cannot be less than -50mm")
     @Max(value = 50, message = "Back overhang cannot exceed 50mm")
@@ -83,8 +76,7 @@ public class CountertopRequest {
     private int backOverhangMm = 0;
 
     /**
-     * Wysunięcie blatu na lewym boku (mm).
-     * Zwykle 0 lub małe jeśli blat wychodzi poza szafkę.
+     * Wysunięcie blatu na lewym boku (mm). Zwykle 0 lub małe jeśli blat wychodzi poza szafkę.
      */
     @Min(value = 0, message = "Left overhang cannot be negative")
     @Max(value = 100, message = "Left overhang cannot exceed 100mm")
@@ -100,8 +92,7 @@ public class CountertopRequest {
     private int rightOverhangMm = 0;
 
     /**
-     * Typ łączenia blatu w narożniku (jeśli są dwie ściany).
-     * NONE jeśli tylko jedna ściana lub brak łączenia.
+     * Typ łączenia blatu w narożniku (jeśli są dwie ściany). NONE jeśli tylko jedna ściana lub brak łączenia.
      */
     @Builder.Default
     private CountertopJointType jointType = CountertopJointType.NONE;

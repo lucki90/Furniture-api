@@ -3,19 +3,17 @@ package pl.lucki.furniture_api.kitchen.domain.project;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.kitchen.KitchenCabinetPlacementEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.kitchen.KitchenProjectEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.kitchen.KitchenWallEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.user.AppUserEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.kitchen.KitchenProjectRepository;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenWallEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
@@ -28,14 +26,15 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.WallDetailResponse;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
 /**
- * Service for managing kitchen projects (CRUD operations).
- * Handles persistence and retrieval of kitchen projects with walls and cabinet placements.
+ * Service for managing kitchen projects (CRUD operations). Handles persistence and retrieval of kitchen projects with
+ * walls and cabinet placements.
  */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class KitchenProjectManagementService {
 
+    private static final String PROJECT_NOT_FOUND_MSG = "Project not found: ";
     private final KitchenProjectRepository projectRepository;
     private final AppUserRepository userRepository;
     private final KitchenProjectService calculationService;
@@ -50,18 +49,18 @@ public class KitchenProjectManagementService {
         log.info("Creating kitchen project '{}' for user {}", request.getName(), ownerId);
 
         AppUserEntity owner = userRepository.findById(ownerId)
-            .orElseThrow(() -> new KitchenLayoutException("User not found: " + ownerId));
+                .orElseThrow(() -> new KitchenLayoutException("User not found: " + ownerId));
 
         // Validate all walls
         validateAllWalls(request.getWalls());
 
         // Create project entity
         KitchenProjectEntity project = KitchenProjectEntity.builder()
-            .name(request.getName())
-            .description(request.getDescription())
-            .owner(owner)
-            .status(ProjectStatusEnum.DRAFT)
-            .build();
+                .name(request.getName())
+                .description(request.getDescription())
+                .owner(owner)
+                .status(ProjectStatusEnum.DRAFT)
+                .build();
 
         // Calculate and add walls
         BigDecimal totalBoardsCost = BigDecimal.ZERO;
@@ -99,10 +98,11 @@ public class KitchenProjectManagementService {
     @Transactional(readOnly = true)
     public List<KitchenProjectListResponse> getProjectsForUser(Long ownerId) {
         log.debug("Fetching projects for user {}", ownerId);
-        List<KitchenProjectEntity> projects = projectRepository.findByOwnerIdAndIsActiveTrueOrderByCreatedAtDesc(ownerId);
+        List<KitchenProjectEntity> projects = projectRepository.findByOwnerIdAndIsActiveTrueOrderByCreatedAtDesc(
+                ownerId);
         return projects.stream()
-            .map(this::mapToListResponse)
-            .collect(Collectors.toList());
+                .map(this::mapToListResponse)
+                .toList();
     }
 
     /**
@@ -112,7 +112,7 @@ public class KitchenProjectManagementService {
     public KitchenProjectDetailResponse getProjectById(Long projectId) {
         log.debug("Fetching project {}", projectId);
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
-            .orElseThrow(() -> new KitchenLayoutException("Project not found: " + projectId));
+                .orElseThrow(() -> new KitchenLayoutException(PROJECT_NOT_FOUND_MSG + projectId));
         return mapToDetailResponse(project);
     }
 
@@ -120,11 +120,12 @@ public class KitchenProjectManagementService {
      * Updates an existing project.
      */
     @Transactional
-    public KitchenProjectDetailResponse updateProject(Long projectId, UpdateKitchenProjectRequest request, Long ownerId) {
+    public KitchenProjectDetailResponse updateProject(Long projectId, UpdateKitchenProjectRequest request,
+            Long ownerId) {
         log.info("Updating kitchen project {} for user {}", projectId, ownerId);
 
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
-            .orElseThrow(() -> new KitchenLayoutException("Project not found: " + projectId));
+                .orElseThrow(() -> new KitchenLayoutException(PROJECT_NOT_FOUND_MSG + projectId));
 
         // Verify ownership
         if (!project.getOwner().getId().equals(ownerId)) {
@@ -181,7 +182,7 @@ public class KitchenProjectManagementService {
         log.info("Deleting kitchen project {} for user {}", projectId, ownerId);
 
         KitchenProjectEntity project = projectRepository.findById(projectId)
-            .orElseThrow(() -> new KitchenLayoutException("Project not found: " + projectId));
+                .orElseThrow(() -> new KitchenLayoutException(PROJECT_NOT_FOUND_MSG + projectId));
 
         if (!project.getOwner().getId().equals(ownerId)) {
             throw new KitchenLayoutException("Access denied: you don't own this project");
@@ -202,7 +203,7 @@ public class KitchenProjectManagementService {
         log.info("Changing status of project {} to {} for user {}", projectId, newStatus, ownerId);
 
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
-            .orElseThrow(() -> new KitchenLayoutException("Project not found: " + projectId));
+                .orElseThrow(() -> new KitchenLayoutException(PROJECT_NOT_FOUND_MSG + projectId));
 
         // Verify ownership
         if (!project.getOwner().getId().equals(ownerId)) {
@@ -225,10 +226,10 @@ public class KitchenProjectManagementService {
             if (wall.getCabinets() != null && !wall.getCabinets().isEmpty()) {
                 // Validate placements on this wall
                 placementValidator.validateForWall(
-                    wall.getWallType(),
-                    wall.getWidthMm(),
-                    wall.getHeightMm(),
-                    wall.getCabinets()
+                        wall.getWallType(),
+                        wall.getWidthMm(),
+                        wall.getHeightMm(),
+                        wall.getCabinets()
                 );
             }
         }
@@ -236,10 +237,10 @@ public class KitchenProjectManagementService {
 
     private KitchenWallEntity createWallWithCabinets(ProjectWallRequest wallRequest, KitchenProjectEntity project) {
         KitchenWallEntity wall = KitchenWallEntity.builder()
-            .wallType(wallRequest.getWallType())
-            .widthMm(wallRequest.getWidthMm())
-            .heightMm(wallRequest.getHeightMm())
-            .build();
+                .wallType(wallRequest.getWallType())
+                .widthMm(wallRequest.getWidthMm())
+                .heightMm(wallRequest.getHeightMm())
+                .build();
 
         BigDecimal wallCost = BigDecimal.ZERO;
 
@@ -262,30 +263,30 @@ public class KitchenProjectManagementService {
     }
 
     private KitchenCabinetPlacementEntity mapToPlacementEntity(
-        ProjectCabinetRequest request, CabinetSummary summary, int displayOrder) {
+            ProjectCabinetRequest request, CabinetSummary summary, int displayOrder) {
 
         return KitchenCabinetPlacementEntity.builder()
-            .positionX(request.getPositionX())
-            .positionY(request.getPositionY())
-            .cabinetType(request.getKitchenCabinetType())
-            .widthMm(request.getWidth())
-            .heightMm(request.getHeight())
-            .depthMm(request.getDepth())
-            .boxMaterialCode(request.getMaterialRequest().getBoxMaterial())
-            .boxThicknessMm(request.getMaterialRequest().getBoxBoardThickness())
-            .boxColorCode(request.getMaterialRequest().getBoxColor())
-            .frontMaterialCode(request.getMaterialRequest().getFrontMaterial() != null
-                ? request.getMaterialRequest().getFrontMaterial() : null)
-            .frontThicknessMm(request.getMaterialRequest().getFrontBoardThickness())
-            .frontColorCode(request.getMaterialRequest().getFrontColor())
-            .openingType(request.getOpeningType() != null ? request.getOpeningType().name() : null)
-            .configurationJson(serializeConfig(request))
-            .boardsCost(summary.getBoardCost())
-            .componentsCost(summary.getComponentCost())
-            .jobsCost(summary.getJobCost())
-            .totalCost(summary.getTotalCost())
-            .displayOrder(displayOrder)
-            .build();
+                .positionX(request.getPositionX())
+                .positionY(request.getPositionY())
+                .cabinetType(request.getKitchenCabinetType())
+                .widthMm(request.getWidth())
+                .heightMm(request.getHeight())
+                .depthMm(request.getDepth())
+                .boxMaterialCode(request.getMaterialRequest().getBoxMaterial())
+                .boxThicknessMm(request.getMaterialRequest().getBoxBoardThickness())
+                .boxColorCode(request.getMaterialRequest().getBoxColor())
+                .frontMaterialCode(request.getMaterialRequest().getFrontMaterial() != null
+                        ? request.getMaterialRequest().getFrontMaterial() : null)
+                .frontThicknessMm(request.getMaterialRequest().getFrontBoardThickness())
+                .frontColorCode(request.getMaterialRequest().getFrontColor())
+                .openingType(request.getOpeningType() != null ? request.getOpeningType().name() : null)
+                .configurationJson(serializeConfig(request))
+                .boardsCost(summary.getBoardCost())
+                .componentsCost(summary.getComponentCost())
+                .jobsCost(summary.getJobCost())
+                .totalCost(summary.getTotalCost())
+                .displayOrder(displayOrder)
+                .build();
     }
 
     private String serializeConfig(ProjectCabinetRequest request) {
@@ -299,71 +300,71 @@ public class KitchenProjectManagementService {
 
     private KitchenProjectListResponse mapToListResponse(KitchenProjectEntity entity) {
         int cabinetCount = entity.getWalls().stream()
-            .mapToInt(w -> w.getCabinetPlacements().size())
-            .sum();
+                .mapToInt(w -> w.getCabinetPlacements().size())
+                .sum();
 
         return KitchenProjectListResponse.builder()
-            .id(entity.getId())
-            .name(entity.getName())
-            .description(entity.getDescription())
-            .status(entity.getStatus())
-            .totalCost(entity.getTotalCost())
-            .wallCount(entity.getWalls().size())
-            .cabinetCount(cabinetCount)
-            .version(entity.getVersion())
-            .createdAt(entity.getCreatedAt())
-            .updatedAt(entity.getUpdatedAt())
-            .build();
+                .id(entity.getId())
+                .name(entity.getName())
+                .description(entity.getDescription())
+                .status(entity.getStatus())
+                .totalCost(entity.getTotalCost())
+                .wallCount(entity.getWalls().size())
+                .cabinetCount(cabinetCount)
+                .version(entity.getVersion())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
     }
 
     private KitchenProjectDetailResponse mapToDetailResponse(KitchenProjectEntity entity) {
         List<WallDetailResponse> walls = entity.getWalls().stream()
-            .map(this::mapToWallResponse)
-            .collect(Collectors.toList());
+                .map(this::mapToWallResponse)
+                .toList();
 
         return KitchenProjectDetailResponse.builder()
-            .id(entity.getId())
-            .name(entity.getName())
-            .description(entity.getDescription())
-            .status(entity.getStatus())
-            .version(entity.getVersion())
-            .allowedTransitions(ProjectStateMachine.getAllowedTransitions(entity.getStatus()))
-            .totalCost(entity.getTotalCost())
-            .totalBoardsCost(entity.getTotalBoardsCost())
-            .totalComponentsCost(entity.getTotalComponentsCost())
-            .totalJobsCost(entity.getTotalJobsCost())
-            .walls(walls)
-            .offerSentAt(entity.getOfferSentAt())
-            .acceptedAt(entity.getAcceptedAt())
-            .productionStartedAt(entity.getProductionStartedAt())
-            .installationStartedAt(entity.getInstallationStartedAt())
-            .completedAt(entity.getCompletedAt())
-            .cancelledAt(entity.getCancelledAt())
-            .createdAt(entity.getCreatedAt())
-            .updatedAt(entity.getUpdatedAt())
-            .build();
+                .id(entity.getId())
+                .name(entity.getName())
+                .description(entity.getDescription())
+                .status(entity.getStatus())
+                .version(entity.getVersion())
+                .allowedTransitions(ProjectStateMachine.getAllowedTransitions(entity.getStatus()))
+                .totalCost(entity.getTotalCost())
+                .totalBoardsCost(entity.getTotalBoardsCost())
+                .totalComponentsCost(entity.getTotalComponentsCost())
+                .totalJobsCost(entity.getTotalJobsCost())
+                .walls(walls)
+                .offerSentAt(entity.getOfferSentAt())
+                .acceptedAt(entity.getAcceptedAt())
+                .productionStartedAt(entity.getProductionStartedAt())
+                .installationStartedAt(entity.getInstallationStartedAt())
+                .completedAt(entity.getCompletedAt())
+                .cancelledAt(entity.getCancelledAt())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
     }
 
     private WallDetailResponse mapToWallResponse(KitchenWallEntity entity) {
         List<CabinetPlacementResponse> cabinets = entity.getCabinetPlacements().stream()
-            .map(this::mapToCabinetResponse)
-            .collect(Collectors.toList());
+                .map(this::mapToCabinetResponse)
+                .toList();
 
         int usedWidth = cabinets.stream()
-            .mapToInt(CabinetPlacementResponse::getWidthMm)
-            .sum();
+                .mapToInt(CabinetPlacementResponse::getWidthMm)
+                .sum();
 
         return WallDetailResponse.builder()
-            .id(entity.getId())
-            .wallType(entity.getWallType())
-            .widthMm(entity.getWidthMm())
-            .heightMm(entity.getHeightMm())
-            .wallCost(entity.getWallCost())
-            .cabinets(cabinets)
-            .cabinetCount(cabinets.size())
-            .usedWidthMm(usedWidth)
-            .remainingWidthMm(entity.getWidthMm() - usedWidth)
-            .build();
+                .id(entity.getId())
+                .wallType(entity.getWallType())
+                .widthMm(entity.getWidthMm())
+                .heightMm(entity.getHeightMm())
+                .wallCost(entity.getWallCost())
+                .cabinets(cabinets)
+                .cabinetCount(cabinets.size())
+                .usedWidthMm(usedWidth)
+                .remainingWidthMm(entity.getWidthMm() - usedWidth)
+                .build();
     }
 
     private CabinetPlacementResponse mapToCabinetResponse(KitchenCabinetPlacementEntity entity) {
@@ -381,13 +382,13 @@ public class KitchenProjectManagementService {
         if (entity.getConfigurationJson() != null) {
             try {
                 ProjectCabinetRequest config = objectMapper.readValue(
-                    entity.getConfigurationJson(), ProjectCabinetRequest.class);
+                        entity.getConfigurationJson(), ProjectCabinetRequest.class);
 
                 // Drawer configuration
                 if (config.getDrawerRequest() != null) {
                     drawerQuantity = config.getDrawerRequest().getDrawerQuantity();
                     drawerModel = config.getDrawerRequest().getDrawerModel() != null
-                        ? config.getDrawerRequest().getDrawerModel().name() : null;
+                            ? config.getDrawerRequest().getDrawerModel().name() : null;
                 }
                 shelfQuantity = config.getShelfQuantity();
 
@@ -396,7 +397,7 @@ public class KitchenProjectManagementService {
                     cornerWidthA = config.getCornerRequest().getWidthA();
                     cornerWidthB = config.getCornerRequest().getWidthB();
                     cornerMechanism = config.getCornerRequest().getMechanism() != null
-                        ? config.getCornerRequest().getMechanism().name() : null;
+                            ? config.getCornerRequest().getMechanism().name() : null;
                     cornerShelfQuantity = config.getCornerRequest().getShelfQuantity();
                     isUpperCorner = config.getCornerRequest().isUpperCabinet();
                 }
@@ -411,35 +412,35 @@ public class KitchenProjectManagementService {
         }
 
         return CabinetPlacementResponse.builder()
-            .id(entity.getId())
-            .cabinetType(entity.getCabinetType())
-            .positionX(entity.getPositionX())
-            .positionY(entity.getPositionY())
-            .widthMm(entity.getWidthMm())
-            .heightMm(entity.getHeightMm())
-            .depthMm(entity.getDepthMm())
-            .boxMaterialCode(entity.getBoxMaterialCode())
-            .boxThicknessMm(entity.getBoxThicknessMm())
-            .boxColorCode(entity.getBoxColorCode())
-            .frontMaterialCode(entity.getFrontMaterialCode())
-            .frontThicknessMm(entity.getFrontThicknessMm())
-            .frontColorCode(entity.getFrontColorCode())
-            .openingType(entity.getOpeningType())
-            .drawerQuantity(drawerQuantity)
-            .drawerModel(drawerModel)
-            .shelfQuantity(shelfQuantity)
-            .cornerWidthA(cornerWidthA)
-            .cornerWidthB(cornerWidthB)
-            .cornerMechanism(cornerMechanism)
-            .cornerShelfQuantity(cornerShelfQuantity)
-            .isUpperCorner(isUpperCorner)
-            .segments(segments)
-            .boardsCost(entity.getBoardsCost())
-            .componentsCost(entity.getComponentsCost())
-            .jobsCost(entity.getJobsCost())
-            .totalCost(entity.getTotalCost())
-            .displayOrder(entity.getDisplayOrder())
-            .build();
+                .id(entity.getId())
+                .cabinetType(entity.getCabinetType())
+                .positionX(entity.getPositionX())
+                .positionY(entity.getPositionY())
+                .widthMm(entity.getWidthMm())
+                .heightMm(entity.getHeightMm())
+                .depthMm(entity.getDepthMm())
+                .boxMaterialCode(entity.getBoxMaterialCode())
+                .boxThicknessMm(entity.getBoxThicknessMm())
+                .boxColorCode(entity.getBoxColorCode())
+                .frontMaterialCode(entity.getFrontMaterialCode())
+                .frontThicknessMm(entity.getFrontThicknessMm())
+                .frontColorCode(entity.getFrontColorCode())
+                .openingType(entity.getOpeningType())
+                .drawerQuantity(drawerQuantity)
+                .drawerModel(drawerModel)
+                .shelfQuantity(shelfQuantity)
+                .cornerWidthA(cornerWidthA)
+                .cornerWidthB(cornerWidthB)
+                .cornerMechanism(cornerMechanism)
+                .cornerShelfQuantity(cornerShelfQuantity)
+                .isUpperCorner(isUpperCorner)
+                .segments(segments)
+                .boardsCost(entity.getBoardsCost())
+                .componentsCost(entity.getComponentsCost())
+                .jobsCost(entity.getJobsCost())
+                .totalCost(entity.getTotalCost())
+                .displayOrder(entity.getDisplayOrder())
+                .build();
     }
 
     private BigDecimal nullSafe(BigDecimal value) {

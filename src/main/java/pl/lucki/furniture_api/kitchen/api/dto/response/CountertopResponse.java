@@ -10,8 +10,7 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 
 /**
- * Response z kalkulacji blatu dla ściany kuchennej.
- * Zawiera listę segmentów blatu oraz podsumowanie kosztów.
+ * Response z kalkulacji blatu dla ściany kuchennej. Zawiera listę segmentów blatu oraz podsumowanie kosztów.
  */
 @Data
 @Builder
@@ -50,8 +49,7 @@ public class CountertopResponse {
     private String colorCode;
 
     /**
-     * Lista segmentów blatu.
-     * Blat może być podzielony na wiele segmentów.
+     * Lista segmentów blatu. Blat może być podzielony na wiele segmentów.
      */
     private List<CountertopSegmentResponse> segments;
 
@@ -61,8 +59,7 @@ public class CountertopResponse {
     private int segmentCount;
 
     /**
-     * Czy blat był automatycznie podzielony
-     * (np. z powodu przekroczenia max. długości lub przerwania przez słupek).
+     * Czy blat był automatycznie podzielony (np. z powodu przekroczenia max. długości lub przerwania przez słupek).
      */
     private boolean wasSplit;
 
@@ -72,10 +69,8 @@ public class CountertopResponse {
     private String splitReason;
 
     /**
-     * Lista komponentów związanych z blatem:
-     * - Śruby łączeniowe (jeśli więcej niż 1 segment)
-     * - Oklejiny krawędzi
-     * - Listewki łączeniowe (jeśli jointType = ALUMINUM_STRIP)
+     * Lista komponentów związanych z blatem: - Śruby łączeniowe (jeśli więcej niż 1 segment) - Oklejiny krawędzi -
+     * Listewki łączeniowe (jeśli jointType = ALUMINUM_STRIP)
      */
     private List<ComponentDto> components;
 

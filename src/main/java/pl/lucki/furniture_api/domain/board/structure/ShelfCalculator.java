@@ -20,63 +20,62 @@ import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogS
 @RequiredArgsConstructor
 public class ShelfCalculator implements StructurePartCalculator {
 
-  private static final int SHELF_SUPPORTS_PER_SHELF = 4;
-  private static final String SHELF_SUPPORT_MODEL_STANDARD = "STANDARD";
+    private static final int SHELF_SUPPORTS_PER_SHELF = 4;
+    private static final String SHELF_SUPPORT_MODEL_STANDARD = "STANDARD";
 
-  private final ComponentCatalogService componentCatalogService;
+    private final ComponentCatalogService componentCatalogService;
 
-  @Override
-  public void calculate(BoardCalculationContext context) {
-    CabinetRequest cabinetRequest = context.cabinetRequest();
-    int shelfQuantity = cabinetRequest.getShelfQuantity();
+    @Override
+    public void calculate(BoardCalculationContext context) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        int shelfQuantity = cabinetRequest.getShelfQuantity();
 
-    if (shelfQuantity <= 0) {
-      return;
+        if (shelfQuantity <= 0) {
+            return;
+        }
+
+        addShelfSupports(context, shelfQuantity);
+        addShelfBoards(context, shelfQuantity);
     }
 
-    addShelfSupports(context, shelfQuantity);
-    addShelfBoards(context, shelfQuantity);
-  }
+    private void addShelfSupports(BoardCalculationContext context, int shelfQuantity) {
 
-  private void addShelfSupports(BoardCalculationContext context, int shelfQuantity) {
-    String modelCode = "STANDARD";
-
-    context.addComponent(ShelfSupportComponent.builder()
-        .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
-        .model(SHELF_SUPPORT_MODEL_STANDARD)
-        .quantity(shelfQuantity * SHELF_SUPPORTS_PER_SHELF)
-        .translationKey(getTranslationKey(modelCode))
-        .build());
-  }
-
-  private void addShelfBoards(BoardCalculationContext context, int shelfQuantity) {
-    CabinetRequest cabinetRequest = context.cabinetRequest();
-    CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
-    MaterialRequest m = cabinetRequest.getMaterialRequest();
-
-    int shelfWidth = calculator.shelfWidth(cabinetRequest);
-    int shelfDepth = calculator.shelfDepth(cabinetRequest);
-
-    for (int i = 0; i < shelfQuantity; i++) {
-      context.addBoard(BoardDto.builder()
-          .quantity(1)
-          .veneerY(1)
-          .veneerX(0)
-          .sideY(shelfWidth)
-          .sideX(shelfDepth)
-          .boardThickness(m.getBoxBoardThickness())
-          .color(m.getBoxColor())
-          .veneerColor(m.getBoxVeneerColor())
-          .material(m.getBoxMaterial())
-          .boardName(SHELF_NAME.name())
-          .build());
+        context.addComponent(ShelfSupportComponent.builder()
+                .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
+                .model(SHELF_SUPPORT_MODEL_STANDARD)
+                .quantity(shelfQuantity * SHELF_SUPPORTS_PER_SHELF)
+                .translationKey(getTranslationKey(SHELF_SUPPORT_MODEL_STANDARD))
+                .build());
     }
-  }
 
-  private String getTranslationKey(String modelCode) {
-    return componentCatalogService.getVariant(ComponentCategoryEnum.SHELF_SUPPORT.name(), modelCode)
-        .map(ComponentCatalogService.ComponentVariantDto::translationKey)
-        .orElse(null);
-  }
+    private void addShelfBoards(BoardCalculationContext context, int shelfQuantity) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
+        MaterialRequest m = cabinetRequest.getMaterialRequest();
+
+        int shelfWidth = calculator.shelfWidth(cabinetRequest);
+        int shelfDepth = calculator.shelfDepth(cabinetRequest);
+
+        for (int i = 0; i < shelfQuantity; i++) {
+            context.addBoard(BoardDto.builder()
+                    .quantity(1)
+                    .veneerY(1)
+                    .veneerX(0)
+                    .sideY(shelfWidth)
+                    .sideX(shelfDepth)
+                    .boardThickness(m.getBoxBoardThickness())
+                    .color(m.getBoxColor())
+                    .veneerColor(m.getBoxVeneerColor())
+                    .material(m.getBoxMaterial())
+                    .boardName(SHELF_NAME.name())
+                    .build());
+        }
+    }
+
+    private String getTranslationKey(String modelCode) {
+        return componentCatalogService.getVariant(ComponentCategoryEnum.SHELF_SUPPORT.name(), modelCode)
+                .map(ComponentCatalogService.ComponentVariantDto::translationKey)
+                .orElse(null);
+    }
 
 }

@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -37,25 +36,25 @@ import pl.lucki.furniture_api.api.admin.material.dto.response.JobOptionResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.JobVariantAdminResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.MaterialOptionResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.component.ComponentEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.component.ComponentVariantEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.job.JobEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.job.JobVariantEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.material.BoardVariantEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.material.MaterialEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.pricing.catalog.PriceEntryEntity;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.component.ComponentRepository;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.component.ComponentVariantRepository;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.job.JobRepository;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.job.JobVariantRepository;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.material.BoardVariantRepository;
-import pl.lucki.furniture_api.infrastructure.persistance.repository.material.MaterialRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentVariantEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.job.JobEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.job.JobVariantEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVariantEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.material.MaterialEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.component.ComponentRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.component.ComponentVariantRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.job.JobRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.job.JobVariantRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.material.BoardVariantRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.material.MaterialRepository;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistoryService;
 
 /**
- * REST Controller dla zarządzania materiałami w panelu administracyjnym.
- * Obsługuje CRUD dla BoardVariant, ComponentVariant, JobVariant oraz bulk operations.
+ * REST Controller dla zarządzania materiałami w panelu administracyjnym. Obsługuje CRUD dla BoardVariant,
+ * ComponentVariant, JobVariant oraz bulk operations.
  */
 @RestController
 @RequestMapping("/api/admin/materials")
@@ -63,442 +62,486 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistor
 @Slf4j
 public class MaterialAdminController {
 
-  private final BoardVariantRepository boardVariantRepository;
-  private final ComponentVariantRepository componentVariantRepository;
-  private final JobVariantRepository jobVariantRepository;
-  private final MaterialRepository materialRepository;
-  private final ComponentRepository componentRepository;
-  private final JobRepository jobRepository;
-  private final PriceCatalogService priceCatalogService;
-  private final PriceHistoryService priceHistoryService;
+    private static final String JOB_VARIANT_NOT_FOUND_MSG = "Job variant not found: ";
+    private static final String BOARD_VARIANT_NOT_FOUND_MSG = "Board variant not found: ";
+    private static final String COMPONENT_VARIANT_NOT_FOUND_MSG = "Component variant not found: ";
+    private final BoardVariantRepository boardVariantRepository;
+    private final ComponentVariantRepository componentVariantRepository;
+    private final JobVariantRepository jobVariantRepository;
+    private final MaterialRepository materialRepository;
+    private final ComponentRepository componentRepository;
+    private final JobRepository jobRepository;
+    private final PriceCatalogService priceCatalogService;
+    private final PriceHistoryService priceHistoryService;
 
-  // ============ OPTIONS - dla dropdownów ============
+    // ============ OPTIONS - dla dropdownów ============
 
-  @GetMapping("/options/materials")
-  public ResponseEntity<List<MaterialOptionResponse>> getMaterialOptions() {
-    List<MaterialOptionResponse> options = materialRepository.findAllActive().stream()
-        .map(m -> MaterialOptionResponse.builder()
-            .id(m.getId())
-            .code(m.getCode())
-            .translationKey(m.getTranslationKey())
-            .build())
-        .toList();
-    return ResponseEntity.ok(options);
-  }
-
-  @GetMapping("/options/components")
-  public ResponseEntity<List<ComponentOptionResponse>> getComponentOptions() {
-    List<ComponentOptionResponse> options = componentRepository.findAllActive().stream()
-        .map(c -> ComponentOptionResponse.builder()
-            .id(c.getId())
-            .code(c.getCode())
-            .category(c.getCategory())
-            .translationKey(c.getTranslationKey())
-            .build())
-        .toList();
-    return ResponseEntity.ok(options);
-  }
-
-  @GetMapping("/options/jobs")
-  public ResponseEntity<List<JobOptionResponse>> getJobOptions() {
-    List<JobOptionResponse> options = jobRepository.findAllActive().stream()
-        .map(j -> JobOptionResponse.builder()
-            .id(j.getId())
-            .code(j.getCode())
-            .category(j.getCategory())
-            .translationKey(j.getTranslationKey())
-            .build())
-        .toList();
-    return ResponseEntity.ok(options);
-  }
-
-  // ============ BOARD VARIANTS ============
-
-  @GetMapping("/board-variants")
-  public ResponseEntity<Page<BoardVariantAdminResponse>> listBoardVariants(
-      @RequestParam(required = false) String materialCode,
-      @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
-      Pageable pageable) {
-
-    Page<BoardVariantEntity> page;
-    if (materialCode != null && !materialCode.isBlank()) {
-      page = boardVariantRepository.searchByMaterialCode(materialCode, pageable);
-    } else if (activeOnly) {
-      page = boardVariantRepository.findAllActivePaged(pageable);
-    } else {
-      page = boardVariantRepository.findAllPaged(pageable);
+    @GetMapping("/options/materials")
+    public ResponseEntity<List<MaterialOptionResponse>> getMaterialOptions() {
+        List<MaterialOptionResponse> options = materialRepository.findAllActive().stream()
+                .map(m -> MaterialOptionResponse.builder()
+                        .id(m.getId())
+                        .code(m.getCode())
+                        .translationKey(m.getTranslationKey())
+                        .build())
+                .toList();
+        return ResponseEntity.ok(options);
     }
 
-    // Pobierz ceny dla wszystkich wariantów
-    List<Long> priceEntryIds = page.getContent().stream()
-        .map(BoardVariantEntity::getPriceEntryId)
-        .distinct()
-        .toList();
-    Map<Long, PriceEntryDto> priceMap = priceCatalogService.findPricesBatch(priceEntryIds);
-
-    return ResponseEntity.ok(page.map(e -> toBoardVariantResponse(e, priceMap)));
-  }
-
-  @GetMapping("/board-variants/{id}")
-  public ResponseEntity<BoardVariantAdminResponse> getBoardVariant(@PathVariable Long id) {
-    BoardVariantEntity entity = boardVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Board variant not found: " + id));
-
-    PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
-    return ResponseEntity.ok(toBoardVariantResponse(entity, Map.of(entity.getPriceEntryId(), priceDto)));
-  }
-
-  @PostMapping(value = "/board-variants", consumes = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<BoardVariantAdminResponse> createBoardVariant(
-      @Valid @RequestBody BoardVariantCreateRequest request) {
-
-    MaterialEntity material = materialRepository.findById(request.getMaterialId())
-        .orElseThrow(() -> new RuntimeException("Material not found: " + request.getMaterialId()));
-
-    BoardVariantEntity entity = BoardVariantEntity.builder()
-        .material(material)
-        .thicknessMm(request.getThicknessMm())
-        .colorCode(request.getColorCode())
-        .varnished(request.isVarnished())
-        .densityKgDm3(request.getDensityKgDm3())
-        .priceEntryId(request.getPriceEntryId())
-        .translationKey(request.getTranslationKey())
-        .active(true)
-        .build();
-
-    BoardVariantEntity saved = boardVariantRepository.save(entity);
-    log.info("Created board variant|id={}|material={}", saved.getId(), material.getCode());
-
-    PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
-    return ResponseEntity.status(HttpStatus.CREATED)
-        .body(toBoardVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
-  }
-
-  @PutMapping(value = "/board-variants/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<BoardVariantAdminResponse> updateBoardVariant(
-      @PathVariable Long id,
-      @Valid @RequestBody BoardVariantUpdateRequest request) {
-
-    BoardVariantEntity entity = boardVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Board variant not found: " + id));
-
-    if (request.getThicknessMm() != null) entity.setThicknessMm(request.getThicknessMm());
-    if (request.getColorCode() != null) entity.setColorCode(request.getColorCode());
-    if (request.getVarnished() != null) entity.setVarnished(request.getVarnished());
-    if (request.getDensityKgDm3() != null) entity.setDensityKgDm3(request.getDensityKgDm3());
-    if (request.getPriceEntryId() != null) entity.setPriceEntryId(request.getPriceEntryId());
-    if (request.getTranslationKey() != null) entity.setTranslationKey(request.getTranslationKey());
-    if (request.getActive() != null) entity.setActive(request.getActive());
-
-    BoardVariantEntity saved = boardVariantRepository.save(entity);
-    log.info("Updated board variant|id={}", saved.getId());
-
-    PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
-    return ResponseEntity.ok(toBoardVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
-  }
-
-  @DeleteMapping("/board-variants/{id}")
-  public ResponseEntity<Void> deleteBoardVariant(@PathVariable Long id) {
-    BoardVariantEntity entity = boardVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Board variant not found: " + id));
-
-    entity.setActive(false);
-    boardVariantRepository.save(entity);
-    log.info("Deleted (soft) board variant|id={}", id);
-
-    return ResponseEntity.noContent().build();
-  }
-
-  // ============ COMPONENT VARIANTS ============
-
-  @GetMapping("/component-variants")
-  public ResponseEntity<Page<ComponentVariantAdminResponse>> listComponentVariants(
-      @RequestParam(required = false) String search,
-      @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
-      Pageable pageable) {
-
-    Page<ComponentVariantEntity> page;
-    if (search != null && !search.isBlank()) {
-      page = componentVariantRepository.searchByCodeOrModel(search, pageable);
-    } else if (activeOnly) {
-      page = componentVariantRepository.findAllActivePaged(pageable);
-    } else {
-      page = componentVariantRepository.findAllPaged(pageable);
+    @GetMapping("/options/components")
+    public ResponseEntity<List<ComponentOptionResponse>> getComponentOptions() {
+        List<ComponentOptionResponse> options = componentRepository.findAllActive().stream()
+                .map(c -> ComponentOptionResponse.builder()
+                        .id(c.getId())
+                        .code(c.getCode())
+                        .category(c.getCategory())
+                        .translationKey(c.getTranslationKey())
+                        .build())
+                .toList();
+        return ResponseEntity.ok(options);
     }
 
-    List<Long> priceEntryIds = page.getContent().stream()
-        .map(ComponentVariantEntity::getPriceEntryId)
-        .distinct()
-        .toList();
-    Map<Long, PriceEntryDto> priceMap = priceCatalogService.findPricesBatch(priceEntryIds);
-
-    return ResponseEntity.ok(page.map(e -> toComponentVariantResponse(e, priceMap)));
-  }
-
-  @GetMapping("/component-variants/{id}")
-  public ResponseEntity<ComponentVariantAdminResponse> getComponentVariant(@PathVariable Long id) {
-    ComponentVariantEntity entity = componentVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Component variant not found: " + id));
-
-    PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
-    return ResponseEntity.ok(toComponentVariantResponse(entity, Map.of(entity.getPriceEntryId(), priceDto)));
-  }
-
-  @PostMapping(value = "/component-variants", consumes = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<ComponentVariantAdminResponse> createComponentVariant(
-      @Valid @RequestBody ComponentVariantCreateRequest request) {
-
-    ComponentEntity component = componentRepository.findById(request.getComponentId())
-        .orElseThrow(() -> new RuntimeException("Component not found: " + request.getComponentId()));
-
-    ComponentVariantEntity entity = new ComponentVariantEntity();
-    entity.setComponent(component);
-    entity.setModelCode(request.getModelCode());
-    entity.setAdditionalInfo(request.getAdditionalInfo());
-    entity.setPriceEntryId(request.getPriceEntryId());
-    entity.setTranslationKey(request.getTranslationKey());
-    entity.setIsActive(true);
-
-    ComponentVariantEntity saved = componentVariantRepository.save(entity);
-    log.info("Created component variant|id={}|component={}", saved.getId(), component.getCode());
-
-    PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
-    return ResponseEntity.status(HttpStatus.CREATED)
-        .body(toComponentVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
-  }
-
-  @PutMapping(value = "/component-variants/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<ComponentVariantAdminResponse> updateComponentVariant(
-      @PathVariable Long id,
-      @Valid @RequestBody ComponentVariantUpdateRequest request) {
-
-    ComponentVariantEntity entity = componentVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Component variant not found: " + id));
-
-    if (request.getModelCode() != null) entity.setModelCode(request.getModelCode());
-    if (request.getAdditionalInfo() != null) entity.setAdditionalInfo(request.getAdditionalInfo());
-    if (request.getPriceEntryId() != null) entity.setPriceEntryId(request.getPriceEntryId());
-    if (request.getTranslationKey() != null) entity.setTranslationKey(request.getTranslationKey());
-    if (request.getActive() != null) entity.setIsActive(request.getActive());
-
-    ComponentVariantEntity saved = componentVariantRepository.save(entity);
-    log.info("Updated component variant|id={}", saved.getId());
-
-    PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
-    return ResponseEntity.ok(toComponentVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
-  }
-
-  @DeleteMapping("/component-variants/{id}")
-  public ResponseEntity<Void> deleteComponentVariant(@PathVariable Long id) {
-    ComponentVariantEntity entity = componentVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Component variant not found: " + id));
-
-    entity.setIsActive(false);
-    componentVariantRepository.save(entity);
-    log.info("Deleted (soft) component variant|id={}", id);
-
-    return ResponseEntity.noContent().build();
-  }
-
-  // ============ JOB VARIANTS ============
-
-  @GetMapping("/job-variants")
-  public ResponseEntity<Page<JobVariantAdminResponse>> listJobVariants(
-      @RequestParam(required = false) String search,
-      @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
-      Pageable pageable) {
-
-    Page<JobVariantEntity> page;
-    if (search != null && !search.isBlank()) {
-      page = jobVariantRepository.searchByCodeOrVariant(search, pageable);
-    } else if (activeOnly) {
-      page = jobVariantRepository.findAllActivePaged(pageable);
-    } else {
-      page = jobVariantRepository.findAllPaged(pageable);
+    @GetMapping("/options/jobs")
+    public ResponseEntity<List<JobOptionResponse>> getJobOptions() {
+        List<JobOptionResponse> options = jobRepository.findAllActive().stream()
+                .map(j -> JobOptionResponse.builder()
+                        .id(j.getId())
+                        .code(j.getCode())
+                        .category(j.getCategory())
+                        .translationKey(j.getTranslationKey())
+                        .build())
+                .toList();
+        return ResponseEntity.ok(options);
     }
 
-    List<Long> priceEntryIds = page.getContent().stream()
-        .map(JobVariantEntity::getPriceEntryId)
-        .distinct()
-        .toList();
-    Map<Long, PriceEntryDto> priceMap = priceCatalogService.findPricesBatch(priceEntryIds);
+    // ============ BOARD VARIANTS ============
 
-    return ResponseEntity.ok(page.map(e -> toJobVariantResponse(e, priceMap)));
-  }
+    @GetMapping("/board-variants")
+    public ResponseEntity<Page<BoardVariantAdminResponse>> listBoardVariants(
+            @RequestParam(required = false) String materialCode,
+            @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
+            Pageable pageable) {
 
-  @GetMapping("/job-variants/{id}")
-  public ResponseEntity<JobVariantAdminResponse> getJobVariant(@PathVariable Long id) {
-    JobVariantEntity entity = jobVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Job variant not found: " + id));
+        Page<BoardVariantEntity> page;
+        if (materialCode != null && !materialCode.isBlank()) {
+            page = boardVariantRepository.searchByMaterialCode(materialCode, pageable);
+        } else if (activeOnly) {
+            page = boardVariantRepository.findAllActivePaged(pageable);
+        } else {
+            page = boardVariantRepository.findAllPaged(pageable);
+        }
 
-    PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
-    return ResponseEntity.ok(toJobVariantResponse(entity, Map.of(entity.getPriceEntryId(), priceDto)));
-  }
+        // Pobierz ceny dla wszystkich wariantów
+        List<Long> priceEntryIds = page.getContent().stream()
+                .map(BoardVariantEntity::getPriceEntryId)
+                .distinct()
+                .toList();
+        Map<Long, PriceEntryDto> priceMap = priceCatalogService.findPricesBatch(priceEntryIds);
 
-  @PostMapping(value = "/job-variants", consumes = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<JobVariantAdminResponse> createJobVariant(
-      @Valid @RequestBody JobVariantCreateRequest request) {
-
-    JobEntity job = jobRepository.findById(request.getJobId())
-        .orElseThrow(() -> new RuntimeException("Job not found: " + request.getJobId()));
-
-    JobVariantEntity entity = new JobVariantEntity();
-    entity.setJob(job);
-    entity.setVariantCode(request.getVariantCode());
-    entity.setUnit(request.getUnit());
-    entity.setMaterialId(request.getMaterialId());
-    entity.setThicknessThresholdMm(request.getThicknessThresholdMm());
-    entity.setPriceEntryId(request.getPriceEntryId());
-    entity.setTranslationKey(request.getTranslationKey());
-    entity.setIsActive(true);
-
-    JobVariantEntity saved = jobVariantRepository.save(entity);
-    log.info("Created job variant|id={}|job={}", saved.getId(), job.getCode());
-
-    PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
-    return ResponseEntity.status(HttpStatus.CREATED)
-        .body(toJobVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
-  }
-
-  @PutMapping(value = "/job-variants/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<JobVariantAdminResponse> updateJobVariant(
-      @PathVariable Long id,
-      @Valid @RequestBody JobVariantUpdateRequest request) {
-
-    JobVariantEntity entity = jobVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Job variant not found: " + id));
-
-    if (request.getVariantCode() != null) entity.setVariantCode(request.getVariantCode());
-    if (request.getUnit() != null) entity.setUnit(request.getUnit());
-    if (request.getMaterialId() != null) entity.setMaterialId(request.getMaterialId());
-    if (request.getThicknessThresholdMm() != null) entity.setThicknessThresholdMm(request.getThicknessThresholdMm());
-    if (request.getPriceEntryId() != null) entity.setPriceEntryId(request.getPriceEntryId());
-    if (request.getTranslationKey() != null) entity.setTranslationKey(request.getTranslationKey());
-    if (request.getActive() != null) entity.setIsActive(request.getActive());
-
-    JobVariantEntity saved = jobVariantRepository.save(entity);
-    log.info("Updated job variant|id={}", saved.getId());
-
-    PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
-    return ResponseEntity.ok(toJobVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
-  }
-
-  @DeleteMapping("/job-variants/{id}")
-  public ResponseEntity<Void> deleteJobVariant(@PathVariable Long id) {
-    JobVariantEntity entity = jobVariantRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Job variant not found: " + id));
-
-    entity.setIsActive(false);
-    jobVariantRepository.save(entity);
-    log.info("Deleted (soft) job variant|id={}", id);
-
-    return ResponseEntity.noContent().build();
-  }
-
-  // ============ BULK OPERATIONS ============
-
-  @PostMapping(value = "/bulk-price-update", consumes = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<BulkPriceUpdateResponse> bulkPriceUpdate(
-      @Valid @RequestBody BulkPriceUpdateRequest request) {
-
-    log.info("Starting bulk price update for {} entries", request.getUpdates().size());
-
-    List<BulkPriceUpdateResponse.UpdateError> errors = new ArrayList<>();
-    int successCount = 0;
-
-    for (BulkPriceUpdateRequest.PriceUpdate update : request.getUpdates()) {
-      try {
-        PriceEntryEntity priceEntry = priceCatalogService.findEntity(update.getPriceEntryId())
-            .orElseThrow(() -> new RuntimeException("Price entry not found: " + update.getPriceEntryId()));
-
-        BigDecimal oldPrice = priceEntry.getCurrentPrice();
-        priceEntry.setCurrentPrice(update.getNewPrice());
-        PriceEntryEntity saved = priceCatalogService.save(priceEntry);
-
-        // Zapisz zmianę w historii
-        priceHistoryService.recordPriceChange(saved, PriceHistoryService.SOURCE_MANUAL);
-
-        log.debug("Updated price|id={}|old={}|new={}", update.getPriceEntryId(), oldPrice, update.getNewPrice());
-        successCount++;
-
-      } catch (Exception e) {
-        log.warn("Failed to update price|id={}|error={}", update.getPriceEntryId(), e.getMessage());
-        errors.add(BulkPriceUpdateResponse.UpdateError.builder()
-            .priceEntryId(update.getPriceEntryId())
-            .message(e.getMessage())
-            .build());
-      }
+        return ResponseEntity.ok(page.map(e -> toBoardVariantResponse(e, priceMap)));
     }
 
-    log.info("Bulk price update completed|success={}|failed={}", successCount, errors.size());
+    @GetMapping("/board-variants/{id}")
+    public ResponseEntity<BoardVariantAdminResponse> getBoardVariant(@PathVariable Long id) {
+        BoardVariantEntity entity = boardVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(BOARD_VARIANT_NOT_FOUND_MSG + id));
 
-    return ResponseEntity.ok(BulkPriceUpdateResponse.builder()
-        .totalRequested(request.getUpdates().size())
-        .successfulUpdates(successCount)
-        .failedUpdates(errors.size())
-        .errors(errors.isEmpty() ? null : errors)
-        .build());
-  }
+        PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
+        return ResponseEntity.ok(toBoardVariantResponse(entity, Map.of(entity.getPriceEntryId(), priceDto)));
+    }
 
-  // ============ MAPPERS ============
+    @PostMapping(value = "/board-variants", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<BoardVariantAdminResponse> createBoardVariant(
+            @Valid @RequestBody BoardVariantCreateRequest request) {
 
-  private BoardVariantAdminResponse toBoardVariantResponse(BoardVariantEntity entity, Map<Long, PriceEntryDto> priceMap) {
-    PriceEntryDto price = priceMap.get(entity.getPriceEntryId());
-    return BoardVariantAdminResponse.builder()
-        .id(entity.getId())
-        .materialId(entity.getMaterial().getId())
-        .materialCode(entity.getMaterial().getCode())
-        .materialName(entity.getMaterial().getTranslationKey())
-        .thicknessMm(entity.getThicknessMm())
-        .colorCode(entity.getColorCode())
-        .varnished(entity.isVarnished())
-        .densityKgDm3(entity.getDensityKgDm3())
-        .priceEntryId(entity.getPriceEntryId())
-        .currentPrice(price != null ? price.getPrice() : null)
-        .translationKey(entity.getTranslationKey())
-        .active(entity.isActive())
-        .createdById(entity.getCreatedBy() != null ? entity.getCreatedBy().getId() : null)
-        .createdByName(entity.getCreatedBy() != null ? entity.getCreatedBy().getEmail() : null)
-        .createdAt(entity.getCreatedAt())
-        .updatedAt(entity.getUpdatedAt())
-        .build();
-  }
+        MaterialEntity material = materialRepository.findById(request.getMaterialId())
+                .orElseThrow(() -> new RuntimeException("Material not found: " + request.getMaterialId()));
 
-  private ComponentVariantAdminResponse toComponentVariantResponse(ComponentVariantEntity entity, Map<Long, PriceEntryDto> priceMap) {
-    PriceEntryDto price = priceMap.get(entity.getPriceEntryId());
-    return ComponentVariantAdminResponse.builder()
-        .id(entity.getId())
-        .componentId(entity.getComponent().getId())
-        .componentCode(entity.getComponent().getCode())
-        .componentCategory(entity.getComponent().getCategory())
-        .modelCode(entity.getModelCode())
-        .additionalInfo(entity.getAdditionalInfo())
-        .priceEntryId(entity.getPriceEntryId())
-        .currentPrice(price != null ? price.getPrice() : null)
-        .translationKey(entity.getTranslationKey())
-        .active(entity.getIsActive())
-        .createdAt(entity.getCreatedAt())
-        .updatedAt(entity.getUpdatedAt())
-        .build();
-  }
+        BoardVariantEntity entity = BoardVariantEntity.builder()
+                .material(material)
+                .thicknessMm(request.getThicknessMm())
+                .colorCode(request.getColorCode())
+                .varnished(request.isVarnished())
+                .densityKgDm3(request.getDensityKgDm3())
+                .priceEntryId(request.getPriceEntryId())
+                .translationKey(request.getTranslationKey())
+                .active(true)
+                .build();
 
-  private JobVariantAdminResponse toJobVariantResponse(JobVariantEntity entity, Map<Long, PriceEntryDto> priceMap) {
-    PriceEntryDto price = priceMap.get(entity.getPriceEntryId());
-    return JobVariantAdminResponse.builder()
-        .id(entity.getId())
-        .jobId(entity.getJob().getId())
-        .jobCode(entity.getJob().getCode())
-        .jobCategory(entity.getJob().getCategory())
-        .variantCode(entity.getVariantCode())
-        .unit(entity.getUnit())
-        .materialId(entity.getMaterialId())
-        .thicknessThresholdMm(entity.getThicknessThresholdMm())
-        .priceEntryId(entity.getPriceEntryId())
-        .currentPrice(price != null ? price.getPrice() : null)
-        .translationKey(entity.getTranslationKey())
-        .active(entity.getIsActive())
-        .createdAt(entity.getCreatedAt())
-        .updatedAt(entity.getUpdatedAt())
-        .build();
-  }
+        BoardVariantEntity saved = boardVariantRepository.save(entity);
+        log.info("Created board variant|id={}|material={}", saved.getId(), material.getCode());
+
+        PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(toBoardVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
+    }
+
+    @PutMapping(value = "/board-variants/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<BoardVariantAdminResponse> updateBoardVariant(
+            @PathVariable Long id,
+            @Valid @RequestBody BoardVariantUpdateRequest request) {
+
+        BoardVariantEntity entity = boardVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(BOARD_VARIANT_NOT_FOUND_MSG + id));
+
+        if (request.getThicknessMm() != null) {
+            entity.setThicknessMm(request.getThicknessMm());
+        }
+        if (request.getColorCode() != null) {
+            entity.setColorCode(request.getColorCode());
+        }
+        if (request.getVarnished() != null) {
+            entity.setVarnished(request.getVarnished());
+        }
+        if (request.getDensityKgDm3() != null) {
+            entity.setDensityKgDm3(request.getDensityKgDm3());
+        }
+        if (request.getPriceEntryId() != null) {
+            entity.setPriceEntryId(request.getPriceEntryId());
+        }
+        if (request.getTranslationKey() != null) {
+            entity.setTranslationKey(request.getTranslationKey());
+        }
+        if (request.getActive() != null) {
+            entity.setActive(request.getActive());
+        }
+
+        BoardVariantEntity saved = boardVariantRepository.save(entity);
+        log.info("Updated board variant|id={}", saved.getId());
+
+        PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
+        return ResponseEntity.ok(toBoardVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
+    }
+
+    @DeleteMapping("/board-variants/{id}")
+    public ResponseEntity<Void> deleteBoardVariant(@PathVariable Long id) {
+        BoardVariantEntity entity = boardVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(BOARD_VARIANT_NOT_FOUND_MSG + id));
+
+        entity.setActive(false);
+        boardVariantRepository.save(entity);
+        log.info("Deleted (soft) board variant|id={}", id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // ============ COMPONENT VARIANTS ============
+
+    @GetMapping("/component-variants")
+    public ResponseEntity<Page<ComponentVariantAdminResponse>> listComponentVariants(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
+            Pageable pageable) {
+
+        Page<ComponentVariantEntity> page;
+        if (search != null && !search.isBlank()) {
+            page = componentVariantRepository.searchByCodeOrModel(search, pageable);
+        } else if (activeOnly) {
+            page = componentVariantRepository.findAllActivePaged(pageable);
+        } else {
+            page = componentVariantRepository.findAllPaged(pageable);
+        }
+
+        List<Long> priceEntryIds = page.getContent().stream()
+                .map(ComponentVariantEntity::getPriceEntryId)
+                .distinct()
+                .toList();
+        Map<Long, PriceEntryDto> priceMap = priceCatalogService.findPricesBatch(priceEntryIds);
+
+        return ResponseEntity.ok(page.map(e -> toComponentVariantResponse(e, priceMap)));
+    }
+
+    @GetMapping("/component-variants/{id}")
+    public ResponseEntity<ComponentVariantAdminResponse> getComponentVariant(@PathVariable Long id) {
+        ComponentVariantEntity entity = componentVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(COMPONENT_VARIANT_NOT_FOUND_MSG + id));
+
+        PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
+        return ResponseEntity.ok(toComponentVariantResponse(entity, Map.of(entity.getPriceEntryId(), priceDto)));
+    }
+
+    @PostMapping(value = "/component-variants", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ComponentVariantAdminResponse> createComponentVariant(
+            @Valid @RequestBody ComponentVariantCreateRequest request) {
+
+        ComponentEntity component = componentRepository.findById(request.getComponentId())
+                .orElseThrow(() -> new RuntimeException("Component not found: " + request.getComponentId()));
+
+        ComponentVariantEntity entity = new ComponentVariantEntity();
+        entity.setComponent(component);
+        entity.setModelCode(request.getModelCode());
+        entity.setAdditionalInfo(request.getAdditionalInfo());
+        entity.setPriceEntryId(request.getPriceEntryId());
+        entity.setTranslationKey(request.getTranslationKey());
+        entity.setIsActive(true);
+
+        ComponentVariantEntity saved = componentVariantRepository.save(entity);
+        log.info("Created component variant|id={}|component={}", saved.getId(), component.getCode());
+
+        PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(toComponentVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
+    }
+
+    @PutMapping(value = "/component-variants/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ComponentVariantAdminResponse> updateComponentVariant(
+            @PathVariable Long id,
+            @Valid @RequestBody ComponentVariantUpdateRequest request) {
+
+        ComponentVariantEntity entity = componentVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(COMPONENT_VARIANT_NOT_FOUND_MSG + id));
+
+        if (request.getModelCode() != null) {
+            entity.setModelCode(request.getModelCode());
+        }
+        if (request.getAdditionalInfo() != null) {
+            entity.setAdditionalInfo(request.getAdditionalInfo());
+        }
+        if (request.getPriceEntryId() != null) {
+            entity.setPriceEntryId(request.getPriceEntryId());
+        }
+        if (request.getTranslationKey() != null) {
+            entity.setTranslationKey(request.getTranslationKey());
+        }
+        if (request.getActive() != null) {
+            entity.setIsActive(request.getActive());
+        }
+
+        ComponentVariantEntity saved = componentVariantRepository.save(entity);
+        log.info("Updated component variant|id={}", saved.getId());
+
+        PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
+        return ResponseEntity.ok(toComponentVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
+    }
+
+    @DeleteMapping("/component-variants/{id}")
+    public ResponseEntity<Void> deleteComponentVariant(@PathVariable Long id) {
+        ComponentVariantEntity entity = componentVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(COMPONENT_VARIANT_NOT_FOUND_MSG + id));
+
+        entity.setIsActive(false);
+        componentVariantRepository.save(entity);
+        log.info("Deleted (soft) component variant|id={}", id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // ============ JOB VARIANTS ============
+
+    @GetMapping("/job-variants")
+    public ResponseEntity<Page<JobVariantAdminResponse>> listJobVariants(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
+            Pageable pageable) {
+
+        Page<JobVariantEntity> page;
+        if (search != null && !search.isBlank()) {
+            page = jobVariantRepository.searchByCodeOrVariant(search, pageable);
+        } else if (activeOnly) {
+            page = jobVariantRepository.findAllActivePaged(pageable);
+        } else {
+            page = jobVariantRepository.findAllPaged(pageable);
+        }
+
+        List<Long> priceEntryIds = page.getContent().stream()
+                .map(JobVariantEntity::getPriceEntryId)
+                .distinct()
+                .toList();
+        Map<Long, PriceEntryDto> priceMap = priceCatalogService.findPricesBatch(priceEntryIds);
+
+        return ResponseEntity.ok(page.map(e -> toJobVariantResponse(e, priceMap)));
+    }
+
+    @GetMapping("/job-variants/{id}")
+    public ResponseEntity<JobVariantAdminResponse> getJobVariant(@PathVariable Long id) {
+        JobVariantEntity entity = jobVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(JOB_VARIANT_NOT_FOUND_MSG + id));
+
+        PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
+        return ResponseEntity.ok(toJobVariantResponse(entity, Map.of(entity.getPriceEntryId(), priceDto)));
+    }
+
+    @PostMapping(value = "/job-variants", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<JobVariantAdminResponse> createJobVariant(
+            @Valid @RequestBody JobVariantCreateRequest request) {
+
+        JobEntity job = jobRepository.findById(request.getJobId())
+                .orElseThrow(() -> new RuntimeException("Job not found: " + request.getJobId()));
+
+        JobVariantEntity entity = new JobVariantEntity();
+        entity.setJob(job);
+        entity.setVariantCode(request.getVariantCode());
+        entity.setUnit(request.getUnit());
+        entity.setMaterialId(request.getMaterialId());
+        entity.setThicknessThresholdMm(request.getThicknessThresholdMm());
+        entity.setPriceEntryId(request.getPriceEntryId());
+        entity.setTranslationKey(request.getTranslationKey());
+        entity.setIsActive(true);
+
+        JobVariantEntity saved = jobVariantRepository.save(entity);
+        log.info("Created job variant|id={}|job={}", saved.getId(), job.getCode());
+
+        PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(toJobVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
+    }
+
+    @PutMapping(value = "/job-variants/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<JobVariantAdminResponse> updateJobVariant(
+            @PathVariable Long id,
+            @Valid @RequestBody JobVariantUpdateRequest request) {
+
+        JobVariantEntity entity = jobVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(JOB_VARIANT_NOT_FOUND_MSG + id));
+
+        if (request.getVariantCode() != null) {
+            entity.setVariantCode(request.getVariantCode());
+        }
+        if (request.getUnit() != null) {
+            entity.setUnit(request.getUnit());
+        }
+        if (request.getMaterialId() != null) {
+            entity.setMaterialId(request.getMaterialId());
+        }
+        if (request.getThicknessThresholdMm() != null) {
+            entity.setThicknessThresholdMm(request.getThicknessThresholdMm());
+        }
+        if (request.getPriceEntryId() != null) {
+            entity.setPriceEntryId(request.getPriceEntryId());
+        }
+        if (request.getTranslationKey() != null) {
+            entity.setTranslationKey(request.getTranslationKey());
+        }
+        if (request.getActive() != null) {
+            entity.setIsActive(request.getActive());
+        }
+
+        JobVariantEntity saved = jobVariantRepository.save(entity);
+        log.info("Updated job variant|id={}", saved.getId());
+
+        PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
+        return ResponseEntity.ok(toJobVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
+    }
+
+    @DeleteMapping("/job-variants/{id}")
+    public ResponseEntity<Void> deleteJobVariant(@PathVariable Long id) {
+        JobVariantEntity entity = jobVariantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(JOB_VARIANT_NOT_FOUND_MSG + id));
+
+        entity.setIsActive(false);
+        jobVariantRepository.save(entity);
+        log.info("Deleted (soft) job variant|id={}", id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // ============ BULK OPERATIONS ============
+
+    @PostMapping(value = "/bulk-price-update", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<BulkPriceUpdateResponse> bulkPriceUpdate(
+            @Valid @RequestBody BulkPriceUpdateRequest request) {
+
+        log.info("Starting bulk price update for {} entries", request.getUpdates().size());
+
+        List<BulkPriceUpdateResponse.UpdateError> errors = new ArrayList<>();
+        int successCount = 0;
+
+        for (BulkPriceUpdateRequest.PriceUpdate update : request.getUpdates()) {
+            try {
+                PriceEntryEntity priceEntry = priceCatalogService.findEntity(update.getPriceEntryId())
+                        .orElseThrow(() -> new RuntimeException("Price entry not found: " + update.getPriceEntryId()));
+
+                BigDecimal oldPrice = priceEntry.getCurrentPrice();
+                priceEntry.setCurrentPrice(update.getNewPrice());
+                PriceEntryEntity saved = priceCatalogService.save(priceEntry);
+
+                // Zapisz zmianę w historii
+                priceHistoryService.recordPriceChange(saved, PriceHistoryService.SOURCE_MANUAL);
+
+                log.debug("Updated price|id={}|old={}|new={}", update.getPriceEntryId(), oldPrice,
+                        update.getNewPrice());
+                successCount++;
+
+            } catch (Exception e) {
+                log.warn("Failed to update price|id={}|error={}", update.getPriceEntryId(), e.getMessage());
+                errors.add(BulkPriceUpdateResponse.UpdateError.builder()
+                        .priceEntryId(update.getPriceEntryId())
+                        .message(e.getMessage())
+                        .build());
+            }
+        }
+
+        log.info("Bulk price update completed|success={}|failed={}", successCount, errors.size());
+
+        return ResponseEntity.ok(BulkPriceUpdateResponse.builder()
+                .totalRequested(request.getUpdates().size())
+                .successfulUpdates(successCount)
+                .failedUpdates(errors.size())
+                .errors(errors.isEmpty() ? null : errors)
+                .build());
+    }
+
+    // ============ MAPPERS ============
+
+    private BoardVariantAdminResponse toBoardVariantResponse(BoardVariantEntity entity,
+            Map<Long, PriceEntryDto> priceMap) {
+        PriceEntryDto price = priceMap.get(entity.getPriceEntryId());
+        return BoardVariantAdminResponse.builder()
+                .id(entity.getId())
+                .materialId(entity.getMaterial().getId())
+                .materialCode(entity.getMaterial().getCode())
+                .materialName(entity.getMaterial().getTranslationKey())
+                .thicknessMm(entity.getThicknessMm())
+                .colorCode(entity.getColorCode())
+                .varnished(entity.isVarnished())
+                .densityKgDm3(entity.getDensityKgDm3())
+                .priceEntryId(entity.getPriceEntryId())
+                .currentPrice(price != null ? price.getPrice() : null)
+                .translationKey(entity.getTranslationKey())
+                .active(entity.isActive())
+                .createdById(entity.getCreatedBy() != null ? entity.getCreatedBy().getId() : null)
+                .createdByName(entity.getCreatedBy() != null ? entity.getCreatedBy().getEmail() : null)
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
+    }
+
+    private ComponentVariantAdminResponse toComponentVariantResponse(ComponentVariantEntity entity,
+            Map<Long, PriceEntryDto> priceMap) {
+        PriceEntryDto price = priceMap.get(entity.getPriceEntryId());
+        return ComponentVariantAdminResponse.builder()
+                .id(entity.getId())
+                .componentId(entity.getComponent().getId())
+                .componentCode(entity.getComponent().getCode())
+                .componentCategory(entity.getComponent().getCategory())
+                .modelCode(entity.getModelCode())
+                .additionalInfo(entity.getAdditionalInfo())
+                .priceEntryId(entity.getPriceEntryId())
+                .currentPrice(price != null ? price.getPrice() : null)
+                .translationKey(entity.getTranslationKey())
+                .active(entity.getIsActive())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
+    }
+
+    private JobVariantAdminResponse toJobVariantResponse(JobVariantEntity entity, Map<Long, PriceEntryDto> priceMap) {
+        PriceEntryDto price = priceMap.get(entity.getPriceEntryId());
+        return JobVariantAdminResponse.builder()
+                .id(entity.getId())
+                .jobId(entity.getJob().getId())
+                .jobCode(entity.getJob().getCode())
+                .jobCategory(entity.getJob().getCategory())
+                .variantCode(entity.getVariantCode())
+                .unit(entity.getUnit())
+                .materialId(entity.getMaterialId())
+                .thicknessThresholdMm(entity.getThicknessThresholdMm())
+                .priceEntryId(entity.getPriceEntryId())
+                .currentPrice(price != null ? price.getPrice() : null)
+                .translationKey(entity.getTranslationKey())
+                .active(entity.getIsActive())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
+    }
 }

@@ -4,5 +4,5 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
 public interface KitchenCabinetPreparer {
 
-  CabinetRequest prepare(CabinetRequest cabinetRequest);
+    CabinetRequest prepare(CabinetRequest cabinetRequest);
 }

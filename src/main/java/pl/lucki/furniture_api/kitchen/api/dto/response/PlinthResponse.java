@@ -80,10 +80,8 @@ public class PlinthResponse {
     private String splitReason;
 
     /**
-     * Lista komponentów:
-     * - Nóżki (FEET) - ilość = liczba szafek × 4
-     * - Uchwyty mocujące cokół - ilość = liczba szafek × 2
-     * - Łączniki segmentów (jeśli więcej niż 1 segment)
+     * Lista komponentów: - Nóżki (FEET) - ilość = liczba szafek × 4 - Uchwyty mocujące cokół - ilość = liczba szafek ×
+     * 2 - Łączniki segmentów (jeśli więcej niż 1 segment)
      */
     private List<ComponentDto> components;
 

@@ -22,8 +22,7 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 public class CornerMechanismComponent extends ComponentDto {
 
     /**
-     * The mechanism model code (e.g., MAGIC_CORNER, CAROUSEL_270).
-     * Used for price lookup in component_variant table.
+     * The mechanism model code (e.g., MAGIC_CORNER, CAROUSEL_270). Used for price lookup in component_variant table.
      */
     private String mechanismModel;
 

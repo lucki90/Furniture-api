@@ -4,7 +4,7 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseCalculationException;
 
 public class DrawerCalculationException extends BaseCalculationException {
 
-  public DrawerCalculationException(String message) {
-    super(message);
-  }
+    public DrawerCalculationException(String message) {
+        super(message);
+    }
 }

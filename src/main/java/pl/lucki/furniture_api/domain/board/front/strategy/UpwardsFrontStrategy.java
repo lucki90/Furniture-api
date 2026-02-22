@@ -8,8 +8,8 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
  */
 public class UpwardsFrontStrategy extends AbstractFrontCalcStrategy {
 
-  @Override
-  protected int calculateFrontWidth(BoardCalculationContext context, int veneerQuantity) {
-    return context.boardCalculator().singleFrontWidth(context.cabinetRequest(), veneerQuantity);
-  }
+    @Override
+    protected int calculateFrontWidth(BoardCalculationContext context, int veneerQuantity) {
+        return context.boardCalculator().singleFrontWidth(context.cabinetRequest(), veneerQuantity);
+    }
 }

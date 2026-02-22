@@ -7,7 +7,7 @@ import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.BiConsumer;
+import java.util.function.ObjIntConsumer;
 import lombok.extern.slf4j.Slf4j;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
@@ -16,8 +16,8 @@ import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationExc
 import pl.lucki.furniture_api.domain.board.drawer.model.DrawerComponent;
 import pl.lucki.furniture_api.domain.board.front.strategy.DrawerXFrontsStrategy;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
 
 /**
  * Abstract base class for drawer calculators. Provides common functionality for slide length calculation, component
@@ -29,159 +29,156 @@ import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 @Slf4j
 public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implements DrawerCalcInterface {
 
-  /**
-   * Separator used in component model name between drawer type and slide length
-   */
-  protected static final String COMPONENT_MODEL_SEPARATOR = "_";
+    /**
+     * Separator used in component model name between drawer type and slide length
+     */
+    protected static final String COMPONENT_MODEL_SEPARATOR = "_";
 
-  /**
-   * Millimeter unit suffix for display in component model name
-   */
-  protected static final String MILLIMETER_SUFFIX = "mm";
+    /**
+     * Millimeter unit suffix for display in component model name
+     */
+    protected static final String MILLIMETER_SUFFIX = "mm";
 
-  /**
-   * Offset in mm subtracted from internal depth for slide length calculation
-   */
-  protected static final int INTERNAL_DEPTH_OFFSET_MM = 3;
+    /**
+     * Offset in mm subtracted from internal depth for slide length calculation
+     */
+    protected static final int INTERNAL_DEPTH_OFFSET_MM = 3;
 
-  private final NavigableMap<Integer, Integer> slideLengthMap;
-  private final int minSlideAdjustedDepth;
-  private final DrawerModelEnum drawerModel;
+    private final NavigableMap<Integer, Integer> slideLengthMap;
+    private final int minSlideAdjustedDepth;
+    private final DrawerModelEnum drawerModel;
 
-  protected AbstractDrawerCalc(DrawerModelEnum drawerModel,
-      NavigableMap<Integer, Integer> slideLengthMap,
-      int minSlideAdjustedDepth) {
-    this.drawerModel = Objects.requireNonNull(drawerModel, "drawerModel cannot be null");
-    Objects.requireNonNull(slideLengthMap, "slideLengthMap cannot be null");
-    if (slideLengthMap.isEmpty()) {
-      throw new IllegalArgumentException("slideLengthMap cannot be empty");
-    }
-    this.slideLengthMap = Collections.unmodifiableNavigableMap(new TreeMap<>(slideLengthMap));
-    this.minSlideAdjustedDepth = minSlideAdjustedDepth;
-  }
-
-  @Override
-  public void calcDrawers(BoardCalculationContext context) {
-    Objects.requireNonNull(context, "context is null");
-    doCalc(context);
-  }
-
-  /**
-   * Template method - subclasses implement specific calculation logic.
-   *
-   * @param context the board calculation context
-   */
-  protected abstract void doCalc(BoardCalculationContext context);
-
-  /**
-   * Calculates drawer slide length based on internal depth.
-   *
-   * @param internalDepth the internal depth of the cabinet in mm
-   * @return the appropriate slide length
-   * @throws DrawerCalculationException if there is not enough space for the drawer slide
-   */
-  public int drawerSlideLength(int internalDepth) {
-    final int adjustedDepth = internalDepth - INTERNAL_DEPTH_OFFSET_MM;
-    if (adjustedDepth < minSlideAdjustedDepth) {
-      log.error("Not enough space for drawer slide length: {}", adjustedDepth);
-      throw new DrawerCalculationException("Not enough space for drawer slide length: " + adjustedDepth);
+    protected AbstractDrawerCalc(DrawerModelEnum drawerModel,
+            NavigableMap<Integer, Integer> slideLengthMap,
+            int minSlideAdjustedDepth) {
+        this.drawerModel = Objects.requireNonNull(drawerModel, "drawerModel cannot be null");
+        Objects.requireNonNull(slideLengthMap, "slideLengthMap cannot be null");
+        if (slideLengthMap.isEmpty()) {
+            throw new IllegalArgumentException("slideLengthMap cannot be empty");
+        }
+        this.slideLengthMap = Collections.unmodifiableNavigableMap(new TreeMap<>(slideLengthMap));
+        this.minSlideAdjustedDepth = minSlideAdjustedDepth;
     }
 
-    Map.Entry<Integer, Integer> entry = slideLengthMap.ceilingEntry(adjustedDepth);
-    if (entry == null) {
-      log.error("No slide length found for depth: {}", adjustedDepth);
-      throw new DrawerCalculationException("No slide length available for depth: " + adjustedDepth);
+    @Override
+    public void calcDrawers(BoardCalculationContext context) {
+        Objects.requireNonNull(context, "context is null");
+        doCalc(context);
     }
 
-    return entry.getValue();
-  }
+    /**
+     * Template method - subclasses implement specific calculation logic.
+     *
+     * @param context the board calculation context
+     */
+    protected abstract void doCalc(BoardCalculationContext context);
 
-  /**
-   * Helper method for processing drawer fronts. Reduces code duplication in subclass implementations.
-   *
-   * @param context           the board calculation context
-   * @param drawerSlideLength the calculated drawer slide length
-   * @param frontProcessor    a function that processes each front board
-   */
-  protected void processDrawerFronts(BoardCalculationContext context,
-      int drawerSlideLength,
-      BiConsumer<BoardDto, Integer> frontProcessor) {
+    /**
+     * Calculates drawer slide length based on internal depth.
+     *
+     * @param internalDepth the internal depth of the cabinet in mm
+     * @return the appropriate slide length
+     * @throws DrawerCalculationException if there is not enough space for the drawer slide
+     */
+    public int drawerSlideLength(int internalDepth) {
+        final int adjustedDepth = internalDepth - INTERNAL_DEPTH_OFFSET_MM;
+        if (adjustedDepth < minSlideAdjustedDepth) {
+            log.error("Not enough space for drawer slide length: {}", adjustedDepth);
+            throw new DrawerCalculationException("Not enough space for drawer slide length: " + adjustedDepth);
+        }
 
-    List<BoardDto> fronts = calcFronts(context);
+        Map.Entry<Integer, Integer> entry = slideLengthMap.ceilingEntry(adjustedDepth);
+        if (entry == null) {
+            log.error("No slide length found for depth: {}", adjustedDepth);
+            throw new DrawerCalculationException("No slide length available for depth: " + adjustedDepth);
+        }
 
-    for (BoardDto front : fronts) {
-      int singleFrontHeight = front.getSideX();
-      frontProcessor.accept(front, singleFrontHeight);
-      addComponent(context, drawerSlideLength);
+        return entry.getValue();
     }
-  }
 
-  /**
-   * Adds a drawer component to the component list.
-   *
-   * @param context           the board calculation context
-   * @param drawerSlideLength the length of the drawer slide
-   */
-  public void addComponent(BoardCalculationContext context, int drawerSlideLength) {
-    Objects.requireNonNull(context, "context cannot be null");
+    /**
+     * Helper method for processing drawer fronts. Reduces code duplication in subclass implementations.
+     *
+     * @param context           the board calculation context
+     * @param drawerSlideLength the calculated drawer slide length
+     * @param frontProcessor    a function that processes each front board
+     */
+    protected void processDrawerFronts(BoardCalculationContext context,
+            int drawerSlideLength,
+            ObjIntConsumer<BoardDto> frontProcessor) {
 
-    // Full model with length for pricing (e.g., "SEVROLL_BALL_300_mm")
-    String componentModel = drawerModel.name() + COMPONENT_MODEL_SEPARATOR
-        + drawerSlideLength + COMPONENT_MODEL_SEPARATOR + MILLIMETER_SUFFIX;
+        List<BoardDto> fronts = calcFronts(context);
 
-    // Base model for translation lookup (e.g., "SEVROLL_BALL")
-    String baseModel = drawerModel.name();
-
-    Optional<PriceEntryDto> drawerSlidePrice = context.priceCatalogFacade().getPrice(
-        new ComponentPriceKey(ComponentCategoryEnum.DRAWER, componentModel));
-
-    // Translation is based on drawer system type, not specific length
-    String translationKey = context.getComponentTranslationKey(
-        ComponentCategoryEnum.DRAWER.name(), componentModel);
-
-    context.componentList().add(DrawerComponent.builder()
-        .category(ComponentCategoryEnum.DRAWER.name())
-        .model(componentModel)
-        .translationKey(translationKey)
-        .quantity(1)
-        .priceEntry(drawerSlidePrice.orElse(null))
-        .build());
-  }
-
-  /**
-   * Validates that drawer back height meets minimum requirements.
-   *
-   * @param adjustedHeight the calculated height after adjustments
-   * @param minHeight      the minimum allowed height
-   * @throws DrawerCalculationException if the height is below minimum
-   */
-  protected void validateBackHeight(int adjustedHeight, int minHeight) {
-    if (adjustedHeight < minHeight) {
-      log.error("Not enough space for drawer back height: {}", adjustedHeight);
-      throw new DrawerCalculationException("Not enough space for drawer back height: " + adjustedHeight);
+        for (BoardDto front : fronts) {
+            int singleFrontHeight = front.getSideX();
+            frontProcessor.accept(front, singleFrontHeight);
+            addComponent(context, drawerSlideLength);
+        }
     }
-  }
 
-  /**
-   * Safely retrieves a value from a NavigableMap using ceilingEntry.
-   *
-   * @param map          the map to search
-   * @param key          the key to search for
-   * @param errorMessage the error message if no entry is found
-   * @return the value from the ceiling entry
-   * @throws DrawerCalculationException if no entry is found
-   */
-  protected int getCeilingValue(NavigableMap<Integer, Integer> map, int key, String errorMessage) {
-    Map.Entry<Integer, Integer> entry = map.ceilingEntry(key);
-    if (entry == null) {
-      String logMessage = errorMessage + ": {}";
-      log.error(logMessage, key);
-      throw new DrawerCalculationException(errorMessage + ": " + key);
+    /**
+     * Adds a drawer component to the component list.
+     *
+     * @param context           the board calculation context
+     * @param drawerSlideLength the length of the drawer slide
+     */
+    public void addComponent(BoardCalculationContext context, int drawerSlideLength) {
+        Objects.requireNonNull(context, "context cannot be null");
+
+        // Full model with length for pricing (e.g., "SEVROLL_BALL_300_mm")
+        String componentModel = drawerModel.name() + COMPONENT_MODEL_SEPARATOR
+                + drawerSlideLength + COMPONENT_MODEL_SEPARATOR + MILLIMETER_SUFFIX;
+
+        Optional<PriceEntryDto> drawerSlidePrice = context.priceCatalogFacade().getPrice(
+                new ComponentPriceKey(ComponentCategoryEnum.DRAWER, componentModel));
+
+        // Translation is based on drawer system type, not specific length
+        String translationKey = context.getComponentTranslationKey(
+                ComponentCategoryEnum.DRAWER.name(), componentModel);
+
+        context.componentList().add(DrawerComponent.builder()
+                .category(ComponentCategoryEnum.DRAWER.name())
+                .model(componentModel)
+                .translationKey(translationKey)
+                .quantity(1)
+                .priceEntry(drawerSlidePrice.orElse(null))
+                .build());
     }
-    return entry.getValue();
-  }
 
-  protected DrawerModelEnum getDrawerModel() {
-    return drawerModel;
-  }
+    /**
+     * Validates that drawer back height meets minimum requirements.
+     *
+     * @param adjustedHeight the calculated height after adjustments
+     * @param minHeight      the minimum allowed height
+     * @throws DrawerCalculationException if the height is below minimum
+     */
+    protected void validateBackHeight(int adjustedHeight, int minHeight) {
+        if (adjustedHeight < minHeight) {
+            log.error("Not enough space for drawer back height: {}", adjustedHeight);
+            throw new DrawerCalculationException("Not enough space for drawer back height: " + adjustedHeight);
+        }
+    }
+
+    /**
+     * Safely retrieves a value from a NavigableMap using ceilingEntry.
+     *
+     * @param map          the map to search
+     * @param key          the key to search for
+     * @param errorMessage the error message if no entry is found
+     * @return the value from the ceiling entry
+     * @throws DrawerCalculationException if no entry is found
+     */
+    protected int getCeilingValue(NavigableMap<Integer, Integer> map, int key, String errorMessage) {
+        Map.Entry<Integer, Integer> entry = map.ceilingEntry(key);
+        if (entry == null) {
+            String logMessage = errorMessage + ": {}";
+            log.error(logMessage, key);
+            throw new DrawerCalculationException(errorMessage + ": " + key);
+        }
+        return entry.getValue();
+    }
+
+    protected DrawerModelEnum getDrawerModel() {
+        return drawerModel;
+    }
 }

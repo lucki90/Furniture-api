@@ -18,8 +18,8 @@ import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 @JsonTypeName(value = "drawerRequest")
 public class DrawerRequest {
 
-  private DrawerModelEnum drawerModel;
-  private int drawerQuantity;
-  private boolean drawerBaseHdf;
-  private List<DrawerFrontDetail> drawerFrontDetails; //jak bedzie trzeba dodac dodatkowe informacje do szuflad to zmienic Integer na osobny DTO
+    private DrawerModelEnum drawerModel;
+    private int drawerQuantity;
+    private boolean drawerBaseHdf;
+    private List<DrawerFrontDetail> drawerFrontDetails; //jak bedzie trzeba dodac dodatkowe informacje do szuflad to zmienic Integer na osobny DTO
 }

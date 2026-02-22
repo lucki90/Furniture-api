@@ -36,28 +36,28 @@ class TallCabinetKitchenCabinetValidatorTest {
 
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
-            .width(450)
-            .height(2100) // Valid tall cabinet height
-            .depth(560)
-            .materialRequest(MaterialRequest.builder().build())
-            .segments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1500) // 500 + 1500 = 2000 = 2100 - 100 (plinth)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .shelfQuantity(2)
-                    .build()
-            ))
-            .build();
+                .width(450)
+                .height(2100) // Valid tall cabinet height
+                .depth(560)
+                .materialRequest(MaterialRequest.builder().build())
+                .segments(List.of(
+                        SegmentRequest.builder()
+                                .segmentType(SegmentTypeEnum.DRAWER)
+                                .height(500)
+                                .frontType(FrontTypeEnum.DRAWER)
+                                .drawerRequest(DrawerRequest.builder()
+                                        .drawerQuantity(3)
+                                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                        .build())
+                                .build(),
+                        SegmentRequest.builder()
+                                .segmentType(SegmentTypeEnum.DOOR)
+                                .height(1500) // 500 + 1500 = 2000 = 2100 - 100 (plinth)
+                                .frontType(FrontTypeEnum.ONE_DOOR)
+                                .shelfQuantity(2)
+                                .build()
+                ))
+                .build();
     }
 
     @Nested
@@ -68,15 +68,15 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should throw exception when request is null")
         void shouldThrowExceptionWhenRequestIsNull() {
             assertThatThrownBy(() -> validator.validate(null, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
         @DisplayName("Should add error message when request is null")
         void shouldAddErrorMessageWhenRequestIsNull() {
             catchThrowableOfType(
-                () -> validator.validate(null, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(null, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).contains("Request must not be null|request=null");
@@ -96,20 +96,20 @@ class TallCabinetKitchenCabinetValidatorTest {
             // Adjust segments to match net height (height - 100mm plinth)
             int netHeight = height - 100;
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(netHeight - 500)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(3)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(netHeight - 500)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             validator.validate(request, errors);
@@ -124,8 +124,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setHeight(1799);
 
             KitchenServiceValidationException exception = catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("height must be in the range 1800-2600"));
@@ -138,8 +138,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setHeight(2601);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("height must be in the range 1800-2600"));
@@ -169,8 +169,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setWidth(299);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("Width must be between 300 and 600"));
@@ -183,8 +183,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setWidth(601);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("Width must be between 300 and 600"));
@@ -198,8 +198,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setWidth(width);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("must increase in 50 mm steps"));
@@ -229,8 +229,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setDepth(499);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("Depth must be between 500 and 600"));
@@ -243,8 +243,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setDepth(601);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("Depth must be between 500 and 600"));
@@ -262,8 +262,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setSegments(null);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("requires at least one segment"));
@@ -276,8 +276,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setSegments(List.of());
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("requires at least one segment"));
@@ -289,25 +289,25 @@ class TallCabinetKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
             request.setHeight(2100); // net = 2000
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1000) // 500 + 1000 = 1500, but need 2000
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(3)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1000) // 500 + 1000 = 1500, but need 2000
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("Sum of segment heights"));
@@ -319,20 +319,20 @@ class TallCabinetKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
             request.setHeight(2100); // net = 2000
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1503) // 500 + 1503 = 2003, within 5mm tolerance
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(3)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1503) // 500 + 1503 = 2003, within 5mm tolerance
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             validator.validate(request, errors);
@@ -346,25 +346,25 @@ class TallCabinetKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
             request.setHeight(2100); // net = 2000
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(99) // Below minimum
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(1)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1901)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(99) // Below minimum
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(1)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1901)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("minimum height is 100 mm"));
@@ -380,22 +380,22 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenDrawerRequestNull() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(null) // Missing drawer request
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1500)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(null) // Missing drawer request
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1500)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("drawer configuration required"));
@@ -406,25 +406,25 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenDrawerModelNull() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(null) // Missing model
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1500)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(3)
+                                    .drawerModel(null) // Missing model
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1500)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("drawer model must be specified"));
@@ -436,20 +436,20 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldPassValidationForValidDrawerQuantity(int quantity) {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(quantity)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1500)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(quantity)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1500)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             validator.validate(request, errors);
@@ -463,25 +463,25 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenDrawerQuantityOutOfRange(int quantity) {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(quantity)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1500)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(quantity)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1500)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("drawer quantity must be between 1 and 6"));
@@ -492,25 +492,25 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenDrawerSegmentHasInvalidFrontType() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.ONE_DOOR) // Invalid for drawer
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1500)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.ONE_DOOR) // Invalid for drawer
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(3)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1500)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("invalid front type"));
@@ -527,21 +527,21 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldPassValidationForValidShelfQuantity(int shelfQuantity) {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1500)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .shelfQuantity(shelfQuantity)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(3)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1500)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .shelfQuantity(shelfQuantity)
+                            .build()
             ));
 
             validator.validate(request, errors);
@@ -555,26 +555,26 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenShelfQuantityOutOfRange(int shelfQuantity) {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1500)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .shelfQuantity(shelfQuantity)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(3)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1500)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .shelfQuantity(shelfQuantity)
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("shelf quantity must be between 0 and 6"));
@@ -585,11 +585,11 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldPassValidationForOneDoorFrontType() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(2000)
-                    .frontType(FrontTypeEnum.ONE_DOOR)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
             ));
 
             validator.validate(request, errors);
@@ -602,11 +602,11 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldPassValidationForTwoDoorsFrontType() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(2000)
-                    .frontType(FrontTypeEnum.TWO_DOORS)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.TWO_DOORS)
+                            .build()
             ));
 
             validator.validate(request, errors);
@@ -619,16 +619,16 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenDoorSegmentHasInvalidFrontType() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(2000)
-                    .frontType(FrontTypeEnum.DRAWER) // Invalid for door
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.DRAWER) // Invalid for door
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("invalid front type"));
@@ -644,12 +644,12 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldPassValidationForOpenFrontType() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.OPEN_SHELF)
-                    .height(2000)
-                    .frontType(FrontTypeEnum.OPEN)
-                    .shelfQuantity(2)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.OPEN_SHELF)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.OPEN)
+                            .shelfQuantity(2)
+                            .build()
             ));
 
             validator.validate(request, errors);
@@ -662,16 +662,16 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenOpenShelfHasInvalidFrontType() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.OPEN_SHELF)
-                    .height(2000)
-                    .frontType(FrontTypeEnum.ONE_DOOR) // Invalid for open shelf
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.OPEN_SHELF)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.ONE_DOOR) // Invalid for open shelf
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("invalid front type"));
@@ -683,17 +683,17 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenOpenShelfHasInvalidShelfQuantity(int shelfQuantity) {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.OPEN_SHELF)
-                    .height(2000)
-                    .frontType(FrontTypeEnum.OPEN)
-                    .shelfQuantity(shelfQuantity)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.OPEN_SHELF)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.OPEN)
+                            .shelfQuantity(shelfQuantity)
+                            .build()
             ));
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("shelf quantity must be between 0 and 6"));
@@ -735,8 +735,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.setMaterialRequest(null);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("front material"));
@@ -750,8 +750,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.getMaterialRequest().setFrontMaterial(null);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("front material"));
@@ -765,8 +765,8 @@ class TallCabinetKitchenCabinetValidatorTest {
             request.getMaterialRequest().setFrontMaterial(MaterialCode.BOARD_CHIPBOARD);
 
             catchThrowableOfType(
-                () -> validator.validate(request, errors),
-                KitchenServiceValidationException.class
+                    () -> validator.validate(request, errors),
+                    KitchenServiceValidationException.class
             );
 
             assertThat(errors).anyMatch(e -> e.contains("Varnished front must use MDF material"));
@@ -783,27 +783,27 @@ class TallCabinetKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
             request.setHeight(2100); // net = 2000
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DRAWER)
-                    .height(500)
-                    .frontType(FrontTypeEnum.DRAWER)
-                    .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(3)
-                        .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                        .build())
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(1100)
-                    .frontType(FrontTypeEnum.TWO_DOORS)
-                    .shelfQuantity(2)
-                    .build(),
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.OPEN_SHELF)
-                    .height(400)
-                    .frontType(FrontTypeEnum.OPEN)
-                    .shelfQuantity(1)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .height(500)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(3)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1100)
+                            .frontType(FrontTypeEnum.TWO_DOORS)
+                            .shelfQuantity(2)
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.OPEN_SHELF)
+                            .height(400)
+                            .frontType(FrontTypeEnum.OPEN)
+                            .shelfQuantity(1)
+                            .build()
             ));
 
             validator.validate(request, errors);
@@ -817,12 +817,12 @@ class TallCabinetKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
             request.setHeight(2100); // net = 2000
             request.setSegments(List.of(
-                SegmentRequest.builder()
-                    .segmentType(SegmentTypeEnum.DOOR)
-                    .height(2000)
-                    .frontType(FrontTypeEnum.TWO_DOORS)
-                    .shelfQuantity(4)
-                    .build()
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.TWO_DOORS)
+                            .shelfQuantity(4)
+                            .build()
             ));
 
             validator.validate(request, errors);

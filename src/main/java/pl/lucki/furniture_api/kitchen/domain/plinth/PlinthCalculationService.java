@@ -1,11 +1,15 @@
 package pl.lucki.furniture_api.kitchen.domain.plinth;
 
+import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.CLIPS_PER_CABINET;
+import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.FEET_PER_CABINET;
+import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.MAX_SEGMENT_LENGTH_MM;
+import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.SPLIT_NOTICE_MAX_LENGTH;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,11 +22,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 
-import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.*;
-
 /**
- * Serwis kalkulacji cokołów kuchennych.
- * Oblicza segmenty cokołu, nóżki i koszty.
+ * Serwis kalkulacji cokołów kuchennych. Oblicza segmenty cokołu, nóżki i koszty.
  */
 @Slf4j
 @Service
@@ -135,7 +136,7 @@ public class PlinthCalculationService {
                 .filter(c -> c.getPositionY() == 0) // Na podłodze
                 .filter(c -> !isUpperCabinet(c.getKitchenCabinetType()))
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
@@ -145,14 +146,12 @@ public class PlinthCalculationService {
         return cabinets.stream()
                 .filter(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.TALL_CABINET)
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
-     * Sprawdza czy szafka jest górna (wisząca).
-     * Szafki górne mają positionY > 0 (wiszą na ścianie).
-     * Na razie nie mamy osobnych typów dla szafek górnych,
-     * więc logika opiera się na positionY w findCabinetsRequiringPlinth.
+     * Sprawdza czy szafka jest górna (wisząca). Szafki górne mają positionY > 0 (wiszą na ścianie). Na razie nie mamy
+     * osobnych typów dla szafek górnych, więc logika opiera się na positionY w findCabinetsRequiringPlinth.
      */
     private boolean isUpperCabinet(KitchenCabinetTypeEnum type) {
         // Na razie wszystkie typy mogą być dolne lub górne,
@@ -183,10 +182,8 @@ public class PlinthCalculationService {
     }
 
     /**
-     * Dzieli cokół na segmenty uwzględniając:
-     * - Maksymalną długość segmentu (2800mm)
-     * - Preferowane łączenie w miejscu styku szafek
-     * - Słupki (cokół biegnie również pod słupkami)
+     * Dzieli cokół na segmenty uwzględniając: - Maksymalną długość segmentu (2800mm) - Preferowane łączenie w miejscu
+     * styku szafek - Słupki (cokół biegnie również pod słupkami)
      */
     private List<PlinthSegmentResponse> calculateSegments(
             List<ProjectCabinetRequest> cabinetsWithPlinth,
@@ -233,7 +230,7 @@ public class PlinthCalculationService {
             List<ProjectCabinetRequest> segmentCabinets = cabinetsWithPlinth.stream()
                     .filter(c -> c.getPositionX() >= finalCurrentStartX &&
                             c.getPositionX() + c.getWidth() <= finalSegmentEndX)
-                    .collect(Collectors.toList());
+                    .toList();
 
             String startCabinetId = segmentCabinets.isEmpty() ? null : segmentCabinets.get(0).getCabinetId();
             String endCabinetId = segmentCabinets.isEmpty() ? null :
@@ -270,7 +267,7 @@ public class PlinthCalculationService {
         List<Integer> cabinetEndPoints = cabinets.stream()
                 .map(c -> c.getPositionX() + c.getWidth())
                 .sorted()
-                .collect(Collectors.toList());
+                .toList();
 
         int startX = cabinets.get(0).getPositionX();
         int currentX = startX;
@@ -337,7 +334,8 @@ public class PlinthCalculationService {
     /**
      * Określa powód podziału cokołu.
      */
-    private String determineSplitReason(List<PlinthSegmentResponse> segments, List<ProjectCabinetRequest> tallCabinets) {
+    private String determineSplitReason(List<PlinthSegmentResponse> segments,
+            List<ProjectCabinetRequest> tallCabinets) {
         if (segments.size() <= 1) {
             return null;
         }

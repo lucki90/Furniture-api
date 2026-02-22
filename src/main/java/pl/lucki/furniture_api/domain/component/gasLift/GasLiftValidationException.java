@@ -4,7 +4,7 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 public class GasLiftValidationException extends BaseValidationException {
 
-  public GasLiftValidationException(String message) {
-    super(message);
-  }
+    public GasLiftValidationException(String message) {
+        super(message);
+    }
 }

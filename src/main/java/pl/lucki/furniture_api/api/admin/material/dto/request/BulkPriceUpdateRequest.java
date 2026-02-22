@@ -20,21 +20,21 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BulkPriceUpdateRequest {
 
-  @NotEmpty(message = "At least one price update is required")
-  @Valid
-  private List<PriceUpdate> updates;
+    @NotEmpty(message = "At least one price update is required")
+    @Valid
+    private List<PriceUpdate> updates;
 
-  @Data
-  @Builder
-  @NoArgsConstructor
-  @AllArgsConstructor
-  public static class PriceUpdate {
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PriceUpdate {
 
-    @NotNull(message = "Price entry ID is required")
-    private Long priceEntryId;
+        @NotNull(message = "Price entry ID is required")
+        private Long priceEntryId;
 
-    @NotNull(message = "New price is required")
-    @DecimalMin(value = "0.00", message = "Price must be at least 0.00")
-    private BigDecimal newPrice;
-  }
+        @NotNull(message = "New price is required")
+        @DecimalMin(value = "0.00", message = "Price must be at least 0.00")
+        private BigDecimal newPrice;
+    }
 }

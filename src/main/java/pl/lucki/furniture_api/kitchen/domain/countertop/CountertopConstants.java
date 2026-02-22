@@ -10,8 +10,8 @@ public final class CountertopConstants {
     }
 
     /**
-     * Maksymalna długość pojedynczego segmentu blatu w mm.
-     * Standardowy blat laminowany ma długość 4100mm (z odpadem na cięcie).
+     * Maksymalna długość pojedynczego segmentu blatu w mm. Standardowy blat laminowany ma długość 4100mm (z odpadem na
+     * cięcie).
      */
     public static final int MAX_SEGMENT_LENGTH_MM = 4100;
 

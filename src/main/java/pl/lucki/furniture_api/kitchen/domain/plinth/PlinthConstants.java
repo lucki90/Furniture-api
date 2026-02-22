@@ -10,8 +10,7 @@ public final class PlinthConstants {
     }
 
     /**
-     * Maksymalna długość pojedynczego segmentu cokołu w mm.
-     * Standardowy profil ma długość 2800mm.
+     * Maksymalna długość pojedynczego segmentu cokołu w mm. Standardowy profil ma długość 2800mm.
      */
     public static final int MAX_SEGMENT_LENGTH_MM = 2800;
 
@@ -36,8 +35,7 @@ public final class PlinthConstants {
     public static final int DEFAULT_SETBACK_MM = 40;
 
     /**
-     * Różnica między wysokością nóżek a wysokością cokołu w mm.
-     * Cokół jest o 3mm niższy od nóżek (luz na montaż).
+     * Różnica między wysokością nóżek a wysokością cokołu w mm. Cokół jest o 3mm niższy od nóżek (luz na montaż).
      */
     public static final int FEET_TO_PLINTH_GAP_MM = 3;
 

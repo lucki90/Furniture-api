@@ -15,33 +15,33 @@ import pl.lucki.furniture_api.infrastructure.util.StringListComparator;
 @SuperBuilder(toBuilder = true)
 public abstract class JobDto implements Comparable<JobDto> {
 
-  private static final Comparator<JobDto> COMPARATOR = Comparator
-      .comparing(JobDto::getCategory, Comparator.nullsFirst(Comparator.naturalOrder()))
-      .thenComparing(JobDto::getType, Comparator.nullsFirst(Comparator.naturalOrder()))
-      .thenComparing(JobDto::getAdditionalInfo, Comparator.nullsFirst(new StringListComparator()));
+    private static final Comparator<JobDto> COMPARATOR = Comparator
+            .comparing(JobDto::getCategory, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(JobDto::getType, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(JobDto::getAdditionalInfo, Comparator.nullsFirst(new StringListComparator()));
 
-  private String category;
-  private String type;
-  private String translationKey;
-  private List<String> additionalInfo;
-  private PriceEntryDto priceEntry;
+    private String category;
+    private String type;
+    private String translationKey;
+    private List<String> additionalInfo;
+    private PriceEntryDto priceEntry;
 
-  @Builder.Default
-  @EqualsAndHashCode.Exclude
-  private double quantity = 0.0;
+    @Builder.Default
+    @EqualsAndHashCode.Exclude
+    private double quantity = 0.0;
 
-  @Builder.Default
-  @EqualsAndHashCode.Exclude
-  private BigDecimal totalPrice = BigDecimal.ZERO;
+    @Builder.Default
+    @EqualsAndHashCode.Exclude
+    private BigDecimal totalPrice = BigDecimal.ZERO;
 
-  public abstract JobDto copy();
+    public abstract JobDto copy();
 
-  @Override
-  public int compareTo(JobDto other) {
-    if (other == null) {
-      return 1;
+    @Override
+    public int compareTo(JobDto other) {
+        if (other == null) {
+            return 1;
+        }
+        return COMPARATOR.compare(this, other);
     }
-    return COMPARATOR.compare(this, other);
-  }
 
 }

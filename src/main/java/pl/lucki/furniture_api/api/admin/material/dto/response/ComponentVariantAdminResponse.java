@@ -16,16 +16,16 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ComponentVariantAdminResponse {
 
-  private Long id;
-  private Long componentId;
-  private String componentCode;
-  private String componentCategory;
-  private String modelCode;
-  private String additionalInfo;
-  private Long priceEntryId;
-  private BigDecimal currentPrice;
-  private String translationKey;
-  private boolean active;
-  private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
+    private Long id;
+    private Long componentId;
+    private String componentCode;
+    private String componentCategory;
+    private String modelCode;
+    private String additionalInfo;
+    private Long priceEntryId;
+    private BigDecimal currentPrice;
+    private String translationKey;
+    private boolean active;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

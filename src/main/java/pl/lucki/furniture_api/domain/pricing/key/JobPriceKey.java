@@ -9,32 +9,32 @@ import pl.lucki.furniture_api.domain.job.model.JobDto;
  * type name (e.g., "NORMAL_LESS_THAN_20", "HINGE_MILLING")
  */
 public record JobPriceKey(
-    JobCategoryEnum category,
-    String type
+        JobCategoryEnum category,
+        String type
 ) {
 
-  public JobPriceKey {
-    Objects.requireNonNull(category, "category cannot be null");
-    Objects.requireNonNull(type, "type cannot be null");
-  }
+    public JobPriceKey {
+        Objects.requireNonNull(category, "category cannot be null");
+        Objects.requireNonNull(type, "type cannot be null");
+    }
 
-  public String toCategory() {
-    return category.name();
-  }
+    public String toCategory() {
+        return category.name();
+    }
 
-  public String toVariantKey() {
-    return type;
-  }
+    public String toVariantKey() {
+        return type;
+    }
 
-  public static JobPriceKey from(JobDto job) {
-    Objects.requireNonNull(job, "job cannot be null");
-    return new JobPriceKey(
-        JobCategoryEnum.valueOf(job.getCategory()),
-        job.getType()
-    );
-  }
+    public static JobPriceKey from(JobDto job) {
+        Objects.requireNonNull(job, "job cannot be null");
+        return new JobPriceKey(
+                JobCategoryEnum.valueOf(job.getCategory()),
+                job.getType()
+        );
+    }
 
-  public static JobPriceKey of(JobCategoryEnum category, String type) {
-    return new JobPriceKey(category, type);
-  }
+    public static JobPriceKey of(JobCategoryEnum category, String type) {
+        return new JobPriceKey(category, type);
+    }
 }

@@ -6,111 +6,114 @@
 -- ============================================
 
 -- 1. Tabela główna projektu kuchennego
-CREATE TABLE kitchen_project (
-    id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    description TEXT,
-    owner_id BIGINT NOT NULL REFERENCES app_user(id),
-    status VARCHAR(50) NOT NULL DEFAULT 'DRAFT',
-    total_cost NUMERIC(12,2),
-    total_boards_cost NUMERIC(12,2),
-    total_components_cost NUMERIC(12,2),
-    total_jobs_cost NUMERIC(12,2),
-    version INTEGER NOT NULL DEFAULT 1,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+CREATE TABLE kitchen_project
+(
+    id                      BIGSERIAL PRIMARY KEY,
+    name                    VARCHAR(255) NOT NULL,
+    description             TEXT,
+    owner_id                BIGINT       NOT NULL REFERENCES app_user (id),
+    status                  VARCHAR(50)  NOT NULL DEFAULT 'DRAFT',
+    total_cost              NUMERIC(12, 2),
+    total_boards_cost       NUMERIC(12, 2),
+    total_components_cost   NUMERIC(12, 2),
+    total_jobs_cost         NUMERIC(12, 2),
+    version                 INTEGER      NOT NULL DEFAULT 1,
+    is_active               BOOLEAN      NOT NULL DEFAULT TRUE,
     -- Workflow timestamps
-    offer_sent_at TIMESTAMP,
-    accepted_at TIMESTAMP,
-    production_started_at TIMESTAMP,
+    offer_sent_at           TIMESTAMP,
+    accepted_at             TIMESTAMP,
+    production_started_at   TIMESTAMP,
     installation_started_at TIMESTAMP,
-    completed_at TIMESTAMP,
-    cancelled_at TIMESTAMP,
+    completed_at            TIMESTAMP,
+    cancelled_at            TIMESTAMP,
     -- Metadata
-    created_at TIMESTAMP NOT NULL DEFAULT now(),
-    updated_at TIMESTAMP NOT NULL DEFAULT now()
+    created_at              TIMESTAMP    NOT NULL DEFAULT now(),
+    updated_at              TIMESTAMP    NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_kitchen_project_owner ON kitchen_project(owner_id);
-CREATE INDEX idx_kitchen_project_status ON kitchen_project(status);
-CREATE INDEX idx_kitchen_project_active ON kitchen_project(is_active);
+CREATE INDEX idx_kitchen_project_owner ON kitchen_project (owner_id);
+CREATE INDEX idx_kitchen_project_status ON kitchen_project (status);
+CREATE INDEX idx_kitchen_project_active ON kitchen_project (is_active);
 
 -- 2. Tabela ścian w projekcie
-CREATE TABLE kitchen_wall (
-    id BIGSERIAL PRIMARY KEY,
-    project_id BIGINT NOT NULL REFERENCES kitchen_project(id) ON DELETE CASCADE,
-    wall_type VARCHAR(50) NOT NULL,
-    width_mm INTEGER NOT NULL,
-    height_mm INTEGER NOT NULL,
-    wall_cost NUMERIC(12,2),
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMP NOT NULL DEFAULT now(),
-    updated_at TIMESTAMP NOT NULL DEFAULT now()
+CREATE TABLE kitchen_wall
+(
+    id         BIGSERIAL PRIMARY KEY,
+    project_id BIGINT      NOT NULL REFERENCES kitchen_project (id) ON DELETE CASCADE,
+    wall_type  VARCHAR(50) NOT NULL,
+    width_mm   INTEGER     NOT NULL,
+    height_mm  INTEGER     NOT NULL,
+    wall_cost  NUMERIC(12, 2),
+    is_active  BOOLEAN     NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP   NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP   NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_kitchen_wall_project ON kitchen_wall(project_id);
-CREATE INDEX idx_kitchen_wall_type ON kitchen_wall(wall_type);
+CREATE INDEX idx_kitchen_wall_project ON kitchen_wall (project_id);
+CREATE INDEX idx_kitchen_wall_type ON kitchen_wall (wall_type);
 
 -- 3. Tabela rozmieszczenia szafek na ścianie
-CREATE TABLE kitchen_cabinet_placement (
-    id BIGSERIAL PRIMARY KEY,
-    wall_id BIGINT NOT NULL REFERENCES kitchen_wall(id) ON DELETE CASCADE,
-    position_x INTEGER NOT NULL,
-    position_y INTEGER NOT NULL,
-    cabinet_type VARCHAR(50) NOT NULL,
-    width_mm INTEGER NOT NULL,
-    height_mm INTEGER NOT NULL,
-    depth_mm INTEGER NOT NULL,
-    box_material_code VARCHAR(50) NOT NULL,
-    box_thickness_mm INTEGER NOT NULL,
-    box_color_code VARCHAR(50) NOT NULL,
+CREATE TABLE kitchen_cabinet_placement
+(
+    id                  BIGSERIAL PRIMARY KEY,
+    wall_id             BIGINT      NOT NULL REFERENCES kitchen_wall (id) ON DELETE CASCADE,
+    position_x          INTEGER     NOT NULL,
+    position_y          INTEGER     NOT NULL,
+    cabinet_type        VARCHAR(50) NOT NULL,
+    width_mm            INTEGER     NOT NULL,
+    height_mm           INTEGER     NOT NULL,
+    depth_mm            INTEGER     NOT NULL,
+    box_material_code   VARCHAR(50) NOT NULL,
+    box_thickness_mm    INTEGER     NOT NULL,
+    box_color_code      VARCHAR(50) NOT NULL,
     front_material_code VARCHAR(50),
-    front_thickness_mm INTEGER,
-    front_color_code VARCHAR(50),
-    configuration_json TEXT,
-    opening_type VARCHAR(50),
-    boards_cost NUMERIC(10,2),
-    components_cost NUMERIC(10,2),
-    jobs_cost NUMERIC(10,2),
-    total_cost NUMERIC(10,2),
-    display_order INTEGER DEFAULT 0,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMP NOT NULL DEFAULT now(),
-    updated_at TIMESTAMP NOT NULL DEFAULT now()
+    front_thickness_mm  INTEGER,
+    front_color_code    VARCHAR(50),
+    configuration_json  TEXT,
+    opening_type        VARCHAR(50),
+    boards_cost         NUMERIC(10, 2),
+    components_cost     NUMERIC(10, 2),
+    jobs_cost           NUMERIC(10, 2),
+    total_cost          NUMERIC(10, 2),
+    display_order       INTEGER              DEFAULT 0,
+    is_active           BOOLEAN     NOT NULL DEFAULT TRUE,
+    created_at          TIMESTAMP   NOT NULL DEFAULT now(),
+    updated_at          TIMESTAMP   NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_cabinet_placement_wall ON kitchen_cabinet_placement(wall_id);
-CREATE INDEX idx_cabinet_placement_type ON kitchen_cabinet_placement(cabinet_type);
+CREATE INDEX idx_cabinet_placement_wall ON kitchen_cabinet_placement (wall_id);
+CREATE INDEX idx_cabinet_placement_type ON kitchen_cabinet_placement (cabinet_type);
 
 -- 4. Dodaj tłumaczenia dla statusów projektu
-INSERT INTO translation (translation_key, lang, value) VALUES
-    ('PROJECT_STATUS.DRAFT', 'PL', 'Szkic'),
-    ('PROJECT_STATUS.DRAFT', 'EN', 'Draft'),
-    ('PROJECT_STATUS.OFFER_SENT', 'PL', 'Oferta wysłana'),
-    ('PROJECT_STATUS.OFFER_SENT', 'EN', 'Offer sent'),
-    ('PROJECT_STATUS.ACCEPTED', 'PL', 'Zaakceptowany'),
-    ('PROJECT_STATUS.ACCEPTED', 'EN', 'Accepted'),
-    ('PROJECT_STATUS.IN_PRODUCTION', 'PL', 'W produkcji'),
-    ('PROJECT_STATUS.IN_PRODUCTION', 'EN', 'In production'),
-    ('PROJECT_STATUS.IN_INSTALLATION', 'PL', 'W montażu'),
-    ('PROJECT_STATUS.IN_INSTALLATION', 'EN', 'In installation'),
-    ('PROJECT_STATUS.COMPLETED', 'PL', 'Zakończony'),
-    ('PROJECT_STATUS.COMPLETED', 'EN', 'Completed'),
-    ('PROJECT_STATUS.CANCELLED', 'PL', 'Anulowany'),
-    ('PROJECT_STATUS.CANCELLED', 'EN', 'Cancelled');
+INSERT INTO translation (translation_key, lang, value)
+VALUES ('PROJECT_STATUS.DRAFT', 'PL', 'Szkic'),
+       ('PROJECT_STATUS.DRAFT', 'EN', 'Draft'),
+       ('PROJECT_STATUS.OFFER_SENT', 'PL', 'Oferta wysłana'),
+       ('PROJECT_STATUS.OFFER_SENT', 'EN', 'Offer sent'),
+       ('PROJECT_STATUS.ACCEPTED', 'PL', 'Zaakceptowany'),
+       ('PROJECT_STATUS.ACCEPTED', 'EN', 'Accepted'),
+       ('PROJECT_STATUS.IN_PRODUCTION', 'PL', 'W produkcji'),
+       ('PROJECT_STATUS.IN_PRODUCTION', 'EN', 'In production'),
+       ('PROJECT_STATUS.IN_INSTALLATION', 'PL', 'W montażu'),
+       ('PROJECT_STATUS.IN_INSTALLATION', 'EN', 'In installation'),
+       ('PROJECT_STATUS.COMPLETED', 'PL', 'Zakończony'),
+       ('PROJECT_STATUS.COMPLETED', 'EN', 'Completed'),
+       ('PROJECT_STATUS.CANCELLED', 'PL', 'Anulowany'),
+       ('PROJECT_STATUS.CANCELLED', 'EN', 'Cancelled');
 
 -- 5. Dodaj tłumaczenia dla typów ścian
-INSERT INTO translation (translation_key, lang, value) VALUES
-    ('WALL_TYPE.MAIN', 'PL', 'Ściana główna'),
-    ('WALL_TYPE.MAIN', 'EN', 'Main wall'),
-    ('WALL_TYPE.LEFT', 'PL', 'Ściana lewa'),
-    ('WALL_TYPE.LEFT', 'EN', 'Left wall'),
-    ('WALL_TYPE.RIGHT', 'PL', 'Ściana prawa'),
-    ('WALL_TYPE.RIGHT', 'EN', 'Right wall'),
-    ('WALL_TYPE.CORNER_LEFT', 'PL', 'Narożnik lewy'),
-    ('WALL_TYPE.CORNER_LEFT', 'EN', 'Left corner'),
-    ('WALL_TYPE.CORNER_RIGHT', 'PL', 'Narożnik prawy'),
-    ('WALL_TYPE.CORNER_RIGHT', 'EN', 'Right corner'),
-    ('WALL_TYPE.ISLAND', 'PL', 'Wyspa kuchenna'),
-    ('WALL_TYPE.ISLAND', 'EN', 'Kitchen island');
+INSERT INTO translation (translation_key, lang, value)
+VALUES ('WALL_TYPE.MAIN', 'PL', 'Ściana główna'),
+       ('WALL_TYPE.MAIN', 'EN', 'Main wall'),
+       ('WALL_TYPE.LEFT', 'PL', 'Ściana lewa'),
+       ('WALL_TYPE.LEFT', 'EN', 'Left wall'),
+       ('WALL_TYPE.RIGHT', 'PL', 'Ściana prawa'),
+       ('WALL_TYPE.RIGHT', 'EN', 'Right wall'),
+       ('WALL_TYPE.CORNER_LEFT', 'PL', 'Narożnik lewy'),
+       ('WALL_TYPE.CORNER_LEFT', 'EN', 'Left corner'),
+       ('WALL_TYPE.CORNER_RIGHT', 'PL', 'Narożnik prawy'),
+       ('WALL_TYPE.CORNER_RIGHT', 'EN', 'Right corner'),
+       ('WALL_TYPE.ISLAND', 'PL', 'Wyspa kuchenna'),
+       ('WALL_TYPE.ISLAND', 'EN', 'Kitchen island');
 
 COMMIT;

@@ -50,7 +50,7 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
         boolean needBacks = request.isNeedBacks();
 
         int boardDepth = externalDepth - frontThickness - FRONT_SHIFT.getDistance()
-            - VENEER.getDistance();
+                - VENEER.getDistance();
 
         if (needBacks && !(request.isHangingOnRail() || request.isBackInGroove())) {
             return boardDepth - HDF_THICKNESS.getDistance();
@@ -65,7 +65,7 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
         boolean needBacks = request.isNeedBacks();
 
         int boardDepth = externalDepth - frontThickness - FRONT_SHIFT.getDistance()
-            - VENEER.getDistance();
+                - VENEER.getDistance();
 
         if (needBacks) {
             if (request.isBackInGroove() || request.isHangingOnRail()) {
@@ -77,8 +77,8 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Calculates the total width of L-shaped wreath/bottom.
-     * This is the combined width: widthA + widthB - depth (corner overlap).
+     * Calculates the total width of L-shaped wreath/bottom. This is the combined width: widthA + widthB - depth (corner
+     * overlap).
      */
     @Override
     public int wreathWidth(CabinetRequest request) {
@@ -108,15 +108,15 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     @Override
     public int frontHeight(CabinetRequest request, int veneersNumber) {
         return frontHeight(request.getHeight(), request.getMaterialRequest().getBoxBoardThickness(),
-            veneersNumber, request.isHanging(), request.isFrontExtended());
+                veneersNumber, request.isHanging(), request.isFrontExtended());
     }
 
     @Override
     public int frontHeight(int externalHeight, int boardThickness, int veneerQuantity, boolean isHanging,
-        boolean isFrontExtended) {
+            boolean isFrontExtended) {
         int frontHeight = externalHeight
-            - (2 * spaceBetweenWreathAndFront())
-            - veneerAdjustment(veneerQuantity);
+                - (2 * spaceBetweenWreathAndFront())
+                - veneerAdjustment(veneerQuantity);
 
         if (isHanging && isFrontExtended) {
             frontHeight += EXTENDED_FRONT.getDistance();
@@ -125,8 +125,7 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Front width for wall A (main wall door).
-     * Uses the opening width which is depth - thickness.
+     * Front width for wall A (main wall door). Uses the opening width which is depth - thickness.
      */
     @Override
     public int singleFrontWidth(CabinetRequest request, int veneersNumber) {
@@ -136,13 +135,12 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
         int thickness = request.getMaterialRequest().getBoxBoardThickness();
 
         return depth - thickness
-            - (2 * spaceBetweenSideAndFront())
-            - veneerAdjustment(veneersNumber);
+                - (2 * spaceBetweenSideAndFront())
+                - veneerAdjustment(veneersNumber);
     }
 
     /**
-     * Front width for wall B (side wall door).
-     * For corner cabinets, this returns the width of the second door.
+     * Front width for wall B (side wall door). For corner cabinets, this returns the width of the second door.
      */
     @Override
     public int doubleFrontWidth(CabinetRequest request, int veneersNumber) {
@@ -152,8 +150,7 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Drawer front height - corner cabinets typically don't have drawers,
-     * but we implement for completeness.
+     * Drawer front height - corner cabinets typically don't have drawers, but we implement for completeness.
      */
     @Override
     public int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity) {
@@ -161,14 +158,13 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
         int drawerQuantity = getDrawerQuantityOrThrow(request);
 
         return (externalHeight
-            - (2 * spaceBetweenWreathAndFront())
-            - ((drawerQuantity - 1) * horizontallySpaceBetweenTwoFronts())) / drawerQuantity
-            - veneerAdjustment(veneerQuantity);
+                - (2 * spaceBetweenWreathAndFront())
+                - ((drawerQuantity - 1) * horizontallySpaceBetweenTwoFronts())) / drawerQuantity
+                - veneerAdjustment(veneerQuantity);
     }
 
     /**
-     * Back width for one wall (A).
-     * Corner cabinet has two backs - one for each wall.
+     * Back width for one wall (A). Corner cabinet has two backs - one for each wall.
      */
     @Override
     public int backWidthHDF(CabinetRequest request) {
@@ -182,8 +178,7 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Gets the width of back panel for wall B.
-     * Called separately when calculating corner cabinet boards.
+     * Gets the width of back panel for wall B. Called separately when calculating corner cabinet boards.
      */
     public int backWidthHDFWallB(CabinetRequest request) {
         int widthB = getWidthB(request);
@@ -205,8 +200,7 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Calculates area of L-shaped wreath/bottom for pricing.
-     * Area = widthA * depth + (widthB - depth) * depth
+     * Calculates area of L-shaped wreath/bottom for pricing. Area = widthA * depth + (widthB - depth) * depth
      */
     public int lShapeArea(CabinetRequest request) {
         int widthA = request.getWidth();

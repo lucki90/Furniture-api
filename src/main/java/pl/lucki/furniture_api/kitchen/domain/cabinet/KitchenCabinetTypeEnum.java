@@ -18,12 +18,12 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.TallCabinetKitche
 @AllArgsConstructor
 @Getter
 public enum KitchenCabinetTypeEnum {
-  BASE_ONE_DOOR(new BaseOneDoorKitchenCabinetPreparer(), new BaseOneDoorKitchenCabinetValidator()),
-  BASE_TWO_DOOR(new BaseTwoDoorsKitchenCabinetPreparer(), new BaseTwoDoorsKitchenCabinetValidator()),
-  BASE_WITH_DRAWERS(new BaseWithDrawersKitchenCabinetPreparer(), new BaseWithDrawersKitchenCabinetValidator()),
-  TALL_CABINET(new TallCabinetKitchenCabinetPreparer(), new TallCabinetKitchenCabinetValidator()),
-  CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator());
+    BASE_ONE_DOOR(new BaseOneDoorKitchenCabinetPreparer(), new BaseOneDoorKitchenCabinetValidator()),
+    BASE_TWO_DOOR(new BaseTwoDoorsKitchenCabinetPreparer(), new BaseTwoDoorsKitchenCabinetValidator()),
+    BASE_WITH_DRAWERS(new BaseWithDrawersKitchenCabinetPreparer(), new BaseWithDrawersKitchenCabinetValidator()),
+    TALL_CABINET(new TallCabinetKitchenCabinetPreparer(), new TallCabinetKitchenCabinetValidator()),
+    CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator());
 
-  private final KitchenCabinetPreparer preparer;
-  private final KitchenCabinetValidator validator;
+    private final KitchenCabinetPreparer preparer;
+    private final KitchenCabinetValidator validator;
 }

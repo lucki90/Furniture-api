@@ -11,92 +11,92 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class OpeningModelEnumTest {
 
-  @Nested
-  class EnumValues {
+    @Nested
+    class EnumValues {
 
-    @Test
-    void shouldHaveExactlyFourValues() {
-      assertThat(OpeningModelEnum.values()).hasSize(4);
+        @Test
+        void shouldHaveExactlyFourValues() {
+            assertThat(OpeningModelEnum.values()).hasSize(4);
+        }
+
+        @Test
+        void shouldContainAllExpectedModels() {
+            assertThat(OpeningModelEnum.values()).containsExactly(
+                    OpeningModelEnum.HANDLE,
+                    OpeningModelEnum.CLICK,
+                    OpeningModelEnum.MILLED,
+                    OpeningModelEnum.NONE
+            );
+        }
+
+        @Test
+        void shouldHaveCorrectOrdinalValues() {
+            assertThat(OpeningModelEnum.HANDLE.ordinal()).isZero();
+            assertThat(OpeningModelEnum.CLICK.ordinal()).isEqualTo(1);
+            assertThat(OpeningModelEnum.MILLED.ordinal()).isEqualTo(2);
+            assertThat(OpeningModelEnum.NONE.ordinal()).isEqualTo(3);
+        }
     }
 
-    @Test
-    void shouldContainAllExpectedModels() {
-      assertThat(OpeningModelEnum.values()).containsExactly(
-          OpeningModelEnum.HANDLE,
-          OpeningModelEnum.CLICK,
-          OpeningModelEnum.MILLED,
-          OpeningModelEnum.NONE
-      );
+    @Nested
+    class ValueOf {
+
+        @ParameterizedTest
+        @EnumSource(OpeningModelEnum.class)
+        void shouldReturnEnumForValidName(OpeningModelEnum model) {
+            OpeningModelEnum result = OpeningModelEnum.valueOf(model.name());
+            assertThat(result).isEqualTo(model);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"INVALID", "handle", "PUSH", ""})
+        void shouldThrowExceptionForInvalidName(String invalidName) {
+            assertThatThrownBy(() -> OpeningModelEnum.valueOf(invalidName))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
     }
 
-    @Test
-    void shouldHaveCorrectOrdinalValues() {
-      assertThat(OpeningModelEnum.HANDLE.ordinal()).isZero();
-      assertThat(OpeningModelEnum.CLICK.ordinal()).isEqualTo(1);
-      assertThat(OpeningModelEnum.MILLED.ordinal()).isEqualTo(2);
-      assertThat(OpeningModelEnum.NONE.ordinal()).isEqualTo(3);
-    }
-  }
+    @Nested
+    class EnumBehavior {
 
-  @Nested
-  class ValueOf {
+        @ParameterizedTest
+        @EnumSource(OpeningModelEnum.class)
+        void toStringShouldReturnName(OpeningModelEnum model) {
+            assertThat(model.toString()).isEqualTo(model.name());
+        }
 
-    @ParameterizedTest
-    @EnumSource(OpeningModelEnum.class)
-    void shouldReturnEnumForValidName(OpeningModelEnum model) {
-      OpeningModelEnum result = OpeningModelEnum.valueOf(model.name());
-      assertThat(result).isEqualTo(model);
-    }
+        @Test
+        void handleShouldComeBeforeClick() {
+            assertThat(OpeningModelEnum.HANDLE.compareTo(OpeningModelEnum.CLICK)).isLessThan(0);
+        }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"INVALID", "handle", "PUSH", ""})
-    void shouldThrowExceptionForInvalidName(String invalidName) {
-      assertThatThrownBy(() -> OpeningModelEnum.valueOf(invalidName))
-          .isInstanceOf(IllegalArgumentException.class);
-    }
-  }
-
-  @Nested
-  class EnumBehavior {
-
-    @ParameterizedTest
-    @EnumSource(OpeningModelEnum.class)
-    void toStringShouldReturnName(OpeningModelEnum model) {
-      assertThat(model.toString()).isEqualTo(model.name());
+        @Test
+        void noneShouldBeLast() {
+            assertThat(OpeningModelEnum.NONE.ordinal()).isEqualTo(OpeningModelEnum.values().length - 1);
+        }
     }
 
-    @Test
-    void handleShouldComeBeforeClick() {
-      assertThat(OpeningModelEnum.HANDLE.compareTo(OpeningModelEnum.CLICK)).isLessThan(0);
-    }
+    @Nested
+    class OpeningTypeSemantics {
 
-    @Test
-    void noneShouldBeLast() {
-      assertThat(OpeningModelEnum.NONE.ordinal()).isEqualTo(OpeningModelEnum.values().length - 1);
-    }
-  }
+        @Test
+        void handleShouldRepresentTraditionalHandle() {
+            assertThat(OpeningModelEnum.HANDLE.name()).isEqualTo("HANDLE");
+        }
 
-  @Nested
-  class OpeningTypeSemantics {
+        @Test
+        void clickShouldRepresentPushToOpenMechanism() {
+            assertThat(OpeningModelEnum.CLICK.name()).isEqualTo("CLICK");
+        }
 
-    @Test
-    void handleShouldRepresentTraditionalHandle() {
-      assertThat(OpeningModelEnum.HANDLE.name()).isEqualTo("HANDLE");
-    }
+        @Test
+        void milledShouldRepresentIntegratedGripProfile() {
+            assertThat(OpeningModelEnum.MILLED.name()).isEqualTo("MILLED");
+        }
 
-    @Test
-    void clickShouldRepresentPushToOpenMechanism() {
-      assertThat(OpeningModelEnum.CLICK.name()).isEqualTo("CLICK");
+        @Test
+        void noneShouldRepresentNoOpeningMechanism() {
+            assertThat(OpeningModelEnum.NONE.name()).isEqualTo("NONE");
+        }
     }
-
-    @Test
-    void milledShouldRepresentIntegratedGripProfile() {
-      assertThat(OpeningModelEnum.MILLED.name()).isEqualTo("MILLED");
-    }
-
-    @Test
-    void noneShouldRepresentNoOpeningMechanism() {
-      assertThat(OpeningModelEnum.NONE.name()).isEqualTo("NONE");
-    }
-  }
 }

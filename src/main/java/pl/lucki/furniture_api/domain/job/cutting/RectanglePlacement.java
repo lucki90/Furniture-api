@@ -9,21 +9,21 @@ package pl.lucki.furniture_api.domain.job.cutting;
  */
 public record RectanglePlacement(Rectangle rectangle, int coordinateX, int coordinateY) {
 
-  /**
-   * Returns the right edge X coordinate of the placed rectangle.
-   *
-   * @return coordinateX + rectangle width
-   */
-  public int rightEdge() {
-    return coordinateX + rectangle.width();
-  }
+    /**
+     * Returns the right edge X coordinate of the placed rectangle.
+     *
+     * @return coordinateX + rectangle width
+     */
+    public int rightEdge() {
+        return coordinateX + rectangle.width();
+    }
 
-  /**
-   * Returns the top edge Y coordinate of the placed rectangle.
-   *
-   * @return coordinateY + rectangle height
-   */
-  public int topEdge() {
-    return coordinateY + rectangle.height();
-  }
+    /**
+     * Returns the top edge Y coordinate of the placed rectangle.
+     *
+     * @return coordinateY + rectangle height
+     */
+    public int topEdge() {
+        return coordinateY + rectangle.height();
+    }
 }

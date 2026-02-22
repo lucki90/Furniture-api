@@ -21,14 +21,14 @@ import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
  */
 public class NoFrontCalcStrategy implements FrontCalcInterface {
 
-  /**
-   * Returns an empty list as open cabinets have no front boards.
-   *
-   * @param context the board calculation context (not used for open cabinets)
-   * @return an empty immutable list
-   */
-  @Override
-  public List<BoardDto> calcFronts(BoardCalculationContext context) {
-    return Collections.emptyList();
-  }
+    /**
+     * Returns an empty list as open cabinets have no front boards.
+     *
+     * @param context the board calculation context (not used for open cabinets)
+     * @return an empty immutable list
+     */
+    @Override
+    public List<BoardDto> calcFronts(BoardCalculationContext context) {
+        return Collections.emptyList();
+    }
 }

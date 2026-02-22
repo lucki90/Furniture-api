@@ -25,48 +25,48 @@ import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
  */
 public enum FrontTypeEnum {
 
-  /**
-   * Open cabinet without doors or fronts. Used for open shelving units where no front boards are needed.
-   */
-  OPEN(NoFrontCalcStrategy.class),
+    /**
+     * Open cabinet without doors or fronts. Used for open shelving units where no front boards are needed.
+     */
+    OPEN(NoFrontCalcStrategy.class),
 
-  /**
-   * Cabinet with a single hinged door covering the entire front. The door is hinged on one side (left or right).
-   */
-  ONE_DOOR(OneInternalFrontCalcStrategy.class),
+    /**
+     * Cabinet with a single hinged door covering the entire front. The door is hinged on one side (left or right).
+     */
+    ONE_DOOR(OneInternalFrontCalcStrategy.class),
 
-  /**
-   * Cabinet with two hinged doors split vertically in the middle. Each door covers half of the front width.
-   */
-  TWO_DOORS(TwoFrontCalcStrategy.class),
+    /**
+     * Cabinet with two hinged doors split vertically in the middle. Each door covers half of the front width.
+     */
+    TWO_DOORS(TwoFrontCalcStrategy.class),
 
-  /**
-   * Cabinet with an upward-opening lid using lift-up mechanism. Common for wall cabinets above the work surface.
-   */
-  UPWARDS(UpwardsFrontStrategy.class),
+    /**
+     * Cabinet with an upward-opening lid using lift-up mechanism. Common for wall cabinets above the work surface.
+     */
+    UPWARDS(UpwardsFrontStrategy.class),
 
-  /**
-   * Cabinet with drawer fronts instead of hinged doors. Requires a DrawerRequest with drawer configuration.
-   */
-  DRAWER(DrawerFrontAndBoardsStrategyChooser.class);
+    /**
+     * Cabinet with drawer fronts instead of hinged doors. Requires a DrawerRequest with drawer configuration.
+     */
+    DRAWER(DrawerFrontAndBoardsStrategyChooser.class);
 
-  private final Class<? extends FrontCalcInterface> frontCalc;
+    private final Class<? extends FrontCalcInterface> frontCalc;
 
-  FrontTypeEnum(Class<? extends FrontCalcInterface> frontCalc) {
-    this.frontCalc = frontCalc;
-  }
-
-  /**
-   * Creates a new instance of the front calculator for this front type.
-   *
-   * @return a new FrontCalcInterface instance
-   * @throws IllegalStateException if the calculator cannot be instantiated
-   */
-  public FrontCalcInterface createCalculator() {
-    try {
-      return frontCalc.getDeclaredConstructor().newInstance();
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException("Cannot create front calculator for " + name(), e);
+    FrontTypeEnum(Class<? extends FrontCalcInterface> frontCalc) {
+        this.frontCalc = frontCalc;
     }
-  }
+
+    /**
+     * Creates a new instance of the front calculator for this front type.
+     *
+     * @return a new FrontCalcInterface instance
+     * @throws IllegalStateException if the calculator cannot be instantiated
+     */
+    public FrontCalcInterface createCalculator() {
+        try {
+            return frontCalc.getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot create front calculator for " + name(), e);
+        }
+    }
 }

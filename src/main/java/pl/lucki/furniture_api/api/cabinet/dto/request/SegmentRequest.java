@@ -35,26 +35,23 @@ public class SegmentRequest {
     private SegmentTypeEnum segmentType;
 
     /**
-     * Wysokość segmentu w mm.
-     * Minimalna wysokość segmentu to 100mm.
+     * Wysokość segmentu w mm. Minimalna wysokość segmentu to 100mm.
      */
     private int height;
 
     /**
-     * Kolejność segmentu od góry szafki.
-     * 0 = segment najwyżej, 1 = drugi od góry, itd.
+     * Kolejność segmentu od góry szafki. 0 = segment najwyżej, 1 = drugi od góry, itd.
      */
     private int orderIndex;
 
     /**
-     * Konfiguracja szuflad (wymagana dla segmentType = DRAWER).
-     * Zawiera: ilość szuflad, model systemu szuflad, opcje HDF.
+     * Konfiguracja szuflad (wymagana dla segmentType = DRAWER). Zawiera: ilość szuflad, model systemu szuflad, opcje
+     * HDF.
      */
     private DrawerRequest drawerRequest;
 
     /**
-     * Liczba półek wewnątrz segmentu (dla segmentType = DOOR lub OPEN_SHELF).
-     * Domyślnie 0.
+     * Liczba półek wewnątrz segmentu (dla segmentType = DOOR lub OPEN_SHELF). Domyślnie 0.
      */
     private Integer shelfQuantity;
 

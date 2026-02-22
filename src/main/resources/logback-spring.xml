@@ -1,143 +1,143 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration scan="true" scanPeriod="30 seconds">
 
-    <!-- Włączenie konwerterów Spring Boot (dla %clr, %wEx, itp.) -->
-    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+  <!-- Włączenie konwerterów Spring Boot (dla %clr, %wEx, itp.) -->
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 
-    <!-- Właściwości -->
-    <property name="LOG_PATH" value="${LOG_PATH:-logs}"/>
-    <property name="APP_NAME" value="furniture-api"/>
+  <!-- Właściwości -->
+  <property name="LOG_PATH" value="${LOG_PATH:-logs}"/>
+  <property name="APP_NAME" value="furniture-api"/>
 
-    <!-- Format wzorców -->
-    <property name="CONSOLE_PATTERN"
-              value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p){highlight} %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n%wEx"/>
-    <property name="FILE_PATTERN"
-              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %5p ${PID:- } --- [%t] %-40.40logger{39} : %m%n%xEx"/>
+  <!-- Format wzorców -->
+  <property name="CONSOLE_PATTERN"
+    value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p){highlight} %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n%wEx"/>
+  <property name="FILE_PATTERN"
+    value="%d{yyyy-MM-dd HH:mm:ss.SSS} %5p ${PID:- } --- [%t] %-40.40logger{39} : %m%n%xEx"/>
 
-    <!-- Konsola - kolorowe logi -->
-    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder>
-            <pattern>${CONSOLE_PATTERN}</pattern>
-            <charset>UTF-8</charset>
-        </encoder>
-    </appender>
+  <!-- Konsola - kolorowe logi -->
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>${CONSOLE_PATTERN}</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
 
-    <!-- Plik - wszystkie logi z rotacją -->
-    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${LOG_PATH}/${APP_NAME}.log</file>
-        <encoder>
-            <pattern>${FILE_PATTERN}</pattern>
-            <charset>UTF-8</charset>
-        </encoder>
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_PATH}/${APP_NAME}.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-            <maxFileSize>50MB</maxFileSize>
-            <maxHistory>30</maxHistory>
-            <totalSizeCap>1GB</totalSizeCap>
-        </rollingPolicy>
-    </appender>
+  <!-- Plik - wszystkie logi z rotacją -->
+  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/${APP_NAME}.log</file>
+    <encoder>
+      <pattern>${FILE_PATTERN}</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${LOG_PATH}/${APP_NAME}.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxFileSize>50MB</maxFileSize>
+      <maxHistory>30</maxHistory>
+      <totalSizeCap>1GB</totalSizeCap>
+    </rollingPolicy>
+  </appender>
 
-    <!-- Plik - tylko błędy -->
-    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${LOG_PATH}/${APP_NAME}-error.log</file>
-        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
-            <level>ERROR</level>
-        </filter>
-        <encoder>
-            <pattern>${FILE_PATTERN}</pattern>
-            <charset>UTF-8</charset>
-        </encoder>
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_PATH}/${APP_NAME}-error.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-            <maxFileSize>50MB</maxFileSize>
-            <maxHistory>90</maxHistory>
-            <totalSizeCap>500MB</totalSizeCap>
-        </rollingPolicy>
-    </appender>
+  <!-- Plik - tylko błędy -->
+  <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/${APP_NAME}-error.log</file>
+    <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+      <level>ERROR</level>
+    </filter>
+    <encoder>
+      <pattern>${FILE_PATTERN}</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${LOG_PATH}/${APP_NAME}-error.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxFileSize>50MB</maxFileSize>
+      <maxHistory>90</maxHistory>
+      <totalSizeCap>500MB</totalSizeCap>
+    </rollingPolicy>
+  </appender>
 
-    <!-- Plik - performance (wolne operacje) -->
-    <appender name="PERF_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${LOG_PATH}/${APP_NAME}-performance.log</file>
-        <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%m%n</pattern>
-            <charset>UTF-8</charset>
-        </encoder>
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_PATH}/${APP_NAME}-performance.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-            <maxFileSize>50MB</maxFileSize>
-            <maxHistory>14</maxHistory>
-            <totalSizeCap>200MB</totalSizeCap>
-        </rollingPolicy>
-    </appender>
+  <!-- Plik - performance (wolne operacje) -->
+  <appender name="PERF_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/${APP_NAME}-performance.log</file>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%m%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${LOG_PATH}/${APP_NAME}-performance.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+      <maxFileSize>50MB</maxFileSize>
+      <maxHistory>14</maxHistory>
+      <totalSizeCap>200MB</totalSizeCap>
+    </rollingPolicy>
+  </appender>
 
-    <!-- Asynchroniczny wrapper dla wydajności -->
-    <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
-        <queueSize>512</queueSize>
-        <discardingThreshold>0</discardingThreshold>
-        <appender-ref ref="FILE"/>
-    </appender>
+  <!-- Asynchroniczny wrapper dla wydajności -->
+  <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>512</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <appender-ref ref="FILE"/>
+  </appender>
 
-    <!-- ============ Konfiguracja loggerów ============ -->
+  <!-- ============ Konfiguracja loggerów ============ -->
 
-    <!-- Aplikacja - główny pakiet -->
+  <!-- Aplikacja - główny pakiet -->
+  <logger name="pl.lucki.furniture_api" level="INFO"/>
+
+  <!-- Aspekt wykonania - osobny logger dla performance -->
+  <logger name="pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTimeAspect" level="INFO" additivity="false">
+    <appender-ref ref="CONSOLE"/>
+    <appender-ref ref="PERF_FILE"/>
+  </logger>
+
+  <!-- Exception handler -->
+  <logger name="pl.lucki.furniture_api.infrastructure.exception" level="WARN"/>
+
+  <!-- Spring Framework -->
+  <logger name="org.springframework" level="WARN"/>
+  <logger name="org.springframework.web" level="INFO"/>
+  <logger name="org.springframework.boot.autoconfigure" level="WARN"/>
+
+  <!-- Hibernate -->
+  <logger name="org.hibernate" level="WARN"/>
+  <logger name="org.hibernate.SQL" level="DEBUG"/>
+  <logger name="org.hibernate.type.descriptor.sql" level="TRACE"/>
+
+  <!-- Liquibase -->
+  <logger name="liquibase" level="INFO"/>
+
+  <!-- HikariCP -->
+  <logger name="com.zaxxer.hikari" level="WARN"/>
+
+  <!-- ============ Profil: development ============ -->
+  <springProfile name="dev,default">
+    <root level="INFO">
+      <appender-ref ref="CONSOLE"/>
+    </root>
+
+    <!-- Więcej logów dla developmentu -->
+    <logger name="pl.lucki.furniture_api" level="DEBUG"/>
+  </springProfile>
+
+  <!-- ============ Profil: production ============ -->
+  <springProfile name="prod">
+    <root level="WARN">
+      <appender-ref ref="CONSOLE"/>
+      <appender-ref ref="ASYNC_FILE"/>
+      <appender-ref ref="ERROR_FILE"/>
+    </root>
+
     <logger name="pl.lucki.furniture_api" level="INFO"/>
+  </springProfile>
 
-    <!-- Aspekt wykonania - osobny logger dla performance -->
-    <logger name="pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTimeAspect" level="INFO" additivity="false">
-        <appender-ref ref="CONSOLE"/>
-        <appender-ref ref="PERF_FILE"/>
-    </logger>
+  <!-- ============ Profil: test ============ -->
+  <springProfile name="test">
+    <root level="WARN">
+      <appender-ref ref="CONSOLE"/>
+    </root>
 
-    <!-- Exception handler -->
-    <logger name="pl.lucki.furniture_api.infrastructure.exception" level="WARN"/>
-
-    <!-- Spring Framework -->
-    <logger name="org.springframework" level="WARN"/>
-    <logger name="org.springframework.web" level="INFO"/>
-    <logger name="org.springframework.boot.autoconfigure" level="WARN"/>
-
-    <!-- Hibernate -->
-    <logger name="org.hibernate" level="WARN"/>
-    <logger name="org.hibernate.SQL" level="DEBUG"/>
-    <logger name="org.hibernate.type.descriptor.sql" level="TRACE"/>
-
-    <!-- Liquibase -->
-    <logger name="liquibase" level="INFO"/>
-
-    <!-- HikariCP -->
-    <logger name="com.zaxxer.hikari" level="WARN"/>
-
-    <!-- ============ Profil: development ============ -->
-    <springProfile name="dev,default">
-        <root level="INFO">
-            <appender-ref ref="CONSOLE"/>
-        </root>
-
-        <!-- Więcej logów dla developmentu -->
-        <logger name="pl.lucki.furniture_api" level="DEBUG"/>
-    </springProfile>
-
-    <!-- ============ Profil: production ============ -->
-    <springProfile name="prod">
-        <root level="WARN">
-            <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="ASYNC_FILE"/>
-            <appender-ref ref="ERROR_FILE"/>
-        </root>
-
-        <logger name="pl.lucki.furniture_api" level="INFO"/>
-    </springProfile>
-
-    <!-- ============ Profil: test ============ -->
-    <springProfile name="test">
-        <root level="WARN">
-            <appender-ref ref="CONSOLE"/>
-        </root>
-
-        <logger name="pl.lucki.furniture_api" level="INFO"/>
-        <!-- Wyłącz logi Hibernate w testach -->
-        <logger name="org.hibernate.SQL" level="WARN"/>
-        <logger name="org.hibernate.type.descriptor.sql" level="WARN"/>
-    </springProfile>
+    <logger name="pl.lucki.furniture_api" level="INFO"/>
+    <!-- Wyłącz logi Hibernate w testach -->
+    <logger name="org.hibernate.SQL" level="WARN"/>
+    <logger name="org.hibernate.type.descriptor.sql" level="WARN"/>
+  </springProfile>
 
 </configuration>

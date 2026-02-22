@@ -47,8 +47,8 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
 
         // Sort segments by orderIndex (top to bottom)
         List<SegmentRequest> sortedSegments = segments.stream()
-            .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
-            .toList();
+                .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
+                .toList();
 
         // Calculate fronts for each segment
         for (SegmentRequest segment : sortedSegments) {
@@ -76,8 +76,7 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
     }
 
     /**
-     * Calculates drawer fronts for a DRAWER segment.
-     * Uses the existing drawer calculator infrastructure.
+     * Calculates drawer fronts for a DRAWER segment. Uses the existing drawer calculator infrastructure.
      */
     private void calculateDrawerSegmentFront(BoardCalculationContext context, SegmentRequest segment) {
         DrawerRequest drawerRequest = segment.getDrawerRequest();
@@ -97,18 +96,18 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
 
         // Create a temporary cabinet request with segment-specific height and drawer config
         CabinetRequest segmentCabinetRequest = createSegmentCabinetRequest(
-            context.cabinetRequest(), segment);
+                context.cabinetRequest(), segment);
 
         // Create segment-specific context
         BoardCalculationContext segmentContext = BoardCalculationContext.builder()
-            .cabinetRequest(segmentCabinetRequest)
-            .resultBoardList(context.resultBoardList())
-            .componentList(context.componentList())
-            .priceCatalogFacade(context.priceCatalogFacade())
-            .boardCalculator(context.boardCalculator())
-            .drawerCalcFactory(drawerCalcFactory)
-            .componentCatalogService(context.componentCatalogService())
-            .build();
+                .cabinetRequest(segmentCabinetRequest)
+                .resultBoardList(context.resultBoardList())
+                .componentList(context.componentList())
+                .priceCatalogFacade(context.priceCatalogFacade())
+                .boardCalculator(context.boardCalculator())
+                .drawerCalcFactory(drawerCalcFactory)
+                .componentCatalogService(context.componentCatalogService())
+                .build();
 
         DrawerCalcInterface drawerCalculator = drawerCalcFactory.createCalculator(drawerModel);
         drawerCalculator.calcDrawers(segmentContext);
@@ -118,7 +117,7 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
      * Calculates door fronts for a DOOR segment.
      */
     private void calculateDoorSegmentFront(BoardCalculationContext context, SegmentRequest segment,
-                                            FrontTypeEnum frontType) {
+            FrontTypeEnum frontType) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
         MaterialRequest material = cabinetRequest.getMaterialRequest();
 
@@ -130,7 +129,7 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
         String veneerColor = veneerQuantity == 0 ? null : material.getFrontVeneerColor();
 
         // Calculate front dimensions based on segment height
-        int frontHeight = calculateSegmentFrontHeight(context , segment, veneerQuantity);
+        int frontHeight = calculateSegmentFrontHeight(context, segment, veneerQuantity);
         int frontWidth = calculateSegmentFrontWidth(context, frontType, veneerQuantity);
 
         // Create front board(s)
@@ -138,18 +137,18 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
 
         for (int i = 0; i < frontCount; i++) {
             BoardDto front = BoardDto.builder()
-                .quantity(1)
-                .veneerX(veneerQuantity)
-                .veneerY(veneerQuantity)
-                .boardThickness(material.getFrontBoardThickness())
-                .sideX(frontHeight)
-                .sideY(frontWidth)
-                .color(material.getFrontColor())
-                .veneerColor(veneerColor)
-                .material(material.getFrontMaterial())
-                .varnished(cabinetRequest.isVarnishedFront())
-                .boardName(FRONT_NAME.name())
-                .build();
+                    .quantity(1)
+                    .veneerX(veneerQuantity)
+                    .veneerY(veneerQuantity)
+                    .boardThickness(material.getFrontBoardThickness())
+                    .sideX(frontHeight)
+                    .sideY(frontWidth)
+                    .color(material.getFrontColor())
+                    .veneerColor(veneerColor)
+                    .material(material.getFrontMaterial())
+                    .varnished(cabinetRequest.isVarnishedFront())
+                    .boardName(FRONT_NAME.name())
+                    .build();
 
             context.addBoard(front);
         }
@@ -158,18 +157,20 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
     /**
      * Calculates front height for a segment (segment height minus gaps).
      */
-    private int calculateSegmentFrontHeight(BoardCalculationContext context, SegmentRequest segment, int veneerQuantity) {
+    private int calculateSegmentFrontHeight(BoardCalculationContext context, SegmentRequest segment,
+            int veneerQuantity) {
         int segmentHeight = segment.getHeight();
-        return context.boardCalculator().frontHeight(segmentHeight, context.cabinetRequest().getMaterialRequest().getBoxBoardThickness(),
-            veneerQuantity, context.cabinetRequest().isHanging(), context.cabinetRequest().isFrontExtended()
-            );
+        return context.boardCalculator()
+                .frontHeight(segmentHeight, context.cabinetRequest().getMaterialRequest().getBoxBoardThickness(),
+                        veneerQuantity, context.cabinetRequest().isHanging(), context.cabinetRequest().isFrontExtended()
+                );
     }
 
     /**
      * Calculates front width based on cabinet width and front type.
      */
     private int calculateSegmentFrontWidth(BoardCalculationContext context, FrontTypeEnum frontType,
-                                            int veneerQuantity) {
+            int veneerQuantity) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
 
         if (frontType == FrontTypeEnum.TWO_DOORS) {
@@ -180,30 +181,30 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
     }
 
     /**
-     * Creates a modified cabinet request for segment-specific calculations.
-     * Sets the height to segment height and copies drawer configuration.
+     * Creates a modified cabinet request for segment-specific calculations. Sets the height to segment height and
+     * copies drawer configuration.
      */
     private CabinetRequest createSegmentCabinetRequest(CabinetRequest original, SegmentRequest segment) {
         return CabinetRequest.builder()
-            .kitchenCabinetType(original.getKitchenCabinetType())
-            .cabinetType(original.getCabinetType())
-            .openingType(original.getOpeningType())
-            .height(segment.getHeight()) // Use segment height
-            .width(original.getWidth())
-            .depth(original.getDepth())
-            .shelfQuantity(0)
-            .frontType(FrontTypeEnum.DRAWER)
-            .varnishedFront(original.isVarnishedFront())
-            .isFrontExtended(original.isFrontExtended())
-            .drawerRequest(segment.getDrawerRequest()) // Use segment's drawer config
-            .materialRequest(original.getMaterialRequest())
-            .needBacks(original.isNeedBacks())
-            .isStandingOnFeet(original.isStandingOnFeet())
-            .isCoveredWithCounterTop(false) // Segment doesn't have counter top
-            .isHanging(original.isHanging())
-            .isHangingOnRail(original.isHangingOnRail())
-            .isBackInGroove(original.isBackInGroove())
-            .segments(null) // Segment-level request doesn't have sub-segments
-            .build();
+                .kitchenCabinetType(original.getKitchenCabinetType())
+                .cabinetType(original.getCabinetType())
+                .openingType(original.getOpeningType())
+                .height(segment.getHeight()) // Use segment height
+                .width(original.getWidth())
+                .depth(original.getDepth())
+                .shelfQuantity(0)
+                .frontType(FrontTypeEnum.DRAWER)
+                .varnishedFront(original.isVarnishedFront())
+                .isFrontExtended(original.isFrontExtended())
+                .drawerRequest(segment.getDrawerRequest()) // Use segment's drawer config
+                .materialRequest(original.getMaterialRequest())
+                .needBacks(original.isNeedBacks())
+                .isStandingOnFeet(original.isStandingOnFeet())
+                .isCoveredWithCounterTop(false) // Segment doesn't have counter top
+                .isHanging(original.isHanging())
+                .isHangingOnRail(original.isHangingOnRail())
+                .isBackInGroove(original.isBackInGroove())
+                .segments(null) // Segment-level request doesn't have sub-segments
+                .build();
     }
 }

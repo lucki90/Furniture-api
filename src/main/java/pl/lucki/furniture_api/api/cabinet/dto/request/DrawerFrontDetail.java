@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @JsonTypeName(value = "drawerDetails")
 public class DrawerFrontDetail {
 
-  private Integer height;
-  private String name;
+    private Integer height;
+    private String name;
 
 }

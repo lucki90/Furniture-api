@@ -9,8 +9,7 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
- * DTO for wall details including dimensions, cabinet placements,
- * countertop, plinth and filler panels.
+ * DTO for wall details including dimensions, cabinet placements, countertop, plinth and filler panels.
  */
 @Data
 @Builder

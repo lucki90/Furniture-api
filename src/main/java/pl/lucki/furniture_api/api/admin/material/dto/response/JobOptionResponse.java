@@ -14,8 +14,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class JobOptionResponse {
 
-  private Long id;
-  private String code;
-  private String category;
-  private String translationKey;
+    private Long id;
+    private String code;
+    private String category;
+    private String translationKey;
 }

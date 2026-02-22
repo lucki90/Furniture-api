@@ -25,8 +25,8 @@ import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;
 import pl.lucki.furniture_api.domain.job.milling.MillingTypeEnum;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
-import pl.lucki.furniture_api.domain.pricing.key.JobPriceKey;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.domain.pricing.key.JobPriceKey;
 import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
 import pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService;
@@ -41,184 +41,185 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 @LogExecutionTime
 public class JobService {
 
-  private static final int SIDES_COUNT = 2;
+    private static final int SIDES_COUNT = 2;
 
-  private final OptimalCuttingCalculator optimalCuttingCalculator;
-  private final SheetConfigProvider sheetConfigProvider;
-  private final JobCatalogService jobCatalogService;
+    private final OptimalCuttingCalculator optimalCuttingCalculator;
+    private final SheetConfigProvider sheetConfigProvider;
+    private final JobCatalogService jobCatalogService;
 
-  /**
-   * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment.
-   */
-  public Set<JobDto> getAllJobs(CabinetRequest cabinetRequest, List<JobDto> jobList, Set<BoardDto> boardSet,
-      Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {
-    Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
-    Objects.requireNonNull(jobList, "jobList cannot be null");
-    Objects.requireNonNull(boardSet, "boardSet cannot be null");
-    Objects.requireNonNull(componentSet, "componentSet cannot be null");
-    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
+    /**
+     * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment.
+     */
+    public Set<JobDto> getAllJobs(CabinetRequest cabinetRequest, List<JobDto> jobList, Set<BoardDto> boardSet,
+            Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {
+        Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
+        Objects.requireNonNull(jobList, "jobList cannot be null");
+        Objects.requireNonNull(boardSet, "boardSet cannot be null");
+        Objects.requireNonNull(componentSet, "componentSet cannot be null");
+        Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
 
-    try {
-      log.info("Starting job generation for cabinet: {}", cabinetRequest);
-      // cięcie płyt
-      jobList.addAll(generateCuttingJobs(boardSet, componentSet));
-      // frezowanie wpustów pod HDF
-      jobList.addAll(generateGrooveMillingJobs(cabinetRequest));
-      // frezy pod zawiasy
-      jobList.addAll(generateHingeMillingJobs(componentSet));
+        try {
+            log.info("Starting job generation for cabinet: {}", cabinetRequest);
+            // cięcie płyt
+            jobList.addAll(generateCuttingJobs(boardSet, componentSet));
+            // frezowanie wpustów pod HDF
+            jobList.addAll(generateGrooveMillingJobs(cabinetRequest));
+            // frezy pod zawiasy
+            jobList.addAll(generateHingeMillingJobs(componentSet));
 
-      // konwersja do setu i sumowanie ilości (z zachowaniem kolejności dzięki TreeSet)
-      Set<JobDto> jobSet = sumDuplicatesAndCastToSet(jobList);
-      // dodanie cen do pracy
-      assignPriceInfoToJobs(jobSet, priceCatalogFacade);
-      log.info("Generated {} jobs.", jobSet.size());
-      return jobSet;
-    } catch (Exception e) {
-      throw handleException("Failed to generate jobs.", e);
-    }
-  }
-
-  List<JobDto> generateHingeMillingJobs(Set<ComponentDto> componentSet) {
-    List<JobDto> jobs = new ArrayList<>();
-    double quantity = componentSet.stream()
-        .filter(HingeComponent.class::isInstance)
-        .mapToDouble(ComponentDto::getQuantity)
-        .sum();
-    if (quantity > 0) {
-      String jobCode = JobCategoryEnum.MILLING.name();
-      String variantCode = MillingTypeEnum.HINGE_MILLING.name();
-      jobs.add(
-          MillingDto.builder()
-              .category(jobCode)
-              .type(variantCode)
-              .translationKey(getJobTranslationKey(jobCode, variantCode))
-              .quantity(quantity)
-              .build());
-      log.debug("Added hinge milling: quantity={}", quantity);
-    }
-    return jobs;
-  }
-
-  List<JobDto> generateGrooveMillingJobs(CabinetRequest cabinetRequest) {
-    List<JobDto> jobs = new ArrayList<>();
-    if (cabinetRequest.isHangingOnRail() || cabinetRequest.isBackInGroove()) {
-      CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType().createCalculator();
-      String jobCode = JobCategoryEnum.MILLING.name();
-      String variantCode = MillingTypeEnum.GROOVE_FOR_HDF.name();
-      jobs.add(
-          MillingDto.builder()
-              .category(jobCode)
-              .type(variantCode)
-              .translationKey(getJobTranslationKey(jobCode, variantCode))
-              .quantity(BigDecimal.valueOf(boardCalculator.sideHeight(cabinetRequest))
-                  .multiply(BigDecimal.valueOf(SIDES_COUNT))
-                  .divide(BigDecimal.valueOf(sheetConfigProvider.getMmInMeter()), 0, RoundingMode.CEILING)
-                  .doubleValue())
-              // .additionalInfo(...) // Docelowo można wskazać, której szafki dotyczy
-              .build());
-      log.debug("Added groove milling for HDF for cabinet: {}", cabinetRequest);
-    }
-    return jobs;
-  }
-
-  private List<JobDto> generateCuttingJobs(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
-    CuttingCalculationResult result = optimalCuttingCalculator.calculate(boardSet);
-    componentSet.addAll(result.wasteComponents());
-    List<CuttingDto> cuttings = result.cuttingJobs();
-    return new ArrayList<>(cuttings);
-  }
-
-  /**
-   * Sums duplicate jobs from the provided list and returns a set with unique jobs (TreeSet keeps order).
-   */
-  Set<JobDto> sumDuplicatesAndCastToSet(List<JobDto> jobList) {
-    return mergeDuplicates(jobList);
-  }
-
-  /**
-   * Sums duplicate jobs from the provided set and adds them to the existing set. It is recommended that existingJobs is
-   * a TreeSet to preserve ordering.
-   */
-  public Set<JobDto> sumDuplicates(Set<JobDto> newJobs, Set<JobDto> existingJobs) {
-    List<JobDto> all = new ArrayList<>(existingJobs.size() + newJobs.size());
-    all.addAll(existingJobs);
-    all.addAll(newJobs);
-    Set<JobDto> merged = mergeDuplicates(all); // TreeSet
-    existingJobs.clear();
-    existingJobs.addAll(merged);
-    return existingJobs;
-  }
-
-  // O(n) agregacja ilości + finalne uporządkowanie przez TreeSet (O(n log n))
-  private Set<JobDto> mergeDuplicates(Collection<JobDto> jobs) {
-    Map<JobDto, JobDto> map = new HashMap<>();
-    for (JobDto j : jobs) {
-      if (j == null) {
-        log.warn("Skipping null job in mergeDuplicates");
-        continue;
-      }
-      JobDto acc = map.get(j);
-      if (acc == null) {
-        map.put(j, j.copy());
-      } else {
-        acc.setQuantity(acc.getQuantity() + j.getQuantity());
-      }
-    }
-    return new TreeSet<>(map.values()); // zachowuje pożądany porządek (compareTo w JobDto)
-  }
-
-  /**
-   * Assigns price information to each job in the set using the price catalog (with negative cache).
-   */
-  public void assignPriceInfoToJobs(Set<JobDto> jobSet, PriceCatalogFacade priceCatalogFacade) {
-    Objects.requireNonNull(jobSet, "jobSet cannot be null");
-    Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
-    if (jobSet.isEmpty()) {
-      log.debug("No jobs to price.");
-      return;
-    }
-
-    // Cache to avoid repeated lookups - stores PriceEntryDto (never null, use empty())
-    Map<JobPriceKey, PriceEntryDto> cache = new HashMap<>(Math.max(16, jobSet.size()));
-
-    for (JobDto jobDto : jobSet) {
-      try {
-        JobPriceKey priceKey = JobPriceKey.from(jobDto);
-        PriceEntryDto priceEntry = cache.computeIfAbsent(
-            priceKey, k -> priceCatalogFacade.getPrice(k).orElse(PriceEntryDto.empty())
-        );
-
-        jobDto.setPriceEntry(priceEntry);
-
-        if (priceEntry.hasPrice()) {
-          jobDto.setTotalPrice(
-              priceEntry.getPrice()
-                  .multiply(BigDecimal.valueOf(jobDto.getQuantity()))
-                  .setScale(2, RoundingMode.HALF_UP)
-          );
+            // konwersja do setu i sumowanie ilości (z zachowaniem kolejności dzięki TreeSet)
+            Set<JobDto> jobSet = sumDuplicatesAndCastToSet(jobList);
+            // dodanie cen do pracy
+            assignPriceInfoToJobs(jobSet, priceCatalogFacade);
+            log.info("Generated {} jobs.", jobSet.size());
+            return jobSet;
+        } catch (Exception e) {
+            throw handleException("Failed to generate jobs.", e);
         }
-      } catch (Exception e) {
-        log.warn("Błąd przypisywania ceny do pracy '{}': {}", jobDto.getType(), e.getMessage());
-        // Ensure priceEntry is never null for frontend compatibility
-        if (jobDto.getPriceEntry() == null) {
-          jobDto.setPriceEntry(PriceEntryDto.empty());
-        }
-      }
     }
-    log.debug("Assigned prices to jobs.");
-  }
 
-  private JobServiceException handleException(String message, Exception e) {
-    log.error("{}: {}", message, e.getMessage(), e);
-    return new JobServiceException(message, e);
-  }
+    List<JobDto> generateHingeMillingJobs(Set<ComponentDto> componentSet) {
+        List<JobDto> jobs = new ArrayList<>();
+        double quantity = componentSet.stream()
+                .filter(HingeComponent.class::isInstance)
+                .mapToDouble(ComponentDto::getQuantity)
+                .sum();
+        if (quantity > 0) {
+            String jobCode = JobCategoryEnum.MILLING.name();
+            String variantCode = MillingTypeEnum.HINGE_MILLING.name();
+            jobs.add(
+                    MillingDto.builder()
+                            .category(jobCode)
+                            .type(variantCode)
+                            .translationKey(getJobTranslationKey(jobCode, variantCode))
+                            .quantity(quantity)
+                            .build());
+            log.debug("Added hinge milling: quantity={}", quantity);
+        }
+        return jobs;
+    }
 
-  /**
-   * Gets translation key from job catalog for given job code and variant code. Returns null if not found.
-   */
-  private String getJobTranslationKey(String jobCode, String variantCode) {
-    return jobCatalogService.getVariant(jobCode, variantCode)
-        .map(JobCatalogService.JobVariantDto::translationKey)
-        .orElse(null);
-  }
+    List<JobDto> generateGrooveMillingJobs(CabinetRequest cabinetRequest) {
+        List<JobDto> jobs = new ArrayList<>();
+        if (cabinetRequest.isHangingOnRail() || cabinetRequest.isBackInGroove()) {
+            CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType().createCalculator();
+            String jobCode = JobCategoryEnum.MILLING.name();
+            String variantCode = MillingTypeEnum.GROOVE_FOR_HDF.name();
+            jobs.add(
+                    MillingDto.builder()
+                            .category(jobCode)
+                            .type(variantCode)
+                            .translationKey(getJobTranslationKey(jobCode, variantCode))
+                            .quantity(BigDecimal.valueOf(boardCalculator.sideHeight(cabinetRequest))
+                                    .multiply(BigDecimal.valueOf(SIDES_COUNT))
+                                    .divide(BigDecimal.valueOf(sheetConfigProvider.getMmInMeter()), 0,
+                                            RoundingMode.CEILING)
+                                    .doubleValue())
+                            // .additionalInfo(...) // Docelowo można wskazać, której szafki dotyczy
+                            .build());
+            log.debug("Added groove milling for HDF for cabinet: {}", cabinetRequest);
+        }
+        return jobs;
+    }
+
+    private List<JobDto> generateCuttingJobs(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
+        CuttingCalculationResult result = optimalCuttingCalculator.calculate(boardSet);
+        componentSet.addAll(result.wasteComponents());
+        List<CuttingDto> cuttings = result.cuttingJobs();
+        return new ArrayList<>(cuttings);
+    }
+
+    /**
+     * Sums duplicate jobs from the provided list and returns a set with unique jobs (TreeSet keeps order).
+     */
+    Set<JobDto> sumDuplicatesAndCastToSet(List<JobDto> jobList) {
+        return mergeDuplicates(jobList);
+    }
+
+    /**
+     * Sums duplicate jobs from the provided set and adds them to the existing set. It is recommended that existingJobs
+     * is a TreeSet to preserve ordering.
+     */
+    public Set<JobDto> sumDuplicates(Set<JobDto> newJobs, Set<JobDto> existingJobs) {
+        List<JobDto> all = new ArrayList<>(existingJobs.size() + newJobs.size());
+        all.addAll(existingJobs);
+        all.addAll(newJobs);
+        Set<JobDto> merged = mergeDuplicates(all); // TreeSet
+        existingJobs.clear();
+        existingJobs.addAll(merged);
+        return existingJobs;
+    }
+
+    // O(n) agregacja ilości + finalne uporządkowanie przez TreeSet (O(n log n))
+    private Set<JobDto> mergeDuplicates(Collection<JobDto> jobs) {
+        Map<JobDto, JobDto> map = new HashMap<>();
+        for (JobDto j : jobs) {
+            if (j == null) {
+                log.warn("Skipping null job in mergeDuplicates");
+                continue;
+            }
+            JobDto acc = map.get(j);
+            if (acc == null) {
+                map.put(j, j.copy());
+            } else {
+                acc.setQuantity(acc.getQuantity() + j.getQuantity());
+            }
+        }
+        return new TreeSet<>(map.values()); // zachowuje pożądany porządek (compareTo w JobDto)
+    }
+
+    /**
+     * Assigns price information to each job in the set using the price catalog (with negative cache).
+     */
+    public void assignPriceInfoToJobs(Set<JobDto> jobSet, PriceCatalogFacade priceCatalogFacade) {
+        Objects.requireNonNull(jobSet, "jobSet cannot be null");
+        Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
+        if (jobSet.isEmpty()) {
+            log.debug("No jobs to price.");
+            return;
+        }
+
+        // Cache to avoid repeated lookups - stores PriceEntryDto (never null, use empty())
+        Map<JobPriceKey, PriceEntryDto> cache = new HashMap<>(Math.max(16, jobSet.size()));
+
+        for (JobDto jobDto : jobSet) {
+            try {
+                JobPriceKey priceKey = JobPriceKey.from(jobDto);
+                PriceEntryDto priceEntry = cache.computeIfAbsent(
+                        priceKey, k -> priceCatalogFacade.getPrice(k).orElse(PriceEntryDto.empty())
+                );
+
+                jobDto.setPriceEntry(priceEntry);
+
+                if (priceEntry.hasPrice()) {
+                    jobDto.setTotalPrice(
+                            priceEntry.getPrice()
+                                    .multiply(BigDecimal.valueOf(jobDto.getQuantity()))
+                                    .setScale(2, RoundingMode.HALF_UP)
+                    );
+                }
+            } catch (Exception e) {
+                log.warn("Błąd przypisywania ceny do pracy '{}': {}", jobDto.getType(), e.getMessage());
+                // Ensure priceEntry is never null for frontend compatibility
+                if (jobDto.getPriceEntry() == null) {
+                    jobDto.setPriceEntry(PriceEntryDto.empty());
+                }
+            }
+        }
+        log.debug("Assigned prices to jobs.");
+    }
+
+    private JobServiceException handleException(String message, Exception e) {
+        log.error("{}: {}", message, e.getMessage(), e);
+        return new JobServiceException(message, e);
+    }
+
+    /**
+     * Gets translation key from job catalog for given job code and variant code. Returns null if not found.
+     */
+    private String getJobTranslationKey(String jobCode, String variantCode) {
+        return jobCatalogService.getVariant(jobCode, variantCode)
+                .map(JobCatalogService.JobVariantDto::translationKey)
+                .orElse(null);
+    }
 }

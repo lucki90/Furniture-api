@@ -9,10 +9,10 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 @FunctionalInterface
 public interface StructurePartCalculator {
 
-  /**
-   * Calculates boards for a specific structural part of the cabinet.
-   *
-   * @param context the board calculation context containing all necessary data
-   */
-  void calculate(BoardCalculationContext context);
+    /**
+     * Calculates boards for a specific structural part of the cabinet.
+     *
+     * @param context the board calculation context containing all necessary data
+     */
+    void calculate(BoardCalculationContext context);
 }

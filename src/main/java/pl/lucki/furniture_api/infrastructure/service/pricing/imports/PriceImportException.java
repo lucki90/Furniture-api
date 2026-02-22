@@ -7,19 +7,19 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
  */
 public class PriceImportException extends BaseValidationException {
 
-  public PriceImportException(String message) {
-    super(message);
-  }
+    public PriceImportException(String message) {
+        super(message);
+    }
 
-  public static PriceImportException unsupportedFileType(String filename) {
-    return new PriceImportException("Unsupported file type: " + filename + ". Supported: .csv, .xlsx, .xls");
-  }
+    public static PriceImportException unsupportedFileType(String filename) {
+        return new PriceImportException("Unsupported file type: " + filename + ". Supported: .csv, .xlsx, .xls");
+    }
 
-  public static PriceImportException emptyFile() {
-    return new PriceImportException("File is empty or contains no data rows");
-  }
+    public static PriceImportException emptyFile() {
+        return new PriceImportException("File is empty or contains no data rows");
+    }
 
-  public static PriceImportException parseError(String message) {
-    return new PriceImportException("Failed to parse file: " + message);
-  }
+    public static PriceImportException parseError(String message) {
+        return new PriceImportException("Failed to parse file: " + message);
+    }
 }

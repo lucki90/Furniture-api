@@ -16,9 +16,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PriceHistoryResponse {
 
-  private Long priceEntryId;
-  private String priceEntryName;
-  private LocalDateTime from;
-  private LocalDateTime to;
-  private List<PriceHistoryItemResponse> history;
+    private Long priceEntryId;
+    private String priceEntryName;
+    private LocalDateTime from;
+    private LocalDateTime to;
+    private List<PriceHistoryItemResponse> history;
 }

@@ -100,13 +100,13 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
 
         // Calculate sum of segment heights
         int totalSegmentHeight = segments.stream()
-            .mapToInt(SegmentRequest::getHeight)
-            .sum();
+                .mapToInt(SegmentRequest::getHeight)
+                .sum();
 
         // Validate segment height sum with tolerance
         if (Math.abs(totalSegmentHeight - netCabinetHeight) > HEIGHT_TOLERANCE) {
             errors.add(String.format(MSG_SEGMENT_HEIGHT_MISMATCH,
-                totalSegmentHeight, netCabinetHeight, HEIGHT_TOLERANCE));
+                    totalSegmentHeight, netCabinetHeight, HEIGHT_TOLERANCE));
         }
 
         // Validate each segment
@@ -119,7 +119,7 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         // Validate minimum height
         if (segment.getHeight() < SEGMENT_MIN_HEIGHT) {
             errors.add(String.format(MSG_SEGMENT_MIN_HEIGHT,
-                segmentNumber, SEGMENT_MIN_HEIGHT, segment.getHeight()));
+                    segmentNumber, SEGMENT_MIN_HEIGHT, segment.getHeight()));
         }
 
         SegmentTypeEnum segmentType = segment.getSegmentType();
@@ -149,14 +149,14 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         int drawerQuantity = drawerRequest.getDrawerQuantity();
         if (drawerQuantity < DRAWER_Q_MIN || drawerQuantity > DRAWER_Q_MAX) {
             errors.add(String.format(MSG_SEGMENT_DRAWER_QUANTITY,
-                segmentNumber, DRAWER_Q_MIN, DRAWER_Q_MAX, drawerQuantity));
+                    segmentNumber, DRAWER_Q_MIN, DRAWER_Q_MAX, drawerQuantity));
         }
 
         // Validate front type for drawer segment
         FrontTypeEnum frontType = segment.getFrontType();
         if (frontType != null && frontType != FrontTypeEnum.DRAWER) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE,
-                segmentNumber, "DRAWER", frontType));
+                    segmentNumber, "DRAWER", frontType));
         }
     }
 
@@ -165,14 +165,14 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         Integer shelfQuantity = segment.getShelfQuantity();
         if (shelfQuantity != null && (shelfQuantity < 0 || shelfQuantity > SHELF_Q_MAX)) {
             errors.add(String.format(MSG_SEGMENT_SHELF_QUANTITY,
-                segmentNumber, SHELF_Q_MAX, shelfQuantity));
+                    segmentNumber, SHELF_Q_MAX, shelfQuantity));
         }
 
         // Validate front type for door segment
         FrontTypeEnum frontType = segment.getFrontType();
         if (frontType != null && frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.TWO_DOORS) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE,
-                segmentNumber, "DOOR", frontType));
+                    segmentNumber, "DOOR", frontType));
         }
     }
 
@@ -181,14 +181,14 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         Integer shelfQuantity = segment.getShelfQuantity();
         if (shelfQuantity != null && (shelfQuantity < 0 || shelfQuantity > SHELF_Q_MAX)) {
             errors.add(String.format(MSG_SEGMENT_SHELF_QUANTITY,
-                segmentNumber, SHELF_Q_MAX, shelfQuantity));
+                    segmentNumber, SHELF_Q_MAX, shelfQuantity));
         }
 
         // Validate front type for open shelf segment
         FrontTypeEnum frontType = segment.getFrontType();
         if (frontType != null && frontType != FrontTypeEnum.OPEN) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE,
-                segmentNumber, "OPEN_SHELF", frontType));
+                    segmentNumber, "OPEN_SHELF", frontType));
         }
     }
 

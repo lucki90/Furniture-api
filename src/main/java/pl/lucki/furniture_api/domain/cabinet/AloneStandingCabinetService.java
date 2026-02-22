@@ -29,120 +29,108 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 @RequiredArgsConstructor
 public class AloneStandingCabinetService {
 
-  private final PriceCatalogFacade priceCatalogFacade;
-  private final BoardService boardService;
-  private final BoardMergeService boardMergeService;
-  private final BoardPricingService boardPricingService;
-  private final ComponentService componentService;
-  private final JobService jobService;
+    private final PriceCatalogFacade priceCatalogFacade;
+    private final BoardService boardService;
+    private final BoardMergeService boardMergeService;
+    private final BoardPricingService boardPricingService;
+    private final ComponentService componentService;
+    private final JobService jobService;
 
-  /*todo
-   * Dodac aktualne linki i ceny pod scraping
-   * validacja i logi
-   * tworzenie excela/pdfa z zamowieniem
-   * otwory do wiercenia, puszki, trasowania
-   * uchwyty meblowe
-   * nóżki ? zawieszki?
-   * ilosc konfirmatów // mimosrodow // ilosc srubek i jakie // kołkow // lameli
-   * informacje o dobrych praktykach projektowania
-   * potrzebne przyrządy
-   * linki do krótkich filmików jak wykonac dana czynnosc
-   */
+    private static final int MIN_HEIGHT = 100;
+    private static final int MAX_HEIGHT = 2600;
+    private static final int MIN_WIDTH = 100;
+    private static final int MAX_WIDTH = 1000;
+    private static final int MIN_DEPTH = 100;
+    private static final int MAX_DEPTH = 1000;
 
-  private static final int MIN_HEIGHT = 100;
-  private static final int MAX_HEIGHT = 2600;
-  private static final int MIN_WIDTH = 100;
-  private static final int MAX_WIDTH = 1000;
-  private static final int MIN_DEPTH = 100;
-  private static final int MAX_DEPTH = 1000;
+    public CabinetResponse calculate(CabinetRequest cabinetRequest) {
+        validate(cabinetRequest);
+        List<ComponentDto> componentList = new ArrayList<>();
+        List<JobDto> jobList = new ArrayList<>();
+        Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, priceCatalogFacade);
+        Set<ComponentDto> componentSet = componentService.getAllComponents(cabinetRequest, boardSet, componentList,
+                priceCatalogFacade);
+        Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet, priceCatalogFacade);
 
-  public CabinetResponse calculate(CabinetRequest cabinetRequest) {
-    validate(cabinetRequest);
-    List<ComponentDto> componentList = new ArrayList<>();
-    List<JobDto> jobList = new ArrayList<>();
-    Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, priceCatalogFacade);
-    Set<ComponentDto> componentSet = componentService.getAllComponents(cabinetRequest, boardSet, componentList,
-        priceCatalogFacade);
-    Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet, priceCatalogFacade);
+        //zliczenie kosztow symarycznych
+        BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
+        BigDecimal componentTotalCost = sumTotalPrices(componentSet.stream().map(ComponentDto::getTotalPrice));
+        BigDecimal jobTotalCost = sumTotalPrices(jobSet.stream().map(JobDto::getTotalPrice));
 
-    //zliczenie kosztow symarycznych
-    BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
-    BigDecimal componentTotalCost = sumTotalPrices(componentSet.stream().map(ComponentDto::getTotalPrice));
-    BigDecimal jobTotalCost = sumTotalPrices(jobSet.stream().map(JobDto::getTotalPrice));
-
-    return CabinetResponse.builder()
-        .boards(boardSet)
-        .boardTotalCost(boardTotalCost)
-        .components(componentSet)
-        .componentTotalCost(componentTotalCost)
-        .jobs(jobSet)
-        .jobTotalCost(jobTotalCost)
-        .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
-        .build();
-  }
-
-  public CabinetResponse calculate(List<CabinetRequest> cabinetRequests) {
-    List<CabinetResponse> responseList = new ArrayList<>();
-    for (CabinetRequest cabinetRequest : cabinetRequests) {
-      responseList.add(calculate(cabinetRequest));
+        return CabinetResponse.builder()
+                .boards(boardSet)
+                .boardTotalCost(boardTotalCost)
+                .components(componentSet)
+                .componentTotalCost(componentTotalCost)
+                .jobs(jobSet)
+                .jobTotalCost(jobTotalCost)
+                .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
+                .build();
     }
-    Set<BoardDto> boardResult = new TreeSet<>();
-    for (CabinetResponse cabinetResponse : responseList) {
-      boardResult = boardMergeService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
-    }
-    boardPricingService.assignPrices(boardResult, priceCatalogFacade);
-    //TODO docelowo tak nie moze byc, bo odpad i ciecia moga byc zle liczone
-    Set<ComponentDto> componentResult = new TreeSet<>();
-    for (CabinetResponse cabinetResponse : responseList) {
-      componentResult = componentService.sumDuplicates(cabinetResponse.getComponents(), componentResult);
-    }
-    componentService.assignPriceInfoToComponents(componentResult, priceCatalogFacade);
-    Set<JobDto> jobResult = new TreeSet<>();
-    for (CabinetResponse cabinetResponse : responseList) {
-      jobResult = jobService.sumDuplicates(cabinetResponse.getJobs(), jobResult);
-    }
-    jobService.assignPriceInfoToJobs(jobResult, priceCatalogFacade);
 
-    BigDecimal boardTotalCost = sumTotalPrices(boardResult.stream().map(BoardDto::getTotalPrice));
-    BigDecimal componentTotalCost = sumTotalPrices(componentResult.stream().map(ComponentDto::getTotalPrice));
-    BigDecimal jobTotalCost = sumTotalPrices(jobResult.stream().map(JobDto::getTotalPrice));
+    public CabinetResponse calculate(List<CabinetRequest> cabinetRequests) {
+        List<CabinetResponse> responseList = new ArrayList<>();
+        for (CabinetRequest cabinetRequest : cabinetRequests) {
+            responseList.add(calculate(cabinetRequest));
+        }
+        Set<BoardDto> boardResult = new TreeSet<>();
+        for (CabinetResponse cabinetResponse : responseList) {
+            boardResult = boardMergeService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
+        }
+        boardPricingService.assignPrices(boardResult, priceCatalogFacade);
+        //TODO docelowo tak nie moze byc, bo odpad i ciecia moga byc zle liczone
+        Set<ComponentDto> componentResult = new TreeSet<>();
+        for (CabinetResponse cabinetResponse : responseList) {
+            componentResult = componentService.sumDuplicates(cabinetResponse.getComponents(), componentResult);
+        }
+        componentService.assignPriceInfoToComponents(componentResult, priceCatalogFacade);
+        Set<JobDto> jobResult = new TreeSet<>();
+        for (CabinetResponse cabinetResponse : responseList) {
+            jobResult = jobService.sumDuplicates(cabinetResponse.getJobs(), jobResult);
+        }
+        jobService.assignPriceInfoToJobs(jobResult, priceCatalogFacade);
 
-    return CabinetResponse.builder()
-        .boards(boardResult)
-        .boardTotalCost(boardTotalCost)
-        .components(componentResult)
-        .componentTotalCost(componentTotalCost)
-        .jobs(jobResult)
-        .jobTotalCost(jobTotalCost)
-        .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
-        .build();
-  }
+        BigDecimal boardTotalCost = sumTotalPrices(boardResult.stream().map(BoardDto::getTotalPrice));
+        BigDecimal componentTotalCost = sumTotalPrices(componentResult.stream().map(ComponentDto::getTotalPrice));
+        BigDecimal jobTotalCost = sumTotalPrices(jobResult.stream().map(JobDto::getTotalPrice));
 
-
-  private static BigDecimal sumTotalPrices(Stream<BigDecimal> prices) {
-    return prices
-        .filter(Objects::nonNull)
-        .reduce(BigDecimal.ZERO, BigDecimal::add)
-        .setScale(2, RoundingMode.HALF_UP);
-  }
-
-  private void validate(CabinetRequest cabinetRequest) {
-    if (cabinetRequest.getHeight() < MIN_HEIGHT || cabinetRequest.getHeight() > MAX_HEIGHT) {
-      String msg = String.format("Cabinet height must be between %s and %s mm|actual=%s", MIN_HEIGHT, MAX_HEIGHT,
-          cabinetRequest.getHeight());
-      log.error(msg);
-      throw new GeneralAloneCabinetException(msg);
+        return CabinetResponse.builder()
+                .boards(boardResult)
+                .boardTotalCost(boardTotalCost)
+                .components(componentResult)
+                .componentTotalCost(componentTotalCost)
+                .jobs(jobResult)
+                .jobTotalCost(jobTotalCost)
+                .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
+                .build();
     }
-    if (cabinetRequest.getWidth() < MIN_WIDTH || cabinetRequest.getWidth() > MAX_WIDTH) {
-      String msg = String.format("Cabinet width must be between %s and %s mm|actual=%s", MIN_WIDTH, MAX_WIDTH,
-          cabinetRequest.getWidth());
-      throw new GeneralAloneCabinetException(msg);
+
+
+    private static BigDecimal sumTotalPrices(Stream<BigDecimal> prices) {
+        return prices
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
     }
-    if (cabinetRequest.getDepth() < MIN_DEPTH || cabinetRequest.getDepth() > MAX_DEPTH) {
-      String msg = String.format("Cabinet boards depth must be between %s and %s mm|actual=%s", MIN_DEPTH, MAX_DEPTH,
-          cabinetRequest.getHeight());
-      throw new GeneralAloneCabinetException(msg);
+
+    private void validate(CabinetRequest cabinetRequest) {
+        if (cabinetRequest.getHeight() < MIN_HEIGHT || cabinetRequest.getHeight() > MAX_HEIGHT) {
+            String msg = String.format("Cabinet height must be between %s and %s mm|actual=%s", MIN_HEIGHT, MAX_HEIGHT,
+                    cabinetRequest.getHeight());
+            log.error(msg);
+            throw new GeneralAloneCabinetException(msg);
+        }
+        if (cabinetRequest.getWidth() < MIN_WIDTH || cabinetRequest.getWidth() > MAX_WIDTH) {
+            String msg = String.format("Cabinet width must be between %s and %s mm|actual=%s", MIN_WIDTH, MAX_WIDTH,
+                    cabinetRequest.getWidth());
+            throw new GeneralAloneCabinetException(msg);
+        }
+        if (cabinetRequest.getDepth() < MIN_DEPTH || cabinetRequest.getDepth() > MAX_DEPTH) {
+            String msg = String.format("Cabinet boards depth must be between %s and %s mm|actual=%s", MIN_DEPTH,
+                    MAX_DEPTH,
+                    cabinetRequest.getHeight());
+            throw new GeneralAloneCabinetException(msg);
+        }
     }
-  }
 
 }

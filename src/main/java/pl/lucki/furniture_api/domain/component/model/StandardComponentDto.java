@@ -5,8 +5,8 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.SuperBuilder;
 
 /**
- * Standardowy komponent bez dodatkowych pól.
- * Używany dla prostych komponentów jak śruby łączeniowe, uchwyty mocujące itp.
+ * Standardowy komponent bez dodatkowych pól. Używany dla prostych komponentów jak śruby łączeniowe, uchwyty mocujące
+ * itp.
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

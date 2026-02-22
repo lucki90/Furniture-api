@@ -7,8 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Domain model for Excel row with EasyExcel annotations.
- * Used internally for Excel file generation.
+ * Domain model for Excel row with EasyExcel annotations. Used internally for Excel file generation.
  */
 @Data
 @Builder
@@ -16,36 +15,36 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ExcelRow {
 
-  @ExcelProperty("Lp")
-  private int lp;
+    @ExcelProperty("Lp")
+    private int lp;
 
-  @ExcelProperty("Ilość")
-  private int quantity;
+    @ExcelProperty("Ilość")
+    private int quantity;
 
-  @ExcelProperty("Symbol płyty laminowanej")
-  private String symbol;
+    @ExcelProperty("Symbol płyty laminowanej")
+    private String symbol;
 
-  @ExcelProperty("Grubość mm")
-  private int thickness;
+    @ExcelProperty("Grubość mm")
+    private int thickness;
 
-  @ExcelProperty("Długość (kierunek słoja)")
-  private int length;
+    @ExcelProperty("Długość (kierunek słoja)")
+    private int length;
 
-  @ExcelProperty("Okleina długość")
-  private int lengthVeneer;
+    @ExcelProperty("Okleina długość")
+    private int lengthVeneer;
 
-  @ExcelProperty("Szerokość")
-  private int width;
+    @ExcelProperty("Szerokość")
+    private int width;
 
-  @ExcelProperty("Okleina szerokość")
-  private int widthVeneer;
+    @ExcelProperty("Okleina szerokość")
+    private int widthVeneer;
 
-  @ExcelProperty("Kolor okleiny")
-  private String veneerColor;
+    @ExcelProperty("Kolor okleiny")
+    private String veneerColor;
 
-  @ExcelProperty("Naklejka na płycie")
-  private String sticker;
+    @ExcelProperty("Naklejka na płycie")
+    private String sticker;
 
-  @ExcelProperty("Uwagi")
-  private String remarks;
+    @ExcelProperty("Uwagi")
+    private String remarks;
 }

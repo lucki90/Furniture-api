@@ -4,10 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * Enum representing the status of a kitchen project.
- * Workflow: DRAFT -> OFFER_SENT -> ACCEPTED -> IN_PRODUCTION -> IN_INSTALLATION -> COMPLETED
- *                                                            -> COMPLETED (bez montazu)
- * CANCELLED moze byc osiagniety z: DRAFT, OFFER_SENT, ACCEPTED
+ * Enum representing the status of a kitchen project. Workflow: DRAFT -> OFFER_SENT -> ACCEPTED -> IN_PRODUCTION ->
+ * IN_INSTALLATION -> COMPLETED -> COMPLETED (bez montazu) CANCELLED moze byc osiagniety z: DRAFT, OFFER_SENT, ACCEPTED
  */
 @AllArgsConstructor
 @Getter
@@ -30,16 +28,15 @@ public enum ProjectStatusEnum {
     }
 
     /**
-     * Sprawdza czy projekt w tym statusie jest edytowalny (można zmieniać strukturę).
-     * Przygotowane pod przyszłe blokady edycji.
+     * Sprawdza czy projekt w tym statusie jest edytowalny (można zmieniać strukturę). Przygotowane pod przyszłe blokady
+     * edycji.
      */
     public boolean isEditable() {
         return this == DRAFT;
     }
 
     /**
-     * Sprawdza czy ceny w tym statusie są zamrożone.
-     * Przygotowane pod przyszłe blokady cen.
+     * Sprawdza czy ceny w tym statusie są zamrożone. Przygotowane pod przyszłe blokady cen.
      */
     public boolean isPriceFrozen() {
         return this == ACCEPTED || this == IN_PRODUCTION || this == IN_INSTALLATION || this == COMPLETED;

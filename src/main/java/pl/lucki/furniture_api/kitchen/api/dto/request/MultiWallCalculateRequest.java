@@ -9,8 +9,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Request do kalkulacji projektu kuchni z wieloma ścianami.
- * Nie wymaga nazwy projektu - służy tylko do kalkulacji bez zapisu.
+ * Request do kalkulacji projektu kuchni z wieloma ścianami. Nie wymaga nazwy projektu - służy tylko do kalkulacji bez
+ * zapisu.
  */
 @Data
 @Builder

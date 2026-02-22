@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.structure;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SEGMENT_DIVIDER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_NAME;
-import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.WREATH_NAME;
 
 import java.util.Comparator;
 import java.util.List;
@@ -51,8 +50,8 @@ public class SegmentCalculator implements StructurePartCalculator {
 
         // Sort segments by orderIndex (top to bottom)
         List<SegmentRequest> sortedSegments = segments.stream()
-            .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
-            .toList();
+                .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
+                .toList();
 
         // Add horizontal dividers between segments (not after the last one)
         for (int i = 0; i < sortedSegments.size() - 1; i++) {
@@ -80,8 +79,8 @@ public class SegmentCalculator implements StructurePartCalculator {
     }
 
     /**
-     * Adds a horizontal divider board between segments.
-     * This is similar to a wreath/shelf but specifically marks segment boundaries.
+     * Adds a horizontal divider board between segments. This is similar to a wreath/shelf but specifically marks
+     * segment boundaries.
      */
     private void addHorizontalDivider(BoardCalculationContext context) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
@@ -93,17 +92,17 @@ public class SegmentCalculator implements StructurePartCalculator {
         int dividerDepth = calculator.wreathDepth(cabinetRequest);
 
         context.addBoard(BoardDto.builder()
-            .quantity(1)
-            .veneerY(1)
-            .veneerX(0)
-            .sideY(dividerWidth)
-            .sideX(dividerDepth)
-            .boardThickness(m.getBoxBoardThickness())
-            .color(m.getBoxColor())
-            .veneerColor(m.getBoxVeneerColor())
-            .material(m.getBoxMaterial())
-            .boardName(SEGMENT_DIVIDER_NAME.name())
-            .build());
+                .quantity(1)
+                .veneerY(1)
+                .veneerX(0)
+                .sideY(dividerWidth)
+                .sideX(dividerDepth)
+                .boardThickness(m.getBoxBoardThickness())
+                .color(m.getBoxColor())
+                .veneerColor(m.getBoxVeneerColor())
+                .material(m.getBoxMaterial())
+                .boardName(SEGMENT_DIVIDER_NAME.name())
+                .build());
     }
 
     /**
@@ -119,17 +118,17 @@ public class SegmentCalculator implements StructurePartCalculator {
 
         for (int i = 0; i < shelfQuantity; i++) {
             context.addBoard(BoardDto.builder()
-                .quantity(1)
-                .veneerY(1)
-                .veneerX(0)
-                .sideY(shelfWidth)
-                .sideX(shelfDepth)
-                .boardThickness(m.getBoxBoardThickness())
-                .color(m.getBoxColor())
-                .veneerColor(m.getBoxVeneerColor())
-                .material(m.getBoxMaterial())
-                .boardName(SHELF_NAME.name())
-                .build());
+                    .quantity(1)
+                    .veneerY(1)
+                    .veneerX(0)
+                    .sideY(shelfWidth)
+                    .sideX(shelfDepth)
+                    .boardThickness(m.getBoxBoardThickness())
+                    .color(m.getBoxColor())
+                    .veneerColor(m.getBoxVeneerColor())
+                    .material(m.getBoxMaterial())
+                    .boardName(SHELF_NAME.name())
+                    .build());
         }
     }
 
@@ -138,19 +137,19 @@ public class SegmentCalculator implements StructurePartCalculator {
      */
     private void addShelfSupports(BoardCalculationContext context, int shelfQuantity) {
         context.addComponent(ShelfSupportComponent.builder()
-            .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
-            .model(SHELF_SUPPORT_MODEL_STANDARD)
-            .quantity(shelfQuantity * SHELF_SUPPORTS_PER_SHELF)
-            .translationKey(getTranslationKey())
-            .build());
+                .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
+                .model(SHELF_SUPPORT_MODEL_STANDARD)
+                .quantity(shelfQuantity * SHELF_SUPPORTS_PER_SHELF)
+                .translationKey(getTranslationKey())
+                .build());
     }
 
     private String getTranslationKey() {
         return componentCatalogService.getVariant(
-                ComponentCategoryEnum.SHELF_SUPPORT.name(),
-                SHELF_SUPPORT_MODEL_STANDARD)
-            .map(ComponentCatalogService.ComponentVariantDto::translationKey)
-            .orElse(null);
+                        ComponentCategoryEnum.SHELF_SUPPORT.name(),
+                        SHELF_SUPPORT_MODEL_STANDARD)
+                .map(ComponentCatalogService.ComponentVariantDto::translationKey)
+                .orElse(null);
     }
 
     /**

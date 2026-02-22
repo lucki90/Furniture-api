@@ -11,8 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Request do utworzenia nowego projektu kuchni.
- * Obsługuje wiele ścian z szafkami.
+ * Request do utworzenia nowego projektu kuchni. Obsługuje wiele ścian z szafkami.
  */
 @Data
 @Builder

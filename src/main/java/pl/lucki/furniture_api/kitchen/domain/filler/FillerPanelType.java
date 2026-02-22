@@ -1,9 +1,8 @@
 package pl.lucki.furniture_api.kitchen.domain.filler;
 
 /**
- * Typ blendy (panelu wypełniającego).
- * Blendy służą do wypełniania przestrzeni między szafkami a ścianą
- * lub między szafkami w różnych konfiguracjach.
+ * Typ blendy (panelu wypełniającego). Blendy służą do wypełniania przestrzeni między szafkami a ścianą lub między
+ * szafkami w różnych konfiguracjach.
  */
 public enum FillerPanelType {
     /**

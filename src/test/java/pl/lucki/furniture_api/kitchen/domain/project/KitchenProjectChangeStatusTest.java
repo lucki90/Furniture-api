@@ -6,15 +6,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import pl.lucki.furniture_api.infrastructure.persistance.entity.kitchen.KitchenProjectEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 
 class KitchenProjectChangeStatusTest {
 
     private KitchenProjectEntity createProjectWithStatus(ProjectStatusEnum status) {
         KitchenProjectEntity project = KitchenProjectEntity.builder()
-            .name("Test project")
-            .status(status)
-            .build();
+                .name("Test project")
+                .status(status)
+                .build();
         return project;
     }
 
@@ -144,7 +144,7 @@ class KitchenProjectChangeStatusTest {
             KitchenProjectEntity project = createProjectWithStatus(ProjectStatusEnum.DRAFT);
 
             assertThatThrownBy(() -> project.changeStatus(ProjectStatusEnum.COMPLETED))
-                .isInstanceOf(IllegalStatusTransitionException.class);
+                    .isInstanceOf(IllegalStatusTransitionException.class);
 
             // Status nie powinien się zmienić
             assertThat(project.getStatus()).isEqualTo(ProjectStatusEnum.DRAFT);
@@ -156,7 +156,7 @@ class KitchenProjectChangeStatusTest {
             KitchenProjectEntity project = createProjectWithStatus(ProjectStatusEnum.COMPLETED);
 
             assertThatThrownBy(() -> project.changeStatus(ProjectStatusEnum.DRAFT))
-                .isInstanceOf(IllegalStatusTransitionException.class);
+                    .isInstanceOf(IllegalStatusTransitionException.class);
         }
 
         @Test
@@ -165,7 +165,7 @@ class KitchenProjectChangeStatusTest {
             KitchenProjectEntity project = createProjectWithStatus(ProjectStatusEnum.IN_PRODUCTION);
 
             assertThatThrownBy(() -> project.changeStatus(ProjectStatusEnum.DRAFT))
-                .isInstanceOf(IllegalStatusTransitionException.class);
+                    .isInstanceOf(IllegalStatusTransitionException.class);
         }
     }
 

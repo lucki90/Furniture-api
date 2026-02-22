@@ -9,14 +9,14 @@ import java.util.List;
  * @param wasteComponents list of sheet waste component DTOs
  */
 public record CuttingCalculationResult(
-    List<CuttingDto> cuttingJobs,
-    List<SheetWasteDto> wasteComponents
+        List<CuttingDto> cuttingJobs,
+        List<SheetWasteDto> wasteComponents
 ) {
 
-  /**
-   * Creates an empty result with no jobs or waste.
-   */
-  public static CuttingCalculationResult empty() {
-    return new CuttingCalculationResult(List.of(), List.of());
-  }
+    /**
+     * Creates an empty result with no jobs or waste.
+     */
+    public static CuttingCalculationResult empty() {
+        return new CuttingCalculationResult(List.of(), List.of());
+    }
 }
