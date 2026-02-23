@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.api.dictionary;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,7 +14,8 @@ import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
  * Controller dla słowników (dropdown options). Endpointy zwracają listy opcji do rozwijanych list w UI.
  */
 @RestController
-@RequestMapping("/api/dictionaries")
+@RequestMapping("/dictionaries")
+@Validated
 public class DictionaryController {
 
     /**
@@ -55,8 +57,8 @@ public class DictionaryController {
     }
 
     // Przyszłe endpointy:
-    // GET /api/dictionaries/drawer-types
-    // GET /api/dictionaries/hinge-types
-    // GET /api/dictionaries/material-types
+    // GET /dictionaries/drawer-types
+    // GET /dictionaries/hinge-types
+    // GET /dictionaries/material-types
     // etc.
 }

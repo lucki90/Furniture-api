@@ -92,8 +92,8 @@ class ShelfSupportComponentTest {
             ComponentDto copy = original.copy();
 
             // then
-            assertThat(copy).isInstanceOf(ShelfSupportComponent.class);
-            assertThat(copy).isNotSameAs(original);
+            assertThat(copy).isInstanceOf(ShelfSupportComponent.class)
+                            .isNotSameAs(original);
             assertThat(copy.getCategory()).isEqualTo(original.getCategory());
             assertThat(copy.getModel()).isEqualTo(original.getModel());
             assertThat(copy.getQuantity()).isEqualTo(original.getQuantity());
@@ -127,8 +127,8 @@ class ShelfSupportComponentTest {
                     .build();
 
             // then
-            assertThat(component1).isEqualTo(component2);
-            assertThat(component1.hashCode()).isEqualTo(component2.hashCode());
+            assertThat(component1).isEqualTo(component2)
+                            .hasSameHashCodeAs(component2);
         }
 
         @Test

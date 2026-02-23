@@ -12,6 +12,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,9 +43,10 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.scraping.PriceScrap
  * historię zmian.
  */
 @RestController
-@RequestMapping("/api/admin/prices")
+@RequestMapping("/admin/prices")
 @RequiredArgsConstructor
 @Slf4j
+@Validated
 public class PriceAdminController {
 
     private static final String PRICE_ENTRY_NOT_FOUND_MSG = "Price entry not found: ";

@@ -164,12 +164,13 @@ class PlacementValidatorTest {
         @DisplayName("Should pass when cabinets touch but don't overlap (X axis)")
         void shouldPassWhenCabinetsTouchOnXAxis() {
             // given - cabinets touching at X=600
-            KitchenWallRequest wall = createWall(3000, 2400);
+            KitchenWallRequest wall = createWall(1800, 2400);
             ProjectCabinetRequest cab1 = createCabinet("cab1", 0, 0, 600, 720);
             ProjectCabinetRequest cab2 = createCabinet("cab2", 600, 0, 600, 720);
+            ProjectCabinetRequest cab3 = createCabinet("cab2", 1200, 0, 600, 720);
 
             // when/then
-            assertThatCode(() -> validator.validate(wall, Arrays.asList(cab1, cab2)))
+            assertThatCode(() -> validator.validate(wall, Arrays.asList(cab1, cab2, cab3)))
                     .doesNotThrowAnyException();
         }
 
@@ -614,6 +615,78 @@ class PlacementValidatorTest {
             // when/then
             assertThatCode(() -> validator.validate(wall, cabinets))
                     .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("Additional scenarios")
+    class AdditionalScenarios {
+
+        @Test
+        @DisplayName("Should pass when cabinets touch at a corner only")
+        void shouldPassWhenCabinetsTouchAtCorner() {
+            // given - cab2 touches cab1 at top-right corner (600, 720)
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest cab1 = createCabinet("cab1", 0, 0, 600, 720);
+            ProjectCabinetRequest cab2 = createCabinet("cab2", 600, 720, 600, 720);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, Arrays.asList(cab1, cab2)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for zero-width cabinet within bounds")
+        void shouldPassForZeroWidthCabinetWithinBounds() {
+            // given - zero-width cabinet still within wall bounds and not overlapping
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest zeroWidth = createCabinet("zeroW", 1000, 0, 0, 720);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, List.of(zeroWidth)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for zero-height cabinet within bounds")
+        void shouldPassForZeroHeightCabinetWithinBounds() {
+            // given - zero-height cabinet still within wall bounds and not overlapping
+            KitchenWallRequest wall = createWall(3000, 2400);
+            ProjectCabinetRequest zeroHeight = createCabinet("zeroH", 0, 1000, 600, 0);
+
+            // when/then
+            assertThatCode(() -> validator.validate(wall, List.of(zeroHeight)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail on MAIN wall when cabinet exceeds height using validateForWall")
+        void shouldFailForMainWallWhenCabinetExceedsHeight() {
+            // given - cabinet top at 2000 + 500 = 2500mm, wall is 2400mm
+            List<ProjectCabinetRequest> cabinets = List.of(
+                    createCabinet("tall", 0, 2000, 600, 500)
+            );
+
+            // when/then
+            assertThatThrownBy(() -> validator.validateForWall(
+                    WallTypeEnum.MAIN, 3000, 2400, cabinets))
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("exceeds wall height");
+        }
+
+        @Test
+        @DisplayName("Should fail on ISLAND when cabinet exceeds island height")
+        void shouldFailOnIslandWhenCabinetExceedsHeight() {
+            // given - cabinet top at 1000 + 600 = 1600mm, island height is 1500mm
+            List<ProjectCabinetRequest> cabinets = List.of(
+                    createCabinet("islandTall", 0, 1000, 1200, 600)
+            );
+
+            // when/then
+            assertThatThrownBy(() -> validator.validateForWall(
+                    WallTypeEnum.ISLAND, 3000, 1500, cabinets))
+                    .isInstanceOf(KitchenLayoutException.class)
+                    .hasMessageContaining("exceeds wall height");
         }
     }
 }

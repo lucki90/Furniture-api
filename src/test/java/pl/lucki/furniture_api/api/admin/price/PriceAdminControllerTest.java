@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.api.admin.price;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -89,7 +90,7 @@ class PriceAdminControllerTest {
     }
 
     @Nested
-    @DisplayName("GET /api/admin/prices")
+    @DisplayName("GET /admin/prices")
     class ListPricesTests {
 
         @Test
@@ -103,7 +104,7 @@ class PriceAdminControllerTest {
             when(priceCatalogService.findAllPaged(any(), anyBoolean(), any(Pageable.class)))
                     .thenReturn(page);
 
-            mockMvc.perform(get("/api/admin/prices")
+            mockMvc.perform(get("/admin/prices")
                             .param("page", "0")
                             .param("size", "10"))
                     .andExpect(status().isOk())
@@ -119,7 +120,7 @@ class PriceAdminControllerTest {
             when(priceCatalogService.findAllPaged(any(), anyBoolean(), any(Pageable.class)))
                     .thenReturn(emptyPage);
 
-            mockMvc.perform(get("/api/admin/prices")
+            mockMvc.perform(get("/admin/prices")
                             .param("name", "Test"))
                     .andExpect(status().isOk());
 
@@ -128,7 +129,7 @@ class PriceAdminControllerTest {
     }
 
     @Nested
-    @DisplayName("GET /api/admin/prices/{id}")
+    @DisplayName("GET /admin/prices/{id}")
     class GetByIdTests {
 
         @Test
@@ -137,7 +138,7 @@ class PriceAdminControllerTest {
             PriceEntryEntity entity = createTestEntity();
             when(priceCatalogService.findEntity(1L)).thenReturn(Optional.of(entity));
 
-            mockMvc.perform(get("/api/admin/prices/1"))
+            mockMvc.perform(get("/admin/prices/1"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.id").value(1))
                     .andExpect(jsonPath("$.name").value("Test Price"))
@@ -146,22 +147,16 @@ class PriceAdminControllerTest {
 
         @Test
         @DisplayName("Should throw exception when price not found")
-        void shouldThrowExceptionWhenNotFound() throws Exception {
+        void shouldThrowExceptionWhenNotFound() {
             when(priceCatalogService.findEntity(999L)).thenReturn(Optional.empty());
 
-            // The controller throws PriceEntryNotFoundException which is not handled in standalone mode
-            // So we expect the exception to propagate
-            try {
-                mockMvc.perform(get("/api/admin/prices/999"));
-            } catch (Exception e) {
-                // Expected - PriceEntryNotFoundException is thrown
-                assert e.getCause() instanceof PriceCatalogService.PriceEntryNotFoundException;
-            }
+            assertThatThrownBy(() -> mockMvc.perform(get("/admin/prices/999")))
+                    .hasCauseInstanceOf(PriceCatalogService.PriceEntryNotFoundException.class);
         }
     }
 
     @Nested
-    @DisplayName("POST /api/admin/prices")
+    @DisplayName("POST /admin/prices")
     class CreatePriceTests {
 
         @Test
@@ -182,7 +177,7 @@ class PriceAdminControllerTest {
             when(priceCatalogService.save(any(PriceEntryEntity.class))).thenReturn(savedEntity);
             when(historyService.recordPriceChange(any(), anyString())).thenReturn(null);
 
-            mockMvc.perform(post("/api/admin/prices")
+            mockMvc.perform(post("/admin/prices")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isCreated())
@@ -200,7 +195,7 @@ class PriceAdminControllerTest {
                     .currentPrice(new BigDecimal("50.00"))
                     .build();
 
-            mockMvc.perform(post("/api/admin/prices")
+            mockMvc.perform(post("/admin/prices")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isBadRequest());
@@ -208,7 +203,7 @@ class PriceAdminControllerTest {
     }
 
     @Nested
-    @DisplayName("PUT /api/admin/prices/{id}")
+    @DisplayName("PUT /admin/prices/{id}")
     class UpdatePriceTests {
 
         @Test
@@ -228,7 +223,7 @@ class PriceAdminControllerTest {
             when(priceCatalogService.save(any(PriceEntryEntity.class))).thenReturn(updatedEntity);
             when(historyService.recordPriceChange(any(), anyString())).thenReturn(null);
 
-            mockMvc.perform(put("/api/admin/prices/1")
+            mockMvc.perform(put("/admin/prices/1")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk())
@@ -239,7 +234,7 @@ class PriceAdminControllerTest {
     }
 
     @Nested
-    @DisplayName("DELETE /api/admin/prices/{id}")
+    @DisplayName("DELETE /admin/prices/{id}")
     class DeletePriceTests {
 
         @Test
@@ -249,7 +244,7 @@ class PriceAdminControllerTest {
             when(priceCatalogService.findEntity(1L)).thenReturn(Optional.of(entity));
             when(priceCatalogService.save(any(PriceEntryEntity.class))).thenReturn(entity);
 
-            mockMvc.perform(delete("/api/admin/prices/1"))
+            mockMvc.perform(delete("/admin/prices/1"))
                     .andExpect(status().isNoContent());
 
             verify(priceCatalogService).save(any(PriceEntryEntity.class));
@@ -257,7 +252,7 @@ class PriceAdminControllerTest {
     }
 
     @Nested
-    @DisplayName("POST /api/admin/prices/{id}/scrape")
+    @DisplayName("POST /admin/prices/{id}/scrape")
     class ScrapeSingleTests {
 
         @Test
@@ -272,7 +267,7 @@ class PriceAdminControllerTest {
                     .thenReturn(Optional.of(updatedEntity));
             when(scrapingFacade.updatePrice(1L)).thenReturn(true);
 
-            mockMvc.perform(post("/api/admin/prices/1/scrape"))
+            mockMvc.perform(post("/admin/prices/1/scrape"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.priceEntryId").value(1));
@@ -280,7 +275,7 @@ class PriceAdminControllerTest {
     }
 
     @Nested
-    @DisplayName("GET /api/admin/prices/{id}/history")
+    @DisplayName("GET /admin/prices/{id}/history")
     class GetHistoryTests {
 
         @Test
@@ -300,7 +295,7 @@ class PriceAdminControllerTest {
             when(historyService.getHistoryInDateRange(eq(1L), any(LocalDateTime.class), any(LocalDateTime.class)))
                     .thenReturn(List.of(historyEntity));
 
-            mockMvc.perform(get("/api/admin/prices/1/history")
+            mockMvc.perform(get("/admin/prices/1/history")
                             .param("from", "2024-01-01T00:00:00")
                             .param("to", "2024-12-31T23:59:59"))
                     .andExpect(status().isOk())

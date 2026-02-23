@@ -2,6 +2,10 @@ package pl.lucki.furniture_api.api.cabinet.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,6 +13,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
@@ -29,11 +34,22 @@ public class CabinetRequest {
     private OpeningModelEnum openingType;
 
     /// wymiary zewnętrzne
+    @Min(value = CabinetConstraints.HEIGHT_MIN, message = "cabinet.height.min")
+    @Max(value = CabinetConstraints.HEIGHT_MAX, message = "cabinet.height.max")
     private int height;
+
+    @Min(value = CabinetConstraints.WIDTH_MIN, message = "cabinet.width.min")
+    @Max(value = CabinetConstraints.WIDTH_MAX, message = "cabinet.width.max")
     private int width;
+
+    @Min(value = CabinetConstraints.DEPTH_MIN, message = "cabinet.depth.min")
+    @Max(value = CabinetConstraints.DEPTH_MAX, message = "cabinet.depth.max")
     private int depth;
 
+    @Min(value = CabinetConstraints.SHELF_QUANTITY_MIN, message = "cabinet.shelfQuantity.min")
+    @Max(value = CabinetConstraints.SHELF_QUANTITY_MAX, message = "cabinet.shelfQuantity.max")
     private int shelfQuantity;
+
     /// fronty
     private FrontTypeEnum frontType;
     private boolean varnishedFront;
@@ -41,9 +57,12 @@ public class CabinetRequest {
     private boolean isFrontExtended; //tylko w zwyklych szafkach, NIE W INTERNALACH
 
     /// szuflady
+    @Valid
     private DrawerRequest drawerRequest;
 
     ///  materialy
+    @NotNull(message = "cabinet.materialRequest.required")
+    @Valid
     private MaterialRequest materialRequest;
 
     private boolean needBacks;
@@ -61,12 +80,14 @@ public class CabinetRequest {
      * Lista segmentów dla szafek wielosegmentowych (np. słupek TALL_CABINET). Jeśli null lub pusta - szafka jest
      * jednosegmentowa (kompatybilność wsteczna). Suma wysokości segmentów musi być równa wysokości netto szafki.
      */
+    @Valid
     private List<SegmentRequest> segments;
 
     /**
      * Konfiguracja szafki narożnej (CORNER_CABINET). Zawiera wymiary na obu ścianach i typ mechanizmu organizacji
      * wewnętrznej. Jeśli null - szafka nie jest narożna.
      */
+    @Valid
     private CornerCabinetRequest cornerRequest;
 
 }

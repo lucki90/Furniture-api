@@ -73,15 +73,7 @@ public class PriceImportService {
             int rowNumber = 2; // Zaczynamy od 2 (po nagłówku)
 
             for (String[] line : lines) {
-                try {
-                    PriceImportRow row = parseCsvLine(line, rowNumber);
-                    rows.add(row);
-                } catch (Exception e) {
-                    errors.add(ImportError.builder()
-                            .rowNumber(rowNumber)
-                            .message(e.getMessage())
-                            .build());
-                }
+                addParsedCsvLine(line, rowNumber, rows, errors);
                 rowNumber++;
             }
 
@@ -91,6 +83,18 @@ public class PriceImportService {
         }
 
         return processImportRows(rows, errors);
+    }
+
+    private void addParsedCsvLine(String[] line, int rowNumber, List<PriceImportRow> rows, List<ImportError> errors) {
+        try {
+            PriceImportRow row = parseCsvLine(line, rowNumber);
+            rows.add(row);
+        } catch (Exception e) {
+            errors.add(ImportError.builder()
+                    .rowNumber(rowNumber)
+                    .message(e.getMessage())
+                    .build());
+        }
     }
 
     /**

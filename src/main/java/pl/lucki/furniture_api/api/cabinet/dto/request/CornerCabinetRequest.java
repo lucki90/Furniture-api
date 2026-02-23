@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 
 /**
  * Request DTO for corner cabinet specific configuration.
@@ -29,29 +30,29 @@ public class CornerCabinetRequest {
     /**
      * Width on wall A (main wall) in millimeters. Base cabinet: 800-1000mm, Upper cabinet: 600-900mm.
      */
-    @Min(value = 600, message = "Width A must be at least 600mm")
-    @Max(value = 1000, message = "Width A must not exceed 1000mm")
+    @Min(value = CabinetConstraints.CORNER_WIDTH_MIN, message = "corner.widthA.min")
+    @Max(value = CabinetConstraints.CORNER_WIDTH_MAX, message = "corner.widthA.max")
     private int widthA;
 
     /**
      * Width on wall B (side wall) in millimeters. Base cabinet: 800-1000mm, Upper cabinet: 600-900mm.
      */
-    @Min(value = 600, message = "Width B must be at least 600mm")
-    @Max(value = 1000, message = "Width B must not exceed 1000mm")
+    @Min(value = CabinetConstraints.CORNER_WIDTH_MIN, message = "corner.widthB.min")
+    @Max(value = CabinetConstraints.CORNER_WIDTH_MAX, message = "corner.widthB.max")
     private int widthB;
 
     /**
      * Type of internal organization mechanism. Some mechanisms are only available for base cabinets.
      */
-    @NotNull(message = "Corner mechanism type is required")
+    @NotNull(message = "corner.mechanism.required")
     private CornerMechanismTypeEnum mechanism;
 
     /**
      * Number of shelves inside the cabinet. Only applicable when mechanism is FIXED_SHELVES. Base cabinet: 0-4 shelves,
      * Upper cabinet: 1-3 shelves.
      */
-    @Min(value = 0, message = "Shelf quantity cannot be negative")
-    @Max(value = 4, message = "Maximum 4 shelves allowed")
+    @Min(value = CabinetConstraints.SHELF_QUANTITY_MIN, message = "corner.shelfQuantity.min")
+    @Max(value = CabinetConstraints.CORNER_SHELF_QUANTITY_MAX, message = "corner.shelfQuantity.max")
     private Integer shelfQuantity;
 
     /**

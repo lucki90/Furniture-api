@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -57,9 +58,10 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistor
  * ComponentVariant, JobVariant oraz bulk operations.
  */
 @RestController
-@RequestMapping("/api/admin/materials")
+@RequestMapping("/admin/materials")
 @RequiredArgsConstructor
 @Slf4j
+@Validated
 public class MaterialAdminController {
 
     private static final String JOB_VARIANT_NOT_FOUND_MSG = "Job variant not found: ";

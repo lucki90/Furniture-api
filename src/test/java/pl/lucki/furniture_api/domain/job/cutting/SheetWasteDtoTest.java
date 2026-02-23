@@ -95,8 +95,8 @@ class SheetWasteDtoTest {
             ComponentDto copy = original.copy();
 
             // then
-            assertThat(copy).isInstanceOf(SheetWasteDto.class);
-            assertThat(copy).isNotSameAs(original);
+            assertThat(copy).isInstanceOf(SheetWasteDto.class)
+                            .isNotSameAs(original);
             assertThat(copy.getCategory()).isEqualTo(original.getCategory());
             assertThat(copy.getModel()).isEqualTo(original.getModel());
             assertThat(copy.getQuantity()).isEqualTo(original.getQuantity());
@@ -177,8 +177,8 @@ class SheetWasteDtoTest {
                     .build();
 
             // then
-            assertThat(dto1).isEqualTo(dto2);
-            assertThat(dto1.hashCode()).isEqualTo(dto2.hashCode());
+            assertThat(dto1).isEqualTo(dto2)
+                    .hasSameHashCodeAs(dto2);
         }
 
         @Test
@@ -308,7 +308,7 @@ class SheetWasteDtoTest {
                     .build();
 
             // then
-            assertThat(dto1.compareTo(dto2)).isZero();
+            assertThat(dto1).isEqualByComparingTo(dto2);
         }
     }
 

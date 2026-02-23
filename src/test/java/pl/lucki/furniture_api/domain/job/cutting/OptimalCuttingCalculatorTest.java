@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,7 +18,6 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
@@ -267,44 +265,6 @@ class OptimalCuttingCalculatorTest {
             // then
             // Cutting length should be positive and represent meters (rounded up)
             assertThat(result.cuttingJobs().get(0).getQuantity()).isPositive();
-        }
-    }
-
-    @Nested
-    class DeprecatedCalculateToCuttingDto {
-
-        @Test
-        @SuppressWarnings("deprecation")
-        void shouldAddWasteToComponentSet() {
-            // given
-            BoardDto board = BoardDto.builder()
-                    .sideX(500).sideY(600).quantity(1)
-                    .boardThickness(18).color("WHITE").material("CHIPBOARD")
-                    .build();
-            Set<BoardDto> boardSet = Set.of(board);
-            Set<ComponentDto> componentSet = new TreeSet<>();
-
-            // when
-            List<CuttingDto> cuttingJobs = calculator.calculateToCuttingDto(boardSet, componentSet);
-
-            // then
-            assertThat(cuttingJobs).hasSize(1);
-            assertThat(componentSet).hasSize(1);
-        }
-
-        @Test
-        @SuppressWarnings("deprecation")
-        void shouldReturnEmptyListForEmptyBoardSet() {
-            // given
-            Set<BoardDto> boardSet = Set.of();
-            Set<ComponentDto> componentSet = new TreeSet<>();
-
-            // when
-            List<CuttingDto> cuttingJobs = calculator.calculateToCuttingDto(boardSet, componentSet);
-
-            // then
-            assertThat(cuttingJobs).isEmpty();
-            assertThat(componentSet).isEmpty();
         }
     }
 

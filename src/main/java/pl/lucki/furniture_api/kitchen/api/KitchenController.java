@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -38,6 +39,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
 @RequestMapping("/kitchen")
 @RequiredArgsConstructor
 @Slf4j
+@Validated
 public class KitchenController {
 
     private final KitchenService kitchenService;
@@ -45,26 +47,14 @@ public class KitchenController {
     private final KitchenProjectManagementService projectManagementService;
 
     @PostMapping(value = "/add", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CabinetResponse> calculate(@RequestBody CabinetRequest request) {
-        return ResponseEntity.ok(kitchenService.calculate(request));
-    }
-
-    //todo
-    @GetMapping(value = "/list", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CabinetResponse> list(@RequestBody CabinetRequest request) {
-        return ResponseEntity.ok(kitchenService.calculate(request));
-    }
-
-    //todo
-    @DeleteMapping(value = "/remove", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CabinetResponse> remove(@RequestBody CabinetRequest request) {
+    public ResponseEntity<CabinetResponse> calculate(@Valid @RequestBody CabinetRequest request) {
         return ResponseEntity.ok(kitchenService.calculate(request));
     }
 
     ///  kitchen wall
     @PostMapping("/layout")
     public KitchenLayoutResponse calculateLayout(
-            @RequestBody KitchenLayoutRequest request) {
+            @Valid @RequestBody KitchenLayoutRequest request) {
 
         return kitchenService.calculateLayout(request);
     }

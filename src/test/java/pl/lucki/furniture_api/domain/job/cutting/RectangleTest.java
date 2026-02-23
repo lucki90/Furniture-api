@@ -29,8 +29,8 @@ class RectangleTest {
             Rectangle rect2 = new Rectangle(500, 300);
 
             // then
-            assertThat(rect1).isEqualTo(rect2);
-            assertThat(rect1.hashCode()).isEqualTo(rect2.hashCode());
+            assertThat(rect1).isEqualTo(rect2)
+                            .hasSameHashCodeAs(rect2);
         }
 
         @Test

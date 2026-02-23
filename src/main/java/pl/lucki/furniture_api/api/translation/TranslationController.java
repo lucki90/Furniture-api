@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.api.translation;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,6 +14,7 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
 @RestController
 @RequestMapping("/translation")
 @RequiredArgsConstructor
+@Validated
 public class TranslationController {
 
     private final TranslationService translationService;

@@ -153,7 +153,7 @@ class TallCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getShelfQuantity()).isZero();
         }
 
         @Test
@@ -196,7 +196,7 @@ class TallCabinetKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getSegments()).hasSize(3);
-            assertThat(result.getSegments().get(0).getOrderIndex()).isEqualTo(0);
+            assertThat(result.getSegments().get(0).getOrderIndex()).isZero();
             assertThat(result.getSegments().get(1).getOrderIndex()).isEqualTo(1);
             assertThat(result.getSegments().get(2).getOrderIndex()).isEqualTo(2);
         }
@@ -391,7 +391,7 @@ class TallCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getSegments().get(0).getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getSegments().get(0).getShelfQuantity()).isZero();
         }
 
         @Test
@@ -444,7 +444,7 @@ class TallCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getSegments().get(0).getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getSegments().get(0).getShelfQuantity()).isZero();
         }
     }
 
@@ -590,7 +590,7 @@ class TallCabinetKitchenCabinetPreparerTest {
             // Verify open shelf segment
             SegmentRequest openShelfSegment = result.getSegments().get(2);
             assertThat(openShelfSegment.getFrontType()).isEqualTo(FrontTypeEnum.OPEN);
-            assertThat(openShelfSegment.getShelfQuantity()).isEqualTo(0);
+            assertThat(openShelfSegment.getShelfQuantity()).isZero();
         }
     }
 }

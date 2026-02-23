@@ -280,7 +280,7 @@ class StandardCabinetTypeCalcFormulaTest {
         void drawerXEqualsFrontHeight_withSingleDrawer_shouldCalculateCorrectly() {
             // Arrange - 1 drawer
             // = (720 - 6) / 1 = 714
-            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 1, 0);
+            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 1);
 
             // Act
             int result = formula.drawerXEqualsFrontHeight(request, 0);
@@ -294,7 +294,7 @@ class StandardCabinetTypeCalcFormulaTest {
             // Arrange - 3 drawers
             // height=720, SPACE_BETWEEN_SIDE_AND_FRONT=2, SPACE_BETWEEN_TWO_DRAWERS=3
             // (720 - 4 - (2*3)) / 3 = (720 - 4 - 6) / 3 = 710 / 3 = 236
-            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 3, 0);
+            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 3);
 
             // Act
             int result = formula.drawerXEqualsFrontHeight(request, 0);
@@ -307,7 +307,7 @@ class StandardCabinetTypeCalcFormulaTest {
         void drawerXEqualsFrontHeight_withVeneer_shouldSubtractVeneerAdjustment() {
             //(TOTAL_HEIGT -(2*SPACE_BETWEEN_WREATH_AND_FRONT) - ((DRAWE_QUANTITY-1)*horizontallySpaceBetweenTwoFronts))/drawerQuantity) - veneerQuantity * veneerThickness
             //((720 - (2*3) - (2*3))/2) - 2
-            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 2, 0);
+            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 2);
 
             // Act
             int result = formula.drawerXEqualsFrontHeight(request, 2);
@@ -396,7 +396,7 @@ class StandardCabinetTypeCalcFormulaTest {
     }
 
     private CabinetRequest createRequestWithDrawers(int height, int width, int depth,
-            int drawerQuantity, int veneerQuantity) {
+            int drawerQuantity) {
         return CabinetRequest.builder()
                 .height(height)
                 .width(width)

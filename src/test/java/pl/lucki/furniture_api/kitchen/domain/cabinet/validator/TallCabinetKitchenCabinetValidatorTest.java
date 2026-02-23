@@ -123,7 +123,7 @@ class TallCabinetKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
             request.setHeight(1799);
 
-            KitchenServiceValidationException exception = catchThrowableOfType(
+            catchThrowableOfType(
                     () -> validator.validate(request, errors),
                     KitchenServiceValidationException.class
             );

@@ -1,12 +1,17 @@
 package pl.lucki.furniture_api.api.cabinet.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 
 /**
  * DTO reprezentujący pojedynczy segment w szafce wielosegmentowej (np. słupek).
@@ -32,27 +37,35 @@ public class SegmentRequest {
     /**
      * Typ segmentu: DRAWER, DOOR lub OPEN_SHELF.
      */
+    @NotNull(message = "segment.type.required")
     private SegmentTypeEnum segmentType;
 
     /**
      * Wysokość segmentu w mm. Minimalna wysokość segmentu to 100mm.
      */
+    @Min(value = CabinetConstraints.SEGMENT_HEIGHT_MIN, message = "segment.height.min")
+    @Max(value = CabinetConstraints.SEGMENT_HEIGHT_MAX, message = "segment.height.max")
     private int height;
 
     /**
      * Kolejność segmentu od góry szafki. 0 = segment najwyżej, 1 = drugi od góry, itd.
      */
+    @Min(value = CabinetConstraints.SEGMENT_ORDER_MIN, message = "segment.orderIndex.min")
+    @Max(value = CabinetConstraints.SEGMENT_ORDER_MAX, message = "segment.orderIndex.max")
     private int orderIndex;
 
     /**
      * Konfiguracja szuflad (wymagana dla segmentType = DRAWER). Zawiera: ilość szuflad, model systemu szuflad, opcje
      * HDF.
      */
+    @Valid
     private DrawerRequest drawerRequest;
 
     /**
      * Liczba półek wewnątrz segmentu (dla segmentType = DOOR lub OPEN_SHELF). Domyślnie 0.
      */
+    @Min(value = CabinetConstraints.SHELF_QUANTITY_MIN, message = "segment.shelfQuantity.min")
+    @Max(value = CabinetConstraints.SHELF_QUANTITY_MAX, message = "segment.shelfQuantity.max")
     private Integer shelfQuantity;
 
     /**
