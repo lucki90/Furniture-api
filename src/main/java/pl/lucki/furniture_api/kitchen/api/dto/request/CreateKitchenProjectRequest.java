@@ -1,6 +1,8 @@
 package pl.lucki.furniture_api.kitchen.api.dto.request;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
@@ -29,4 +31,27 @@ public class CreateKitchenProjectRequest {
     @NotEmpty(message = "At least one wall is required")
     @Valid
     private List<ProjectWallRequest> walls;
+
+    // ============ Global project settings ============
+
+    /**
+     * Wysokosc cokolu w mm. null = domyslne 100mm.
+     */
+    @Min(value = 80, message = "project.plinthHeight.min")
+    @Max(value = 200, message = "project.plinthHeight.max")
+    private Integer plinthHeightMm;
+
+    /**
+     * Grubosc blatu roboczego w mm. null = domyslne 38mm.
+     */
+    @Min(value = 18, message = "project.countertopThickness.min")
+    @Max(value = 80, message = "project.countertopThickness.max")
+    private Integer countertopThicknessMm;
+
+    /**
+     * Wysokosc blendy gornej w mm. 0 = brak blendy. null = domyslne 100mm.
+     */
+    @Min(value = 0, message = "project.upperFillerHeight.min")
+    @Max(value = 150, message = "project.upperFillerHeight.max")
+    private Integer upperFillerHeightMm;
 }

@@ -39,7 +39,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set cabinet type to STANDARD")
         void shouldSetCabinetTypeToStandard() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -49,7 +49,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set front type to ONE_DOOR")
         void shouldSetFrontTypeToOneDoor() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -64,7 +64,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set covered with counter top to true")
         void shouldSetCoveredWithCounterTopTrue() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -74,7 +74,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set hanging to false (base cabinet)")
         void shouldSetHangingFalse() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -84,7 +84,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set hanging on rail to false")
         void shouldSetHangingOnRailFalse() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -94,7 +94,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set standing on feet to true")
         void shouldSetStandingOnFeetTrue() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -104,7 +104,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set need backs to true")
         void shouldSetNeedBacksTrue() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -114,7 +114,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set back in groove to false")
         void shouldSetBackInGrooveFalse() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -124,7 +124,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set front extended to false")
         void shouldSetFrontExtendedFalse() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -139,7 +139,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set drawer quantity to 0")
         void shouldSetDrawerQuantityToZero() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -150,7 +150,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set drawer model to null")
         void shouldSetDrawerModelToNull() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -160,7 +160,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set drawer base HDF to false")
         void shouldSetDrawerBaseHdfFalse() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -175,7 +175,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set box material to CHIPBOARD")
         void shouldSetBoxMaterialToChipboard() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -186,7 +186,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set box board thickness to 18mm")
         void shouldSetBoxBoardThickness18() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -196,7 +196,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set front board thickness to 18mm")
         void shouldSetFrontBoardThickness18() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -209,21 +209,21 @@ class BaseOneDoorKitchenCabinetPreparerTest {
     class HeightAdjustmentTests {
 
         @Test
-        @DisplayName("Should subtract plinth (100mm) and countertop (40mm) from height")
-        void shouldSubtractPlinthAndCountertopFromHeight() {
-            // Height 850mm - 100mm (plinth) - 40mm (countertop) = 710mm
-            CabinetRequest request = createInputRequest(850);
+        @DisplayName("Should not modify corpus height")
+        void shouldNotModifyCorpusHeight() {
+            // User enters corpus height directly - no subtraction
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getHeight()).isEqualTo(850 - 100 - 40);
+            assertThat(result.getHeight()).isEqualTo(720);
         }
 
         @Test
         @DisplayName("Should correctly adjust minimum height")
         void shouldCorrectlyAdjustMinimumHeight() {
-            // Height 820mm - 140mm = 680mm
-            CabinetRequest request = createInputRequest(820);
+            // Minimum corpus height is 680mm - should remain unchanged
+            CabinetRequest request = createInputRequest(680);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -233,12 +233,12 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should correctly adjust maximum height")
         void shouldCorrectlyAdjustMaximumHeight() {
-            // Height 870mm - 140mm = 730mm
-            CabinetRequest request = createInputRequest(870);
+            // Maximum corpus height is 760mm - should remain unchanged
+            CabinetRequest request = createInputRequest(760);
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getHeight()).isEqualTo(730);
+            assertThat(result.getHeight()).isEqualTo(760);
         }
     }
 
@@ -249,7 +249,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should return the same request object (mutated)")
         void shouldReturnSameRequestObject() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -259,7 +259,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve original width and depth")
         void shouldPreserveOriginalWidthAndDepth() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
             request.setWidth(500);
             request.setDepth(540);
 
@@ -272,7 +272,7 @@ class BaseOneDoorKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve original shelf quantity")
         void shouldPreserveOriginalShelfQuantity() {
-            CabinetRequest request = createInputRequest(850);
+            CabinetRequest request = createInputRequest(720);
             request.setShelfQuantity(3);
 
             CabinetRequest result = preparer.prepare(request);

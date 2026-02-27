@@ -20,18 +20,12 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  *   <li>Base version (with countertop) and upper version (hanging)</li>
  * </ul>
  *
- * <p>Height adjustments:</p>
- * <ul>
- *   <li>Base cabinet: -100mm (plinth) -40mm (countertop) = -140mm total</li>
- *   <li>Upper cabinet: no adjustment (hanging on rail)</li>
- * </ul>
+ * <p>Użytkownik podaje wysokość korpusu bezpośrednio — nie odejmujemy cokołu ani blatu.</p>
  */
 @Service
 @RequiredArgsConstructor
 public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer {
 
-    private static final int PLINTH_HEIGHT = 100; // mm
-    private static final int COUNTERTOP_HEIGHT = 40; // mm
     private static final int DEFAULT_SHELF_QUANTITY = 2;
 
     @Override
@@ -115,9 +109,7 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
         // Fixed depth for base corner cabinet
         cabinetRequest.setDepth(560);
 
-        // Adjust height: subtract plinth (100mm) and countertop (40mm)
-        int originalHeight = cabinetRequest.getHeight();
-        cabinetRequest.setHeight(originalHeight - PLINTH_HEIGHT - COUNTERTOP_HEIGHT);
+        // Uzytkownik podaje wysokosc korpusu bezposrednio — nie odejmujemy cokolu ani blatu.
     }
 
     private void prepareUpperCabinet(CabinetRequest cabinetRequest, CornerCabinetRequest cornerRequest) {

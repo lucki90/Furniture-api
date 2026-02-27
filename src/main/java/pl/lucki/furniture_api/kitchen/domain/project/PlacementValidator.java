@@ -3,9 +3,11 @@ package pl.lucki.furniture_api.kitchen.domain.project;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
  * Walidator sprawdzający czy szafki mieszczą się na ścianie kuchennej. Sprawdza: - Czy szafki nie wychodzą poza granice
@@ -138,6 +140,35 @@ public class PlacementValidator {
                     throw KitchenLayoutException.cabinetsOverlap(
                             cab1.getCabinetId(), cab2.getCabinetId());
                 }
+            }
+        }
+    }
+
+    /**
+     * Waliduje minimalną przestrzeń roboczą między blatem a szafkami wiszącymi (min. 450mm).
+     * Wywołać po obliczeniu positionY dla wszystkich szafek.
+     *
+     * @param cabinets        lista szafek z obliczonymi positionY
+     * @param countertopHeight wysokość blatu od podłogi (cokół + maks. korpus + blat) w mm
+     * @throws KitchenServiceValidationException jeśli odstęp < 450mm
+     */
+    public void validateWorkspaceGap(List<ProjectCabinetRequest> cabinets, int countertopHeight) {
+        for (ProjectCabinetRequest cabinet : cabinets) {
+            if (!cabinet.getKitchenCabinetType().isUpperCabinet()) {
+                continue;
+            }
+
+            int gap = cabinet.getPositionY() - countertopHeight;
+
+            if (gap < CabinetConstraints.MIN_WORKSPACE_GAP_MM) {
+                throw new KitchenServiceValidationException(
+                        String.format(
+                                "Szafka wisząca '%s': minimalna przestrzeń robocza wynosi %d mm, aktualna: %d mm",
+                                cabinet.getCabinetId(),
+                                CabinetConstraints.MIN_WORKSPACE_GAP_MM,
+                                gap
+                        )
+                );
             }
         }
     }

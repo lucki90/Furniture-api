@@ -1,0 +1,47 @@
+package pl.lucki.furniture_api.kitchen.domain.cabinet.preparer;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
+
+/**
+ * Preparer dla szafki wiszącej z jednymi drzwiami (UPPER_ONE_DOOR).
+ * Szafka wisząca: brak cokołu, brak blatu, montowana na szynie.
+ */
+@Service
+@RequiredArgsConstructor
+public class UpperOneDoorKitchenCabinetPreparer implements KitchenCabinetPreparer {
+
+    @Override
+    public CabinetRequest prepare(CabinetRequest cabinetRequest) {
+        cabinetRequest.setCabinetType(CabinetTypeEnum.STANDARD);
+        cabinetRequest.setCoveredWithCounterTop(false);
+        cabinetRequest.setHanging(true);
+        cabinetRequest.setHangingOnRail(true);
+        cabinetRequest.setBackInGroove(false);
+        cabinetRequest.setFrontExtended(false);
+        cabinetRequest.setFrontType(FrontTypeEnum.ONE_DOOR);
+
+        cabinetRequest.setDrawerRequest(DrawerRequest.builder()
+                .drawerQuantity(0)
+                .drawerModel(null)
+                .drawerBaseHdf(false)
+                .build());
+
+        cabinetRequest.setNeedBacks(true);
+        cabinetRequest.setStandingOnFeet(false);
+
+        cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
+        cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
+        cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
+
+        // Szafka wisząca — użytkownik podaje wysokość korpusu bezpośrednio.
+        // Brak cokołu, brak blatu. Pozycja Y obliczana z ustawień projektu (PositioningMode).
+
+        return cabinetRequest;
+    }
+}

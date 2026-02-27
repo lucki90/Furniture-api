@@ -89,6 +89,29 @@ public class KitchenProjectEntity extends BaseEntity {
     @Builder.Default
     private Boolean isActive = true;
 
+    // ============ GLOBAL SETTINGS ============
+
+    /**
+     * Wysokosc cokolu w mm. Determinuje typ nozek (100mm -> FEET_100, 150mm -> FEET_150).
+     */
+    @Column(name = "plinth_height_mm", nullable = false)
+    @Builder.Default
+    private Integer plinthHeightMm = 100;
+
+    /**
+     * Grubosc blatu roboczego w mm. Typowe wartosci: 28, 38, 40, 60.
+     */
+    @Column(name = "countertop_thickness_mm", nullable = false)
+    @Builder.Default
+    private Integer countertopThicknessMm = 38;
+
+    /**
+     * Wysokosc blendy gornej w mm. 0 = brak blendy. Max 150mm.
+     */
+    @Column(name = "upper_filler_height_mm", nullable = false)
+    @Builder.Default
+    private Integer upperFillerHeightMm = 100;
+
     // ============ WORKFLOW TIMESTAMPS ============
 
     @Column(name = "offer_sent_at")

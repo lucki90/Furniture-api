@@ -1,6 +1,8 @@
 package pl.lucki.furniture_api.kitchen.api.dto.request;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
@@ -32,4 +34,18 @@ public class UpdateKitchenProjectRequest {
     @NotEmpty(message = "At least one wall is required")
     @Valid
     private List<ProjectWallRequest> walls;
+
+    // ============ Global project settings ============
+
+    @Min(value = 80, message = "project.plinthHeight.min")
+    @Max(value = 200, message = "project.plinthHeight.max")
+    private Integer plinthHeightMm;
+
+    @Min(value = 18, message = "project.countertopThickness.min")
+    @Max(value = 80, message = "project.countertopThickness.max")
+    private Integer countertopThicknessMm;
+
+    @Min(value = 0, message = "project.upperFillerHeight.min")
+    @Max(value = 150, message = "project.upperFillerHeight.max")
+    private Integer upperFillerHeightMm;
 }

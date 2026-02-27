@@ -131,13 +131,12 @@ public class CountertopCalculationService {
     }
 
     /**
-     * Znajduje szafki dolne (stojące na podłodze, nie słupki). Szafki dolne to te z positionY = 0, ale nie
-     * TALL_CABINET.
+     * Znajduje szafki dolne (wymagające blatu) na podstawie typu.
+     * Szafki dolne to BASE_ONE_DOOR, BASE_TWO_DOOR, BASE_WITH_DRAWERS, CORNER_CABINET (dolny).
      */
     private List<ProjectCabinetRequest> findBaseCabinets(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
-                .filter(c -> c.getPositionY() == 0) // Na podłodze
-                .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.TALL_CABINET)
+                .filter(c -> c.getKitchenCabinetType().requiresCountertop())
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
                 .toList();
     }

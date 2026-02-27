@@ -26,6 +26,10 @@ CREATE TABLE kitchen_project
     installation_started_at TIMESTAMP,
     completed_at            TIMESTAMP,
     cancelled_at            TIMESTAMP,
+    -- Globalne ustawienia projektu
+    plinth_height_mm        INTEGER      NOT NULL DEFAULT 100,   -- Wysokosc cokolu w mm
+    countertop_thickness_mm INTEGER      NOT NULL DEFAULT 38,    -- Grubosc blatu roboczego w mm
+    upper_filler_height_mm  INTEGER      NOT NULL DEFAULT 100,   -- Wysokosc blendy gornej w mm
     -- Metadata
     created_at              TIMESTAMP    NOT NULL DEFAULT now(),
     updated_at              TIMESTAMP    NOT NULL DEFAULT now()
@@ -71,6 +75,8 @@ CREATE TABLE kitchen_cabinet_placement
     front_color_code    VARCHAR(50),
     configuration_json  TEXT,
     opening_type        VARCHAR(50),
+    positioning_mode    VARCHAR(30),     -- Tryb pozycjonowania: RELATIVE_TO_CEILING / RELATIVE_TO_COUNTERTOP
+    gap_from_countertop_mm INTEGER,      -- Odleglosc od blatu w mm (min 450)
     boards_cost         NUMERIC(10, 2),
     components_cost     NUMERIC(10, 2),
     jobs_cost           NUMERIC(10, 2),

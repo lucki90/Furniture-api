@@ -31,7 +31,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
                 .width(450)      // valid: 300-600
-                .height(850)     // valid: 820-870
+                .height(720)     // valid: 680-760
                 .depth(530)      // valid: 500-560
                 .varnishedFront(false)
                 .materialRequest(MaterialRequest.builder().build())
@@ -90,8 +90,8 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
     class HeightTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {820, 830, 850, 870})
-        @DisplayName("Should pass for valid heights (820-870mm)")
+        @ValueSource(ints = {680, 700, 720, 760})
+        @DisplayName("Should pass for valid heights (680-760mm)")
         void shouldPassForValidHeights(int height) {
             CabinetRequest request = createValidRequest();
             request.setHeight(height);
@@ -102,7 +102,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {700, 750, 800, 819, 871, 900, 1000})
+        @ValueSource(ints = {500, 600, 650, 679, 761, 800, 900})
         @DisplayName("Should fail for invalid heights (below min or above max)")
         void shouldFailForInvalidHeights(int height) {
             CabinetRequest request = createValidRequest();
@@ -270,7 +270,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
         void shouldPassForMinimumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
                     .width(300)       // minimum
-                    .height(820)      // minimum
+                    .height(680)      // minimum
                     .depth(500)       // minimum
                     .varnishedFront(false)
                     .materialRequest(MaterialRequest.builder().build())
@@ -290,7 +290,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
         void shouldPassForMaximumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
                     .width(600)       // maximum
-                    .height(870)      // maximum
+                    .height(760)      // maximum
                     .depth(560)       // maximum
                     .varnishedFront(false)
                     .materialRequest(MaterialRequest.builder().build())

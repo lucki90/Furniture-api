@@ -130,11 +130,11 @@ public class PlinthCalculationService {
 
     /**
      * Znajduje szafki wymagające cokołu (dolne i słupki).
+     * Korzysta z typu szafki (requiresPlinth()) zamiast positionY.
      */
     private List<ProjectCabinetRequest> findCabinetsRequiringPlinth(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
-                .filter(c -> c.getPositionY() == 0) // Na podłodze
-                .filter(c -> !isUpperCabinet(c.getKitchenCabinetType()))
+                .filter(c -> c.getKitchenCabinetType().requiresPlinth())
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
                 .toList();
     }
@@ -150,13 +150,10 @@ public class PlinthCalculationService {
     }
 
     /**
-     * Sprawdza czy szafka jest górna (wisząca). Szafki górne mają positionY > 0 (wiszą na ścianie). Na razie nie mamy
-     * osobnych typów dla szafek górnych, więc logika opiera się na positionY w findCabinetsRequiringPlinth.
+     * Sprawdza czy szafka jest górna (wisząca) na podstawie typu.
      */
     private boolean isUpperCabinet(KitchenCabinetTypeEnum type) {
-        // Na razie wszystkie typy mogą być dolne lub górne,
-        // o tym decyduje positionY
-        return false;
+        return type.isUpperCabinet();
     }
 
     /**

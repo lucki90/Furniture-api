@@ -12,9 +12,9 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 public class BaseTwoDoorsKitchenCabinetValidator implements KitchenCabinetValidator {
 
     // numeric constants
-    //wysokosc szafki razem z blatem i cokolem
-    private static final int HEIGHT_MIN = 820;
-    private static final int HEIGHT_MAX = 870;
+    // Wysokość korpusu (użytkownik podaje bezpośrednio, bez cokołu i blatu)
+    private static final int HEIGHT_MIN = 680;
+    private static final int HEIGHT_MAX = 760;
 
     private static final int WIDTH_MIN = 400;
     private static final int WIDTH_MAX = 900;
@@ -44,7 +44,7 @@ public class BaseTwoDoorsKitchenCabinetValidator implements KitchenCabinetValida
             throw new KitchenServiceValidationException(errors);
         }
 
-        //wysokosc jest podawana przez uzytkownika razem z cokolem i blatem [tak jest intuicyjniej dla laika]
+        // Wysokość korpusu podawana bezpośrednio przez użytkownika
         validateHeight(request, errors);
         validateWidth(request, errors);
         validateDepth(request, errors);

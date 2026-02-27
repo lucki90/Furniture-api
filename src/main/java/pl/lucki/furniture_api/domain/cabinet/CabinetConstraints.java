@@ -35,5 +35,25 @@ public final class CabinetConstraints {
     public static final int CORNER_WIDTH_MAX = 1000;
     public static final int CORNER_SHELF_QUANTITY_MAX = 4;
 
+    // ============ SZAFKI WISZĄCE (UPPER) ============
+    public static final int UPPER_HEIGHT_MIN = 300;
+    public static final int UPPER_HEIGHT_MAX = 900;
+    public static final int UPPER_WIDTH_MIN = 200;
+    public static final int UPPER_WIDTH_MAX = 900;
+    public static final int UPPER_DEPTH_MIN = 250;
+    public static final int UPPER_DEPTH_MAX = 400;
+
+    // ============ USTAWIENIA PROJEKTU ============
+    public static final int PLINTH_HEIGHT_MIN = 80;
+    public static final int PLINTH_HEIGHT_MAX = 200;
+    public static final int PLINTH_HEIGHT_DEFAULT = 100;
+    public static final int COUNTERTOP_THICKNESS_MIN = 18;
+    public static final int COUNTERTOP_THICKNESS_MAX = 80;
+    public static final int COUNTERTOP_THICKNESS_DEFAULT = 38;
+    public static final int UPPER_FILLER_HEIGHT_MIN = 0;
+    public static final int UPPER_FILLER_HEIGHT_MAX = 150;
+    public static final int UPPER_FILLER_HEIGHT_DEFAULT = 100;
+    public static final int MIN_WORKSPACE_GAP_MM = 450;
+
     private CabinetConstraints() {}
 }

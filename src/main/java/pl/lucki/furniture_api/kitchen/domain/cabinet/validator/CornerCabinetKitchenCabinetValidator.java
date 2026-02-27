@@ -14,7 +14,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *
  * <p>Validates:</p>
  * <ul>
- *   <li>Base cabinet: widthA/widthB 800-1000mm (50mm steps), depth 560mm, height 820-870mm</li>
+ *   <li>Base cabinet: widthA/widthB 800-1000mm (50mm steps), depth 560mm, height 680-760mm (corpus)</li>
  *   <li>Upper cabinet: widthA/widthB 600-900mm (50mm steps), depth 300-350mm, height 600-900mm</li>
  *   <li>Mechanism restrictions: Magic Corner, carousel, Le Mans only for base cabinet</li>
  *   <li>Shelf quantity: 0-4 for base, 1-3 for upper (only with FIXED_SHELVES)</li>
@@ -26,8 +26,9 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     // Base cabinet constraints
     private static final int BASE_WIDTH_MIN = 800;
     private static final int BASE_WIDTH_MAX = 1000;
-    private static final int BASE_HEIGHT_MIN = 820;
-    private static final int BASE_HEIGHT_MAX = 870;
+    // Wysokość korpusu (użytkownik podaje bezpośrednio, bez cokołu i blatu)
+    private static final int BASE_HEIGHT_MIN = 680;
+    private static final int BASE_HEIGHT_MAX = 760;
     private static final int BASE_DEPTH = 560;
     private static final int BASE_SHELF_MAX = 4;
 

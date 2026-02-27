@@ -53,7 +53,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set cabinet type to STANDARD")
         void shouldSetCabinetTypeToStandard() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -63,7 +63,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set front type to null (segments have own front types)")
         void shouldSetFrontTypeToNull() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -78,7 +78,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set covered with counter top to false (tall cabinet)")
         void shouldSetCoveredWithCounterTopFalse() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -88,7 +88,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set hanging to false")
         void shouldSetHangingFalse() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -98,7 +98,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set hanging on rail to false")
         void shouldSetHangingOnRailFalse() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -108,7 +108,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set standing on feet to true")
         void shouldSetStandingOnFeetTrue() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -118,7 +118,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set need backs to true")
         void shouldSetNeedBacksTrue() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -128,7 +128,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set back in groove to false")
         void shouldSetBackInGrooveFalse() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -138,7 +138,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set front extended to false")
         void shouldSetFrontExtendedFalse() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -148,7 +148,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set shelf quantity to 0 (shelves are per segment)")
         void shouldSetShelfQuantityToZero() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
             request.setShelfQuantity(5); // should be overwritten
 
             CabinetRequest result = preparer.prepare(request);
@@ -159,7 +159,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set drawer request to null (drawers are per segment)")
         void shouldSetDrawerRequestToNull() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
             request.setDrawerRequest(DrawerRequest.builder()
                     .drawerQuantity(3)
                     .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
@@ -178,7 +178,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set order index for each segment")
         void shouldSetOrderIndexForEachSegment() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
                             .height(500)
@@ -204,7 +204,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should handle null segments list")
         void shouldHandleNullSegmentsList() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
             request.setSegments(null);
 
             CabinetRequest result = preparer.prepare(request);
@@ -215,7 +215,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should handle empty segments list")
         void shouldHandleEmptySegmentsList() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
             request.setSegments(List.of());
 
             CabinetRequest result = preparer.prepare(request);
@@ -231,7 +231,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set default front type to DRAWER for drawer segment")
         void shouldSetDefaultFrontTypeForDrawerSegment() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
                             .height(500)
@@ -247,7 +247,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should create drawer request with defaults when not specified")
         void shouldCreateDrawerRequestWithDefaults() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
                             .height(500)
@@ -266,7 +266,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve existing drawer quantity")
         void shouldPreserveExistingDrawerQuantity() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
                             .height(500)
@@ -285,7 +285,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve existing drawer model")
         void shouldPreserveExistingDrawerModel() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
                             .height(500)
@@ -305,7 +305,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve drawer base HDF setting")
         void shouldPreserveDrawerBaseHdf() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
                             .height(500)
@@ -325,7 +325,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set drawer front details to null (equal height drawers)")
         void shouldSetDrawerFrontDetailsToNull() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
                             .height(500)
@@ -349,7 +349,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set default front type to ONE_DOOR for door segment")
         void shouldSetDefaultFrontTypeForDoorSegment() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
                             .height(2000)
@@ -365,7 +365,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve existing front type for door segment")
         void shouldPreserveExistingFrontTypeForDoorSegment() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
                             .height(2000)
@@ -381,7 +381,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set default shelf quantity to 0 for door segment")
         void shouldSetDefaultShelfQuantityForDoorSegment() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
                             .height(2000)
@@ -397,7 +397,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve existing shelf quantity for door segment")
         void shouldPreserveExistingShelfQuantityForDoorSegment() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
                             .height(2000)
@@ -418,7 +418,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set default front type to OPEN for open shelf segment")
         void shouldSetDefaultFrontTypeForOpenShelfSegment() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.OPEN_SHELF)
                             .height(2000)
@@ -434,7 +434,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set default shelf quantity to 0 for open shelf segment")
         void shouldSetDefaultShelfQuantityForOpenShelfSegment() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.OPEN_SHELF)
                             .height(2000)
@@ -455,7 +455,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set box material to CHIPBOARD")
         void shouldSetBoxMaterialToChipboard() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -466,7 +466,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set box board thickness to 18mm")
         void shouldSetBoxBoardThickness18() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -476,7 +476,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should set front board thickness to 18mm")
         void shouldSetFrontBoardThickness18() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -489,21 +489,21 @@ class TallCabinetKitchenCabinetPreparerTest {
     class HeightAdjustmentTests {
 
         @Test
-        @DisplayName("Should subtract only plinth (100mm) from height (no counter top)")
-        void shouldSubtractOnlyPlinthFromHeight() {
-            // Height 2100mm - 100mm (plinth) = 2000mm
-            CabinetRequest request = createInputRequest(2100);
+        @DisplayName("Should not modify corpus height")
+        void shouldNotModifyCorpusHeight() {
+            // User enters corpus height directly - no subtraction
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getHeight()).isEqualTo(2100 - 100);
+            assertThat(result.getHeight()).isEqualTo(2000);
         }
 
         @Test
         @DisplayName("Should correctly adjust minimum height")
         void shouldCorrectlyAdjustMinimumHeight() {
-            // Height 1800mm - 100mm = 1700mm
-            CabinetRequest request = createInputRequest(1800);
+            // Minimum corpus height is 1700mm - should remain unchanged
+            CabinetRequest request = createInputRequest(1700);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -513,8 +513,8 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should correctly adjust maximum height")
         void shouldCorrectlyAdjustMaximumHeight() {
-            // Height 2600mm - 100mm = 2500mm
-            CabinetRequest request = createInputRequest(2600);
+            // Maximum corpus height is 2500mm - should remain unchanged
+            CabinetRequest request = createInputRequest(2500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -529,7 +529,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should return the same request object (mutated)")
         void shouldReturnSameRequestObject() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -539,7 +539,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve original width and depth")
         void shouldPreserveOriginalWidthAndDepth() {
-            CabinetRequest request = createInputRequest(2100);
+            CabinetRequest request = createInputRequest(2000);
             request.setWidth(500);
             request.setDepth(580);
 
@@ -557,7 +557,7 @@ class TallCabinetKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should correctly prepare cabinet with multiple segment types")
         void shouldCorrectlyPrepareMultipleSegmentTypes() {
-            CabinetRequest request = createInputRequestWithSegments(2100, List.of(
+            CabinetRequest request = createInputRequestWithSegments(2000, List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
                             .height(500)

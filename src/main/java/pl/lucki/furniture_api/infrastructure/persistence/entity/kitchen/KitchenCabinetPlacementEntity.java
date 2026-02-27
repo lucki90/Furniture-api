@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.hibernate.proxy.HibernateProxy;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.BaseEntity;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 
 /**
  * Entity representing a cabinet placement on a kitchen wall. Stores position, cabinet configuration and calculated
@@ -111,6 +112,14 @@ public class KitchenCabinetPlacementEntity extends BaseEntity {
 
     @Column(name = "total_cost", precision = 10, scale = 2)
     private BigDecimal totalCost;
+
+    // Positioning mode for upper cabinets
+    @Enumerated(EnumType.STRING)
+    @Column(name = "positioning_mode", length = 30)
+    private PositioningMode positioningMode;
+
+    @Column(name = "gap_from_countertop_mm")
+    private Integer gapFromCountertopMm;
 
     // Display order within wall
     @Column(name = "display_order")

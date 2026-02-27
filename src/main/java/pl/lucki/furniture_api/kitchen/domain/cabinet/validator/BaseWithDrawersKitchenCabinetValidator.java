@@ -13,7 +13,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *
  * <p>Validates:</p>
  * <ul>
- *   <li>Height: 820-870mm (including counter top and base)</li>
+ *   <li>Height: 680-760mm (corpus height, without plinth and countertop)</li>
  *   <li>Width: 300-600mm in 50mm steps</li>
  *   <li>Depth: 500-560mm</li>
  *   <li>Drawer quantity: 2-6 drawers</li>
@@ -23,9 +23,9 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 @Component
 public class BaseWithDrawersKitchenCabinetValidator implements KitchenCabinetValidator {
 
-    // Height constraints (including counter top and base)
-    private static final int HEIGHT_MIN = 820;
-    private static final int HEIGHT_MAX = 870;
+    // Wysokość korpusu (użytkownik podaje bezpośrednio, bez cokołu i blatu)
+    private static final int HEIGHT_MIN = 680;
+    private static final int HEIGHT_MAX = 760;
 
     // Width constraints - drawer cabinets typically 300-600mm
     private static final int WIDTH_MIN = 300;

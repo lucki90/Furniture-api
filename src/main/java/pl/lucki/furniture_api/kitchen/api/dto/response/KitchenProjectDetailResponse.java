@@ -34,6 +34,11 @@ public class KitchenProjectDetailResponse {
     private BigDecimal totalComponentsCost;
     private BigDecimal totalJobsCost;
 
+    // Global project settings
+    private Integer plinthHeightMm;
+    private Integer countertopThicknessMm;
+    private Integer upperFillerHeightMm;
+
     // Walls with cabinets
     private List<WallDetailResponse> walls;
 

@@ -70,8 +70,7 @@ public class BaseWithDrawersKitchenCabinetPreparer implements KitchenCabinetPrep
         cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
         cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
 
-        // Adjust height: subtract counter top (40mm) and base/feet (100mm)
-        cabinetRequest.setHeight(cabinetRequest.getHeight() - 100 - 40);
+        // Uzytkownik podaje wysokosc korpusu bezposrednio — nie odejmujemy cokolu ani blatu.
 
         return cabinetRequest;
     }

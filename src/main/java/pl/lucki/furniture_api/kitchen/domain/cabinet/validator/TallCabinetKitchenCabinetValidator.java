@@ -16,7 +16,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *
  * <p>Validates:</p>
  * <ul>
- *   <li>Height: 1800-2600mm (full height cabinet)</li>
+ *   <li>Height: 1700-2500mm (corpus height, without plinth)</li>
  *   <li>Width: 300-600mm in 50mm steps</li>
  *   <li>Depth: 500-600mm</li>
  *   <li>At least one segment required</li>
@@ -27,9 +27,9 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 @Component
 public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidator {
 
-    // Height constraints for tall cabinet (including base)
-    private static final int HEIGHT_MIN = 1800;
-    private static final int HEIGHT_MAX = 2600;
+    // Wysokość korpusu (użytkownik podaje bezpośrednio, bez cokołu)
+    private static final int HEIGHT_MIN = 1700;
+    private static final int HEIGHT_MAX = 2500;
 
     // Width constraints
     private static final int WIDTH_MIN = 300;
@@ -43,7 +43,6 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     // Segment constraints
     private static final int SEGMENT_MIN_HEIGHT = 100;
     private static final int HEIGHT_TOLERANCE = 5; // mm tolerance for segment height sum
-    private static final int PLINTH_HEIGHT = 100; // cokół
 
     // Drawer constraints per segment
     private static final int DRAWER_Q_MIN = 1;
@@ -95,8 +94,8 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
             return;
         }
 
-        // Calculate net cabinet height (minus plinth, no counter top for tall cabinet)
-        int netCabinetHeight = request.getHeight() - PLINTH_HEIGHT;
+        // Wysokość korpusu podawana bezpośrednio — to jest jednocześnie dostępna przestrzeń na segmenty
+        int netCabinetHeight = request.getHeight();
 
         // Calculate sum of segment heights
         int totalSegmentHeight = segments.stream()

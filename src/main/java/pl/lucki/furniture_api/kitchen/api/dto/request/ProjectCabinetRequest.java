@@ -15,6 +15,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 
 /**
  * Request dla pojedynczej szafki w projekcie kuchni. Zawiera wszystkie dane potrzebne do kalkulacji + pozycję
@@ -65,10 +66,26 @@ public class ProjectCabinetRequest {
     private int positionX;
 
     /**
-     * Pozycja Y od podłogi (w mm). 0 = szafka stojąca na podłodze (dolna) > 0 = szafka wisząca (np. 1400mm od podłogi)
+     * Pozycja Y od podłogi (w mm). 0 = szafka stojąca na podłodze (dolna) > 0 = szafka wisząca (np. 1400mm od podłogi).
+     * Dla szafek wiszących obliczana dynamicznie na podstawie positioningMode i ustawień projektu.
      */
     @Min(value = 0, message = "Position Y cannot be negative")
     private int positionY;
+
+    // ============ Pozycjonowanie szafek wiszących ============
+
+    /**
+     * Tryb pozycjonowania szafki wiszącej: RELATIVE_TO_CEILING lub RELATIVE_TO_COUNTERTOP.
+     * Null dla szafek dolnych i słupków.
+     */
+    private PositioningMode positioningMode;
+
+    /**
+     * Odstęp od blatu (w mm) — używany gdy positioningMode = RELATIVE_TO_COUNTERTOP.
+     * Minimum 450mm (walidowane w PlacementValidator).
+     */
+    @Min(value = 0, message = "Gap from countertop cannot be negative")
+    private Integer gapFromCountertopMm;
 
     // ============ Opcje konfiguracyjne ============
 
@@ -103,4 +120,14 @@ public class ProjectCabinetRequest {
      */
     @Valid
     private CornerCabinetRequest cornerRequest;
+
+    // ============ Segmenty kaskadowe (dla UPPER_CASCADE) ============
+
+    /**
+     * Lista segmentów szafki kaskadowej (dla UPPER_CASCADE).
+     * Zawsze dokładnie 2 segmenty: dolny (orderIndex=0, głębszy) i górny (orderIndex=1, płytszy).
+     * Przechowywane w configuration_json do odtworzenia konfiguracji.
+     */
+    @Valid
+    private List<CascadeSegmentRequest> cascadeSegments;
 }

@@ -54,12 +54,15 @@ public class KitchenProjectManagementService {
         // Validate all walls
         validateAllWalls(request.getWalls());
 
-        // Create project entity
+        // Create project entity with global settings
         KitchenProjectEntity project = KitchenProjectEntity.builder()
                 .name(request.getName())
                 .description(request.getDescription())
                 .owner(owner)
                 .status(ProjectStatusEnum.DRAFT)
+                .plinthHeightMm(request.getPlinthHeightMm() != null ? request.getPlinthHeightMm() : 100)
+                .countertopThicknessMm(request.getCountertopThicknessMm() != null ? request.getCountertopThicknessMm() : 38)
+                .upperFillerHeightMm(request.getUpperFillerHeightMm() != null ? request.getUpperFillerHeightMm() : 100)
                 .build();
 
         // Calculate and add walls
@@ -142,6 +145,17 @@ public class KitchenProjectManagementService {
             project.changeStatus(request.getStatus());
         }
         project.setVersion(project.getVersion() + 1);
+
+        // Update global project settings
+        if (request.getPlinthHeightMm() != null) {
+            project.setPlinthHeightMm(request.getPlinthHeightMm());
+        }
+        if (request.getCountertopThicknessMm() != null) {
+            project.setCountertopThicknessMm(request.getCountertopThicknessMm());
+        }
+        if (request.getUpperFillerHeightMm() != null) {
+            project.setUpperFillerHeightMm(request.getUpperFillerHeightMm());
+        }
 
         // Clear existing walls
         project.getWalls().clear();
@@ -268,6 +282,8 @@ public class KitchenProjectManagementService {
         return KitchenCabinetPlacementEntity.builder()
                 .positionX(request.getPositionX())
                 .positionY(request.getPositionY())
+                .positioningMode(request.getPositioningMode())
+                .gapFromCountertopMm(request.getGapFromCountertopMm())
                 .cabinetType(request.getKitchenCabinetType())
                 .widthMm(request.getWidth())
                 .heightMm(request.getHeight())
@@ -333,6 +349,9 @@ public class KitchenProjectManagementService {
                 .totalBoardsCost(entity.getTotalBoardsCost())
                 .totalComponentsCost(entity.getTotalComponentsCost())
                 .totalJobsCost(entity.getTotalJobsCost())
+                .plinthHeightMm(entity.getPlinthHeightMm())
+                .countertopThicknessMm(entity.getCountertopThicknessMm())
+                .upperFillerHeightMm(entity.getUpperFillerHeightMm())
                 .walls(walls)
                 .offerSentAt(entity.getOfferSentAt())
                 .acceptedAt(entity.getAcceptedAt())

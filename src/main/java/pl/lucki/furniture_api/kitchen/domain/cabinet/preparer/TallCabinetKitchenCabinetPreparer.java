@@ -34,7 +34,6 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
 @RequiredArgsConstructor
 public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer {
 
-    private static final int PLINTH_HEIGHT = 100; // mm
     private static final int DEFAULT_DRAWER_QUANTITY = 3;
 
     @Override
@@ -69,8 +68,7 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
         cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
         cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
 
-        // Adjust height: subtract only plinth (no counter top for tall cabinet)
-        cabinetRequest.setHeight(cabinetRequest.getHeight() - PLINTH_HEIGHT);
+        // Uzytkownik podaje wysokosc korpusu bezposrednio — nie odejmujemy cokolu.
 
         return cabinetRequest;
     }

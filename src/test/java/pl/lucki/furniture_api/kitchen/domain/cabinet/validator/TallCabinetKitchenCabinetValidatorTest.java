@@ -37,7 +37,7 @@ class TallCabinetKitchenCabinetValidatorTest {
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
                 .width(450)
-                .height(2100) // Valid tall cabinet height
+                .height(2000) // Valid corpus height (user enters directly, no plinth subtraction)
                 .depth(560)
                 .materialRequest(MaterialRequest.builder().build())
                 .segments(List.of(
@@ -52,7 +52,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                                 .build(),
                         SegmentRequest.builder()
                                 .segmentType(SegmentTypeEnum.DOOR)
-                                .height(1500) // 500 + 1500 = 2000 = 2100 - 100 (plinth)
+                                .height(1500) // 500 + 1500 = 2000 = corpus height
                                 .frontType(FrontTypeEnum.ONE_DOOR)
                                 .shelfQuantity(2)
                                 .build()
@@ -88,13 +88,12 @@ class TallCabinetKitchenCabinetValidatorTest {
     class HeightValidationTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {1800, 1900, 2000, 2100, 2200, 2400, 2600})
+        @ValueSource(ints = {1700, 1800, 1900, 2000, 2100, 2300, 2500})
         @DisplayName("Should pass validation for valid height values")
         void shouldPassValidationForValidHeightValues(int height) {
             CabinetRequest request = createValidRequest();
             request.setHeight(height);
-            // Adjust segments to match net height (height - 100mm plinth)
-            int netHeight = height - 100;
+            // Adjust segments to match corpus height (user enters directly)
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
@@ -107,7 +106,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                             .build(),
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
-                            .height(netHeight - 500)
+                            .height(height - 500)
                             .frontType(FrontTypeEnum.ONE_DOOR)
                             .build()
             ));
@@ -118,31 +117,31 @@ class TallCabinetKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should fail validation when height is below minimum (1800mm)")
+        @DisplayName("Should fail validation when height is below minimum (1700mm)")
         void shouldFailValidationWhenHeightBelowMinimum() {
             CabinetRequest request = createValidRequest();
-            request.setHeight(1799);
+            request.setHeight(1699);
 
             catchThrowableOfType(
                     () -> validator.validate(request, errors),
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("height must be in the range 1800-2600"));
+            assertThat(errors).anyMatch(e -> e.contains("height must be in the range 1700-2500"));
         }
 
         @Test
-        @DisplayName("Should fail validation when height is above maximum (2600mm)")
+        @DisplayName("Should fail validation when height is above maximum (2500mm)")
         void shouldFailValidationWhenHeightAboveMaximum() {
             CabinetRequest request = createValidRequest();
-            request.setHeight(2601);
+            request.setHeight(2501);
 
             catchThrowableOfType(
                     () -> validator.validate(request, errors),
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("height must be in the range 1800-2600"));
+            assertThat(errors).anyMatch(e -> e.contains("height must be in the range 1700-2500"));
         }
     }
 
@@ -287,7 +286,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should fail validation when segment heights don't match cabinet height")
         void shouldFailValidationWhenSegmentHeightsMismatch() {
             CabinetRequest request = createValidRequest();
-            request.setHeight(2100); // net = 2000
+            request.setHeight(2000); // corpus height
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
@@ -317,7 +316,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should pass validation when segment heights are within tolerance (±5mm)")
         void shouldPassValidationWhenSegmentHeightsWithinTolerance() {
             CabinetRequest request = createValidRequest();
-            request.setHeight(2100); // net = 2000
+            request.setHeight(2000); // corpus height
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
@@ -330,7 +329,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                             .build(),
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
-                            .height(1503) // 500 + 1503 = 2003, within 5mm tolerance
+                            .height(1503) // 500 + 1503 = 2003, within 5mm tolerance of 2000
                             .frontType(FrontTypeEnum.ONE_DOOR)
                             .build()
             ));
@@ -344,7 +343,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should fail validation when segment height is below minimum (100mm)")
         void shouldFailValidationWhenSegmentHeightBelowMinimum() {
             CabinetRequest request = createValidRequest();
-            request.setHeight(2100); // net = 2000
+            request.setHeight(2000); // corpus height
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
@@ -781,7 +780,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should pass validation for cabinet with three segments")
         void shouldPassValidationForThreeSegments() {
             CabinetRequest request = createValidRequest();
-            request.setHeight(2100); // net = 2000
+            request.setHeight(2000); // corpus height
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DRAWER)
@@ -815,7 +814,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should pass validation for cabinet with single door segment")
         void shouldPassValidationForSingleSegment() {
             CabinetRequest request = createValidRequest();
-            request.setHeight(2100); // net = 2000
+            request.setHeight(2000); // corpus height
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)

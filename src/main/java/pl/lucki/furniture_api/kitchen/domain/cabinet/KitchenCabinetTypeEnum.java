@@ -8,12 +8,20 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseWithDrawersKit
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.CornerCabinetKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.KitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.TallCabinetKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperCascadeKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOneDoorKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOpenShelfKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperTwoDoorsKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOneDoorKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseTwoDoorsKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseWithDrawersKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.CornerCabinetKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.KitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.TallCabinetKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperCascadeKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperOneDoorKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperOpenShelfKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperTwoDoorsKitchenCabinetValidator;
 
 @AllArgsConstructor
 @Getter
@@ -22,8 +30,49 @@ public enum KitchenCabinetTypeEnum {
     BASE_TWO_DOOR(new BaseTwoDoorsKitchenCabinetPreparer(), new BaseTwoDoorsKitchenCabinetValidator()),
     BASE_WITH_DRAWERS(new BaseWithDrawersKitchenCabinetPreparer(), new BaseWithDrawersKitchenCabinetValidator()),
     TALL_CABINET(new TallCabinetKitchenCabinetPreparer(), new TallCabinetKitchenCabinetValidator()),
-    CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator());
+    CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator()),
+    UPPER_ONE_DOOR(new UpperOneDoorKitchenCabinetPreparer(), new UpperOneDoorKitchenCabinetValidator()),
+    UPPER_TWO_DOOR(new UpperTwoDoorsKitchenCabinetPreparer(), new UpperTwoDoorsKitchenCabinetValidator()),
+    UPPER_OPEN_SHELF(new UpperOpenShelfKitchenCabinetPreparer(), new UpperOpenShelfKitchenCabinetValidator()),
+    UPPER_CASCADE(new UpperCascadeKitchenCabinetPreparer(), new UpperCascadeKitchenCabinetValidator());
 
     private final KitchenCabinetPreparer preparer;
     private final KitchenCabinetValidator validator;
+
+    /**
+     * Sprawdza czy typ szafki jest szafką wiszącą (górną).
+     * Szafki wiszące montowane są na ścianie powyżej ciągu dolnego.
+     */
+    public boolean isUpperCabinet() {
+        return this.name().startsWith("UPPER_");
+    }
+
+    /**
+     * Sprawdza czy typ szafki jest szafką dolną (stojącą na podłodze).
+     * Obejmuje szafki dolne i narożne (ale nie słupki).
+     */
+    public boolean isBaseCabinet() {
+        return this.name().startsWith("BASE_") || this == CORNER_CABINET;
+    }
+
+    /**
+     * Sprawdza czy typ szafki jest słupkiem (pełna wysokość).
+     */
+    public boolean isTallCabinet() {
+        return this == TALL_CABINET;
+    }
+
+    /**
+     * Sprawdza czy szafka wymaga cokołu (stoi na podłodze).
+     */
+    public boolean requiresPlinth() {
+        return isBaseCabinet() || isTallCabinet();
+    }
+
+    /**
+     * Sprawdza czy szafka jest przykryta blatem.
+     */
+    public boolean requiresCountertop() {
+        return isBaseCabinet();
+    }
 }

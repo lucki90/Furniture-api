@@ -29,7 +29,7 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
                 .width(600)      // valid: 400-900
-                .height(850)     // valid: 820-870
+                .height(720)     // valid: 680-760
                 .depth(530)      // valid: 500-560
                 .shelfQuantity(2) // valid: 0-4
                 .varnishedFront(false)
@@ -85,8 +85,8 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
     class HeightTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {820, 830, 850, 870})
-        @DisplayName("Should pass for valid heights (820-870mm)")
+        @ValueSource(ints = {680, 700, 720, 760})
+        @DisplayName("Should pass for valid heights (680-760mm)")
         void shouldPassForValidHeights(int height) {
             CabinetRequest request = createValidRequest();
             request.setHeight(height);
@@ -97,7 +97,7 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {700, 750, 800, 819, 871, 900, 1000})
+        @ValueSource(ints = {500, 600, 650, 679, 761, 800, 900})
         @DisplayName("Should fail for invalid heights (below min or above max)")
         void shouldFailForInvalidHeights(int height) {
             CabinetRequest request = createValidRequest();
@@ -221,7 +221,7 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
         void shouldPassForMinimumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
                     .width(400)       // minimum for two doors
-                    .height(820)      // minimum
+                    .height(680)      // minimum
                     .depth(500)       // minimum
                     .shelfQuantity(0) // minimum
                     .varnishedFront(false)
@@ -238,7 +238,7 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
         void shouldPassForMaximumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
                     .width(900)       // maximum for two doors
-                    .height(870)      // maximum
+                    .height(760)      // maximum
                     .depth(560)       // maximum
                     .shelfQuantity(4) // maximum
                     .varnishedFront(false)

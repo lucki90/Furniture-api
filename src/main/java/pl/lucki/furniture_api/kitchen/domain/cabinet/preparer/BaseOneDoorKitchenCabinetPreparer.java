@@ -33,11 +33,11 @@ public class BaseOneDoorKitchenCabinetPreparer implements KitchenCabinetPreparer
         cabinetRequest.setStandingOnFeet(true);
 
         cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
-        cabinetRequest.getMaterialRequest().setBoxBoardThickness(18); //dodac informacje ze to standard na froncie
-        cabinetRequest.getMaterialRequest().setFrontBoardThickness(18); //dodac informacje ze to standard na froncie
+        cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
+        cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
 
-        //TODO przekazywac wysokosc cokolu i grubosc blatu
-        cabinetRequest.setHeight(cabinetRequest.getHeight() - 100 - 40); //odjac blat i cokól
+        // Uzytkownik podaje wysokosc korpusu bezposrednio — nie odejmujemy cokolu ani blatu.
+        // Wysokosc blatu = plinthHeight + corpusHeight + countertopThickness (obliczane w serwisie).
 
         return cabinetRequest;
     }
