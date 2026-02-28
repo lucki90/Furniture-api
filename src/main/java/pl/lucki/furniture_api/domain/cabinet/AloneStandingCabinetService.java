@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.domain.cabinet.exception.GeneralAloneCabinetExcept
 import pl.lucki.furniture_api.domain.component.ComponentService;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobService;
+import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
@@ -52,9 +53,14 @@ public class AloneStandingCabinetService {
                 priceCatalogFacade);
         Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet, priceCatalogFacade);
 
-        //zliczenie kosztow symarycznych
+        // Zliczenie kosztów — odpad (SheetWasteDto) wydzielony z kosztów komponentów
         BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
-        BigDecimal componentTotalCost = sumTotalPrices(componentSet.stream().map(ComponentDto::getTotalPrice));
+        BigDecimal wasteTotalCost = sumTotalPrices(componentSet.stream()
+                .filter(c -> c instanceof SheetWasteDto)
+                .map(ComponentDto::getTotalPrice));
+        BigDecimal componentTotalCost = sumTotalPrices(componentSet.stream()
+                .filter(c -> !(c instanceof SheetWasteDto))
+                .map(ComponentDto::getTotalPrice));
         BigDecimal jobTotalCost = sumTotalPrices(jobSet.stream().map(JobDto::getTotalPrice));
 
         return CabinetResponse.builder()
@@ -62,9 +68,10 @@ public class AloneStandingCabinetService {
                 .boardTotalCost(boardTotalCost)
                 .components(componentSet)
                 .componentTotalCost(componentTotalCost)
+                .wasteTotalCost(wasteTotalCost)
                 .jobs(jobSet)
                 .jobTotalCost(jobTotalCost)
-                .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
+                .summaryCosts(boardTotalCost.add(componentTotalCost).add(wasteTotalCost).add(jobTotalCost))
                 .build();
     }
 
@@ -91,7 +98,12 @@ public class AloneStandingCabinetService {
         jobService.assignPriceInfoToJobs(jobResult, priceCatalogFacade);
 
         BigDecimal boardTotalCost = sumTotalPrices(boardResult.stream().map(BoardDto::getTotalPrice));
-        BigDecimal componentTotalCost = sumTotalPrices(componentResult.stream().map(ComponentDto::getTotalPrice));
+        BigDecimal wasteTotalCost = sumTotalPrices(componentResult.stream()
+                .filter(c -> c instanceof SheetWasteDto)
+                .map(ComponentDto::getTotalPrice));
+        BigDecimal componentTotalCost = sumTotalPrices(componentResult.stream()
+                .filter(c -> !(c instanceof SheetWasteDto))
+                .map(ComponentDto::getTotalPrice));
         BigDecimal jobTotalCost = sumTotalPrices(jobResult.stream().map(JobDto::getTotalPrice));
 
         return CabinetResponse.builder()
@@ -99,9 +111,10 @@ public class AloneStandingCabinetService {
                 .boardTotalCost(boardTotalCost)
                 .components(componentResult)
                 .componentTotalCost(componentTotalCost)
+                .wasteTotalCost(wasteTotalCost)
                 .jobs(jobResult)
                 .jobTotalCost(jobTotalCost)
-                .summaryCosts(boardTotalCost.add(componentTotalCost).add(jobTotalCost))
+                .summaryCosts(boardTotalCost.add(componentTotalCost).add(wasteTotalCost).add(jobTotalCost))
                 .build();
     }
 

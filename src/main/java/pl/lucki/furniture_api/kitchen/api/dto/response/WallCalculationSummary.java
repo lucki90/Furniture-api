@@ -92,9 +92,14 @@ public class WallCalculationSummary {
     private BigDecimal boardCost;
 
     /**
-     * Koszt komponentów dla tej ściany.
+     * Koszt komponentów dla tej ściany (bez odpadu z cięcia płyt).
      */
     private BigDecimal componentCost;
+
+    /**
+     * Koszt odpadu z cięcia płyt dla tej ściany.
+     */
+    private BigDecimal wasteCost;
 
     /**
      * Koszt pracy dla tej ściany.

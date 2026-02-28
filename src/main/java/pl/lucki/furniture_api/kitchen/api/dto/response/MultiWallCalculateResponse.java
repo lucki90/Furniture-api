@@ -47,9 +47,16 @@ public class MultiWallCalculateResponse {
     private BigDecimal totalBoardCost;
 
     /**
-     * Suma kosztów wszystkich komponentów.
+     * Suma kosztów wszystkich komponentów (bez odpadu z cięcia płyt).
      */
     private BigDecimal totalComponentCost;
+
+    /**
+     * Suma kosztów odpadu z cięcia płyt.
+     * Odpad jest już wliczony w totalProjectCost, ale wydzielony tu dla prezentacji UI
+     * (checkbox "wlicz koszt odpadu z cięcia").
+     */
+    private BigDecimal totalWasteCost;
 
     /**
      * Suma kosztów wszystkich prac.
@@ -57,7 +64,8 @@ public class MultiWallCalculateResponse {
     private BigDecimal totalJobCost;
 
     /**
-     * Całkowity koszt projektu (wszystkie ściany).
+     * Całkowity koszt projektu (wszystkie ściany, z odpadem).
+     * Równanie: totalBoardCost + totalComponentCost + totalWasteCost + totalJobCost = totalProjectCost.
      */
     private BigDecimal totalProjectCost;
 }

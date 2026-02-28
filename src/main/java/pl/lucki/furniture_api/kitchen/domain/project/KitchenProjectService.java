@@ -102,6 +102,7 @@ public class KitchenProjectService {
                 .jobs(response.getJobs())
                 .boardCost(response.getBoardTotalCost())
                 .componentCost(response.getComponentTotalCost())
+                .wasteCost(response.getWasteTotalCost())
                 .jobCost(response.getJobTotalCost())
                 .totalCost(response.getSummaryCosts())
                 .build();
@@ -212,6 +213,7 @@ public class KitchenProjectService {
         // Agregacja globalna
         BigDecimal totalBoardCost = BigDecimal.ZERO;
         BigDecimal totalComponentCost = BigDecimal.ZERO;
+        BigDecimal totalWasteCost = BigDecimal.ZERO;
         BigDecimal totalJobCost = BigDecimal.ZERO;
         BigDecimal totalProjectCost = BigDecimal.ZERO;
         int totalCabinetCount = 0;
@@ -225,6 +227,7 @@ public class KitchenProjectService {
             // Agreguj koszty
             totalBoardCost = totalBoardCost.add(nullSafe(wallSummary.getBoardCost()));
             totalComponentCost = totalComponentCost.add(nullSafe(wallSummary.getComponentCost()));
+            totalWasteCost = totalWasteCost.add(nullSafe(wallSummary.getWasteCost()));
             totalJobCost = totalJobCost.add(nullSafe(wallSummary.getJobCost()));
             totalProjectCost = totalProjectCost.add(nullSafe(wallSummary.getWallTotalCost()));
             totalCabinetCount += wallSummary.getCabinetCount();
@@ -244,6 +247,7 @@ public class KitchenProjectService {
                 .allFit(allFit)
                 .totalBoardCost(totalBoardCost)
                 .totalComponentCost(totalComponentCost)
+                .totalWasteCost(totalWasteCost)
                 .totalJobCost(totalJobCost)
                 .totalProjectCost(totalProjectCost)
                 .build();
@@ -297,6 +301,7 @@ public class KitchenProjectService {
         BigDecimal cabinetsCost = BigDecimal.ZERO;
         BigDecimal boardCost = BigDecimal.ZERO;
         BigDecimal componentCost = BigDecimal.ZERO;
+        BigDecimal wasteCost = BigDecimal.ZERO;
         BigDecimal jobCost = BigDecimal.ZERO;
 
         for (CabinetSummary cabinet : cabinetSummaries) {
@@ -307,6 +312,7 @@ public class KitchenProjectService {
             }
             boardCost = boardCost.add(nullSafe(cabinet.getBoardCost()));
             componentCost = componentCost.add(nullSafe(cabinet.getComponentCost()));
+            wasteCost = wasteCost.add(nullSafe(cabinet.getWasteCost()));
             jobCost = jobCost.add(nullSafe(cabinet.getJobCost()));
             cabinetsCost = cabinetsCost.add(nullSafe(cabinet.getTotalCost()));
         }
@@ -351,6 +357,7 @@ public class KitchenProjectService {
                 .fits(fits)
                 .boardCost(boardCost)
                 .componentCost(componentCost)
+                .wasteCost(wasteCost)
                 .jobCost(jobCost)
                 .cabinetsCost(cabinetsCost)
                 .countertopCost(countertopCost)
