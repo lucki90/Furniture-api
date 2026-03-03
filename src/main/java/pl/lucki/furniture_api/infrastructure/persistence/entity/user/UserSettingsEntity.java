@@ -48,6 +48,32 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "default_upper_filler_height_mm", nullable = false)
     private Integer defaultUpperFillerHeightMm = 100;
 
+    // --- Ustawienia obudowy szafek ---
+
+    @Builder.Default
+    @Column(name = "default_distance_from_wall_mm", nullable = false)
+    private Integer defaultDistanceFromWallMm = 560;
+
+    @Builder.Default
+    @Column(name = "default_plinth_setback_mm", nullable = false)
+    private Integer defaultPlinthSetbackMm = 60;
+
+    @Builder.Default
+    @Column(name = "default_filler_width_mm", nullable = false)
+    private Integer defaultFillerWidthMm = 50;
+
+    @Builder.Default
+    @Column(name = "default_front_gap_mm", nullable = false)
+    private Integer defaultFrontGapMm = 2;
+
+    @Builder.Default
+    @Column(name = "default_support_height_reduction_mm", nullable = false)
+    private Integer defaultSupportHeightReductionMm = 30;
+
+    @Builder.Default
+    @Column(name = "default_support_width_reduction_mm", nullable = false)
+    private Integer defaultSupportWidthReductionMm = 50;
+
     @Override
     public final boolean equals(Object o) {
         if (this == o) {

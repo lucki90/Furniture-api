@@ -49,6 +49,30 @@ class UserSettingsControllerTest {
                 .defaultPlinthHeightMm(100)
                 .defaultCountertopThicknessMm(38)
                 .defaultUpperFillerHeightMm(100)
+                .defaultDistanceFromWallMm(560)
+                .defaultPlinthSetbackMm(60)
+                .defaultFillerWidthMm(50)
+                .defaultFrontGapMm(2)
+                .defaultSupportHeightReductionMm(30)
+                .defaultSupportWidthReductionMm(50)
+                .build();
+    }
+
+    /**
+     * Helper: creates a fully-populated valid request with default values.
+     * All @NotNull fields are set — avoids 400 due to missing fields in tests.
+     */
+    private UpdateUserSettingsRequest validRequest() {
+        return UpdateUserSettingsRequest.builder()
+                .defaultPlinthHeightMm(100)
+                .defaultCountertopThicknessMm(38)
+                .defaultUpperFillerHeightMm(100)
+                .defaultDistanceFromWallMm(560)
+                .defaultPlinthSetbackMm(60)
+                .defaultFillerWidthMm(50)
+                .defaultFrontGapMm(2)
+                .defaultSupportHeightReductionMm(30)
+                .defaultSupportWidthReductionMm(50)
                 .build();
     }
 
@@ -69,7 +93,9 @@ class UserSettingsControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.defaultPlinthHeightMm").value(100))
                     .andExpect(jsonPath("$.defaultCountertopThicknessMm").value(38))
-                    .andExpect(jsonPath("$.defaultUpperFillerHeightMm").value(100));
+                    .andExpect(jsonPath("$.defaultUpperFillerHeightMm").value(100))
+                    .andExpect(jsonPath("$.defaultDistanceFromWallMm").value(560))
+                    .andExpect(jsonPath("$.defaultFillerWidthMm").value(50));
         }
 
         @Test
@@ -80,6 +106,12 @@ class UserSettingsControllerTest {
                     .defaultPlinthHeightMm(150)
                     .defaultCountertopThicknessMm(40)
                     .defaultUpperFillerHeightMm(80)
+                    .defaultDistanceFromWallMm(600)
+                    .defaultPlinthSetbackMm(70)
+                    .defaultFillerWidthMm(60)
+                    .defaultFrontGapMm(3)
+                    .defaultSupportHeightReductionMm(40)
+                    .defaultSupportWidthReductionMm(60)
                     .build();
             when(userSettingsService.getSettings()).thenReturn(custom);
 
@@ -88,7 +120,9 @@ class UserSettingsControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.defaultPlinthHeightMm").value(150))
                     .andExpect(jsonPath("$.defaultCountertopThicknessMm").value(40))
-                    .andExpect(jsonPath("$.defaultUpperFillerHeightMm").value(80));
+                    .andExpect(jsonPath("$.defaultUpperFillerHeightMm").value(80))
+                    .andExpect(jsonPath("$.defaultDistanceFromWallMm").value(600))
+                    .andExpect(jsonPath("$.defaultFillerWidthMm").value(60));
         }
     }
 
@@ -106,11 +140,23 @@ class UserSettingsControllerTest {
                     .defaultPlinthHeightMm(150)
                     .defaultCountertopThicknessMm(40)
                     .defaultUpperFillerHeightMm(80)
+                    .defaultDistanceFromWallMm(600)
+                    .defaultPlinthSetbackMm(70)
+                    .defaultFillerWidthMm(60)
+                    .defaultFrontGapMm(3)
+                    .defaultSupportHeightReductionMm(40)
+                    .defaultSupportWidthReductionMm(60)
                     .build();
             UserSettingsResponse updatedResponse = UserSettingsResponse.builder()
                     .defaultPlinthHeightMm(150)
                     .defaultCountertopThicknessMm(40)
                     .defaultUpperFillerHeightMm(80)
+                    .defaultDistanceFromWallMm(600)
+                    .defaultPlinthSetbackMm(70)
+                    .defaultFillerWidthMm(60)
+                    .defaultFrontGapMm(3)
+                    .defaultSupportHeightReductionMm(40)
+                    .defaultSupportWidthReductionMm(60)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(updatedResponse);
 
@@ -121,17 +167,25 @@ class UserSettingsControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.defaultPlinthHeightMm").value(150))
                     .andExpect(jsonPath("$.defaultCountertopThicknessMm").value(40))
-                    .andExpect(jsonPath("$.defaultUpperFillerHeightMm").value(80));
+                    .andExpect(jsonPath("$.defaultUpperFillerHeightMm").value(80))
+                    .andExpect(jsonPath("$.defaultDistanceFromWallMm").value(600))
+                    .andExpect(jsonPath("$.defaultFillerWidthMm").value(60));
         }
 
         @Test
         @DisplayName("Should return 400 when plinth is below minimum (80mm)")
         void shouldReturn400WhenPlinthTooSmall() throws Exception {
-            // given
+            // given — only plinth is invalid; all other fields valid
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(79)   // below @Min(80)
                     .defaultCountertopThicknessMm(38)
                     .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             // when/then
@@ -144,14 +198,18 @@ class UserSettingsControllerTest {
         @Test
         @DisplayName("Should return 400 when plinth exceeds maximum (200mm)")
         void shouldReturn400WhenPlinthTooLarge() throws Exception {
-            // given
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(201)  // above @Max(200)
                     .defaultCountertopThicknessMm(38)
                     .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
 
-            // when/then
             mockMvc.perform(put(BASE_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
@@ -161,14 +219,18 @@ class UserSettingsControllerTest {
         @Test
         @DisplayName("Should return 400 when countertop is below minimum (18mm)")
         void shouldReturn400WhenCountertopTooSmall() throws Exception {
-            // given
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100)
                     .defaultCountertopThicknessMm(17)   // below @Min(18)
                     .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
 
-            // when/then
             mockMvc.perform(put(BASE_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
@@ -178,14 +240,18 @@ class UserSettingsControllerTest {
         @Test
         @DisplayName("Should return 400 when countertop exceeds maximum (80mm)")
         void shouldReturn400WhenCountertopTooLarge() throws Exception {
-            // given
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100)
                     .defaultCountertopThicknessMm(81)   // above @Max(80)
                     .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
 
-            // when/then
             mockMvc.perform(put(BASE_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
@@ -195,14 +261,18 @@ class UserSettingsControllerTest {
         @Test
         @DisplayName("Should return 400 when filler exceeds maximum (150mm)")
         void shouldReturn400WhenFillerTooLarge() throws Exception {
-            // given
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100)
                     .defaultCountertopThicknessMm(38)
                     .defaultUpperFillerHeightMm(151)    // above @Max(150)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
 
-            // when/then
             mockMvc.perform(put(BASE_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
@@ -212,14 +282,18 @@ class UserSettingsControllerTest {
         @Test
         @DisplayName("Should return 400 when filler is below minimum (0mm)")
         void shouldReturn400WhenFillerBelowZero() throws Exception {
-            // given
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100)
                     .defaultCountertopThicknessMm(38)
                     .defaultUpperFillerHeightMm(-1)     // below @Min(0)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
 
-            // when/then
             mockMvc.perform(put(BASE_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
@@ -234,10 +308,105 @@ class UserSettingsControllerTest {
                     .defaultPlinthHeightMm(100)
                     .defaultCountertopThicknessMm(38)
                     .defaultUpperFillerHeightMm(0)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 
             // when/then
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk());
+        }
+
+        // ── Nowe pola obudowy — walidacja ──────────────────────────────────────
+
+        @Test
+        @DisplayName("Should return 400 when distanceFromWall is below minimum (400mm)")
+        void shouldReturn400WhenDistanceFromWallTooSmall() throws Exception {
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100)
+                    .defaultCountertopThicknessMm(38)
+                    .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(399)  // below @Min(400)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
+                    .build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("Should return 400 when distanceFromWall exceeds maximum (700mm)")
+        void shouldReturn400WhenDistanceFromWallTooLarge() throws Exception {
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100)
+                    .defaultCountertopThicknessMm(38)
+                    .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(701)  // above @Max(700)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
+                    .build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("Should return 400 when fillerWidth is below minimum (20mm)")
+        void shouldReturn400WhenFillerWidthTooSmall() throws Exception {
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100)
+                    .defaultCountertopThicknessMm(38)
+                    .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(19)  // below @Min(20)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
+                    .build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("Should accept distanceFromWall = 400 (minimum allowed)")
+        void shouldAcceptMinDistanceFromWall() throws Exception {
+            UpdateUserSettingsRequest request = validRequest();
+            // Override only distanceFromWall to minimum
+            request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100)
+                    .defaultCountertopThicknessMm(38)
+                    .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(400)  // exactly @Min(400)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
+                    .build();
+            when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
+
             mockMvc.perform(put(BASE_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))

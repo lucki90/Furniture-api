@@ -15,16 +15,22 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 /**
  * Serwis do kalkulacji całego projektu kuchni. Orchestruje walidację placementu, kalkulację poszczególnych szafek,
@@ -40,6 +46,9 @@ public class KitchenProjectService {
     private final CountertopCalculationService countertopService;
     private final PlinthCalculationService plinthService;
     private final FillerPanelCalculationService fillerPanelService;
+    private final EnclosureCalculationService enclosureService;
+    private final UpperFillerCalculationService upperFillerService;
+    private final UserSettingsService userSettingsService;
 
     /**
      * Kalkuluje cały projekt kuchni.
@@ -215,6 +224,8 @@ public class KitchenProjectService {
         BigDecimal totalComponentCost = BigDecimal.ZERO;
         BigDecimal totalWasteCost = BigDecimal.ZERO;
         BigDecimal totalJobCost = BigDecimal.ZERO;
+        BigDecimal totalEnclosureCost = BigDecimal.ZERO;
+        BigDecimal totalUpperFillerCost = BigDecimal.ZERO;
         BigDecimal totalProjectCost = BigDecimal.ZERO;
         int totalCabinetCount = 0;
         boolean allFit = true;
@@ -229,6 +240,8 @@ public class KitchenProjectService {
             totalComponentCost = totalComponentCost.add(nullSafe(wallSummary.getComponentCost()));
             totalWasteCost = totalWasteCost.add(nullSafe(wallSummary.getWasteCost()));
             totalJobCost = totalJobCost.add(nullSafe(wallSummary.getJobCost()));
+            totalEnclosureCost = totalEnclosureCost.add(nullSafe(wallSummary.getEnclosuresCost()));
+            totalUpperFillerCost = totalUpperFillerCost.add(nullSafe(wallSummary.getUpperFillerCost()));
             totalProjectCost = totalProjectCost.add(nullSafe(wallSummary.getWallTotalCost()));
             totalCabinetCount += wallSummary.getCabinetCount();
 
@@ -249,6 +262,8 @@ public class KitchenProjectService {
                 .totalComponentCost(totalComponentCost)
                 .totalWasteCost(totalWasteCost)
                 .totalJobCost(totalJobCost)
+                .totalEnclosureCost(totalEnclosureCost)
+                .totalUpperFillerCost(totalUpperFillerCost)
                 .totalProjectCost(totalProjectCost)
                 .build();
     }
@@ -295,6 +310,17 @@ public class KitchenProjectService {
         List<FillerPanelResponse> fillerPanelResponses = fillerPanelService.calculateFillerPanels(
                 wallRequest.getFillerPanels());
 
+        // Kalkulacja obudów bocznych
+        UserSettingsResponse settings = userSettingsService.getSettings();
+        List<EnclosureResponse> enclosureResponses = enclosureService.calculateEnclosures(cabinets, settings);
+
+        // Kalkulacja blendy górnej (listwa nad szafkami wiszącymi, z podziałem przy > 2800mm)
+        int upperFillerHeightMm = settings.getDefaultUpperFillerHeightMm() != null
+                ? settings.getDefaultUpperFillerHeightMm()
+                : 0;
+        UpperFillerResponse upperFillerResponse = upperFillerService.calculateUpperFiller(
+                cabinets, upperFillerHeightMm);
+
         // Oblicz zużycie szerokości
         int usedWidthBottom = 0;
         int usedWidthTop = 0;
@@ -332,11 +358,23 @@ public class KitchenProjectService {
                 .map(FillerPanelResponse::getTotalCost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        // Koszt obudów bocznych
+        BigDecimal enclosuresCost = enclosureResponses.stream()
+                .map(EnclosureResponse::getTotalCost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Koszt blendy górnej
+        BigDecimal upperFillerCost = upperFillerResponse.isEnabled()
+                ? nullSafe(upperFillerResponse.getTotalCost())
+                : BigDecimal.ZERO;
+
         // Całkowity koszt ściany
         BigDecimal wallTotalCost = cabinetsCost
                 .add(countertopCost)
                 .add(plinthCost)
-                .add(fillerPanelsCost);
+                .add(fillerPanelsCost)
+                .add(enclosuresCost)
+                .add(upperFillerCost);
 
         boolean fits = usedWidthBottom <= wallRequest.getWidthMm()
                 && usedWidthTop <= wallRequest.getWidthMm();
@@ -349,6 +387,8 @@ public class KitchenProjectService {
                 .countertop(countertopResponse)
                 .plinth(plinthResponse)
                 .fillerPanels(fillerPanelResponses)
+                .enclosures(enclosureResponses)
+                .upperFiller(upperFillerResponse)
                 .cabinetCount(cabinetSummaries.size())
                 .usedWidthBottom(usedWidthBottom)
                 .remainingWidthBottom(wallRequest.getWidthMm() - usedWidthBottom)
@@ -363,6 +403,8 @@ public class KitchenProjectService {
                 .countertopCost(countertopCost)
                 .plinthCost(plinthCost)
                 .fillerPanelsCost(fillerPanelsCost)
+                .enclosuresCost(enclosuresCost)
+                .upperFillerCost(upperFillerCost)
                 .wallTotalCost(wallTotalCost)
                 .build();
     }

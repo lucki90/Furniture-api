@@ -17,4 +17,12 @@ public class UserSettingsResponse {
     private Integer defaultPlinthHeightMm;
     private Integer defaultCountertopThicknessMm;
     private Integer defaultUpperFillerHeightMm;
+
+    // Ustawienia obudowy szafek
+    private Integer defaultDistanceFromWallMm;
+    private Integer defaultPlinthSetbackMm;
+    private Integer defaultFillerWidthMm;
+    private Integer defaultFrontGapMm;
+    private Integer defaultSupportHeightReductionMm;
+    private Integer defaultSupportWidthReductionMm;
 }

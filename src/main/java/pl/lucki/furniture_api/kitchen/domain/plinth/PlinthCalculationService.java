@@ -273,17 +273,19 @@ public class PlinthCalculationService {
         while (remaining > MAX_SEGMENT_LENGTH_MM) {
             int targetSplitX = currentX + MAX_SEGMENT_LENGTH_MM;
 
-            // Znajdź najbliższy punkt podziału (koniec szafki) przed targetSplitX
+            // Znajdź najbliższy punkt podziału (koniec szafki) w przedziale (currentX, targetSplitX]
             int bestSplitX = targetSplitX;
+            boolean foundCabinetEnd = false;
             for (int endPoint : cabinetEndPoints) {
                 if (endPoint > currentX && endPoint <= targetSplitX) {
                     bestSplitX = endPoint;
+                    foundCabinetEnd = true;
                 }
             }
 
-            // Jeśli nie ma punktu podziału, użyj targetSplitX
-            if (bestSplitX == targetSplitX) {
-                // Szukaj najbliższego końca szafki po targetSplitX
+            // Jeśli nie znaleziono końca szafki przed/przy targetSplitX — szukaj za nim
+            if (!foundCabinetEnd) {
+                // Szukaj pierwszego końca szafki po targetSplitX
                 for (int endPoint : cabinetEndPoints) {
                     if (endPoint > targetSplitX) {
                         bestSplitX = endPoint;

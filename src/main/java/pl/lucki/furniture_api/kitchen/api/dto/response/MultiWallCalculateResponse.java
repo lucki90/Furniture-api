@@ -64,8 +64,20 @@ public class MultiWallCalculateResponse {
     private BigDecimal totalJobCost;
 
     /**
-     * Całkowity koszt projektu (wszystkie ściany, z odpadem).
-     * Równanie: totalBoardCost + totalComponentCost + totalWasteCost + totalJobCost = totalProjectCost.
+     * Suma kosztów wszystkich obudów bocznych.
+     * Wliczona w totalProjectCost (przez wallTotalCost z każdej ściany).
+     */
+    private BigDecimal totalEnclosureCost;
+
+    /**
+     * Suma kosztów blend górnych (listwy nad szafkami wiszącymi).
+     */
+    private BigDecimal totalUpperFillerCost;
+
+    /**
+     * Całkowity koszt projektu (wszystkie ściany, z odpadem, z obudowami, z blendą górną).
+     * Równanie: totalBoardCost + totalComponentCost + totalWasteCost + totalJobCost
+     *           + totalEnclosureCost + totalUpperFillerCost ≈ totalProjectCost.
      */
     private BigDecimal totalProjectCost;
 }

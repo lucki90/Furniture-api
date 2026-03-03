@@ -31,4 +31,35 @@ public class UpdateUserSettingsRequest {
     @Min(0)
     @Max(150)
     private Integer defaultUpperFillerHeightMm;
+
+    // Ustawienia obudowy szafek
+    @NotNull
+    @Min(400)
+    @Max(700)
+    private Integer defaultDistanceFromWallMm;
+
+    @NotNull
+    @Min(0)
+    @Max(100)
+    private Integer defaultPlinthSetbackMm;
+
+    @NotNull
+    @Min(20)
+    @Max(150)
+    private Integer defaultFillerWidthMm;
+
+    @NotNull
+    @Min(0)
+    @Max(20)
+    private Integer defaultFrontGapMm;
+
+    @NotNull
+    @Min(0)
+    @Max(100)
+    private Integer defaultSupportHeightReductionMm;
+
+    @NotNull
+    @Min(0)
+    @Max(200)
+    private Integer defaultSupportWidthReductionMm;
 }

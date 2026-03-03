@@ -40,16 +40,23 @@ public class UserSettingsService {
      */
     @Transactional
     public UserSettingsResponse updateSettings(UpdateUserSettingsRequest request) {
-        log.info("Updating user settings for userId={}: plinth={}mm, countertop={}mm, filler={}mm",
+        log.info("Updating user settings for userId={}: plinth={}mm, countertop={}mm, filler={}mm, distFromWall={}mm",
                 CURRENT_USER_ID,
                 request.getDefaultPlinthHeightMm(),
                 request.getDefaultCountertopThicknessMm(),
-                request.getDefaultUpperFillerHeightMm());
+                request.getDefaultUpperFillerHeightMm(),
+                request.getDefaultDistanceFromWallMm());
 
         UserSettingsEntity entity = findOrCreateSettings(CURRENT_USER_ID);
         entity.setDefaultPlinthHeightMm(request.getDefaultPlinthHeightMm());
         entity.setDefaultCountertopThicknessMm(request.getDefaultCountertopThicknessMm());
         entity.setDefaultUpperFillerHeightMm(request.getDefaultUpperFillerHeightMm());
+        entity.setDefaultDistanceFromWallMm(request.getDefaultDistanceFromWallMm());
+        entity.setDefaultPlinthSetbackMm(request.getDefaultPlinthSetbackMm());
+        entity.setDefaultFillerWidthMm(request.getDefaultFillerWidthMm());
+        entity.setDefaultFrontGapMm(request.getDefaultFrontGapMm());
+        entity.setDefaultSupportHeightReductionMm(request.getDefaultSupportHeightReductionMm());
+        entity.setDefaultSupportWidthReductionMm(request.getDefaultSupportWidthReductionMm());
 
         UserSettingsEntity saved = userSettingsRepository.save(entity);
         return toResponse(saved);
@@ -76,6 +83,12 @@ public class UserSettingsService {
                 .defaultPlinthHeightMm(entity.getDefaultPlinthHeightMm())
                 .defaultCountertopThicknessMm(entity.getDefaultCountertopThicknessMm())
                 .defaultUpperFillerHeightMm(entity.getDefaultUpperFillerHeightMm())
+                .defaultDistanceFromWallMm(entity.getDefaultDistanceFromWallMm())
+                .defaultPlinthSetbackMm(entity.getDefaultPlinthSetbackMm())
+                .defaultFillerWidthMm(entity.getDefaultFillerWidthMm())
+                .defaultFrontGapMm(entity.getDefaultFrontGapMm())
+                .defaultSupportHeightReductionMm(entity.getDefaultSupportHeightReductionMm())
+                .defaultSupportWidthReductionMm(entity.getDefaultSupportWidthReductionMm())
                 .build();
     }
 }

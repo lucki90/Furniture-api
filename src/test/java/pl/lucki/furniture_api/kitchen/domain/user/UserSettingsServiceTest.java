@@ -47,6 +47,28 @@ class UserSettingsServiceTest {
                 .defaultPlinthHeightMm(100)
                 .defaultCountertopThicknessMm(38)
                 .defaultUpperFillerHeightMm(100)
+                // Nowe pola obudowy — @Builder.Default ustawia 560/60/50/2/30/50 automatycznie
+                .defaultDistanceFromWallMm(560)
+                .defaultPlinthSetbackMm(60)
+                .defaultFillerWidthMm(50)
+                .defaultFrontGapMm(2)
+                .defaultSupportHeightReductionMm(30)
+                .defaultSupportWidthReductionMm(50)
+                .build();
+    }
+
+    /** Helper: buduje pełny request z domyślnymi wartościami wszystkich pól. */
+    private UpdateUserSettingsRequest fullRequest() {
+        return UpdateUserSettingsRequest.builder()
+                .defaultPlinthHeightMm(100)
+                .defaultCountertopThicknessMm(38)
+                .defaultUpperFillerHeightMm(100)
+                .defaultDistanceFromWallMm(560)
+                .defaultPlinthSetbackMm(60)
+                .defaultFillerWidthMm(50)
+                .defaultFrontGapMm(2)
+                .defaultSupportHeightReductionMm(30)
+                .defaultSupportWidthReductionMm(50)
                 .build();
     }
 
@@ -69,6 +91,8 @@ class UserSettingsServiceTest {
             assertThat(result.getDefaultPlinthHeightMm()).isEqualTo(100);
             assertThat(result.getDefaultCountertopThicknessMm()).isEqualTo(38);
             assertThat(result.getDefaultUpperFillerHeightMm()).isEqualTo(100);
+            assertThat(result.getDefaultDistanceFromWallMm()).isEqualTo(560);
+            assertThat(result.getDefaultFillerWidthMm()).isEqualTo(50);
 
             verify(userSettingsRepository, never()).save(any());
         }
@@ -133,6 +157,12 @@ class UserSettingsServiceTest {
                     .defaultPlinthHeightMm(150)
                     .defaultCountertopThicknessMm(40)
                     .defaultUpperFillerHeightMm(80)
+                    .defaultDistanceFromWallMm(600)
+                    .defaultPlinthSetbackMm(70)
+                    .defaultFillerWidthMm(60)
+                    .defaultFrontGapMm(3)
+                    .defaultSupportHeightReductionMm(40)
+                    .defaultSupportWidthReductionMm(60)
                     .build();
 
             // when
@@ -142,12 +172,15 @@ class UserSettingsServiceTest {
             assertThat(result.getDefaultPlinthHeightMm()).isEqualTo(150);
             assertThat(result.getDefaultCountertopThicknessMm()).isEqualTo(40);
             assertThat(result.getDefaultUpperFillerHeightMm()).isEqualTo(80);
+            assertThat(result.getDefaultDistanceFromWallMm()).isEqualTo(600);
+            assertThat(result.getDefaultFillerWidthMm()).isEqualTo(60);
 
             verify(userSettingsRepository).save(entityCaptor.capture());
             UserSettingsEntity saved = entityCaptor.getValue();
             assertThat(saved.getDefaultPlinthHeightMm()).isEqualTo(150);
             assertThat(saved.getDefaultCountertopThicknessMm()).isEqualTo(40);
             assertThat(saved.getDefaultUpperFillerHeightMm()).isEqualTo(80);
+            assertThat(saved.getDefaultDistanceFromWallMm()).isEqualTo(600);
         }
 
         @Test
@@ -161,6 +194,12 @@ class UserSettingsServiceTest {
                     .defaultPlinthHeightMm(80)
                     .defaultCountertopThicknessMm(28)
                     .defaultUpperFillerHeightMm(120)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             // when
@@ -183,6 +222,12 @@ class UserSettingsServiceTest {
                     .defaultPlinthHeightMm(100)
                     .defaultCountertopThicknessMm(38)
                     .defaultUpperFillerHeightMm(0)
+                    .defaultDistanceFromWallMm(560)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             // when
@@ -190,6 +235,32 @@ class UserSettingsServiceTest {
 
             // then
             assertThat(result.getDefaultUpperFillerHeightMm()).isEqualTo(0);
+        }
+
+        @Test
+        @DisplayName("Should update distanceFromWall to new value")
+        void shouldUpdateDistanceFromWall() {
+            // given
+            when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.of(existingEntity));
+            when(userSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100)
+                    .defaultCountertopThicknessMm(38)
+                    .defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(620)
+                    .defaultPlinthSetbackMm(60)
+                    .defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2)
+                    .defaultSupportHeightReductionMm(30)
+                    .defaultSupportWidthReductionMm(50)
+                    .build();
+
+            // when
+            UserSettingsResponse result = userSettingsService.updateSettings(request);
+
+            // then
+            assertThat(result.getDefaultDistanceFromWallMm()).isEqualTo(620);
         }
     }
 }

@@ -1,0 +1,239 @@
+package pl.lucki.furniture_api.kitchen.domain.countertop;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+
+@DisplayName("CountertopCalculationService Tests")
+class CountertopCalculationServiceTest {
+
+    private CountertopCalculationService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new CountertopCalculationService();
+    }
+
+    // ── helpers ───────────────────────────────────────────────────────────────
+
+    /** Domyślny request blatu (Laminat, 38mm, bez nadpisywania głębokości/długości). */
+    private CountertopRequest defaultRequest() {
+        return CountertopRequest.builder()
+                .enabled(true)
+                .materialType(CountertopMaterialType.LAMINATE)
+                .thicknessMm(38)
+                .build();
+    }
+
+    /** Buduje szafkę BASE_ONE_DOOR o podanej szerokości i głębokości, zaczynając od posX. */
+    private ProjectCabinetRequest buildBaseCabinet(String id, int posX, int widthMm, int depthMm) {
+        return ProjectCabinetRequest.builder()
+                .cabinetId(id)
+                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .openingType(OpeningModelEnum.HANDLE)
+                .height(720)
+                .width(widthMm)
+                .depth(depthMm)
+                .positionX(posX)
+                .positionY(0)
+                .shelfQuantity(1)
+                .build();
+    }
+
+    /** Buduje N szafek BASE_ONE_DOOR o jednakowej szerokości i głębokości. */
+    private List<ProjectCabinetRequest> buildCabinets(int count, int widthMm, int depthMm) {
+        List<ProjectCabinetRequest> cabs = new ArrayList<>();
+        int posX = 0;
+        for (int i = 0; i < count; i++) {
+            cabs.add(buildBaseCabinet("cab-" + (i + 1), posX, widthMm, depthMm));
+            posX += widthMm;
+        }
+        return cabs;
+    }
+
+    /** Buduje słupek (TALL_CABINET) o podanej szerokości i pozycji. */
+    private ProjectCabinetRequest buildTallCabinet(String id, int posX, int widthMm) {
+        return ProjectCabinetRequest.builder()
+                .cabinetId(id)
+                .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
+                .openingType(OpeningModelEnum.HANDLE)
+                .height(2160)
+                .width(widthMm)
+                .depth(560)
+                .positionX(posX)
+                .positionY(0)
+                .shelfQuantity(2)
+                .build();
+    }
+
+    // ── głębokość blatu ────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Głębokość blatu (calculateDepthMm)")
+    class DepthTests {
+
+        @Test
+        @DisplayName("Szafki 560mm, brak manualDepth → głębokość 600mm (nie 590mm)")
+        void standardCabinets560_noManualDepth_returns600() {
+            // Szafki 560mm + frontOverhang(30) dawało 590mm — po zmianie powinno być 600mm
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560);
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1200);
+
+            assertThat(resp.isEnabled()).isTrue();
+            assertThat(resp.getDepthMm()).isEqualTo(600);
+        }
+
+        @Test
+        @DisplayName("Szafki głębsze niż 600mm (np. wyspa 650mm) → głębokość = głębokość szafki")
+        void deepCabinets650_noManualDepth_returns650() {
+            // max(600, 650) = 650
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 700, 650);
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1400);
+
+            assertThat(resp.getDepthMm()).isEqualTo(650);
+        }
+
+        @Test
+        @DisplayName("Szafki 600mm (dokładnie default) → głębokość 600mm")
+        void cabinets600_exactDefault_returns600() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 600);
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1200);
+
+            assertThat(resp.getDepthMm()).isEqualTo(600);
+        }
+
+        @Test
+        @DisplayName("ManualDepthMm=700 → głębokość 700mm (ręczne nadpisanie)")
+        void manualDepth700_returns700() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560);
+            CountertopRequest req = CountertopRequest.builder()
+                    .enabled(true)
+                    .manualDepthMm(700)
+                    .build();
+            CountertopResponse resp = service.calculateCountertop(cabs, req, 1200);
+
+            assertThat(resp.getDepthMm()).isEqualTo(700);
+        }
+
+        @Test
+        @DisplayName("ManualDepthMm=400 (mniejsze niż szafki 560mm) → blat 400mm (brak blokowania)")
+        void manualDepthBelowCabinetDepth_noBlock_returnsManual() {
+            // Walidacja jest po stronie frontendu (ostrzeżenie), nie blokujemy w backendzie
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560);
+            CountertopRequest req = CountertopRequest.builder()
+                    .enabled(true)
+                    .manualDepthMm(400)
+                    .build();
+            CountertopResponse resp = service.calculateCountertop(cabs, req, 1200);
+
+            assertThat(resp.getDepthMm()).isEqualTo(400);
+        }
+
+        @Test
+        @DisplayName("Wszystkie segmenty mają tę samą głębokość")
+        void multipleSegments_allHaveSameDepth() {
+            // Blat długi → więcej niż 1 segment, ale głębokość jest wspólna
+            List<ProjectCabinetRequest> cabs = buildCabinets(8, 600, 560); // 4800mm > 4100mm → 2 segmenty
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 4800);
+
+            assertThat(resp.isEnabled()).isTrue();
+            assertThat(resp.getDepthMm()).isEqualTo(600);
+            // Każdy segment ma tę samą głębokość
+            resp.getSegments().forEach(seg ->
+                    assertThat(seg.getDepthMm()).isEqualTo(600));
+        }
+    }
+
+    // ── podział na segmenty ────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Podział blatu na segmenty")
+    class SegmentTests {
+
+        @Test
+        @DisplayName("Blat ≤ 4100mm → jeden segment, brak podziału")
+        void totalUnder4100_oneSegment() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(4, 800, 560); // 3200mm
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 3200);
+
+            assertThat(resp.getSegments()).hasSize(1);
+            assertThat(resp.isWasSplit()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Blat > 4100mm → dwa segmenty")
+        void totalOver4100_twoSegments() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(8, 600, 560); // 4800mm > 4100mm
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 4800);
+
+            assertThat(resp.getSegments()).hasSizeGreaterThanOrEqualTo(2);
+            assertThat(resp.isWasSplit()).isTrue();
+            // Żaden segment nie ma 0mm
+            resp.getSegments().forEach(seg ->
+                    assertThat(seg.getLengthMm()).isGreaterThan(0));
+        }
+
+        @Test
+        @DisplayName("Słupek w środku → blat podzielony na 2 segmenty po bokach słupka")
+        void tallCabinetInMiddle_splitByTallCabinet() {
+            // Układ: [600mm szafka] [600mm słupek] [600mm szafka]
+            List<ProjectCabinetRequest> cabs = new ArrayList<>();
+            cabs.add(buildBaseCabinet("base-left", 0, 600, 560));
+            cabs.add(buildTallCabinet("tall-middle", 600, 600));
+            cabs.add(buildBaseCabinet("base-right", 1200, 600, 560));
+
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1800);
+
+            assertThat(resp.isEnabled()).isTrue();
+            assertThat(resp.getSegments()).hasSize(2);
+            assertThat(resp.isWasSplit()).isTrue();
+            // Segment lewy: 600mm, segment prawy: 600mm
+            assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(600);
+            assertThat(resp.getSegments().get(1).getLengthMm()).isEqualTo(600);
+        }
+
+        @Test
+        @DisplayName("Brak szafek dolnych → blat wyłączony")
+        void noBaseCabinets_countertopDisabled() {
+            // Tylko szafki wiszące
+            ProjectCabinetRequest upper = ProjectCabinetRequest.builder()
+                    .cabinetId("upper-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(720)
+                    .width(600)
+                    .depth(300)
+                    .positionX(0)
+                    .positionY(1500)
+                    .build();
+
+            CountertopResponse resp = service.calculateCountertop(
+                    List.of(upper), defaultRequest(), 600);
+
+            assertThat(resp.isEnabled()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Suma długości segmentów = całkowita długość blatu")
+        void segmentLengthsSumEqualsTotal() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(7, 600, 560); // 4200mm > 4100mm → 2 segmenty
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 4200);
+
+            int segmentsTotal = resp.getSegments().stream()
+                    .mapToInt(CountertopSegmentResponse::getLengthMm)
+                    .sum();
+            assertThat(segmentsTotal).isEqualTo(resp.getTotalLengthMm());
+        }
+    }
+}

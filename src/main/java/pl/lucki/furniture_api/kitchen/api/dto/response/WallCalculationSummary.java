@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
@@ -51,6 +52,17 @@ public class WallCalculationSummary {
      * Lista blend (paneli wypełniających) dla tej ściany.
      */
     private List<FillerPanelResponse> fillerPanels;
+
+    /**
+     * Lista obudów bocznych dla tej ściany (po jednej per strona per szafka z obudową ≠ NONE).
+     */
+    private List<EnclosureResponse> enclosures;
+
+    /**
+     * Blenda górna (listwa nad szafkami wiszącymi).
+     * Może być podzielona na segmenty gdy łączna długość > 2800 mm.
+     */
+    private UpperFillerResponse upperFiller;
 
     // ============ Layout summary ============
 
@@ -127,7 +139,17 @@ public class WallCalculationSummary {
     private BigDecimal fillerPanelsCost;
 
     /**
-     * Całkowity koszt tej ściany (szafki + blat + cokół + blendy).
+     * Koszt obudów bocznych.
+     */
+    private BigDecimal enclosuresCost;
+
+    /**
+     * Koszt blendy górnej.
+     */
+    private BigDecimal upperFillerCost;
+
+    /**
+     * Całkowity koszt tej ściany (szafki + blat + cokół + blendy + obudowy + blenda górna).
      */
     private BigDecimal wallTotalCost;
 }

@@ -130,4 +130,25 @@ public class ProjectCabinetRequest {
      */
     @Valid
     private List<CascadeSegmentRequest> cascadeSegments;
+
+    // ============ Obudowa boczna ============
+
+    /**
+     * Konfiguracja obudowy lewej strony szafki.
+     * null lub typ=NONE oznacza brak obudowy po tej stronie.
+     */
+    private EnclosureConfig leftEnclosure;
+
+    /**
+     * Konfiguracja obudowy prawej strony szafki.
+     * null lub typ=NONE oznacza brak obudowy po tej stronie.
+     */
+    private EnclosureConfig rightEnclosure;
+
+    /**
+     * Głębokość zabudowy (odległość od tylnej ściany) w mm dla tej konkretnej szafki.
+     * null = użyj wartości z globalnych ustawień użytkownika.
+     */
+    @Min(value = 1, message = "Distance from wall must be positive if set")
+    private Integer distanceFromWallMm;
 }

@@ -5,6 +5,7 @@ import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstan
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.MAX_SEGMENT_LENGTH_MM;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.SPLIT_NOTICE_MAX_LENGTH;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.SPLIT_NOTICE_TALL_CABINET;
+import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.DEFAULT_COUNTERTOP_DEPTH_MM;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.STANDARD_BASE_CABINET_DEPTH_MM;
 
 import java.math.BigDecimal;
@@ -176,19 +177,26 @@ public class CountertopCalculationService {
 
     /**
      * Oblicza głębokość blatu.
+     *
+     * <p>Gdy nie ustawiono ręcznej głębokości (manualDepthMm == null):
+     * głębokość = max(DEFAULT_COUNTERTOP_DEPTH_MM=600mm, maxGłębokośćSzafek).
+     * Gwarantuje minimum 600mm (standard kuchenny), ale obsługuje też wyspy/szafki głębsze niż 600mm.
+     *
+     * <p>Gdy ustawiono ręczną głębokość: zwraca podaną wartość (walidacja po stronie frontendu).
      */
     private int calculateDepthMm(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config) {
         if (config.getManualDepthMm() != null) {
             return config.getManualDepthMm();
         }
 
-        // Znajdź maksymalną głębokość szafek + wysunięcie
+        // Znajdź maksymalną głębokość szafek dolnych
         int maxCabinetDepth = baseCabinets.stream()
                 .mapToInt(ProjectCabinetRequest::getDepth)
                 .max()
                 .orElse(STANDARD_BASE_CABINET_DEPTH_MM);
 
-        return maxCabinetDepth + config.getFrontOverhangMm() + config.getBackOverhangMm();
+        // Blat ma minimum 600mm (standard kuchenny); dla wysp/głębszych szafek — nie mniej niż szafka
+        return Math.max(DEFAULT_COUNTERTOP_DEPTH_MM, maxCabinetDepth);
     }
 
     /**
