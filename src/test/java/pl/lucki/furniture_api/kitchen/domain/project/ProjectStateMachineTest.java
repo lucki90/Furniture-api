@@ -84,6 +84,13 @@ class ProjectStateMachineTest {
             assertThat(ProjectStateMachine.canTransition(
                     ProjectStatusEnum.IN_INSTALLATION, ProjectStatusEnum.COMPLETED)).isTrue();
         }
+
+        @Test
+        @DisplayName("CANCELLED -> DRAFT (przywrócenie anulowanego projektu)")
+        void cancelledToDraft_allowed() {
+            assertThat(ProjectStateMachine.canTransition(
+                    ProjectStatusEnum.CANCELLED, ProjectStatusEnum.DRAFT)).isTrue();
+        }
     }
 
     // ============ NIEDOZWOLONE PRZEJSCIA ============
@@ -123,11 +130,14 @@ class ProjectStateMachineTest {
         }
 
         @Test
-        @DisplayName("CANCELLED -> dowolny status (status końcowy)")
-        void cancelledToAny() {
+        @DisplayName("CANCELLED -> statusy inne niż DRAFT są niedozwolone")
+        void cancelledToOtherStatuses_forbidden() {
             for (ProjectStatusEnum target : ProjectStatusEnum.values()) {
+                if (target == ProjectStatusEnum.DRAFT) continue; // DRAFT jest dozwolone
                 assertThat(ProjectStateMachine.canTransition(
-                        ProjectStatusEnum.CANCELLED, target)).isFalse();
+                        ProjectStatusEnum.CANCELLED, target))
+                        .as("CANCELLED -> %s powinno być niedozwolone", target)
+                        .isFalse();
             }
         }
 
@@ -190,6 +200,13 @@ class ProjectStateMachineTest {
         void completedHasNoTransitions() {
             assertThat(ProjectStateMachine.getAllowedTransitions(ProjectStatusEnum.COMPLETED))
                     .isEmpty();
+        }
+
+        @Test
+        @DisplayName("CANCELLED ma dokładnie jedno przejście: DRAFT (przywrócenie)")
+        void cancelledHasOnlyDraftTransition() {
+            assertThat(ProjectStateMachine.getAllowedTransitions(ProjectStatusEnum.CANCELLED))
+                    .containsExactlyInAnyOrder(ProjectStatusEnum.DRAFT);
         }
     }
 }
