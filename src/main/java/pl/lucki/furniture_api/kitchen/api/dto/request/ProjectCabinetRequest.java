@@ -151,4 +151,13 @@ public class ProjectCabinetRequest {
      */
     @Min(value = 1, message = "Distance from wall must be positive if set")
     private Integer distanceFromWallMm;
+
+    // ============ Sposób budowy wieńca dolnego ============
+
+    /**
+     * Nowy sposób liczenia desek szafek dolnych: dolny wieniec ma pełną szerokość zewnętrzną (W - 2×VENEER),
+     * a boki opierają się na nim (krótsze o grubość wieńca, veneerY=1).
+     * Dotyczy tylko szafek dolnych: BASE_ONE_DOOR, BASE_TWO_DOOR, BASE_WITH_DRAWERS.
+     */
+    private boolean bottomWreathOnFloor;
 }

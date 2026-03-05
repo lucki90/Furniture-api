@@ -90,4 +90,17 @@ public class CabinetRequest {
     @Valid
     private CornerCabinetRequest cornerRequest;
 
+    /**
+     * Nowy sposób liczenia desek szafek dolnych: dolny wieniec ma pełną szerokość zewnętrzną,
+     * a boki opierają się na nim. Skutkuje użyciem formuły {@code CabinetTypeEnum.BOTTOM_ON_FLOOR}
+     * zamiast {@code STANDARD} dla szafek dolnych (BASE_*).
+     *
+     * <p>Różnice w wymiarach (szafka 600×720mm, T=18mm):</p>
+     * <ul>
+     *   <li>Bok: 700mm (zamiast 718mm), veneerY=1 (zamiast 2)</li>
+     *   <li>Wieniec dolny: 598mm (zamiast 564mm), veneerX=2 (zamiast 0)</li>
+     * </ul>
+     */
+    private boolean bottomWreathOnFloor;
+
 }

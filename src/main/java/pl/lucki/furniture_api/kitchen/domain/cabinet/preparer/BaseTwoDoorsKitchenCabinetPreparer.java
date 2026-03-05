@@ -12,7 +12,8 @@ public class BaseTwoDoorsKitchenCabinetPreparer implements KitchenCabinetPrepare
 
     @Override
     public CabinetRequest prepare(CabinetRequest cabinetRequest) {
-        cabinetRequest.setCabinetType(CabinetTypeEnum.STANDARD);
+        cabinetRequest.setCabinetType(
+                cabinetRequest.isBottomWreathOnFloor() ? CabinetTypeEnum.BOTTOM_ON_FLOOR : CabinetTypeEnum.STANDARD);
         cabinetRequest.setCoveredWithCounterTop(true);
         cabinetRequest.setHanging(false);
         cabinetRequest.setHangingOnRail(false);

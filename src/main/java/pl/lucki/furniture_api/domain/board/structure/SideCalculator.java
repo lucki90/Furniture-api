@@ -24,7 +24,7 @@ public class SideCalculator implements StructurePartCalculator {
         context.addBoard(BoardDto.builder()
                 .quantity(2)
                 .veneerX(1)
-                .veneerY(2)
+                .veneerY(calculator.sideVeneerY())
                 .sideX(calculator.sideHeight(cabinetRequest))
                 .sideY(calculator.sideDepth(cabinetRequest))
                 .boardName(SIDE_NAME.name())

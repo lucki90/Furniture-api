@@ -29,7 +29,8 @@ public class BaseWithDrawersKitchenCabinetPreparer implements KitchenCabinetPrep
     @Override
     public CabinetRequest prepare(CabinetRequest cabinetRequest) {
         // Standard base cabinet settings
-        cabinetRequest.setCabinetType(CabinetTypeEnum.STANDARD);
+        cabinetRequest.setCabinetType(
+                cabinetRequest.isBottomWreathOnFloor() ? CabinetTypeEnum.BOTTOM_ON_FLOOR : CabinetTypeEnum.STANDARD);
         cabinetRequest.setCoveredWithCounterTop(true);
         cabinetRequest.setHanging(false);
         cabinetRequest.setHangingOnRail(false);

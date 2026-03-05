@@ -25,21 +25,49 @@ public class WreathCalculator implements StructurePartCalculator {
         CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
 
         if (cabinetRequest.isCoveredWithCounterTop()) {
-            addStandardWreath(context, calculator, 1);
+            addBottomWreath(context, calculator);
             addTopWreaths(context, calculator);
         } else {
-            addStandardWreath(context, calculator, 2);
+            addBottomWreath(context, calculator);
+            addTopWreath(context, calculator);
         }
     }
 
-    private void addStandardWreath(BoardCalculationContext context,
-            CabinetTypeCalcFormulaInterface calculator,
-            int quantity) {
+    /**
+     * Adds the bottom wreath board. Uses formula-specific width and veneerX:
+     * - Standard formula: wreathWidth() = W - 2×T, veneerX=0
+     * - BottomOnFloor formula: bottomWreathWidth() = W - 2×VENEER, veneerX=2
+     */
+    private void addBottomWreath(BoardCalculationContext context,
+            CabinetTypeCalcFormulaInterface calculator) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
         MaterialRequest m = cabinetRequest.getMaterialRequest();
 
         context.addBoard(BoardDto.builder()
-                .quantity(quantity)
+                .quantity(1)
+                .veneerY(1)
+                .veneerX(calculator.bottomWreathVeneerX())
+                .sideY(calculator.bottomWreathWidth(cabinetRequest))
+                .sideX(calculator.wreathDepth(cabinetRequest))
+                .boardThickness(m.getBoxBoardThickness())
+                .color(m.getBoxColor())
+                .veneerColor(m.getBoxVeneerColor())
+                .material(m.getBoxMaterial())
+                .boardName(WREATH_NAME.name())
+                .build());
+    }
+
+    /**
+     * Adds the top wreath board (standard width: W - 2×T, fits between side panels).
+     * Used when cabinet is NOT covered with countertop.
+     */
+    private void addTopWreath(BoardCalculationContext context,
+            CabinetTypeCalcFormulaInterface calculator) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        MaterialRequest m = cabinetRequest.getMaterialRequest();
+
+        context.addBoard(BoardDto.builder()
+                .quantity(1)
                 .veneerY(1)
                 .veneerX(0)
                 .sideY(calculator.wreathWidth(cabinetRequest))

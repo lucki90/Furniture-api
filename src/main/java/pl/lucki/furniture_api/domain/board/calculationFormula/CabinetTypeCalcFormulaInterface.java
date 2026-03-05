@@ -16,10 +16,37 @@ public interface CabinetTypeCalcFormulaInterface {
 
     int sideDepth(CabinetRequest request);
 
+    /**
+     * Number of Y-direction edges (top/bottom) of the side panel that get veneer.
+     * Standard: 2 (both top and bottom edges).
+     * BottomOnFloor: 1 (only top — bottom edge hidden under bottom wreath).
+     */
+    default int sideVeneerY() {
+        return 2;
+    }
+
     //wieniec
     int wreathWidth(CabinetRequest request);
 
     int wreathDepth(CabinetRequest request);
+
+    /**
+     * Width of the bottom wreath board.
+     * Standard: wreathWidth() = W - 2×T (fits between sides).
+     * BottomOnFloor: W - 2×VENEER (full external width minus veneer on both short ends).
+     */
+    default int bottomWreathWidth(CabinetRequest request) {
+        return wreathWidth(request);
+    }
+
+    /**
+     * Number of X-direction edges (depth ends) of the bottom wreath that get veneer.
+     * Standard: 0 (hidden by side panels).
+     * BottomOnFloor: 2 (both depth ends visible — sides rest on top, not alongside).
+     */
+    default int bottomWreathVeneerX() {
+        return 0;
+    }
 
     //polka
     int shelfWidth(CabinetRequest request);
