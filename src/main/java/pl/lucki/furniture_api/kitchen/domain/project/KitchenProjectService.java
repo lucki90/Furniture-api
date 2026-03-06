@@ -134,6 +134,9 @@ public class KitchenProjectService {
                 .segments(pcr.getSegments())  // dla TALL_CABINET
                 .cornerRequest(pcr.getCornerRequest())  // dla CORNER_CABINET
                 .bottomWreathOnFloor(pcr.isBottomWreathOnFloor())
+                .sinkFrontType(pcr.getSinkFrontType())        // dla BASE_SINK
+                .sinkApronEnabled(pcr.isSinkApronEnabled())   // dla BASE_SINK
+                .sinkApronHeightMm(pcr.getSinkApronHeightMm()) // dla BASE_SINK
                 .build();
     }
 

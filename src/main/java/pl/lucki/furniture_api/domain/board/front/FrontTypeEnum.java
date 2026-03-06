@@ -3,6 +3,9 @@ package pl.lucki.furniture_api.domain.board.front;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
 import pl.lucki.furniture_api.domain.board.front.strategy.NoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.OneInternalFrontCalcStrategy;
+import pl.lucki.furniture_api.domain.board.front.strategy.SinkDrawerFrontStrategy;
+import pl.lucki.furniture_api.domain.board.front.strategy.SinkOneDoorFrontStrategy;
+import pl.lucki.furniture_api.domain.board.front.strategy.SinkTwoDoorsStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.TwoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
 
@@ -19,6 +22,9 @@ import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
  *   <li>{@link #TWO_DOORS} - Cabinet with two hinged doors (split vertically)</li>
  *   <li>{@link #UPWARDS} - Cabinet with an upward-opening lid (lift-up mechanism)</li>
  *   <li>{@link #DRAWER} - Cabinet with drawer fronts (no hinged doors)</li>
+ *   <li>{@link #SINK_ONE_DOOR} - Sink cabinet: apron + single door (apron enabled)</li>
+ *   <li>{@link #SINK_TWO_DOORS} - Sink cabinet: apron + two doors (apron enabled)</li>
+ *   <li>{@link #SINK_DRAWER} - Sink cabinet: apron + drawer front (apron enabled)</li>
  * </ul>
  *
  * @see FrontCalcInterface
@@ -48,7 +54,25 @@ public enum FrontTypeEnum {
     /**
      * Cabinet with drawer fronts instead of hinged doors. Requires a DrawerRequest with drawer configuration.
      */
-    DRAWER(DrawerFrontAndBoardsStrategyChooser.class);
+    DRAWER(DrawerFrontAndBoardsStrategyChooser.class),
+
+    /**
+     * Sink cabinet with apron + single door. The apron (false front) sits above the door.
+     * Use when sinkApronEnabled=true and sinkFrontType=ONE_DOOR.
+     */
+    SINK_ONE_DOOR(SinkOneDoorFrontStrategy.class),
+
+    /**
+     * Sink cabinet with apron + two doors. The apron spans the full width above both doors.
+     * Use when sinkApronEnabled=true and sinkFrontType=TWO_DOORS.
+     */
+    SINK_TWO_DOORS(SinkTwoDoorsStrategy.class),
+
+    /**
+     * Sink cabinet with apron + drawer front. The apron sits above the drawer front.
+     * Use when sinkApronEnabled=true and sinkFrontType=DRAWER.
+     */
+    SINK_DRAWER(SinkDrawerFrontStrategy.class);
 
     private final Class<? extends FrontCalcInterface> frontCalc;
 

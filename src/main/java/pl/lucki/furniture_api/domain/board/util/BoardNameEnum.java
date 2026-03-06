@@ -12,5 +12,6 @@ public enum BoardNameEnum {
     SIDE_DRAWER_NAME,
     SHELF_NAME,
     HDF_NAME,
-    SEGMENT_DIVIDER_NAME  // Przegroda pozioma między segmentami
+    SEGMENT_DIVIDER_NAME,  // Przegroda pozioma między segmentami
+    SINK_APRON            // Blenda zlewu — fałszywy front maskujący górę szafki zlewowej
 }

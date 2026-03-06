@@ -17,6 +17,7 @@ import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 
 @Data
 @Builder
@@ -102,5 +103,28 @@ public class CabinetRequest {
      * </ul>
      */
     private boolean bottomWreathOnFloor;
+
+    // ============ Sink cabinet (BASE_SINK) specific fields ============
+
+    /**
+     * Front type variant for sink cabinet: ONE_DOOR, TWO_DOORS, or DRAWER.
+     * Used by {@link pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseSinkKitchenCabinetPreparer}
+     * to determine the correct {@link FrontTypeEnum}.
+     */
+    private SinkFrontTypeEnum sinkFrontType;
+
+    /**
+     * Whether the sink apron (false front / masking panel) is enabled.
+     * When true, the front type is resolved to SINK_ONE_DOOR / SINK_TWO_DOORS / SINK_DRAWER.
+     * When false, standard ONE_DOOR / TWO_DOORS / DRAWER strategies are used.
+     */
+    private boolean sinkApronEnabled;
+
+    /**
+     * Height of the sink apron (false front) in millimetres.
+     * Valid range: 50–200mm (typically 150mm by default).
+     * Only relevant when {@link #sinkApronEnabled} is true.
+     */
+    private int sinkApronHeightMm;
 
 }

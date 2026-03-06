@@ -16,6 +16,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 
 /**
  * Request dla pojedynczej szafki w projekcie kuchni. Zawiera wszystkie dane potrzebne do kalkulacji + pozycję
@@ -157,7 +158,27 @@ public class ProjectCabinetRequest {
     /**
      * Nowy sposób liczenia desek szafek dolnych: dolny wieniec ma pełną szerokość zewnętrzną (W - 2×VENEER),
      * a boki opierają się na nim (krótsze o grubość wieńca, veneerY=1).
-     * Dotyczy tylko szafek dolnych: BASE_ONE_DOOR, BASE_TWO_DOOR, BASE_WITH_DRAWERS.
+     * Dotyczy tylko szafek dolnych: BASE_ONE_DOOR, BASE_TWO_DOOR, BASE_WITH_DRAWERS, BASE_SINK.
      */
     private boolean bottomWreathOnFloor;
+
+    // ============ Sink cabinet (BASE_SINK) specific fields ============
+
+    /**
+     * Front type variant for sink cabinet: ONE_DOOR, TWO_DOORS, or DRAWER.
+     */
+    private SinkFrontTypeEnum sinkFrontType;
+
+    /**
+     * Whether the sink apron (false front / masking panel) is enabled (default: true).
+     * When true, the front type resolves to SINK_ONE_DOOR / SINK_TWO_DOORS / SINK_DRAWER.
+     * When false, standard ONE_DOOR / TWO_DOORS / DRAWER strategies are used.
+     */
+    private boolean sinkApronEnabled;
+
+    /**
+     * Height of the sink apron in millimetres (50–200mm, default: 150mm).
+     * Only relevant when sinkApronEnabled is true.
+     */
+    private int sinkApronHeightMm;
 }

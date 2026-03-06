@@ -1,0 +1,108 @@
+package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
+
+import java.util.List;
+import java.util.Objects;
+import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
+
+/**
+ * Validator for BASE_SINK kitchen cabinet.
+ *
+ * <p>Validated constraints:</p>
+ * <ul>
+ *   <li>Height: 600–900mm (corpus height, without plinth/countertop)</li>
+ *   <li>Width: 400–1200mm in 50mm steps</li>
+ *   <li>Depth: 400–700mm</li>
+ *   <li>Apron height: 80–200mm (only when sinkApronEnabled)</li>
+ *   <li>Varnished front requires MDF material</li>
+ * </ul>
+ */
+@Component
+public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator {
+
+    // Height: corpus height (user provides directly, without plinth and countertop)
+    private static final int HEIGHT_MIN = 600;
+    private static final int HEIGHT_MAX = 900;
+
+    private static final int WIDTH_MIN = 400;
+    private static final int WIDTH_MAX = 1200;
+    private static final int WIDTH_STEP = 50;
+
+    private static final int DEPTH_MIN = 400;
+    private static final int DEPTH_MAX = 700;
+
+    private static final int APRON_HEIGHT_MIN = 80;
+    private static final int APRON_HEIGHT_MAX = 200;
+
+    // error messages
+    private static final String REQ_NULL = "Request must not be null|request=null";
+    private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
+    private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
+    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 400, 450, 500)|width=%s";
+    private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
+    private static final String MSG_APRON_HEIGHT = "Sink apron height must be between %d and %d mm|sinkApronHeightMm=%s";
+    private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
+    private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
+
+    @Override
+    public void validate(CabinetRequest request, List<String> errors) {
+        if (request == null) {
+            errors.add(REQ_NULL);
+            throw new KitchenServiceValidationException(errors);
+        }
+
+        validateHeight(request, errors);
+        validateWidth(request, errors);
+        validateDepth(request, errors);
+        validateApronHeight(request, errors);
+        validateVarnishedFront(request, errors);
+
+        if (!errors.isEmpty()) {
+            throw new KitchenServiceValidationException(errors);
+        }
+    }
+
+    private static void validateHeight(CabinetRequest request, List<String> errors) {
+        int height = request.getHeight();
+        if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
+            errors.add(String.format(MSG_HEIGHT, HEIGHT_MIN, HEIGHT_MAX, height));
+        }
+    }
+
+    private static void validateWidth(CabinetRequest request, List<String> errors) {
+        int width = request.getWidth();
+        if (width < WIDTH_MIN || width > WIDTH_MAX) {
+            errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
+        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
+            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
+        }
+    }
+
+    private static void validateDepth(CabinetRequest request, List<String> errors) {
+        int depth = request.getDepth();
+        if (depth < DEPTH_MIN || depth > DEPTH_MAX) {
+            errors.add(String.format(MSG_DEPTH, DEPTH_MIN, DEPTH_MAX, depth));
+        }
+    }
+
+    private static void validateApronHeight(CabinetRequest request, List<String> errors) {
+        if (request.isSinkApronEnabled()) {
+            int apronH = request.getSinkApronHeightMm();
+            if (apronH < APRON_HEIGHT_MIN || apronH > APRON_HEIGHT_MAX) {
+                errors.add(String.format(MSG_APRON_HEIGHT, APRON_HEIGHT_MIN, APRON_HEIGHT_MAX, apronH));
+            }
+        }
+    }
+
+    private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
+        if (request.isVarnishedFront()) {
+            if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
+                errors.add(MSG_FRONT_MATERIAL_NULL);
+            } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
+                errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
+            }
+        }
+    }
+}

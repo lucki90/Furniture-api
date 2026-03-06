@@ -4,6 +4,8 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.BottomWreathOnFloo
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.SinkBottomWreathOnFloorCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.SinkCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTypeCalcFormula;
 
 public enum CabinetTypeEnum {
@@ -14,7 +16,17 @@ public enum CabinetTypeEnum {
      * Bottom wreath on floor: the bottom wreath spans the full external width,
      * and the side panels rest on top of it. Applies to BASE cabinet types only.
      */
-    BOTTOM_ON_FLOOR(BottomWreathOnFloorCalcFormula.class);
+    BOTTOM_ON_FLOOR(BottomWreathOnFloorCalcFormula.class),
+    /**
+     * Sink base cabinet (BASE_SINK): standard corpus but HDF back panel is only 100mm
+     * (a strip at the bottom) to leave room for plumbing pipes.
+     */
+    SINK(SinkCabinetCalcFormula.class),
+    /**
+     * Sink base cabinet with bottom wreath on floor: combines BOTTOM_ON_FLOOR side/wreath
+     * calculations with 100mm HDF back panel.
+     */
+    SINK_ON_FLOOR(SinkBottomWreathOnFloorCalcFormula.class);
 
     private final Class<? extends CabinetTypeCalcFormulaInterface> boardCalculatorClass;
 
