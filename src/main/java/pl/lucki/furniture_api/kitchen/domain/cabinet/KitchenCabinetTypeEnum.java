@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherFreestandingKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOneDoorKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseSinkKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseTwoDoorsKitchenCabinetPreparer;
@@ -13,6 +15,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperCascadeKitche
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOneDoorKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOpenShelfKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperTwoDoorsKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherFreestandingKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOneDoorKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseSinkKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseTwoDoorsKitchenCabinetValidator;
@@ -32,6 +36,8 @@ public enum KitchenCabinetTypeEnum {
     BASE_TWO_DOOR(new BaseTwoDoorsKitchenCabinetPreparer(), new BaseTwoDoorsKitchenCabinetValidator()),
     BASE_WITH_DRAWERS(new BaseWithDrawersKitchenCabinetPreparer(), new BaseWithDrawersKitchenCabinetValidator()),
     BASE_SINK(new BaseSinkKitchenCabinetPreparer(), new BaseSinkKitchenCabinetValidator()),
+    BASE_DISHWASHER(new BaseDishwasherKitchenCabinetPreparer(), new BaseDishwasherKitchenCabinetValidator()),
+    BASE_DISHWASHER_FREESTANDING(new BaseDishwasherFreestandingKitchenCabinetPreparer(), new BaseDishwasherFreestandingKitchenCabinetValidator()),
     TALL_CABINET(new TallCabinetKitchenCabinetPreparer(), new TallCabinetKitchenCabinetValidator()),
     CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator()),
     UPPER_ONE_DOOR(new UpperOneDoorKitchenCabinetPreparer(), new UpperOneDoorKitchenCabinetValidator()),

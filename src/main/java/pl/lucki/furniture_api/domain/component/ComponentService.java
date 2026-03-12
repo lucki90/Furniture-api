@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.board.BoardDto;
@@ -116,6 +117,10 @@ public class ComponentService {
     }
 
     private void calculateFeet(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
+        // Zmywarka ma własne nóżki — nie wliczamy nóżek regulowanych
+        if (CabinetTypeEnum.DISHWASHER.equals(cabinetRequest.getCabinetType())) {
+            return;
+        }
         if (cabinetRequest.isHanging() || !cabinetRequest.isStandingOnFeet()) {
             return;
         }
@@ -229,6 +234,10 @@ public class ComponentService {
 
     private void calculateHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
             List<ComponentDto> componentList) {
+        // Zmywarka ma własne zawiasy — nie wliczamy zawiasów meblarskich
+        if (CabinetTypeEnum.DISHWASHER.equals(cabinetRequest.getCabinetType())) {
+            return;
+        }
         boolean upwards = UPWARDS.equals(cabinetRequest.getFrontType());
         boardSet.stream()
                 .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.name()))

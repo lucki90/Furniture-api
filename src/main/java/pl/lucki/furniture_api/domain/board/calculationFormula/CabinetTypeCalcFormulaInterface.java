@@ -70,4 +70,20 @@ public interface CabinetTypeCalcFormulaInterface {
     int backWidthHDF(CabinetRequest request);
 
     int backHeightHDF(CabinetRequest request);
+
+    /**
+     * Whether this cabinet type includes side panels.
+     * Standard: true. Dishwasher module: false (no corpus, only front).
+     */
+    default boolean includeSides() {
+        return true;
+    }
+
+    /**
+     * Whether this cabinet type includes wreath boards (top/bottom horizontal boards).
+     * Standard: true. Dishwasher module: false (no corpus, only front).
+     */
+    default boolean includeWreaths() {
+        return true;
+    }
 }

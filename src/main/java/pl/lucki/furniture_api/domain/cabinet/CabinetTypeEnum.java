@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.domain.cabinet;
 import pl.lucki.furniture_api.domain.board.calculationFormula.BottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.DishwasherCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkBottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkCabinetCalcFormula;
@@ -26,7 +27,12 @@ public enum CabinetTypeEnum {
      * Sink base cabinet with bottom wreath on floor: combines BOTTOM_ON_FLOOR side/wreath
      * calculations with 100mm HDF back panel.
      */
-    SINK_ON_FLOOR(SinkBottomWreathOnFloorCalcFormula.class);
+    SINK_ON_FLOOR(SinkBottomWreathOnFloorCalcFormula.class),
+    /**
+     * Dishwasher module cabinet (BASE_DISHWASHER, BASE_DISHWASHER_FREESTANDING):
+     * no side panels, no wreath boards — only a front board is calculated.
+     */
+    DISHWASHER(DishwasherCabinetCalcFormula.class);
 
     private final Class<? extends CabinetTypeCalcFormulaInterface> boardCalculatorClass;
 

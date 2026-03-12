@@ -21,8 +21,12 @@ public class WreathCalculator implements StructurePartCalculator {
 
     @Override
     public void calculate(BoardCalculationContext context) {
-        CabinetRequest cabinetRequest = context.cabinetRequest();
         CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
+        if (!calculator.includeWreaths()) {
+            return;
+        }
+
+        CabinetRequest cabinetRequest = context.cabinetRequest();
 
         if (cabinetRequest.isCoveredWithCounterTop()) {
             addBottomWreath(context, calculator);

@@ -17,9 +17,13 @@ public class SideCalculator implements StructurePartCalculator {
 
     @Override
     public void calculate(BoardCalculationContext context) {
+        CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
+        if (!calculator.includeSides()) {
+            return;
+        }
+
         CabinetRequest cabinetRequest = context.cabinetRequest();
         MaterialRequest material = cabinetRequest.getMaterialRequest();
-        CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
 
         context.addBoard(BoardDto.builder()
                 .quantity(2)

@@ -1,0 +1,110 @@
+package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.ArrayList;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
+
+@DisplayName("BaseDishwasherKitchenCabinetValidator Tests")
+class BaseDishwasherKitchenCabinetValidatorTest {
+
+    private BaseDishwasherKitchenCabinetValidator validator;
+
+    @BeforeEach
+    void setUp() {
+        validator = new BaseDishwasherKitchenCabinetValidator();
+    }
+
+    private CabinetRequest buildRequest(int width, int height, int depth) {
+        return CabinetRequest.builder()
+                .width(width)
+                .height(height)
+                .depth(depth)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
+    }
+
+    @Nested
+    @DisplayName("Null request validation")
+    class NullRequestTests {
+
+        @Test
+        @DisplayName("Should throw exception when request is null")
+        void shouldThrowWhenRequestIsNull() {
+            assertThatThrownBy(() -> validator.validate(null, new ArrayList<>()))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Width validation")
+    class WidthTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {450, 600})
+        @DisplayName("Should pass for allowed widths: 450mm and 600mm")
+        void shouldPassForAllowedWidths(int width) {
+            assertThatCode(() -> validator.validate(buildRequest(width, 720, 570), new ArrayList<>()))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {400, 500, 550, 700, 900})
+        @DisplayName("Should fail for widths other than 450 or 600mm")
+        void shouldFailForInvalidWidths(int width) {
+            assertThatThrownBy(() -> validator.validate(buildRequest(width, 720, 570), new ArrayList<>()))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Height validation")
+    class HeightTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {600, 720, 820, 900})
+        @DisplayName("Should pass for valid heights (600-900mm)")
+        void shouldPassForValidHeights(int height) {
+            assertThatCode(() -> validator.validate(buildRequest(600, height, 570), new ArrayList<>()))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {599, 901})
+        @DisplayName("Should fail for out-of-range heights")
+        void shouldFailForInvalidHeights(int height) {
+            assertThatThrownBy(() -> validator.validate(buildRequest(600, height, 570), new ArrayList<>()))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Depth validation")
+    class DepthTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {400, 500, 570, 700})
+        @DisplayName("Should pass for valid depths (400-700mm)")
+        void shouldPassForValidDepths(int depth) {
+            assertThatCode(() -> validator.validate(buildRequest(600, 720, depth), new ArrayList<>()))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {399, 701})
+        @DisplayName("Should fail for out-of-range depths")
+        void shouldFailForInvalidDepths(int depth) {
+            assertThatThrownBy(() -> validator.validate(buildRequest(600, 720, depth), new ArrayList<>()))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+}

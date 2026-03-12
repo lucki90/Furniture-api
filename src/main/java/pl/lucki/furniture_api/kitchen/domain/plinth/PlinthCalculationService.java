@@ -84,9 +84,13 @@ public class PlinthCalculationService {
         // Oblicz komponenty
         List<ComponentDto> components = calculateComponents(cabinetsWithPlinth, segments, config);
 
-        // Oblicz ilości
-        int totalFeetCount = cabinetsWithPlinth.size() * FEET_PER_CABINET;
-        int totalMountingClipCount = cabinetsWithPlinth.size() * CLIPS_PER_CABINET;
+        // Oblicz ilości (bez zmywarek — mają własne nóżki i nie potrzebują uchwytów)
+        long cabinetsForFeetCount = cabinetsWithPlinth.stream()
+                .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
+                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING)
+                .count();
+        int totalFeetCount = (int) cabinetsForFeetCount * FEET_PER_CABINET;
+        int totalMountingClipCount = (int) cabinetsForFeetCount * CLIPS_PER_CABINET;
 
         // Oblicz koszty
         BigDecimal totalMaterialCost = segments.stream()
@@ -357,8 +361,14 @@ public class PlinthCalculationService {
 
         List<ComponentDto> components = new ArrayList<>();
 
-        // Nóżki - 4 na każdą szafkę
-        int feetCount = cabinetsWithPlinth.size() * FEET_PER_CABINET;
+        // Zmywarki mają własne nóżki i nie potrzebują uchwytów mocujących cokół
+        List<ProjectCabinetRequest> cabinetsForComponents = cabinetsWithPlinth.stream()
+                .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
+                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING)
+                .toList();
+
+        // Nóżki - 4 na każdą szafkę (bez zmywarek)
+        int feetCount = cabinetsForComponents.size() * FEET_PER_CABINET;
         if (feetCount > 0) {
             StandardComponentDto feet = StandardComponentDto.builder()
                     .category(ComponentCategoryEnum.FEET.name())
@@ -369,8 +379,8 @@ public class PlinthCalculationService {
             components.add(feet);
         }
 
-        // Uchwyty mocujące cokół - 2 na każdą szafkę
-        int clipCount = cabinetsWithPlinth.size() * CLIPS_PER_CABINET;
+        // Uchwyty mocujące cokół - 2 na każdą szafkę (bez zmywarek)
+        int clipCount = cabinetsForComponents.size() * CLIPS_PER_CABINET;
         if (clipCount > 0) {
             StandardComponentDto clips = StandardComponentDto.builder()
                     .category(ComponentCategoryEnum.PLINTH_CLIP.name())
