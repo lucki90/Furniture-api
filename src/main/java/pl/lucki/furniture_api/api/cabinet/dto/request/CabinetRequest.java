@@ -17,6 +17,8 @@ import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 
 @Data
@@ -126,5 +128,20 @@ public class CabinetRequest {
      * Only relevant when {@link #sinkApronEnabled} is true.
      */
     private int sinkApronHeightMm;
+
+    // ============ Cooktop cabinet (BASE_COOKTOP) specific fields ============
+
+    /**
+     * Type of cooktop installed above: GAS or INDUCTION.
+     * GAS → no HDF back panel (ventilation required by PN-83/B-03430).
+     * INDUCTION → standard full HDF back.
+     */
+    private CooktopTypeEnum cooktopType;
+
+    /**
+     * Front configuration for cooktop cabinet: DRAWERS, TWO_DOORS, or ONE_DOOR.
+     * DRAWERS is most ergonomic (pots and pans access while cooking).
+     */
+    private CooktopFrontTypeEnum cooktopFrontType;
 
 }

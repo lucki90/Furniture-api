@@ -137,6 +137,8 @@ public class KitchenProjectService {
                 .sinkFrontType(pcr.getSinkFrontType())        // dla BASE_SINK
                 .sinkApronEnabled(pcr.isSinkApronEnabled())   // dla BASE_SINK
                 .sinkApronHeightMm(pcr.getSinkApronHeightMm()) // dla BASE_SINK
+                .cooktopType(pcr.getCooktopType())            // dla BASE_COOKTOP
+                .cooktopFrontType(pcr.getCooktopFrontType())  // dla BASE_COOKTOP
                 .build();
     }
 

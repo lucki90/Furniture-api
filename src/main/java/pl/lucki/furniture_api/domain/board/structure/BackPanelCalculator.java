@@ -28,9 +28,15 @@ public class BackPanelCalculator implements StructurePartCalculator {
 
         CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
 
+        int hdfHeight = calculator.backHeightHDF(cabinetRequest);
+        if (hdfHeight <= 0) {
+            // Formula returns 0 → no back panel (e.g. gas cooktop requires ventilation opening)
+            return;
+        }
+
         context.addBoard(BoardDto.builder()
                 .quantity(1)
-                .sideX(calculator.backHeightHDF(cabinetRequest))
+                .sideX(hdfHeight)
                 .sideY(calculator.backWidthHDF(cabinetRequest))
                 .boardThickness(HDF_THICKNESS.getDistance())
                 .color(DEFAULT_HDF_COLOR)

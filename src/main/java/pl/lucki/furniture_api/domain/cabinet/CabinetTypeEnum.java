@@ -3,6 +3,8 @@ package pl.lucki.furniture_api.domain.cabinet;
 import pl.lucki.furniture_api.domain.board.calculationFormula.BottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopGasCabinetCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopInductionCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.DishwasherCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkBottomWreathOnFloorCalcFormula;
@@ -32,7 +34,19 @@ public enum CabinetTypeEnum {
      * Dishwasher module cabinet (BASE_DISHWASHER, BASE_DISHWASHER_FREESTANDING):
      * no side panels, no wreath boards — only a front board is calculated.
      */
-    DISHWASHER(DishwasherCabinetCalcFormula.class);
+    DISHWASHER(DishwasherCabinetCalcFormula.class),
+    /**
+     * Gas cooktop base cabinet (BASE_COOKTOP with cooktopType=GAS):
+     * standard corpus but NO HDF back panel (backHeightHDF=0).
+     * Gas regulations (PN-83/B-03430) require ventilation behind gas appliances.
+     */
+    COOKTOP_GAS(CooktopGasCabinetCalcFormula.class),
+    /**
+     * Induction cooktop base cabinet (BASE_COOKTOP with cooktopType=INDUCTION):
+     * standard corpus but HDF back panel reduced by 100mm (from bottom) for heat dissipation.
+     * Induction hobs generate heat in the electronics underneath — a ventilation gap is recommended.
+     */
+    COOKTOP_INDUCTION(CooktopInductionCabinetCalcFormula.class);
 
     private final Class<? extends CabinetTypeCalcFormulaInterface> boardCalculatorClass;
 
