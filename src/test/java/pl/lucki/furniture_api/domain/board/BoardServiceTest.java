@@ -28,6 +28,7 @@ import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.board.structure.BackPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
+import pl.lucki.furniture_api.domain.board.structure.HoodScreenCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
@@ -72,7 +73,8 @@ class BoardServiceTest {
                 new WreathCalculator(),
                 new ShelfCalculator(componentCatalogService),
                 new SegmentCalculator(componentCatalogService),
-                new BackPanelCalculator()
+                new BackPanelCalculator(),
+                new HoodScreenCalculator()
         );
 
         boardService = new BoardService(

@@ -13,6 +13,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.CornerCabinetKitch
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.KitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.TallCabinetKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperCascadeKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperHoodKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOneDoorKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOpenShelfKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperTwoDoorsKitchenCabinetPreparer;
@@ -27,6 +28,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.CornerCabinetKitc
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.KitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.TallCabinetKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperCascadeKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperHoodKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperOneDoorKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperOpenShelfKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperTwoDoorsKitchenCabinetValidator;
@@ -46,7 +48,8 @@ public enum KitchenCabinetTypeEnum {
     UPPER_ONE_DOOR(new UpperOneDoorKitchenCabinetPreparer(), new UpperOneDoorKitchenCabinetValidator()),
     UPPER_TWO_DOOR(new UpperTwoDoorsKitchenCabinetPreparer(), new UpperTwoDoorsKitchenCabinetValidator()),
     UPPER_OPEN_SHELF(new UpperOpenShelfKitchenCabinetPreparer(), new UpperOpenShelfKitchenCabinetValidator()),
-    UPPER_CASCADE(new UpperCascadeKitchenCabinetPreparer(), new UpperCascadeKitchenCabinetValidator());
+    UPPER_CASCADE(new UpperCascadeKitchenCabinetPreparer(), new UpperCascadeKitchenCabinetValidator()),
+    UPPER_HOOD(new UpperHoodKitchenCabinetPreparer(), new UpperHoodKitchenCabinetValidator());
 
     private final KitchenCabinetPreparer preparer;
     private final KitchenCabinetValidator validator;

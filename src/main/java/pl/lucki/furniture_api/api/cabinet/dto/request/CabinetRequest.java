@@ -19,6 +19,7 @@ import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 
 @Data
@@ -143,5 +144,28 @@ public class CabinetRequest {
      * DRAWERS is most ergonomic (pots and pans access while cooking).
      */
     private CooktopFrontTypeEnum cooktopFrontType;
+
+    // ============ Hood cabinet (UPPER_HOOD) specific fields ============
+
+    /**
+     * Front type for hood cabinet: FLAP (lift-up, most common), TWO_DOORS, or OPEN.
+     * FLAP boards have identical dimensions to ONE_DOOR; the lift mechanism is hardware.
+     */
+    private HoodFrontTypeEnum hoodFrontType;
+
+    /**
+     * Whether the internal hood screen (blenda wewnętrzna / panel maskujący) is included.
+     * The screen is a horizontal panel fixed at the front-bottom of the corpus interior,
+     * masking the hood mechanism (fan, controls) from view.
+     * Default: true for built-in hood cabinets.
+     */
+    private boolean hoodScreenEnabled;
+
+    /**
+     * Height (depth into cabinet) of the hood screen panel in millimetres.
+     * Valid range: 50–200mm (typically 100mm default).
+     * Only relevant when {@link #hoodScreenEnabled} is true.
+     */
+    private int hoodScreenHeightMm;
 
 }

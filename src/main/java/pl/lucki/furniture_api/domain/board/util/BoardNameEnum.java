@@ -13,5 +13,6 @@ public enum BoardNameEnum {
     SHELF_NAME,
     HDF_NAME,
     SEGMENT_DIVIDER_NAME,  // Przegroda pozioma między segmentami
-    SINK_APRON            // Blenda zlewu — fałszywy front maskujący górę szafki zlewowej
+    SINK_APRON,           // Blenda zlewu — fałszywy front maskujący górę szafki zlewowej
+    HOOD_SCREEN           // Blenda okapu — poziomy panel wewnętrzny maskujący mechanizm okapu
 }

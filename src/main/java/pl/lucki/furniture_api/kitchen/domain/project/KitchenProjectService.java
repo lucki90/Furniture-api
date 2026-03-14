@@ -139,6 +139,9 @@ public class KitchenProjectService {
                 .sinkApronHeightMm(pcr.getSinkApronHeightMm()) // dla BASE_SINK
                 .cooktopType(pcr.getCooktopType())            // dla BASE_COOKTOP
                 .cooktopFrontType(pcr.getCooktopFrontType())  // dla BASE_COOKTOP
+                .hoodFrontType(pcr.getHoodFrontType())        // dla UPPER_HOOD
+                .hoodScreenEnabled(pcr.isHoodScreenEnabled()) // dla UPPER_HOOD
+                .hoodScreenHeightMm(pcr.getHoodScreenHeightMm()) // dla UPPER_HOOD
                 .build();
     }
 

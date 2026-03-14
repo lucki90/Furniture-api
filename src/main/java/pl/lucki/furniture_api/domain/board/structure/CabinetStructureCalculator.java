@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
  *   <li>{@link ShelfCalculator} - for shelf boards and supports</li>
  *   <li>{@link SegmentCalculator} - for segmented cabinets (dividers, segment shelves)</li>
  *   <li>{@link BackPanelCalculator} - for HDF back panel</li>
+ *   <li>{@link HoodScreenCalculator} - for internal hood screen panel (UPPER_HOOD only)</li>
  * </ul>
  */
 @Slf4j
@@ -33,6 +34,7 @@ public class CabinetStructureCalculator {
     private final ShelfCalculator shelfCalculator;
     private final SegmentCalculator segmentCalculator;
     private final BackPanelCalculator backPanelCalculator;
+    private final HoodScreenCalculator hoodScreenCalculator;
 
     /**
      * Calculates all structural boards for a cabinet using the calculation context.
@@ -57,6 +59,7 @@ public class CabinetStructureCalculator {
         }
 
         backPanelCalculator.calculate(context);
+        hoodScreenCalculator.calculate(context);
     }
 
     /**

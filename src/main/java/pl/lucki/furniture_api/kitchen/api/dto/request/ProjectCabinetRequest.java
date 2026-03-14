@@ -16,6 +16,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
@@ -197,4 +198,15 @@ public class ProjectCabinetRequest {
      * Front configuration for cooktop cabinet: DRAWERS, TWO_DOORS, or ONE_DOOR.
      */
     private CooktopFrontTypeEnum cooktopFrontType;
+
+    // ============ Hood cabinet (UPPER_HOOD) specific fields ============
+
+    /** Front type for hood cabinet: FLAP, TWO_DOORS, or OPEN. */
+    private HoodFrontTypeEnum hoodFrontType;
+
+    /** Whether the internal hood screen (blenda wewnętrzna) is included. */
+    private boolean hoodScreenEnabled;
+
+    /** Height (depth into cabinet) of the hood screen panel in mm (50–200mm). */
+    private int hoodScreenHeightMm;
 }
