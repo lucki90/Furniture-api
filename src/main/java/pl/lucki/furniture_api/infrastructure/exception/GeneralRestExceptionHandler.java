@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.infrastructure.exception;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,7 +62,31 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
 
     @ExceptionHandler(BaseValidationException.class)
     public ResponseEntity<Object> handleValidationException(BaseValidationException ex, WebRequest request) {
-        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, VALIDATION_ERROR, "validation.failed", request);
+        String message = ex.getOriginalMessage();
+
+        // Jeśli brak wiadomości — fallback do ogólnego kodu
+        if (message == null || message.isBlank()) {
+            return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, VALIDATION_ERROR, "validation.failed", request);
+        }
+
+        // Rozdziel wielokrotne błędy (KitchenServiceValidationException joinuje je z "; ")
+        List<FieldErrorDetail> errors = Arrays.stream(message.split("; "))
+                .map(String::trim)
+                .filter(m -> !m.isEmpty())
+                .map(m -> FieldErrorDetail.builder().code(m).build())
+                .toList();
+
+        log.warn("errorId={}|validationErrors={}|httpStatus={}", ex.getErrorId(), errors, HttpStatus.BAD_REQUEST);
+
+        ApiErrorResponse response = ApiErrorResponse.builder()
+                .title(VALIDATION_ERROR)
+                .errorId(ex.getErrorId())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .path(getRequestPath(request))
+                .errors(errors)
+                .build();
+
+        return handleExceptionInternal(ex, response, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
     }
 
     // ============ Obsługa walidacji @Valid (Bean Validation) ============
