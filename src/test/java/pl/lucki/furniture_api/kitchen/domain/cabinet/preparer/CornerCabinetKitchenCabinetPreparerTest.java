@@ -1,0 +1,630 @@
+package pl.lucki.furniture_api.kitchen.domain.cabinet.preparer;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerOpeningTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
+
+@DisplayName("CornerCabinetKitchenCabinetPreparer Tests")
+class CornerCabinetKitchenCabinetPreparerTest {
+
+    private CornerCabinetKitchenCabinetPreparer preparer;
+
+    @BeforeEach
+    void setUp() {
+        preparer = new CornerCabinetKitchenCabinetPreparer();
+    }
+
+    private CabinetRequest createTypeABaseRequest(int widthA, int widthB,
+            CornerMechanismTypeEnum mechanism, Integer shelfQty, CornerOpeningTypeEnum openingType) {
+        CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                .widthA(widthA)
+                .widthB(widthB)
+                .mechanism(mechanism)
+                .shelfQuantity(shelfQty)
+                .upperCabinet(false)
+                .cornerOpeningType(openingType)
+                .build();
+
+        return CabinetRequest.builder()
+                .height(720)
+                .depth(560)
+                .cornerRequest(cornerRequest)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
+    }
+
+    private CabinetRequest createTypeAUpperRequest(int widthA, int widthB,
+            CornerMechanismTypeEnum mechanism, Integer shelfQty) {
+        CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                .widthA(widthA)
+                .widthB(widthB)
+                .mechanism(mechanism)
+                .shelfQuantity(shelfQty)
+                .upperCabinet(true)
+                .build();
+
+        return CabinetRequest.builder()
+                .height(720)
+                .depth(330)
+                .cornerRequest(cornerRequest)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
+    }
+
+    private CabinetRequest createTypeBRequest(int widthA, CornerMechanismTypeEnum mechanism,
+            Integer shelfQty, Integer frontUchylnyWidthMm) {
+        CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                .widthA(widthA)
+                .mechanism(mechanism)
+                .shelfQuantity(shelfQty)
+                .frontUchylnyWidthMm(frontUchylnyWidthMm)
+                .upperCabinet(false)
+                .build();
+
+        return CabinetRequest.builder()
+                .height(720)
+                .depth(510)
+                .cornerRequest(cornerRequest)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
+    }
+
+    // ==================== DEFAULT REQUEST INITIALIZATION ====================
+
+    @Nested
+    @DisplayName("Default cornerRequest initialization")
+    class DefaultInitializationTests {
+
+        @Test
+        @DisplayName("Should create default cornerRequest when null")
+        void shouldCreateDefaultCornerRequestWhenNull() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .height(720).depth(560)
+                    .cornerRequest(null)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .build();
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCornerRequest()).isNotNull();
+        }
+
+        @Test
+        @DisplayName("Should use default widthA=900 when cornerRequest is null")
+        void shouldDefaultWidthA900() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .height(720).depth(560).cornerRequest(null)
+                    .materialRequest(MaterialRequest.builder().build()).build();
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCornerRequest().getWidthA()).isEqualTo(900);
+        }
+
+        @Test
+        @DisplayName("Should use default FIXED_SHELVES mechanism when cornerRequest is null")
+        void shouldDefaultMechanismFixedShelves() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .height(720).depth(560).cornerRequest(null)
+                    .materialRequest(MaterialRequest.builder().build()).build();
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCornerRequest().getMechanism())
+                    .isEqualTo(CornerMechanismTypeEnum.FIXED_SHELVES);
+        }
+
+        @Test
+        @DisplayName("Should use default TWO_DOORS opening type when cornerRequest is null")
+        void shouldDefaultOpeningTypeTwoDoors() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .height(720).depth(560).cornerRequest(null)
+                    .materialRequest(MaterialRequest.builder().build()).build();
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCornerRequest().getCornerOpeningType())
+                    .isEqualTo(CornerOpeningTypeEnum.TWO_DOORS);
+        }
+    }
+
+    // ==================== TYPE A BASE CABINET ====================
+
+    @Nested
+    @DisplayName("Type A base cabinet configuration")
+    class TypeABaseConfigTests {
+
+        @Test
+        @DisplayName("Should set CabinetType to CORNER for Type A base")
+        void shouldSetCabinetTypeToCorner() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.CORNER);
+        }
+
+        @Test
+        @DisplayName("Should set depth to 560mm for Type A base")
+        void shouldSetDepthTo560ForTypeABase() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getDepth()).isEqualTo(560);
+        }
+
+        @Test
+        @DisplayName("Should set coveredWithCounterTop to true for base cabinet")
+        void shouldSetCoveredWithCounterTopTrue() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isCoveredWithCounterTop()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should set standingOnFeet to true for base cabinet")
+        void shouldSetStandingOnFeetTrue() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isStandingOnFeet()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should set hanging to false for base cabinet")
+        void shouldSetHangingFalse() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isHanging()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Should set width from widthA")
+        void shouldSetWidthFromWidthA() {
+            CabinetRequest request = createTypeABaseRequest(
+                    950, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getWidth()).isEqualTo(950);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type A base cabinet — Front type resolution")
+    class TypeABaseFrontTypeTests {
+
+        @Test
+        @DisplayName("Should set TWO_DOORS front when openingType is TWO_DOORS")
+        void shouldSetTwoDoorsForTwoDoorsOpening() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2,
+                    CornerOpeningTypeEnum.TWO_DOORS);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.TWO_DOORS);
+        }
+
+        @Test
+        @DisplayName("Should set TWO_DOORS front by default when openingType is null")
+        void shouldSetTwoDoorsWhenOpeningTypeIsNull() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.TWO_DOORS);
+        }
+
+        @Test
+        @DisplayName("Should set CORNER_BIFOLD front when openingType is BIFOLD")
+        void shouldSetCornerBifoldForBifoldOpening() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2,
+                    CornerOpeningTypeEnum.BIFOLD);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_BIFOLD);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type A base cabinet — Shelf quantity")
+    class TypeABaseShelfQuantityTests {
+
+        @Test
+        @DisplayName("Should use provided shelf quantity for FIXED_SHELVES")
+        void shouldUseProvidedShelfQuantityForFixedShelves() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 3, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(3);
+        }
+
+        @Test
+        @DisplayName("Should default to 2 shelves for FIXED_SHELVES when quantity is null")
+        void shouldDefaultTo2ShelvesForFixedShelves() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, null, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(2);
+        }
+
+        @Test
+        @DisplayName("Should set 0 shelves for CAROUSEL_270 (mechanism provides storage)")
+        void shouldSetZeroShelvesForCarousel270() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.CAROUSEL_270, null, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(0);
+        }
+
+        @Test
+        @DisplayName("Should set 0 shelves for CAROUSEL_360")
+        void shouldSetZeroShelvesForCarousel360() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.CAROUSEL_360, null, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(0);
+        }
+
+        @Test
+        @DisplayName("Should set 0 shelves for NONE mechanism")
+        void shouldSetZeroShelvesForNone() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.NONE, null, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(0);
+        }
+    }
+
+    // ==================== TYPE A UPPER CABINET ====================
+
+    @Nested
+    @DisplayName("Type A upper cabinet configuration")
+    class TypeAUpperConfigTests {
+
+        @Test
+        @DisplayName("Should set CabinetType to CORNER for Type A upper")
+        void shouldSetCabinetTypeToCornerForUpper() {
+            CabinetRequest request = createTypeAUpperRequest(
+                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.CORNER);
+        }
+
+        @Test
+        @DisplayName("Should set hanging to true for upper cabinet")
+        void shouldSetHangingTrueForUpper() {
+            CabinetRequest request = createTypeAUpperRequest(
+                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isHanging()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should set hangingOnRail to true for upper cabinet")
+        void shouldSetHangingOnRailTrueForUpper() {
+            CabinetRequest request = createTypeAUpperRequest(
+                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isHangingOnRail()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should always set TWO_DOORS front for upper cabinet (no bifold)")
+        void shouldAlwaysSetTwoDoorsForUpper() {
+            CabinetRequest request = createTypeAUpperRequest(
+                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.TWO_DOORS);
+        }
+
+        @Test
+        @DisplayName("Should fallback to FIXED_SHELVES when mechanism not allowed for upper")
+        void shouldFallbackToFixedShelvesForUpperWhenMechanismNotAllowed() {
+            CabinetRequest request = createTypeAUpperRequest(
+                    700, 700, CornerMechanismTypeEnum.CAROUSEL_270, 0);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCornerRequest().getMechanism())
+                    .isEqualTo(CornerMechanismTypeEnum.FIXED_SHELVES);
+        }
+
+        @Test
+        @DisplayName("Should set coveredWithCounterTop to false for upper cabinet")
+        void shouldSetCoveredWithCounterTopFalseForUpper() {
+            CabinetRequest request = createTypeAUpperRequest(
+                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isCoveredWithCounterTop()).isFalse();
+        }
+    }
+
+    // ==================== TYPE B BLIND CABINET ====================
+
+    @Nested
+    @DisplayName("Type B blind cabinet configuration")
+    class TypeBConfigTests {
+
+        @Test
+        @DisplayName("Should set CabinetType to CORNER_BLIND for BLIND_CORNER")
+        void shouldSetCabinetTypeToCornerBlindForBlindCorner() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.CORNER_BLIND);
+        }
+
+        @Test
+        @DisplayName("Should set CabinetType to CORNER_BLIND for MAGIC_CORNER")
+        void shouldSetCabinetTypeToCornerBlindForMagicCorner() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.MAGIC_CORNER, null, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.CORNER_BLIND);
+        }
+
+        @Test
+        @DisplayName("Should set CabinetType to CORNER_BLIND for LE_MANS")
+        void shouldSetCabinetTypeToCornerBlindForLeMans() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.LE_MANS, null, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.CORNER_BLIND);
+        }
+
+        @Test
+        @DisplayName("Should set FrontType to CORNER_BLIND for Type B")
+        void shouldSetFrontTypeToCornerBlind() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_BLIND);
+        }
+
+        @Test
+        @DisplayName("Should set depth to 510mm for Type B")
+        void shouldSetDepthTo510ForTypeB() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getDepth()).isEqualTo(510);
+        }
+
+        @Test
+        @DisplayName("Should set coveredWithCounterTop to true for Type B base")
+        void shouldSetCoveredWithCounterTopTrueForTypeB() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isCoveredWithCounterTop()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should default frontUchylnyWidthMm to 500 when not set")
+        void shouldDefaultFrontUchylnyWidthMmTo500() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCornerRequest().getFrontUchylnyWidthMm()).isEqualTo(500);
+        }
+
+        @Test
+        @DisplayName("Should set 0 shelves for MAGIC_CORNER")
+        void shouldSetZeroShelvesForMagicCorner() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.MAGIC_CORNER, null, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(0);
+        }
+
+        @Test
+        @DisplayName("Should set 0 shelves for LE_MANS")
+        void shouldSetZeroShelvesForLeMans() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.LE_MANS, null, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(0);
+        }
+
+        @Test
+        @DisplayName("Should use provided shelf quantity for BLIND_CORNER")
+        void shouldUseProvidedShelfQuantityForBlindCorner() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 2, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(2);
+        }
+
+        @Test
+        @DisplayName("Should default to 0 shelves for BLIND_CORNER when quantity is null")
+        void shouldDefaultToZeroShelvesForBlindCornerWhenNull() {
+            CabinetRequest request = createTypeBRequest(
+                    1000, CornerMechanismTypeEnum.BLIND_CORNER, null, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isEqualTo(0);
+        }
+    }
+
+    // ==================== MATERIAL SETTINGS ====================
+
+    @Nested
+    @DisplayName("Material settings")
+    class MaterialSettingsTests {
+
+        @Test
+        @DisplayName("Should set box material to CHIPBOARD")
+        void shouldSetBoxMaterialToChipboard() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getMaterialRequest().getBoxMaterial())
+                    .isEqualTo(MaterialCode.BOARD_CHIPBOARD);
+        }
+
+        @Test
+        @DisplayName("Should set box board thickness to 18mm")
+        void shouldSetBoxBoardThicknessTo18() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getMaterialRequest().getBoxBoardThickness()).isEqualTo(18);
+        }
+
+        @Test
+        @DisplayName("Should set front board thickness to 18mm")
+        void shouldSetFrontBoardThicknessTo18() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getMaterialRequest().getFrontBoardThickness()).isEqualTo(18);
+        }
+    }
+
+    // ==================== COMMON SETTINGS ====================
+
+    @Nested
+    @DisplayName("Common settings")
+    class CommonSettingsTests {
+
+        @Test
+        @DisplayName("Should set needBacks to true")
+        void shouldSetNeedBacksToTrue() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isNeedBacks()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should set backInGroove to false")
+        void shouldSetBackInGrooveFalse() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isBackInGroove()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Should set frontExtended to false")
+        void shouldSetFrontExtendedFalse() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isFrontExtended()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Should clear drawerRequest")
+        void shouldClearDrawerRequest() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getDrawerRequest()).isNull();
+        }
+
+        @Test
+        @DisplayName("Should clear segments")
+        void shouldClearSegments() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getSegments()).isNull();
+        }
+
+        @Test
+        @DisplayName("Should return the same request object")
+        void shouldReturnSameRequestObject() {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result).isSameAs(request);
+        }
+    }
+}

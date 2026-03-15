@@ -7,8 +7,9 @@
 -- ============================================
 
 -- 1. Dodaj nowy price_entry dla HDF 3mm WHITE (id generowane automatycznie)
-INSERT INTO price_entry (unit, currency, current_price, source_url, url_selector)
-VALUES ('m2',
+INSERT INTO price_entry (id, unit, currency, current_price, source_url, url_selector)
+VALUES (61,
+        'm2',
         'PLN',
         10.25,
         'https://sklep.forplyt.pl/pl/p/Plyta-HDF-HB0050-Bialy-W10250/1013',
@@ -23,7 +24,7 @@ VALUES ((SELECT id FROM material WHERE code = 'HDF'),
         'WHITE',
         false,
         0.8000,
-        currval('price_entry_id_seq'),
+        61,
         'BOARD_VARIANT.HDF_3_WHITE',
         (SELECT id FROM app_user WHERE role = 'SYSTEM'));
 

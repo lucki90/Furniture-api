@@ -10,7 +10,11 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 
 /**
- * Calculator for cabinet HDF back panel. Creates a single HDF board for the cabinet back.
+ * Calculator for cabinet HDF back panel(s).
+ *
+ * <p>Standard cabinets: creates one HDF panel (back wall A).</p>
+ * <p>L-shaped corner cabinets (isCornerLShaped=true): creates two HDF panels
+ * — one for wall A and one for wall B.</p>
  */
 @Component
 public class BackPanelCalculator implements StructurePartCalculator {
@@ -33,6 +37,7 @@ public class BackPanelCalculator implements StructurePartCalculator {
             return;
         }
 
+        // HDF panel for wall A (all cabinets with backs)
         context.addBoard(BoardDto.builder()
                 .quantity(1)
                 .sideX(hdfHeight)
@@ -42,5 +47,21 @@ public class BackPanelCalculator implements StructurePartCalculator {
                 .material(MaterialCode.BOARD_HDF)
                 .boardName(HDF_NAME.name())
                 .build());
+
+        // HDF panel for wall B — L-shaped corner cabinets only
+        if (calculator.isCornerLShaped()) {
+            int wallBWidth = calculator.backWidthHDFWallB(cabinetRequest);
+            if (wallBWidth > 0) {
+                context.addBoard(BoardDto.builder()
+                        .quantity(1)
+                        .sideX(hdfHeight)
+                        .sideY(wallBWidth)
+                        .boardThickness(calculator.hdfThickness())
+                        .color(DEFAULT_HDF_COLOR)
+                        .material(MaterialCode.BOARD_HDF)
+                        .boardName(HDF_NAME.name())
+                        .build());
+            }
+        }
     }
 }

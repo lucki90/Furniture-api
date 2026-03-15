@@ -43,7 +43,13 @@ public enum CornerMechanismTypeEnum {
     /**
      * Brak mechanizmu - pusta szafka. Dla szafki dolnej i górnej.
      */
-    NONE;
+    NONE,
+
+    /**
+     * Ślepa szafka narożna (blind corner) — prostokątna szafka z frontem uchylnym + frontem ślepym.
+     * Głębokość 510mm. Tylko dla szafki dolnej.
+     */
+    BLIND_CORNER;
 
     /**
      * Checks if this mechanism is allowed for upper (hanging) corner cabinets. Only FIXED_SHELVES and NONE are allowed
@@ -61,6 +67,26 @@ public enum CornerMechanismTypeEnum {
      * @return true if shelf quantity should be specified
      */
     public boolean requiresShelfConfiguration() {
-        return this == FIXED_SHELVES;
+        return this == FIXED_SHELVES || this == BLIND_CORNER;
+    }
+
+    /**
+     * Checks if this mechanism results in a rectangular (Type B) cabinet rather than L-shaped.
+     * Type B cabinets: BLIND_CORNER, MAGIC_CORNER, LE_MANS — all have fixed depth 510mm.
+     *
+     * @return true if mechanism is for rectangular (blind) corner cabinet
+     */
+    public boolean isBlindType() {
+        return this == BLIND_CORNER || this == MAGIC_CORNER || this == LE_MANS;
+    }
+
+    /**
+     * Checks if this mechanism results in an L-shaped cabinet (Type A).
+     * Type A cabinets: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360 — L-shape with depth 560mm.
+     *
+     * @return true if mechanism is for L-shaped corner cabinet
+     */
+    public boolean isLShapedType() {
+        return !isBlindType();
     }
 }

@@ -20,7 +20,8 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
  *   <li>{@link WreathCalculator} - for wreath boards (top/bottom)</li>
  *   <li>{@link ShelfCalculator} - for shelf boards and supports</li>
  *   <li>{@link SegmentCalculator} - for segmented cabinets (dividers, segment shelves)</li>
- *   <li>{@link BackPanelCalculator} - for HDF back panel</li>
+ *   <li>{@link BackPanelCalculator} - for HDF back panel(s)</li>
+ *   <li>{@link CornerPanelCalculator} - for corner structural panel (L-shaped corner cabinets only)</li>
  *   <li>{@link HoodScreenCalculator} - for internal hood screen panel (UPPER_HOOD only)</li>
  * </ul>
  */
@@ -34,6 +35,7 @@ public class CabinetStructureCalculator {
     private final ShelfCalculator shelfCalculator;
     private final SegmentCalculator segmentCalculator;
     private final BackPanelCalculator backPanelCalculator;
+    private final CornerPanelCalculator cornerPanelCalculator;
     private final HoodScreenCalculator hoodScreenCalculator;
 
     /**
@@ -59,6 +61,7 @@ public class CabinetStructureCalculator {
         }
 
         backPanelCalculator.calculate(context);
+        cornerPanelCalculator.calculate(context);
         hoodScreenCalculator.calculate(context);
     }
 

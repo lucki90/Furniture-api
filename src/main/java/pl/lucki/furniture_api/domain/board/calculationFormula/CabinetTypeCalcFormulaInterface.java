@@ -112,4 +112,99 @@ public interface CabinetTypeCalcFormulaInterface {
     default boolean includeWreaths() {
         return true;
     }
+
+    // ==================== CORNER CABINET FLAGS ====================
+
+    /**
+     * Whether this formula produces an L-shaped (Type A) corner cabinet.
+     * Type A: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360 — two widths, two HDF backs, L-wreaths.
+     * Default: false (overridden in CornerCabinetTypeCalcFormula).
+     */
+    default boolean isCornerLShaped() {
+        return false;
+    }
+
+    /**
+     * Whether this formula produces a rectangular (Type B) blind corner cabinet.
+     * Type B: BLIND_CORNER, MAGIC_CORNER, LE_MANS — one width, fixed depth 510mm, active front + blind panel.
+     * Default: false (overridden in CornerBlindCabinetCalcFormula).
+     */
+    default boolean isCornerBlind() {
+        return false;
+    }
+
+    // ==================== CORNER L-SHAPED WREATH / SHELF PARTS ====================
+
+    /**
+     * Width of the bottom wreath board for arm A (main wall) of an L-shaped corner cabinet.
+     * For L-shaped: widthA - boxBoardThickness.
+     * Default: wreathWidth(request) — used for non-corner cabinets (single wreath board).
+     */
+    default int wreathWidthPartA(CabinetRequest request) {
+        return wreathWidth(request);
+    }
+
+    /**
+     * Width of the bottom wreath board for arm B (side wall) of an L-shaped corner cabinet.
+     * For L-shaped: widthB - depth.
+     * Default: 0 — indicates no second wreath board (non-corner cabinets).
+     */
+    default int wreathWidthPartB(CabinetRequest request) {
+        return 0;
+    }
+
+    /**
+     * Width of the shelf board for arm A of an L-shaped corner cabinet.
+     * Default: shelfWidth(request).
+     */
+    default int shelfWidthPartA(CabinetRequest request) {
+        return shelfWidth(request);
+    }
+
+    /**
+     * Width of the shelf board for arm B of an L-shaped corner cabinet.
+     * Default: 0 — indicates no second shelf board (non-corner cabinets).
+     */
+    default int shelfWidthPartB(CabinetRequest request) {
+        return 0;
+    }
+
+    // ==================== CORNER HDF / STRUCTURAL ====================
+
+    /**
+     * Width of the HDF back panel for wall B of an L-shaped corner cabinet.
+     * For L-shaped: widthB - depth - boxBoardThickness + veneerThickness.
+     * Default: 0 — no second HDF back (non-L-shaped cabinets).
+     */
+    default int backWidthHDFWallB(CabinetRequest request) {
+        return 0;
+    }
+
+    /**
+     * Width of the corner structural panel (ścianka narożna) inside an L-shaped corner cabinet.
+     * Mounted at the inner corner for structural rigidity.
+     * Default: 0 — no corner panel (non-L-shaped cabinets).
+     */
+    default int cornerPanelWidthMm() {
+        return 0;
+    }
+
+    // ==================== CORNER BLIND (TYPE B) FRONTS ====================
+
+    /**
+     * Width of the top wreath strip in mm. Used when cabinet is covered with a countertop.
+     * Standard: 80mm. Blind corner (Type B): 100mm.
+     */
+    default int topStripWidthMm() {
+        return 80;
+    }
+
+    /**
+     * Width of the blind panel (front ślepy) for Type B corner cabinet.
+     * Blind panel fills the remaining space after the active swing-out front (front uchylny).
+     * Default: 0 — no blind panel (non-Type-B cabinets).
+     */
+    default int blindPanelWidth(CabinetRequest request, int veneerCount) {
+        return 0;
+    }
 }

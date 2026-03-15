@@ -15,6 +15,11 @@ import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogS
 
 /**
  * Calculator for cabinet shelves. Creates shelf boards and shelf support components.
+ *
+ * <p>For L-shaped corner cabinets (isCornerLShaped=true): creates 2 boards per shelf
+ * (Part A + Part B), using shelfWidthPartA() and shelfWidthPartB().</p>
+ *
+ * <p>For all other cabinets: creates 1 board per shelf using shelfWidth().</p>
  */
 @Component
 @RequiredArgsConstructor
@@ -39,7 +44,6 @@ public class ShelfCalculator implements StructurePartCalculator {
     }
 
     private void addShelfSupports(BoardCalculationContext context, int shelfQuantity) {
-
         context.addComponent(ShelfSupportComponent.builder()
                 .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
                 .model(SHELF_SUPPORT_MODEL_STANDARD)
@@ -49,8 +53,21 @@ public class ShelfCalculator implements StructurePartCalculator {
     }
 
     private void addShelfBoards(BoardCalculationContext context, int shelfQuantity) {
-        CabinetRequest cabinetRequest = context.cabinetRequest();
         CabinetTypeCalcFormulaInterface calculator = context.boardCalculator();
+
+        if (calculator.isCornerLShaped()) {
+            addCornerLShapedShelfBoards(context, shelfQuantity, calculator);
+        } else {
+            addStandardShelfBoards(context, shelfQuantity, calculator);
+        }
+    }
+
+    /**
+     * Adds standard shelf boards: 1 board per shelf.
+     */
+    private void addStandardShelfBoards(BoardCalculationContext context, int shelfQuantity,
+            CabinetTypeCalcFormulaInterface calculator) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
         MaterialRequest m = cabinetRequest.getMaterialRequest();
 
         int shelfWidth = calculator.shelfWidth(cabinetRequest);
@@ -72,10 +89,52 @@ public class ShelfCalculator implements StructurePartCalculator {
         }
     }
 
+    /**
+     * Adds L-shaped corner shelf boards: 2 boards per shelf (Part A + Part B).
+     * Each shelf is composed of two rectangular plates forming an L-shape together.
+     */
+    private void addCornerLShapedShelfBoards(BoardCalculationContext context, int shelfQuantity,
+            CabinetTypeCalcFormulaInterface calculator) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        MaterialRequest m = cabinetRequest.getMaterialRequest();
+
+        int shelfDepth = calculator.shelfDepth(cabinetRequest);
+        int shelfWidthA = calculator.shelfWidthPartA(cabinetRequest);
+        int shelfWidthB = calculator.shelfWidthPartB(cabinetRequest);
+
+        for (int i = 0; i < shelfQuantity; i++) {
+            // Part A (main arm shelf)
+            context.addBoard(BoardDto.builder()
+                    .quantity(1)
+                    .veneerY(1)
+                    .veneerX(0)
+                    .sideY(shelfWidthA)
+                    .sideX(shelfDepth)
+                    .boardThickness(m.getBoxBoardThickness())
+                    .color(m.getBoxColor())
+                    .veneerColor(m.getBoxVeneerColor())
+                    .material(m.getBoxMaterial())
+                    .boardName(SHELF_NAME.name())
+                    .build());
+            // Part B (side arm shelf)
+            context.addBoard(BoardDto.builder()
+                    .quantity(1)
+                    .veneerY(1)
+                    .veneerX(0)
+                    .sideY(shelfWidthB)
+                    .sideX(shelfDepth)
+                    .boardThickness(m.getBoxBoardThickness())
+                    .color(m.getBoxColor())
+                    .veneerColor(m.getBoxVeneerColor())
+                    .material(m.getBoxMaterial())
+                    .boardName(SHELF_NAME.name())
+                    .build());
+        }
+    }
+
     private String getTranslationKey(String modelCode) {
         return componentCatalogService.getVariant(ComponentCategoryEnum.SHELF_SUPPORT.name(), modelCode)
                 .map(ComponentCatalogService.ComponentVariantDto::translationKey)
                 .orElse(null);
     }
-
 }

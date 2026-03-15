@@ -32,9 +32,9 @@ public class CornerMechanismComponent extends ComponentDto {
     private int cabinetWidthA;
 
     /**
-     * Width B of the corner cabinet.
+     * Width B of the corner cabinet. Nullable — null for Type B (blind/rectangular) corner cabinets.
      */
-    private int cabinetWidthB;
+    private Integer cabinetWidthB;
 
     @Override
     public ComponentDto copy() {

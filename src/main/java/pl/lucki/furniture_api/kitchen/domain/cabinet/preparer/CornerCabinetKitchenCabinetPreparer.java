@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerOpeningTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
@@ -12,120 +13,177 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
 /**
  * Preparer for corner kitchen cabinet (szafka narożna).
  *
- * <p>This cabinet type features:</p>
+ * <p>Handles two physically distinct cabinet types based on mechanism:</p>
+ *
+ * <p><b>Type A — L-shaped</b> (mechanisms: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360):</p>
  * <ul>
- *   <li>L-shape design connecting two walls</li>
- *   <li>Two widths: widthA (main wall) and widthB (side wall)</li>
- *   <li>Various internal organization mechanisms (Magic Corner, carousel, Le Mans, shelves)</li>
- *   <li>Base version (with countertop) and upper version (hanging)</li>
+ *   <li>Two widths: widthA (main wall) + widthB (side wall)</li>
+ *   <li>Fixed depth: 560mm</li>
+ *   <li>CabinetTypeEnum.CORNER → CornerCabinetTypeCalcFormula</li>
+ *   <li>Front: TWO_DOORS (default) or CORNER_BIFOLD (harmonijka)</li>
+ *   <li>Shelves: 0–4 for FIXED_SHELVES, 0 for carousel mechanisms</li>
  * </ul>
  *
- * <p>Użytkownik podaje wysokość korpusu bezpośrednio — nie odejmujemy cokołu ani blatu.</p>
+ * <p><b>Type B — Rectangular/Blind</b> (mechanisms: BLIND_CORNER, MAGIC_CORNER, LE_MANS):</p>
+ * <ul>
+ *   <li>One width: widthA only (800–1200mm)</li>
+ *   <li>Fixed depth: 510mm</li>
+ *   <li>CabinetTypeEnum.CORNER_BLIND → CornerBlindCabinetCalcFormula</li>
+ *   <li>Front: CORNER_BLIND (active front uchylny + blind panel)</li>
+ *   <li>Shelves: 0–2 for BLIND_CORNER, 0 for MAGIC_CORNER/LE_MANS</li>
+ * </ul>
  */
 @Service
 @RequiredArgsConstructor
 public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer {
 
-    private static final int DEFAULT_SHELF_QUANTITY = 2;
+    private static final int DEFAULT_SHELF_QUANTITY_TYPE_A = 2;
+    private static final int DEFAULT_SHELF_QUANTITY_TYPE_B = 0;
+    private static final int BASE_DEPTH_TYPE_A = 560;
+    private static final int BASE_DEPTH_TYPE_B = 510;
+    private static final int DEFAULT_FRONT_UCHYLNY_WIDTH_MM = 500;
 
     @Override
     public CabinetRequest prepare(CabinetRequest cabinetRequest) {
         CornerCabinetRequest cornerRequest = cabinetRequest.getCornerRequest();
 
         if (cornerRequest == null) {
-            // Should not happen if validator runs first, but be defensive
             cornerRequest = CornerCabinetRequest.builder()
                     .widthA(900)
                     .widthB(900)
                     .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
-                    .shelfQuantity(DEFAULT_SHELF_QUANTITY)
+                    .shelfQuantity(DEFAULT_SHELF_QUANTITY_TYPE_A)
                     .upperCabinet(false)
+                    .cornerOpeningType(CornerOpeningTypeEnum.TWO_DOORS)
                     .build();
             cabinetRequest.setCornerRequest(cornerRequest);
         }
 
-        // Set cabinet type to CORNER (will use CornerCabinetTypeCalcFormula)
-        cabinetRequest.setCabinetType(CabinetTypeEnum.CORNER);
-
-        // Set width to widthA for compatibility (the main dimension for calculations)
-        cabinetRequest.setWidth(cornerRequest.getWidthA());
-
-        if (cornerRequest.isUpperCabinet()) {
-            prepareUpperCabinet(cabinetRequest, cornerRequest);
-        } else {
-            prepareBaseCabinet(cabinetRequest);
-        }
-
-        // Prepare default mechanism if not set
+        // Default mechanism
         if (cornerRequest.getMechanism() == null) {
             cornerRequest.setMechanism(CornerMechanismTypeEnum.FIXED_SHELVES);
         }
 
-        // Set default shelf quantity for FIXED_SHELVES
-        if (cornerRequest.getMechanism() == CornerMechanismTypeEnum.FIXED_SHELVES
-                && cornerRequest.getShelfQuantity() == null) {
-            cornerRequest.setShelfQuantity(DEFAULT_SHELF_QUANTITY);
+        // Default opening type for Type A
+        if (cornerRequest.getCornerOpeningType() == null) {
+            cornerRequest.setCornerOpeningType(CornerOpeningTypeEnum.TWO_DOORS);
         }
+
+        // Set width from widthA (common field for all corner cabinets)
+        cabinetRequest.setWidth(cornerRequest.getWidthA());
 
         // Material settings
         cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
         cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
         cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
 
-        // Corner cabinet always has TWO_DOORS front (one for each wall)
-        cabinetRequest.setFrontType(FrontTypeEnum.TWO_DOORS);
-
         // Back is needed
         cabinetRequest.setNeedBacks(true);
         cabinetRequest.setBackInGroove(false);
         cabinetRequest.setFrontExtended(false);
 
-        // No drawers for corner cabinet
+        // No drawers or segments
         cabinetRequest.setDrawerRequest(null);
-
-        // No segments for corner cabinet
         cabinetRequest.setSegments(null);
 
-        // Set shelf quantity from corner request
-        if (cornerRequest.getMechanism() == CornerMechanismTypeEnum.FIXED_SHELVES) {
-            cabinetRequest.setShelfQuantity(cornerRequest.getShelfQuantity() != null
-                    ? cornerRequest.getShelfQuantity()
-                    : DEFAULT_SHELF_QUANTITY);
+        // Route to Type A or Type B based on mechanism
+        CornerMechanismTypeEnum mechanism = cornerRequest.getMechanism();
+        if (mechanism.isBlindType()) {
+            prepareTypeB(cabinetRequest, cornerRequest);
         } else {
-            // Mechanisms like Magic Corner, carousel have their own internal structure
-            cabinetRequest.setShelfQuantity(0);
+            if (cornerRequest.isUpperCabinet()) {
+                prepareTypeAUpperCabinet(cabinetRequest, cornerRequest);
+            } else {
+                prepareTypeABaseCabinet(cabinetRequest, cornerRequest);
+            }
         }
 
         return cabinetRequest;
     }
 
-    private void prepareBaseCabinet(CabinetRequest cabinetRequest) {
-        // Base cabinet settings
+    // ==================== TYPE A (L-SHAPED) ====================
+
+    private void prepareTypeABaseCabinet(CabinetRequest cabinetRequest, CornerCabinetRequest cornerRequest) {
+        cabinetRequest.setCabinetType(CabinetTypeEnum.CORNER);
+        cabinetRequest.setDepth(BASE_DEPTH_TYPE_A);
         cabinetRequest.setCoveredWithCounterTop(true);
         cabinetRequest.setStandingOnFeet(true);
         cabinetRequest.setHanging(false);
         cabinetRequest.setHangingOnRail(false);
 
-        // Fixed depth for base corner cabinet
-        cabinetRequest.setDepth(560);
+        // Front type: TWO_DOORS or CORNER_BIFOLD
+        cabinetRequest.setFrontType(resolveLShapedFrontType(cornerRequest));
 
-        // Uzytkownik podaje wysokosc korpusu bezposrednio — nie odejmujemy cokolu ani blatu.
+        // Shelf quantity
+        cabinetRequest.setShelfQuantity(resolveTypeAShelfQuantity(cornerRequest));
     }
 
-    private void prepareUpperCabinet(CabinetRequest cabinetRequest, CornerCabinetRequest cornerRequest) {
-        // Upper cabinet settings
+    private void prepareTypeAUpperCabinet(CabinetRequest cabinetRequest, CornerCabinetRequest cornerRequest) {
+        cabinetRequest.setCabinetType(CabinetTypeEnum.CORNER);
         cabinetRequest.setCoveredWithCounterTop(false);
         cabinetRequest.setStandingOnFeet(false);
         cabinetRequest.setHanging(true);
         cabinetRequest.setHangingOnRail(true);
 
         // Ensure mechanism is allowed for upper cabinet
-        if (cornerRequest.getMechanism() != null &&
-                !cornerRequest.getMechanism().isAllowedForUpperCabinet()) {
+        if (!cornerRequest.getMechanism().isAllowedForUpperCabinet()) {
             cornerRequest.setMechanism(CornerMechanismTypeEnum.FIXED_SHELVES);
         }
 
-        // Upper cabinet keeps original height (no adjustment needed for hanging)
-        // Depth is typically smaller for upper cabinets (300-350mm)
+        // Front type: TWO_DOORS, CORNER_BIFOLD, or ONE_DOOR (BLIND opening — arm B without front)
+        cabinetRequest.setFrontType(resolveLShapedFrontType(cornerRequest));
+
+        // Shelf quantity
+        cabinetRequest.setShelfQuantity(resolveTypeAShelfQuantity(cornerRequest));
+    }
+
+    private FrontTypeEnum resolveLShapedFrontType(CornerCabinetRequest cornerRequest) {
+        CornerOpeningTypeEnum openingType = cornerRequest.getCornerOpeningType();
+        if (openingType == CornerOpeningTypeEnum.BIFOLD) {
+            return FrontTypeEnum.CORNER_BIFOLD;
+        }
+        if (openingType == CornerOpeningTypeEnum.BLIND) {
+            // One door on arm A only — arm B has no front (hidden by adjacent cabinet or wall).
+            return FrontTypeEnum.ONE_DOOR;
+        }
+        return FrontTypeEnum.TWO_DOORS;
+    }
+
+    private int resolveTypeAShelfQuantity(CornerCabinetRequest cornerRequest) {
+        if (cornerRequest.getMechanism() == CornerMechanismTypeEnum.FIXED_SHELVES) {
+            return cornerRequest.getShelfQuantity() != null
+                    ? cornerRequest.getShelfQuantity()
+                    : DEFAULT_SHELF_QUANTITY_TYPE_A;
+        }
+        // CAROUSEL_*, NONE: no shelves (mechanism provides internal storage)
+        return 0;
+    }
+
+    // ==================== TYPE B (BLIND/RECTANGULAR) ====================
+
+    private void prepareTypeB(CabinetRequest cabinetRequest, CornerCabinetRequest cornerRequest) {
+        cabinetRequest.setCabinetType(CabinetTypeEnum.CORNER_BLIND);
+        cabinetRequest.setFrontType(FrontTypeEnum.CORNER_BLIND);
+        cabinetRequest.setDepth(BASE_DEPTH_TYPE_B);
+        cabinetRequest.setCoveredWithCounterTop(true);
+        cabinetRequest.setStandingOnFeet(true);
+        cabinetRequest.setHanging(false);
+        cabinetRequest.setHangingOnRail(false);
+
+        // Default frontUchylnyWidthMm if not set
+        if (cornerRequest.getFrontUchylnyWidthMm() == null || cornerRequest.getFrontUchylnyWidthMm() <= 0) {
+            cornerRequest.setFrontUchylnyWidthMm(DEFAULT_FRONT_UCHYLNY_WIDTH_MM);
+        }
+
+        // Shelf quantity: MAGIC_CORNER and LE_MANS have their own mechanisms — no shelves
+        CornerMechanismTypeEnum mechanism = cornerRequest.getMechanism();
+        if (mechanism == CornerMechanismTypeEnum.MAGIC_CORNER || mechanism == CornerMechanismTypeEnum.LE_MANS) {
+            cabinetRequest.setShelfQuantity(0);
+        } else {
+            // BLIND_CORNER: 0–2 shelves (user configures)
+            cabinetRequest.setShelfQuantity(cornerRequest.getShelfQuantity() != null
+                    ? cornerRequest.getShelfQuantity()
+                    : DEFAULT_SHELF_QUANTITY_TYPE_B);
+        }
     }
 }

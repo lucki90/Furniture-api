@@ -14,5 +14,8 @@ public enum BoardNameEnum {
     HDF_NAME,
     SEGMENT_DIVIDER_NAME,  // Przegroda pozioma między segmentami
     SINK_APRON,           // Blenda zlewu — fałszywy front maskujący górę szafki zlewowej
-    HOOD_SCREEN           // Blenda okapu — poziomy panel wewnętrzny maskujący mechanizm okapu
+    HOOD_SCREEN,          // Blenda okapu — poziomy panel wewnętrzny maskujący mechanizm okapu
+    CORNER_PANEL,         // Ścianka narożna — pionowy panel strukturalny w wewnętrznym rogu szafki L-kształt
+    BLIND_PANEL,          // Front ślepy — nieruchomy panel wypełniający boczną część szafki ślepej (Type B)
+    BIFOLD_INNER_FRONT    // Skrzydło wewnętrzne harmonijki (bifold) — łączone z zewnętrznym zawiasem 170°
 }

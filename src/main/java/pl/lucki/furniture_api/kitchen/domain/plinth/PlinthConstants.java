@@ -50,6 +50,12 @@ public final class PlinthConstants {
     public static final int FEET_PER_CABINET = 4;
 
     /**
+     * Liczba nóżek na szafkę narożną (L-kształt).
+     * 4 nóżki na obwodzie + 2 przy wewnętrznym narożniku = 6 łącznie.
+     */
+    public static final int FEET_PER_CORNER_CABINET = 6;
+
+    /**
      * Klucz tłumaczenia dla komunikatu o podziale cokołu.
      */
     public static final String SPLIT_NOTICE_MAX_LENGTH = "plinth.notice.split_max_length";

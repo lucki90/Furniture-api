@@ -85,12 +85,17 @@ public class PlinthCalculationService {
         List<ComponentDto> components = calculateComponents(cabinetsWithPlinth, segments, config);
 
         // Oblicz ilości (bez zmywarek — mają własne nóżki i nie potrzebują uchwytów)
-        long cabinetsForFeetCount = cabinetsWithPlinth.stream()
+        List<ProjectCabinetRequest> cabinetsForFeet = cabinetsWithPlinth.stream()
                 .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
                         && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING)
-                .count();
-        int totalFeetCount = (int) cabinetsForFeetCount * FEET_PER_CABINET;
-        int totalMountingClipCount = (int) cabinetsForFeetCount * CLIPS_PER_CABINET;
+                .toList();
+        // Szafka narożna wymaga 6 nóżek (L-kształt), pozostałe — 4
+        int totalFeetCount = cabinetsForFeet.stream()
+                .mapToInt(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
+                        ? PlinthConstants.FEET_PER_CORNER_CABINET
+                        : FEET_PER_CABINET)
+                .sum();
+        int totalMountingClipCount = (int) cabinetsForFeet.size() * CLIPS_PER_CABINET;
 
         // Oblicz koszty
         BigDecimal totalMaterialCost = segments.stream()
@@ -367,8 +372,12 @@ public class PlinthCalculationService {
                         && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING)
                 .toList();
 
-        // Nóżki - 4 na każdą szafkę (bez zmywarek)
-        int feetCount = cabinetsForComponents.size() * FEET_PER_CABINET;
+        // Nóżki - 4 na każdą szafkę, 6 na szafkę narożną (bez zmywarek)
+        int feetCount = cabinetsForComponents.stream()
+                .mapToInt(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
+                        ? PlinthConstants.FEET_PER_CORNER_CABINET
+                        : FEET_PER_CABINET)
+                .sum();
         if (feetCount > 0) {
             StandardComponentDto feet = StandardComponentDto.builder()
                     .category(ComponentCategoryEnum.FEET.name())

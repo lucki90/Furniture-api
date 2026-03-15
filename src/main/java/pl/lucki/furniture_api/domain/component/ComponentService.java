@@ -48,7 +48,20 @@ public class ComponentService {
 
     private static final int MM_IN_METER = 1000;
     private static final int HANGERS_QTY = 2;
+    /**
+     * Upper corner cabinet (L-shaped) needs 4 hangers — 2 per arm, each arm mounts to a separate wall.
+     *
+     * TODO [do potwierdzenia z montażystą]:
+     *   Czy szafka narożna wisząca z typem otwarcia BLIND (CornerOpeningType.BLIND) wymaga 4 zawieszek?
+     *   - Tak (4): ramię B montowane do ściany nawet bez frontu → pełne 2+2 zawieszki dla stabilności.
+     *   - Być może 2–3: jeśli ramię B jest w martwym narożniku i opiera się o ścianę bez montażu na szynie.
+     *   Aktualna logika: BLIND = 4 zawieszki (tak samo jak TWO_DOORS/BIFOLD).
+     *   Zmień stałą lub dodaj warunek jeśli montaż BLIND wymaga mniej zawieszek.
+     */
+    private static final int HANGERS_QTY_CORNER = 4;
     private static final int FEET_QTY = 4;
+    /** Corner cabinet (L-shaped) requires extra foot at the inner corner = 6 total. */
+    private static final int FEET_QTY_CORNER = 6;
     private static final String DASH = "_";
     private static final int LENGTH_SCALE = 2; // 2 miejsca po przecinku dla metrów
     private static final RoundingMode ROUND_HALF_UP = RoundingMode.HALF_UP;
@@ -56,6 +69,9 @@ public class ComponentService {
 
     // Component model codes - match component_variant.model_code in database
     private static final String HINGE_MODEL_BLUM_STANDARD_QUIET = "BLUM_STANDARD_QUIET";
+    /** Bifold hinge (170°) connecting inner panel to outer panel of BIFOLD corner cabinet. Fixed qty = 2 per pair. */
+    private static final String HINGE_MODEL_BLUM_BIFOLD_170 = "BLUM_BIFOLD_170";
+    private static final int BIFOLD_HINGE_QTY = 2;
     private static final String HANGER_MODEL_BLUM_STANDARD = "BLUM_STANDARD";
     private static final String FEET_MODEL_KITCHEN_STANDARD = "KITCHEN_STANDARD";
 
@@ -108,11 +124,14 @@ public class ComponentService {
         if (!cabinetRequest.isHanging()) {
             return;
         }
+        // Narożna szafka wisząca (L-kształt): 4 zawieszki — 2 na każde ramię (każde ramię montowane do osobnej ściany)
+        boolean isCorner = CabinetTypeEnum.CORNER.equals(cabinetRequest.getCabinetType());
+        int qty = isCorner ? HANGERS_QTY_CORNER : HANGERS_QTY;
         componentList.add(HangerComponent.builder()
                 .category(ComponentCategoryEnum.HANGER.name())
                 .model(HANGER_MODEL_BLUM_STANDARD)
                 .translationKey(getTranslationKey(ComponentCategoryEnum.HANGER.name(), HANGER_MODEL_BLUM_STANDARD))
-                .quantity(HANGERS_QTY)
+                .quantity(qty)
                 .build());
     }
 
@@ -124,17 +143,28 @@ public class ComponentService {
         if (cabinetRequest.isHanging() || !cabinetRequest.isStandingOnFeet()) {
             return;
         }
+        // Szafka narożna (L-kształt): 6 nóżek — 4 na obwodzie + 2 przy wewnętrznym narożniku
+        boolean isCorner = CabinetTypeEnum.CORNER.equals(cabinetRequest.getCabinetType())
+                || CabinetTypeEnum.CORNER_BLIND.equals(cabinetRequest.getCabinetType());
+        int feetQty = isCorner ? FEET_QTY_CORNER : FEET_QTY;
         componentList.add(FeetComponent.builder()
                 .category(ComponentCategoryEnum.FEET.name())
                 .model(FEET_MODEL_KITCHEN_STANDARD)
                 .translationKey(getTranslationKey(ComponentCategoryEnum.FEET.name(), FEET_MODEL_KITCHEN_STANDARD))
-                .quantity(FEET_QTY)
+                .quantity(feetQty)
                 .build());
     }
 
     /**
      * Calculates corner cabinet mechanism component (Magic Corner, carousel, Le Mans, etc.). Only applicable when
-     * cornerRequest is present and mechanism is not FIXED_SHELVES or NONE.
+     * cornerRequest is present and mechanism requires a purchasable fitting.
+     *
+     * <p>No component generated for:
+     * <ul>
+     *   <li>FIXED_SHELVES — regular shelves, no fitting needed</li>
+     *   <li>NONE — kept for backward compatibility, same as FIXED_SHELVES</li>
+     *   <li>BLIND_CORNER — swing-out door on standard hinges, no special fitting</li>
+     * </ul>
      */
     private void calculateCornerMechanism(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
         CornerCabinetRequest cornerRequest = cabinetRequest.getCornerRequest();
@@ -144,8 +174,9 @@ public class ComponentService {
 
         CornerMechanismTypeEnum mechanism = cornerRequest.getMechanism();
         if (mechanism == null || mechanism == CornerMechanismTypeEnum.FIXED_SHELVES
-                || mechanism == CornerMechanismTypeEnum.NONE) {
-            // No special mechanism to add - shelves are calculated as regular boards
+                || mechanism == CornerMechanismTypeEnum.NONE
+                || mechanism == CornerMechanismTypeEnum.BLIND_CORNER) {
+            // No special mechanism to add - no purchasable fitting required
             return;
         }
 
@@ -239,9 +270,19 @@ public class ComponentService {
             return;
         }
         boolean upwards = UPWARDS.equals(cabinetRequest.getFrontType());
+        // Outer fronts — standard hinges (110°)
         boardSet.stream()
                 .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.name()))
                 .forEach(boardDto -> componentList.add(buildHingeComponent(cabinetRequest, boardDto, upwards)));
+        // Bifold inner panels — bifold hinges (170°), fixed 2 per panel
+        boardSet.stream()
+                .filter(board -> board.getBoardName().equals(BoardNameEnum.BIFOLD_INNER_FRONT.name()))
+                .forEach(boardDto -> componentList.add(HingeComponent.builder()
+                        .category(ComponentCategoryEnum.HINGE.name())
+                        .model(HINGE_MODEL_BLUM_BIFOLD_170)
+                        .translationKey(getTranslationKey(ComponentCategoryEnum.HINGE.name(), HINGE_MODEL_BLUM_BIFOLD_170))
+                        .quantity(BIFOLD_HINGE_QTY)
+                        .build()));
     }
 
     private HingeComponent buildHingeComponent(CabinetRequest cabinetRequest, BoardDto boardDto, boolean upwards) {

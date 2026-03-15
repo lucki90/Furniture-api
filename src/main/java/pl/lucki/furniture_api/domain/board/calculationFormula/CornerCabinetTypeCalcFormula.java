@@ -5,37 +5,57 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 
 /**
- * Calculation formula for Corner cabinet type (L-shape).
+ * Calculation formula for Corner cabinet type — L-shaped (Type A).
  *
- * <p>Corner cabinets have special geometry:</p>
+ * <p>Type A corner cabinets have L-shaped geometry with two arms:</p>
  * <ul>
  *   <li>Two widths: widthA (main wall) and widthB (side wall)</li>
- *   <li>Two sides (external, one for each wall)</li>
- *   <li>L-shaped top and bottom wreaths</li>
- *   <li>L-shaped shelves (if using fixed shelves)</li>
- *   <li>Two backs (one for each wall)</li>
- *   <li>Two doors (one for each wall opening)</li>
+ *   <li>Two side panels (one per arm, same depth)</li>
+ *   <li>Two-part bottom wreath (L-shaped from 2 rectangular plates):
+ *     <ul>
+ *       <li>Part A: (widthA - T) × wreathDepth</li>
+ *       <li>Part B: (widthB - depth) × wreathDepth</li>
+ *     </ul>
+ *   </li>
+ *   <li>4 top wreath strips when covered with countertop (2 per arm × 80mm)</li>
+ *   <li>Two-part shelves (2 rectangular plates per shelf, same proportions as wreaths)</li>
+ *   <li>Two HDF back panels (one per arm)</li>
+ *   <li>Corner structural panel (ścianka narożna) 100mm at inner corner</li>
  * </ul>
+ *
+ * <p>Mechanisms: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360.</p>
  *
  * <p>Note: For corner cabinets, 'width' in CabinetRequest refers to widthA.
  * WidthB is stored in CornerCabinetRequest.</p>
  */
-//TODO to jest wstepny kalkulator naroznej szafki - nalezy go doprcowac, uwzglednic rozne rodzaje szafek narozych.
-
 @NoArgsConstructor
 public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula {
 
+    private static final int CORNER_PANEL_WIDTH_MM = 100;
+
     /**
      * Gets widthB from corner request, falls back to widthA if not available.
+     * widthB is Integer (nullable for Type B blind corners), but this formula
+     * is only used for Type A (CabinetTypeEnum.CORNER) where widthB is always set.
      */
     private int getWidthB(CabinetRequest request) {
         CornerCabinetRequest cornerRequest = request.getCornerRequest();
         if (cornerRequest != null) {
-            return cornerRequest.getWidthB();
+            Integer widthB = cornerRequest.getWidthB();
+            return widthB != null ? widthB : request.getWidth();
         }
         // Fallback to square corner if no corner request
         return request.getWidth();
     }
+
+    // ==================== TYPE FLAGS ====================
+
+    @Override
+    public boolean isCornerLShaped() {
+        return true;
+    }
+
+    // ==================== SIDE DIMENSIONS ====================
 
     @Override
     public int sideDepth(CabinetRequest request) {
@@ -50,6 +70,8 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
         }
         return boardDepth;
     }
+
+    // ==================== WREATH DIMENSIONS ====================
 
     @Override
     public int wreathDepth(CabinetRequest request) {
@@ -69,20 +91,34 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Calculates the total width of L-shaped wreath/bottom. This is the combined width: widthA + widthB - depth (corner
-     * overlap).
+     * For L-shaped corner: width of bottom wreath arm A = widthA - T.
+     * This is Part A of the two-piece L-shaped bottom wreath.
+     */
+    @Override
+    public int wreathWidthPartA(CabinetRequest request) {
+        return request.getWidth() - request.getMaterialRequest().getBoxBoardThickness();
+    }
+
+    /**
+     * For L-shaped corner: width of bottom wreath arm B = widthB - depth.
+     * This is Part B of the two-piece L-shaped bottom wreath.
+     */
+    @Override
+    public int wreathWidthPartB(CabinetRequest request) {
+        return getWidthB(request) - request.getDepth();
+    }
+
+    /**
+     * Combined wreath width (for backward compatibility). Not used directly in L-shaped calculations
+     * (WreathCalculator branches to wreathWidthPartA/B for isCornerLShaped=true).
+     * Returns Part A width as representative value.
      */
     @Override
     public int wreathWidth(CabinetRequest request) {
-        int widthA = request.getWidth();
-        int widthB = getWidthB(request);
-        int depth = request.getDepth();
-        int thickness = request.getMaterialRequest().getBoxBoardThickness();
-
-        // L-shape total width: widthA + widthB - depth (for the corner overlap)
-        // Minus 2x thickness for the side boards
-        return widthA + widthB - depth - (2 * thickness);
+        return wreathWidthPartA(request);
     }
+
+    // ==================== SHELF DIMENSIONS ====================
 
     @Override
     public int shelfDepth(CabinetRequest request) {
@@ -90,12 +126,30 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * L-shaped shelf width - same as wreath width.
+     * For L-shaped corner: shelf Part A width = wreathWidthPartA (no cutout for corner shelves).
+     */
+    @Override
+    public int shelfWidthPartA(CabinetRequest request) {
+        return wreathWidthPartA(request);
+    }
+
+    /**
+     * For L-shaped corner: shelf Part B width = wreathWidthPartB (no cutout for corner shelves).
+     */
+    @Override
+    public int shelfWidthPartB(CabinetRequest request) {
+        return wreathWidthPartB(request);
+    }
+
+    /**
+     * Combined shelf width (not used directly — ShelfCalculator branches for isCornerLShaped).
      */
     @Override
     public int shelfWidth(CabinetRequest request) {
-        return wreathWidth(request);
+        return wreathWidthPartA(request);
     }
+
+    // ==================== FRONT DIMENSIONS ====================
 
     @Override
     public int frontHeight(CabinetRequest request, int veneersNumber) {
@@ -117,12 +171,10 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Front width for wall A (main wall door). Uses the opening width which is depth - thickness.
+     * Front width for wall A opening (arm A door). Uses depth - T - 2×gap formula.
      */
     @Override
     public int singleFrontWidth(CabinetRequest request, int veneersNumber) {
-        // For corner cabinet, the single front covers the opening on wall A
-        // Opening width = depth - side thickness - front spacing
         int depth = request.getDepth();
         int thickness = request.getMaterialRequest().getBoxBoardThickness();
 
@@ -132,18 +184,13 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Front width for wall B (side wall door). For corner cabinets, this returns the width of the second door.
+     * Front width for wall B opening (arm B door). Same formula as arm A (symmetric openings).
      */
     @Override
     public int doubleFrontWidth(CabinetRequest request, int veneersNumber) {
-        // For corner cabinet, each wall has its own door
-        // Both doors have similar width calculation based on depth
         return singleFrontWidth(request, veneersNumber);
     }
 
-    /**
-     * Drawer front height - corner cabinets typically don't have drawers, but we implement for completeness.
-     */
     @Override
     public int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity) {
         int externalHeight = request.getHeight();
@@ -155,23 +202,25 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
                 - veneerAdjustment(veneerQuantity);
     }
 
+    // ==================== HDF BACK PANEL DIMENSIONS ====================
+
     /**
-     * Back width for one wall (A). Corner cabinet has two backs - one for each wall.
+     * Width of HDF back panel for arm A (wall A side).
      */
     @Override
     public int backWidthHDF(CabinetRequest request) {
-        // Width of back panel for wall A
         int widthA = request.getWidth();
         int depth = request.getDepth();
         int thickness = request.getMaterialRequest().getBoxBoardThickness();
 
-        // Back panel covers from side to depth point
         return widthA - depth - thickness + veneerThickness();
     }
 
     /**
-     * Gets the width of back panel for wall B. Called separately when calculating corner cabinet boards.
+     * Width of HDF back panel for arm B (wall B side).
+     * Used by BackPanelCalculator when isCornerLShaped()=true to add the second HDF panel.
      */
+    @Override
     public int backWidthHDFWallB(CabinetRequest request) {
         int widthB = getWidthB(request);
         int depth = request.getDepth();
@@ -180,26 +229,27 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
         return widthB - depth - thickness + veneerThickness();
     }
 
-    // ==================== CORNER-SPECIFIC CALCULATIONS ====================
+    // ==================== CORNER STRUCTURAL PANEL ====================
 
     /**
-     * Gets the diagonal distance in the corner (for structural calculations).
+     * Width of the corner structural panel (ścianka narożna).
+     * Fixed at 100mm for all L-shaped corner cabinets.
      */
-    public int cornerDiagonalWidth(CabinetRequest request) {
-        int depth = request.getDepth();
-        // Diagonal = sqrt(depth² + depth²) ≈ depth * 1.414
-        return (int) Math.round(depth * Math.sqrt(2));
+    @Override
+    public int cornerPanelWidthMm() {
+        return CORNER_PANEL_WIDTH_MM;
     }
 
+    // ==================== UTILITY ====================
+
     /**
-     * Calculates area of L-shaped wreath/bottom for pricing. Area = widthA * depth + (widthB - depth) * depth
+     * Calculates area of L-shaped wreath/bottom for pricing. Area = widthA × depth + (widthB - depth) × depth.
      */
     public int lShapeArea(CabinetRequest request) {
         int widthA = request.getWidth();
         int widthB = getWidthB(request);
         int depth = wreathDepth(request);
 
-        // L-shape area: main rectangle + side extension
         return (widthA * depth) + ((widthB - depth) * depth);
     }
 }

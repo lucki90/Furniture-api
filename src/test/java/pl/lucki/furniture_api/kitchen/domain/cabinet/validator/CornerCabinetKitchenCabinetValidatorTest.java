@@ -1,0 +1,728 @@
+package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
+
+@DisplayName("CornerCabinetKitchenCabinetValidator Tests")
+class CornerCabinetKitchenCabinetValidatorTest {
+
+    private CornerCabinetKitchenCabinetValidator validator;
+
+    @BeforeEach
+    void setUp() {
+        validator = new CornerCabinetKitchenCabinetValidator();
+    }
+
+    // ==================== HELPER METHODS ====================
+
+    private CabinetRequest createValidTypeABaseRequest() {
+        CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                .widthA(900)
+                .widthB(900)
+                .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                .shelfQuantity(2)
+                .upperCabinet(false)
+                .build();
+
+        return CabinetRequest.builder()
+                .width(900)
+                .height(720)      // valid: 680-760
+                .depth(560)       // forced by preparer
+                .varnishedFront(false)
+                .cornerRequest(cornerRequest)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
+    }
+
+    private CabinetRequest createValidTypeAUpperRequest() {
+        CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                .widthA(700)
+                .widthB(700)
+                .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                .shelfQuantity(2)
+                .upperCabinet(true)
+                .build();
+
+        return CabinetRequest.builder()
+                .width(700)
+                .height(720)      // valid: 600-900
+                .depth(330)       // valid: 300-350
+                .varnishedFront(false)
+                .cornerRequest(cornerRequest)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
+    }
+
+    private CabinetRequest createValidTypeBRequest() {
+        CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                .widthA(1000)
+                .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                .shelfQuantity(1)
+                .frontUchylnyWidthMm(500)
+                .upperCabinet(false)
+                .build();
+
+        return CabinetRequest.builder()
+                .width(1000)
+                .height(720)      // valid: 680-760
+                .depth(510)       // forced by preparer
+                .varnishedFront(false)
+                .cornerRequest(cornerRequest)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
+    }
+
+    // ==================== NULL TESTS ====================
+
+    @Nested
+    @DisplayName("Null request validation")
+    class NullRequestTests {
+
+        @Test
+        @DisplayName("Should throw exception when request is null")
+        void shouldThrowWhenRequestIsNull() {
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(null, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should throw exception when cornerRequest is null")
+        void shouldThrowWhenCornerRequestIsNull() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .width(900).height(720).depth(560)
+                    .cornerRequest(null)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .build();
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should throw exception when mechanism is null")
+        void shouldThrowWhenMechanismIsNull() {
+            CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                    .widthA(900).widthB(900).mechanism(null).shelfQuantity(2).build();
+            CabinetRequest request = CabinetRequest.builder()
+                    .width(900).height(720).depth(560)
+                    .cornerRequest(cornerRequest)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .build();
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    // ==================== TYPE A BASE TESTS ====================
+
+    @Nested
+    @DisplayName("Type A Base Cabinet — Width A validation")
+    class TypeABaseWidthATests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {800, 850, 900, 950, 1000})
+        @DisplayName("Should pass for valid widthA values (800-1000mm, step 50mm)")
+        void shouldPassForValidWidthA(int widthA) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setWidthA(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {600, 700, 799, 1001, 1100, 1200})
+        @DisplayName("Should fail for widthA out of range")
+        void shouldFailForWidthAOutOfRange(int widthA) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setWidthA(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {820, 875, 925, 975})
+        @DisplayName("Should fail for widthA not in 50mm steps")
+        void shouldFailForWidthAInvalidStep(int widthA) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setWidthA(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type A Base Cabinet — Width B validation")
+    class TypeABaseWidthBTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {800, 850, 900, 950, 1000})
+        @DisplayName("Should pass for valid widthB values (800-1000mm, step 50mm)")
+        void shouldPassForValidWidthB(int widthB) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setWidthB(widthB);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {700, 799, 1001, 1100})
+        @DisplayName("Should fail for widthB out of range")
+        void shouldFailForWidthBOutOfRange(int widthB) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setWidthB(widthB);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type A Base Cabinet — Height validation")
+    class TypeABaseHeightTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {680, 700, 720, 740, 760})
+        @DisplayName("Should pass for valid heights (680-760mm)")
+        void shouldPassForValidHeights(int height) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.setHeight(height);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {500, 600, 679, 761, 800, 900})
+        @DisplayName("Should fail for invalid heights")
+        void shouldFailForInvalidHeights(int height) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.setHeight(height);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type A Base Cabinet — Shelf quantity validation")
+    class TypeABaseShelfTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, 1, 2, 3, 4})
+        @DisplayName("Should pass for valid shelf quantities (0-4) with FIXED_SHELVES")
+        void shouldPassForValidShelfQuantity(int shelfQty) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setShelfQuantity(shelfQty);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {-1, 5, 6})
+        @DisplayName("Should fail for invalid shelf quantities with FIXED_SHELVES")
+        void shouldFailForInvalidShelfQuantity(int shelfQty) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setShelfQuantity(shelfQty);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should not validate shelf quantity for CAROUSEL_270 (no shelves needed)")
+        void shouldNotValidateShelfForCarousel270() {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.CAROUSEL_270);
+            request.getCornerRequest().setShelfQuantity(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should not validate shelf quantity for NONE mechanism")
+        void shouldNotValidateShelfForNone() {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.NONE);
+            request.getCornerRequest().setShelfQuantity(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+    }
+
+    // ==================== TYPE A UPPER TESTS ====================
+
+    @Nested
+    @DisplayName("Type A Upper Cabinet — Width validation")
+    class TypeAUpperWidthTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {600, 650, 700, 750, 800, 850, 900})
+        @DisplayName("Should pass for valid upper widths (600-900mm, step 50mm)")
+        void shouldPassForValidUpperWidths(int width) {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.getCornerRequest().setWidthA(width);
+            request.getCornerRequest().setWidthB(width);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {500, 599, 901, 1000})
+        @DisplayName("Should fail for upper widthA out of range")
+        void shouldFailForUpperWidthAOutOfRange(int width) {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.getCornerRequest().setWidthA(width);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type A Upper Cabinet — Height validation")
+    class TypeAUpperHeightTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {600, 700, 720, 800, 900})
+        @DisplayName("Should pass for valid upper heights (600-900mm)")
+        void shouldPassForValidUpperHeights(int height) {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.setHeight(height);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {500, 599, 901, 1000})
+        @DisplayName("Should fail for invalid upper heights")
+        void shouldFailForInvalidUpperHeights(int height) {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.setHeight(height);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type A Upper Cabinet — Depth validation")
+    class TypeAUpperDepthTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {300, 330, 350})
+        @DisplayName("Should pass for valid upper depths (300-350mm)")
+        void shouldPassForValidUpperDepths(int depth) {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.setDepth(depth);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {200, 299, 351, 400, 560})
+        @DisplayName("Should fail for invalid upper depths")
+        void shouldFailForInvalidUpperDepths(int depth) {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.setDepth(depth);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type A Upper Cabinet — Mechanism validation")
+    class TypeAUpperMechanismTests {
+
+        @Test
+        @DisplayName("Should pass for FIXED_SHELVES on upper cabinet")
+        void shouldPassForFixedShelvesOnUpper() {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.FIXED_SHELVES);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for NONE on upper cabinet")
+        void shouldPassForNoneOnUpper() {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.NONE);
+            request.getCornerRequest().setShelfQuantity(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360", "MAGIC_CORNER", "LE_MANS"})
+        @DisplayName("Should fail for mechanism not allowed on upper cabinet")
+        void shouldFailForMechanismNotAllowedOnUpper(String mechanismName) {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.valueOf(mechanismName));
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    // ==================== TYPE B TESTS ====================
+
+    @Nested
+    @DisplayName("Type B — Valid requests")
+    class TypeBValidTests {
+
+        @Test
+        @DisplayName("Should pass for valid BLIND_CORNER request")
+        void shouldPassForValidBlindCorner() {
+            CabinetRequest request = createValidTypeBRequest();
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for valid MAGIC_CORNER request (no shelf required)")
+        void shouldPassForValidMagicCorner() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER);
+            request.getCornerRequest().setShelfQuantity(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for valid LE_MANS request (no shelf required)")
+        void shouldPassForValidLeMans() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS);
+            request.getCornerRequest().setShelfQuantity(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("Type B — Width A validation (800-1200mm)")
+    class TypeBWidthATests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {800, 850, 900, 1000, 1050, 1100, 1150, 1200})
+        @DisplayName("Should pass for valid Type B widths (800-1200mm, step 50mm)")
+        void shouldPassForValidTypeBWidths(int widthA) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setWidthA(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {600, 700, 799, 1201, 1300})
+        @DisplayName("Should fail for Type B widthA out of range")
+        void shouldFailForTypeBWidthAOutOfRange(int widthA) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setWidthA(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {825, 875, 1025})
+        @DisplayName("Should fail for Type B widthA not in 50mm steps")
+        void shouldFailForTypeBWidthAInvalidStep(int widthA) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setWidthA(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type B — Upper cabinet not allowed")
+    class TypeBUpperNotAllowedTests {
+
+        @Test
+        @DisplayName("Should fail when Type B is set as upper cabinet (BLIND_CORNER)")
+        void shouldFailForBlindCornerAsUpperCabinet() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setUpperCabinet(true);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should fail when MAGIC_CORNER is set as upper cabinet")
+        void shouldFailForMagicCornerAsUpperCabinet() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER);
+            request.getCornerRequest().setUpperCabinet(true);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type B — frontUchylnyWidthMm validation (400-600mm)")
+    class TypeBFrontUchylnyTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {400, 450, 500, 550, 600})
+        @DisplayName("Should pass for valid frontUchylnyWidthMm (400-600mm)")
+        void shouldPassForValidFrontUchylnyWidth(int frontWidth) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setFrontUchylnyWidthMm(frontWidth);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {200, 300, 399, 601, 700, 800})
+        @DisplayName("Should fail for frontUchylnyWidthMm out of range")
+        void shouldFailForFrontUchylnyWidthOutOfRange(int frontWidth) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setFrontUchylnyWidthMm(frontWidth);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should fail when frontUchylnyWidthMm is null")
+        void shouldFailWhenFrontUchylnyWidthIsNull() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setFrontUchylnyWidthMm(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type B — BLIND_CORNER shelf quantity validation (0-2)")
+    class TypeBShelfTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, 1, 2})
+        @DisplayName("Should pass for valid BLIND_CORNER shelf quantities (0-2)")
+        void shouldPassForValidBlindCornerShelfQuantity(int shelfQty) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setShelfQuantity(shelfQty);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {-1, 3, 4})
+        @DisplayName("Should fail for invalid BLIND_CORNER shelf quantities")
+        void shouldFailForInvalidBlindCornerShelfQuantity(int shelfQty) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setShelfQuantity(shelfQty);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    // ==================== VARNISHED FRONT TESTS ====================
+
+    @Nested
+    @DisplayName("Varnished front validation")
+    class VarnishedFrontTests {
+
+        @Test
+        @DisplayName("Should pass when varnished front with MDF material (Type A)")
+        void shouldPassWhenVarnishedFrontWithMdfTypeA() {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.setVarnishedFront(true);
+            request.setMaterialRequest(MaterialRequest.builder()
+                    .frontMaterial(MaterialCode.BOARD_MDF).build());
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when varnished front without material request")
+        void shouldFailWhenVarnishedFrontWithoutMaterial() {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.setVarnishedFront(true);
+            request.setMaterialRequest(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should fail when varnished front with non-MDF material")
+        void shouldFailWhenVarnishedFrontWithChipboard() {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.setVarnishedFront(true);
+            request.setMaterialRequest(MaterialRequest.builder()
+                    .frontMaterial(MaterialCode.BOARD_CHIPBOARD).build());
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    // ==================== BOUNDARY / INTEGRATION TESTS ====================
+
+    @Nested
+    @DisplayName("Boundary values")
+    class BoundaryTests {
+
+        @Test
+        @DisplayName("Should pass for minimum valid Type A base values")
+        void shouldPassForMinimumTypeABase() {
+            CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                    .widthA(800).widthB(800)
+                    .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                    .shelfQuantity(0).upperCabinet(false).build();
+
+            CabinetRequest request = CabinetRequest.builder()
+                    .width(800).height(680).depth(560)
+                    .cornerRequest(cornerRequest)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .varnishedFront(false).build();
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for maximum valid Type A base values")
+        void shouldPassForMaximumTypeABase() {
+            CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                    .widthA(1000).widthB(1000)
+                    .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                    .shelfQuantity(4).upperCabinet(false).build();
+
+            CabinetRequest request = CabinetRequest.builder()
+                    .width(1000).height(760).depth(560)
+                    .cornerRequest(cornerRequest)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .varnishedFront(false).build();
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for minimum valid Type B values")
+        void shouldPassForMinimumTypeB() {
+            CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                    .widthA(800)
+                    .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                    .shelfQuantity(0).frontUchylnyWidthMm(400)
+                    .upperCabinet(false).build();
+
+            CabinetRequest request = CabinetRequest.builder()
+                    .width(800).height(680).depth(510)
+                    .cornerRequest(cornerRequest)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .varnishedFront(false).build();
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for maximum valid Type B values")
+        void shouldPassForMaximumTypeB() {
+            CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                    .widthA(1200)
+                    .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                    .shelfQuantity(2).frontUchylnyWidthMm(600)
+                    .upperCabinet(false).build();
+
+            CabinetRequest request = CabinetRequest.builder()
+                    .width(1200).height(760).depth(510)
+                    .cornerRequest(cornerRequest)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .varnishedFront(false).build();
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+    }
+}

@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.domain.cabinet;
 import pl.lucki.furniture_api.domain.board.calculationFormula.AbstractCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.BottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CornerBlindCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopGasCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopInductionCabinetCalcFormula;
@@ -16,7 +17,16 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 public enum CabinetTypeEnum {
     STANDARD(StandardCabinetTypeCalcFormula.class),
     INTERNAL(InternalCabinetTypeCalcFormula.class),
+    /**
+     * L-shaped (Type A) corner cabinet: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360.
+     * Two widths (widthA + widthB), depth 560mm, L-wreaths, two HDF backs, corner panel.
+     */
     CORNER(CornerCabinetTypeCalcFormula.class),
+    /**
+     * Rectangular (Type B) blind corner cabinet: BLIND_CORNER, MAGIC_CORNER, LE_MANS.
+     * One width (widthA only), fixed depth 510mm, active front + blind panel.
+     */
+    CORNER_BLIND(CornerBlindCabinetCalcFormula.class),
     /**
      * Bottom wreath on floor: the bottom wreath spans the full external width,
      * and the side panels rest on top of it. Applies to BASE cabinet types only.

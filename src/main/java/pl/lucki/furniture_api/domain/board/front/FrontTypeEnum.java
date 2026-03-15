@@ -1,6 +1,8 @@
 package pl.lucki.furniture_api.domain.board.front;
 
 import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
+import pl.lucki.furniture_api.domain.board.front.strategy.CornerBifoldFrontCalcStrategy;
+import pl.lucki.furniture_api.domain.board.front.strategy.CornerBlindPanelFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.NoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.OneInternalFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.SinkDrawerFrontStrategy;
@@ -25,6 +27,8 @@ import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
  *   <li>{@link #SINK_ONE_DOOR} - Sink cabinet: apron + single door (apron enabled)</li>
  *   <li>{@link #SINK_TWO_DOORS} - Sink cabinet: apron + two doors (apron enabled)</li>
  *   <li>{@link #SINK_DRAWER} - Sink cabinet: apron + drawer front (apron enabled)</li>
+ *   <li>{@link #CORNER_BIFOLD} - L-shaped corner cabinet: bifold (harmonijka) door on one arm</li>
+ *   <li>{@link #CORNER_BLIND} - Blind corner cabinet: active front + blind panel</li>
  * </ul>
  *
  * @see FrontCalcInterface
@@ -72,7 +76,21 @@ public enum FrontTypeEnum {
      * Sink cabinet with apron + drawer front. The apron sits above the drawer front.
      * Use when sinkApronEnabled=true and sinkFrontType=DRAWER.
      */
-    SINK_DRAWER(SinkDrawerFrontStrategy.class);
+    SINK_DRAWER(SinkDrawerFrontStrategy.class),
+
+    /**
+     * L-shaped corner cabinet (Type A) with bifold (harmonijka) door on one arm.
+     * Creates 2 front panels, each = singleFrontWidth / 2.
+     * Use when cornerOpeningType=BIFOLD.
+     */
+    CORNER_BIFOLD(CornerBifoldFrontCalcStrategy.class),
+
+    /**
+     * Rectangular/blind corner cabinet (Type B): active front (front uchylny) + blind panel (front ślepy).
+     * Active front width = frontUchylnyWidthMm; blind panel fills remaining width.
+     * Use for BLIND_CORNER, MAGIC_CORNER, LE_MANS mechanisms.
+     */
+    CORNER_BLIND(CornerBlindPanelFrontCalcStrategy.class);
 
     private final Class<? extends FrontCalcInterface> frontCalc;
 
