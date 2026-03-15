@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 @Data
 @Builder
@@ -167,5 +168,12 @@ public class CabinetRequest {
      * Only relevant when {@link #hoodScreenEnabled} is true.
      */
     private int hoodScreenHeightMm;
+
+    /**
+     * Per-user configurable technical dimensions (veneer, HDF thickness, gaps etc.).
+     * Set by KitchenProjectService before calculation. Not validated by API — it is injected by the service layer.
+     * When null, the calculation formula falls back to {@link UserDimensionSettings#defaults()}.
+     */
+    private UserDimensionSettings dimensionSettings;
 
 }

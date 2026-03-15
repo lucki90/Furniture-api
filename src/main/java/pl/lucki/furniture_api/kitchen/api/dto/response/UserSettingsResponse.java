@@ -25,4 +25,25 @@ public class UserSettingsResponse {
     private Integer defaultFrontGapMm;
     private Integer defaultSupportHeightReductionMm;
     private Integer defaultSupportWidthReductionMm;
+
+    // Konfigurowalne wymiary techniczne szafek
+    private Integer hdfThicknessMm;
+    private Integer hdfGrooveDistanceMm;
+    private Integer hdfGrooveDepthMm;
+    private Integer hdfBorderDistanceMm;
+    private Integer frontShiftMm;
+    private Integer extendedFrontMm;
+    private Integer veneerMm;
+    private Integer spaceBetweenSideAndFrontMm;
+    private Integer spaceBetweenWreathAndFrontMm;
+    private Integer verticallySpaceBetweenTwoFrontsMm;
+    private Integer horizontallySpaceBetweenTwoFrontsMm;
+    private Integer shelfCutoutWidthMm;
+    private Integer shelfCutoutDepthMm;
+
+    // Grubości płyt szuflad
+    /** Grubość płyt Blum Antaro / Tandembox (stała 16mm — tylko do odczytu). */
+    private Integer antaroTandemboxDrawerThicknessMm;
+    /** Grubość płyt Sevroll Ball Slide (konfigurowalna 16–22mm). */
+    private Integer ballSlideSevrollDrawerThicknessMm;
 }

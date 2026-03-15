@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.domain.board.structure;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.HDF_NAME;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_THICKNESS;
 
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -38,7 +37,7 @@ public class BackPanelCalculator implements StructurePartCalculator {
                 .quantity(1)
                 .sideX(hdfHeight)
                 .sideY(calculator.backWidthHDF(cabinetRequest))
-                .boardThickness(HDF_THICKNESS.getDistance())
+                .boardThickness(calculator.hdfThickness())
                 .color(DEFAULT_HDF_COLOR)
                 .material(MaterialCode.BOARD_HDF)
                 .boardName(HDF_NAME.name())

@@ -30,6 +30,7 @@ import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationServic
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 /**
@@ -66,9 +67,10 @@ public class KitchenProjectService {
         placementValidator.validate(request.getWall(), request.getCabinets());
 
         // 2. Kalkulacja każdej szafki
+        UserDimensionSettings dimSettings = userSettingsService.getDimensionSettings();
         List<CabinetSummary> cabinetSummaries = new ArrayList<>();
         for (ProjectCabinetRequest cabinetRequest : request.getCabinets()) {
-            CabinetSummary summary = calculateSingleCabinet(cabinetRequest);
+            CabinetSummary summary = calculateSingleCabinet(cabinetRequest, dimSettings);
             cabinetSummaries.add(summary);
         }
 
@@ -80,19 +82,20 @@ public class KitchenProjectService {
      * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie. Public version for use by other services.
      */
     public CabinetSummary calculateSingleCabinetPublic(ProjectCabinetRequest cabinetRequest) {
-        return calculateSingleCabinet(cabinetRequest);
+        return calculateSingleCabinet(cabinetRequest, userSettingsService.getDimensionSettings());
     }
 
     /**
      * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie.
      */
-    private CabinetSummary calculateSingleCabinet(ProjectCabinetRequest cabinetRequest) {
+    private CabinetSummary calculateSingleCabinet(ProjectCabinetRequest cabinetRequest,
+            UserDimensionSettings dimensionSettings) {
         log.debug("Calculating cabinet '{}' of type {}",
                 cabinetRequest.getCabinetId(),
                 cabinetRequest.getKitchenCabinetType());
 
         // Konwertuj na CabinetRequest używany przez istniejący serwis
-        CabinetRequest request = mapToCabinetRequest(cabinetRequest);
+        CabinetRequest request = mapToCabinetRequest(cabinetRequest, dimensionSettings);
 
         // Wykonaj kalkulację przez istniejący serwis
         CabinetResponse response = kitchenService.calculate(request);
@@ -118,9 +121,9 @@ public class KitchenProjectService {
     }
 
     /**
-     * Mapuje ProjectCabinetRequest na CabinetRequest.
+     * Mapuje ProjectCabinetRequest na CabinetRequest z ustawieniami wymiarów technicznych.
      */
-    private CabinetRequest mapToCabinetRequest(ProjectCabinetRequest pcr) {
+    private CabinetRequest mapToCabinetRequest(ProjectCabinetRequest pcr, UserDimensionSettings dimensionSettings) {
         return CabinetRequest.builder()
                 .kitchenCabinetType(pcr.getKitchenCabinetType())
                 .openingType(pcr.getOpeningType())
@@ -142,6 +145,7 @@ public class KitchenProjectService {
                 .hoodFrontType(pcr.getHoodFrontType())        // dla UPPER_HOOD
                 .hoodScreenEnabled(pcr.isHoodScreenEnabled()) // dla UPPER_HOOD
                 .hoodScreenHeightMm(pcr.getHoodScreenHeightMm()) // dla UPPER_HOOD
+                .dimensionSettings(dimensionSettings)
                 .build();
     }
 
@@ -298,9 +302,10 @@ public class KitchenProjectService {
                 cabinets);
 
         // Kalkulacja każdej szafki
+        UserDimensionSettings dimSettings = userSettingsService.getDimensionSettings();
         List<CabinetSummary> cabinetSummaries = new ArrayList<>();
         for (ProjectCabinetRequest cabinetRequest : cabinets) {
-            CabinetSummary summary = calculateSingleCabinet(cabinetRequest);
+            CabinetSummary summary = calculateSingleCabinet(cabinetRequest, dimSettings);
             cabinetSummaries.add(summary);
         }
 

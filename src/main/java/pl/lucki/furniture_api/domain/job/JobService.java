@@ -102,7 +102,10 @@ public class JobService {
     List<JobDto> generateGrooveMillingJobs(CabinetRequest cabinetRequest) {
         List<JobDto> jobs = new ArrayList<>();
         if (cabinetRequest.isHangingOnRail() || cabinetRequest.isBackInGroove()) {
-            CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType().createCalculator();
+            CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType()
+                    .createCalculator(cabinetRequest.getDimensionSettings() != null
+                            ? cabinetRequest.getDimensionSettings()
+                            : pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings.defaults());
             String jobCode = JobCategoryEnum.MILLING.name();
             String variantCode = MillingTypeEnum.GROOVE_FOR_HDF.name();
             jobs.add(

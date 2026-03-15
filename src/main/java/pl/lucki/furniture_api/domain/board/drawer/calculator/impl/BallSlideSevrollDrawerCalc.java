@@ -4,8 +4,6 @@ import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BACK_DRAWER
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BASE_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_SUPPORTER_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SIDE_DRAWER_NAME;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_THICKNESS;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.STANDARD_BOARD_THICKNESS;
 
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
@@ -25,8 +23,8 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
  *
  * <p>Drawer box composition:</p>
  * <ul>
- *   <li>2x side boards (18mm chipboard with veneer)</li>
- *   <li>1x back board (18mm chipboard)</li>
+ *   <li>2x side boards (configurable thickness via {@link pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings})</li>
+ *   <li>1x back board (same thickness)</li>
  *   <li>1x base board (HDF or chipboard depending on configuration)</li>
  * </ul>
  *
@@ -90,30 +88,34 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
 
         processDrawerFronts(context, drawerSlideLength, (front, frontHeight) -> {
             final int finalDrawerHeight = drawerBackHeight(frontHeight);
-            addBoards(cabinetRequest, context, finalDrawerDepth, finalDrawerWidth, finalDrawerHeight);
+            addBoards(cabinetRequest, context, boardCalculator, finalDrawerDepth, finalDrawerWidth, finalDrawerHeight);
         });
     }
 
     private void addBoards(CabinetRequest cabinetRequest,
             BoardCalculationContext context,
+            CabinetTypeCalcFormulaInterface boardCalculator,
             int finalDrawerDepth,
             int finalDrawerWidth,
             int finalDrawerHeight) {
 
-        context.addBoard(getDrawerBase(cabinetRequest, finalDrawerWidth, finalDrawerDepth));
-        context.addBoard(getDrawerBack(cabinetRequest, finalDrawerWidth, finalDrawerHeight));
-        context.addBoard(getDrawerFrontSupporterBoard(cabinetRequest, finalDrawerWidth, finalDrawerHeight));
-        context.addBoard(getDrawerSides(cabinetRequest, finalDrawerHeight, finalDrawerDepth));
+        context.addBoard(getDrawerBase(cabinetRequest, boardCalculator, finalDrawerWidth, finalDrawerDepth));
+        context.addBoard(getDrawerBack(cabinetRequest, boardCalculator, finalDrawerWidth, finalDrawerHeight));
+        context.addBoard(
+                getDrawerFrontSupporterBoard(cabinetRequest, boardCalculator, finalDrawerWidth, finalDrawerHeight));
+        context.addBoard(getDrawerSides(cabinetRequest, boardCalculator, finalDrawerHeight, finalDrawerDepth));
     }
 
-
-    private BoardDto getDrawerBack(CabinetRequest cabinetRequest, int finalDrawerWidth, int finalDrawerHeight) {
+    private BoardDto getDrawerBack(CabinetRequest cabinetRequest,
+            CabinetTypeCalcFormulaInterface boardCalculator,
+            int finalDrawerWidth,
+            int finalDrawerHeight) {
         boolean isHdfBase = cabinetRequest.getDrawerRequest() != null
                 && cabinetRequest.getDrawerRequest().isDrawerBaseHdf();
 
         int backHeight = isHdfBase
                 ? finalDrawerHeight - HDF_BASE_OFFSET_MM
-                : finalDrawerHeight - STANDARD_BOARD_THICKNESS.getDistance();
+                : finalDrawerHeight - boardCalculator.ballSlideSevrollDrawerThickness();
 
         return BoardDto.builder()
                 .quantity(1)
@@ -129,14 +131,16 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
                 .build();
     }
 
-    private BoardDto getDrawerFrontSupporterBoard(CabinetRequest cabinetRequest, int finalDrawerWidth,
+    private BoardDto getDrawerFrontSupporterBoard(CabinetRequest cabinetRequest,
+            CabinetTypeCalcFormulaInterface boardCalculator,
+            int finalDrawerWidth,
             int finalDrawerHeight) {
         boolean isHdfBase = cabinetRequest.getDrawerRequest() != null
                 && cabinetRequest.getDrawerRequest().isDrawerBaseHdf();
 
         int backHeight = isHdfBase
                 ? finalDrawerHeight - HDF_BASE_OFFSET_MM
-                : finalDrawerHeight - STANDARD_BOARD_THICKNESS.getDistance();
+                : finalDrawerHeight - boardCalculator.ballSlideSevrollDrawerThickness();
 
         return BoardDto.builder()
                 .quantity(1)
@@ -152,7 +156,10 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
                 .build();
     }
 
-    private BoardDto getDrawerBase(CabinetRequest cabinetRequest, int finalDrawerWidth, int finalDrawerDepth) {
+    private BoardDto getDrawerBase(CabinetRequest cabinetRequest,
+            CabinetTypeCalcFormulaInterface boardCalculator,
+            int finalDrawerWidth,
+            int finalDrawerDepth) {
         boolean isHdfBase = cabinetRequest.getDrawerRequest() != null
                 && cabinetRequest.getDrawerRequest().isDrawerBaseHdf();
 
@@ -168,7 +175,7 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
                 .veneerX(0)
                 .veneerY(0)
                 .boardThickness(isHdfBase
-                        ? HDF_THICKNESS.getDistance()
+                        ? boardCalculator.hdfThickness()
                         : cabinetRequest.getMaterialRequest().getBoxBoardThickness())
                 .sideX(baseWidth)
                 .sideY(baseDepth)
@@ -181,12 +188,15 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
                 .build();
     }
 
-    private BoardDto getDrawerSides(CabinetRequest cabinetRequest, int finalDrawerHeight, int finalDrawerDepth) {
+    private BoardDto getDrawerSides(CabinetRequest cabinetRequest,
+            CabinetTypeCalcFormulaInterface boardCalculator,
+            int finalDrawerHeight,
+            int finalDrawerDepth) {
         boolean isHdfBase = cabinetRequest.getDrawerRequest() != null
                 && cabinetRequest.getDrawerRequest().isDrawerBaseHdf();
 
         int sideHeight = isHdfBase
-                ? finalDrawerHeight - HDF_THICKNESS.getDistance()
+                ? finalDrawerHeight - boardCalculator.hdfThickness()
                 : finalDrawerHeight;
 
         return BoardDto.builder()

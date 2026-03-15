@@ -1,9 +1,5 @@
 package pl.lucki.furniture_api.domain.board.calculationFormula;
 
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_GROOVE_DISTANCE;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_THICKNESS;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.VENEER;
-
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
@@ -19,10 +15,10 @@ public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
         int externalDepth = request.getDepth();
         boolean needBacks = request.isNeedBacks();
 
-        int boardDepth = externalDepth - VENEER.getDistance();
+        int boardDepth = externalDepth - veneerThickness();
 
         if (needBacks && !(request.isHangingOnRail() || request.isBackInGroove())) {
-            return boardDepth - HDF_THICKNESS.getDistance();
+            return boardDepth - hdfThickness();
         }
         return boardDepth;
     }
@@ -32,13 +28,13 @@ public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
         int externalDepth = request.getDepth();
         boolean needBacks = request.isNeedBacks();
 
-        int boardDepth = externalDepth - VENEER.getDistance();
+        int boardDepth = externalDepth - veneerThickness();
 
         if (needBacks) {
             if (request.isBackInGroove() || request.isHangingOnRail()) {
-                return boardDepth - HDF_GROOVE_DISTANCE.getDistance();
+                return boardDepth - hdfGrooveDistance();
             }
-            return boardDepth - HDF_THICKNESS.getDistance();
+            return boardDepth - hdfThickness();
         }
         return boardDepth;
     }

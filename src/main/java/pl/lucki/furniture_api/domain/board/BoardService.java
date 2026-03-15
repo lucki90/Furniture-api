@@ -58,7 +58,10 @@ public class BoardService {
 
         try {
             log.info("Rozpoczynam generowanie płyt dla szafki: {}", cabinetRequest);
-            CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator();
+            CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType()
+                    .createCalculator(cabinetRequest.getDimensionSettings() != null
+                            ? cabinetRequest.getDimensionSettings()
+                            : pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings.defaults());
             List<BoardDto> boards = new ArrayList<>();
 
             BoardCalculationContext context = BoardCalculationContext.builder()

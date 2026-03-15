@@ -73,6 +73,21 @@ class UserSettingsControllerTest {
                 .defaultFrontGapMm(2)
                 .defaultSupportHeightReductionMm(30)
                 .defaultSupportWidthReductionMm(50)
+                // Techniczne wymiary szafek — wartości domyślne
+                .hdfThicknessMm(3)
+                .hdfGrooveDistanceMm(20)
+                .hdfGrooveDepthMm(10)
+                .hdfBorderDistanceMm(5)
+                .frontShiftMm(2)
+                .extendedFrontMm(23)
+                .veneerMm(1)
+                .spaceBetweenSideAndFrontMm(2)
+                .spaceBetweenWreathAndFrontMm(3)
+                .verticallySpaceBetweenTwoFrontsMm(4)
+                .horizontallySpaceBetweenTwoFrontsMm(3)
+                .shelfCutoutWidthMm(1)
+                .shelfCutoutDepthMm(2)
+                .ballSlideSevrollDrawerThicknessMm(18)
                 .build();
     }
 
@@ -146,6 +161,12 @@ class UserSettingsControllerTest {
                     .defaultFrontGapMm(3)
                     .defaultSupportHeightReductionMm(40)
                     .defaultSupportWidthReductionMm(60)
+                    .hdfThicknessMm(3).hdfGrooveDistanceMm(20).hdfGrooveDepthMm(10).hdfBorderDistanceMm(5)
+                    .frontShiftMm(2).extendedFrontMm(23).veneerMm(1)
+                    .spaceBetweenSideAndFrontMm(2).spaceBetweenWreathAndFrontMm(3)
+                    .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
+                    .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
+                    .ballSlideSevrollDrawerThicknessMm(18)
                     .build();
             UserSettingsResponse updatedResponse = UserSettingsResponse.builder()
                     .defaultPlinthHeightMm(150)
@@ -314,6 +335,12 @@ class UserSettingsControllerTest {
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
                     .defaultSupportWidthReductionMm(50)
+                    .hdfThicknessMm(3).hdfGrooveDistanceMm(20).hdfGrooveDepthMm(10).hdfBorderDistanceMm(5)
+                    .frontShiftMm(2).extendedFrontMm(23).veneerMm(1)
+                    .spaceBetweenSideAndFrontMm(2).spaceBetweenWreathAndFrontMm(3)
+                    .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
+                    .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
+                    .ballSlideSevrollDrawerThicknessMm(18)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 
@@ -392,9 +419,7 @@ class UserSettingsControllerTest {
         @Test
         @DisplayName("Should accept distanceFromWall = 400 (minimum allowed)")
         void shouldAcceptMinDistanceFromWall() throws Exception {
-            UpdateUserSettingsRequest request = validRequest();
-            // Override only distanceFromWall to minimum
-            request = UpdateUserSettingsRequest.builder()
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100)
                     .defaultCountertopThicknessMm(38)
                     .defaultUpperFillerHeightMm(100)
@@ -404,6 +429,12 @@ class UserSettingsControllerTest {
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
                     .defaultSupportWidthReductionMm(50)
+                    .hdfThicknessMm(3).hdfGrooveDistanceMm(20).hdfGrooveDepthMm(10).hdfBorderDistanceMm(5)
+                    .frontShiftMm(2).extendedFrontMm(23).veneerMm(1)
+                    .spaceBetweenSideAndFrontMm(2).spaceBetweenWreathAndFrontMm(3)
+                    .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
+                    .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
+                    .ballSlideSevrollDrawerThicknessMm(18)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 

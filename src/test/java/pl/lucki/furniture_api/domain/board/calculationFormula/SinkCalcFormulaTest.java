@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
-import pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum;
 
 /**
  * Tests for SinkCabinetCalcFormula and SinkBottomWreathOnFloorCalcFormula.
@@ -117,7 +116,7 @@ class SinkCalcFormulaTest {
             int veneer = 2;
             int frontH = formula.frontHeight(request, veneer);
             int apronH = 150;
-            int hsbf = StandardDimensionsEnum.HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS.getDistance();
+            int hsbf = formula.horizontallySpaceBetweenTwoFronts();
             int doorH = frontH - apronH - hsbf;
 
             assertEquals(frontH, apronH + hsbf + doorH);
@@ -131,7 +130,7 @@ class SinkCalcFormulaTest {
             int veneer = 2;
             int frontH = formula.frontHeight(request, veneer);
             int apronH = 100;
-            int hsbf = StandardDimensionsEnum.HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS.getDistance();
+            int hsbf = formula.horizontallySpaceBetweenTwoFronts();
             int doorH = frontH - apronH - hsbf;
 
             assertEquals(frontH, apronH + hsbf + doorH);

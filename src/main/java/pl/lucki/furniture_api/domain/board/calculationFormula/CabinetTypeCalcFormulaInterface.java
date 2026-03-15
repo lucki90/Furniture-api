@@ -72,6 +72,32 @@ public interface CabinetTypeCalcFormulaInterface {
     int backHeightHDF(CabinetRequest request);
 
     /**
+     * Grubość płyty HDF tylnej ścianki. Odczytywana z {@code UserDimensionSettings} (domyślnie 3mm).
+     * Implementowana przez {@code AbstractCabinetTypeCalcFormula}.
+     */
+    int hdfThickness();
+
+    /**
+     * Grubość płyt szuflad systemu Blum Antaro / Tandembox (domyślnie 16mm).
+     * Stała właściwość systemu — nie modyfikowana przez użytkownika.
+     * Implementowana przez {@code AbstractCabinetTypeCalcFormula}.
+     */
+    int antaroTandemboxDrawerThickness();
+
+    /**
+     * Grubość płyt szuflad systemu Sevroll Ball Slide (domyślnie 18mm, zakres 16–22mm).
+     * Konfigurowalna per użytkownik.
+     * Implementowana przez {@code AbstractCabinetTypeCalcFormula}.
+     */
+    int ballSlideSevrollDrawerThickness();
+
+    /**
+     * Szczelina pozioma między frontami szuflad.
+     * Implementowana przez {@code AbstractCabinetTypeCalcFormula} z {@code UserDimensionSettings}.
+     */
+    int horizontallySpaceBetweenTwoFronts();
+
+    /**
      * Whether this cabinet type includes side panels.
      * Standard: true. Dishwasher module: false (no corpus, only front).
      */

@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.front.strategy;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SINK_APRON;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +34,7 @@ public class SinkDrawerFrontStrategy implements FrontCalcInterface {
         int frontH = context.boardCalculator().frontHeight(request, veneer);
         int frontW = context.boardCalculator().singleFrontWidth(request, veneer);
         int apronH = request.getSinkApronHeightMm();
-        int doorH = frontH - apronH - HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS.getDistance();
+        int doorH = frontH - apronH - context.boardCalculator().horizontallySpaceBetweenTwoFronts();
 
         List<BoardDto> result = new ArrayList<>();
         addFrontToList(SINK_APRON, request, result, apronH, frontW, null);

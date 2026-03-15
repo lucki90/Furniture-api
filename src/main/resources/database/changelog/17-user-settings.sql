@@ -20,6 +20,23 @@ CREATE TABLE user_settings
     default_front_gap_mm                  INTEGER      NOT NULL DEFAULT 2,
     default_support_height_reduction_mm   INTEGER      NOT NULL DEFAULT 30,
     default_support_width_reduction_mm    INTEGER      NOT NULL DEFAULT 50,
+    -- Konfigurowalne wymiary techniczne szafek
+    hdf_thickness_mm                          INTEGER  NOT NULL DEFAULT 3,
+    hdf_groove_distance_mm                    INTEGER  NOT NULL DEFAULT 20,
+    hdf_groove_depth_mm                       INTEGER  NOT NULL DEFAULT 10,
+    hdf_border_distance_mm                    INTEGER  NOT NULL DEFAULT 5,
+    front_shift_mm                            INTEGER  NOT NULL DEFAULT 2,
+    extended_front_mm                         INTEGER  NOT NULL DEFAULT 23,
+    veneer_mm                                 INTEGER  NOT NULL DEFAULT 1,
+    space_between_side_and_front_mm           INTEGER  NOT NULL DEFAULT 2,
+    space_between_wreath_and_front_mm         INTEGER  NOT NULL DEFAULT 3,
+    vertically_space_between_two_fronts_mm    INTEGER  NOT NULL DEFAULT 4,
+    horizontally_space_between_two_fronts_mm  INTEGER  NOT NULL DEFAULT 3,
+    shelf_cutout_width_mm                     INTEGER  NOT NULL DEFAULT 1,
+    shelf_cutout_depth_mm                     INTEGER  NOT NULL DEFAULT 2,
+    -- Grubości płyt szuflad (specyficzne dla systemu, wg normy producenta)
+    antaro_tandembox_drawer_thickness_mm      INTEGER  NOT NULL DEFAULT 16,
+    ball_slide_sevroll_drawer_thickness_mm    INTEGER  NOT NULL DEFAULT 18,
     created_at                            TIMESTAMP    NOT NULL DEFAULT now(),
     updated_at                            TIMESTAMP    NOT NULL DEFAULT now(),
     CONSTRAINT uq_user_settings UNIQUE (user_id)
@@ -32,5 +49,14 @@ INSERT INTO user_settings (user_id,
                            default_plinth_height_mm, default_countertop_thickness_mm, default_upper_filler_height_mm,
                            default_distance_from_wall_mm, default_plinth_setback_mm,
                            default_filler_width_mm, default_front_gap_mm,
-                           default_support_height_reduction_mm, default_support_width_reduction_mm)
-SELECT id, 100, 38, 100, 560, 60, 50, 2, 30, 50 FROM app_user WHERE id = 1;
+                           default_support_height_reduction_mm, default_support_width_reduction_mm,
+                           hdf_thickness_mm, hdf_groove_distance_mm, hdf_groove_depth_mm, hdf_border_distance_mm,
+                           front_shift_mm, extended_front_mm, veneer_mm,
+                           space_between_side_and_front_mm, space_between_wreath_and_front_mm,
+                           vertically_space_between_two_fronts_mm, horizontally_space_between_two_fronts_mm,
+                           shelf_cutout_width_mm, shelf_cutout_depth_mm,
+                           antaro_tandembox_drawer_thickness_mm, ball_slide_sevroll_drawer_thickness_mm)
+SELECT id, 100, 38, 100, 560, 60, 50, 2, 30, 50,
+       3, 20, 10, 5, 2, 23, 1, 2, 3, 4, 3, 1, 2,
+       16, 18
+FROM app_user WHERE id = 1;

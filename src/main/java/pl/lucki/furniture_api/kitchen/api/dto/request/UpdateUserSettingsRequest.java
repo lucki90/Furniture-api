@@ -62,4 +62,82 @@ public class UpdateUserSettingsRequest {
     @Min(0)
     @Max(200)
     private Integer defaultSupportWidthReductionMm;
+
+    // === Konfigurowalne wymiary techniczne szafek ===
+
+    @NotNull
+    @Min(1)
+    @Max(5)
+    private Integer hdfThicknessMm;
+
+    @NotNull
+    @Min(10)
+    @Max(35)
+    private Integer hdfGrooveDistanceMm;
+
+    @NotNull
+    @Min(5)
+    @Max(15)
+    private Integer hdfGrooveDepthMm;
+
+    @NotNull
+    @Min(2)
+    @Max(15)
+    private Integer hdfBorderDistanceMm;
+
+    @NotNull
+    @Min(0)
+    @Max(10)
+    private Integer frontShiftMm;
+
+    @NotNull
+    @Min(15)
+    @Max(35)
+    private Integer extendedFrontMm;
+
+    @NotNull
+    @Min(0)
+    @Max(3)
+    private Integer veneerMm;
+
+    @NotNull
+    @Min(0)
+    @Max(10)
+    private Integer spaceBetweenSideAndFrontMm;
+
+    @NotNull
+    @Min(1)
+    @Max(10)
+    private Integer spaceBetweenWreathAndFrontMm;
+
+    @NotNull
+    @Min(2)
+    @Max(10)
+    private Integer verticallySpaceBetweenTwoFrontsMm;
+
+    @NotNull
+    @Min(2)
+    @Max(10)
+    private Integer horizontallySpaceBetweenTwoFrontsMm;
+
+    @NotNull
+    @Min(0)
+    @Max(5)
+    private Integer shelfCutoutWidthMm;
+
+    @NotNull
+    @Min(0)
+    @Max(10)
+    private Integer shelfCutoutDepthMm;
+
+    // === Grubości płyt szuflad ===
+
+    /**
+     * Grubość płyt szuflad Sevroll Ball Slide (16–22mm, domyślnie 18mm).
+     * Konfigurowalna per użytkownik zależnie od modelu szuflad.
+     */
+    @NotNull
+    @Min(16)
+    @Max(22)
+    private Integer ballSlideSevrollDrawerThicknessMm;
 }

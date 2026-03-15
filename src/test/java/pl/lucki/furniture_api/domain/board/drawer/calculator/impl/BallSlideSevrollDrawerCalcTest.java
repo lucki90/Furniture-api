@@ -407,6 +407,9 @@ class BallSlideSevrollDrawerCalcTest {
         when(boardCalculator.internalDepth(any())).thenReturn(internalDepth);
         when(boardCalculator.internalWidth(any())).thenReturn(internalWidth);
         when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(internalWidth - 4);
+        if (hdfBase) {
+            when(boardCalculator.hdfThickness()).thenReturn(3);
+        }
 
         PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
         when(priceFacade.getPrice(any(BoardPriceKey.class)))

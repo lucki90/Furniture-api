@@ -74,6 +74,78 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "default_support_width_reduction_mm", nullable = false)
     private Integer defaultSupportWidthReductionMm = 50;
 
+    // --- Konfigurowalne wymiary techniczne szafek ---
+
+    @Builder.Default
+    @Column(name = "hdf_thickness_mm", nullable = false)
+    private Integer hdfThicknessMm = 3;
+
+    @Builder.Default
+    @Column(name = "hdf_groove_distance_mm", nullable = false)
+    private Integer hdfGrooveDistanceMm = 20;
+
+    @Builder.Default
+    @Column(name = "hdf_groove_depth_mm", nullable = false)
+    private Integer hdfGrooveDepthMm = 10;
+
+    @Builder.Default
+    @Column(name = "hdf_border_distance_mm", nullable = false)
+    private Integer hdfBorderDistanceMm = 5;
+
+    @Builder.Default
+    @Column(name = "front_shift_mm", nullable = false)
+    private Integer frontShiftMm = 2;
+
+    @Builder.Default
+    @Column(name = "extended_front_mm", nullable = false)
+    private Integer extendedFrontMm = 23;
+
+    @Builder.Default
+    @Column(name = "veneer_mm", nullable = false)
+    private Integer veneerMm = 1;
+
+    @Builder.Default
+    @Column(name = "space_between_side_and_front_mm", nullable = false)
+    private Integer spaceBetweenSideAndFrontMm = 2;
+
+    @Builder.Default
+    @Column(name = "space_between_wreath_and_front_mm", nullable = false)
+    private Integer spaceBetweenWreathAndFrontMm = 3;
+
+    @Builder.Default
+    @Column(name = "vertically_space_between_two_fronts_mm", nullable = false)
+    private Integer verticallySpaceBetweenTwoFrontsMm = 4;
+
+    @Builder.Default
+    @Column(name = "horizontally_space_between_two_fronts_mm", nullable = false)
+    private Integer horizontallySpaceBetweenTwoFrontsMm = 3;
+
+    @Builder.Default
+    @Column(name = "shelf_cutout_width_mm", nullable = false)
+    private Integer shelfCutoutWidthMm = 1;
+
+    @Builder.Default
+    @Column(name = "shelf_cutout_depth_mm", nullable = false)
+    private Integer shelfCutoutDepthMm = 2;
+
+    // --- Grubości płyt szuflad ---
+
+    /**
+     * Grubość płyt szuflad systemu Blum Antaro / Tandembox (16mm).
+     * Stała właściwość systemu szuflad — nie modyfikowana przez API, tylko odczytywana.
+     */
+    @Builder.Default
+    @Column(name = "antaro_tandembox_drawer_thickness_mm", nullable = false)
+    private Integer antaroTandemboxDrawerThicknessMm = 16;
+
+    /**
+     * Grubość płyt szuflad systemu Sevroll Ball Slide (domyślnie 18mm, zakres 16–22mm).
+     * Konfigurowalna per użytkownik — zależy od grubości płyty korpusu warsztatu.
+     */
+    @Builder.Default
+    @Column(name = "ball_slide_sevroll_drawer_thickness_mm", nullable = false)
+    private Integer ballSlideSevrollDrawerThicknessMm = 18;
+
     @Override
     public final boolean equals(Object o) {
         if (this == o) {

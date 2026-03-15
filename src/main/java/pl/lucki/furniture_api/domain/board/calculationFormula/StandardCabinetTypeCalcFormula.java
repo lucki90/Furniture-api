@@ -1,11 +1,5 @@
 package pl.lucki.furniture_api.domain.board.calculationFormula;
 
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.EXTENDED_FRONT;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.FRONT_SHIFT;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_GROOVE_DISTANCE;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.HDF_THICKNESS;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.VENEER;
-
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
@@ -21,11 +15,10 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
         int frontThickness = request.getMaterialRequest().getFrontBoardThickness();
         boolean needBacks = request.isNeedBacks();
 
-        int boardDepth = externalDepth - frontThickness - FRONT_SHIFT.getDistance()
-                - VENEER.getDistance();
+        int boardDepth = externalDepth - frontThickness - frontShift() - veneerThickness();
 
         if (needBacks && !(request.isHangingOnRail() || request.isBackInGroove())) {
-            return boardDepth - HDF_THICKNESS.getDistance();
+            return boardDepth - hdfThickness();
         }
         return boardDepth;
     }
@@ -36,14 +29,13 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
         int frontThickness = request.getMaterialRequest().getFrontBoardThickness();
         boolean needBacks = request.isNeedBacks();
 
-        int boardDepth = externalDepth - frontThickness - FRONT_SHIFT.getDistance()
-                - VENEER.getDistance();
+        int boardDepth = externalDepth - frontThickness - frontShift() - veneerThickness();
 
         if (needBacks) {
             if (request.isBackInGroove() || request.isHangingOnRail()) {
-                return boardDepth - HDF_GROOVE_DISTANCE.getDistance();
+                return boardDepth - hdfGrooveDistance();
             }
-            return boardDepth - HDF_THICKNESS.getDistance();
+            return boardDepth - hdfThickness();
         }
         return boardDepth;
     }
@@ -67,7 +59,7 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
                 - veneerAdjustment(veneerQuantity);
 
         if (isHanging && isFrontExtended) {
-            frontHeight += EXTENDED_FRONT.getDistance();
+            frontHeight += extendedFront();
         }
         return frontHeight;
     }

@@ -297,6 +297,8 @@ class DrawerFrontAndBoardsStrategyChooserTest {
         when(boardCalculator.internalDepth(any())).thenReturn(400);
         when(boardCalculator.internalWidth(any())).thenReturn(600);
         when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(596);
+        when(boardCalculator.antaroTandemboxDrawerThickness()).thenReturn(16);
+        when(boardCalculator.ballSlideSevrollDrawerThickness()).thenReturn(18);
 
         PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
         when(priceFacade.getPrice(any(BoardPriceKey.class)))

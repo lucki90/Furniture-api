@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.drawer.calculator.impl;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BACK_DRAWER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.BASE_DRAWER_NAME;
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.THIN_BOARD_THICKNESS;
 
 import java.util.Collections;
 import java.util.NavigableMap;
@@ -20,7 +19,9 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 /**
- * Calculator for Antaro Blum drawer system. This system uses thin boards (16mm) and specific component sizing.
+ * Calculator for Antaro Blum / Tandembox drawer system. This system uses thin boards (16mm by default,
+ * configurable via {@link pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings}) and specific
+ * component sizing.
  *
  * <p>Uses drawer system configuration from database via {@link DomainConfigService}.</p>
  */
@@ -73,32 +74,37 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
         final int internalWidth = boardCalculator.internalWidth(cabinetRequest);
 
         // Get price once before processing fronts (optimization)
-        Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, priceCatalogFacade);
+        Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, boardCalculator,
+                priceCatalogFacade);
 
         processDrawerFronts(context, drawerSlideLength,
-                (front, frontHeight) -> addBoards(cabinetRequest, context, drawerSlideLength, frontHeight,
-                        internalWidth,
-                        drawerBoardPrice));
+                (front, frontHeight) -> addBoards(cabinetRequest, context, boardCalculator, drawerSlideLength,
+                        frontHeight, internalWidth, drawerBoardPrice));
     }
 
     private void addBoards(CabinetRequest cabinetRequest,
             BoardCalculationContext context,
+            CabinetTypeCalcFormulaInterface boardCalculator,
             int drawerSlideLength,
             int frontHeight,
             int internalWidth,
             Optional<PriceEntryDto> drawerBoardPrice) {
 
-        context.addBoard(getDrawerBase(cabinetRequest, drawerSlideLength, internalWidth, drawerBoardPrice));
-        context.addBoard(getDrawerBack(cabinetRequest, frontHeight, internalWidth, drawerBoardPrice));
+        context.addBoard(getDrawerBase(cabinetRequest, boardCalculator, drawerSlideLength, internalWidth,
+                drawerBoardPrice));
+        context.addBoard(getDrawerBack(cabinetRequest, boardCalculator, frontHeight, internalWidth, drawerBoardPrice));
     }
 
-    private BoardDto getDrawerBase(CabinetRequest cabinetRequest, int drawerSlideLength, int internalWidth,
+    private BoardDto getDrawerBase(CabinetRequest cabinetRequest,
+            CabinetTypeCalcFormulaInterface boardCalculator,
+            int drawerSlideLength,
+            int internalWidth,
             Optional<PriceEntryDto> drawerBoardPrice) {
         return BoardDto.builder()
                 .quantity(1)
                 .veneerX(0)
                 .veneerY(0)
-                .boardThickness(THIN_BOARD_THICKNESS.getDistance())
+                .boardThickness(boardCalculator.antaroTandemboxDrawerThickness())
                 .sideX(internalWidth - BASE_X_OFFSET)
                 .sideY(drawerSlideLength - BASE_Y_OFFSET)
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
@@ -109,13 +115,16 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
                 .build();
     }
 
-    private BoardDto getDrawerBack(CabinetRequest cabinetRequest, int frontHeight, int internalWidth,
+    private BoardDto getDrawerBack(CabinetRequest cabinetRequest,
+            CabinetTypeCalcFormulaInterface boardCalculator,
+            int frontHeight,
+            int internalWidth,
             Optional<PriceEntryDto> drawerBoardPrice) {
         return BoardDto.builder()
                 .quantity(1)
                 .veneerX(1)
                 .veneerY(0)
-                .boardThickness(THIN_BOARD_THICKNESS.getDistance())
+                .boardThickness(boardCalculator.antaroTandemboxDrawerThickness())
                 .sideX(internalWidth - BACK_X_OFFSET)
                 .sideY(drawerBackHeight(frontHeight))
                 .color(cabinetRequest.getMaterialRequest().getBoxColor())
@@ -140,10 +149,11 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     }
 
     private Optional<PriceEntryDto> getDrawerBoardPrice(CabinetRequest cabinetRequest,
+            CabinetTypeCalcFormulaInterface boardCalculator,
             PriceCatalogFacade priceCatalogFacade) {
         return priceCatalogFacade.getPrice(
                 new BoardPriceKey(cabinetRequest.getMaterialRequest().getBoxMaterial(),
-                        THIN_BOARD_THICKNESS.getDistance(),
+                        boardCalculator.antaroTandemboxDrawerThickness(),
                         cabinetRequest.getMaterialRequest().getBoxColor(),
                         false));
     }

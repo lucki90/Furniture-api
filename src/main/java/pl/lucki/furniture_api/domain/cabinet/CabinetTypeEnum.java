@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.cabinet;
 
+import pl.lucki.furniture_api.domain.board.calculationFormula.AbstractCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.BottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerCabinetTypeCalcFormula;
@@ -10,6 +11,7 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTyp
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkBottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 public enum CabinetTypeEnum {
     STANDARD(StandardCabinetTypeCalcFormula.class),
@@ -54,9 +56,25 @@ public enum CabinetTypeEnum {
         this.boardCalculatorClass = boardCalculatorClass;
     }
 
+    /**
+     * Creates a calculator with default dimension settings.
+     * Backward-compatible overload for tests and places that don't have user settings.
+     */
     public CabinetTypeCalcFormulaInterface createCalculator() {
+        return createCalculator(UserDimensionSettings.defaults());
+    }
+
+    /**
+     * Creates a calculator injected with per-user dimension settings.
+     *
+     * @param dimensionSettings configurable technical dimensions (veneer, HDF thickness, gaps etc.)
+     */
+    public CabinetTypeCalcFormulaInterface createCalculator(UserDimensionSettings dimensionSettings) {
         try {
-            return boardCalculatorClass.getDeclaredConstructor().newInstance();
+            AbstractCabinetTypeCalcFormula formula =
+                    (AbstractCabinetTypeCalcFormula) boardCalculatorClass.getDeclaredConstructor().newInstance();
+            formula.setSettings(dimensionSettings);
+            return formula;
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Cannot create cabinet type calculator for " + name(), e);
         }

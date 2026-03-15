@@ -1,7 +1,5 @@
 package pl.lucki.furniture_api.domain.board.calculationFormula;
 
-import static pl.lucki.furniture_api.domain.board.util.StandardDimensionsEnum.VENEER;
-
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
@@ -55,7 +53,7 @@ public class BottomWreathOnFloorCalcFormula extends StandardCabinetTypeCalcFormu
      */
     @Override
     public int bottomWreathWidth(CabinetRequest request) {
-        return request.getWidth() - (2 * VENEER.getDistance());
+        return request.getWidth() - (2 * veneerThickness());
     }
 
     /**

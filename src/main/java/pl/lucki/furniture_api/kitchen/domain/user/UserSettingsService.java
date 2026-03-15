@@ -36,6 +36,40 @@ public class UserSettingsService {
     }
 
     /**
+     * Returns per-user configurable technical dimensions for cabinet calculations.
+     * Falls back to {@link UserDimensionSettings#defaults()} if no record exists.
+     */
+    @Transactional
+    public UserDimensionSettings getDimensionSettings() {
+        return getDimensionSettings(CURRENT_USER_ID);
+    }
+
+    /**
+     * Returns per-user configurable technical dimensions by userId.
+     */
+    @Transactional
+    public UserDimensionSettings getDimensionSettings(Long userId) {
+        UserSettingsEntity entity = findOrCreateSettings(userId);
+        return UserDimensionSettings.builder()
+                .hdfThicknessMm(entity.getHdfThicknessMm())
+                .hdfGrooveDistanceMm(entity.getHdfGrooveDistanceMm())
+                .hdfGrooveDepthMm(entity.getHdfGrooveDepthMm())
+                .hdfBorderDistanceMm(entity.getHdfBorderDistanceMm())
+                .frontShiftMm(entity.getFrontShiftMm())
+                .extendedFrontMm(entity.getExtendedFrontMm())
+                .veneerMm(entity.getVeneerMm())
+                .spaceBetweenSideAndFrontMm(entity.getSpaceBetweenSideAndFrontMm())
+                .spaceBetweenWreathAndFrontMm(entity.getSpaceBetweenWreathAndFrontMm())
+                .verticallySpaceBetweenTwoFrontsMm(entity.getVerticallySpaceBetweenTwoFrontsMm())
+                .horizontallySpaceBetweenTwoFrontsMm(entity.getHorizontallySpaceBetweenTwoFrontsMm())
+                .shelfCutoutWidthMm(entity.getShelfCutoutWidthMm())
+                .shelfCutoutDepthMm(entity.getShelfCutoutDepthMm())
+                .antaroTandemboxDrawerThicknessMm(entity.getAntaroTandemboxDrawerThicknessMm())
+                .ballSlideSevrollDrawerThicknessMm(entity.getBallSlideSevrollDrawerThicknessMm())
+                .build();
+    }
+
+    /**
      * Updates settings for the current user and returns the updated values.
      */
     @Transactional
@@ -57,6 +91,22 @@ public class UserSettingsService {
         entity.setDefaultFrontGapMm(request.getDefaultFrontGapMm());
         entity.setDefaultSupportHeightReductionMm(request.getDefaultSupportHeightReductionMm());
         entity.setDefaultSupportWidthReductionMm(request.getDefaultSupportWidthReductionMm());
+        // Techniczne wymiary szafek
+        entity.setHdfThicknessMm(request.getHdfThicknessMm());
+        entity.setHdfGrooveDistanceMm(request.getHdfGrooveDistanceMm());
+        entity.setHdfGrooveDepthMm(request.getHdfGrooveDepthMm());
+        entity.setHdfBorderDistanceMm(request.getHdfBorderDistanceMm());
+        entity.setFrontShiftMm(request.getFrontShiftMm());
+        entity.setExtendedFrontMm(request.getExtendedFrontMm());
+        entity.setVeneerMm(request.getVeneerMm());
+        entity.setSpaceBetweenSideAndFrontMm(request.getSpaceBetweenSideAndFrontMm());
+        entity.setSpaceBetweenWreathAndFrontMm(request.getSpaceBetweenWreathAndFrontMm());
+        entity.setVerticallySpaceBetweenTwoFrontsMm(request.getVerticallySpaceBetweenTwoFrontsMm());
+        entity.setHorizontallySpaceBetweenTwoFrontsMm(request.getHorizontallySpaceBetweenTwoFrontsMm());
+        entity.setShelfCutoutWidthMm(request.getShelfCutoutWidthMm());
+        entity.setShelfCutoutDepthMm(request.getShelfCutoutDepthMm());
+        entity.setBallSlideSevrollDrawerThicknessMm(request.getBallSlideSevrollDrawerThicknessMm());
+        // antaroTandemboxDrawerThicknessMm jest stałą właściwością systemu — nie modyfikujemy
 
         UserSettingsEntity saved = userSettingsRepository.save(entity);
         return toResponse(saved);
@@ -89,6 +139,22 @@ public class UserSettingsService {
                 .defaultFrontGapMm(entity.getDefaultFrontGapMm())
                 .defaultSupportHeightReductionMm(entity.getDefaultSupportHeightReductionMm())
                 .defaultSupportWidthReductionMm(entity.getDefaultSupportWidthReductionMm())
+                // Techniczne wymiary szafek
+                .hdfThicknessMm(entity.getHdfThicknessMm())
+                .hdfGrooveDistanceMm(entity.getHdfGrooveDistanceMm())
+                .hdfGrooveDepthMm(entity.getHdfGrooveDepthMm())
+                .hdfBorderDistanceMm(entity.getHdfBorderDistanceMm())
+                .frontShiftMm(entity.getFrontShiftMm())
+                .extendedFrontMm(entity.getExtendedFrontMm())
+                .veneerMm(entity.getVeneerMm())
+                .spaceBetweenSideAndFrontMm(entity.getSpaceBetweenSideAndFrontMm())
+                .spaceBetweenWreathAndFrontMm(entity.getSpaceBetweenWreathAndFrontMm())
+                .verticallySpaceBetweenTwoFrontsMm(entity.getVerticallySpaceBetweenTwoFrontsMm())
+                .horizontallySpaceBetweenTwoFrontsMm(entity.getHorizontallySpaceBetweenTwoFrontsMm())
+                .shelfCutoutWidthMm(entity.getShelfCutoutWidthMm())
+                .shelfCutoutDepthMm(entity.getShelfCutoutDepthMm())
+                .antaroTandemboxDrawerThicknessMm(entity.getAntaroTandemboxDrawerThicknessMm())
+                .ballSlideSevrollDrawerThicknessMm(entity.getBallSlideSevrollDrawerThicknessMm())
                 .build();
     }
 }
