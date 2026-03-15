@@ -19,6 +19,7 @@ import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
@@ -60,6 +61,14 @@ public class CabinetRequest {
     private boolean varnishedFront;
     @JsonProperty("isFrontExtended")
     private boolean isFrontExtended; //tylko w zwyklych szafkach, NIE W INTERNALACH
+
+    /**
+     * True = front wiszącej to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe.
+     * Dotyczy UPPER_ONE_DOOR i UPPER_CASCADE.
+     * Uwaga: @JsonProperty wymagany, bo Lombok getter to isLiftUp() → Jackson mapuje na "liftUp" bez adnotacji.
+     */
+    @JsonProperty("isLiftUp")
+    private boolean liftUp;
 
     /// szuflady
     @Valid
@@ -168,6 +177,15 @@ public class CabinetRequest {
      * Only relevant when {@link #hoodScreenEnabled} is true.
      */
     private int hoodScreenHeightMm;
+
+    /**
+     * Konfiguracja segmentów szafki kaskadowej (UPPER_CASCADE).
+     * Każdy segment obliczany jest jako osobna wisząca szafka (własna głębokość, wysokość, front).
+     * Gdy lista jest niepusta i typ to UPPER_CASCADE, {@link KitchenService} dzieli kalkulację
+     * na tyle sub-requestów ile jest segmentów, a wyniki są łączone.
+     */
+    @Valid
+    private List<CascadeSegmentRequest> cascadeSegments;
 
     /**
      * Per-user configurable technical dimensions (veneer, HDF thickness, gaps etc.).

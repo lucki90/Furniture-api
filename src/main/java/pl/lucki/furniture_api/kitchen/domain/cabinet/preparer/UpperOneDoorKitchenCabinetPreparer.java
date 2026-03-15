@@ -23,8 +23,8 @@ public class UpperOneDoorKitchenCabinetPreparer implements KitchenCabinetPrepare
         cabinetRequest.setHanging(true);
         cabinetRequest.setHangingOnRail(true);
         cabinetRequest.setBackInGroove(false);
-        cabinetRequest.setFrontExtended(false);
-        cabinetRequest.setFrontType(FrontTypeEnum.ONE_DOOR);
+        // isFrontExtended: wartość pochodzi z requesta (nie nadpisujemy — false domyślnie)
+        cabinetRequest.setFrontType(cabinetRequest.isLiftUp() ? FrontTypeEnum.UPWARDS : FrontTypeEnum.ONE_DOOR);
 
         cabinetRequest.setDrawerRequest(DrawerRequest.builder()
                 .drawerQuantity(0)

@@ -23,7 +23,8 @@ public class UpperTwoDoorsKitchenCabinetPreparer implements KitchenCabinetPrepar
         cabinetRequest.setHanging(true);
         cabinetRequest.setHangingOnRail(true);
         cabinetRequest.setBackInGroove(false);
-        cabinetRequest.setFrontExtended(false);
+        // isFrontExtended: wartość pochodzi z requesta (nie nadpisujemy — false domyślnie)
+        // Lift-up (UPWARDS) niedostępne dla szafki z dwojgiem drzwi — zawsze TWO_DOORS
         cabinetRequest.setFrontType(FrontTypeEnum.TWO_DOORS);
 
         cabinetRequest.setDrawerRequest(DrawerRequest.builder()

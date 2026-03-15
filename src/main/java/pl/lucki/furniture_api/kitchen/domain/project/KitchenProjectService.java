@@ -145,6 +145,9 @@ public class KitchenProjectService {
                 .hoodFrontType(pcr.getHoodFrontType())        // dla UPPER_HOOD
                 .hoodScreenEnabled(pcr.isHoodScreenEnabled()) // dla UPPER_HOOD
                 .hoodScreenHeightMm(pcr.getHoodScreenHeightMm()) // dla UPPER_HOOD
+                .liftUp(pcr.isLiftUp())                       // dla UPPER_ONE_DOOR / UPPER_TWO_DOOR
+                .isFrontExtended(pcr.isFrontExtended())       // dla UPPER_ONE_DOOR / UPPER_TWO_DOOR
+                .cascadeSegments(pcr.getCascadeSegments())    // dla UPPER_CASCADE — per-segment H/D/frontType
                 .dimensionSettings(dimensionSettings)
                 .build();
     }

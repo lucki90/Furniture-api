@@ -34,7 +34,8 @@ public class UpperHoodKitchenCabinetPreparer implements KitchenCabinetPreparer {
         cabinetRequest.setHanging(true);
         cabinetRequest.setHangingOnRail(true);
         cabinetRequest.setBackInGroove(false);
-        cabinetRequest.setFrontExtended(false);
+        // isFrontExtended: wartość pochodzi z requesta (nie nadpisujemy — false domyślnie)
+        // Lift-up dla okapu jest obsługiwany przez hoodFrontType=FLAP → FrontTypeEnum.UPWARDS
         cabinetRequest.setNeedBacks(true);
         cabinetRequest.setStandingOnFeet(false);
         cabinetRequest.setShelfQuantity(0);  // Hood occupies the interior — no adjustable shelves

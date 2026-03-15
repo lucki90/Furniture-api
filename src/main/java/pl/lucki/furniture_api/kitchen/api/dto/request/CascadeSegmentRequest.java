@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.api.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -44,6 +45,7 @@ public class CascadeSegmentRequest {
 
     /**
      * Typ frontu segmentu: ONE_DOOR lub OPEN.
+     * Nadpisywany przez isLiftUp=true → UPWARDS.
      */
     @NotNull(message = "cascade.segment.frontType.required")
     private FrontTypeEnum frontType;
@@ -54,4 +56,31 @@ public class CascadeSegmentRequest {
     @Min(value = 0, message = "cascade.segment.shelfQuantity.min")
     @Max(value = 4, message = "cascade.segment.shelfQuantity.max")
     private int shelfQuantity;
+
+    /**
+     * True = front segmentu to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe.
+     * Nadpisuje pole frontType (gdy true → zawsze UPWARDS).
+     * Uwaga: @JsonProperty wymagany — Lombok getter to isLiftUp() → Jackson mapuje na "liftUp" bez adnotacji.
+     */
+    @JsonProperty("isLiftUp")
+    private boolean liftUp;
+
+    /**
+     * True = front wychodzi ponad górny wieniec segmentu (isFrontExtended).
+     * Zalecane tylko dla segmentu dolnego (orderIndex=0).
+     * Uwaga: @JsonProperty wymagany — Lombok getter to isFrontExtended().
+     */
+    @JsonProperty("isFrontExtended")
+    private boolean frontExtended;
+
+    /**
+     * Zwraca efektywny typ frontu z uwzględnieniem isLiftUp.
+     * Gdy isLiftUp=true → UPWARDS, w przeciwnym razie używa frontType (domyślnie ONE_DOOR).
+     */
+    public FrontTypeEnum getEffectiveFrontType() {
+        if (liftUp) {
+            return FrontTypeEnum.UPWARDS;
+        }
+        return frontType != null ? frontType : FrontTypeEnum.ONE_DOOR;
+    }
 }

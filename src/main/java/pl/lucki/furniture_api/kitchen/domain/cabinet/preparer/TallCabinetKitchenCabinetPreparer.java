@@ -46,6 +46,12 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
         cabinetRequest.setBackInGroove(false);
         cabinetRequest.setFrontExtended(false);
 
+        // TODO: W przyszłości dodać obsługę w słupku (TALL_CABINET):
+        //   - Klapy lift-up (UPWARDS) dla segmentów DOOR w górnej części słupka
+        //   - Otwierania w dół (DOWNWARDS) dla segmentów DOOR w dolnej części słupka
+        //   Wymaga rozszerzenia SegmentRequest o frontType = LIFT_UP | STANDARD | DOWNWARDS
+        //   i implementacji odpowiednich strategii frontów per segment.
+
         // Standard cabinet features
         cabinetRequest.setNeedBacks(true);
         cabinetRequest.setStandingOnFeet(true);

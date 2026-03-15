@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.api.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -209,4 +210,22 @@ public class ProjectCabinetRequest {
 
     /** Height (depth into cabinet) of the hood screen panel in mm (50–200mm). */
     private int hoodScreenHeightMm;
+
+    // ============ Upper cabinet front options (UPPER_ONE_DOOR, UPPER_CASCADE) ============
+
+    /**
+     * True = front wiszącej to klapa lift-up (FrontTypeEnum.UPWARDS).
+     * Dostępne: UPPER_ONE_DOOR, UPPER_CASCADE.
+     * @JsonProperty wymagany — Lombok generuje getter isLiftUp(), Jackson mapuje na "liftUp" bez adnotacji.
+     */
+    @JsonProperty("isLiftUp")
+    private boolean liftUp;
+
+    /**
+     * True = front wychodzi ponad górny wieniec szafki wiszącej o extendedFrontMm (domyślnie 23mm).
+     * Dostępne: UPPER_ONE_DOOR, UPPER_TWO_DOOR, UPPER_HOOD, UPPER_CASCADE.
+     * @JsonProperty wymagany — getter isFrontExtended(), Jackson mapuje na "frontExtended" bez adnotacji.
+     */
+    @JsonProperty("isFrontExtended")
+    private boolean frontExtended;
 }
