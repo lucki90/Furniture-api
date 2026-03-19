@@ -148,6 +148,31 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
                 "No back height available for adjusted height");
     }
 
+    /**
+     * Calculates boards for a single Antaro/Tandembox drawer with a known front height.
+     * Used by {@code OvenTrayCalculator} for the oven low drawer (szuflada niska).
+     *
+     * <p>Adds: BASE_DRAWER_NAME (dno) and BACK_DRAWER_NAME (tył) — the two internal boards
+     * of the Antaro system. The decorative front and slide component are handled externally.</p>
+     *
+     * @param context     the board calculation context
+     * @param frontHeight the drawer front height in mm
+     */
+    @Override
+    protected void doCalcBoardsForFrontHeight(BoardCalculationContext context, int frontHeight) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        CabinetTypeCalcFormulaInterface boardCalculator = context.boardCalculator();
+        PriceCatalogFacade priceCatalogFacade = context.priceCatalogFacade();
+
+        final int drawerSlideLength = drawerSlideLength(boardCalculator.internalDepth(cabinetRequest));
+        final int internalWidth = boardCalculator.internalWidth(cabinetRequest);
+
+        Optional<PriceEntryDto> drawerBoardPrice = getDrawerBoardPrice(cabinetRequest, boardCalculator,
+                priceCatalogFacade);
+        addBoards(cabinetRequest, context, boardCalculator, drawerSlideLength, frontHeight, internalWidth,
+                drawerBoardPrice);
+    }
+
     private Optional<PriceEntryDto> getDrawerBoardPrice(CabinetRequest cabinetRequest,
             CabinetTypeCalcFormulaInterface boardCalculator,
             PriceCatalogFacade priceCatalogFacade) {

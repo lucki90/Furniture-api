@@ -214,6 +214,34 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
     }
 
     /**
+     * Calculates boards for a single Sevroll Ball Slide drawer with a known front height.
+     * Used by {@code OvenTrayCalculator} for the oven low drawer (szuflada niska).
+     *
+     * <p>Adds: BASE_DRAWER_NAME (dno), BACK_DRAWER_NAME (tył),
+     * FRONT_SUPPORTER_DRAWER_NAME (podpora frontu), SIDE_DRAWER_NAME (boki ×2) —
+     * the four board types of the Sevroll system. The decorative front and slide
+     * component are handled externally.</p>
+     *
+     * @param context     the board calculation context
+     * @param frontHeight the drawer front height in mm
+     */
+    @Override
+    protected void doCalcBoardsForFrontHeight(BoardCalculationContext context, int frontHeight) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        CabinetTypeCalcFormulaInterface boardCalculator = context.boardCalculator();
+
+        int internalDepth = boardCalculator.internalDepth(cabinetRequest);
+        int internalWidth = boardCalculator.internalWidth(cabinetRequest);
+
+        final int drawerSlideLength = drawerSlideLength(internalDepth);
+        final int finalDrawerDepth = Math.max(internalDepth - DEPTH_OFFSET_MM, drawerSlideLength);
+        final int finalDrawerWidth = internalWidth - DRAWER_WIDTH_OFFSET_MM;
+        final int finalDrawerHeight = drawerBackHeight(frontHeight);
+
+        addBoards(cabinetRequest, context, boardCalculator, finalDrawerDepth, finalDrawerWidth, finalDrawerHeight);
+    }
+
+    /**
      * Calculates the back height based on front height.
      *
      * @param frontHeight the front height in mm

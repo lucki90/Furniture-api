@@ -30,6 +30,8 @@ import pl.lucki.furniture_api.domain.board.structure.BackPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CornerPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.HoodScreenCalculator;
+import pl.lucki.furniture_api.domain.board.structure.OvenApronCalculator;
+import pl.lucki.furniture_api.domain.board.structure.OvenTrayCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
@@ -76,7 +78,9 @@ class BoardServiceTest {
                 new SegmentCalculator(componentCatalogService),
                 new BackPanelCalculator(),
                 new CornerPanelCalculator(),
-                new HoodScreenCalculator()
+                new HoodScreenCalculator(),
+                new OvenTrayCalculator(drawerCalcFactory),
+                new OvenApronCalculator()
         );
 
         boardService = new BoardService(

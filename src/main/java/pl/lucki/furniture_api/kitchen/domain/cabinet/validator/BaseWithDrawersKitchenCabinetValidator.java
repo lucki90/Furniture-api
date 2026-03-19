@@ -14,7 +14,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  * <p>Validates:</p>
  * <ul>
  *   <li>Height: 680-760mm (corpus height, without plinth and countertop)</li>
- *   <li>Width: 300-600mm in 50mm steps</li>
+ *   <li>Width: 300-600mm</li>
  *   <li>Depth: 500-560mm</li>
  *   <li>Drawer quantity: 2-6 drawers</li>
  *   <li>Drawer model must be specified</li>
@@ -30,7 +30,6 @@ public class BaseWithDrawersKitchenCabinetValidator implements KitchenCabinetVal
     // Width constraints - drawer cabinets typically 300-600mm
     private static final int WIDTH_MIN = 300;
     private static final int WIDTH_MAX = 600;
-    private static final int WIDTH_STEP = 50;
 
     // Depth constraints
     private static final int DEPTH_MIN = 500;
@@ -44,7 +43,6 @@ public class BaseWithDrawersKitchenCabinetValidator implements KitchenCabinetVal
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 300, 350, 400)|width=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     private static final String MSG_DRAWER_Q = "Drawer quantity must be between %d and %d|drawerQuantity=%s";
     private static final String MSG_DRAWER_MODEL_NULL = "Drawer model must be specified|drawerModel=null";
@@ -109,8 +107,6 @@ public class BaseWithDrawersKitchenCabinetValidator implements KitchenCabinetVal
         int width = request.getWidth();
         if (width < WIDTH_MIN || width > WIDTH_MAX) {
             errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
         }
     }
 

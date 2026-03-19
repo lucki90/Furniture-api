@@ -68,8 +68,8 @@ class BaseOneDoorKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {100, 150, 199, 601, 650, 700, 1000, 215, 225, 275, 333, 425, 575})
-        @DisplayName("Should fail for invalid widths (below min, above max or not in 50mm steps)")
+        @ValueSource(ints = {100, 150, 199, 601, 650, 700, 1000})
+        @DisplayName("Should fail for invalid widths (below min or above max)")
         void shouldFailForInvalidWidths(int width) {
             CabinetRequest request = createValidRequest();
             request.setWidth(width);

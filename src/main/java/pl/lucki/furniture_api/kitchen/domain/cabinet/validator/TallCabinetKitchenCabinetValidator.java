@@ -17,7 +17,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  * <p>Validates:</p>
  * <ul>
  *   <li>Height: 1700-2500mm (corpus height, without plinth)</li>
- *   <li>Width: 300-600mm in 50mm steps</li>
+ *   <li>Width: 300-600mm</li>
  *   <li>Depth: 500-600mm</li>
  *   <li>At least one segment required</li>
  *   <li>Sum of segment heights must equal net cabinet height (±5mm tolerance)</li>
@@ -34,7 +34,6 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     // Width constraints
     private static final int WIDTH_MIN = 300;
     private static final int WIDTH_MAX = 600;
-    private static final int WIDTH_STEP = 50;
 
     // Depth constraints
     private static final int DEPTH_MIN = 500;
@@ -55,7 +54,6 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_HEIGHT = "Tall cabinet height must be in the range %d-%d mm|height=%s";
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 300, 350, 400)|width=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     private static final String MSG_NO_SEGMENTS = "Tall cabinet requires at least one segment|segments=empty";
     private static final String MSG_SEGMENT_HEIGHT_MISMATCH = "Sum of segment heights (%d mm) must equal net cabinet height (%d mm)|tolerance=%d mm";
@@ -212,8 +210,6 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         int width = request.getWidth();
         if (width < WIDTH_MIN || width > WIDTH_MAX) {
             errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
         }
     }
 

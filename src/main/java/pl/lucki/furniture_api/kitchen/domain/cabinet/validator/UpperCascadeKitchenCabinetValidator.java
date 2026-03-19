@@ -18,7 +18,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *
  * Wymiary walidowane (depth = górny segment):
  *   - Wysokość: 200-1800mm (suma obu segmentów)
- *   - Szerokość: 200-900mm (krok 50mm)
+ *   - Szerokość: 200-900mm
  *   - Głębokość: 300-560mm (głębokość górnego, głębszego segmentu)
  */
 @Component
@@ -29,7 +29,6 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
 
     private static final int WIDTH_MIN = 200;
     private static final int WIDTH_MAX = 900;
-    private static final int WIDTH_STEP = 50;
 
     private static final int DEPTH_MIN = 300;  // górny (głębszy) segment: min 300mm
     private static final int DEPTH_MAX = 560;  // górny (głębszy) segment: max 560mm
@@ -40,7 +39,6 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_HEIGHT = "Cascade cabinet total height must be in the range %d-%d mm|height=%s";
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 200, 250, 300)|width=%s";
     private static final String MSG_DEPTH = "Depth (upper, deeper segment) must be between %d and %d mm|depth=%s";
     private static final String MSG_SHELF_Q = "Shelf quantity must be between %d and %d|shelfQuantity=%s";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
@@ -92,8 +90,6 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
         int width = request.getWidth();
         if (width < WIDTH_MIN || width > WIDTH_MAX) {
             errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
         }
     }
 

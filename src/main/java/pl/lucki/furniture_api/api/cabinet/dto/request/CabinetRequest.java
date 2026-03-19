@@ -21,6 +21,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
@@ -186,6 +188,34 @@ public class CabinetRequest {
      */
     @Valid
     private List<CascadeSegmentRequest> cascadeSegments;
+
+    // ============ Oven cabinet (BASE_OVEN) specific fields ============
+
+    /**
+     * Height type of the built-in oven: STANDARD (595mm slot) or COMPACT (455mm slot).
+     * Determines the oven slot height used in OvenCabinetCalcFormula.
+     */
+    private OvenHeightTypeEnum ovenHeightType;
+
+    /**
+     * Lower section type below the oven slot: LOW_DRAWER, HINGED_DOOR, or NONE.
+     * LOW_DRAWER  → OvenTrayCalculator adds tray bottom/back/front; frontType=OPEN on corpus.
+     * HINGED_DOOR → standard ONE_DOOR front; standard hinges added.
+     * NONE        → no boards below; frontType=OPEN.
+     */
+    private OvenLowerSectionTypeEnum ovenLowerSectionType;
+
+    /**
+     * Whether an oven apron (decorative filler strip above oven slot) is included.
+     * When true, OvenApronCalculator adds a horizontal panel of ovenApronHeightMm × shelfWidth().
+     */
+    private boolean ovenApronEnabled;
+
+    /**
+     * Height of the oven apron strip in millimetres (30–150mm).
+     * Only relevant when ovenApronEnabled is true.
+     */
+    private int ovenApronHeightMm;
 
     /**
      * Per-user configurable technical dimensions (veneer, HDF thickness, gaps etc.).

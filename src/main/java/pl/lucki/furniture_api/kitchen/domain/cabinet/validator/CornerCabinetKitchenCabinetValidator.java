@@ -17,15 +17,15 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *
  * <p><b>Type A (L-shaped)</b> — mechanisms: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360:</p>
  * <ul>
- *   <li>Base cabinet: widthA/widthB 800–1000mm (50mm steps), depth 560mm, height 680–760mm</li>
- *   <li>Upper cabinet: widthA/widthB 600–900mm (50mm steps), depth 300–350mm, height 600–900mm</li>
+ *   <li>Base cabinet: widthA/widthB 800–1000mm, depth 560mm, height 680–760mm</li>
+ *   <li>Upper cabinet: widthA/widthB 600–900mm, depth 300–350mm, height 600–900mm</li>
  *   <li>Shelf quantity: 0–4 for base, 0–3 for upper (only with FIXED_SHELVES)</li>
  * </ul>
  *
  * <p><b>Type B (Blind/Rectangular)</b> — mechanisms: BLIND_CORNER, MAGIC_CORNER, LE_MANS:</p>
  * <ul>
  *   <li>Only base cabinet (upper not allowed)</li>
- *   <li>widthA only: 800–1200mm (50mm steps)</li>
+ *   <li>widthA only: 800–1200mm</li>
  *   <li>depth: 510mm (forced by preparer)</li>
  *   <li>height: 680–760mm</li>
  *   <li>frontUchylnyWidthMm: 400–600mm (required)</li>
@@ -59,7 +59,6 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private static final int TYPE_B_SHELF_MAX = 2;
 
     // Common
-    private static final int WIDTH_STEP = 50;
 
     // Error messages
     private static final String REQ_NULL = "Request must not be null|request=null";
@@ -77,7 +76,6 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private static final String MSG_UPPER_DEPTH = "Upper cabinet depth must be between %d and %d mm|depth=%s";
     private static final String MSG_UPPER_SHELF = "Upper cabinet shelf quantity must be between 0 and %d|shelfQuantity=%s";
 
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps|width=%s";
     private static final String MSG_MECHANISM_NOT_ALLOWED = "Mechanism %s is not allowed for upper cabinet|mechanism=%s";
 
     private static final String MSG_TYPE_B_WIDTH_A = "Blind corner width A must be between %d and %d mm|widthA=%s";
@@ -132,16 +130,12 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
         int widthA = corner.getWidthA();
         if (widthA < BASE_WIDTH_MIN || widthA > BASE_WIDTH_MAX) {
             errors.add(String.format(MSG_BASE_WIDTH_A_RANGE, BASE_WIDTH_MIN, BASE_WIDTH_MAX, widthA));
-        } else if ((widthA - BASE_WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, widthA));
         }
 
         // Width B
         int widthB = corner.getWidthB();
         if (widthB < BASE_WIDTH_MIN || widthB > BASE_WIDTH_MAX) {
             errors.add(String.format(MSG_BASE_WIDTH_B_RANGE, BASE_WIDTH_MIN, BASE_WIDTH_MAX, widthB));
-        } else if ((widthB - BASE_WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, widthB));
         }
 
         // Height
@@ -171,16 +165,12 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
         int widthA = corner.getWidthA();
         if (widthA < UPPER_WIDTH_MIN || widthA > UPPER_WIDTH_MAX) {
             errors.add(String.format(MSG_UPPER_WIDTH_A_RANGE, UPPER_WIDTH_MIN, UPPER_WIDTH_MAX, widthA));
-        } else if ((widthA - UPPER_WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, widthA));
         }
 
         // Width B
         int widthB = corner.getWidthB();
         if (widthB < UPPER_WIDTH_MIN || widthB > UPPER_WIDTH_MAX) {
             errors.add(String.format(MSG_UPPER_WIDTH_B_RANGE, UPPER_WIDTH_MIN, UPPER_WIDTH_MAX, widthB));
-        } else if ((widthB - UPPER_WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, widthB));
         }
 
         // Height
@@ -218,8 +208,6 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
         int widthA = corner.getWidthA();
         if (widthA < TYPE_B_WIDTH_MIN || widthA > TYPE_B_WIDTH_MAX) {
             errors.add(String.format(MSG_TYPE_B_WIDTH_A, TYPE_B_WIDTH_MIN, TYPE_B_WIDTH_MAX, widthA));
-        } else if ((widthA - TYPE_B_WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, widthA));
         }
 
         // Height (same range as Type A base)

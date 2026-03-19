@@ -106,13 +106,15 @@ class TallCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Should set standing on feet to true")
-        void shouldSetStandingOnFeetTrue() {
+        @DisplayName("Should set standingOnFeet to false — feet calculated by PlinthCalculationService (FEET_100), not ComponentService (KITCHEN_STANDARD)")
+        void shouldSetStandingOnFeetFalse() {
             CabinetRequest request = createInputRequest(2000);
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.isStandingOnFeet()).isTrue();
+            // false żeby uniknąć duplikatu nóżek: PlinthCalculationService dodaje FEET_100,
+            // a ComponentService.calculateFeet() dodałby KITCHEN_STANDARD gdy standingOnFeet=true.
+            assertThat(result.isStandingOnFeet()).isFalse();
         }
 
         @Test

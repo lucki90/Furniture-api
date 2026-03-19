@@ -12,7 +12,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  * Validator dla szafki wiszącej z dwojgiem drzwi (UPPER_TWO_DOOR).
  * Wymiary korpusu szafki wiszącej:
  *   - Wysokość: 300-900mm
- *   - Szerokość: 400-900mm (krok 50mm) — min 400 bo 2 drzwi
+ *   - Szerokość: 400-900mm — min 400 bo 2 drzwi
  *   - Głębokość: 250-400mm
  *   - Półki: 0-4
  */
@@ -25,7 +25,6 @@ public class UpperTwoDoorsKitchenCabinetValidator implements KitchenCabinetValid
 
     private static final int WIDTH_MIN = 400;   // Szafka 2-drzwiowa min 400mm
     private static final int WIDTH_MAX = CabinetConstraints.UPPER_WIDTH_MAX;    // 900
-    private static final int WIDTH_STEP = 50;
 
     private static final int DEPTH_MIN = CabinetConstraints.UPPER_DEPTH_MIN;    // 250
     private static final int DEPTH_MAX = CabinetConstraints.UPPER_DEPTH_MAX;    // 400
@@ -37,7 +36,6 @@ public class UpperTwoDoorsKitchenCabinetValidator implements KitchenCabinetValid
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 400, 450, 500)|width=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     private static final String MSG_SHELF_Q = "Shelf quantity must be between %d and %d|shelfQuantity=%s";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
@@ -89,8 +87,6 @@ public class UpperTwoDoorsKitchenCabinetValidator implements KitchenCabinetValid
         int width = request.getWidth();
         if (width < WIDTH_MIN || width > WIDTH_MAX) {
             errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
         }
     }
 

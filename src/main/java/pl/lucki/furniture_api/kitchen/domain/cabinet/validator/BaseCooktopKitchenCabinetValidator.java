@@ -14,7 +14,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  * <p>Validated constraints:</p>
  * <ul>
  *   <li>Height: 600–900mm (corpus height, without plinth/countertop)</li>
- *   <li>Width: 450–900mm in 50mm steps (matching standard cooktop widths: 45, 60, 75, 80, 90cm)</li>
+ *   <li>Width: 450–900mm</li>
  *   <li>Depth: 400–700mm</li>
  *   <li>Drawer quantity: 2–3 (only when cooktopFrontType=DRAWERS)</li>
  *   <li>Varnished front requires MDF material</li>
@@ -28,7 +28,6 @@ public class BaseCooktopKitchenCabinetValidator implements KitchenCabinetValidat
 
     private static final int WIDTH_MIN = 450;
     private static final int WIDTH_MAX = 900;
-    private static final int WIDTH_STEP = 50;
 
     private static final int DEPTH_MIN = 400;
     private static final int DEPTH_MAX = 700;
@@ -39,7 +38,6 @@ public class BaseCooktopKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_HEIGHT = "Height must be in the range %d–%d mm|height=%s";
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 450, 500, 600)|width=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     private static final String MSG_DRAWER_QTY = "Drawer quantity for cooktop cabinet must be %d–%d|drawerQuantity=%s";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
@@ -74,8 +72,6 @@ public class BaseCooktopKitchenCabinetValidator implements KitchenCabinetValidat
         int width = request.getWidth();
         if (width < WIDTH_MIN || width > WIDTH_MAX) {
             errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
         }
     }
 

@@ -321,6 +321,11 @@ class AbstractDrawerCalcTest {
             doCalcCallCount++;
         }
 
+        @Override
+        protected void doCalcBoardsForFrontHeight(BoardCalculationContext context, int frontHeight) {
+            // no-op for testing
+        }
+
         int getDoCalcCallCount() {
             return doCalcCallCount;
         }

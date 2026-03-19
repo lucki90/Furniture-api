@@ -28,7 +28,6 @@ public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator 
 
     private static final int WIDTH_MIN = 400;
     private static final int WIDTH_MAX = 1200;
-    private static final int WIDTH_STEP = 50;
 
     private static final int DEPTH_MIN = 400;
     private static final int DEPTH_MAX = 700;
@@ -40,7 +39,6 @@ public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator 
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 400, 450, 500)|width=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     private static final String MSG_APRON_HEIGHT = "Sink apron height must be between %d and %d mm|sinkApronHeightMm=%s";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
@@ -75,8 +73,6 @@ public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator 
         int width = request.getWidth();
         if (width < WIDTH_MIN || width > WIDTH_MAX) {
             errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
         }
     }
 

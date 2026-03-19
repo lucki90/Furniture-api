@@ -10,7 +10,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *
  * <p>Validated constraints:</p>
  * <ul>
- *   <li>Width: 450–1200mm in 50mm steps (aligned with standard cooktop and hood widths)</li>
+ *   <li>Width: 450–1200mm</li>
  *   <li>Height: 300–720mm (300mm for slim models, 720mm for taller models with storage zone)</li>
  *   <li>Depth: 280–400mm (hood cabinets shallower than base cabinets)</li>
  *   <li>Hood screen height: 50–200mm when enabled</li>
@@ -21,7 +21,6 @@ public class UpperHoodKitchenCabinetValidator implements KitchenCabinetValidator
 
     private static final int WIDTH_MIN = 450;
     private static final int WIDTH_MAX = 1200;
-    private static final int WIDTH_STEP = 50;
 
     private static final int HEIGHT_MIN = 300;
     private static final int HEIGHT_MAX = 720;
@@ -34,7 +33,6 @@ public class UpperHoodKitchenCabinetValidator implements KitchenCabinetValidator
 
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 450, 500, 600)|width=%s";
     private static final String MSG_HEIGHT = "Height must be in the range %d–%d mm|height=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     private static final String MSG_HOOD_SCREEN = "Hood screen height must be between %d and %d mm|hoodScreenHeightMm=%s";
@@ -60,8 +58,6 @@ public class UpperHoodKitchenCabinetValidator implements KitchenCabinetValidator
         int width = request.getWidth();
         if (width < WIDTH_MIN || width > WIDTH_MAX) {
             errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
         }
     }
 

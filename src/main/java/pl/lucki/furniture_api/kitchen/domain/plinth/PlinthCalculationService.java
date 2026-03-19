@@ -366,10 +366,11 @@ public class PlinthCalculationService {
 
         List<ComponentDto> components = new ArrayList<>();
 
-        // Zmywarki mają własne nóżki i nie potrzebują uchwytów mocujących cokół
+        // Wolnostojące urządzenia mają własne nóżki i nie potrzebują uchwytów mocujących cokół
         List<ProjectCabinetRequest> cabinetsForComponents = cabinetsWithPlinth.stream()
                 .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
-                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING)
+                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING
+                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_OVEN_FREESTANDING)
                 .toList();
 
         // Nóżki - 4 na każdą szafkę, 6 na szafkę narożną (bez zmywarek)

@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.domain.job;
 public enum JobCategoryEnum {
     BOARD_CUTTING,
     MILLING,
+    EDGE_BANDING,
     // Countertop cutting - różne typy w zależności od materiału
     COUNTERTOP_CUTTING_LAMINATE,     // Cięcie blatu laminowanego
     COUNTERTOP_CUTTING_WOOD,         // Cięcie blatu drewnianego

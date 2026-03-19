@@ -79,13 +79,6 @@ class BaseCooktopKitchenCabinetValidatorTest {
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
-        @ParameterizedTest(name = "invalid width {0}mm — not a multiple of 50")
-        @ValueSource(ints = {451, 475, 610, 730})
-        @DisplayName("Should reject widths not in 50mm steps")
-        void shouldRejectWidthsNotInStep(int width) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(width, 720, 560), new ArrayList<>()))
-                    .isInstanceOf(KitchenServiceValidationException.class);
-        }
     }
 
     @Nested

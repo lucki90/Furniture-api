@@ -18,7 +18,6 @@ public class BaseOneDoorKitchenCabinetValidator implements KitchenCabinetValidat
 
     private static final int WIDTH_MIN = 200;
     private static final int WIDTH_MAX = 600;
-    private static final int WIDTH_STEP = 50;
 
     //30mm od blatu i 10mm od sciany, zeby niwelowac ewentualne nierownosci| jesli sa rury itp to sugerowac mniejsza glebokosc
     private static final int DEPTH_MIN = 500;
@@ -31,7 +30,6 @@ public class BaseOneDoorKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_WIDTH_STEP = "Width must increase in %d mm steps (e.g. 300, 350, 400)|width=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     private static final String MSG_SHELF_Q = "Shelf quantity must be between %d and %d|shelfQuantity=%s";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
@@ -84,8 +82,6 @@ public class BaseOneDoorKitchenCabinetValidator implements KitchenCabinetValidat
         int width = request.getWidth();
         if (width < WIDTH_MIN || width > WIDTH_MAX) {
             errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        } else if ((width - WIDTH_MIN) % WIDTH_STEP != 0) {
-            errors.add(String.format(MSG_WIDTH_STEP, WIDTH_STEP, width));
         }
     }
 

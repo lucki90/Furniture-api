@@ -145,6 +145,10 @@ public class KitchenProjectService {
                 .hoodFrontType(pcr.getHoodFrontType())        // dla UPPER_HOOD
                 .hoodScreenEnabled(pcr.isHoodScreenEnabled()) // dla UPPER_HOOD
                 .hoodScreenHeightMm(pcr.getHoodScreenHeightMm()) // dla UPPER_HOOD
+                .ovenHeightType(pcr.getOvenHeightType())      // dla BASE_OVEN
+                .ovenLowerSectionType(pcr.getOvenLowerSectionType()) // dla BASE_OVEN
+                .ovenApronEnabled(pcr.isOvenApronEnabled())   // dla BASE_OVEN
+                .ovenApronHeightMm(pcr.getOvenApronHeightMm()) // dla BASE_OVEN
                 .liftUp(pcr.isLiftUp())                       // dla UPPER_ONE_DOOR / UPPER_TWO_DOOR
                 .isFrontExtended(pcr.isFrontExtended())       // dla UPPER_ONE_DOOR / UPPER_TWO_DOOR
                 .cascadeSegments(pcr.getCascadeSegments())    // dla UPPER_CASCADE — per-segment H/D/frontType

@@ -9,6 +9,7 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopGasCabinetC
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopInductionCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.DishwasherCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkBottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTypeCalcFormula;
@@ -58,7 +59,13 @@ public enum CabinetTypeEnum {
      * standard corpus but HDF back panel reduced by 100mm (from bottom) for heat dissipation.
      * Induction hobs generate heat in the electronics underneath — a ventilation gap is recommended.
      */
-    COOKTOP_INDUCTION(CooktopInductionCabinetCalcFormula.class);
+    COOKTOP_INDUCTION(CooktopInductionCabinetCalcFormula.class),
+    /**
+     * Built-in oven base cabinet (BASE_OVEN):
+     * standard corpus (sides, wreaths) but HDF back panel covers only the lower section
+     * (below the oven slot separator). Oven slot itself needs no back panel.
+     */
+    BASE_OVEN(OvenCabinetCalcFormula.class);
 
     private final Class<? extends CabinetTypeCalcFormulaInterface> boardCalculatorClass;
 

@@ -163,17 +163,6 @@ class CornerCabinetKitchenCabinetValidatorTest {
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
-        @ParameterizedTest
-        @ValueSource(ints = {820, 875, 925, 975})
-        @DisplayName("Should fail for widthA not in 50mm steps")
-        void shouldFailForWidthAInvalidStep(int widthA) {
-            CabinetRequest request = createValidTypeABaseRequest();
-            request.getCornerRequest().setWidthA(widthA);
-            List<String> errors = new ArrayList<>();
-
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
-        }
     }
 
     @Nested
@@ -486,17 +475,6 @@ class CornerCabinetKitchenCabinetValidatorTest {
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
-        @ParameterizedTest
-        @ValueSource(ints = {825, 875, 1025})
-        @DisplayName("Should fail for Type B widthA not in 50mm steps")
-        void shouldFailForTypeBWidthAInvalidStep(int widthA) {
-            CabinetRequest request = createValidTypeBRequest();
-            request.getCornerRequest().setWidthA(widthA);
-            List<String> errors = new ArrayList<>();
-
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
-        }
     }
 
     @Nested

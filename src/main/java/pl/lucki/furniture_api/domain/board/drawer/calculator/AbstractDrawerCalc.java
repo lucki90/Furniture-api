@@ -178,6 +178,33 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
         return entry.getValue();
     }
 
+    /**
+     * Calculates internal boards for a single drawer with a known front height.
+     *
+     * <p>Used by {@code OvenTrayCalculator} (szuflada niska pod piekarnikiem) where the decorative
+     * front board is managed separately (different material) and the slide component is added
+     * separately. This method adds ONLY the internal wooden boards (base, back, sides, etc.).</p>
+     *
+     * <p>Dimensions are derived from the cabinet formula in {@code context}
+     * (internalDepth, internalWidth) — the same source as regular drawer calculation.</p>
+     *
+     * @param context     the board calculation context
+     * @param frontHeight the drawer front height in mm (used to derive back/side heights)
+     */
+    public final void calcBoardsForSingleDrawer(BoardCalculationContext context, int frontHeight) {
+        Objects.requireNonNull(context, "context cannot be null");
+        doCalcBoardsForFrontHeight(context, frontHeight);
+    }
+
+    /**
+     * Template method — subclasses implement board calculation for a single drawer
+     * with a known front height. Called by {@link #calcBoardsForSingleDrawer}.
+     *
+     * @param context     the board calculation context
+     * @param frontHeight the drawer front height in mm
+     */
+    protected abstract void doCalcBoardsForFrontHeight(BoardCalculationContext context, int frontHeight);
+
     protected DrawerModelEnum getDrawerModel() {
         return drawerModel;
     }

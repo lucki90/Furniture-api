@@ -22,6 +22,8 @@ import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
+import pl.lucki.furniture_api.domain.job.edgebanding.EdgeBandingDto;
+import pl.lucki.furniture_api.domain.job.edgebanding.EdgeBandingTypeEnum;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;
 import pl.lucki.furniture_api.domain.job.milling.MillingTypeEnum;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
@@ -66,6 +68,8 @@ public class JobService {
             jobList.addAll(generateGrooveMillingJobs(cabinetRequest));
             // frezy pod zawiasy
             jobList.addAll(generateHingeMillingJobs(componentSet));
+            // oklejanie krawędzi
+            jobList.addAll(generateVeneerJobs(boardSet));
 
             // konwersja do setu i sumowanie ilości (z zachowaniem kolejności dzięki TreeSet)
             Set<JobDto> jobSet = sumDuplicatesAndCastToSet(jobList);
@@ -121,6 +125,30 @@ public class JobService {
                             // .additionalInfo(...) // Docelowo można wskazać, której szafki dotyczy
                             .build());
             log.debug("Added groove milling for HDF for cabinet: {}", cabinetRequest);
+        }
+        return jobs;
+    }
+
+    private List<JobDto> generateVeneerJobs(Set<BoardDto> boardSet) {
+        List<JobDto> jobs = new ArrayList<>();
+
+        // Sum total veneer length across all boards (in mm)
+        long totalVeneerLengthMm = boardSet.stream()
+                .mapToLong(b -> (long) b.getQuantity() * ((long) b.getVeneerX() * b.getSideX() + (long) b.getVeneerY() * b.getSideY()))
+                .sum();
+
+        if (totalVeneerLengthMm > 0) {
+            double lengthMeters = Math.ceil((double) totalVeneerLengthMm / 1000.0);
+            String jobCode = JobCategoryEnum.EDGE_BANDING.name();
+            String variantCode = EdgeBandingTypeEnum.EDGE_BANDING.name();
+            jobs.add(
+                    EdgeBandingDto.builder()
+                            .category(jobCode)
+                            .type(variantCode)
+                            .translationKey(getJobTranslationKey(jobCode, variantCode))
+                            .quantity(lengthMeters)
+                            .build());
+            log.debug("generateVeneerJobs: totalVeneerLength={}mm -> {}m", totalVeneerLengthMm, lengthMeters);
         }
         return jobs;
     }

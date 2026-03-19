@@ -189,20 +189,6 @@ class TallCabinetKitchenCabinetValidatorTest {
             assertThat(errors).anyMatch(e -> e.contains("Width must be between 300 and 600"));
         }
 
-        @ParameterizedTest
-        @ValueSource(ints = {325, 375, 425, 475, 525, 575})
-        @DisplayName("Should fail validation when width is not in 50mm steps")
-        void shouldFailValidationWhenWidthNotInSteps(int width) {
-            CabinetRequest request = createValidRequest();
-            request.setWidth(width);
-
-            catchThrowableOfType(
-                    () -> validator.validate(request, errors),
-                    KitchenServiceValidationException.class
-            );
-
-            assertThat(errors).anyMatch(e -> e.contains("must increase in 50 mm steps"));
-        }
     }
 
     @Nested

@@ -23,6 +23,8 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
  *   <li>{@link BackPanelCalculator} - for HDF back panel(s)</li>
  *   <li>{@link CornerPanelCalculator} - for corner structural panel (L-shaped corner cabinets only)</li>
  *   <li>{@link HoodScreenCalculator} - for internal hood screen panel (UPPER_HOOD only)</li>
+ *   <li>{@link OvenTrayCalculator} - for BASE_OVEN low drawer tray boards</li>
+ *   <li>{@link OvenApronCalculator} - for BASE_OVEN optional apron panel</li>
  * </ul>
  */
 @Slf4j
@@ -37,6 +39,8 @@ public class CabinetStructureCalculator {
     private final BackPanelCalculator backPanelCalculator;
     private final CornerPanelCalculator cornerPanelCalculator;
     private final HoodScreenCalculator hoodScreenCalculator;
+    private final OvenTrayCalculator ovenTrayCalculator;
+    private final OvenApronCalculator ovenApronCalculator;
 
     /**
      * Calculates all structural boards for a cabinet using the calculation context.
@@ -63,6 +67,8 @@ public class CabinetStructureCalculator {
         backPanelCalculator.calculate(context);
         cornerPanelCalculator.calculate(context);
         hoodScreenCalculator.calculate(context);
+        ovenTrayCalculator.calculate(context);
+        ovenApronCalculator.calculate(context);
     }
 
     /**

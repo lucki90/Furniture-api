@@ -18,5 +18,20 @@ public enum SegmentTypeEnum {
     /**
      * Segment otwarty bez frontu (tylko półki). FrontType = OPEN.
      */
-    OPEN_SHELF
+    OPEN_SHELF,
+
+    /**
+     * Segment na wbudowany piekarnik (szafka słupkowa TALL_OVEN).
+     * Brak frontu (FrontType = OPEN) — otwór wypełnia sprzęt.
+     * Górna i dolna przegroda (SEGMENT_DIVIDER_NAME) służą jako listwy montażowe.
+     * Brak półek (shelfQuantity = 0).
+     */
+    OVEN,
+
+    /**
+     * Segment na wbudowaną mikrofalówkę (szafka słupkowa TALL_OVEN).
+     * Brak frontu (FrontType = OPEN) — otwór wypełnia sprzęt.
+     * Brak półek (shelfQuantity = 0).
+     */
+    MICROWAVE
 }

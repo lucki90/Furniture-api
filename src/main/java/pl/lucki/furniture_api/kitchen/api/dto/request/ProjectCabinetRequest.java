@@ -19,6 +19,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 
@@ -210,6 +212,20 @@ public class ProjectCabinetRequest {
 
     /** Height (depth into cabinet) of the hood screen panel in mm (50–200mm). */
     private int hoodScreenHeightMm;
+
+    // ============ Oven cabinet (BASE_OVEN) specific fields ============
+
+    /** Height type of the built-in oven: STANDARD (595mm) or COMPACT (455mm). */
+    private OvenHeightTypeEnum ovenHeightType;
+
+    /** Lower section type: LOW_DRAWER, HINGED_DOOR, or NONE. */
+    private OvenLowerSectionTypeEnum ovenLowerSectionType;
+
+    /** Whether the oven apron strip is enabled. */
+    private boolean ovenApronEnabled;
+
+    /** Height of the oven apron in mm (30–150mm). */
+    private int ovenApronHeightMm;
 
     // ============ Upper cabinet front options (UPPER_ONE_DOOR, UPPER_CASCADE) ============
 

@@ -18,9 +18,9 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  * <p>This cabinet type features:</p>
  * <ul>
  *   <li>Full height cabinet (1800-2600mm)</li>
- *   <li>Multiple segments: drawers, doors, open shelves</li>
+ *   <li>Multiple segments: drawers, doors, open shelves, appliance slots (OVEN/MICROWAVE)</li>
  *   <li>No counter top (unlike base cabinets)</li>
- *   <li>Standing on feet with plinth</li>
+ *   <li>Standing on feet with plinth (nóżki liczone przez PlinthCalculationService)</li>
  * </ul>
  *
  * <p>Each segment can have:</p>
@@ -28,7 +28,20 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  *   <li>DRAWER - configurable drawer system</li>
  *   <li>DOOR - with optional shelves inside</li>
  *   <li>OPEN_SHELF - open shelves without front</li>
+ *   <li>OVEN / MICROWAVE - appliance slot (no shelves, no front, only boards around the slot)</li>
  * </ul>
+ *
+ * <p><strong>TODO: TALL_CABINET wymaga dokładnych testów i poprawek!</strong><br>
+ * Znane obszary do zweryfikowania:
+ * <ul>
+ *   <li>Kalkulacja okleiny — komponenty (materiał) są wyliczane, ale brak prac oklejania w BOM</li>
+ *   <li>Segmenty OVEN/MICROWAVE — kalkulacja separatorów i wymiarów otworów na sprzęt</li>
+ *   <li>Segmenty DRAWER — prowadnice, linia HDF dna, prawidłowe wymiary frontów</li>
+ *   <li>Segmenty DOOR — zawiasy (prawidłowa liczba dla dużych drzwi), półki wewnętrzne</li>
+ *   <li>Klapy lift-up (UPWARDS) i drzwi otwierające w dół (DOWNWARDS) — niezaimplementowane</li>
+ *   <li>Blenda górna i dolna dla słupka — do przemyślenia</li>
+ * </ul>
+ * </p>
  */
 @Service
 @RequiredArgsConstructor
@@ -54,7 +67,9 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
 
         // Standard cabinet features
         cabinetRequest.setNeedBacks(true);
-        cabinetRequest.setStandingOnFeet(true);
+        // Nóżki liczone przez PlinthCalculationService (FEET_100) — false żeby uniknąć duplikatu
+        // KITCHEN_STANDARD z ComponentService.calculateFeet(). Analogicznie jak BASE_OVEN.
+        cabinetRequest.setStandingOnFeet(false);
 
         // No global shelves - shelves are per segment
         cabinetRequest.setShelfQuantity(0);
@@ -114,6 +129,11 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
                 && segment.getShelfQuantity() == null) {
             segment.setShelfQuantity(0);
         }
+
+        // OVEN and MICROWAVE segments: no shelves — the slot is occupied by the appliance
+        if (segmentType == SegmentTypeEnum.OVEN || segmentType == SegmentTypeEnum.MICROWAVE) {
+            segment.setShelfQuantity(0);
+        }
     }
 
     private void prepareDrawerSegment(SegmentRequest segment) {
@@ -141,7 +161,7 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
         return switch (segmentType) {
             case DRAWER -> FrontTypeEnum.DRAWER;
             case DOOR -> FrontTypeEnum.ONE_DOOR;
-            case OPEN_SHELF -> FrontTypeEnum.OPEN;
+            case OPEN_SHELF, OVEN, MICROWAVE -> FrontTypeEnum.OPEN;
         };
     }
 }
