@@ -5,6 +5,8 @@ import lombok.Getter;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseCooktopKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherFreestandingKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseFridgeFreestandingKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseFridgeKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOvenFreestandingKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOvenKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOneDoorKitchenCabinetPreparer;
@@ -22,6 +24,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperTwoDoorsKitch
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseCooktopKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherFreestandingKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseFridgeFreestandingKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseFridgeKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOvenFreestandingKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOvenKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOneDoorKitchenCabinetValidator;
@@ -49,6 +53,8 @@ public enum KitchenCabinetTypeEnum {
     BASE_DISHWASHER_FREESTANDING(new BaseDishwasherFreestandingKitchenCabinetPreparer(), new BaseDishwasherFreestandingKitchenCabinetValidator()),
     BASE_OVEN(new BaseOvenKitchenCabinetPreparer(), new BaseOvenKitchenCabinetValidator()),
     BASE_OVEN_FREESTANDING(new BaseOvenFreestandingKitchenCabinetPreparer(), new BaseOvenFreestandingKitchenCabinetValidator()),
+    BASE_FRIDGE(new BaseFridgeKitchenCabinetPreparer(), new BaseFridgeKitchenCabinetValidator()),
+    BASE_FRIDGE_FREESTANDING(new BaseFridgeFreestandingKitchenCabinetPreparer(), new BaseFridgeFreestandingKitchenCabinetValidator()),
     TALL_CABINET(new TallCabinetKitchenCabinetPreparer(), new TallCabinetKitchenCabinetValidator()),
     CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator()),
     UPPER_ONE_DOOR(new UpperOneDoorKitchenCabinetPreparer(), new UpperOneDoorKitchenCabinetValidator()),
@@ -88,8 +94,8 @@ public enum KitchenCabinetTypeEnum {
      * Wolnostojące urządzenia (piekarnik wolnostojący) mają własną podstawę — nie wymagają listwy cokołowej.
      */
     public boolean requiresPlinth() {
-        if (this == BASE_OVEN_FREESTANDING) {
-            return false; // wolnostojący piekarnik ma własną podstawę
+        if (this == BASE_OVEN_FREESTANDING || this == BASE_FRIDGE_FREESTANDING) {
+            return false; // wolnostojące AGD mają własną podstawę
         }
         return isBaseCabinet() || isTallCabinet();
     }
@@ -97,10 +103,11 @@ public enum KitchenCabinetTypeEnum {
     /**
      * Sprawdza czy szafka jest przykryta blatem.
      * Wolnostojące urządzenia nie mają blatu — stoją jako wolnostojące AGD.
+     * Szafka na lodówkę (BASE_FRIDGE) to słupek — nie ma blatu roboczego.
      */
     public boolean requiresCountertop() {
-        if (this == BASE_OVEN_FREESTANDING) {
-            return false; // wolnostojący piekarnik nie ma blatu
+        if (this == BASE_OVEN_FREESTANDING || this == BASE_FRIDGE_FREESTANDING || this == BASE_FRIDGE) {
+            return false; // wolnostojące AGD i lodówka w zabudowie (słupek) bez blatu
         }
         return isBaseCabinet();
     }

@@ -122,6 +122,16 @@
                 </configuration>
             </plugin>
 
+            <!-- Surefire: run in same JVM (forkCount=0) to avoid Windows page-file exhaustion with G1GC.
+                 Use with: set MAVEN_OPTS=-Xmx200m -Xms64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <forkCount>0</forkCount>
+                </configuration>
+            </plugin>
+
         </plugins>
     </build>
 

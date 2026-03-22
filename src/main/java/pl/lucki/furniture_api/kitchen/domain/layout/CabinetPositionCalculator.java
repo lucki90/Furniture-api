@@ -78,9 +78,12 @@ public class CabinetPositionCalculator {
      * @return maksymalna wysokość korpusu, lub 720mm jako wartość domyślna
      */
     public int findMaxBaseCorpusHeight(List<ProjectCabinetRequest> cabinets) {
+        // Uwzględniaj tylko szafki dolne z blatem (BOTTOM zone).
+        // Wyklucz: słupki (TALL_CABINET — isTallCabinet), lodówkę w zabudowie (BASE_FRIDGE — FULL zone)
+        // oraz wolnostojące AGD (freestanding — nie mają blatu), żeby nie zawyżać countertopHeight.
+        // Dzięki temu szafka wisząca nad lodówką / obok słupka przechodzi validateWorkspaceGap (T1 fix).
         return cabinets.stream()
-                .filter(c -> c.getKitchenCabinetType().isBaseCabinet()
-                        || c.getKitchenCabinetType().isTallCabinet())
+                .filter(c -> c.getKitchenCabinetType().requiresCountertop())
                 .mapToInt(ProjectCabinetRequest::getHeight)
                 .max()
                 .orElse(720);

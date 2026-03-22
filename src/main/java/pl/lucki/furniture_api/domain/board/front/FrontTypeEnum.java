@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.domain.board.front;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerBifoldFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerBlindPanelFrontCalcStrategy;
+import pl.lucki.furniture_api.domain.board.front.strategy.FridgeTwoDoorsStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.NoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.OneInternalFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.SinkDrawerFrontStrategy;
@@ -29,6 +30,7 @@ import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
  *   <li>{@link #SINK_DRAWER} - Sink cabinet: apron + drawer front (apron enabled)</li>
  *   <li>{@link #CORNER_BIFOLD} - L-shaped corner cabinet: bifold (harmonijka) door on one arm</li>
  *   <li>{@link #CORNER_BLIND} - Blind corner cabinet: active front + blind panel</li>
+ *   <li>{@link #FRIDGE_TWO_DOORS} - Built-in fridge: upper (fridge) + lower (freezer) fronts</li>
  * </ul>
  *
  * @see FrontCalcInterface
@@ -90,7 +92,15 @@ public enum FrontTypeEnum {
      * Active front width = frontUchylnyWidthMm; blind panel fills remaining width.
      * Use for BLIND_CORNER, MAGIC_CORNER, LE_MANS mechanisms.
      */
-    CORNER_BLIND(CornerBlindPanelFrontCalcStrategy.class);
+    CORNER_BLIND(CornerBlindPanelFrontCalcStrategy.class),
+
+    /**
+     * Built-in refrigerator two-door front (BASE_FRIDGE with fridgeSectionType=TWO_DOORS).
+     * Upper front = fridge compartment (height calculated from total minus lower front minus gaps).
+     * Lower front = freezer compartment (height from lowerFrontHeightMm).
+     * Formula: upperH = cabinetH - lowerFrontH - 3 (gap) - 3 (top offset).
+     */
+    FRIDGE_TWO_DOORS(FridgeTwoDoorsStrategy.class);
 
     private final Class<? extends FrontCalcInterface> frontCalc;
 

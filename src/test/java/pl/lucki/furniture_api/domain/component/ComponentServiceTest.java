@@ -707,57 +707,6 @@ class ComponentServiceTest {
     }
 
     @Nested
-    class FeetCalculation {
-
-        @Test
-        void shouldAddFeetForStandingCabinet() {
-            // given
-            CabinetRequest request = CabinetRequest.builder()
-                    .isHanging(false)
-                    .isStandingOnFeet(true)
-                    .frontType(FrontTypeEnum.OPEN)
-                    .openingType(OpeningModelEnum.NONE)
-                    .build();
-            Set<BoardDto> boardSet = new HashSet<>();
-            List<ComponentDto> componentList = new ArrayList<>();
-
-            // when
-            Set<ComponentDto> result = componentService.getAllComponents(
-                    request, boardSet, componentList, priceCatalogFacade);
-
-            // then
-            Optional<ComponentDto> feetOpt = result.stream()
-                    .filter(c -> ComponentCategoryEnum.FEET.name().equals(c.getCategory()))
-                    .findFirst();
-            assertThat(feetOpt).isPresent();
-            assertThat(feetOpt.get().getQuantity()).isEqualTo(4);
-            assertThat(feetOpt.get().getModel()).isEqualTo(FEET_MODEL_KITCHEN_STANDARD);
-        }
-
-        @Test
-        void shouldNotAddFeetForHangingCabinet() {
-            // given
-            CabinetRequest request = CabinetRequest.builder()
-                    .isHanging(true)
-                    .isStandingOnFeet(true) // ignored because hanging
-                    .frontType(FrontTypeEnum.OPEN)
-                    .openingType(OpeningModelEnum.NONE)
-                    .build();
-            Set<BoardDto> boardSet = new HashSet<>();
-            List<ComponentDto> componentList = new ArrayList<>();
-
-            // when
-            Set<ComponentDto> result = componentService.getAllComponents(
-                    request, boardSet, componentList, priceCatalogFacade);
-
-            // then
-            assertThat(result.stream()
-                    .filter(c -> ComponentCategoryEnum.FEET.name().equals(c.getCategory()))
-                    .findAny()).isEmpty();
-        }
-    }
-
-    @Nested
     class OpeningCalculation {
 
         @Test

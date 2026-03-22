@@ -143,11 +143,22 @@ public class CountertopCalculationService {
     }
 
     /**
-     * Znajduje słupki (TALL_CABINET).
+     * Znajduje szafki przerywające ciągłość blatu.
+     *
+     * <p>Blat jest dzielony przez:
+     * <ul>
+     *   <li>{@link KitchenCabinetTypeEnum#TALL_CABINET} — słupek od podłogi do sufitu</li>
+     *   <li>{@link KitchenCabinetTypeEnum#BASE_FRIDGE} — lodówka w zabudowie (strefa FULL,
+     *       {@code requiresCountertop()=false})</li>
+     *   <li>{@link KitchenCabinetTypeEnum#BASE_FRIDGE_FREESTANDING} — lodówka wolnostojąca
+     *       (zajmuje przestrzeń między szafkami dolnymi, nie ma blatu)</li>
+     * </ul>
      */
     private List<ProjectCabinetRequest> findTallCabinets(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
-                .filter(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.TALL_CABINET)
+                .filter(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.TALL_CABINET
+                        || c.getKitchenCabinetType() == KitchenCabinetTypeEnum.BASE_FRIDGE
+                        || c.getKitchenCabinetType() == KitchenCabinetTypeEnum.BASE_FRIDGE_FREESTANDING)
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
                 .toList();
     }
@@ -418,6 +429,7 @@ public class CountertopCalculationService {
         } else if (splitByLength) {
             return "countertop.split.max_length";
         } else if (splitByTall) {
+            // Może być słupek lub lodówka w zabudowie — oba przerywają blat
             return "countertop.split.tall_cabinet";
         }
 

@@ -149,6 +149,9 @@ public class KitchenProjectService {
                 .ovenLowerSectionType(pcr.getOvenLowerSectionType()) // dla BASE_OVEN
                 .ovenApronEnabled(pcr.isOvenApronEnabled())   // dla BASE_OVEN
                 .ovenApronHeightMm(pcr.getOvenApronHeightMm()) // dla BASE_OVEN
+                .fridgeSectionType(pcr.getFridgeSectionType())      // dla BASE_FRIDGE
+                .lowerFrontHeightMm(pcr.getLowerFrontHeightMm())    // dla BASE_FRIDGE (TWO_DOORS)
+                .fridgeFreestandingType(pcr.getFridgeFreestandingType()) // dla BASE_FRIDGE_FREESTANDING
                 .liftUp(pcr.isLiftUp())                       // dla UPPER_ONE_DOOR / UPPER_TWO_DOOR
                 .isFrontExtended(pcr.isFrontExtended())       // dla UPPER_ONE_DOOR / UPPER_TWO_DOOR
                 .cascadeSegments(pcr.getCascadeSegments())    // dla UPPER_CASCADE — per-segment H/D/frontType

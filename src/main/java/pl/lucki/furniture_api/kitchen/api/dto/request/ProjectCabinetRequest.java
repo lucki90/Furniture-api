@@ -17,6 +17,8 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeFreestandingTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
@@ -226,6 +228,27 @@ public class ProjectCabinetRequest {
 
     /** Height of the oven apron in mm (30–150mm). */
     private int ovenApronHeightMm;
+
+    // ============ Fridge cabinet (BASE_FRIDGE) specific fields ============
+
+    /**
+     * Section type for built-in fridge cabinet: ONE_DOOR or TWO_DOORS.
+     * ONE_DOOR  → single door spanning full height.
+     * TWO_DOORS → upper (fridge) + lower (freezer) fronts; requires lowerFrontHeightMm.
+     */
+    private FridgeSectionTypeEnum fridgeSectionType;
+
+    /**
+     * Height of the lower front (freezer compartment) in mm.
+     * Only relevant when fridgeSectionType=TWO_DOORS. Valid range: 500–900mm.
+     */
+    private int lowerFrontHeightMm;
+
+    /**
+     * Door/division type for freestanding refrigerator (BASE_FRIDGE_FREESTANDING) — SVG only.
+     * SINGLE_DOOR | TWO_DOORS | SIDE_BY_SIDE.
+     */
+    private FridgeFreestandingTypeEnum fridgeFreestandingType;
 
     // ============ Upper cabinet front options (UPPER_ONE_DOOR, UPPER_CASCADE) ============
 

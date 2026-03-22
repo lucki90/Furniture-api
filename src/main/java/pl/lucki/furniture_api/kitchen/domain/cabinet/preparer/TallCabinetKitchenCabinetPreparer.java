@@ -162,6 +162,7 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
             case DRAWER -> FrontTypeEnum.DRAWER;
             case DOOR -> FrontTypeEnum.ONE_DOOR;
             case OPEN_SHELF, OVEN, MICROWAVE -> FrontTypeEnum.OPEN;
+            case FRIDGE_BUILT_IN -> FrontTypeEnum.FRIDGE_TWO_DOORS; // internal type — nie pojawia się w TALL_CABINET
         };
     }
 }

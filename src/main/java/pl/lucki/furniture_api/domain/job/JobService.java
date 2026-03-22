@@ -104,6 +104,16 @@ public class JobService {
     }
 
     List<JobDto> generateGrooveMillingJobs(CabinetRequest cabinetRequest) {
+        // TODO [GROOVE_FOR_HDF]: Implementacja uproszczona — wymaga poprawy.
+        // Aktualnie: ilość = sideHeight × 2 (dwa boki) / 1000 → metry bieżące (zaokrąglone w górę).
+        // Brakuje:
+        //   - pozycja nutu od krawędzi boku (zazwyczaj 5 mm od dołu)
+        //   - szerokość nutu (np. 5 mm / 10 mm — zależna od grubości HDF)
+        //   - głębokość nutu (zazwyczaj 4 mm)
+        //   - informacja, KTÓRY bok ma nut (dolne: oba boki, górne: oba boki)
+        //   - ewentualny nut boczny dla głębokiej szafki
+        // Docelowo: przekazywać te dane do wiersza Excela jako kolumnę "Uwagi",
+        //           np. "Nut 5×5mm na boku 720mm, 5mm od dołu".
         List<JobDto> jobs = new ArrayList<>();
         if (cabinetRequest.isHangingOnRail() || cabinetRequest.isBackInGroove()) {
             CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType()

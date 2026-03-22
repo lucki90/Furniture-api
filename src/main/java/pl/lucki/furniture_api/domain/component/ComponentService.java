@@ -25,7 +25,6 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.corner.CornerMechanismComponent;
-import pl.lucki.furniture_api.domain.component.feet.FeetComponent;
 import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
@@ -59,21 +58,19 @@ public class ComponentService {
      *   Zmień stałą lub dodaj warunek jeśli montaż BLIND wymaga mniej zawieszek.
      */
     private static final int HANGERS_QTY_CORNER = 4;
-    private static final int FEET_QTY = 4;
-    /** Corner cabinet (L-shaped) requires extra foot at the inner corner = 6 total. */
-    private static final int FEET_QTY_CORNER = 6;
     private static final String DASH = "_";
     private static final int LENGTH_SCALE = 2; // 2 miejsca po przecinku dla metrów
     private static final RoundingMode ROUND_HALF_UP = RoundingMode.HALF_UP;
     private static final RoundingMode ROUND_UP = RoundingMode.CEILING;
 
     // Component model codes - match component_variant.model_code in database
+    // NOTE: KITCHEN_STANDARD feet are intentionally removed — feet for kitchen projects are
+    // calculated exclusively by PlinthCalculationService (FEET_100) to avoid double-counting.
     private static final String HINGE_MODEL_BLUM_STANDARD_QUIET = "BLUM_STANDARD_QUIET";
     /** Bifold hinge (170°) connecting inner panel to outer panel of BIFOLD corner cabinet. Fixed qty = 2 per pair. */
     private static final String HINGE_MODEL_BLUM_BIFOLD_170 = "BLUM_BIFOLD_170";
     private static final int BIFOLD_HINGE_QTY = 2;
     private static final String HANGER_MODEL_BLUM_STANDARD = "BLUM_STANDARD";
-    private static final String FEET_MODEL_KITCHEN_STANDARD = "KITCHEN_STANDARD";
 
     private static final java.util.EnumSet<FrontTypeEnum> HINGE_SUPPORTED =
             java.util.EnumSet.of(ONE_DOOR, TWO_DOORS, UPWARDS);
@@ -100,7 +97,6 @@ public class ComponentService {
         calculateVeneerLength(boardSet, componentList);
         calculateHinges(cabinetRequest, boardSet, componentList);
         calculateHangers(cabinetRequest, componentList);
-        calculateFeet(cabinetRequest, componentList);
         calculateGasLift(cabinetRequest, boardSet, componentList);
         calculateOpenings(cabinetRequest, boardSet, componentList);
         calculateCornerMechanism(cabinetRequest, componentList);
@@ -132,26 +128,6 @@ public class ComponentService {
                 .model(HANGER_MODEL_BLUM_STANDARD)
                 .translationKey(getTranslationKey(ComponentCategoryEnum.HANGER.name(), HANGER_MODEL_BLUM_STANDARD))
                 .quantity(qty)
-                .build());
-    }
-
-    private void calculateFeet(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
-        // Zmywarka ma własne nóżki — nie wliczamy nóżek regulowanych
-        if (CabinetTypeEnum.DISHWASHER.equals(cabinetRequest.getCabinetType())) {
-            return;
-        }
-        if (cabinetRequest.isHanging() || !cabinetRequest.isStandingOnFeet()) {
-            return;
-        }
-        // Szafka narożna (L-kształt): 6 nóżek — 4 na obwodzie + 2 przy wewnętrznym narożniku
-        boolean isCorner = CabinetTypeEnum.CORNER.equals(cabinetRequest.getCabinetType())
-                || CabinetTypeEnum.CORNER_BLIND.equals(cabinetRequest.getCabinetType());
-        int feetQty = isCorner ? FEET_QTY_CORNER : FEET_QTY;
-        componentList.add(FeetComponent.builder()
-                .category(ComponentCategoryEnum.FEET.name())
-                .model(FEET_MODEL_KITCHEN_STANDARD)
-                .translationKey(getTranslationKey(ComponentCategoryEnum.FEET.name(), FEET_MODEL_KITCHEN_STANDARD))
-                .quantity(feetQty)
                 .build());
     }
 

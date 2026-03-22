@@ -9,6 +9,7 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopGasCabinetC
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopInductionCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.DishwasherCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.FridgeCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkBottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkCabinetCalcFormula;
@@ -65,7 +66,15 @@ public enum CabinetTypeEnum {
      * standard corpus (sides, wreaths) but HDF back panel covers only the lower section
      * (below the oven slot separator). Oven slot itself needs no back panel.
      */
-    BASE_OVEN(OvenCabinetCalcFormula.class);
+    BASE_OVEN(OvenCabinetCalcFormula.class),
+
+    /**
+     * Built-in refrigerator enclosure cabinet (BASE_FRIDGE):
+     * standard corpus (2 sides, 2 wreaths) but BRAK PLECÓW (no HDF back) in basic variant.
+     * HDF back panel present when shelfQuantity &gt; 0 (variant with shelf).
+     * Two front configurations: ONE_DOOR (single door) or TWO_DOORS (fridge + freezer).
+     */
+    FRIDGE(FridgeCabinetCalcFormula.class);
 
     private final Class<? extends CabinetTypeCalcFormulaInterface> boardCalculatorClass;
 

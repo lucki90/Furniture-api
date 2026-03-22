@@ -45,9 +45,9 @@ public class PlinthCalculationService {
         PlinthRequest config = request != null ? request : PlinthRequest.builder().build();
 
         if (!config.isEnabled()) {
-            return PlinthResponse.builder()
-                    .enabled(false)
-                    .build();
+            // Cokół wyłączony — ale nóżki są zawsze potrzebne dla szafek które ich wymagają
+            // (lodówka w zabudowie, słupki — wymaganie strukturalne niezależne od deski cokołowej).
+            return calculateFeetOnlyResponse(cabinets, config);
         }
 
         // Znajdź szafki dolne i słupki (wymagające cokołu)
@@ -138,6 +138,47 @@ public class PlinthCalculationService {
     }
 
     /**
+     * Gdy cokół jest wyłączony, nadal oblicza nóżki dla szafek wymagających nóżek.
+     * Zwraca PlinthResponse z enabled=false i feetHeightMm/components (nóżki),
+     * ale bez segmentów deski cokołowej ani klipsów montażowych.
+     */
+    private PlinthResponse calculateFeetOnlyResponse(List<ProjectCabinetRequest> cabinets, PlinthRequest config) {
+        List<ProjectCabinetRequest> cabinetsNeedingFeet = findCabinetsRequiringPlinth(cabinets).stream()
+                .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
+                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING)
+                .toList();
+
+        if (cabinetsNeedingFeet.isEmpty()) {
+            return PlinthResponse.builder().enabled(false).build();
+        }
+
+        // Użyj domyślnego typu nóżek jeśli brak w configu (cokół był wyłączony)
+        FeetType feetType = config.getFeetType() != null ? config.getFeetType() : FeetType.FEET_100;
+        int feetHeightMm = feetType.getFeetHeightMm();
+
+        int feetCount = cabinetsNeedingFeet.stream()
+                .mapToInt(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
+                        ? PlinthConstants.FEET_PER_CORNER_CABINET
+                        : FEET_PER_CABINET)
+                .sum();
+
+        ComponentDto feet = StandardComponentDto.builder()
+                .category(ComponentCategoryEnum.FEET.name())
+                .model(feetType.name())
+                .translationKey("component.feet")
+                .quantity(feetCount)
+                .build();
+
+        return PlinthResponse.builder()
+                .enabled(false)
+                .feetType(feetType)
+                .feetHeightMm(feetHeightMm)
+                .totalFeetCount(feetCount)
+                .components(List.of(feet))
+                .build();
+    }
+
+    /**
      * Znajduje szafki wymagające cokołu (dolne i słupki).
      * Korzysta z typu szafki (requiresPlinth()) zamiast positionY.
      */
@@ -166,30 +207,52 @@ public class PlinthCalculationService {
     }
 
     /**
-     * Oblicza całkowitą długość cokołu na podstawie szafek.
+     * Oblicza całkowitą długość cokołu jako sumę ciągłych odcinków.
+     * Przerwy spowodowane przez wolnostojące AGD (freestanding) są wykluczone.
      */
     private int calculateTotalPlinthLength(List<ProjectCabinetRequest> cabinets) {
-        if (cabinets.isEmpty()) {
-            return 0;
-        }
-
-        // Od początku pierwszej szafki do końca ostatniej
-        int startX = cabinets.stream()
-                .mapToInt(ProjectCabinetRequest::getPositionX)
-                .min()
-                .orElse(0);
-
-        int endX = cabinets.stream()
-                .mapToInt(c -> c.getPositionX() + c.getWidth())
-                .max()
-                .orElse(0);
-
-        return endX - startX;
+        List<int[]> ranges = findContiguousPlinthRanges(cabinets);
+        return ranges.stream().mapToInt(r -> r[1] - r[0]).sum();
     }
 
     /**
-     * Dzieli cokół na segmenty uwzględniając: - Maksymalną długość segmentu (2800mm) - Preferowane łączenie w miejscu
-     * styku szafek - Słupki (cokół biegnie również pod słupkami)
+     * Grupuje szafki wymagające cokołu w ciągłe odcinki.
+     * Luka między szafkami (np. wolnostojące AGD pomiędzy szafkami dolnymi)
+     * tworzy osobny odcinek cokołu.
+     *
+     * @param sortedCabinets posortowane rosnąco wg positionX szafki wymagające cokołu
+     * @return lista [startX, endX] dla każdego ciągłego odcinka
+     */
+    private List<int[]> findContiguousPlinthRanges(List<ProjectCabinetRequest> sortedCabinets) {
+        List<int[]> ranges = new ArrayList<>();
+        if (sortedCabinets.isEmpty()) {
+            return ranges;
+        }
+
+        int rangeStart = sortedCabinets.get(0).getPositionX();
+        int currentEnd = sortedCabinets.get(0).getPositionX() + sortedCabinets.get(0).getWidth();
+
+        for (int i = 1; i < sortedCabinets.size(); i++) {
+            ProjectCabinetRequest cab = sortedCabinets.get(i);
+            if (cab.getPositionX() > currentEnd) {
+                // Luka między szafkami — zamknij bieżący zakres i zacznij nowy
+                ranges.add(new int[]{rangeStart, currentEnd});
+                rangeStart = cab.getPositionX();
+            }
+            currentEnd = Math.max(currentEnd, cab.getPositionX() + cab.getWidth());
+        }
+        ranges.add(new int[]{rangeStart, currentEnd});
+        return ranges;
+    }
+
+    /**
+     * Dzieli cokół na segmenty uwzględniając:
+     * - Przerwy spowodowane przez wolnostojące AGD (osobne odcinki cokołu)
+     * - Maksymalną długość segmentu (2800mm) — preferowane łączenie na styku szafek
+     *
+     * <p>Słupki (TALL_CABINET) są w {@code cabinetsWithPlinth} — cokół biegnie pod nimi.
+     * Wolnostojące AGD (BASE_FRIDGE_FREESTANDING, BASE_OVEN_FREESTANDING itd.) są
+     * wykluczone z {@code cabinetsWithPlinth} i tworzą luki między odcinkami cokołu.
      */
     private List<PlinthSegmentResponse> calculateSegments(
             List<ProjectCabinetRequest> cabinetsWithPlinth,
@@ -198,62 +261,64 @@ public class PlinthCalculationService {
             int plinthHeightMm) {
 
         List<PlinthSegmentResponse> segments = new ArrayList<>();
-
         if (cabinetsWithPlinth.isEmpty()) {
             return segments;
         }
 
-        int startX = cabinetsWithPlinth.get(0).getPositionX();
-        int endX = cabinetsWithPlinth.get(cabinetsWithPlinth.size() - 1).getPositionX()
-                + cabinetsWithPlinth.get(cabinetsWithPlinth.size() - 1).getWidth();
-        int totalLength = endX - startX;
-
-        // Jeśli całkowita długość <= max, jeden segment
-        if (totalLength <= MAX_SEGMENT_LENGTH_MM) {
-            PlinthSegmentResponse segment = createSegment(
-                    0, startX, totalLength, plinthHeightMm, config,
-                    cabinetsWithPlinth.get(0).getCabinetId(),
-                    cabinetsWithPlinth.get(cabinetsWithPlinth.size() - 1).getCabinetId(),
-                    cabinetsWithPlinth.size() * CLIPS_PER_CABINET,
-                    false, null);
-            segments.add(segment);
-            return segments;
-        }
-
-        // Dzielenie z preferencją w miejscach styku szafek
-        List<Integer> splitPoints = findOptimalSplitPoints(cabinetsWithPlinth, totalLength);
+        // Podziel na ciągłe zakresy — luki między szafkami tworzą osobne odcinki cokołu
+        List<int[]> ranges = findContiguousPlinthRanges(cabinetsWithPlinth);
 
         int segmentIndex = 0;
-        int currentStartX = startX;
+        for (int[] range : ranges) {
+            int rangeStart = range[0];
+            int rangeEnd = range[1];
+            int rangeLength = rangeEnd - rangeStart;
 
-        for (int i = 0; i <= splitPoints.size(); i++) {
-            int segmentEndX = (i < splitPoints.size()) ? splitPoints.get(i) : endX;
-            int segmentLength = segmentEndX - currentStartX;
-
-            // Znajdź szafki należące do tego segmentu
-            final int finalCurrentStartX = currentStartX;
-            final int finalSegmentEndX = segmentEndX;
-            List<ProjectCabinetRequest> segmentCabinets = cabinetsWithPlinth.stream()
-                    .filter(c -> c.getPositionX() >= finalCurrentStartX &&
-                            c.getPositionX() + c.getWidth() <= finalSegmentEndX)
+            // Szafki należące do tego zakresu
+            final int fRangeStart = rangeStart, fRangeEnd = rangeEnd;
+            List<ProjectCabinetRequest> rangeCabinets = cabinetsWithPlinth.stream()
+                    .filter(c -> c.getPositionX() >= fRangeStart
+                            && c.getPositionX() + c.getWidth() <= fRangeEnd)
                     .toList();
 
-            String startCabinetId = segmentCabinets.isEmpty() ? null : segmentCabinets.get(0).getCabinetId();
-            String endCabinetId = segmentCabinets.isEmpty() ? null :
-                    segmentCabinets.get(segmentCabinets.size() - 1).getCabinetId();
-            int clipCount = segmentCabinets.size() * CLIPS_PER_CABINET;
+            if (rangeLength <= MAX_SEGMENT_LENGTH_MM) {
+                // Cały zakres = jeden segment
+                PlinthSegmentResponse segment = createSegment(
+                        segmentIndex++, rangeStart, rangeLength, plinthHeightMm, config,
+                        rangeCabinets.isEmpty() ? null : rangeCabinets.get(0).getCabinetId(),
+                        rangeCabinets.isEmpty() ? null
+                                : rangeCabinets.get(rangeCabinets.size() - 1).getCabinetId(),
+                        rangeCabinets.size() * CLIPS_PER_CABINET,
+                        false, null);
+                segments.add(segment);
+            } else {
+                // Zakres za długi — podziel z preferencją styku szafek
+                List<Integer> splitPoints = findOptimalSplitPoints(rangeCabinets, rangeLength);
+                int currentStartX = rangeStart;
 
-            boolean requiresJoint = segmentIndex > 0;
-            boolean hasNotice = i < splitPoints.size();
-            String noticeKey = hasNotice ? SPLIT_NOTICE_MAX_LENGTH : null;
+                for (int i = 0; i <= splitPoints.size(); i++) {
+                    int segEndX = (i < splitPoints.size()) ? splitPoints.get(i) : rangeEnd;
+                    int segLength = segEndX - currentStartX;
+                    final int fStart = currentStartX, fEnd = segEndX;
+                    List<ProjectCabinetRequest> segCabinets = rangeCabinets.stream()
+                            .filter(c -> c.getPositionX() >= fStart
+                                    && c.getPositionX() + c.getWidth() <= fEnd)
+                            .toList();
+                    // requiresJoint=true tylko dla kolejnych kawałków TEGO SAMEGO odcinka
+                    boolean requiresJoint = i > 0;
+                    String noticeKey = i < splitPoints.size() ? SPLIT_NOTICE_MAX_LENGTH : null;
 
-            PlinthSegmentResponse segment = createSegment(
-                    segmentIndex, currentStartX, segmentLength, plinthHeightMm, config,
-                    startCabinetId, endCabinetId, clipCount, requiresJoint, noticeKey);
-
-            segments.add(segment);
-            currentStartX = segmentEndX;
-            segmentIndex++;
+                    PlinthSegmentResponse seg = createSegment(
+                            segmentIndex++, currentStartX, segLength, plinthHeightMm, config,
+                            segCabinets.isEmpty() ? null : segCabinets.get(0).getCabinetId(),
+                            segCabinets.isEmpty() ? null
+                                    : segCabinets.get(segCabinets.size() - 1).getCabinetId(),
+                            segCabinets.size() * CLIPS_PER_CABINET,
+                            requiresJoint, noticeKey);
+                    segments.add(seg);
+                    currentStartX = segEndX;
+                }
+            }
         }
 
         return segments;

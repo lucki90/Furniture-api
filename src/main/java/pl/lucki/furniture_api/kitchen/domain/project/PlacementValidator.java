@@ -175,8 +175,20 @@ public class PlacementValidator {
 
     /**
      * Sprawdza czy dwie szafki się nakładają (AABB collision detection).
+     *
+     * <p>Szafki wiszące (UPPER_*) i dolne/słupki (BOTTOM/FULL) montowane są na różnych
+     * głębokościach ściany — nigdy fizycznie nie kolidują, nawet jeśli mają ten sam X i Y.
+     * Dlatego para szafka wisząca + szafka dolna/słupek zawsze zwraca false.</p>
      */
     private boolean doOverlap(ProjectCabinetRequest cab1, ProjectCabinetRequest cab2) {
+        // Szafka wisząca i dolna/słupek nigdy nie kolidują (różne głębokości montażu).
+        // Null-safe: brak typu → traktuj jako nie-wisząca (bezpieczny default).
+        boolean cab1IsUpper = cab1.getKitchenCabinetType() != null && cab1.getKitchenCabinetType().isUpperCabinet();
+        boolean cab2IsUpper = cab2.getKitchenCabinetType() != null && cab2.getKitchenCabinetType().isUpperCabinet();
+        if (cab1IsUpper != cab2IsUpper) {
+            return false;
+        }
+
         // Prostokąt 1: (x1, y1) do (x1 + w1, y1 + h1)
         int x1Min = cab1.getPositionX();
         int x1Max = cab1.getPositionX() + cab1.getWidth();

@@ -72,6 +72,10 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
             case OPEN_SHELF -> {
                 // No front for open shelf segments
             }
+            case OVEN, MICROWAVE -> {
+                // No front for appliance slot segments — appliance fills the opening
+            }
+            case FRIDGE_BUILT_IN -> calculateFridgeSegmentFront(context, segment);
         }
     }
 
@@ -178,6 +182,59 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
         } else {
             return context.boardCalculator().singleFrontWidth(cabinetRequest, veneerQuantity);
         }
+    }
+
+    /**
+     * Calculates fridge fronts for a FRIDGE_BUILT_IN segment.
+     * <p>
+     * Uses the segment height as the effective cabinet height, so FridgeTwoDoorsStrategy
+     * and OneInternalFrontCalcStrategy calculate front dimensions for the fridge section only
+     * (not the full cabinet height which includes upper sections).
+     * The lowerFrontHeightMm is copied from the original cabinet request.
+     * </p>
+     */
+    private void calculateFridgeSegmentFront(BoardCalculationContext context, SegmentRequest segment) {
+        FrontTypeEnum frontType = segment.getFrontType();
+        if (frontType == null) {
+            frontType = FrontTypeEnum.FRIDGE_TWO_DOORS; // safe default
+        }
+
+        // Build a modified request: height = fridge section height, lowerFrontHeightMm from original
+        CabinetRequest original = context.cabinetRequest();
+        CabinetRequest fridgeSegmentRequest = CabinetRequest.builder()
+                .kitchenCabinetType(original.getKitchenCabinetType())
+                .cabinetType(original.getCabinetType())
+                .openingType(original.getOpeningType())
+                .height(segment.getHeight()) // fridge section height (not total cabinet height)
+                .width(original.getWidth())
+                .depth(original.getDepth())
+                .shelfQuantity(0)
+                .frontType(frontType)
+                .varnishedFront(original.isVarnishedFront())
+                .isFrontExtended(original.isFrontExtended())
+                .drawerRequest(null)
+                .materialRequest(original.getMaterialRequest())
+                .needBacks(original.isNeedBacks())
+                .isStandingOnFeet(original.isStandingOnFeet())
+                .isCoveredWithCounterTop(false)
+                .isHanging(original.isHanging())
+                .isHangingOnRail(original.isHangingOnRail())
+                .isBackInGroove(original.isBackInGroove())
+                .lowerFrontHeightMm(original.getLowerFrontHeightMm()) // carry over for FRIDGE_TWO_DOORS
+                .segments(null)
+                .build();
+
+        BoardCalculationContext fridgeContext = BoardCalculationContext.builder()
+                .cabinetRequest(fridgeSegmentRequest)
+                .resultBoardList(context.resultBoardList())
+                .componentList(context.componentList())
+                .priceCatalogFacade(context.priceCatalogFacade())
+                .boardCalculator(context.boardCalculator())
+                .drawerCalcFactory(context.drawerCalcFactory())
+                .componentCatalogService(context.componentCatalogService())
+                .build();
+
+        frontType.createCalculator().calcFronts(fridgeContext);
     }
 
     /**
