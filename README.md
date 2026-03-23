@@ -194,6 +194,7 @@ Każdy nowy typ wymaga:
 
 | Data | Opis |
 |------|------|
+| 2026-03-23 | Fix #3: `cabinet-form.component` podzielony na 8 standalone sub-komponentów (sections/); TS: 1005→~550 linii, HTML: 953→~350 linii. Fix #4: `AppFormFieldComponent` + `section-base.css`. Fix #5: `TestMaterialRequestFactory` + `TestCabinetRequestFactory` w `support/`; 5 CalcFormula testów zaktualizowanych |
 | 2026-03-22 | Refaktor SVG — wydzielenie strategii renderowania do `kitchen-layout/strategies/` (12 plików, komponent 1652→979 linii); metody `isFreestandingAppliance()`, `interruptsCountertop()`, `hasSegments()` w `KitchenCabinetTypeEnum` + `kitchen-state.model.ts` |
 | 2026-03-21 | `BASE_FRIDGE` fix: mapper filtruje FRIDGE_BUILT_IN segment, preparer defensywny; fix "Front door too high" — `buildProjectWalls` mapuje segmenty dla BASE_FRIDGE; segment-visualizer z blokiem sekcji lodówki |
 | 2026-03-21 | `BASE_FRIDGE` + szafka nad lodówką — segmenty FormArray (DOOR/OPEN_SHELF); FRIDGE_BUILT_IN auto-dodawany przez mapper/preparer; `SegmentedFrontCalcStrategy` dla lodówki z sekcjami górnymi |

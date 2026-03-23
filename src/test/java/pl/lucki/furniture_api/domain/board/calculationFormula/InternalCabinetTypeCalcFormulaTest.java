@@ -10,8 +10,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 
 /**
  * Tests for InternalCabinetTypeCalcFormula. Internal cabinets are built into a niche with sides not visible from
@@ -427,7 +427,7 @@ class InternalCabinetTypeCalcFormulaTest {
                 .needBacks(needBacks)
                 .isBackInGroove(backInGroove)
                 .isHangingOnRail(hangingOnRail)
-                .materialRequest(createMaterialRequest())
+                .materialRequest(TestMaterialRequestFactory.defaults())
                 .build();
     }
 
@@ -440,18 +440,7 @@ class InternalCabinetTypeCalcFormulaTest {
                 .drawerRequest(DrawerRequest.builder()
                         .drawerQuantity(drawerQuantity)
                         .build())
-                .materialRequest(createMaterialRequest())
-                .build();
-    }
-
-    private MaterialRequest createMaterialRequest() {
-        return MaterialRequest.builder()
-                .boxMaterial("CHIPBOARD")
-                .boxBoardThickness(18)
-                .boxColor("WHITE")
-                .frontMaterial("MDF")
-                .frontBoardThickness(18)
-                .frontColor("WHITE")
+                .materialRequest(TestMaterialRequestFactory.defaults())
                 .build();
     }
 }

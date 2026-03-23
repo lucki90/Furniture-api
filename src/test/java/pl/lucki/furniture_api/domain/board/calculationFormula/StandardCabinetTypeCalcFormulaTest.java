@@ -10,8 +10,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 
 /**
  * Tests for StandardCabinetTypeCalcFormula. Standard cabinets have external sides visible from outside.
@@ -218,7 +218,7 @@ class StandardCabinetTypeCalcFormulaTest {
                     .depth(560)
                     .isHanging(true)
                     .isFrontExtended(false)
-                    .materialRequest(createMaterialRequest())
+                    .materialRequest(TestMaterialRequestFactory.defaults())
                     .build();
 
             // Act
@@ -380,7 +380,7 @@ class StandardCabinetTypeCalcFormulaTest {
                 .isBackInGroove(backInGroove)
                 .isHangingOnRail(hangingOnRail)
                 .isHanging(hanging)
-                .materialRequest(createMaterialRequest())
+                .materialRequest(TestMaterialRequestFactory.defaults())
                 .build();
     }
 
@@ -391,7 +391,7 @@ class StandardCabinetTypeCalcFormulaTest {
                 .depth(depth)
                 .isHanging(true)
                 .isFrontExtended(true)
-                .materialRequest(createMaterialRequest())
+                .materialRequest(TestMaterialRequestFactory.defaults())
                 .build();
     }
 
@@ -404,18 +404,7 @@ class StandardCabinetTypeCalcFormulaTest {
                 .drawerRequest(DrawerRequest.builder()
                         .drawerQuantity(drawerQuantity)
                         .build())
-                .materialRequest(createMaterialRequest())
-                .build();
-    }
-
-    private MaterialRequest createMaterialRequest() {
-        return MaterialRequest.builder()
-                .boxMaterial("CHIPBOARD")
-                .boxBoardThickness(18)
-                .boxColor("WHITE")
-                .frontMaterial("MDF")
-                .frontBoardThickness(18)
-                .frontColor("WHITE")
+                .materialRequest(TestMaterialRequestFactory.defaults())
                 .build();
     }
 }

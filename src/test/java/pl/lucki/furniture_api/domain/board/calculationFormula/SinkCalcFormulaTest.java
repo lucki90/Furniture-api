@@ -7,7 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 
 /**
  * Tests for SinkCabinetCalcFormula and SinkBottomWreathOnFloorCalcFormula.
@@ -224,18 +224,7 @@ class SinkCalcFormulaTest {
                 .width(width)
                 .depth(depth)
                 .needBacks(false)
-                .materialRequest(createMaterialRequest())
-                .build();
-    }
-
-    private MaterialRequest createMaterialRequest() {
-        return MaterialRequest.builder()
-                .boxMaterial("CHIPBOARD")
-                .boxBoardThickness(18)
-                .boxColor("WHITE")
-                .frontMaterial("MDF")
-                .frontBoardThickness(18)
-                .frontColor("WHITE")
+                .materialRequest(TestMaterialRequestFactory.defaults())
                 .build();
     }
 }
