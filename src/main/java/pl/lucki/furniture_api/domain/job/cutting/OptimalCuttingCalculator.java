@@ -66,7 +66,6 @@ public class OptimalCuttingCalculator {
             CuttingDto cuttingDto = createCuttingDto(key, usedSheets);
             cuttingJobs.add(cuttingDto);
 
-            //TODO parametr z frontu czy liczyc koszt odpadu + info ze mozna znalezc firmy ktore nie licza kosztów odpadu
             SheetWasteDto wasteDto = createWasteDto(key, boardDtoList, usedSheets);
             wasteComponents.add(wasteDto);
         });

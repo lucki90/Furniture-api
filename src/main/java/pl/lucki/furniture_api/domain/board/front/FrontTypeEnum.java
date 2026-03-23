@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.board.front;
 
+import java.util.function.Supplier;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerBifoldFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerBlindPanelFrontCalcStrategy;
@@ -40,59 +41,59 @@ public enum FrontTypeEnum {
     /**
      * Open cabinet without doors or fronts. Used for open shelving units where no front boards are needed.
      */
-    OPEN(NoFrontCalcStrategy.class),
+    OPEN(NoFrontCalcStrategy::new),
 
     /**
      * Cabinet with a single hinged door covering the entire front. The door is hinged on one side (left or right).
      */
-    ONE_DOOR(OneInternalFrontCalcStrategy.class),
+    ONE_DOOR(OneInternalFrontCalcStrategy::new),
 
     /**
      * Cabinet with two hinged doors split vertically in the middle. Each door covers half of the front width.
      */
-    TWO_DOORS(TwoFrontCalcStrategy.class),
+    TWO_DOORS(TwoFrontCalcStrategy::new),
 
     /**
      * Cabinet with an upward-opening lid using lift-up mechanism. Common for wall cabinets above the work surface.
      */
-    UPWARDS(UpwardsFrontStrategy.class),
+    UPWARDS(UpwardsFrontStrategy::new),
 
     /**
      * Cabinet with drawer fronts instead of hinged doors. Requires a DrawerRequest with drawer configuration.
      */
-    DRAWER(DrawerFrontAndBoardsStrategyChooser.class),
+    DRAWER(DrawerFrontAndBoardsStrategyChooser::new),
 
     /**
      * Sink cabinet with apron + single door. The apron (false front) sits above the door.
      * Use when sinkApronEnabled=true and sinkFrontType=ONE_DOOR.
      */
-    SINK_ONE_DOOR(SinkOneDoorFrontStrategy.class),
+    SINK_ONE_DOOR(SinkOneDoorFrontStrategy::new),
 
     /**
      * Sink cabinet with apron + two doors. The apron spans the full width above both doors.
      * Use when sinkApronEnabled=true and sinkFrontType=TWO_DOORS.
      */
-    SINK_TWO_DOORS(SinkTwoDoorsStrategy.class),
+    SINK_TWO_DOORS(SinkTwoDoorsStrategy::new),
 
     /**
      * Sink cabinet with apron + drawer front. The apron sits above the drawer front.
      * Use when sinkApronEnabled=true and sinkFrontType=DRAWER.
      */
-    SINK_DRAWER(SinkDrawerFrontStrategy.class),
+    SINK_DRAWER(SinkDrawerFrontStrategy::new),
 
     /**
      * L-shaped corner cabinet (Type A) with bifold (harmonijka) door on one arm.
      * Creates 2 front panels, each = singleFrontWidth / 2.
      * Use when cornerOpeningType=BIFOLD.
      */
-    CORNER_BIFOLD(CornerBifoldFrontCalcStrategy.class),
+    CORNER_BIFOLD(CornerBifoldFrontCalcStrategy::new),
 
     /**
      * Rectangular/blind corner cabinet (Type B): active front (front uchylny) + blind panel (front ślepy).
      * Active front width = frontUchylnyWidthMm; blind panel fills remaining width.
      * Use for BLIND_CORNER, MAGIC_CORNER, LE_MANS mechanisms.
      */
-    CORNER_BLIND(CornerBlindPanelFrontCalcStrategy.class),
+    CORNER_BLIND(CornerBlindPanelFrontCalcStrategy::new),
 
     /**
      * Built-in refrigerator two-door front (BASE_FRIDGE with fridgeSectionType=TWO_DOORS).
@@ -100,25 +101,20 @@ public enum FrontTypeEnum {
      * Lower front = freezer compartment (height from lowerFrontHeightMm).
      * Formula: upperH = cabinetH - lowerFrontH - 3 (gap) - 3 (top offset).
      */
-    FRIDGE_TWO_DOORS(FridgeTwoDoorsStrategy.class);
+    FRIDGE_TWO_DOORS(FridgeTwoDoorsStrategy::new);
 
-    private final Class<? extends FrontCalcInterface> frontCalc;
+    private final Supplier<FrontCalcInterface> factory;
 
-    FrontTypeEnum(Class<? extends FrontCalcInterface> frontCalc) {
-        this.frontCalc = frontCalc;
+    FrontTypeEnum(Supplier<FrontCalcInterface> factory) {
+        this.factory = factory;
     }
 
     /**
      * Creates a new instance of the front calculator for this front type.
      *
      * @return a new FrontCalcInterface instance
-     * @throws IllegalStateException if the calculator cannot be instantiated
      */
     public FrontCalcInterface createCalculator() {
-        try {
-            return frontCalc.getDeclaredConstructor().newInstance();
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Cannot create front calculator for " + name(), e);
-        }
+        return factory.get();
     }
 }

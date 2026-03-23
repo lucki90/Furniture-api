@@ -47,17 +47,6 @@ public class ComponentService {
 
     private static final int MM_IN_METER = 1000;
     private static final int HANGERS_QTY = 2;
-    /**
-     * Upper corner cabinet (L-shaped) needs 4 hangers — 2 per arm, each arm mounts to a separate wall.
-     *
-     * TODO [do potwierdzenia z montażystą]:
-     *   Czy szafka narożna wisząca z typem otwarcia BLIND (CornerOpeningType.BLIND) wymaga 4 zawieszek?
-     *   - Tak (4): ramię B montowane do ściany nawet bez frontu → pełne 2+2 zawieszki dla stabilności.
-     *   - Być może 2–3: jeśli ramię B jest w martwym narożniku i opiera się o ścianę bez montażu na szynie.
-     *   Aktualna logika: BLIND = 4 zawieszki (tak samo jak TWO_DOORS/BIFOLD).
-     *   Zmień stałą lub dodaj warunek jeśli montaż BLIND wymaga mniej zawieszek.
-     */
-    private static final int HANGERS_QTY_CORNER = 4;
     private static final String DASH = "_";
     private static final int LENGTH_SCALE = 2; // 2 miejsca po przecinku dla metrów
     private static final RoundingMode ROUND_HALF_UP = RoundingMode.HALF_UP;
@@ -120,14 +109,12 @@ public class ComponentService {
         if (!cabinetRequest.isHanging()) {
             return;
         }
-        // Narożna szafka wisząca (L-kształt): 4 zawieszki — 2 na każde ramię (każde ramię montowane do osobnej ściany)
-        boolean isCorner = CabinetTypeEnum.CORNER.equals(cabinetRequest.getCabinetType());
-        int qty = isCorner ? HANGERS_QTY_CORNER : HANGERS_QTY;
+
         componentList.add(HangerComponent.builder()
                 .category(ComponentCategoryEnum.HANGER.name())
                 .model(HANGER_MODEL_BLUM_STANDARD)
                 .translationKey(getTranslationKey(ComponentCategoryEnum.HANGER.name(), HANGER_MODEL_BLUM_STANDARD))
-                .quantity(qty)
+                .quantity(HANGERS_QTY)
                 .build());
     }
 

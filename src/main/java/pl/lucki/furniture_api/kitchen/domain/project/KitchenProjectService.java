@@ -87,6 +87,22 @@ public class KitchenProjectService {
 
     /**
      * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie.
+     *
+     * <p><b>TODO [odpad per-szafka]:</b> Odpad i cięcia są tutaj obliczane <em>osobno dla każdej szafki</em>
+     * (bin-packing per-szafka). W rzeczywistości hurtownia/tartak tnie cały materiał naraz, więc
+     * wspólne pakowanie dałoby mniejszy odpad i dokładniejsze cięcia.
+     *
+     * <p>Żeby to naprawić, trzeba zmienić architekturę przepływu danych w {@link #calculateSingleWall}:
+     * <ol>
+     *   <li>Zebrać {@code BoardDto} ze wszystkich szafek ściany (bez uruchamiania cięcia).</li>
+     *   <li>Uruchomić {@link pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator#calculate}
+     *       raz na połączonym zestawie płyt.</li>
+     *   <li>Przepisać wyniki (odpad, długość cięcia) z powrotem do {@code CabinetSummary}
+     *       proporcjonalnie do udziału płyt każdej szafki — lub trzymać globalny odpad per-ściana.</li>
+     * </ol>
+     * Uwaga: zmiana wpłynie na granularność BOM — obecnie każda szafka ma własny {@code wasteCost}.
+     * Przy globalnym packingu trzeba zdecydować, czy rozbijamy odpad per-szafka (proporcjonalnie),
+     * czy pokazujemy tylko jeden wiersz odpadu na całą ścianę.
      */
     private CabinetSummary calculateSingleCabinet(ProjectCabinetRequest cabinetRequest,
             UserDimensionSettings dimensionSettings) {
@@ -362,7 +378,7 @@ public class KitchenProjectService {
             }
             boardCost = boardCost.add(nullSafe(cabinet.getBoardCost()));
             componentCost = componentCost.add(nullSafe(cabinet.getComponentCost()));
-            wasteCost = wasteCost.add(nullSafe(cabinet.getWasteCost()));
+            wasteCost = wasteCost.add(nullSafe(cabinet.getWasteCost())); // TODO [odpad per-szafka]: suma per-szafka — patrz Javadoc calculateSingleCabinet()
             jobCost = jobCost.add(nullSafe(cabinet.getJobCost()));
             cabinetsCost = cabinetsCost.add(nullSafe(cabinet.getTotalCost()));
         }

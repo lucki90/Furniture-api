@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,10 +18,13 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.BoardService;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
-import pl.lucki.furniture_api.domain.cabinet.exception.GeneralAloneCabinetException;
+import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
 import pl.lucki.furniture_api.domain.component.ComponentService;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobService;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
+import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -36,16 +40,11 @@ public class AloneStandingCabinetService {
     private final BoardPricingService boardPricingService;
     private final ComponentService componentService;
     private final JobService jobService;
-
-    private static final int MIN_HEIGHT = 100;
-    private static final int MAX_HEIGHT = 2600;
-    private static final int MIN_WIDTH = 100;
-    private static final int MAX_WIDTH = 1000;
-    private static final int MIN_DEPTH = 100;
-    private static final int MAX_DEPTH = 1000;
+    private final OptimalCuttingCalculator optimalCuttingCalculator;
+    private final CabinetRequestValidator cabinetRequestValidator;
 
     public CabinetResponse calculate(CabinetRequest cabinetRequest) {
-        validate(cabinetRequest);
+        cabinetRequestValidator.validate(cabinetRequest);
         List<ComponentDto> componentList = new ArrayList<>();
         List<JobDto> jobList = new ArrayList<>();
         Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, priceCatalogFacade);
@@ -80,22 +79,42 @@ public class AloneStandingCabinetService {
         for (CabinetRequest cabinetRequest : cabinetRequests) {
             responseList.add(calculate(cabinetRequest));
         }
+
+        // Krok 1: scalenie płyt ze wszystkich szafek
         Set<BoardDto> boardResult = new TreeSet<>();
         for (CabinetResponse cabinetResponse : responseList) {
             boardResult = boardMergeService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
         }
         boardPricingService.assignPrices(boardResult, priceCatalogFacade);
-        //TODO docelowo tak nie moze byc, bo odpad i ciecia moga byc zle liczone
+
+        // Krok 2: scalenie komponentów BEZ odpadów (SheetWasteDto) — odpad zostanie przeliczony globalnie
         Set<ComponentDto> componentResult = new TreeSet<>();
         for (CabinetResponse cabinetResponse : responseList) {
-            componentResult = componentService.sumDuplicates(cabinetResponse.getComponents(), componentResult);
+            Set<ComponentDto> withoutWaste = cabinetResponse.getComponents().stream()
+                    .filter(c -> !(c instanceof SheetWasteDto))
+                    .collect(Collectors.toCollection(TreeSet::new));
+            componentResult = componentService.sumDuplicates(withoutWaste, componentResult);
         }
         componentService.assignPriceInfoToComponents(componentResult, priceCatalogFacade);
+
+        // Krok 3: scalenie jobów BEZ cięć (CuttingDto) — cięcia zostaną przeliczone globalnie
         Set<JobDto> jobResult = new TreeSet<>();
         for (CabinetResponse cabinetResponse : responseList) {
-            jobResult = jobService.sumDuplicates(cabinetResponse.getJobs(), jobResult);
+            Set<JobDto> withoutCutting = cabinetResponse.getJobs().stream()
+                    .filter(j -> !(j instanceof CuttingDto))
+                    .collect(Collectors.toCollection(TreeSet::new));
+            jobResult = jobService.sumDuplicates(withoutCutting, jobResult);
         }
-        jobService.assignPriceInfoToJobs(jobResult, priceCatalogFacade);
+
+        // Krok 4: przeliczenie odpadu i cięć RAZ na połączonym zestawie płyt
+        // — bin-packing jest bardziej efektywny przy większej liczbie płyt, więc wynik jest dokładniejszy
+        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult);
+        componentResult.addAll(cuttingResult.wasteComponents());
+        componentService.assignPriceInfoToComponents(
+                new TreeSet<>(cuttingResult.wasteComponents()), priceCatalogFacade);
+        jobResult.addAll(cuttingResult.cuttingJobs());
+        jobService.assignPriceInfoToJobs(
+                new TreeSet<>(cuttingResult.cuttingJobs()), priceCatalogFacade);
 
         BigDecimal boardTotalCost = sumTotalPrices(boardResult.stream().map(BoardDto::getTotalPrice));
         BigDecimal wasteTotalCost = sumTotalPrices(componentResult.stream()
@@ -118,32 +137,10 @@ public class AloneStandingCabinetService {
                 .build();
     }
 
-
     private static BigDecimal sumTotalPrices(Stream<BigDecimal> prices) {
         return prices
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
     }
-
-    private void validate(CabinetRequest cabinetRequest) {
-        if (cabinetRequest.getHeight() < MIN_HEIGHT || cabinetRequest.getHeight() > MAX_HEIGHT) {
-            String msg = String.format("Cabinet height must be between %s and %s mm|actual=%s", MIN_HEIGHT, MAX_HEIGHT,
-                    cabinetRequest.getHeight());
-            log.error(msg);
-            throw new GeneralAloneCabinetException(msg);
-        }
-        if (cabinetRequest.getWidth() < MIN_WIDTH || cabinetRequest.getWidth() > MAX_WIDTH) {
-            String msg = String.format("Cabinet width must be between %s and %s mm|actual=%s", MIN_WIDTH, MAX_WIDTH,
-                    cabinetRequest.getWidth());
-            throw new GeneralAloneCabinetException(msg);
-        }
-        if (cabinetRequest.getDepth() < MIN_DEPTH || cabinetRequest.getDepth() > MAX_DEPTH) {
-            String msg = String.format("Cabinet boards depth must be between %s and %s mm|actual=%s", MIN_DEPTH,
-                    MAX_DEPTH,
-                    cabinetRequest.getHeight());
-            throw new GeneralAloneCabinetException(msg);
-        }
-    }
-
 }
