@@ -1,47 +1,34 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.preparer;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
-import pl.lucki.furniture_api.domain.material.MaterialCode;
 
 /**
- * Preparer dla szafki wiszącej z jednymi drzwiami (UPPER_ONE_DOOR).
- * Szafka wisząca: brak cokołu, brak blatu, montowana na szynie.
+ * Preparer for UPPER_ONE_DOOR kitchen cabinet (hanging, no plinth, no countertop).
+ * Supports lift-up (UPWARDS front type) when the user selects it.
+ * frontExtended is preserved from the request — not overwritten.
  */
 @Service
-@RequiredArgsConstructor
-public class UpperOneDoorKitchenCabinetPreparer implements KitchenCabinetPreparer {
+public class UpperOneDoorKitchenCabinetPreparer extends AbstractKitchenCabinetPreparer {
+
+    @Override protected boolean isCoveredWithCounterTop() { return false; }
+    @Override protected boolean isHanging()               { return true; }
+    @Override protected boolean isHangingOnRail()         { return true; }
+    @Override protected boolean standingOnFeet()          { return false; }
 
     @Override
-    public CabinetRequest prepare(CabinetRequest cabinetRequest) {
-        cabinetRequest.setCabinetType(CabinetTypeEnum.STANDARD);
-        cabinetRequest.setCoveredWithCounterTop(false);
-        cabinetRequest.setHanging(true);
-        cabinetRequest.setHangingOnRail(true);
-        cabinetRequest.setBackInGroove(false);
-        // isFrontExtended: wartość pochodzi z requesta (nie nadpisujemy — false domyślnie)
-        cabinetRequest.setFrontType(cabinetRequest.isLiftUp() ? FrontTypeEnum.UPWARDS : FrontTypeEnum.ONE_DOOR);
+    protected CabinetTypeEnum determineCabinetType(CabinetRequest req) {
+        return CabinetTypeEnum.STANDARD;    // upper cabinets never have bottomWreathOnFloor
+    }
 
-        cabinetRequest.setDrawerRequest(DrawerRequest.builder()
-                .drawerQuantity(0)
-                .drawerModel(null)
-                .drawerBaseHdf(false)
-                .build());
+    /** frontExtended value comes from the request — do not overwrite. */
+    @Override
+    protected void applyFrontExtended(CabinetRequest req) { }
 
-        cabinetRequest.setNeedBacks(true);
-        cabinetRequest.setStandingOnFeet(false);
-
-        cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
-        cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
-        cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
-
-        // Szafka wisząca — użytkownik podaje wysokość korpusu bezpośrednio.
-        // Brak cokołu, brak blatu. Pozycja Y obliczana z ustawień projektu (PositioningMode).
-
-        return cabinetRequest;
+    @Override
+    protected FrontTypeEnum determineFrontType(CabinetRequest req) {
+        return req.isLiftUp() ? FrontTypeEnum.UPWARDS : FrontTypeEnum.ONE_DOOR;
     }
 }

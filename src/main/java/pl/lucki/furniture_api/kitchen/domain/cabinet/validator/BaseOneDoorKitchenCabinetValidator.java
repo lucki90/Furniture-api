@@ -1,94 +1,17 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
-
-import java.util.List;
-import java.util.Objects;
 import org.springframework.stereotype.Component;
-import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.domain.material.MaterialCode;
-import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
+/** Validator for BASE_ONE_DOOR kitchen cabinet (H:680–760, W:200–600, D:500–560, shelves:0–4). */
 @Component
-public class BaseOneDoorKitchenCabinetValidator implements KitchenCabinetValidator {
+public class BaseOneDoorKitchenCabinetValidator extends AbstractKitchenCabinetValidator {
 
-    // numeric constants
-    // Wysokość korpusu (użytkownik podaje bezpośrednio, bez cokołu i blatu)
-    private static final int HEIGHT_MIN = 680;
-    private static final int HEIGHT_MAX = 760;
-
-    private static final int WIDTH_MIN = 200;
-    private static final int WIDTH_MAX = 600;
-
-    //30mm od blatu i 10mm od sciany, zeby niwelowac ewentualne nierownosci| jesli sa rury itp to sugerowac mniejsza glebokosc
-    private static final int DEPTH_MIN = 500;
-    private static final int DEPTH_MAX = 560;
-
-    private static final int SHELF_Q_MIN = 0;
-    private static final int SHELF_Q_MAX = 4;
-
-    // error messages
-    private static final String REQ_NULL = "Request must not be null|request=null";
-    private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
-    private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
-    private static final String MSG_SHELF_Q = "Shelf quantity must be between %d and %d|shelfQuantity=%s";
-    private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
-    private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
-
-    @Override
-    public void validate(CabinetRequest request, List<String> errors) {
-        if (request == null) {
-            errors.add(REQ_NULL);
-            throw new KitchenServiceValidationException(errors);
-        }
-
-        // Wysokość korpusu podawana bezpośrednio przez użytkownika
-        validateHeight(request, errors);
-        validateWidth(request, errors);
-        validateDepth(request, errors);
-        validateShelfs(request, errors);
-        validateVarnishedFront(request, errors);
-
-        if (!errors.isEmpty()) {
-            throw new KitchenServiceValidationException(errors);
-        }
-    }
-
-    private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
-        if (request.isVarnishedFront()) {
-            if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
-                errors.add(MSG_FRONT_MATERIAL_NULL);
-            } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
-                errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
-            }
-        }
-    }
-
-    private static void validateShelfs(CabinetRequest request, List<String> errors) {
-        int shelfQuantity = request.getShelfQuantity();
-        if (shelfQuantity > SHELF_Q_MAX || shelfQuantity < SHELF_Q_MIN) {
-            errors.add(String.format(MSG_SHELF_Q, SHELF_Q_MIN, SHELF_Q_MAX, shelfQuantity));
-        }
-    }
-
-    private static void validateDepth(CabinetRequest request, List<String> errors) {
-        int depth = request.getDepth();
-        if (depth < DEPTH_MIN || depth > DEPTH_MAX) {
-            errors.add(String.format(MSG_DEPTH, DEPTH_MIN, DEPTH_MAX, depth));
-        }
-    }
-
-    private static void validateWidth(CabinetRequest request, List<String> errors) {
-        int width = request.getWidth();
-        if (width < WIDTH_MIN || width > WIDTH_MAX) {
-            errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        }
-    }
-
-    private static void validateHeight(CabinetRequest request, List<String> errors) {
-        int height = request.getHeight();
-        if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
-            errors.add(String.format(MSG_HEIGHT, HEIGHT_MIN, HEIGHT_MAX, height));
-        }
-    }
+    @Override protected int getHeightMin() { return 680; }
+    @Override protected int getHeightMax() { return 760; }
+    @Override protected int getWidthMin()  { return 200; }
+    @Override protected int getWidthMax()  { return 600; }
+    @Override protected int getDepthMin()  { return 500; }
+    @Override protected int getDepthMax()  { return 560; }
+    @Override protected Integer getShelfMax() { return 4; }
+    @Override protected boolean hasVarnishedFrontValidation() { return true; }
 }
