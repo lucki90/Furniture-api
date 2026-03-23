@@ -39,7 +39,9 @@ public class WreathCalculator implements StructurePartCalculator {
             addBottomWreath(context, calculator);
             addTopWreathStrips(context, calculator);
         } else {
-            addBottomWreath(context, calculator);
+            if (calculator.includeBottomWreath()) {
+                addBottomWreath(context, calculator);
+            }
             addTopWreath(context, calculator);
         }
     }

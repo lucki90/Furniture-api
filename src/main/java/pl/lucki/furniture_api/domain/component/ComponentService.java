@@ -25,6 +25,7 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.corner.CornerMechanismComponent;
+import pl.lucki.furniture_api.domain.component.drainer.DrainerSystemComponent;
 import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
@@ -51,6 +52,8 @@ public class ComponentService {
     private static final int LENGTH_SCALE = 2; // 2 miejsca po przecinku dla metrów
     private static final RoundingMode ROUND_HALF_UP = RoundingMode.HALF_UP;
     private static final RoundingMode ROUND_UP = RoundingMode.CEILING;
+
+    private static final String DRAINER_SYSTEM_MODEL_PREFIX = "DRAINER_SYSTEM_";
 
     // Component model codes - match component_variant.model_code in database
     // NOTE: KITCHEN_STANDARD feet are intentionally removed — feet for kitchen projects are
@@ -89,6 +92,7 @@ public class ComponentService {
         calculateGasLift(cabinetRequest, boardSet, componentList);
         calculateOpenings(cabinetRequest, boardSet, componentList);
         calculateCornerMechanism(cabinetRequest, componentList);
+        calculateDrainerSystem(cabinetRequest, componentList);
 
         Set<ComponentDto> componentSet = sumDuplicatesAndCastToSet(componentList);
         assignPriceInfoToComponents(componentSet, priceCatalogFacade);
@@ -153,6 +157,25 @@ public class ComponentService {
                 .mechanismModel(modelCode)
                 .cabinetWidthA(cornerRequest.getWidthA())
                 .cabinetWidthB(cornerRequest.getWidthB())
+                .build());
+    }
+
+    /**
+     * Adds the drainer system component for UPPER_DRAINER cabinets.
+     * The system (wire racks + drip tray + rails) is sold as a complete unit per cabinet width.
+     * Model code pattern: DRAINER_SYSTEM_400, DRAINER_SYSTEM_500, etc.
+     */
+    private void calculateDrainerSystem(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
+        if (cabinetRequest.getCabinetType() != CabinetTypeEnum.DRAINER) {
+            return;
+        }
+
+        String modelCode = DRAINER_SYSTEM_MODEL_PREFIX + cabinetRequest.getWidth();
+        componentList.add(DrainerSystemComponent.builder()
+                .category(ComponentCategoryEnum.DRAINER_SYSTEM.name())
+                .model(modelCode)
+                .translationKey(getTranslationKey(ComponentCategoryEnum.DRAINER_SYSTEM.name(), modelCode))
+                .quantity(1)
                 .build());
     }
 

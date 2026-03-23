@@ -113,6 +113,15 @@ public interface CabinetTypeCalcFormulaInterface {
         return true;
     }
 
+    /**
+     * Whether this cabinet type includes a bottom wreath board.
+     * Standard: true. Drainer cabinet (UPPER_DRAINER): false — no bottom panel,
+     * water drips through to the sink below.
+     */
+    default boolean includeBottomWreath() {
+        return true;
+    }
+
     // ==================== CORNER CABINET FLAGS ====================
 
     /**

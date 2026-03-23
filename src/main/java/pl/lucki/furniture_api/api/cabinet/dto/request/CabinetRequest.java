@@ -25,6 +25,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
@@ -243,6 +244,14 @@ public class CabinetRequest {
      * SIDE_BY_SIDE: vertical division line in the middle.
      */
     private FridgeFreestandingTypeEnum fridgeFreestandingType;
+
+    // ==================== UPPER_DRAINER ====================
+
+    /**
+     * Front type for UPPER_DRAINER cabinet.
+     * Determines visual front and openings calculation.
+     */
+    private DrainerFrontTypeEnum drainerFrontType;
 
     /**
      * Per-user configurable technical dimensions (veneer, HDF thickness, gaps etc.).

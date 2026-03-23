@@ -10,6 +10,7 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopGasCabinetC
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopInductionCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.DishwasherCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.DrainerCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.FridgeCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkBottomWreathOnFloorCalcFormula;
@@ -75,7 +76,14 @@ public enum CabinetTypeEnum {
      * HDF back panel present when shelfQuantity &gt; 0 (variant with shelf).
      * Two front configurations: ONE_DOOR (single door) or TWO_DOORS (fridge + freezer).
      */
-    FRIDGE(FridgeCabinetCalcFormula::new);
+    FRIDGE(FridgeCabinetCalcFormula::new),
+    /**
+     * Dish drainer wall cabinet (UPPER_DRAINER):
+     * standard corpus (2 sides, 1 top wreath, HDF back) but NO bottom wreath —
+     * the bottom is open for water to drip through to the sink.
+     * Fixed widths: 400, 500, 600, 800, 900mm (matching drainer system sizes).
+     */
+    DRAINER(DrainerCabinetCalcFormula::new);
 
     private final Supplier<AbstractCabinetTypeCalcFormula> factory;
 
