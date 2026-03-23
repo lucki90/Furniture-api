@@ -84,10 +84,10 @@ public class PlinthCalculationService {
         // Oblicz komponenty
         List<ComponentDto> components = calculateComponents(cabinetsWithPlinth, segments, config);
 
-        // Oblicz ilości (bez zmywarek — mają własne nóżki i nie potrzebują uchwytów)
+        // Oblicz ilości (bez zmywarek — mają własne nóżki i nie potrzebują uchwytów cokołowych)
         List<ProjectCabinetRequest> cabinetsForFeet = cabinetsWithPlinth.stream()
                 .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
-                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING)
+                        && !c.getKitchenCabinetType().isFreestandingAppliance())
                 .toList();
         // Szafka narożna wymaga 6 nóżek (L-kształt), pozostałe — 4
         int totalFeetCount = cabinetsForFeet.stream()
@@ -145,7 +145,7 @@ public class PlinthCalculationService {
     private PlinthResponse calculateFeetOnlyResponse(List<ProjectCabinetRequest> cabinets, PlinthRequest config) {
         List<ProjectCabinetRequest> cabinetsNeedingFeet = findCabinetsRequiringPlinth(cabinets).stream()
                 .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
-                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING)
+                        && !c.getKitchenCabinetType().isFreestandingAppliance())
                 .toList();
 
         if (cabinetsNeedingFeet.isEmpty()) {
@@ -431,11 +431,10 @@ public class PlinthCalculationService {
 
         List<ComponentDto> components = new ArrayList<>();
 
-        // Wolnostojące urządzenia mają własne nóżki i nie potrzebują uchwytów mocujących cokół
+        // Zmywarka zabudowana i wolnostojące AGD mają własne nóżki i nie potrzebują uchwytów cokołowych
         List<ProjectCabinetRequest> cabinetsForComponents = cabinetsWithPlinth.stream()
                 .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
-                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER_FREESTANDING
-                        && c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_OVEN_FREESTANDING)
+                        && !c.getKitchenCabinetType().isFreestandingAppliance())
                 .toList();
 
         // Nóżki - 4 na każdą szafkę, 6 na szafkę narożną (bez zmywarek)

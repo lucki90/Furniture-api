@@ -111,4 +111,36 @@ public enum KitchenCabinetTypeEnum {
         }
         return isBaseCabinet();
     }
+
+    /**
+     * Sprawdza czy szafka jest wolnostojącym AGD (zmywarka/piekarnik/lodówka wolnostojąca).
+     *
+     * <p>Wolnostojące AGD charakteryzują się:
+     * <ul>
+     *   <li>0 obliczanych płyt (tylko wizualizacja — srebrny prostokąt w SVG)</li>
+     *   <li>brakiem komponentów cokołowych (klamry, listwy)</li>
+     *   <li>brakiem blendy bocznej (obudowy)</li>
+     * </ul>
+     */
+    public boolean isFreestandingAppliance() {
+        return this == BASE_DISHWASHER_FREESTANDING
+                || this == BASE_OVEN_FREESTANDING
+                || this == BASE_FRIDGE_FREESTANDING;
+    }
+
+    /**
+     * Sprawdza czy szafka przerywa ciągłość blatu roboczego.
+     *
+     * <p>Blat jest dzielony przez:
+     * <ul>
+     *   <li>{@link #TALL_CABINET} — słupek od podłogi do sufitu (strefa FULL)</li>
+     *   <li>{@link #BASE_FRIDGE} — lodówka w zabudowie (strefa FULL, {@code requiresCountertop()=false})</li>
+     *   <li>{@link #BASE_FRIDGE_FREESTANDING} — lodówka wolnostojąca stojąca między szafkami dolnymi</li>
+     * </ul>
+     */
+    public boolean interruptsCountertop() {
+        return this == TALL_CABINET
+                || this == BASE_FRIDGE
+                || this == BASE_FRIDGE_FREESTANDING;
+    }
 }

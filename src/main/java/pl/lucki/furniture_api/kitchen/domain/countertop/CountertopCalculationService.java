@@ -144,21 +144,11 @@ public class CountertopCalculationService {
 
     /**
      * Znajduje szafki przerywające ciągłość blatu.
-     *
-     * <p>Blat jest dzielony przez:
-     * <ul>
-     *   <li>{@link KitchenCabinetTypeEnum#TALL_CABINET} — słupek od podłogi do sufitu</li>
-     *   <li>{@link KitchenCabinetTypeEnum#BASE_FRIDGE} — lodówka w zabudowie (strefa FULL,
-     *       {@code requiresCountertop()=false})</li>
-     *   <li>{@link KitchenCabinetTypeEnum#BASE_FRIDGE_FREESTANDING} — lodówka wolnostojąca
-     *       (zajmuje przestrzeń między szafkami dolnymi, nie ma blatu)</li>
-     * </ul>
+     * Logika klasyfikacji zdefiniowana w {@link KitchenCabinetTypeEnum#interruptsCountertop()}.
      */
     private List<ProjectCabinetRequest> findTallCabinets(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
-                .filter(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.TALL_CABINET
-                        || c.getKitchenCabinetType() == KitchenCabinetTypeEnum.BASE_FRIDGE
-                        || c.getKitchenCabinetType() == KitchenCabinetTypeEnum.BASE_FRIDGE_FREESTANDING)
+                .filter(c -> c.getKitchenCabinetType().interruptsCountertop())
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
                 .toList();
     }

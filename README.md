@@ -47,7 +47,7 @@ cd furniture-front/furniture-front && npx ng build --configuration=development
 ### Testy Java
 ```bash
 cd furniture-api && mvn test
-# Aktualnie: 1676 testów (PASS) — stan: 2026-03-19
+# Aktualnie: 1742 testów (PASS) — stan: 2026-03-22
 ```
 
 ---
@@ -94,6 +94,11 @@ kitchen/
 │   ├── type-config/            # Rejestr typów i widoczność formularza
 │   └── model/                  # Typy, stałe, factory
 ├── kitchen-layout/             # Wizualizacja SVG układu szafek
+│   └── strategies/             # Strategie renderowania SVG per typ szafki
+│       ├── cabinet-render-context.ts    # Interfejsy CabinetRenderContext, CabinetRenderer
+│       ├── cabinet-render-registry.ts   # Rejestr: KitchenCabinetType → renderer
+│       ├── cabinet-svg-helpers.ts       # Helpery uchwytów (vertical/horizontal)
+│       └── renderers/          # Per-typ: single-door, double-door, drawers, oven...
 ├── service/                    # KitchenStateService (Signals)
 └── model/                      # Modele danych projektu
 ```
@@ -173,7 +178,7 @@ Każdy nowy typ wymaga:
 5. Dodaj pola do `CabinetRequest.java` i `ProjectCabinetRequest.java`
 6. Zmapuj pola w `KitchenProjectService.mapToCabinetRequest()`
 
-**Frontend (7 kroków):**
+**Frontend (8 kroków):**
 1. Dodaj do `KitchenCabinetType` enum
 2. Dodaj constraints do `kitchen-cabinet-constants.ts`
 3. Utwórz `types/<typ>/` z preparer + validator + request-mapper
@@ -181,6 +186,7 @@ Każdy nowy typ wymaga:
 5. Dodaj etykietę w `kitchen-cabinet-list.component.ts`
 6. Dodaj opcję w `cabinet-form.component.html`
 7. Aktualizuj `kitchen-state.service.ts` (addCabinet + updateCabinet + buildProjectWalls)
+8. Utwórz `kitchen-layout/strategies/renderers/<typ>.renderer.ts` + dodaj wpis w `cabinet-render-registry.ts`
 
 ---
 
@@ -188,6 +194,14 @@ Każdy nowy typ wymaga:
 
 | Data | Opis |
 |------|------|
+| 2026-03-22 | Refaktor SVG — wydzielenie strategii renderowania do `kitchen-layout/strategies/` (12 plików, komponent 1652→979 linii); metody `isFreestandingAppliance()`, `interruptsCountertop()`, `hasSegments()` w `KitchenCabinetTypeEnum` + `kitchen-state.model.ts` |
+| 2026-03-21 | `BASE_FRIDGE` fix: mapper filtruje FRIDGE_BUILT_IN segment, preparer defensywny; fix "Front door too high" — `buildProjectWalls` mapuje segmenty dla BASE_FRIDGE; segment-visualizer z blokiem sekcji lodówki |
+| 2026-03-21 | `BASE_FRIDGE` + szafka nad lodówką — segmenty FormArray (DOOR/OPEN_SHELF); FRIDGE_BUILT_IN auto-dodawany przez mapper/preparer; `SegmentedFrontCalcStrategy` dla lodówki z sekcjami górnymi |
+| 2026-03-21 | Fix T1: szafka wisząca nad lodówką/słupkiem — `requiresCountertop()` zamiast `isBaseCabinet()`; lodówka wolnostojąca SVG (widok frontalny i z góry); usunięto "Półki" z BASE_FRIDGE |
+| 2026-03-20 | Bugfixes `BASE_FRIDGE` po testach manualnych: `FridgeTwoDoorsStrategy`, tryb edycji, cokół SVG, blat SVG, pusty segment SVG, PlacementValidator, podwójna sekcja Półki, nóżki bez cokołu |
+| 2026-03-19 | `BASE_FRIDGE` + `BASE_FRIDGE_FREESTANDING` — lodówka w zabudowie i wolnostojąca (1721 testów) |
+| 2026-03-19 | `EDGE_BANDING` jako osobna kategoria pracy (wydzielona z `MILLING`); `OvenTrayCalculator` fix: OVEN_TRAY_FRONT przez `FrontCalcInterface.addFrontToList()` |
+| 2026-03-19 | Usunięcie walidacji krok-50 ze wszystkich typów; `BASE_OVEN` separator SVG; `BASE_OVEN_FREESTANDING` nowe zakresy |
 | 2026-03-19 | `OvenTrayCalculator` — płyty szuflady niskiej używają teraz `AbstractDrawerCalc.calcBoardsForSingleDrawer()` (poprawne wymiary i grubości per system: Antaro 16mm, Sevroll 18mm) |
 | 2026-03-18 | `TALL_CABINET` fix: nóżki bez duplikatu, OVEN/MICROWAVE kolor SVG (srebrny), opis wysokości wnęki |
 | 2026-03-18 | `BASE_OVEN` — prowadnica szuflady niskiej (LOW_DRAWER) z DrawerCalcFactory |
