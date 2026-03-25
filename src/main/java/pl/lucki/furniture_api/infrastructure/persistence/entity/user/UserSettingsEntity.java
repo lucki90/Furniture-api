@@ -146,6 +146,24 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "ball_slide_sevroll_drawer_thickness_mm", nullable = false)
     private Integer ballSlideSevrollDrawerThicknessMm = 18;
 
+    // --- Ustawienia kalkulacji odpadu i kierunku słoi ---
+
+    @Builder.Default
+    @Column(name = "waste_chipboard_enabled", nullable = false)
+    private Boolean wasteChipboardEnabled = true;
+
+    @Builder.Default
+    @Column(name = "waste_hdf_enabled", nullable = false)
+    private Boolean wasteHdfEnabled = false;
+
+    @Builder.Default
+    @Column(name = "waste_mdf_enabled", nullable = false)
+    private Boolean wasteMdfEnabled = false;
+
+    @Builder.Default
+    @Column(name = "grain_continuity_enabled", nullable = false)
+    private Boolean grainContinuityEnabled = false;
+
     @Override
     public final boolean equals(Object o) {
         if (this == o) {

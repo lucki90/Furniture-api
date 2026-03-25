@@ -92,7 +92,7 @@ class JobServiceTest {
         List<JobDto> initialJobs = prepareJobList();
 
         when(priceCatalogFacade.getPrice(any(JobPriceKey.class))).thenReturn(java.util.Optional.of(mockedPriceEntry));
-        when(optimalCuttingCalculator.calculate(any())).thenReturn(CuttingCalculationResult.empty());
+        when(optimalCuttingCalculator.calculate(any(), any())).thenReturn(CuttingCalculationResult.empty());
 
         // Wywołanie testowanej metody
         Set<JobDto> result = jobService.getAllJobs(

@@ -20,6 +20,7 @@ import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingSettings;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.job.edgebanding.EdgeBandingDto;
@@ -54,6 +55,15 @@ public class JobService {
      */
     public Set<JobDto> getAllJobs(CabinetRequest cabinetRequest, List<JobDto> jobList, Set<BoardDto> boardSet,
             Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {
+        return getAllJobs(cabinetRequest, jobList, boardSet, componentSet, priceCatalogFacade, CuttingSettings.ALL_ENABLED);
+    }
+
+    /**
+     * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment.
+     * Accepts {@link CuttingSettings} to control waste filtering and grain-continuity behaviour.
+     */
+    public Set<JobDto> getAllJobs(CabinetRequest cabinetRequest, List<JobDto> jobList, Set<BoardDto> boardSet,
+            Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade, CuttingSettings cuttingSettings) {
         Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
         Objects.requireNonNull(jobList, "jobList cannot be null");
         Objects.requireNonNull(boardSet, "boardSet cannot be null");
@@ -63,7 +73,7 @@ public class JobService {
         try {
             log.info("Starting job generation for cabinet: {}", cabinetRequest);
             // cięcie płyt
-            jobList.addAll(generateCuttingJobs(boardSet, componentSet));
+            jobList.addAll(generateCuttingJobs(boardSet, componentSet, cuttingSettings));
             // frezowanie wpustów pod HDF
             jobList.addAll(generateGrooveMillingJobs(cabinetRequest));
             // frezy pod zawiasy
@@ -163,8 +173,9 @@ public class JobService {
         return jobs;
     }
 
-    private List<JobDto> generateCuttingJobs(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
-        CuttingCalculationResult result = optimalCuttingCalculator.calculate(boardSet);
+    private List<JobDto> generateCuttingJobs(Set<BoardDto> boardSet, Set<ComponentDto> componentSet,
+            CuttingSettings cuttingSettings) {
+        CuttingCalculationResult result = optimalCuttingCalculator.calculate(boardSet, cuttingSettings);
         componentSet.addAll(result.wasteComponents());
         List<CuttingDto> cuttings = result.cuttingJobs();
         return new ArrayList<>(cuttings);

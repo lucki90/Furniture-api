@@ -144,7 +144,7 @@ class OptimalCuttingCalculatorTest {
             Set<BoardDto> boardSet = Set.of(board1, board2, board3);
 
             // when
-            CuttingCalculationResult result = calculator.calculate(boardSet);
+            CuttingCalculationResult result = calculator.calculate(boardSet, CuttingSettings.ALL_ENABLED);
 
             // then
             assertThat(result.cuttingJobs()).hasSize(2);
@@ -637,7 +637,7 @@ class OptimalCuttingCalculatorTest {
                     .build();
 
             // when
-            CuttingCalculationResult result = calculator.calculate(Set.of(board));
+            CuttingCalculationResult result = calculator.calculate(Set.of(board), CuttingSettings.ALL_ENABLED);
 
             // then
             SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);

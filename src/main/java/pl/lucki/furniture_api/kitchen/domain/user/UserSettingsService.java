@@ -107,6 +107,11 @@ public class UserSettingsService {
         entity.setShelfCutoutDepthMm(request.getShelfCutoutDepthMm());
         entity.setBallSlideSevrollDrawerThicknessMm(request.getBallSlideSevrollDrawerThicknessMm());
         // antaroTandemboxDrawerThicknessMm jest stałą właściwością systemu — nie modyfikujemy
+        // Ustawienia kalkulacji odpadu i kierunku słoi
+        entity.setWasteChipboardEnabled(request.getWasteChipboardEnabled());
+        entity.setWasteHdfEnabled(request.getWasteHdfEnabled());
+        entity.setWasteMdfEnabled(request.getWasteMdfEnabled());
+        entity.setGrainContinuityEnabled(request.getGrainContinuityEnabled());
 
         UserSettingsEntity saved = userSettingsRepository.save(entity);
         return toResponse(saved);
@@ -155,6 +160,11 @@ public class UserSettingsService {
                 .shelfCutoutDepthMm(entity.getShelfCutoutDepthMm())
                 .antaroTandemboxDrawerThicknessMm(entity.getAntaroTandemboxDrawerThicknessMm())
                 .ballSlideSevrollDrawerThicknessMm(entity.getBallSlideSevrollDrawerThicknessMm())
+                // Kalkulacja odpadu i kierunek słoi
+                .wasteChipboardEnabled(entity.getWasteChipboardEnabled())
+                .wasteHdfEnabled(entity.getWasteHdfEnabled())
+                .wasteMdfEnabled(entity.getWasteMdfEnabled())
+                .grainContinuityEnabled(entity.getGrainContinuityEnabled())
                 .build();
     }
 }

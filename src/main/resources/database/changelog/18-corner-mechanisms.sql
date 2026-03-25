@@ -40,17 +40,22 @@ INSERT INTO translation (translation_key, lang, value)
 VALUES ('HINGE_TYPE.BLUM_BIFOLD_170', 'PL', 'Blum 170° harmonijka'),
        ('HINGE_TYPE.BLUM_BIFOLD_170', 'EN', 'Blum 170° bifold hinge');
 
--- Mechanizmy narożne (tylko te z fizycznym akcesorium do zakupu)
+-- Mechanizmy narożne (wszystkie opcje słownikowe formularza)
 INSERT INTO translation (translation_key, lang, value)
-VALUES ('CORNER_MECHANISM.MAGIC_CORNER',  'PL', 'Magic Corner'),
-       ('CORNER_MECHANISM.MAGIC_CORNER',  'EN', 'Magic Corner'),
-       ('CORNER_MECHANISM.CAROUSEL_270',  'PL', 'Karuzela 270°'),
-       ('CORNER_MECHANISM.CAROUSEL_270',  'EN', 'Carousel 270°'),
-       ('CORNER_MECHANISM.CAROUSEL_360',  'PL', 'Karuzela 360°'),
-       ('CORNER_MECHANISM.CAROUSEL_360',  'EN', 'Carousel 360°'),
-       ('CORNER_MECHANISM.LE_MANS',       'PL', 'Le Mans'),
-       ('CORNER_MECHANISM.LE_MANS',       'EN', 'Le Mans');
-       -- BLIND_CORNER pominięty — nie jest oddzielnym akcesorium
+VALUES ('CORNER_MECHANISM.FIXED_SHELVES',  'PL', 'Półki stałe'),
+       ('CORNER_MECHANISM.FIXED_SHELVES',  'EN', 'Fixed shelves'),
+       ('CORNER_MECHANISM.CAROUSEL_270',   'PL', 'Karuzela 270°'),
+       ('CORNER_MECHANISM.CAROUSEL_270',   'EN', 'Carousel 270°'),
+       ('CORNER_MECHANISM.CAROUSEL_360',   'PL', 'Karuzela 360°'),
+       ('CORNER_MECHANISM.CAROUSEL_360',   'EN', 'Carousel 360°'),
+       ('CORNER_MECHANISM.MAGIC_CORNER',   'PL', 'Magic Corner'),
+       ('CORNER_MECHANISM.MAGIC_CORNER',   'EN', 'Magic Corner'),
+       ('CORNER_MECHANISM.LE_MANS',        'PL', 'Fasolka (Le Mans)'),
+       ('CORNER_MECHANISM.LE_MANS',        'EN', 'Le Mans'),
+       ('CORNER_MECHANISM.BLIND_CORNER',   'PL', 'Ślepy narożnik (front uchylny)'),
+       ('CORNER_MECHANISM.BLIND_CORNER',   'EN', 'Blind corner'),
+       ('CORNER_MECHANISM.NONE',           'PL', 'Brak (pusta)'),
+       ('CORNER_MECHANISM.NONE',           'EN', 'None (empty)');
 
 -- ==================== SEQUENCE RESET ====================
 SELECT setval('price_entry_id_seq', (SELECT MAX(id) FROM price_entry));

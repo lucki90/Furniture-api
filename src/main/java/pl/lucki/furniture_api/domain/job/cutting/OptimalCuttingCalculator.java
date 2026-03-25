@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
@@ -40,13 +41,31 @@ public class OptimalCuttingCalculator {
     private static final int DISPLAY_SCALE = 2;
 
     /**
-     * Calculates cutting jobs and waste components for the given board set. Returns a result object containing both
-     * lists instead of modifying external collections.
+     * Calculates cutting jobs and waste components for the given board set with default settings.
      *
      * @param boardSet set of boards to cut
      * @return CuttingCalculationResult containing cutting jobs and waste components
      */
     public CuttingCalculationResult calculate(Set<BoardDto> boardSet) {
+        return calculate(boardSet, CuttingSettings.DEFAULT);
+    }
+
+    /**
+     * Calculates cutting jobs and waste components for the given board set.
+     *
+     * <p>Waste filtering: only materials enabled in {@code settings.wasteFilter()} produce a
+     * {@link SheetWasteDto} entry. Cutting jobs are always generated regardless of waste settings
+     * (the supplier always performs the cuts).</p>
+     *
+     * <p>Grain continuity: when {@code settings.grainContinuityEnabled()} is true, boards whose
+     * {@link BoardNameEnum#isGrainDirectionSensitive()} returns true are placed without rotation,
+     * preserving the visual grain direction across all sheets.</p>
+     *
+     * @param boardSet set of boards to cut
+     * @param settings user-configured cutting settings
+     * @return CuttingCalculationResult containing cutting jobs and (filtered) waste components
+     */
+    public CuttingCalculationResult calculate(Set<BoardDto> boardSet, CuttingSettings settings) {
         if (boardSet == null || boardSet.isEmpty()) {
             return CuttingCalculationResult.empty();
         }
@@ -61,13 +80,16 @@ public class OptimalCuttingCalculator {
                 ));
 
         boardsMap.forEach((key, boardDtoList) -> {
-            List<Sheet> usedSheets = packRectanglesOptimized(boardDtoList);
+            List<Sheet> usedSheets = packRectanglesOptimized(boardDtoList, settings.grainContinuityEnabled());
 
             CuttingDto cuttingDto = createCuttingDto(key, usedSheets);
             cuttingJobs.add(cuttingDto);
 
-            SheetWasteDto wasteDto = createWasteDto(key, boardDtoList, usedSheets);
-            wasteComponents.add(wasteDto);
+            // Respect waste filter — only create waste entry when the material is enabled
+            if (settings.wasteFilter().shouldCalculateWasteFor(key.material())) {
+                SheetWasteDto wasteDto = createWasteDto(key, boardDtoList, usedSheets);
+                wasteComponents.add(wasteDto);
+            }
         });
 
         return new CuttingCalculationResult(cuttingJobs, wasteComponents);
@@ -146,21 +168,22 @@ public class OptimalCuttingCalculator {
      * Fast packing using single strategy (area-descending). This provides good results for typical furniture board
      * layouts with much better performance than testing multiple strategies.
      */
-    private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList) {
+    private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList, boolean grainContinuityEnabled) {
         if (boardDtoList.isEmpty()) {
             return new ArrayList<>();
         }
 
         // Sort by area descending (largest first) - best general-purpose heuristic
-        List<Rectangle> rectangles = buildRectanglesSortedByArea(boardDtoList);
+        List<Rectangle> rectangles = buildRectanglesSortedByArea(boardDtoList, grainContinuityEnabled);
         return placeRectangles(rectangles);
     }
 
     /**
-     * Builds rectangle list sorted by area (descending). Largest rectangles first gives best packing results in most
-     * cases.
+     * Builds rectangle list sorted by area (descending).
+     * When {@code grainContinuityEnabled} is true, grain-sensitive boards receive
+     * {@code canRotate=false} so their orientation is preserved during bin-packing.
      */
-    private List<Rectangle> buildRectanglesSortedByArea(List<BoardDto> boards) {
+    private List<Rectangle> buildRectanglesSortedByArea(List<BoardDto> boards, boolean grainContinuityEnabled) {
         // Sort by area descending, then by max side descending for tie-breaking
         Comparator<BoardDto> cmp = Comparator
                 .<BoardDto>comparingInt(b -> b.getSideX() * b.getSideY()).reversed()
@@ -168,8 +191,26 @@ public class OptimalCuttingCalculator {
 
         return boards.stream()
                 .sorted(cmp)
-                .map(b -> new Rectangle(b.getSideX(), b.getSideY()))
+                .map(b -> {
+                    boolean canRotate = !grainContinuityEnabled || !isGrainSensitive(b);
+                    return new Rectangle(b.getSideX(), b.getSideY(), canRotate);
+                })
                 .toList();
+    }
+
+    /**
+     * Returns true when the board's grain direction must be preserved
+     * (i.e. it should not be rotated during cutting optimisation).
+     */
+    private boolean isGrainSensitive(BoardDto board) {
+        if (board.getBoardName() == null) {
+            return false;
+        }
+        try {
+            return BoardNameEnum.valueOf(board.getBoardName()).isGrainDirectionSensitive();
+        } catch (IllegalArgumentException e) {
+            return false; // unknown board name — allow rotation
+        }
     }
 
     /**
@@ -230,10 +271,10 @@ public class OptimalCuttingCalculator {
     }
 
     /**
-     * Packs boards into sheets and returns the list of used sheets.
+     * Packs boards into sheets and returns the list of used sheets (no grain continuity).
      */
     public List<Sheet> packRectangles(List<BoardDto> boardDtoList) {
-        return packRectanglesOptimized(boardDtoList);
+        return packRectanglesOptimized(boardDtoList, false);
     }
 
     /**

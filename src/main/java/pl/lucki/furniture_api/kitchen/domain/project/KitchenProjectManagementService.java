@@ -387,54 +387,13 @@ public class KitchenProjectManagementService {
     }
 
     private CabinetPlacementResponse mapToCabinetResponse(KitchenCabinetPlacementEntity entity) {
-        // Deserialize configuration JSON to extract additional fields
-        Integer drawerQuantity = null;
-        String drawerModel = null;
-        Integer shelfQuantity = null;
-        Integer cornerWidthA = null;
-        Integer cornerWidthB = null;
-        String cornerMechanism = null;
-        Integer cornerShelfQuantity = null;
-        Boolean isUpperCorner = null;
-        List<pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest> segments = null;
-
-        if (entity.getConfigurationJson() != null) {
-            try {
-                ProjectCabinetRequest config = objectMapper.readValue(
-                        entity.getConfigurationJson(), ProjectCabinetRequest.class);
-
-                // Drawer configuration
-                if (config.getDrawerRequest() != null) {
-                    drawerQuantity = config.getDrawerRequest().getDrawerQuantity();
-                    drawerModel = config.getDrawerRequest().getDrawerModel() != null
-                            ? config.getDrawerRequest().getDrawerModel().name() : null;
-                }
-                shelfQuantity = config.getShelfQuantity();
-
-                // Corner cabinet configuration
-                if (config.getCornerRequest() != null) {
-                    cornerWidthA = config.getCornerRequest().getWidthA();
-                    cornerWidthB = config.getCornerRequest().getWidthB();
-                    cornerMechanism = config.getCornerRequest().getMechanism() != null
-                            ? config.getCornerRequest().getMechanism().name() : null;
-                    cornerShelfQuantity = config.getCornerRequest().getShelfQuantity();
-                    isUpperCorner = config.getCornerRequest().isUpperCabinet();
-                }
-
-                // Tall cabinet segments
-                if (config.getSegments() != null && !config.getSegments().isEmpty()) {
-                    segments = config.getSegments();
-                }
-            } catch (JsonProcessingException e) {
-                log.warn("Failed to deserialize cabinet config for entity {}", entity.getId(), e);
-            }
-        }
-
-        return CabinetPlacementResponse.builder()
+        CabinetPlacementResponse.CabinetPlacementResponseBuilder builder = CabinetPlacementResponse.builder()
                 .id(entity.getId())
                 .cabinetType(entity.getCabinetType())
                 .positionX(entity.getPositionX())
                 .positionY(entity.getPositionY())
+                .positioningMode(entity.getPositioningMode())
+                .gapFromCountertopMm(entity.getGapFromCountertopMm())
                 .widthMm(entity.getWidthMm())
                 .heightMm(entity.getHeightMm())
                 .depthMm(entity.getDepthMm())
@@ -445,21 +404,105 @@ public class KitchenProjectManagementService {
                 .frontThicknessMm(entity.getFrontThicknessMm())
                 .frontColorCode(entity.getFrontColorCode())
                 .openingType(entity.getOpeningType())
-                .drawerQuantity(drawerQuantity)
-                .drawerModel(drawerModel)
-                .shelfQuantity(shelfQuantity)
-                .cornerWidthA(cornerWidthA)
-                .cornerWidthB(cornerWidthB)
-                .cornerMechanism(cornerMechanism)
-                .cornerShelfQuantity(cornerShelfQuantity)
-                .isUpperCorner(isUpperCorner)
-                .segments(segments)
                 .boardsCost(entity.getBoardsCost())
                 .componentsCost(entity.getComponentsCost())
                 .jobsCost(entity.getJobsCost())
                 .totalCost(entity.getTotalCost())
-                .displayOrder(entity.getDisplayOrder())
-                .build();
+                .displayOrder(entity.getDisplayOrder());
+
+        if (entity.getConfigurationJson() != null) {
+            try {
+                ProjectCabinetRequest config = objectMapper.readValue(
+                        entity.getConfigurationJson(), ProjectCabinetRequest.class);
+
+                builder.cabinetId(config.getCabinetId());
+                builder.shelfQuantity(config.getShelfQuantity());
+                builder.bottomWreathOnFloor(config.isBottomWreathOnFloor());
+                builder.varnishedFront(config.isVarnishedFront());
+                builder.liftUp(config.isLiftUp());
+                builder.frontExtended(config.isFrontExtended());
+                builder.distanceFromWallMm(config.getDistanceFromWallMm());
+                builder.leftEnclosure(config.getLeftEnclosure());
+                builder.rightEnclosure(config.getRightEnclosure());
+
+                // Drawer configuration
+                if (config.getDrawerRequest() != null) {
+                    builder.drawerQuantity(config.getDrawerRequest().getDrawerQuantity());
+                    builder.drawerModel(config.getDrawerRequest().getDrawerModel() != null
+                            ? config.getDrawerRequest().getDrawerModel().name() : null);
+                }
+
+                // Corner cabinet configuration
+                if (config.getCornerRequest() != null) {
+                    var corner = config.getCornerRequest();
+                    builder.cornerWidthA(corner.getWidthA());
+                    builder.cornerWidthB(corner.getWidthB());
+                    builder.cornerMechanism(corner.getMechanism() != null ? corner.getMechanism().name() : null);
+                    builder.cornerShelfQuantity(corner.getShelfQuantity());
+                    builder.isUpperCorner(corner.isUpperCabinet());
+                    builder.cornerOpeningType(corner.getCornerOpeningType() != null
+                            ? corner.getCornerOpeningType().name() : null);
+                    builder.cornerFrontUchylnyWidthMm(corner.getFrontUchylnyWidthMm());
+                    builder.magicCornerFrontOnHinges(corner.isMagicCornerFrontOnHinges());
+                }
+
+                // Tall cabinet segments
+                if (config.getSegments() != null && !config.getSegments().isEmpty()) {
+                    builder.segments(config.getSegments());
+                }
+
+                // Cascade segments
+                if (config.getCascadeSegments() != null && !config.getCascadeSegments().isEmpty()) {
+                    builder.cascadeSegments(config.getCascadeSegments());
+                }
+
+                // Sink (BASE_SINK)
+                if (config.getSinkFrontType() != null) {
+                    builder.sinkFrontType(config.getSinkFrontType().name());
+                }
+                builder.sinkApronEnabled(config.isSinkApronEnabled());
+                builder.sinkApronHeightMm(config.getSinkApronHeightMm());
+
+                // Cooktop (BASE_COOKTOP)
+                if (config.getCooktopType() != null) {
+                    builder.cooktopType(config.getCooktopType().name());
+                }
+                if (config.getCooktopFrontType() != null) {
+                    builder.cooktopFrontType(config.getCooktopFrontType().name());
+                }
+
+                // Hood (UPPER_HOOD)
+                if (config.getHoodFrontType() != null) {
+                    builder.hoodFrontType(config.getHoodFrontType().name());
+                }
+                builder.hoodScreenEnabled(config.isHoodScreenEnabled());
+                builder.hoodScreenHeightMm(config.getHoodScreenHeightMm());
+
+                // Oven (BASE_OVEN)
+                if (config.getOvenHeightType() != null) {
+                    builder.ovenHeightType(config.getOvenHeightType().name());
+                }
+                if (config.getOvenLowerSectionType() != null) {
+                    builder.ovenLowerSectionType(config.getOvenLowerSectionType().name());
+                }
+                builder.ovenApronEnabled(config.isOvenApronEnabled());
+                builder.ovenApronHeightMm(config.getOvenApronHeightMm());
+
+                // Fridge (BASE_FRIDGE / BASE_FRIDGE_FREESTANDING)
+                if (config.getFridgeSectionType() != null) {
+                    builder.fridgeSectionType(config.getFridgeSectionType().name());
+                }
+                builder.lowerFrontHeightMm(config.getLowerFrontHeightMm());
+                if (config.getFridgeFreestandingType() != null) {
+                    builder.fridgeFreestandingType(config.getFridgeFreestandingType().name());
+                }
+
+            } catch (JsonProcessingException e) {
+                log.warn("Failed to deserialize cabinet config for entity {}", entity.getId(), e);
+            }
+        }
+
+        return builder.build();
     }
 
     private BigDecimal nullSafe(BigDecimal value) {

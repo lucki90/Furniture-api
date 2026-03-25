@@ -55,7 +55,8 @@ public class Sheet {
         int rh = rectangle.height();
 
         boolean canFitNormal = rw <= width && rh <= height;
-        boolean canFitRotated = rh <= width && rw <= height;
+        // Rotation is only attempted when the rectangle explicitly allows it
+        boolean canFitRotated = rectangle.canRotate() && rh <= width && rw <= height;
 
         if (!canFitNormal && !canFitRotated) {
             return false;
@@ -70,7 +71,7 @@ public class Sheet {
             return true;
         }
 
-        // Try rotated orientation on existing shelf
+        // Try rotated orientation on existing shelf (only when rotation is allowed)
         if (canFitRotated && rw != rh) {
             Rectangle rotated = new Rectangle(rh, rw);
             if (tryPlaceOnShelf(rotated, rh, rw)) {
@@ -87,7 +88,7 @@ public class Sheet {
             return true;
         }
 
-        // Try rotated orientation for new shelf
+        // Try rotated orientation for new shelf (only when rotation is allowed)
         if (canFitRotated && rw != rh && newShelfY + rw <= height) {
             Rectangle rotated = new Rectangle(rh, rw);
             shelves.add(new ShelfSlot(newShelfY, rw, rh));

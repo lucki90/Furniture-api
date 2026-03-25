@@ -88,6 +88,10 @@ class UserSettingsControllerTest {
                 .shelfCutoutWidthMm(1)
                 .shelfCutoutDepthMm(2)
                 .ballSlideSevrollDrawerThicknessMm(18)
+                .wasteChipboardEnabled(true)
+                .wasteHdfEnabled(false)
+                .wasteMdfEnabled(false)
+                .grainContinuityEnabled(false)
                 .build();
     }
 
@@ -167,6 +171,7 @@ class UserSettingsControllerTest {
                     .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
+                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
                     .build();
             UserSettingsResponse updatedResponse = UserSettingsResponse.builder()
                     .defaultPlinthHeightMm(150)
@@ -341,6 +346,7 @@ class UserSettingsControllerTest {
                     .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
+                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 
@@ -435,6 +441,7 @@ class UserSettingsControllerTest {
                     .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
+                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 

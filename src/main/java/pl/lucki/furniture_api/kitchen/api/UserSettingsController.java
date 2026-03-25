@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateUserSettingsRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.SettingsOptionsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
@@ -36,6 +38,21 @@ public class UserSettingsController {
     public ResponseEntity<UserSettingsResponse> getSettings() {
         log.debug("Fetching user settings");
         return ResponseEntity.ok(userSettingsService.getSettings());
+    }
+
+    /**
+     * Returns available option values for settings dropdowns.
+     * Frontend uses this to populate plinth, countertop, etc. selects without hardcoding values.
+     */
+    @GetMapping("/options")
+    public ResponseEntity<SettingsOptionsResponse> getOptions() {
+        SettingsOptionsResponse options = SettingsOptionsResponse.builder()
+                .plinthHeights(List.of(80, 100, 120, 150, 200))
+                .countertopThicknesses(List.of(18, 28, 38, 40, 60))
+                .upperFillerHeights(List.of(0, 50, 80, 100, 120, 150))
+                .distanceFromWallOptions(List.of(400, 450, 480, 510, 540, 560, 600, 650, 700))
+                .build();
+        return ResponseEntity.ok(options);
     }
 
     /**

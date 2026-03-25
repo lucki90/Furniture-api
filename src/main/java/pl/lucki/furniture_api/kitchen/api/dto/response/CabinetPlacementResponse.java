@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.api.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -7,7 +8,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 
 /**
  * DTO for cabinet placement details on a wall.
@@ -19,12 +23,14 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 public class CabinetPlacementResponse {
 
     private Long id;
-    private String cabinetId; // Client-side ID
+    private String cabinetId; // Client-side UUID
     private KitchenCabinetTypeEnum cabinetType;
 
     // Position on wall
     private int positionX;
     private int positionY;
+    private PositioningMode positioningMode;
+    private Integer gapFromCountertopMm;
 
     // Dimensions
     private int widthMm;
@@ -42,6 +48,10 @@ public class CabinetPlacementResponse {
     // Opening
     private String openingType;
 
+    // General options
+    private Boolean bottomWreathOnFloor;
+    private Boolean varnishedFront;
+
     // Additional configuration - drawers
     private Integer drawerQuantity;
     private String drawerModel;
@@ -53,9 +63,51 @@ public class CabinetPlacementResponse {
     private String cornerMechanism;
     private Integer cornerShelfQuantity;
     private Boolean isUpperCorner;
+    private String cornerOpeningType;
+    private Integer cornerFrontUchylnyWidthMm;
+    private Boolean magicCornerFrontOnHinges;
 
     // Additional configuration - tall cabinet segments
     private List<SegmentRequest> segments;
+
+    // Cascade segments (UPPER_CASCADE)
+    private List<CascadeSegmentRequest> cascadeSegments;
+
+    // Upper cabinet front options
+    @JsonProperty("isLiftUp")
+    private Boolean liftUp;
+    @JsonProperty("isFrontExtended")
+    private Boolean frontExtended;
+
+    // Sink (BASE_SINK)
+    private String sinkFrontType;
+    private Boolean sinkApronEnabled;
+    private Integer sinkApronHeightMm;
+
+    // Cooktop (BASE_COOKTOP)
+    private String cooktopType;
+    private String cooktopFrontType;
+
+    // Hood (UPPER_HOOD)
+    private String hoodFrontType;
+    private Boolean hoodScreenEnabled;
+    private Integer hoodScreenHeightMm;
+
+    // Oven (BASE_OVEN)
+    private String ovenHeightType;
+    private String ovenLowerSectionType;
+    private Boolean ovenApronEnabled;
+    private Integer ovenApronHeightMm;
+
+    // Fridge (BASE_FRIDGE / BASE_FRIDGE_FREESTANDING)
+    private String fridgeSectionType;
+    private Integer lowerFrontHeightMm;
+    private String fridgeFreestandingType;
+
+    // Enclosures
+    private EnclosureConfig leftEnclosure;
+    private EnclosureConfig rightEnclosure;
+    private Integer distanceFromWallMm;
 
     // Costs
     private BigDecimal boardsCost;

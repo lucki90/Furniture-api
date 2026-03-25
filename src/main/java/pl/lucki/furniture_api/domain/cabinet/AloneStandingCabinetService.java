@@ -24,10 +24,12 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobService;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingSettings;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 @Slf4j
 @Service
@@ -42,6 +44,7 @@ public class AloneStandingCabinetService {
     private final JobService jobService;
     private final OptimalCuttingCalculator optimalCuttingCalculator;
     private final CabinetRequestValidator cabinetRequestValidator;
+    private final UserSettingsService userSettingsService;
 
     public CabinetResponse calculate(CabinetRequest cabinetRequest) {
         cabinetRequestValidator.validate(cabinetRequest);
@@ -50,7 +53,8 @@ public class AloneStandingCabinetService {
         Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, priceCatalogFacade);
         Set<ComponentDto> componentSet = componentService.getAllComponents(cabinetRequest, boardSet, componentList,
                 priceCatalogFacade);
-        Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet, priceCatalogFacade);
+        Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet,
+                priceCatalogFacade, buildCuttingSettings());
 
         // Zliczenie kosztów — odpad (SheetWasteDto) wydzielony z kosztów komponentów
         BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
@@ -108,7 +112,7 @@ public class AloneStandingCabinetService {
 
         // Krok 4: przeliczenie odpadu i cięć RAZ na połączonym zestawie płyt
         // — bin-packing jest bardziej efektywny przy większej liczbie płyt, więc wynik jest dokładniejszy
-        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult);
+        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult, buildCuttingSettings());
         componentResult.addAll(cuttingResult.wasteComponents());
         componentService.assignPriceInfoToComponents(
                 new TreeSet<>(cuttingResult.wasteComponents()), priceCatalogFacade);
@@ -142,5 +146,24 @@ public class AloneStandingCabinetService {
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Reads current user's waste/grain settings and returns a {@link CuttingSettings} object.
+     * Falls back to application defaults if the settings service is unavailable.
+     */
+    private CuttingSettings buildCuttingSettings() {
+        try {
+            var s = userSettingsService.getSettings();
+            return CuttingSettings.of(
+                    Boolean.TRUE.equals(s.getWasteChipboardEnabled()),
+                    Boolean.TRUE.equals(s.getWasteHdfEnabled()),
+                    Boolean.TRUE.equals(s.getWasteMdfEnabled()),
+                    Boolean.TRUE.equals(s.getGrainContinuityEnabled())
+            );
+        } catch (Exception e) {
+            log.warn("Could not load user settings for cutting — using defaults: {}", e.getMessage());
+            return CuttingSettings.DEFAULT;
+        }
     }
 }

@@ -46,4 +46,10 @@ public class UserSettingsResponse {
     private Integer antaroTandemboxDrawerThicknessMm;
     /** Grubość płyt Sevroll Ball Slide (konfigurowalna 16–22mm). */
     private Integer ballSlideSevrollDrawerThicknessMm;
+
+    // Ustawienia kalkulacji odpadu i kierunku słoi
+    private Boolean wasteChipboardEnabled;
+    private Boolean wasteHdfEnabled;
+    private Boolean wasteMdfEnabled;
+    private Boolean grainContinuityEnabled;
 }

@@ -140,4 +140,18 @@ public class UpdateUserSettingsRequest {
     @Min(16)
     @Max(22)
     private Integer ballSlideSevrollDrawerThicknessMm;
+
+    // === Ustawienia kalkulacji odpadu i kierunku słoi ===
+
+    @NotNull
+    private Boolean wasteChipboardEnabled;
+
+    @NotNull
+    private Boolean wasteHdfEnabled;
+
+    @NotNull
+    private Boolean wasteMdfEnabled;
+
+    @NotNull
+    private Boolean grainContinuityEnabled;
 }
