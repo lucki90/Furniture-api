@@ -17,4 +17,5 @@ public class MaterialOptionResponse {
     private Long id;
     private String code;
     private String translationKey;
+    private Boolean active;
 }

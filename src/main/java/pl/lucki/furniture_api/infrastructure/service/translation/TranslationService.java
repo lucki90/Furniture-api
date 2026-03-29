@@ -120,4 +120,37 @@ public class TranslationService {
         return value;
     }
 
+    /**
+     * Upserts a translation entry: if the key+lang combination exists, updates the value;
+     * otherwise creates a new entry. Also updates the cache immediately.
+     *
+     * @param translationKey the translation key (e.g., "COLOR.RAL9016_BIALY")
+     * @param lang           the language code (e.g., "PL", "EN")
+     * @param value          the translated value
+     */
+    public void upsert(String translationKey, String lang, String value) {
+        TranslationEntity entity = translationRepository
+                .findByTranslationKeyAndLang(translationKey, lang)
+                .orElseGet(() -> TranslationEntity.builder()
+                        .translationKey(translationKey)
+                        .lang(lang)
+                        .build());
+
+        entity.setValue(value);
+        translationRepository.save(entity);
+
+        // Update cache immediately
+        cache.computeIfAbsent(lang, k -> new ConcurrentHashMap<>())
+                .put(translationKey, value);
+
+        log.debug("Upserted translation|key={}|lang={}|value={}", translationKey, lang, value);
+    }
+
+    /**
+     * Clears all translations in the cache. Called before full reload.
+     */
+    public void clearCache() {
+        cache.clear();
+    }
+
 }

@@ -154,4 +154,26 @@ public class UpdateUserSettingsRequest {
 
     @NotNull
     private Boolean grainContinuityEnabled;
+
+    // === Marże i rabaty ===
+
+    @NotNull
+    @jakarta.validation.constraints.DecimalMin("0.00")
+    @jakarta.validation.constraints.DecimalMax("200.00")
+    private java.math.BigDecimal markupMaterialsPct;
+
+    @NotNull
+    @jakarta.validation.constraints.DecimalMin("0.00")
+    @jakarta.validation.constraints.DecimalMax("200.00")
+    private java.math.BigDecimal markupComponentsPct;
+
+    @NotNull
+    @jakarta.validation.constraints.DecimalMin("0.00")
+    @jakarta.validation.constraints.DecimalMax("200.00")
+    private java.math.BigDecimal markupJobsPct;
+
+    @NotNull
+    @jakarta.validation.constraints.DecimalMin("0.00")
+    @jakarta.validation.constraints.DecimalMax("100.00")
+    private java.math.BigDecimal defaultDiscountPct;
 }

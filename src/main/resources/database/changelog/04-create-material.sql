@@ -21,12 +21,14 @@ CREATE INDEX idx_material_type_code ON material_type (code);
 CREATE INDEX idx_material_type_active ON material_type (is_active);
 
 -- Materiały bazowe (MDF, CHIPBOARD, itp.) - tylko admin może dodawać
+-- density_kg_dm3: gęstość materiału w kg/dm³ (właściwość fizyczna materiału, nie wariantu)
 CREATE TABLE material
 (
     id               BIGSERIAL PRIMARY KEY,
     material_type_id BIGINT       NOT NULL REFERENCES material_type (id),
     code             VARCHAR(100) NOT NULL UNIQUE,
     translation_key  VARCHAR(255) NOT NULL,
+    density_kg_dm3   NUMERIC(6, 4),
     is_active        BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at       TIMESTAMP    NOT NULL DEFAULT now(),
     updated_at       TIMESTAMP    NOT NULL DEFAULT now()
@@ -45,8 +47,9 @@ CREATE TABLE board_variant
     material_id     BIGINT       NOT NULL REFERENCES material (id) ON DELETE CASCADE,
     thickness_mm    INTEGER      NOT NULL,
     color_code      VARCHAR(100) NOT NULL,
+    color_name      VARCHAR(200),
+    color_hex       VARCHAR(7),
     is_varnished    BOOLEAN      NOT NULL DEFAULT FALSE,
-    density_kg_dm3  NUMERIC(6, 4),
     price_entry_id  BIGINT       NOT NULL REFERENCES price_entry (id),
     translation_key VARCHAR(255),
     is_active       BOOLEAN      NOT NULL DEFAULT TRUE,

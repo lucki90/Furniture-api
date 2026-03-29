@@ -92,6 +92,10 @@ class UserSettingsControllerTest {
                 .wasteHdfEnabled(false)
                 .wasteMdfEnabled(false)
                 .grainContinuityEnabled(false)
+                .markupMaterialsPct(java.math.BigDecimal.ZERO)
+                .markupComponentsPct(java.math.BigDecimal.ZERO)
+                .markupJobsPct(java.math.BigDecimal.ZERO)
+                .defaultDiscountPct(java.math.BigDecimal.ZERO)
                 .build();
     }
 
@@ -172,6 +176,8 @@ class UserSettingsControllerTest {
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
                     .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
+                    .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
+                    .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
                     .build();
             UserSettingsResponse updatedResponse = UserSettingsResponse.builder()
                     .defaultPlinthHeightMm(150)
@@ -347,6 +353,8 @@ class UserSettingsControllerTest {
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
                     .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
+                    .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
+                    .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 
@@ -442,6 +450,8 @@ class UserSettingsControllerTest {
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
                     .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
+                    .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
+                    .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 

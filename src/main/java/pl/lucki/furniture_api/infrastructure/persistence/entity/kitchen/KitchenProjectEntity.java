@@ -112,6 +112,25 @@ public class KitchenProjectEntity extends BaseEntity {
     @Builder.Default
     private Integer upperFillerHeightMm = 100;
 
+    // ============ PRICING / WYCENA ============
+
+    /** Rabat procentowy dla klienta (0–100). Aplikowany po marżach. */
+    @Column(name = "discount_pct", nullable = false, precision = 5, scale = 2)
+    @Builder.Default
+    private BigDecimal discountPct = BigDecimal.ZERO;
+
+    /**
+     * Ręczne nadpisanie ceny końcowej. Gdy ustawione — zastępuje wyliczoną cenę po marżach i rabacie.
+     * null = brak nadpisania, używana cena wyliczona.
+     * TODO PDF: dodać offer_pdf_path gdy będzie generowanie ofert PDF.
+     */
+    @Column(name = "manual_price_override", precision = 12, scale = 2)
+    private BigDecimal manualPriceOverride;
+
+    /** Uwagi do oferty widoczne dla klienta. */
+    @Column(name = "offer_notes", columnDefinition = "TEXT")
+    private String offerNotes;
+
     // ============ WORKFLOW TIMESTAMPS ============
 
     @Column(name = "offer_sent_at")

@@ -2,12 +2,14 @@ package pl.lucki.furniture_api.kitchen.domain.plinth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
@@ -215,6 +217,255 @@ class PlinthCalculationServiceTest {
             assertThat(resp.getSegments()).hasSize(1);
             assertThat(resp.isWasSplit()).isFalse();
             assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(600);
+        }
+    }
+
+    // ── Wolnostojące AGD ──────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Wolnostojące AGD — wyłączone z cokołu i nóżek")
+    class FreestandingTests {
+
+        /** Buduje wolnostojące AGD (BASE_FRIDGE_FREESTANDING) w podanej pozycji. */
+        private ProjectCabinetRequest freestanding(int posX, int widthMm) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId("fridge-fs-" + posX)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_FRIDGE_FREESTANDING)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(2000)
+                    .width(widthMm)
+                    .depth(650)
+                    .positionX(posX)
+                    .positionY(0)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("Sama lodówka wolnostojąca → cokół wyłączony (requiresPlinth=false)")
+        void onlyFreestanding_plinthDisabled() {
+            PlinthResponse resp = service.calculatePlinth(
+                    List.of(freestanding(0, 600)), defaultPlinthRequest());
+
+            assertThat(resp.isEnabled()).isFalse();
+        }
+
+        @Test
+        @DisplayName("[base|lodówka-wol.|base] → dwa odcinki cokołu (luka pod lodówką)")
+        void freestandingInMiddle_twoSeparatePlinthRanges() {
+            // base(0,600) | freestanding(600,600) | base(1200,600)
+            // requiresPlinth: base1=true, freestanding=false, base2=true
+            // cabinetsWithPlinth = [base1(0-600), base2(1200-1800)]
+            // findContiguousPlinthRanges: gap między 600 a 1200 → 2 zakresy
+            List<ProjectCabinetRequest> cabs = new ArrayList<>();
+            cabs.add(buildCabinets(1, 600).get(0));                          // base 0-600
+            cabs.add(freestanding(600, 600));                                 // gap 600-1200
+            cabs.add(ProjectCabinetRequest.builder()                          // base 1200-1800
+                    .cabinetId("base-right")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(720).width(600).depth(560)
+                    .positionX(1200).positionY(0)
+                    .shelfQuantity(1).build());
+
+            PlinthResponse resp = service.calculatePlinth(cabs, defaultPlinthRequest());
+
+            assertThat(resp.isEnabled()).isTrue();
+            assertThat(resp.getSegments()).hasSize(2);
+            assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(600);
+            assertThat(resp.getSegments().get(1).getLengthMm()).isEqualTo(600);
+        }
+
+        @Test
+        @DisplayName("[base|lodówka-wol.|base] → łączna długość = suma zakresów bez luki")
+        void freestandingInMiddle_totalLengthExcludesGap() {
+            List<ProjectCabinetRequest> cabs = new ArrayList<>();
+            cabs.add(ProjectCabinetRequest.builder()
+                    .cabinetId("base-left").kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .openingType(OpeningModelEnum.HANDLE).height(720).width(400).depth(560)
+                    .positionX(0).positionY(0).shelfQuantity(1).build());
+            cabs.add(freestanding(400, 800));  // luka 400-1200
+            cabs.add(ProjectCabinetRequest.builder()
+                    .cabinetId("base-right").kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .openingType(OpeningModelEnum.HANDLE).height(720).width(500).depth(560)
+                    .positionX(1200).positionY(0).shelfQuantity(1).build());
+
+            PlinthResponse resp = service.calculatePlinth(cabs, defaultPlinthRequest());
+
+            // Całkowita długość = 400 + 500 = 900 (bez 800mm luki pod lodówką)
+            assertThat(resp.getTotalLengthMm()).isEqualTo(900);
+        }
+    }
+
+    // ── Wyłączony cokół z nóżkami ──────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Wyłączony cokół — nóżki bez deski cokołowej")
+    class DisabledPlinthWithFeetTests {
+
+        @Test
+        @DisplayName("Cokół wyłączony + szafki dolne → enabled=false, ale zwraca nóżki")
+        void disabledPlinth_withCabinets_returnsFeetComponent() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600);
+            PlinthRequest req = PlinthRequest.builder()
+                    .enabled(false)
+                    .feetType(FeetType.FEET_100)
+                    .build();
+
+            PlinthResponse resp = service.calculatePlinth(cabs, req);
+
+            assertThat(resp.isEnabled()).isFalse();
+            assertThat(resp.getTotalFeetCount()).isEqualTo(8); // 2 szafki × 4 nóżki
+            assertThat(resp.getComponents()).isNotEmpty();
+            // Musi zawierać nóżki
+            boolean hasFeet = resp.getComponents().stream()
+                    .anyMatch(c -> ComponentCategoryEnum.FEET.name().equals(c.getCategory()));
+            assertThat(hasFeet).isTrue();
+        }
+
+        @Test
+        @DisplayName("Cokół wyłączony + szafki dolne → brak segmentów deski cokołowej")
+        void disabledPlinth_withCabinets_noPlinthSegments() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600);
+            PlinthRequest req = PlinthRequest.builder()
+                    .enabled(false)
+                    .feetType(FeetType.FEET_100)
+                    .build();
+
+            PlinthResponse resp = service.calculatePlinth(cabs, req);
+
+            assertThat(resp.isEnabled()).isFalse();
+            // Brak segmentów deski cokołowej (tylko nóżki)
+            assertThat(resp.getSegments()).isNullOrEmpty();
+        }
+    }
+
+    // ── Koszt materiału i cięcia ──────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Koszty materiału i cięcia segmentu")
+    class MaterialCostTests {
+
+        @Test
+        @DisplayName("Materiał PVC → koszt cięcia = 0 (gotowe profile, bez cięcia)")
+        void pvcMaterial_cuttingCostIsZero() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(1, 600);
+            PlinthRequest req = PlinthRequest.builder()
+                    .enabled(true)
+                    .feetType(FeetType.FEET_100)
+                    .materialType(PlinthMaterialType.PVC)
+                    .build();
+
+            PlinthResponse resp = service.calculatePlinth(cabs, req);
+
+            assertThat(resp.getSegments()).hasSize(1);
+            assertThat(resp.getSegments().get(0).getCuttingCost())
+                    .isEqualByComparingTo(BigDecimal.ZERO);
+        }
+
+        @Test
+        @DisplayName("Materiał CHIPBOARD → koszt cięcia > 0 (2 cięcia × 2 PLN = 4 PLN)")
+        void chipboardMaterial_hasCuttingCost() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(1, 600);
+            PlinthRequest req = PlinthRequest.builder()
+                    .enabled(true)
+                    .feetType(FeetType.FEET_100)
+                    .materialType(PlinthMaterialType.CHIPBOARD)
+                    .build();
+
+            PlinthResponse resp = service.calculatePlinth(cabs, req);
+
+            assertThat(resp.getSegments()).hasSize(1);
+            assertThat(resp.getSegments().get(0).getCuttingCost())
+                    .isGreaterThan(BigDecimal.ZERO);
+        }
+
+        @Test
+        @DisplayName("Materiał MDF_LAMINATED → koszt cięcia > 0")
+        void mdfMaterial_hasCuttingCost() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(1, 600);
+            PlinthRequest req = PlinthRequest.builder()
+                    .enabled(true)
+                    .feetType(FeetType.FEET_100)
+                    .materialType(PlinthMaterialType.MDF_LAMINATED)
+                    .build();
+
+            PlinthResponse resp = service.calculatePlinth(cabs, req);
+
+            assertThat(resp.getSegments().get(0).getCuttingCost())
+                    .isGreaterThan(BigDecimal.ZERO);
+        }
+
+        @Test
+        @DisplayName("Materiał ALUMINUM → koszt cięcia = 0 (gotowy profil)")
+        void aluminumMaterial_cuttingCostIsZero() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(1, 600);
+            PlinthRequest req = PlinthRequest.builder()
+                    .enabled(true)
+                    .feetType(FeetType.FEET_100)
+                    .materialType(PlinthMaterialType.ALUMINUM)
+                    .build();
+
+            PlinthResponse resp = service.calculatePlinth(cabs, req);
+
+            assertThat(resp.getSegments().get(0).getCuttingCost())
+                    .isEqualByComparingTo(BigDecimal.ZERO);
+        }
+    }
+
+    // ── Liczba nóżek ─────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Liczba nóżek — 4 na szafkę, 6 na szafkę narożną")
+    class FeetCountTests {
+
+        @Test
+        @DisplayName("3 szafki BASE_ONE_DOOR → 12 nóżek (3 × 4)")
+        void threeRegularCabinets_twelveFeet() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(3, 600);
+            PlinthResponse resp = service.calculatePlinth(cabs, defaultPlinthRequest());
+
+            assertThat(resp.getTotalFeetCount()).isEqualTo(12);
+        }
+
+        @Test
+        @DisplayName("Szafka narożna → 6 nóżek")
+        void cornerCabinet_sixFeet() {
+            ProjectCabinetRequest corner = ProjectCabinetRequest.builder()
+                    .cabinetId("corner-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(720)
+                    .width(900)
+                    .depth(560)
+                    .positionX(0)
+                    .positionY(0)
+                    .shelfQuantity(1)
+                    .build();
+
+            PlinthResponse resp = service.calculatePlinth(List.of(corner), defaultPlinthRequest());
+
+            assertThat(resp.getTotalFeetCount()).isEqualTo(PlinthConstants.FEET_PER_CORNER_CABINET);
+        }
+
+        @Test
+        @DisplayName("Szafka narożna + 2 zwykłe → 6 + 8 = 14 nóżek")
+        void cornerPlusTwoRegular_fourteenFeet() {
+            ProjectCabinetRequest corner = ProjectCabinetRequest.builder()
+                    .cabinetId("corner-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(720).width(900).depth(560)
+                    .positionX(0).positionY(0).shelfQuantity(1).build();
+
+            List<ProjectCabinetRequest> cabs = new ArrayList<>(buildCabinets(2, 600));
+            cabs.get(0).setPositionX(900);
+            cabs.get(1).setPositionX(1500);
+            cabs.add(0, corner);
+
+            PlinthResponse resp = service.calculatePlinth(cabs, defaultPlinthRequest());
+
+            assertThat(resp.getTotalFeetCount())
+                    .isEqualTo(PlinthConstants.FEET_PER_CORNER_CABINET + 2 * PlinthConstants.FEET_PER_CABINET);
         }
     }
 }

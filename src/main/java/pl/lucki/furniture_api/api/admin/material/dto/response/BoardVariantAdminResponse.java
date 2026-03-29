@@ -22,8 +22,11 @@ public class BoardVariantAdminResponse {
     private String materialName;
     private Integer thicknessMm;
     private String colorCode;
+    private String colorName;
+    private String colorHex;
     private boolean varnished;
     private BigDecimal densityKgDm3;
+    private boolean materialActive;
     private Long priceEntryId;
     private BigDecimal currentPrice;
     private String translationKey;

@@ -70,6 +70,15 @@ public class UserSettingsService {
     }
 
     /**
+     * Returns the raw settings entity for the current user (for internal service use).
+     * If no row exists yet, creates one with default values.
+     */
+    @Transactional
+    public UserSettingsEntity getSettingsEntity(Long userId) {
+        return findOrCreateSettings(userId);
+    }
+
+    /**
      * Updates settings for the current user and returns the updated values.
      */
     @Transactional
@@ -112,6 +121,11 @@ public class UserSettingsService {
         entity.setWasteHdfEnabled(request.getWasteHdfEnabled());
         entity.setWasteMdfEnabled(request.getWasteMdfEnabled());
         entity.setGrainContinuityEnabled(request.getGrainContinuityEnabled());
+        // Marże i rabaty
+        entity.setMarkupMaterialsPct(request.getMarkupMaterialsPct());
+        entity.setMarkupComponentsPct(request.getMarkupComponentsPct());
+        entity.setMarkupJobsPct(request.getMarkupJobsPct());
+        entity.setDefaultDiscountPct(request.getDefaultDiscountPct());
 
         UserSettingsEntity saved = userSettingsRepository.save(entity);
         return toResponse(saved);
@@ -165,6 +179,11 @@ public class UserSettingsService {
                 .wasteHdfEnabled(entity.getWasteHdfEnabled())
                 .wasteMdfEnabled(entity.getWasteMdfEnabled())
                 .grainContinuityEnabled(entity.getGrainContinuityEnabled())
+                // Marże i rabaty
+                .markupMaterialsPct(entity.getMarkupMaterialsPct())
+                .markupComponentsPct(entity.getMarkupComponentsPct())
+                .markupJobsPct(entity.getMarkupJobsPct())
+                .defaultDiscountPct(entity.getDefaultDiscountPct())
                 .build();
     }
 }

@@ -76,6 +76,38 @@ public class MaterialAdminController {
     private final PriceCatalogService priceCatalogService;
     private final PriceHistoryService priceHistoryService;
 
+    // ============ MATERIALS ============
+
+    @GetMapping("/materials")
+    public ResponseEntity<List<MaterialOptionResponse>> listAllMaterials() {
+        List<MaterialOptionResponse> materials = materialRepository.findAll().stream()
+                .map(m -> MaterialOptionResponse.builder()
+                        .id(m.getId())
+                        .code(m.getCode())
+                        .translationKey(m.getTranslationKey())
+                        .active(m.isActive())
+                        .build())
+                .toList();
+        return ResponseEntity.ok(materials);
+    }
+
+    @PutMapping("/materials/{id}/toggle-active")
+    public ResponseEntity<MaterialOptionResponse> toggleMaterialActive(@PathVariable Long id) {
+        MaterialEntity material = materialRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Material not found: " + id));
+
+        material.setActive(!material.isActive());
+        MaterialEntity saved = materialRepository.save(material);
+        log.info("Toggled material active|id={}|code={}|active={}", saved.getId(), saved.getCode(), saved.isActive());
+
+        return ResponseEntity.ok(MaterialOptionResponse.builder()
+                .id(saved.getId())
+                .code(saved.getCode())
+                .translationKey(saved.getTranslationKey())
+                .active(saved.isActive())
+                .build());
+    }
+
     // ============ OPTIONS - dla dropdownów ============
 
     @GetMapping("/options/materials")
@@ -85,6 +117,7 @@ public class MaterialAdminController {
                         .id(m.getId())
                         .code(m.getCode())
                         .translationKey(m.getTranslationKey())
+                        .active(true)
                         .build())
                 .toList();
         return ResponseEntity.ok(options);
@@ -159,13 +192,16 @@ public class MaterialAdminController {
         MaterialEntity material = materialRepository.findById(request.getMaterialId())
                 .orElseThrow(() -> new RuntimeException("Material not found: " + request.getMaterialId()));
 
+        Long priceEntryId = createPriceEntry(request, material);
+
         BoardVariantEntity entity = BoardVariantEntity.builder()
                 .material(material)
                 .thicknessMm(request.getThicknessMm())
                 .colorCode(request.getColorCode())
+                .colorName(request.getColorName())
+                .colorHex(request.getColorHex())
                 .varnished(request.isVarnished())
-                .densityKgDm3(request.getDensityKgDm3())
-                .priceEntryId(request.getPriceEntryId())
+                .priceEntryId(priceEntryId)
                 .translationKey(request.getTranslationKey())
                 .active(true)
                 .build();
@@ -192,14 +228,17 @@ public class MaterialAdminController {
         if (request.getColorCode() != null) {
             entity.setColorCode(request.getColorCode());
         }
+        if (request.getColorName() != null) {
+            entity.setColorName(request.getColorName());
+        }
+        if (request.getColorHex() != null) {
+            entity.setColorHex(request.getColorHex());
+        }
         if (request.getVarnished() != null) {
             entity.setVarnished(request.getVarnished());
         }
-        if (request.getDensityKgDm3() != null) {
-            entity.setDensityKgDm3(request.getDensityKgDm3());
-        }
-        if (request.getPriceEntryId() != null) {
-            entity.setPriceEntryId(request.getPriceEntryId());
+        if (request.getCurrentPrice() != null) {
+            priceCatalogService.updatePrice(entity.getPriceEntryId(), request.getCurrentPrice());
         }
         if (request.getTranslationKey() != null) {
             entity.setTranslationKey(request.getTranslationKey());
@@ -228,6 +267,11 @@ public class MaterialAdminController {
     }
 
     // ============ COMPONENT VARIANTS ============
+    // TODO: Dodać import komponentów przez CSV (POST /admin/materials/components/import).
+    //       Format: componentCode;model;pricePerUnit — upsert po (componentCode + model).
+    //       Implementacja analogiczna do UserBoardPriceService.importCsv().
+    //       Roboty (JOB VARIANTS) celowo pomijane w imporcie CSV — ceny robót zmieniamy
+    //       wyłącznie ręcznie przez panel admina; logika wyceny jest zakodowana w aplikacji.
 
     @GetMapping("/component-variants")
     public ResponseEntity<Page<ComponentVariantAdminResponse>> listComponentVariants(
@@ -269,11 +313,13 @@ public class MaterialAdminController {
         ComponentEntity component = componentRepository.findById(request.getComponentId())
                 .orElseThrow(() -> new RuntimeException("Component not found: " + request.getComponentId()));
 
+        Long priceEntryId = createComponentPriceEntry(request, component);
+
         ComponentVariantEntity entity = new ComponentVariantEntity();
         entity.setComponent(component);
         entity.setModelCode(request.getModelCode());
         entity.setAdditionalInfo(request.getAdditionalInfo());
-        entity.setPriceEntryId(request.getPriceEntryId());
+        entity.setPriceEntryId(priceEntryId);
         entity.setTranslationKey(request.getTranslationKey());
         entity.setIsActive(true);
 
@@ -299,8 +345,8 @@ public class MaterialAdminController {
         if (request.getAdditionalInfo() != null) {
             entity.setAdditionalInfo(request.getAdditionalInfo());
         }
-        if (request.getPriceEntryId() != null) {
-            entity.setPriceEntryId(request.getPriceEntryId());
+        if (request.getCurrentPrice() != null) {
+            priceCatalogService.updatePrice(entity.getPriceEntryId(), request.getCurrentPrice());
         }
         if (request.getTranslationKey() != null) {
             entity.setTranslationKey(request.getTranslationKey());
@@ -396,26 +442,9 @@ public class MaterialAdminController {
         JobVariantEntity entity = jobVariantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(JOB_VARIANT_NOT_FOUND_MSG + id));
 
-        if (request.getVariantCode() != null) {
-            entity.setVariantCode(request.getVariantCode());
-        }
-        if (request.getUnit() != null) {
-            entity.setUnit(request.getUnit());
-        }
-        if (request.getMaterialId() != null) {
-            entity.setMaterialId(request.getMaterialId());
-        }
-        if (request.getThicknessThresholdMm() != null) {
-            entity.setThicknessThresholdMm(request.getThicknessThresholdMm());
-        }
-        if (request.getPriceEntryId() != null) {
-            entity.setPriceEntryId(request.getPriceEntryId());
-        }
-        if (request.getTranslationKey() != null) {
-            entity.setTranslationKey(request.getTranslationKey());
-        }
-        if (request.getActive() != null) {
-            entity.setIsActive(request.getActive());
+        // Job variants: only price can be updated (other fields are tightly coupled to calculation logic)
+        if (request.getCurrentPrice() != null) {
+            priceCatalogService.updatePrice(entity.getPriceEntryId(), request.getCurrentPrice());
         }
 
         JobVariantEntity saved = jobVariantRepository.save(entity);
@@ -483,6 +512,35 @@ public class MaterialAdminController {
                 .build());
     }
 
+    // ============ HELPERS ============
+
+    /**
+     * Creates a new price_entry from the request's currentPrice.
+     */
+    private Long createPriceEntry(BoardVariantCreateRequest request, MaterialEntity material) {
+        String name = material.getCode() + " " + request.getThicknessMm() + "mm " + request.getColorCode();
+        PriceEntryEntity priceEntry = PriceEntryEntity.builder()
+                .name(name)
+                .unit("m2")
+                .currentPrice(request.getCurrentPrice())
+                .build();
+        PriceEntryEntity saved = priceCatalogService.save(priceEntry);
+        priceHistoryService.recordPriceChange(saved, PriceHistoryService.SOURCE_MANUAL);
+        return saved.getId();
+    }
+
+    private Long createComponentPriceEntry(ComponentVariantCreateRequest request, ComponentEntity component) {
+        String name = component.getCode() + " " + request.getModelCode();
+        PriceEntryEntity priceEntry = PriceEntryEntity.builder()
+                .name(name)
+                .unit("szt")
+                .currentPrice(request.getCurrentPrice())
+                .build();
+        PriceEntryEntity saved = priceCatalogService.save(priceEntry);
+        priceHistoryService.recordPriceChange(saved, PriceHistoryService.SOURCE_MANUAL);
+        return saved.getId();
+    }
+
     // ============ MAPPERS ============
 
     private BoardVariantAdminResponse toBoardVariantResponse(BoardVariantEntity entity,
@@ -495,8 +553,11 @@ public class MaterialAdminController {
                 .materialName(entity.getMaterial().getTranslationKey())
                 .thicknessMm(entity.getThicknessMm())
                 .colorCode(entity.getColorCode())
+                .colorName(entity.getColorName())
+                .colorHex(entity.getColorHex())
                 .varnished(entity.isVarnished())
-                .densityKgDm3(entity.getDensityKgDm3())
+                .densityKgDm3(entity.getMaterial().getDensityKgDm3())
+                .materialActive(entity.getMaterial().isActive())
                 .priceEntryId(entity.getPriceEntryId())
                 .currentPrice(price != null ? price.getPrice() : null)
                 .translationKey(entity.getTranslationKey())

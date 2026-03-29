@@ -28,14 +28,14 @@ import pl.lucki.furniture_api.api.admin.price.dto.request.PriceEntryUpdateReques
 import pl.lucki.furniture_api.api.admin.price.dto.response.PriceEntryAdminResponse;
 import pl.lucki.furniture_api.api.admin.price.dto.response.PriceHistoryItemResponse;
 import pl.lucki.furniture_api.api.admin.price.dto.response.PriceHistoryResponse;
-import pl.lucki.furniture_api.api.admin.price.dto.response.PriceImportResultResponse;
 import pl.lucki.furniture_api.api.admin.price.dto.response.ScrapingAllResultResponse;
 import pl.lucki.furniture_api.api.admin.price.dto.response.ScrapingResultResponse;
+import pl.lucki.furniture_api.api.prices.UserBoardPriceService;
+import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.history.PriceHistoryEntity;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistoryService;
-import pl.lucki.furniture_api.infrastructure.service.pricing.imports.PriceImportService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.scraping.PriceScrapingFacade;
 
 /**
@@ -53,7 +53,7 @@ public class PriceAdminController {
     private final PriceCatalogService priceCatalogService;
     private final PriceScrapingFacade scrapingFacade;
     private final PriceHistoryService historyService;
-    private final PriceImportService importService;
+    private final UserBoardPriceService boardPriceService;
 
     // ============ CRUD Operations ============
 
@@ -207,21 +207,29 @@ public class PriceAdminController {
     // ============ Import Operations ============
 
     /**
-     * Importuje ceny z pliku CSV lub Excel.
+     * Importuje ceny płyt z pliku CSV (UTF-8, separator: średnik).
+     * Format: materialCode;thicknessMm;colorCode;colorName;colorHex;varnished;pricePerM2
+     * Tryb upsert: istniejące warianty (materialCode+thicknessMm+colorCode+varnished) aktualizowane,
+     * nowe tworzone.
+     * <p>
+     * Deleguje do {@link UserBoardPriceService#importCsv(MultipartFile)} — wspólna logika
+     * importu zarówno z panelu admina jak i endpointu użytkownika (/prices/boards/import).
      *
-     * @param file plik CSV lub Excel
-     * @return wynik importu
+     * @param file plik CSV (UTF-8, separator: ;)
+     * @return wynik importu z liczbą dodanych/zaktualizowanych i listą błędów
      */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<PriceImportResultResponse> importPrices(
+    public ResponseEntity<CsvImportResultResponse> importPrices(
             @RequestParam("file") MultipartFile file) {
 
-        log.info("Importing prices from file|filename={}|size={}", file.getOriginalFilename(), file.getSize());
+        log.info("Admin importing board prices from CSV|filename={}|size={}",
+                file.getOriginalFilename(), file.getSize());
 
-        PriceImportResultResponse result = importService.importPrices(file);
+        CsvImportResultResponse result = boardPriceService.importCsv(file);
 
-        log.info("Import completed|total={}|success={}|failed={}",
-                result.getTotalRows(), result.getSuccessfulImports(), result.getFailedImports());
+        log.info("Admin import completed|added={}|updated={}|errors={}",
+                result.getAdded(), result.getUpdated(),
+                result.getErrors() != null ? result.getErrors().size() : 0);
 
         return ResponseEntity.ok(result);
     }

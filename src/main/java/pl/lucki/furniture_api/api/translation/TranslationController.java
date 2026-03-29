@@ -1,11 +1,16 @@
 package pl.lucki.furniture_api.api.translation;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -56,11 +61,35 @@ public class TranslationController {
     }
 
     /**
+     * Upserts one or more translation entries (create or update) for a given key.
+     * POST /translation/upsert
+     * Body: { key: "BOARD_VARIANT.WHITE", entries: [{lang: "PL", value: "Biały"}, {lang: "EN", value: "White"}] }
+     */
+    @PostMapping("/upsert")
+    public void upsertTranslations(@Valid @RequestBody UpsertTranslationRequest request) {
+        for (UpsertTranslationRequest.LangValue entry : request.getEntries()) {
+            translationService.upsert(request.getKey(), entry.getLang().toUpperCase(), entry.getValue());
+        }
+    }
+
+    /**
      * Przeładowuje cache tłumaczeń z bazy danych.
      * POST /translation/reload
      */
     @PostMapping("/reload")
     public void reloadCache() {
         translationService.loadCache();
+    }
+
+    @Data
+    public static class UpsertTranslationRequest {
+        @NotBlank @Size(max = 255) private String key;
+        private List<LangValue> entries;
+
+        @Data
+        public static class LangValue {
+            @NotBlank @Size(max = 10) private String lang;
+            @NotBlank @Size(max = 1000) private String value;
+        }
     }
 }

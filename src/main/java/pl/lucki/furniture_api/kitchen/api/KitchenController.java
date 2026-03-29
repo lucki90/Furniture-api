@@ -21,12 +21,14 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ChangeProjectStatusRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenLayoutResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
@@ -34,6 +36,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateRespons
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 
 @RestController
 @RequestMapping("/kitchen")
@@ -45,6 +48,7 @@ public class KitchenController {
     private final KitchenService kitchenService;
     private final KitchenProjectService kitchenProjectService;
     private final KitchenProjectManagementService projectManagementService;
+    private final ProjectPricingService projectPricingService;
 
     @PostMapping(value = "/add", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CabinetResponse> calculate(@Valid @RequestBody CabinetRequest request) {
@@ -192,6 +196,31 @@ public class KitchenController {
                 projectId, request.getStatus(), userId);
 
         return ResponseEntity.ok(response);
+    }
+
+    // ============ PROJECT PRICING ============
+
+    /**
+     * Returns full pricing breakdown for a project.
+     * Includes: net costs → markup per category → discount → final price (or manual override).
+     */
+    @GetMapping("/projects/{projectId}/pricing")
+    public ResponseEntity<PricingBreakdownResponse> getProjectPricing(
+            @PathVariable Long projectId) {
+
+        return ResponseEntity.ok(projectPricingService.getBreakdown(projectId));
+    }
+
+    /**
+     * Updates project-level pricing settings: discount %, manual price override, offer notes.
+     * Returns updated breakdown.
+     */
+    @PutMapping(value = "/projects/{projectId}/pricing", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PricingBreakdownResponse> updateProjectPricing(
+            @PathVariable Long projectId,
+            @Valid @RequestBody UpdateProjectPricingRequest request) {
+
+        return ResponseEntity.ok(projectPricingService.updatePricingSettings(projectId, request));
     }
 
     /**

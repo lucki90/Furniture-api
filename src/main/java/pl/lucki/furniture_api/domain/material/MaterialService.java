@@ -43,19 +43,17 @@ public class MaterialService {
     }
 
     /**
-     * Returns the density for a given board variant. Falls back to default density if not found.
+     * Returns the density for a given material code. Density is a physical property of the material,
+     * stored in the material table (not board_variant). Falls back to default density (0.7) if not found.
      */
     public BigDecimal getBoardVariantDensity(String materialCode) {
-        Optional<BoardVariantEntity> variant = boardVariantRepository
-                .findFirstByMaterial_CodeAndMaterial_ActiveTrue(materialCode);
-
-        if (variant.isEmpty()) {
-            log.warn("Board variant not found for code={}|using default={}",
-                    materialCode, DEFAULT_DENSITY);
+        MaterialDto material = materialCache.get(materialCode);
+        if (material == null) {
+            log.warn("Material not found for code={}|using default density={}", materialCode, DEFAULT_DENSITY);
             return DEFAULT_DENSITY;
         }
 
-        BigDecimal density = variant.get().getDensityKgDm3();
+        BigDecimal density = material.getDensityKgDm3();
         return density != null ? density : DEFAULT_DENSITY;
     }
 

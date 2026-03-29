@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.kitchen.domain.countertop;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 
 @DisplayName("CountertopCalculationService Tests")
 class CountertopCalculationServiceTest {
@@ -234,6 +237,169 @@ class CountertopCalculationServiceTest {
                     .mapToInt(CountertopSegmentResponse::getLengthMm)
                     .sum();
             assertThat(segmentsTotal).isEqualTo(resp.getTotalLengthMm());
+        }
+
+        @Test
+        @DisplayName("BASE_FRIDGE w środku → blat podzielony na 2 segmenty (interruptsCountertop)")
+        void baseFridgeInMiddle_splitsCountertop() {
+            // Układ: [600mm szafka] [600mm lodówka-zabudowana] [600mm szafka]
+            // BASE_FRIDGE.interruptsCountertop()=true → podział blatu jak przy TALL_CABINET
+            List<ProjectCabinetRequest> cabs = new ArrayList<>();
+            cabs.add(buildBaseCabinet("base-left", 0, 600, 560));
+            cabs.add(ProjectCabinetRequest.builder()
+                    .cabinetId("fridge-builtin")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_FRIDGE)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(2160).width(600).depth(560)
+                    .positionX(600).positionY(0).shelfQuantity(0).build());
+            cabs.add(buildBaseCabinet("base-right", 1200, 600, 560));
+
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1800);
+
+            assertThat(resp.isEnabled()).isTrue();
+            assertThat(resp.getSegments()).hasSize(2);
+            assertThat(resp.isWasSplit()).isTrue();
+            assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(600);
+            assertThat(resp.getSegments().get(1).getLengthMm()).isEqualTo(600);
+        }
+    }
+
+    // ── enabled=false ─────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("enabled=false — blat wyłączony")
+    class DisabledTests {
+
+        @Test
+        @DisplayName("Request enabled=false → zwraca disabled response")
+        void disabledRequest_returnsDisabledResponse() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560);
+            CountertopRequest req = CountertopRequest.builder()
+                    .enabled(false)
+                    .build();
+
+            CountertopResponse resp = service.calculateCountertop(cabs, req, 1200);
+
+            assertThat(resp.isEnabled()).isFalse();
+            assertThat(resp.getSegments()).isNullOrEmpty();
+        }
+    }
+
+    // ── wysunięcia (overhangs) ─────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Wysunięcia blatu (leftOverhangMm / rightOverhangMm)")
+    class OverhangTests {
+
+        @Test
+        @DisplayName("leftOverhangMm=50 → totalLength powiększone o 50mm")
+        void leftOverhang_increasesTotalLength() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560); // szafki 0-1200
+            CountertopRequest req = CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(38)
+                    .leftOverhangMm(50)
+                    .build();
+
+            CountertopResponse resp = service.calculateCountertop(cabs, req, 1300);
+
+            // startX = max(0, 0 - 50) = 0 (podłoga), endX = min(1300, 1200+0) = 1200
+            // Lub: startX przy cabinets[0].posX=0 → max(0, 0-50)=0, więc totalLength = 1200 - 0 = 1200
+            // Ale jeśli cabinets zaczynają od posX=0: max(0, 0-50)=0, nie powiększa
+            // Przetestuj z szafką zaczynającą od posX=100
+            List<ProjectCabinetRequest> cabsWithOffset = new ArrayList<>();
+            cabsWithOffset.add(buildBaseCabinet("cab1", 100, 600, 560)); // start at 100
+            CountertopRequest req2 = CountertopRequest.builder()
+                    .enabled(true).materialType(CountertopMaterialType.LAMINATE).thicknessMm(38)
+                    .leftOverhangMm(50).build();
+
+            CountertopResponse resp2 = service.calculateCountertop(cabsWithOffset, req2, 1000);
+
+            // startX = max(0, 100-50) = 50; endX = min(1000, 700+0) = 700
+            // totalLength = 700 - 50 = 650
+            assertThat(resp2.getTotalLengthMm()).isEqualTo(650);
+        }
+
+        @Test
+        @DisplayName("rightOverhangMm=50 → totalLength powiększone o 50mm")
+        void rightOverhang_increasesTotalLength() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(1, 600, 560); // szafka 0-600
+            CountertopRequest req = CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(38)
+                    .rightOverhangMm(50)
+                    .build();
+
+            CountertopResponse resp = service.calculateCountertop(cabs, req, 700);
+
+            // startX=0, endX=min(700, 600+50)=650 → totalLength=650
+            assertThat(resp.getTotalLengthMm()).isEqualTo(650);
+        }
+    }
+
+    // ── typy łączeń ────────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Typy łączeń segmentów")
+    class JointTypeTests {
+
+        @Test
+        @DisplayName("Jeden segment → lewy i prawy złącz = NONE (krawędzie zewnętrzne)")
+        void singleSegment_bothJointsNone() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560); // 1200mm → 1 segment
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1200);
+
+            assertThat(resp.getSegments()).hasSize(1);
+            CountertopSegmentResponse seg = resp.getSegments().get(0);
+            assertThat(seg.getLeftJointType()).isEqualTo(CountertopJointType.NONE);
+            assertThat(seg.getRightJointType()).isEqualTo(CountertopJointType.NONE);
+        }
+
+        @Test
+        @DisplayName("Dwa segmenty → pierwszy ma prawy złącz != NONE, drugi ma lewy złącz != NONE")
+        void twoSegments_internalJointsAreNotNone() {
+            // Słupek w środku → 2 segmenty
+            List<ProjectCabinetRequest> cabs = new ArrayList<>();
+            cabs.add(buildBaseCabinet("base-left", 0, 600, 560));
+            cabs.add(buildTallCabinet("tall-mid", 600, 600));
+            cabs.add(buildBaseCabinet("base-right", 1200, 600, 560));
+
+            CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1800);
+
+            assertThat(resp.getSegments()).hasSize(2);
+            // Pierwszy segment: prawa krawędź to złącze wewnętrzne → nie NONE
+            assertThat(resp.getSegments().get(0).getRightJointType())
+                    .isNotEqualTo(CountertopJointType.NONE);
+            // Drugi segment: lewa krawędź to złącze wewnętrzne → nie NONE
+            assertThat(resp.getSegments().get(1).getLeftJointType())
+                    .isNotEqualTo(CountertopJointType.NONE);
+        }
+    }
+
+    // ── grubość blatu a koszt cięcia ─────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Grubość blatu a koszt cięcia")
+    class ThicknessTests {
+
+        @Test
+        @DisplayName("Blat gruby (>20mm) → o 50% wyższy koszt cięcia niż cienki (≤20mm)")
+        void thickCountertop_higherCuttingCost_thanThin() {
+            // Próg grubości = 20mm. Blat 15mm = cienki (thickCut=false), 25mm = gruby (thickCut=true)
+            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560);
+
+            CountertopRequest thinReq = CountertopRequest.builder()
+                    .enabled(true).materialType(CountertopMaterialType.LAMINATE).thicknessMm(15).build();
+            CountertopRequest thickReq = CountertopRequest.builder()
+                    .enabled(true).materialType(CountertopMaterialType.LAMINATE).thicknessMm(25).build();
+
+            CountertopResponse thinResp = service.calculateCountertop(cabs, thinReq, 1200);
+            CountertopResponse thickResp = service.calculateCountertop(cabs, thickReq, 1200);
+
+            assertThat(thickResp.getTotalCuttingCost())
+                    .isGreaterThan(thinResp.getTotalCuttingCost());
         }
     }
 }

@@ -14,14 +14,6 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVa
 public interface BoardVariantRepository extends JpaRepository<BoardVariantEntity, Long> {
 
     /**
-     * Finds the first active board variant for a given material code. Used to get density for a material.
-     *
-     * @param code
-     * @return
-     */
-    Optional<BoardVariantEntity> findFirstByMaterial_CodeAndMaterial_ActiveTrue(String code);
-
-    /**
      * Finds a board variant by material code, thickness, color, varnish flag and creator.
      */
     @Query("""

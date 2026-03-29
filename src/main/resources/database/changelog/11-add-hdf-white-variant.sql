@@ -17,13 +17,12 @@ VALUES (61,
 
 -- 2. Dodaj wariant board_variant dla HDF 3mm WHITE
 -- Pobieramy dynamicznie: material_id z tabeli material, price_entry_id z ostatniego insertu, created_by z app_user
-INSERT INTO board_variant (material_id, thickness_mm, color_code, is_varnished, density_kg_dm3, price_entry_id,
+INSERT INTO board_variant (material_id, thickness_mm, color_code, is_varnished, price_entry_id,
                            translation_key, created_by)
 VALUES ((SELECT id FROM material WHERE code = 'HDF'),
         3,
         'WHITE',
         false,
-        0.8000,
         61,
         'BOARD_VARIANT.HDF_3_WHITE',
         (SELECT id FROM app_user WHERE role = 'SYSTEM'));

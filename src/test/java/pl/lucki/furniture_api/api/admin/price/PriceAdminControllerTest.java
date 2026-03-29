@@ -39,9 +39,9 @@ import pl.lucki.furniture_api.api.admin.price.dto.request.PriceEntryCreateReques
 import pl.lucki.furniture_api.api.admin.price.dto.request.PriceEntryUpdateRequest;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.history.PriceHistoryEntity;
+import pl.lucki.furniture_api.api.prices.UserBoardPriceService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistoryService;
-import pl.lucki.furniture_api.infrastructure.service.pricing.imports.PriceImportService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.scraping.PriceScrapingFacade;
 
 @ExtendWith(MockitoExtension.class)
@@ -57,7 +57,7 @@ class PriceAdminControllerTest {
     private PriceHistoryService historyService;
 
     @Mock
-    private PriceImportService importService;
+    private UserBoardPriceService boardPriceService;
 
     @InjectMocks
     private PriceAdminController controller;

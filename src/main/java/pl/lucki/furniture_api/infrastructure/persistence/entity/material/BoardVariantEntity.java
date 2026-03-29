@@ -10,7 +10,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -64,12 +63,16 @@ public class BoardVariantEntity extends BaseEntity {
     @Column(name = "color_code", nullable = false, length = 100)
     private String colorCode;
 
+    @Column(name = "color_name", length = 200)
+    private String colorName;
+
+    /** Kolor hex do podglądu w UI (Opcja A). Format: #RRGGBB. TODO Option C: dodać thumbnail_url. */
+    @Column(name = "color_hex", length = 7)
+    private String colorHex;
+
     @Column(name = "is_varnished", nullable = false)
     @Builder.Default
     private boolean varnished = false;
-
-    @Column(name = "density_kg_dm3", precision = 6, scale = 4)
-    private BigDecimal densityKgDm3;
 
     @Column(name = "price_entry_id", nullable = false)
     private Long priceEntryId;

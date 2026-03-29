@@ -15,20 +15,20 @@ VALUES (1, 'BOARD', 'MATERIAL_TYPE.BOARD');
 -- ==================== MATERIAŁY ====================
 -- BOARD (material_type_id=1): ID 1-11
 
-INSERT INTO material (id, material_type_id, code, translation_key)
+INSERT INTO material (id, material_type_id, code, translation_key, density_kg_dm3)
 VALUES
-    -- Płyty (BOARD)
-    (1, 1, 'CHIPBOARD', 'MATERIAL.CHIPBOARD'),
-    (2, 1, 'MDF', 'MATERIAL.MDF'),
-    (3, 1, 'HDF', 'MATERIAL.HDF'),
-    (4, 1, 'PLYWOOD', 'MATERIAL.PLYWOOD'),
-    (5, 1, 'CARPENTER_BOARD', 'MATERIAL.CARPENTER_BOARD'),
-    (6, 1, 'SOFTWOOD', 'MATERIAL.SOFTWOOD'),
-    (7, 1, 'HARDWOOD', 'MATERIAL.HARDWOOD'),
-    (8, 1, 'FIBERBOARD', 'MATERIAL.FIBERBOARD'),
-    (9, 1, 'PLASTIC', 'MATERIAL.PLASTIC'),
-    (10, 1, 'GLASS', 'MATERIAL.GLASS'),
-    (11, 1, 'ALUMINIUM', 'MATERIAL.ALUMINIUM');
+    -- Płyty (BOARD) — gęstość to właściwość fizyczna materiału
+    (1, 1, 'CHIPBOARD', 'MATERIAL.CHIPBOARD', 0.7000),
+    (2, 1, 'MDF', 'MATERIAL.MDF', 0.9000),
+    (3, 1, 'HDF', 'MATERIAL.HDF', 0.8000),
+    (4, 1, 'PLYWOOD', 'MATERIAL.PLYWOOD', 0.4500),
+    (5, 1, 'CARPENTER_BOARD', 'MATERIAL.CARPENTER_BOARD', 0.4500),
+    (6, 1, 'SOFTWOOD', 'MATERIAL.SOFTWOOD', 0.5000),
+    (7, 1, 'HARDWOOD', 'MATERIAL.HARDWOOD', 0.8000),
+    (8, 1, 'FIBERBOARD', 'MATERIAL.FIBERBOARD', 1.0000),
+    (9, 1, 'PLASTIC', 'MATERIAL.PLASTIC', 1.5000),
+    (10, 1, 'GLASS', 'MATERIAL.GLASS', 2.6000),
+    (11, 1, 'ALUMINIUM', 'MATERIAL.ALUMINIUM', 2.7000);
 
 -- ==================== CENY (PRICE_ENTRY) ====================
 -- Grupowane według typu: board variants, components (w tym veneer), jobs
@@ -124,42 +124,39 @@ VALUES
 -- material_id: 1=CHIPBOARD, 2=MDF, 3=HDF, 4=PLYWOOD, 5=CARPENTER_BOARD,
 --              6=SOFTWOOD, 7=HARDWOOD, 8=FIBERBOARD, 9=PLASTIC, 10=GLASS, 11=ALUMINIUM
 -- created_by: 1=SYSTEM user
--- Gęstości (density_kg_dm3): CHIPBOARD=0.7, MDF=0.9, HDF=0.8, PLYWOOD=0.45,
---   CARPENTER_BOARD=0.45, SOFTWOOD=0.5, HARDWOOD=0.8, FIBERBOARD=1.0,
---   PLASTIC=1.5, GLASS=2.6, ALUMINIUM=2.7
+-- Gęstość (density_kg_dm3) przeniesiona do tabeli material — to właściwość fizyczna materiału
 
-INSERT INTO board_variant (id, material_id, thickness_mm, color_code, is_varnished, density_kg_dm3, price_entry_id,
-                           created_by)
+INSERT INTO board_variant (id, material_id, thickness_mm, color_code, is_varnished, price_entry_id, created_by)
 VALUES
-    -- CHIPBOARD (material_id=1, density=0.7000)
-    (1, 1, 16, 'WHITE', false, 0.7000, 1, 1),
-    (2, 1, 18, 'WHITE', false, 0.7000, 2, 1),
-    (3, 1, 16, 'BLACK', false, 0.7000, 3, 1),
-    (4, 1, 18, 'BLACK', false, 0.7000, 4, 1),
-    (5, 1, 16, 'RED', false, 0.7000, 5, 1),
-    (6, 1, 18, 'RED', false, 0.7000, 6, 1),
-    -- MDF (material_id=2, density=0.9000)
-    (7, 2, 18, 'WHITE', false, 0.9000, 7, 1),
-    (8, 2, 18, 'BLACK', false, 0.9000, 8, 1),
-    (9, 2, 18, 'RED', false, 0.9000, 9, 1),
-    -- HDF (material_id=3, density=0.8000)
-    (10, 3, 3, 'NATURAL', false, 0.8000, 10, 1),
-    -- PLYWOOD (material_id=4, density=0.4500)
-    (11, 4, 18, 'NATURAL', false, 0.4500, 11, 1),
-    -- CARPENTER_BOARD (material_id=5, density=0.4500)
-    (12, 5, 18, 'NATURAL', false, 0.4500, 12, 1),
-    -- SOFTWOOD (material_id=6, density=0.5000)
-    (13, 6, 18, 'NATURAL', false, 0.5000, 13, 1),
-    -- HARDWOOD (material_id=7, density=0.8000)
-    (14, 7, 18, 'NATURAL', false, 0.8000, 14, 1),
-    -- FIBERBOARD (material_id=8, density=1.0000)
-    (15, 8, 6, 'NATURAL', false, 1.0000, 15, 1),
-    -- PLASTIC (material_id=9, density=1.5000)
-    (16, 9, 10, 'WHITE', false, 1.5000, 16, 1),
-    -- GLASS (material_id=10, density=2.6000)
-    (17, 10, 6, 'CLEAR', false, 2.6000, 17, 1),
-    -- ALUMINIUM (material_id=11, density=2.7000)
-    (18, 11, 3, 'NATURAL', false, 2.7000, 18, 1);
+    -- CHIPBOARD (material_id=1)
+    (1, 1, 16, 'WHITE', false, 1, 1),
+    (2, 1, 18, 'WHITE', false, 2, 1),
+    (3, 1, 16, 'BLACK', false, 3, 1),
+    (4, 1, 18, 'BLACK', false, 4, 1),
+    (5, 1, 16, 'RED', false, 5, 1),
+    (6, 1, 18, 'RED', false, 6, 1),
+    -- MDF (material_id=2)
+    (7, 2, 18, 'WHITE', false, 7, 1),
+    (8, 2, 18, 'BLACK', false, 8, 1),
+    (9, 2, 18, 'RED', false, 9, 1),
+    -- HDF (material_id=3)
+    (10, 3, 3, 'NATURAL', false, 10, 1),
+    -- PLYWOOD (material_id=4)
+    (11, 4, 18, 'NATURAL', false, 11, 1),
+    -- CARPENTER_BOARD (material_id=5)
+    (12, 5, 18, 'NATURAL', false, 12, 1),
+    -- SOFTWOOD (material_id=6)
+    (13, 6, 18, 'NATURAL', false, 13, 1),
+    -- HARDWOOD (material_id=7)
+    (14, 7, 18, 'NATURAL', false, 14, 1),
+    -- FIBERBOARD (material_id=8)
+    (15, 8, 6, 'NATURAL', false, 15, 1),
+    -- PLASTIC (material_id=9)
+    (16, 9, 10, 'WHITE', false, 16, 1),
+    -- GLASS (material_id=10)
+    (17, 10, 6, 'CLEAR', false, 17, 1),
+    -- ALUMINIUM (material_id=11)
+    (18, 11, 3, 'NATURAL', false, 18, 1);
 
 -- ==================== KOMPONENTY ====================
 -- ID: 1=HINGE, 2=LIFT, 3=FEET, 4=HANGER, 5=SHELF_SUPPORT, 6=OPENING, 7=DRAWER, 8=SHEET_WASTE, 9=VENEER

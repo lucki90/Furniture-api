@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.api.admin.material.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
@@ -18,18 +19,27 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BoardVariantUpdateRequest {
 
-    @Min(value = 1, message = "Thickness must be at least 1 mm")
+    @Min(value = 2, message = "Thickness must be at least 2 mm")
+    @Max(value = 50, message = "Thickness must be at most 50 mm")
     private Integer thicknessMm;
 
     @Size(max = 100, message = "Color code must be at most 100 characters")
     private String colorCode;
+
+    @Size(max = 200, message = "Color name must be at most 200 characters")
+    private String colorName;
+
+    @Size(max = 7, message = "Color hex must be at most 7 characters")
+    private String colorHex;
 
     private Boolean varnished;
 
     @DecimalMin(value = "0.0", message = "Density must be positive")
     private BigDecimal densityKgDm3;
 
-    private Long priceEntryId;
+    /** Aktualizacja ceny — backend aktualizuje istniejący price_entry. */
+    @DecimalMin(value = "0.01", message = "Price must be greater than 0")
+    private BigDecimal currentPrice;
 
     @Size(max = 255, message = "Translation key must be at most 255 characters")
     private String translationKey;

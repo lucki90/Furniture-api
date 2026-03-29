@@ -52,4 +52,10 @@ public class UserSettingsResponse {
     private Boolean wasteHdfEnabled;
     private Boolean wasteMdfEnabled;
     private Boolean grainContinuityEnabled;
+
+    // Marże i rabaty
+    private java.math.BigDecimal markupMaterialsPct;
+    private java.math.BigDecimal markupComponentsPct;
+    private java.math.BigDecimal markupJobsPct;
+    private java.math.BigDecimal defaultDiscountPct;
 }

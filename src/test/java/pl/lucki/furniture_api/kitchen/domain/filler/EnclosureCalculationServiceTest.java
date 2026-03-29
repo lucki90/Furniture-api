@@ -538,6 +538,66 @@ class EnclosureCalculationServiceTest {
         }
     }
 
+    // ── Obie strony jednocześnie ───────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Obie strony jednocześnie — lewa i prawa obudowa")
+    class BothSidesTests {
+
+        @Test
+        @DisplayName("Lewa SIDE_PLATE_TO_FLOOR + prawa SIDE_PLATE_WITH_PLINTH → 2 odpowiedzi EnclosureResponse")
+        void bothSidesDifferentTypes_returnsTwoResponses() {
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
+                    enclosure(EnclosureType.SIDE_PLATE_TO_FLOOR, false),
+                    enclosure(EnclosureType.SIDE_PLATE_WITH_PLINTH, false),
+                    null);
+
+            List<EnclosureResponse> result = service.calculateEnclosures(List.of(cabinet), defaultSettings());
+
+            assertThat(result).hasSize(2);
+            // Jedna po lewej, jedna po prawej
+            long leftCount = result.stream().filter(EnclosureResponse::isLeftSide).count();
+            long rightCount = result.stream().filter(r -> !r.isLeftSide()).count();
+            assertThat(leftCount).isEqualTo(1);
+            assertThat(rightCount).isEqualTo(1);
+        }
+
+        @Test
+        @DisplayName("Lewa PARALLEL_FILLER_STRIP + prawa SIDE_PLATE_TO_FLOOR → poprawne typy w obu odpowiedziach")
+        void bothSidesSameEnclosureType_correctTypesInResponse() {
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
+                    enclosure(EnclosureType.PARALLEL_FILLER_STRIP, false),
+                    enclosure(EnclosureType.SIDE_PLATE_TO_FLOOR, false),
+                    null);
+
+            List<EnclosureResponse> result = service.calculateEnclosures(List.of(cabinet), defaultSettings());
+
+            assertThat(result).hasSize(2);
+
+            EnclosureResponse left = result.stream().filter(EnclosureResponse::isLeftSide).findFirst().orElseThrow();
+            EnclosureResponse right = result.stream().filter(r -> !r.isLeftSide()).findFirst().orElseThrow();
+
+            assertThat(left.getEnclosureType()).isEqualTo(EnclosureType.PARALLEL_FILLER_STRIP);
+            assertThat(right.getEnclosureType()).isEqualTo(EnclosureType.SIDE_PLATE_TO_FLOOR);
+        }
+
+        @Test
+        @DisplayName("Dwie szafki, każda z jedną obudową → 2 odpowiedzi (po jednej na szafkę)")
+        void twoCabinetsOneEnclosureEach_twoResponses() {
+            ProjectCabinetRequest cab1 = buildCabinet("cab1", 720,
+                    enclosure(EnclosureType.SIDE_PLATE_WITH_PLINTH, false), null, null);
+            ProjectCabinetRequest cab2 = buildCabinet("cab2", 720,
+                    null, enclosure(EnclosureType.SIDE_PLATE_WITH_PLINTH, false), null);
+
+            List<EnclosureResponse> result = service.calculateEnclosures(
+                    List.of(cab1, cab2), defaultSettings());
+
+            assertThat(result).hasSize(2);
+            assertThat(result.stream().map(EnclosureResponse::getCabinetId).toList())
+                    .containsExactlyInAnyOrder("cab1", "cab2");
+        }
+    }
+
     // ── Cost calculation ──────────────────────────────────────────────────────
 
     @Nested

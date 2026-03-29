@@ -1,6 +1,5 @@
 package pl.lucki.furniture_api.domain.material.dto;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,7 +19,6 @@ public class BoardVariantDto {
     private Integer thicknessMm;
     private String colorCode;
     private boolean varnished;
-    private BigDecimal densityKgDm3;
     private Long priceEntryId;
     private String translationKey;
     private boolean active;

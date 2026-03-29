@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.infrastructure.service.pricing.imports;
 
 import com.alibaba.excel.EasyExcelFactory;
 import com.alibaba.excel.read.listener.PageReadListener;
+import com.opencsv.CSVParserBuilder;
 import com.opencsv.CSVReader;
 import com.opencsv.CSVReaderBuilder;
 import com.opencsv.exceptions.CsvException;
@@ -23,8 +24,15 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistoryService;
 
 /**
- * Serwis do importu cen z plików CSV i Excel. Obsługuje walidację danych i zapis do bazy.
+ * @deprecated Zastąpiony przez {@link pl.lucki.furniture_api.api.prices.UserBoardPriceService#importCsv}.
+ * Ten serwis tworzył jedynie PriceEntryEntity (flat, bez powiązania z materiałem/kolorem/grubością).
+ * Nowa implementacja tworzy BoardVariantEntity + PriceEntryEntity z pełnymi metadanymi
+ * i obsługuje upsert po (materialCode+thicknessMm+colorCode+varnished).
+ * <p>
+ * Zachowany tymczasowo na potrzeby importu z plików Excel (importFromExcel).
+ * Po dodaniu obsługi Excel do UserBoardPriceService — usunąć całkowicie.
  */
+@Deprecated(since = "2026-03-27", forRemoval = true)
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -66,6 +74,7 @@ public class PriceImportService {
 
         try (CSVReader reader = new CSVReaderBuilder(
                 new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))
+                .withCSVParser(new CSVParserBuilder().withSeparator(';').build())
                 .withSkipLines(1) // Pomiń nagłówek
                 .build()) {
 

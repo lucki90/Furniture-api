@@ -1,0 +1,403 @@
+package pl.lucki.furniture_api.domain.board.validation;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+
+@DisplayName("CabinetRequestValidator Tests")
+class CabinetRequestValidatorTest {
+
+    private CabinetRequestValidator validator;
+
+    @BeforeEach
+    void setUp() {
+        validator = new CabinetRequestValidator();
+    }
+
+    private CabinetRequest validRequest() {
+        return CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.STANDARD)
+                .frontType(FrontTypeEnum.ONE_DOOR)
+                .height(720)
+                .width(400)
+                .depth(530)
+                .shelfQuantity(2)
+                .materialRequest(MaterialRequest.builder()
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("MDF")
+                        .boxBoardThickness(18)
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+    }
+
+    @Nested
+    @DisplayName("Null request")
+    class NullRequestTests {
+
+        @Test
+        @DisplayName("Should throw NullPointerException when request is null")
+        void shouldThrowWhenRequestIsNull() {
+            assertThatThrownBy(() -> validator.validate(null))
+                    .isInstanceOf(NullPointerException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Valid request passes")
+    class ValidRequestTests {
+
+        @Test
+        @DisplayName("Should pass for a fully valid request")
+        void shouldPassForValidRequest() {
+            assertThatCode(() -> validator.validate(validRequest()))
+                    .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("CabinetType validation")
+    class CabinetTypeTests {
+
+        @Test
+        @DisplayName("Should fail when cabinetType is null")
+        void shouldFailWhenCabinetTypeIsNull() {
+            CabinetRequest req = validRequest();
+            req.setCabinetType(null);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("CabinetType is required");
+        }
+    }
+
+    @Nested
+    @DisplayName("FrontType validation")
+    class FrontTypeTests {
+
+        @Test
+        @DisplayName("Should fail when frontType is null and no segments")
+        void shouldFailWhenFrontTypeIsNullAndNoSegments() {
+            CabinetRequest req = validRequest();
+            req.setFrontType(null);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("FrontType is required");
+        }
+
+        @Test
+        @DisplayName("Should pass when frontType is null but segments are present")
+        void shouldPassWhenFrontTypeIsNullButSegmentsPresent() {
+            CabinetRequest req = validRequest();
+            req.setFrontType(null);
+            SegmentRequest segment = SegmentRequest.builder()
+                    .segmentType(SegmentTypeEnum.DOOR)
+                    .height(300)
+                    .build();
+            req.setSegments(List.of(segment));
+
+            assertThatCode(() -> validator.validate(req))
+                    .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("Dimension validation")
+    class DimensionTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {100, 500, 1000, 2000, 3000})
+        @DisplayName("Should pass for valid heights")
+        void shouldPassForValidHeights(int height) {
+            CabinetRequest req = validRequest();
+            req.setHeight(height);
+
+            assertThatCode(() -> validator.validate(req)).doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, 50, 99})
+        @DisplayName("Should fail when height is below minimum")
+        void shouldFailForHeightBelowMin(int height) {
+            CabinetRequest req = validRequest();
+            req.setHeight(height);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Height");
+        }
+
+        @Test
+        @DisplayName("Should fail when height exceeds maximum")
+        void shouldFailWhenHeightExceedsMax() {
+            CabinetRequest req = validRequest();
+            req.setHeight(3001);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Height");
+        }
+
+        @Test
+        @DisplayName("Should fail when width is too small")
+        void shouldFailWhenWidthTooSmall() {
+            CabinetRequest req = validRequest();
+            req.setWidth(99);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Width");
+        }
+
+        @Test
+        @DisplayName("Should fail when depth is too large")
+        void shouldFailWhenDepthTooLarge() {
+            CabinetRequest req = validRequest();
+            req.setDepth(3001);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Depth");
+        }
+    }
+
+    @Nested
+    @DisplayName("MaterialRequest validation")
+    class MaterialRequestTests {
+
+        @Test
+        @DisplayName("Should fail when materialRequest is null")
+        void shouldFailWhenMaterialRequestIsNull() {
+            CabinetRequest req = validRequest();
+            req.setMaterialRequest(null);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("MaterialRequest is required");
+        }
+
+        @Test
+        @DisplayName("Should fail when boxMaterial is null")
+        void shouldFailWhenBoxMaterialIsNull() {
+            CabinetRequest req = validRequest();
+            req.getMaterialRequest().setBoxMaterial(null);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Box material is required");
+        }
+
+        @Test
+        @DisplayName("Should fail when frontMaterial is null")
+        void shouldFailWhenFrontMaterialIsNull() {
+            CabinetRequest req = validRequest();
+            req.getMaterialRequest().setFrontMaterial(null);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Front material is required");
+        }
+
+        @Test
+        @DisplayName("Should fail when boxBoardThickness is zero")
+        void shouldFailWhenBoxBoardThicknessIsZero() {
+            CabinetRequest req = validRequest();
+            req.getMaterialRequest().setBoxBoardThickness(0);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Box board thickness must be positive");
+        }
+
+        @Test
+        @DisplayName("Should fail when frontBoardThickness is zero")
+        void shouldFailWhenFrontBoardThicknessIsZero() {
+            CabinetRequest req = validRequest();
+            req.getMaterialRequest().setFrontBoardThickness(0);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Front board thickness must be positive");
+        }
+    }
+
+    @Nested
+    @DisplayName("Shelf quantity validation")
+    class ShelfQuantityTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, 1, 10, 20})
+        @DisplayName("Should pass for valid shelf quantities")
+        void shouldPassForValidShelfQuantity(int qty) {
+            CabinetRequest req = validRequest();
+            req.setShelfQuantity(qty);
+
+            assertThatCode(() -> validator.validate(req)).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when shelfQuantity is negative")
+        void shouldFailWhenShelfQuantityNegative() {
+            CabinetRequest req = validRequest();
+            req.setShelfQuantity(-1);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Shelf quantity cannot be negative");
+        }
+
+        @Test
+        @DisplayName("Should fail when shelfQuantity exceeds maximum")
+        void shouldFailWhenShelfQuantityExceedsMax() {
+            CabinetRequest req = validRequest();
+            req.setShelfQuantity(21);
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Shelf quantity cannot exceed");
+        }
+    }
+
+    @Nested
+    @DisplayName("Drawer request validation")
+    class DrawerRequestTests {
+
+        @Test
+        @DisplayName("Should pass when drawerRequest is null")
+        void shouldPassWhenDrawerRequestIsNull() {
+            CabinetRequest req = validRequest();
+            req.setDrawerRequest(null);
+
+            assertThatCode(() -> validator.validate(req)).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when DRAWER front type has zero drawer quantity")
+        void shouldFailWhenDrawerFrontTypeHasZeroQuantity() {
+            CabinetRequest req = validRequest();
+            req.setFrontType(FrontTypeEnum.DRAWER);
+            req.setDrawerRequest(DrawerRequest.builder().drawerQuantity(0).build());
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Drawer quantity has to be at least 1");
+        }
+
+        @Test
+        @DisplayName("Should fail when drawerQuantity exceeds maximum")
+        void shouldFailWhenDrawerQuantityExceedsMax() {
+            CabinetRequest req = validRequest();
+            req.setDrawerRequest(DrawerRequest.builder().drawerQuantity(11).build());
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Drawer quantity cannot exceed");
+        }
+
+        @Test
+        @DisplayName("Should fail when drawerFrontDetail height is too small")
+        void shouldFailWhenDrawerFrontDetailHeightTooSmall() {
+            CabinetRequest req = validRequest();
+            DrawerFrontDetail detail = new DrawerFrontDetail();
+            detail.setHeight(50);
+            req.setDrawerRequest(DrawerRequest.builder()
+                    .drawerQuantity(1)
+                    .drawerFrontDetails(List.of(detail))
+                    .build());
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Drawer front height");
+        }
+
+        @Test
+        @DisplayName("Should fail when drawerFrontDetail height exceeds maximum")
+        void shouldFailWhenDrawerFrontDetailHeightTooLarge() {
+            CabinetRequest req = validRequest();
+            DrawerFrontDetail detail = new DrawerFrontDetail();
+            detail.setHeight(3001);
+            req.setDrawerRequest(DrawerRequest.builder()
+                    .drawerQuantity(1)
+                    .drawerFrontDetails(List.of(detail))
+                    .build());
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("Drawer front height");
+        }
+    }
+
+    @Nested
+    @DisplayName("Segment validation")
+    class SegmentTests {
+
+        @Test
+        @DisplayName("Should fail when segment has null type")
+        void shouldFailWhenSegmentTypeIsNull() {
+            CabinetRequest req = validRequest();
+            req.setFrontType(null);
+            SegmentRequest segment = SegmentRequest.builder()
+                    .segmentType(null)
+                    .height(400)
+                    .build();
+            req.setSegments(List.of(segment));
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("segmentType is required");
+        }
+
+        @Test
+        @DisplayName("Should fail when segment height is below minimum")
+        void shouldFailWhenSegmentHeightBelowMin() {
+            CabinetRequest req = validRequest();
+            req.setFrontType(null);
+            SegmentRequest segment = SegmentRequest.builder()
+                    .segmentType(SegmentTypeEnum.DOOR)
+                    .height(50)
+                    .build();
+            req.setSegments(List.of(segment));
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("height must be at least");
+        }
+    }
+
+    @Nested
+    @DisplayName("Multiple errors collected")
+    class MultipleErrorsTests {
+
+        @Test
+        @DisplayName("Should collect multiple errors in one exception")
+        void shouldCollectMultipleErrors() {
+            CabinetRequest req = validRequest();
+            req.setCabinetType(null);
+            req.setFrontType(null);
+            req.setHeight(50);  // too small
+
+            assertThatThrownBy(() -> validator.validate(req))
+                    .isInstanceOf(BoardServiceException.class)
+                    .hasMessageContaining("CabinetType is required")
+                    .hasMessageContaining("FrontType is required")
+                    .hasMessageContaining("Height");
+        }
+    }
+}

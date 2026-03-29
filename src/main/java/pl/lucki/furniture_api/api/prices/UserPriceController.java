@@ -1,0 +1,100 @@
+package pl.lucki.furniture_api.api.prices;
+
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import pl.lucki.furniture_api.api.prices.dto.request.CreateBoardPriceRequest;
+import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
+import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
+import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
+
+/**
+ * User-facing REST endpoints for personal board price catalog management.
+ * <p>
+ * Allows users to view global/system board prices and manage their own price overrides.
+ * CSV import supports bulk upsert (merge mode).
+ * </p>
+ *
+ * <p>TODO: Dodać import komponentów przez CSV analogicznie do płyt (POST /prices/components/import).
+ * Format CSV: componentCode;model;pricePerUnit — upsert po (componentCode + model).
+ * Priorytet: niski — aktualnie komponenty dodawane ręcznie przez panel admina (/admin/materials/components).
+ * Roboty (prace) NIE będą importowane przez CSV — ich logika jest zakodowana w aplikacji;
+ * zmiana cen robót odbywa się wyłącznie przez panel admina.</p>
+ */
+@RestController
+@RequestMapping("/prices")
+@RequiredArgsConstructor
+public class UserPriceController {
+
+    private static final long MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+    private final UserBoardPriceService boardPriceService;
+
+    /**
+     * Returns all board variants visible to the current user: own + system/global.
+     * source=OWN for user's own prices, source=GLOBAL for system prices.
+     */
+    @GetMapping("/boards")
+    public ResponseEntity<List<BoardPriceResponse>> listBoardPrices() {
+        return ResponseEntity.ok(boardPriceService.listForUser());
+    }
+
+    /**
+     * Creates a new board price variant for the current user.
+     */
+    @PostMapping(value = "/boards", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<BoardPriceResponse> createBoardPrice(
+            @Valid @RequestBody CreateBoardPriceRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(boardPriceService.create(request));
+    }
+
+    /**
+     * Updates price and optional color metadata of a user-owned board variant.
+     */
+    @PutMapping(value = "/boards/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<BoardPriceResponse> updateBoardPrice(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateBoardPriceRequest request) {
+        return ResponseEntity.ok(boardPriceService.update(id, request));
+    }
+
+    /**
+     * Downloads CSV template for board price import (UTF-8, semicolon-separated).
+     */
+    @GetMapping("/boards/template")
+    public ResponseEntity<byte[]> getBoardCsvTemplate() {
+        byte[] template = boardPriceService.getCsvTemplate();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"board_prices_template.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                .body(template);
+    }
+
+    /**
+     * Imports board prices from CSV file (UTF-8, semicolon-separated).
+     * Upsert mode: existing variants are updated, new ones are created.
+     * Returns a report with added/updated counts and per-line errors.
+     */
+    @PostMapping(value = "/boards/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CsvImportResultResponse> importBoardCsv(
+            @RequestParam("file") MultipartFile file) {
+        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+            throw new IllegalArgumentException("File size exceeds maximum of 10 MB");
+        }
+        return ResponseEntity.ok(boardPriceService.importCsv(file));
+    }
+}

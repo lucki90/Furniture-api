@@ -146,6 +146,24 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "ball_slide_sevroll_drawer_thickness_mm", nullable = false)
     private Integer ballSlideSevrollDrawerThicknessMm = 18;
 
+    // --- Marże i rabaty ---
+
+    @Builder.Default
+    @Column(name = "markup_materials_pct", nullable = false, precision = 5, scale = 2)
+    private java.math.BigDecimal markupMaterialsPct = java.math.BigDecimal.ZERO;
+
+    @Builder.Default
+    @Column(name = "markup_components_pct", nullable = false, precision = 5, scale = 2)
+    private java.math.BigDecimal markupComponentsPct = java.math.BigDecimal.ZERO;
+
+    @Builder.Default
+    @Column(name = "markup_jobs_pct", nullable = false, precision = 5, scale = 2)
+    private java.math.BigDecimal markupJobsPct = java.math.BigDecimal.ZERO;
+
+    @Builder.Default
+    @Column(name = "default_discount_pct", nullable = false, precision = 5, scale = 2)
+    private java.math.BigDecimal defaultDiscountPct = java.math.BigDecimal.ZERO;
+
     // --- Ustawienia kalkulacji odpadu i kierunku słoi ---
 
     @Builder.Default
