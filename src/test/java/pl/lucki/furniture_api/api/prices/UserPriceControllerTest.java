@@ -35,8 +35,11 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.api.prices.dto.request.CreateBoardPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
+import pl.lucki.furniture_api.api.prices.dto.request.UpdateComponentPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
+import pl.lucki.furniture_api.api.prices.dto.response.ComponentPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
+import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
 
 /**
  * Unit tests for UserPriceController.
@@ -47,6 +50,8 @@ import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 class UserPriceControllerTest {
 
     @Mock private UserBoardPriceService boardPriceService;
+    @Mock private UserComponentPriceService componentPriceService;
+    @Mock private UserJobPriceService jobPriceService;
     @InjectMocks private UserPriceController controller;
 
     private MockMvc mockMvc;
@@ -492,5 +497,247 @@ class UserPriceControllerTest {
 
             verify(boardPriceService).importCsv(any());
         }
+    }
+
+    // ── GET /prices/components ────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("GET /prices/components")
+    class ListComponentPricesTests {
+
+        @Test
+        @DisplayName("Zwraca 200 OK z listą komponentów")
+        void returnsListOfComponents() throws Exception {
+            when(componentPriceService.listAll()).thenReturn(List.of(sampleComponentResponse()));
+
+            mockMvc.perform(get("/prices/components"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].id").value(1))
+                    .andExpect(jsonPath("$[0].componentCode").value("HINGE"))
+                    .andExpect(jsonPath("$[0].modelCode").value("GTV_STANDARD"))
+                    .andExpect(jsonPath("$[0].pricePerUnit").value(2.50));
+        }
+
+        @Test
+        @DisplayName("Deleguje do serwisu — wywołany dokładnie raz")
+        void delegatesToService() throws Exception {
+            when(componentPriceService.listAll()).thenReturn(List.of());
+
+            mockMvc.perform(get("/prices/components"))
+                    .andExpect(status().isOk());
+
+            verify(componentPriceService).listAll();
+        }
+    }
+
+    // ── PUT /prices/components/{id} ───────────────────────────────────────────
+
+    @Nested
+    @DisplayName("PUT /prices/components/{id}")
+    class UpdateComponentPriceTests {
+
+        @Test
+        @DisplayName("Poprawne dane — zwraca 200 OK ze zaktualizowaną ceną")
+        void validRequest_returns200() throws Exception {
+            ComponentPriceResponse updated = sampleComponentResponse();
+            updated.setPricePerUnit(new BigDecimal("4.00"));
+            when(componentPriceService.update(eq(1L), any())).thenReturn(updated);
+
+            UpdateComponentPriceRequest request = UpdateComponentPriceRequest.builder()
+                    .pricePerUnit(new BigDecimal("4.00"))
+                    .build();
+
+            mockMvc.perform(put("/prices/components/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.pricePerUnit").value(4.00));
+        }
+
+        @Test
+        @DisplayName("Przekazuje id ścieżki do serwisu")
+        void passesPathIdToService() throws Exception {
+            when(componentPriceService.update(eq(7L), any())).thenReturn(sampleComponentResponse());
+
+            UpdateComponentPriceRequest request = UpdateComponentPriceRequest.builder()
+                    .pricePerUnit(new BigDecimal("2.50"))
+                    .build();
+
+            mockMvc.perform(put("/prices/components/7")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk());
+
+            verify(componentPriceService).update(eq(7L), any());
+        }
+
+        @Test
+        @DisplayName("pricePerUnit null — zwraca 400 Bad Request")
+        void nullPrice_returns400() throws Exception {
+            UpdateComponentPriceRequest invalid = new UpdateComponentPriceRequest(); // null price
+
+            mockMvc.perform(put("/prices/components/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(invalid)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("pricePerUnit = 0 — zwraca 400 Bad Request")
+        void zeroPrice_returns400() throws Exception {
+            UpdateComponentPriceRequest invalid = UpdateComponentPriceRequest.builder()
+                    .pricePerUnit(BigDecimal.ZERO)
+                    .build();
+
+            mockMvc.perform(put("/prices/components/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(invalid)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    // ── GET /prices/jobs ──────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("GET /prices/jobs")
+    class ListJobPricesTests {
+
+        @Test
+        @DisplayName("Zwraca 200 OK z listą wariantów prac")
+        void returnsListOfJobs() throws Exception {
+            when(jobPriceService.listAll()).thenReturn(List.of(sampleJobResponse()));
+
+            mockMvc.perform(get("/prices/jobs"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].id").value(1))
+                    .andExpect(jsonPath("$[0].jobCode").value("BOARD_CUTTING"))
+                    .andExpect(jsonPath("$[0].variantCode").value("NORMAL_LESS_THAN_20"))
+                    .andExpect(jsonPath("$[0].pricePerUnit").value(12.50));
+        }
+
+        @Test
+        @DisplayName("Deleguje do serwisu — wywołany dokładnie raz")
+        void delegatesToService() throws Exception {
+            when(jobPriceService.listAll()).thenReturn(List.of());
+
+            mockMvc.perform(get("/prices/jobs"))
+                    .andExpect(status().isOk());
+
+            verify(jobPriceService).listAll();
+        }
+
+        @Test
+        @DisplayName("Zwraca 200 OK z pustą tablicą gdy brak wariantów")
+        void returnsEmptyList() throws Exception {
+            when(jobPriceService.listAll()).thenReturn(List.of());
+
+            mockMvc.perform(get("/prices/jobs"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray())
+                    .andExpect(jsonPath("$").isEmpty());
+        }
+    }
+
+    // ── PUT /prices/jobs/{id} ─────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("PUT /prices/jobs/{id}")
+    class UpdateJobPriceTests {
+
+        @Test
+        @DisplayName("Poprawne dane — zwraca 200 OK ze zaktualizowaną ceną")
+        void validRequest_returns200() throws Exception {
+            JobPriceResponse updated = sampleJobResponse();
+            updated.setPricePerUnit(new BigDecimal("18.00"));
+            when(jobPriceService.update(eq(1L), any())).thenReturn(updated);
+
+            UpdateComponentPriceRequest request = UpdateComponentPriceRequest.builder()
+                    .pricePerUnit(new BigDecimal("18.00"))
+                    .build();
+
+            mockMvc.perform(put("/prices/jobs/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.pricePerUnit").value(18.00));
+        }
+
+        @Test
+        @DisplayName("Przekazuje id ścieżki do serwisu")
+        void passesPathIdToService() throws Exception {
+            when(jobPriceService.update(eq(5L), any())).thenReturn(sampleJobResponse());
+
+            UpdateComponentPriceRequest request = UpdateComponentPriceRequest.builder()
+                    .pricePerUnit(new BigDecimal("12.50"))
+                    .build();
+
+            mockMvc.perform(put("/prices/jobs/5")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk());
+
+            verify(jobPriceService).update(eq(5L), any());
+        }
+
+        @Test
+        @DisplayName("pricePerUnit null — zwraca 400 Bad Request")
+        void nullPrice_returns400() throws Exception {
+            UpdateComponentPriceRequest invalid = new UpdateComponentPriceRequest(); // null price
+
+            mockMvc.perform(put("/prices/jobs/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(invalid)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("pricePerUnit = 0 — zwraca 400 Bad Request")
+        void zeroPrice_returns400() throws Exception {
+            UpdateComponentPriceRequest invalid = UpdateComponentPriceRequest.builder()
+                    .pricePerUnit(BigDecimal.ZERO)
+                    .build();
+
+            mockMvc.perform(put("/prices/jobs/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(invalid)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    // ── helpers (component) ───────────────────────────────────────────────────
+
+    private ComponentPriceResponse sampleComponentResponse() {
+        return ComponentPriceResponse.builder()
+                .id(1L)
+                .componentId(10L)
+                .componentCode("HINGE")
+                .componentName("COMPONENT.HINGE")
+                .category("HINGE")
+                .modelCode("GTV_STANDARD")
+                .unit("pcs")
+                .pricePerUnit(new BigDecimal("2.50"))
+                .componentActive(true)
+                .variantActive(true)
+                .priceEntryId(100L)
+                .build();
+    }
+
+    private JobPriceResponse sampleJobResponse() {
+        return JobPriceResponse.builder()
+                .id(1L)
+                .jobId(10L)
+                .jobCode("BOARD_CUTTING")
+                .jobName("JOB.BOARD_CUTTING")
+                .jobCategory("CUTTING")
+                .variantCode("NORMAL_LESS_THAN_20")
+                .unit("m")
+                .thicknessThresholdMm(20)
+                .pricePerUnit(new BigDecimal("12.50"))
+                .jobActive(true)
+                .variantActive(true)
+                .priceEntryId(100L)
+                .build();
     }
 }

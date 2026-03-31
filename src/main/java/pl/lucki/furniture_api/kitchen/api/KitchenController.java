@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,10 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ChangeProjectStatusRequest;
+import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
@@ -209,6 +215,36 @@ public class KitchenController {
             @PathVariable Long projectId) {
 
         return ResponseEntity.ok(projectPricingService.getBreakdown(projectId));
+    }
+
+    /**
+     * Generates and downloads a PDF offer document for the given project.
+     * Accepts optional offer options (showCostDetails flag, descriptions for fronts/countertop/hardware).
+     * Filename: {projectName}_oferta_{dd-MM-yyyy}.pdf (Polish diacritics stripped).
+     */
+    @PostMapping(value = "/projects/{projectId}/offer/pdf",
+                 consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.ALL_VALUE})
+    public ResponseEntity<ByteArrayResource> downloadOfferPdf(
+            @PathVariable Long projectId,
+            @RequestBody(required = false) OfferOptionsRequest options) {
+
+        byte[] pdfBytes = projectPricingService.generateOfferPdf(projectId, options);
+        String dateStr  = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        // Build filename from project name (sanitized) + date
+        String rawName = projectPricingService.getProjectName(projectId);
+        String safeName = Normalizer.normalize(rawName, Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}", "")
+                .replaceAll("[^A-Za-z0-9_\\- ]", "")
+                .trim()
+                .replaceAll("\\s+", "_");
+        if (safeName.isEmpty()) safeName = "projekt";
+        String filename = safeName + "_oferta_" + dateStr + ".pdf";
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(new ByteArrayResource(pdfBytes));
     }
 
     /**

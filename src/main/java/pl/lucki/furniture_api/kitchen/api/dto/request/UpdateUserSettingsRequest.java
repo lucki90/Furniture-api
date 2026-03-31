@@ -176,4 +176,23 @@ public class UpdateUserSettingsRequest {
     @jakarta.validation.constraints.DecimalMin("0.00")
     @jakarta.validation.constraints.DecimalMax("100.00")
     private java.math.BigDecimal defaultDiscountPct;
+
+    // === Dane firmy (dla ofert PDF) ===
+
+    @jakarta.validation.constraints.Size(max = 255)
+    private String companyName;
+
+    @jakarta.validation.constraints.Size(max = 500)
+    private String companyAddress;
+
+    @jakarta.validation.constraints.Size(max = 50)
+    private String companyPhone;
+
+    @jakarta.validation.constraints.Size(max = 255)
+    private String companyEmail;
+
+    @NotNull
+    @Min(1)
+    @Max(365)
+    private Integer offerValidityDays;
 }

@@ -60,6 +60,9 @@ public class KitchenProjectManagementService {
                 .description(request.getDescription())
                 .owner(owner)
                 .status(ProjectStatusEnum.DRAFT)
+                .clientName(request.getClientName())
+                .clientPhone(request.getClientPhone())
+                .clientEmail(request.getClientEmail())
                 .plinthHeightMm(request.getPlinthHeightMm() != null ? request.getPlinthHeightMm() : 100)
                 .countertopThicknessMm(request.getCountertopThicknessMm() != null ? request.getCountertopThicknessMm() : 38)
                 .upperFillerHeightMm(request.getUpperFillerHeightMm() != null ? request.getUpperFillerHeightMm() : 100)
@@ -141,6 +144,9 @@ public class KitchenProjectManagementService {
         // Update basic info
         project.setName(request.getName());
         project.setDescription(request.getDescription());
+        project.setClientName(request.getClientName());
+        project.setClientPhone(request.getClientPhone());
+        project.setClientEmail(request.getClientEmail());
         if (request.getStatus() != null) {
             project.changeStatus(request.getStatus());
         }
@@ -342,6 +348,9 @@ public class KitchenProjectManagementService {
                 .id(entity.getId())
                 .name(entity.getName())
                 .description(entity.getDescription())
+                .clientName(entity.getClientName())
+                .clientPhone(entity.getClientPhone())
+                .clientEmail(entity.getClientEmail())
                 .status(entity.getStatus())
                 .version(entity.getVersion())
                 .allowedTransitions(ProjectStateMachine.getAllowedTransitions(entity.getStatus()))

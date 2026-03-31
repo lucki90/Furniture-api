@@ -58,4 +58,11 @@ public class UserSettingsResponse {
     private java.math.BigDecimal markupComponentsPct;
     private java.math.BigDecimal markupJobsPct;
     private java.math.BigDecimal defaultDiscountPct;
+
+    // Dane firmy (dla ofert PDF)
+    private String companyName;
+    private String companyAddress;
+    private String companyPhone;
+    private String companyEmail;
+    private Integer offerValidityDays;
 }

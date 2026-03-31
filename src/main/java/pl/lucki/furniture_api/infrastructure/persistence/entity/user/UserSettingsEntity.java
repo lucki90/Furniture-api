@@ -182,6 +182,24 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "grain_continuity_enabled", nullable = false)
     private Boolean grainContinuityEnabled = false;
 
+    // ============ DANE FIRMY (używane w ofercie PDF) ============
+
+    @Column(name = "company_name", length = 255)
+    private String companyName;
+
+    @Column(name = "company_address", length = 500)
+    private String companyAddress;
+
+    @Column(name = "company_phone", length = 50)
+    private String companyPhone;
+
+    @Column(name = "company_email", length = 255)
+    private String companyEmail;
+
+    @Builder.Default
+    @Column(name = "offer_validity_days", nullable = false)
+    private Integer offerValidityDays = 14;
+
     @Override
     public final boolean equals(Object o) {
         if (this == o) {

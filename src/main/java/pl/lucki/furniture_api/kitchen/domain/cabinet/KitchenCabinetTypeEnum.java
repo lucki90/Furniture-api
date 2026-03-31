@@ -146,4 +146,32 @@ public enum KitchenCabinetTypeEnum {
                 || this == BASE_FRIDGE
                 || this == BASE_FRIDGE_FREESTANDING;
     }
+
+    /**
+     * Zwraca przyjazną dla klienta nazwę typu szafki po polsku.
+     * Używana na liście szafek w ofercie PDF.
+     */
+    public String getClientDisplayName() {
+        return switch (this) {
+            case BASE_ONE_DOOR -> "Szafka dolna 1-drzwiowa";
+            case BASE_TWO_DOOR -> "Szafka dolna 2-drzwiowa";
+            case BASE_WITH_DRAWERS -> "Szafka dolna z szufladami";
+            case BASE_SINK -> "Szafka pod zlew";
+            case BASE_COOKTOP -> "Szafka pod płytę grzewczą";
+            case BASE_DISHWASHER -> "Zmywarka w zabudowie";
+            case BASE_DISHWASHER_FREESTANDING -> "Zmywarka wolnostojąca";
+            case BASE_OVEN -> "Szafka na piekarnik";
+            case BASE_OVEN_FREESTANDING -> "Piekarnik wolnostojący";
+            case BASE_FRIDGE -> "Lodówka w zabudowie";
+            case BASE_FRIDGE_FREESTANDING -> "Lodówka wolnostojąca";
+            case TALL_CABINET -> "Szafka słupkowa";
+            case CORNER_CABINET -> "Szafka narożna";
+            case UPPER_ONE_DOOR -> "Szafka wisząca 1-drzwiowa";
+            case UPPER_TWO_DOOR -> "Szafka wisząca 2-drzwiowa";
+            case UPPER_OPEN_SHELF -> "Szafka wisząca otwarta";
+            case UPPER_CASCADE -> "Szafka wisząca kaskadowa";
+            case UPPER_HOOD -> "Szafka na okap";
+            case UPPER_DRAINER -> "Ociekacz";
+        };
+    }
 }

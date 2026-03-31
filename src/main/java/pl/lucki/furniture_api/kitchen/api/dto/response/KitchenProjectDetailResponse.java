@@ -22,6 +22,9 @@ public class KitchenProjectDetailResponse {
     private Long id;
     private String name;
     private String description;
+    private String clientName;
+    private String clientPhone;
+    private String clientEmail;
     private ProjectStatusEnum status;
     private Integer version;
 

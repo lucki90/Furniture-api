@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.api;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -7,13 +8,17 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.http.HttpHeaders;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -400,6 +405,89 @@ class ProjectPricingControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk());
+        }
+    }
+
+    // ── POST /kitchen/projects/{id}/offer/pdf ─────────────────────────────────
+
+    @Nested
+    @DisplayName("POST /kitchen/projects/{projectId}/offer/pdf")
+    class DownloadOfferPdfTests {
+
+        @Test
+        @DisplayName("Zwraca 200 OK z Content-Type application/pdf")
+        void returns200WithPdfContentType() throws Exception {
+            when(projectPricingService.generateOfferPdf(eq(1L), any())).thenReturn(samplePdfBytes());
+            when(projectPricingService.getProjectName(1L)).thenReturn("Kuchnia");
+
+            mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentType("application/pdf"));
+        }
+
+        @Test
+        @DisplayName("Nagłówek Content-Disposition = attachment z nazwą pliku")
+        void returnsAttachmentContentDisposition() throws Exception {
+            when(projectPricingService.generateOfferPdf(eq(1L), any())).thenReturn(samplePdfBytes());
+            when(projectPricingService.getProjectName(1L)).thenReturn("Kuchnia testowa");
+
+            mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                            org.hamcrest.Matchers.containsString("attachment")))
+                    .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                            org.hamcrest.Matchers.containsString("oferta_")));
+        }
+
+        @Test
+        @DisplayName("Zwraca niepuste bajty PDF")
+        void returnsNonEmptyPdfBytes() throws Exception {
+            byte[] pdfBytes = samplePdfBytes();
+            when(projectPricingService.generateOfferPdf(eq(1L), any())).thenReturn(pdfBytes);
+            when(projectPricingService.getProjectName(1L)).thenReturn("Projekt");
+
+            byte[] body = mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsByteArray();
+
+            assertThat(body).isNotEmpty().hasSize(pdfBytes.length);
+        }
+
+        @Test
+        @DisplayName("Przekazuje projectId do serwisu")
+        void passesProjectIdToService() throws Exception {
+            when(projectPricingService.generateOfferPdf(eq(42L), any())).thenReturn(samplePdfBytes());
+            when(projectPricingService.getProjectName(42L)).thenReturn("Projekt");
+
+            mockMvc.perform(post("/kitchen/projects/42/offer/pdf")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isOk());
+
+            verify(projectPricingService).generateOfferPdf(eq(42L), any());
+        }
+
+        @Test
+        @DisplayName("Akceptuje żądanie bez body (body opcjonalne)")
+        void acceptsRequestWithoutBody() throws Exception {
+            when(projectPricingService.generateOfferPdf(eq(1L), any())).thenReturn(samplePdfBytes());
+            when(projectPricingService.getProjectName(1L)).thenReturn("Projekt");
+
+            mockMvc.perform(post("/kitchen/projects/1/offer/pdf"))
+                    .andExpect(status().isOk());
+        }
+
+        /** Minimal fake PDF bytes — wystarczą do testu kontrolera (serwis jest zamockowany). */
+        private byte[] samplePdfBytes() {
+            return "%PDF-1.4 fake content".getBytes();
         }
     }
 }

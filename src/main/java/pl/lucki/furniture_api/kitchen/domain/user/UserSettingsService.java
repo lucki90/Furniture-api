@@ -126,6 +126,12 @@ public class UserSettingsService {
         entity.setMarkupComponentsPct(request.getMarkupComponentsPct());
         entity.setMarkupJobsPct(request.getMarkupJobsPct());
         entity.setDefaultDiscountPct(request.getDefaultDiscountPct());
+        // Dane firmy
+        entity.setCompanyName(request.getCompanyName());
+        entity.setCompanyAddress(request.getCompanyAddress());
+        entity.setCompanyPhone(request.getCompanyPhone());
+        entity.setCompanyEmail(request.getCompanyEmail());
+        entity.setOfferValidityDays(request.getOfferValidityDays());
 
         UserSettingsEntity saved = userSettingsRepository.save(entity);
         return toResponse(saved);
@@ -184,6 +190,12 @@ public class UserSettingsService {
                 .markupComponentsPct(entity.getMarkupComponentsPct())
                 .markupJobsPct(entity.getMarkupJobsPct())
                 .defaultDiscountPct(entity.getDefaultDiscountPct())
+                // Dane firmy
+                .companyName(entity.getCompanyName())
+                .companyAddress(entity.getCompanyAddress())
+                .companyPhone(entity.getCompanyPhone())
+                .companyEmail(entity.getCompanyEmail())
+                .offerValidityDays(entity.getOfferValidityDays())
                 .build();
     }
 }

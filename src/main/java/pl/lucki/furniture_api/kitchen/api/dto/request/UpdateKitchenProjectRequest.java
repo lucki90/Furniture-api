@@ -29,6 +29,17 @@ public class UpdateKitchenProjectRequest {
     @Size(max = 2000, message = "Description must be at most 2000 characters")
     private String description;
 
+    // ── Dane klienta (opcjonalne) ────────────────────────────────────────────
+
+    @Size(max = 255, message = "Client name must be at most 255 characters")
+    private String clientName;
+
+    @Size(max = 50, message = "Client phone must be at most 50 characters")
+    private String clientPhone;
+
+    @Size(max = 255, message = "Client email must be at most 255 characters")
+    private String clientEmail;
+
     private ProjectStatusEnum status;
 
     @NotEmpty(message = "At least one wall is required")

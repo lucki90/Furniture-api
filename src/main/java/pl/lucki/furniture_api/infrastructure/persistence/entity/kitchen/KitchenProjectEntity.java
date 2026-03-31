@@ -112,6 +112,20 @@ public class KitchenProjectEntity extends BaseEntity {
     @Builder.Default
     private Integer upperFillerHeightMm = 100;
 
+    // ============ DANE KLIENTA ============
+
+    /** Imię/nazwa klienta — używane w ofercie PDF. */
+    @Column(name = "client_name", length = 255)
+    private String clientName;
+
+    /** Telefon klienta. */
+    @Column(name = "client_phone", length = 50)
+    private String clientPhone;
+
+    /** Email klienta. */
+    @Column(name = "client_email", length = 255)
+    private String clientEmail;
+
     // ============ PRICING / WYCENA ============
 
     /** Rabat procentowy dla klienta (0–100). Aplikowany po marżach. */

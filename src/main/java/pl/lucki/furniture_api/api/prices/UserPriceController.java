@@ -18,8 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import pl.lucki.furniture_api.api.prices.dto.request.CreateBoardPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
+import pl.lucki.furniture_api.api.prices.dto.request.UpdateComponentPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
+import pl.lucki.furniture_api.api.prices.dto.response.ComponentPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
+import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
 
 /**
  * User-facing REST endpoints for personal board price catalog management.
@@ -42,6 +45,8 @@ public class UserPriceController {
     private static final long MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
     private final UserBoardPriceService boardPriceService;
+    private final UserComponentPriceService componentPriceService;
+    private final UserJobPriceService jobPriceService;
 
     /**
      * Returns all board variants visible to the current user: own + system/global.
@@ -96,5 +101,48 @@ public class UserPriceController {
             throw new IllegalArgumentException("File size exceeds maximum of 10 MB");
         }
         return ResponseEntity.ok(boardPriceService.importCsv(file));
+    }
+
+    // ── Component prices ────────────────────────────────────────────────────
+
+    /**
+     * Returns all component variants with their current prices.
+     * Components are managed by admin; this endpoint allows viewing and updating prices.
+     */
+    @GetMapping("/components")
+    public ResponseEntity<List<ComponentPriceResponse>> listComponentPrices() {
+        return ResponseEntity.ok(componentPriceService.listAll());
+    }
+
+    /**
+     * Updates the price of a component variant.
+     */
+    @PutMapping(value = "/components/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ComponentPriceResponse> updateComponentPrice(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateComponentPriceRequest request) {
+        return ResponseEntity.ok(componentPriceService.update(id, request));
+    }
+
+    // ── Job prices ───────────────────────────────────────────────────────────
+
+    /**
+     * Returns all job variants with their current prices.
+     * Job variants are managed by admin; this endpoint allows viewing and updating prices only.
+     */
+    @GetMapping("/jobs")
+    public ResponseEntity<List<JobPriceResponse>> listJobPrices() {
+        return ResponseEntity.ok(jobPriceService.listAll());
+    }
+
+    /**
+     * Updates the price of a job variant.
+     * Reuses UpdateComponentPriceRequest — same structure (pricePerUnit only).
+     */
+    @PutMapping(value = "/jobs/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<JobPriceResponse> updateJobPrice(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateComponentPriceRequest request) {
+        return ResponseEntity.ok(jobPriceService.update(id, request));
     }
 }
