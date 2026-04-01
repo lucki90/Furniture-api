@@ -15,6 +15,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSetting
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,6 +37,9 @@ class ProjectPricingServiceTest {
 
     @Mock
     private UserSettingsService userSettingsService;
+
+    @Mock
+    private CurrentUserProvider currentUserProvider;
 
     @InjectMocks
     private ProjectPricingService service;
@@ -62,6 +66,7 @@ class ProjectPricingServiceTest {
                 .defaultDiscountPct(BigDecimal.ZERO)
                 .build();
 
+        when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
         when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
         when(userSettingsService.getSettingsEntity(anyLong())).thenReturn(settings);
     }

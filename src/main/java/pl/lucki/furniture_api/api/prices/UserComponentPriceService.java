@@ -22,7 +22,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
  * by the admin panel. This service allows users to view all active component prices and update
  * prices on existing variants.
  * </p>
- * TODO: Replace CURRENT_USER_ID with SecurityContext.getUserId() when auth is implemented.
+ * User identity resolved from SecurityContext via CurrentUserProvider (when per-user isolation is needed).
  */
 @Service
 @RequiredArgsConstructor

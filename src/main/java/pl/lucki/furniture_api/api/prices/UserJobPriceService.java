@@ -21,7 +21,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
  * Job variants (cutting, milling, edge-banding etc.) are defined and managed by the admin panel.
  * This service allows users to view all job prices and update them on existing variants.
  * </p>
- * TODO: Replace with SecurityContext.getUserId() when auth is implemented.
+ * User identity resolved from SecurityContext via CurrentUserProvider (when per-user isolation is needed).
  */
 @Service
 @RequiredArgsConstructor

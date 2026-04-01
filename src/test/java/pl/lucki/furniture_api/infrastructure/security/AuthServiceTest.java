@@ -1,0 +1,205 @@
+package pl.lucki.furniture_api.infrastructure.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.user.UserSettingsRepository;
+import pl.lucki.furniture_api.kitchen.api.dto.request.LoginRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.RegisterRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.AuthResponse;
+
+@ExtendWith(MockitoExtension.class)
+@DisplayName("AuthService")
+class AuthServiceTest {
+
+    @Mock private AppUserRepository userRepository;
+    @Mock private UserSettingsRepository userSettingsRepository;
+    @Mock private PasswordEncoder passwordEncoder;
+    @Mock private JwtService jwtService;
+
+    @InjectMocks
+    private AuthService authService;
+
+    private AppUserEntity existingUser;
+
+    @BeforeEach
+    void setUp() {
+        existingUser = new AppUserEntity();
+        existingUser.setId(10L);
+        existingUser.setEmail("user@test.com");
+        existingUser.setPassword("$2a$10$encodedPassword");
+        existingUser.setRole("USER");
+        existingUser.setFirstName("Jan");
+        existingUser.setLastName("Kowalski");
+        existingUser.setIsActive(true);
+    }
+
+    @Nested
+    @DisplayName("register()")
+    class RegisterTests {
+
+        @Test
+        @DisplayName("should register new user successfully")
+        void shouldRegisterSuccessfully() {
+            RegisterRequest request = new RegisterRequest("new@test.com", "Password123!", "Anna", "Nowak");
+
+            when(userRepository.existsByEmail("new@test.com")).thenReturn(false);
+            when(passwordEncoder.encode("Password123!")).thenReturn("$2a$10$encoded");
+            when(userRepository.save(any(AppUserEntity.class))).thenAnswer(inv -> {
+                AppUserEntity u = inv.getArgument(0);
+                u.setId(20L);
+                return u;
+            });
+            when(userSettingsRepository.save(any(UserSettingsEntity.class))).thenReturn(new UserSettingsEntity());
+            when(jwtService.generateAccessToken(any())).thenReturn("access-token");
+            when(jwtService.generateRefreshToken(any())).thenReturn("refresh-token");
+
+            AuthResponse response = authService.register(request);
+
+            assertThat(response.getAccessToken()).isEqualTo("access-token");
+            assertThat(response.getRefreshToken()).isEqualTo("refresh-token");
+            assertThat(response.getUser().getEmail()).isEqualTo("new@test.com");
+            assertThat(response.getUser().getRole()).isEqualTo("USER");
+            assertThat(response.getUser().getFirstName()).isEqualTo("Anna");
+            verify(userSettingsRepository).save(any(UserSettingsEntity.class));
+        }
+
+        @Test
+        @DisplayName("should throw on duplicate email")
+        void shouldThrowOnDuplicateEmail() {
+            RegisterRequest request = new RegisterRequest("user@test.com", "Password123!", null, null);
+            when(userRepository.existsByEmail("user@test.com")).thenReturn(true);
+
+            assertThatThrownBy(() -> authService.register(request))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("already registered");
+        }
+    }
+
+    @Nested
+    @DisplayName("login()")
+    class LoginTests {
+
+        @Test
+        @DisplayName("should login with valid credentials")
+        void shouldLoginSuccessfully() {
+            LoginRequest request = new LoginRequest("user@test.com", "correctPassword");
+
+            when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
+            when(passwordEncoder.matches("correctPassword", "$2a$10$encodedPassword")).thenReturn(true);
+            when(jwtService.generateAccessToken(existingUser)).thenReturn("access-tok");
+            when(jwtService.generateRefreshToken(existingUser)).thenReturn("refresh-tok");
+
+            AuthResponse response = authService.login(request);
+
+            assertThat(response.getAccessToken()).isEqualTo("access-tok");
+            assertThat(response.getUser().getId()).isEqualTo(10L);
+            assertThat(response.getUser().getRole()).isEqualTo("USER");
+        }
+
+        @Test
+        @DisplayName("should throw on wrong email")
+        void shouldThrowOnWrongEmail() {
+            LoginRequest request = new LoginRequest("nonexistent@test.com", "pass");
+            when(userRepository.findByEmail("nonexistent@test.com")).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> authService.login(request))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Invalid email or password");
+        }
+
+        @Test
+        @DisplayName("should throw on wrong password")
+        void shouldThrowOnWrongPassword() {
+            LoginRequest request = new LoginRequest("user@test.com", "wrongPassword");
+            when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
+            when(passwordEncoder.matches("wrongPassword", "$2a$10$encodedPassword")).thenReturn(false);
+
+            assertThatThrownBy(() -> authService.login(request))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Invalid email or password");
+        }
+
+        @Test
+        @DisplayName("should throw on inactive account")
+        void shouldThrowOnInactiveAccount() {
+            existingUser.setIsActive(false);
+            LoginRequest request = new LoginRequest("user@test.com", "pass");
+            when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
+
+            assertThatThrownBy(() -> authService.login(request))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("deactivated");
+        }
+
+        @Test
+        @DisplayName("should block SYSTEM user from logging in")
+        void shouldBlockSystemUser() {
+            existingUser.setRole("SYSTEM");
+            LoginRequest request = new LoginRequest("user@test.com", "pass");
+            when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
+
+            assertThatThrownBy(() -> authService.login(request))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Invalid email or password");
+        }
+    }
+
+    @Nested
+    @DisplayName("refresh()")
+    class RefreshTests {
+
+        @Test
+        @DisplayName("should refresh with valid refresh token")
+        void shouldRefreshSuccessfully() {
+            when(jwtService.isTokenValid("valid-refresh")).thenReturn(true);
+            when(jwtService.isRefreshToken("valid-refresh")).thenReturn(true);
+            when(jwtService.extractUserId("valid-refresh")).thenReturn(10L);
+            when(userRepository.findById(10L)).thenReturn(Optional.of(existingUser));
+            when(jwtService.generateAccessToken(existingUser)).thenReturn("new-access");
+            when(jwtService.generateRefreshToken(existingUser)).thenReturn("new-refresh");
+
+            AuthResponse response = authService.refresh("valid-refresh");
+
+            assertThat(response.getAccessToken()).isEqualTo("new-access");
+            assertThat(response.getRefreshToken()).isEqualTo("new-refresh");
+        }
+
+        @Test
+        @DisplayName("should throw on invalid refresh token")
+        void shouldThrowOnInvalidToken() {
+            when(jwtService.isTokenValid("invalid")).thenReturn(false);
+
+            assertThatThrownBy(() -> authService.refresh("invalid"))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Invalid or expired");
+        }
+
+        @Test
+        @DisplayName("should throw when token is not a refresh token")
+        void shouldThrowOnAccessTokenUsedAsRefresh() {
+            when(jwtService.isTokenValid("access-token")).thenReturn(true);
+            when(jwtService.isRefreshToken("access-token")).thenReturn(false);
+
+            assertThatThrownBy(() -> authService.refresh("access-token"))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Invalid or expired");
+        }
+    }
+}

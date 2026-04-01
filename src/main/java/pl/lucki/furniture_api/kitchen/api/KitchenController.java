@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -39,11 +38,15 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailRespo
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 
+/**
+ * Kontroler REST obsługujący kalkulacje kuchni, zarządzanie projektami oraz wycenę.
+ */
 @RestController
 @RequestMapping("/kitchen")
 @RequiredArgsConstructor
@@ -55,13 +58,25 @@ public class KitchenController {
     private final KitchenProjectService kitchenProjectService;
     private final KitchenProjectManagementService projectManagementService;
     private final ProjectPricingService projectPricingService;
+    private final CurrentUserProvider currentUserProvider;
 
+    /**
+     * Oblicza parametry i koszt pojedynczej szafki na podstawie przekazanej konfiguracji.
+     *
+     * @param request dane wejściowe szafki
+     * @return wynik kalkulacji szafki
+     */
     @PostMapping(value = "/add", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CabinetResponse> calculate(@Valid @RequestBody CabinetRequest request) {
         return ResponseEntity.ok(kitchenService.calculate(request));
     }
 
-    ///  kitchen wall
+    /**
+     * Oblicza układ dla jednej ściany kuchennej.
+     *
+     * @param request dane ściany i elementów układu
+     * @return wyliczony układ ściany
+     */
     @PostMapping("/layout")
     public KitchenLayoutResponse calculateLayout(
             @Valid @RequestBody KitchenLayoutRequest request) {
@@ -70,10 +85,11 @@ public class KitchenController {
     }
 
     /**
-     * Kalkuluje cały projekt kuchni - waliduje placement szafek, oblicza każdą szafkę i agreguje wyniki.
+     * Kalkuluje projekt kuchni dla jednej ściany bez zapisu do bazy.
+     * Waliduje rozmieszczenie szafek, oblicza każdą pozycję i zwraca podsumowanie kosztów.
      *
-     * @param request wymiary ściany + lista szafek z pozycjami
-     * @return layout + podsumowanie kosztów
+     * @param request wymiary ściany oraz lista szafek z pozycjami
+     * @return wynik kalkulacji projektu dla jednej ściany
      */
     @PostMapping(value = "/project/calculate", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<KitchenProjectResponse> calculateProject(
@@ -88,11 +104,11 @@ public class KitchenController {
     }
 
     /**
-     * Kalkuluje projekt kuchni z wieloma ścianami - bez zapisu do bazy. Waliduje placement szafek na każdej ścianie,
-     * oblicza koszty i agreguje wyniki.
+     * Kalkuluje projekt kuchni dla wielu ścian bez zapisu do bazy.
+     * Waliduje rozmieszczenie szafek na każdej ścianie i agreguje łączny wynik.
      *
-     * @param request lista ścian z szafkami
-     * @return kalkulacja per ściana + zagregowane podsumowanie
+     * @param request lista ścian wraz z przypisanymi szafkami
+     * @return kalkulacja dla każdej ściany oraz podsumowanie globalne
      */
     @PostMapping(value = "/project/calculate-all", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<MultiWallCalculateResponse> calculateMultiWall(
@@ -109,17 +125,16 @@ public class KitchenController {
     // ============ PROJECT MANAGEMENT CRUD ============
 
     /**
-     * Creates a new kitchen project with multiple walls. Calculates all cabinets and saves to database.
+     * Tworzy nowy projekt kuchni dla zalogowanego użytkownika i zapisuje go w bazie.
      *
-     * @param request project details with walls and cabinets
-     * @param userId  owner ID (from auth header - temporary solution)
-     * @return created project with costs
+     * @param request dane projektu (m.in. ściany i szafki)
+     * @return utworzony projekt z pełnymi wyliczeniami
      */
     @PostMapping(value = "/projects", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<KitchenProjectDetailResponse> createProject(
-            @Valid @RequestBody CreateKitchenProjectRequest request,
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId) {
+            @Valid @RequestBody CreateKitchenProjectRequest request) {
 
+        Long userId = currentUserProvider.getCurrentUserId();
         log.info("Creating kitchen project '{}' for user {}", request.getName(), userId);
 
         KitchenProjectDetailResponse response = projectManagementService.createProject(request, userId);
@@ -128,15 +143,14 @@ public class KitchenController {
     }
 
     /**
-     * Gets all projects for a user.
+     * Zwraca listę projektów zalogowanego użytkownika.
      *
-     * @param userId owner ID
-     * @return list of projects (summary)
+     * @return lista projektów w widoku uproszczonym
      */
     @GetMapping("/projects")
-    public ResponseEntity<List<KitchenProjectListResponse>> getProjects(
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId) {
+    public ResponseEntity<List<KitchenProjectListResponse>> getProjects() {
 
+        Long userId = currentUserProvider.getCurrentUserId();
         log.debug("Fetching projects for user {}", userId);
 
         List<KitchenProjectListResponse> projects = projectManagementService.getProjectsForUser(userId);
@@ -145,10 +159,10 @@ public class KitchenController {
     }
 
     /**
-     * Gets a single project with full details.
+     * Zwraca szczegóły wskazanego projektu.
      *
-     * @param projectId project ID
-     * @return project with all walls and cabinets
+     * @param projectId identyfikator projektu
+     * @return pełne dane projektu (ściany, szafki, kalkulacje)
      */
     @GetMapping("/projects/{projectId}")
     public ResponseEntity<KitchenProjectDetailResponse> getProject(
@@ -162,19 +176,18 @@ public class KitchenController {
     }
 
     /**
-     * Updates an existing kitchen project. Recalculates all cabinets and updates database.
+     * Aktualizuje istniejący projekt i przelicza jego elementy.
      *
-     * @param projectId project ID
-     * @param request   updated project details
-     * @param userId    owner ID
-     * @return updated project
+     * @param projectId identyfikator projektu
+     * @param request zaktualizowane dane projektu
+     * @return zaktualizowany projekt po ponownej kalkulacji
      */
     @PutMapping(value = "/projects/{projectId}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<KitchenProjectDetailResponse> updateProject(
             @PathVariable Long projectId,
-            @Valid @RequestBody UpdateKitchenProjectRequest request,
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId) {
+            @Valid @RequestBody UpdateKitchenProjectRequest request) {
 
+        Long userId = currentUserProvider.getCurrentUserId();
         log.info("Updating kitchen project {} for user {}", projectId, userId);
 
         KitchenProjectDetailResponse response = projectManagementService.updateProject(projectId, request, userId);
@@ -183,19 +196,18 @@ public class KitchenController {
     }
 
     /**
-     * Changes the status of a kitchen project. Uses state machine to validate allowed transitions.
+     * Zmienia status projektu zgodnie z dozwolonymi przejściami w logice domenowej.
      *
-     * @param projectId project ID
-     * @param request   new status
-     * @param userId    owner ID
-     * @return updated project
+     * @param projectId identyfikator projektu
+     * @param request żądanie zawierające nowy status
+     * @return projekt po zmianie statusu
      */
     @PatchMapping(value = "/projects/{projectId}/status", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<KitchenProjectDetailResponse> changeProjectStatus(
             @PathVariable Long projectId,
-            @Valid @RequestBody ChangeProjectStatusRequest request,
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId) {
+            @Valid @RequestBody ChangeProjectStatusRequest request) {
 
+        Long userId = currentUserProvider.getCurrentUserId();
         log.info("Changing status of project {} to {} for user {}", projectId, request.getStatus(), userId);
 
         KitchenProjectDetailResponse response = projectManagementService.changeProjectStatus(
@@ -207,8 +219,11 @@ public class KitchenController {
     // ============ PROJECT PRICING ============
 
     /**
-     * Returns full pricing breakdown for a project.
-     * Includes: net costs → markup per category → discount → final price (or manual override).
+     * Zwraca pełne rozbicie wyceny projektu.
+     * Obejmuje m.in. koszty bazowe, narzuty, rabat i cenę końcową.
+     *
+     * @param projectId identyfikator projektu
+     * @return szczegółowe dane wyceny projektu
      */
     @GetMapping("/projects/{projectId}/pricing")
     public ResponseEntity<PricingBreakdownResponse> getProjectPricing(
@@ -218,9 +233,12 @@ public class KitchenController {
     }
 
     /**
-     * Generates and downloads a PDF offer document for the given project.
-     * Accepts optional offer options (showCostDetails flag, descriptions for fronts/countertop/hardware).
-     * Filename: {projectName}_oferta_{dd-MM-yyyy}.pdf (Polish diacritics stripped).
+     * Generuje i zwraca plik PDF z ofertą dla projektu.
+     * Opcje dokumentu są opcjonalne, a nazwa pliku jest budowana z nazwy projektu i daty.
+     *
+     * @param projectId identyfikator projektu
+     * @param options opcjonalne ustawienia zawartości oferty
+     * @return zawartość PDF do pobrania
      */
     @PostMapping(value = "/projects/{projectId}/offer/pdf",
                  consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.ALL_VALUE})
@@ -248,8 +266,11 @@ public class KitchenController {
     }
 
     /**
-     * Updates project-level pricing settings: discount %, manual price override, offer notes.
-     * Returns updated breakdown.
+     * Aktualizuje ustawienia wyceny projektu (np. rabat, ręczne nadpisanie ceny, notatki).
+     *
+     * @param projectId identyfikator projektu
+     * @param request nowe ustawienia wyceny
+     * @return zaktualizowane rozbicie wyceny
      */
     @PutMapping(value = "/projects/{projectId}/pricing", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PricingBreakdownResponse> updateProjectPricing(
@@ -260,17 +281,16 @@ public class KitchenController {
     }
 
     /**
-     * Deletes (soft delete) a kitchen project.
+     * Usuwa projekt w trybie soft delete.
      *
-     * @param projectId project ID
-     * @param userId    owner ID
-     * @return no content
+     * @param projectId identyfikator projektu
+     * @return odpowiedź bez treści
      */
     @DeleteMapping("/projects/{projectId}")
     public ResponseEntity<Void> deleteProject(
-            @PathVariable Long projectId,
-            @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId) {
+            @PathVariable Long projectId) {
 
+        Long userId = currentUserProvider.getCurrentUserId();
         log.info("Deleting kitchen project {} for user {}", projectId, userId);
 
         projectManagementService.deleteProject(projectId, userId);

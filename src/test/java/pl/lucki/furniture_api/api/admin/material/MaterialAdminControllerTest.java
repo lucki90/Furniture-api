@@ -27,6 +27,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -62,6 +63,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistor
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("MaterialAdminController")
+@AutoConfigureMockMvc(addFilters = false)
 class MaterialAdminControllerTest {
 
     @Mock private BoardVariantRepository boardVariantRepository;

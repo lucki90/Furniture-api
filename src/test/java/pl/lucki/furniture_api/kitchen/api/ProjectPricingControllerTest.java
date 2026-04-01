@@ -26,6 +26,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -36,6 +37,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementSer
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 
 /**
  * Unit tests for KitchenController — wyłącznie endpointy wyceny projektu.
@@ -48,6 +50,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("KitchenController — pricing endpoints")
+@AutoConfigureMockMvc(addFilters = false)
 class ProjectPricingControllerTest {
 
     // Wszystkie 4 zależności KitchenController muszą być zamockowane,
@@ -56,6 +59,7 @@ class ProjectPricingControllerTest {
     @Mock private KitchenProjectService kitchenProjectService;
     @Mock private KitchenProjectManagementService projectManagementService;
     @Mock private ProjectPricingService projectPricingService;
+    @Mock private CurrentUserProvider currentUserProvider;
 
     @InjectMocks private KitchenController controller;
 

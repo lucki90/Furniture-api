@@ -6,22 +6,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.UserSettingsRepository;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateUserSettingsRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 
 /**
  * Service for managing per-user global settings (default kitchen dimensions).
- *
- * <p>Currently hardcoded to userId=1 (system user).
- * When authentication is added, replace CURRENT_USER_ID with SecurityContext.getUserId().
+ * User identity resolved from SecurityContext via {@link CurrentUserProvider}.
  */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class UserSettingsService {
 
-    // TODO: Replace with SecurityContext.getUserId() when auth is implemented
-    private static final Long CURRENT_USER_ID = 1L;
+    private final CurrentUserProvider currentUserProvider;
 
     private final UserSettingsRepository userSettingsRepository;
 
@@ -31,7 +29,7 @@ public class UserSettingsService {
      */
     @Transactional
     public UserSettingsResponse getSettings() {
-        UserSettingsEntity entity = findOrCreateSettings(CURRENT_USER_ID);
+        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
         return toResponse(entity);
     }
 
@@ -41,7 +39,7 @@ public class UserSettingsService {
      */
     @Transactional
     public UserDimensionSettings getDimensionSettings() {
-        return getDimensionSettings(CURRENT_USER_ID);
+        return getDimensionSettings(currentUserProvider.getCurrentUserId());
     }
 
     /**
@@ -83,14 +81,15 @@ public class UserSettingsService {
      */
     @Transactional
     public UserSettingsResponse updateSettings(UpdateUserSettingsRequest request) {
+        Long userId = currentUserProvider.getCurrentUserId();
         log.info("Updating user settings for userId={}: plinth={}mm, countertop={}mm, filler={}mm, distFromWall={}mm",
-                CURRENT_USER_ID,
+                userId,
                 request.getDefaultPlinthHeightMm(),
                 request.getDefaultCountertopThicknessMm(),
                 request.getDefaultUpperFillerHeightMm(),
                 request.getDefaultDistanceFromWallMm());
 
-        UserSettingsEntity entity = findOrCreateSettings(CURRENT_USER_ID);
+        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
         entity.setDefaultPlinthHeightMm(request.getDefaultPlinthHeightMm());
         entity.setDefaultCountertopThicknessMm(request.getDefaultCountertopThicknessMm());
         entity.setDefaultUpperFillerHeightMm(request.getDefaultUpperFillerHeightMm());

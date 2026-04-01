@@ -23,6 +23,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEnti
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.BoardVariantRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.MaterialRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
 
@@ -32,17 +33,12 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
  * Each user can maintain their own board variant prices alongside the global (system) price catalog.
  * System variants are visible to all users as fallback prices.
  * </p>
- * TODO: Replace CURRENT_USER_ID with SecurityContext.getUserId() when auth is implemented.
- * TODO: Replace SYSTEM_USER_ID with a dedicated system account query when multi-tenant is added.
  */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class UserBoardPriceService {
 
-    // TODO: Replace with SecurityContext.getUserId() when auth is implemented
-    static final Long CURRENT_USER_ID = 1L;
-    // TODO: Replace with dedicated system user lookup when multi-tenant is added
     static final Long SYSTEM_USER_ID = 1L;
 
     static final String CSV_HEADER = "materialCode;thicknessMm;colorCode;colorName;colorHex;varnished;pricePerM2";
@@ -57,12 +53,13 @@ public class UserBoardPriceService {
     private final AppUserRepository appUserRepository;
     private final PriceCatalogService priceCatalogService;
     private final TranslationService translationService;
+    private final CurrentUserProvider currentUserProvider;
 
     /**
      * Returns all board variants visible to the current user: own + system/global.
      */
     public List<BoardPriceResponse> listForUser() {
-        List<BoardVariantEntity> variants = boardVariantRepository.findAllForUser(CURRENT_USER_ID, SYSTEM_USER_ID);
+        List<BoardVariantEntity> variants = boardVariantRepository.findAllForUser(currentUserProvider.getCurrentUserId(), SYSTEM_USER_ID);
 
         List<Long> priceIds = variants.stream()
                 .map(BoardVariantEntity::getPriceEntryId)
@@ -216,7 +213,7 @@ public class UserBoardPriceService {
 
                     Optional<BoardVariantEntity> existing = boardVariantRepository
                             .findByMaterialCodeAndParams(materialCode, thicknessMm, colorCode,
-                                    varnished, CURRENT_USER_ID);
+                                    varnished, currentUserProvider.getCurrentUserId());
 
                     if (existing.isPresent()) {
                         BoardVariantEntity bv = existing.get();
@@ -278,8 +275,8 @@ public class UserBoardPriceService {
     // ── private helpers ──────────────────────────────────────────────────────
 
     private AppUserEntity loadCurrentUser() {
-        return appUserRepository.findById(CURRENT_USER_ID)
-                .orElseThrow(() -> new IllegalStateException("Current user not found: " + CURRENT_USER_ID));
+        return appUserRepository.findById(currentUserProvider.getCurrentUserId())
+                .orElseThrow(() -> new IllegalStateException("Current user not found: " + currentUserProvider.getCurrentUserId()));
     }
 
     private PriceEntryEntity buildPriceEntry(String materialCode, int thicknessMm,
@@ -292,7 +289,7 @@ public class UserBoardPriceService {
     }
 
     private void validateOwnership(BoardVariantEntity entity, Long variantId) {
-        if (entity.getCreatedBy() == null || !CURRENT_USER_ID.equals(entity.getCreatedBy().getId())) {
+        if (entity.getCreatedBy() == null || !currentUserProvider.getCurrentUserId().equals(entity.getCreatedBy().getId())) {
             throw new IllegalArgumentException(
                     "Board variant " + variantId + " does not belong to the current user");
         }
@@ -301,7 +298,7 @@ public class UserBoardPriceService {
     private BoardPriceResponse toResponse(BoardVariantEntity entity, Map<Long, PriceEntryDto> priceMap) {
         PriceEntryDto price = priceMap.get(entity.getPriceEntryId());
         boolean isOwn = entity.getCreatedBy() != null
-                && CURRENT_USER_ID.equals(entity.getCreatedBy().getId());
+                && currentUserProvider.getCurrentUserId().equals(entity.getCreatedBy().getId());
         return BoardPriceResponse.builder()
                 .id(entity.getId())
                 .materialCode(entity.getMaterial().getCode())

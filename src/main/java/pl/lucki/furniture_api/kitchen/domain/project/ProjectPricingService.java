@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingReques
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
 /**
@@ -37,11 +38,11 @@ public class ProjectPricingService {
 
     private static final int SCALE = 2;
     private static final RoundingMode ROUNDING = RoundingMode.HALF_UP;
-    private static final Long CURRENT_USER_ID = 1L; // TODO: replace with SecurityContext when auth is added
 
     private final KitchenProjectRepository projectRepository;
     private final UserSettingsService userSettingsService;
     private final OfferPdfService offerPdfService;
+    private final CurrentUserProvider currentUserProvider;
 
     /**
      * Returns full pricing breakdown for a project.
@@ -49,7 +50,7 @@ public class ProjectPricingService {
      */
     public PricingBreakdownResponse getBreakdown(Long projectId) {
         KitchenProjectEntity project = loadProject(projectId);
-        UserSettingsEntity settings = userSettingsService.getSettingsEntity(CURRENT_USER_ID);
+        UserSettingsEntity settings = userSettingsService.getSettingsEntity(currentUserProvider.getCurrentUserId());
 
         BigDecimal boardsNet      = nullSafe(project.getTotalBoardsCost());
         BigDecimal componentsNet  = nullSafe(project.getTotalComponentsCost());
@@ -134,7 +135,7 @@ public class ProjectPricingService {
                 .orElseThrow(() -> new KitchenLayoutException("Project not found: " + projectId));
 
         PricingBreakdownResponse breakdown = getBreakdown(projectId);
-        UserSettingsEntity settings = userSettingsService.getSettingsEntity(CURRENT_USER_ID);
+        UserSettingsEntity settings = userSettingsService.getSettingsEntity(currentUserProvider.getCurrentUserId());
 
         // Build cabinet list for the offer
         List<OfferCabinetItem> cabinetItems = buildCabinetItems(project);

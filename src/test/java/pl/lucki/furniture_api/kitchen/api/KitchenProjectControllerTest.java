@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -41,7 +42,9 @@ import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
@@ -50,6 +53,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("KitchenProject Controller Tests")
+@AutoConfigureMockMvc(addFilters = false)
 class KitchenProjectControllerTest {
 
     private MockMvc mockMvc;
@@ -63,6 +67,12 @@ class KitchenProjectControllerTest {
 
     @Mock
     private KitchenProjectManagementService projectManagementService;
+
+    @Mock
+    private ProjectPricingService projectPricingService;
+
+    @Mock
+    private CurrentUserProvider currentUserProvider;
 
     @InjectMocks
     private KitchenController kitchenController;
@@ -78,6 +88,8 @@ class KitchenProjectControllerTest {
 
     @BeforeEach
     void setUp() {
+        org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(USER_ID);
+
         objectMapper = new ObjectMapper();
         objectMapper.findAndRegisterModules(); // For Java 8 date/time support
 

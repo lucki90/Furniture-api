@@ -26,6 +26,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEnti
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.BoardVariantRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.MaterialRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
 
@@ -53,6 +54,8 @@ class UserBoardPriceServiceTest {
     private PriceCatalogService priceCatalogService;
     @Mock
     private TranslationService translationService;
+    @Mock
+    private CurrentUserProvider currentUserProvider;
 
     @InjectMocks
     private UserBoardPriceService service;
@@ -64,6 +67,8 @@ class UserBoardPriceServiceTest {
 
     @BeforeEach
     void setUp() {
+        org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
+
         user = new AppUserEntity();
         user.setId(1L);
 

@@ -1,10 +1,10 @@
 package pl.lucki.furniture_api.api.translation;
 
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -77,7 +77,7 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Domyślny lang=PL gdy nie podany")
         void defaultLangIsPL() throws Exception {
-            when(translationService.getByCategory(eq("BOARD_NAME"), eq("PL")))
+            when(translationService.getByCategory("BOARD_NAME", "PL"))
                     .thenReturn(Map.of());
 
             mockMvc.perform(get("/translation").param("category", "BOARD_NAME"))
@@ -89,13 +89,22 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Pusta mapa — zwraca 200 OK z pustym obiektem JSON")
         void emptyMap_returns200() throws Exception {
-            when(translationService.getByCategory(anyString(), anyString())).thenReturn(Map.of());
+            when(translationService.getByCategory("UNKNOWN_CATEGORY", "PL")).thenReturn(Map.of());
 
             mockMvc.perform(get("/translation")
                             .param("category", "UNKNOWN_CATEGORY")
                             .param("lang", "pl"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$").isMap());
+        }
+
+        @Test
+        @DisplayName("Brak category — zwraca 400 Bad Request")
+        void missingCategory_returns400() throws Exception {
+            mockMvc.perform(get("/translation").param("lang", "pl"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(translationService);
         }
     }
 
@@ -108,7 +117,7 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Wiele kategorii — 200 OK z połączoną mapą")
         void multipleCategories_returns200() throws Exception {
-            when(translationService.getByCategories(anyList(), eq("PL")))
+            when(translationService.getByCategories(eq(List.of("MATERIAL", "BOARD_NAME")), eq("PL")))
                     .thenReturn(Map.of(
                             "MATERIAL.CHIPBOARD", "Płyta wiórowa",
                             "BOARD_NAME.SIDE_NAME", "Bok"
@@ -125,7 +134,7 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Normalizuje lang do uppercase")
         void normalizesLangToUppercase() throws Exception {
-            when(translationService.getByCategories(anyList(), eq("EN"))).thenReturn(Map.of());
+            when(translationService.getByCategories(eq(List.of("MATERIAL")), eq("EN"))).thenReturn(Map.of());
 
             mockMvc.perform(get("/translation/batch")
                             .param("categories", "MATERIAL")
@@ -138,12 +147,21 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Domyślny lang=PL gdy nie podany")
         void defaultLangIsPL() throws Exception {
-            when(translationService.getByCategories(anyList(), eq("PL"))).thenReturn(Map.of());
+            when(translationService.getByCategories(eq(List.of("MATERIAL")), eq("PL"))).thenReturn(Map.of());
 
             mockMvc.perform(get("/translation/batch").param("categories", "MATERIAL"))
                     .andExpect(status().isOk());
 
             verify(translationService).getByCategories(List.of("MATERIAL"), "PL");
+        }
+
+        @Test
+        @DisplayName("Brak categories — zwraca 400 Bad Request")
+        void missingCategories_returns400() throws Exception {
+            mockMvc.perform(get("/translation/batch").param("lang", "pl"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(translationService);
         }
     }
 
@@ -212,6 +230,83 @@ class TranslationControllerTest {
                     .andExpect(status().isOk());
 
             verify(translationService).loadCache();
+        }
+    }
+
+    // ── POST /translation/upsert ──────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("POST /translation/upsert")
+    class UpsertTranslationsTests {
+
+        @Test
+        @DisplayName("Poprawne dane — 200 OK i upsert dla każdego wpisu")
+        void validRequest_returns200AndCallsUpsertPerEntry() throws Exception {
+            String body = """
+                    {
+                      "key": "BOARD_VARIANT.WHITE",
+                      "entries": [
+                        {"lang": "pl", "value": "Biały"},
+                        {"lang": "en", "value": "White"}
+                      ]
+                    }
+                    """;
+
+            mockMvc.perform(post("/translation/upsert")
+                            .contentType(APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isOk());
+
+            verify(translationService).upsert("BOARD_VARIANT.WHITE", "PL", "Biały");
+            verify(translationService).upsert("BOARD_VARIANT.WHITE", "EN", "White");
+        }
+
+        @Test
+        @DisplayName("Pusty key — 400 Bad Request")
+        void blankKey_returns400() throws Exception {
+            String body = """
+                    {
+                      "key": " ",
+                      "entries": [
+                        {"lang": "pl", "value": "Biały"}
+                      ]
+                    }
+                    """;
+
+            mockMvc.perform(post("/translation/upsert")
+                            .contentType(APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(translationService);
+        }
+
+        @Test
+        @DisplayName("Brak body — 400 Bad Request")
+        void missingBody_returns400() throws Exception {
+            mockMvc.perform(post("/translation/upsert")
+                            .contentType(APPLICATION_JSON))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(translationService);
+        }
+
+        @Test
+        @DisplayName("Puste entries — 200 OK i brak wywołań upsert")
+        void emptyEntries_returns200AndDoesNotCallUpsert() throws Exception {
+            String body = """
+                    {
+                      "key": "BOARD_VARIANT.WHITE",
+                      "entries": []
+                    }
+                    """;
+
+            mockMvc.perform(post("/translation/upsert")
+                            .contentType(APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isOk());
+
+            verifyNoInteractions(translationService);
         }
     }
 }

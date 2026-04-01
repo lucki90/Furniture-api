@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.UserSettingsRepository;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateUserSettingsRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 
@@ -28,6 +29,9 @@ class UserSettingsServiceTest {
 
     @Mock
     private UserSettingsRepository userSettingsRepository;
+
+    @Mock
+    private CurrentUserProvider currentUserProvider;
 
     @InjectMocks
     private UserSettingsService userSettingsService;
@@ -41,6 +45,8 @@ class UserSettingsServiceTest {
 
     @BeforeEach
     void setUp() {
+        when(currentUserProvider.getCurrentUserId()).thenReturn(USER_ID);
+
         existingEntity = UserSettingsEntity.builder()
                 .id(1L)
                 .userId(USER_ID)
