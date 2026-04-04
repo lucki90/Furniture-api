@@ -136,6 +136,60 @@ public class UserSettingsService {
         return toResponse(saved);
     }
 
+    // ── Logo firmy ────────────────────────────────────────────────────────────
+
+    /** Max allowed logo size in bytes (500 KB). */
+    private static final int MAX_LOGO_SIZE_BYTES = 512_000;
+
+    /**
+     * Saves a logo for the current user.
+     *
+     * @param bytes       raw image bytes (PNG or JPEG)
+     * @param contentType MIME type, must be "image/png" or "image/jpeg"
+     * @throws IllegalArgumentException if type is invalid or file exceeds 500 KB
+     */
+    @Transactional
+    public void uploadLogo(byte[] bytes, String contentType) {
+        if (!"image/png".equals(contentType) && !"image/jpeg".equals(contentType)) {
+            throw new IllegalArgumentException("Niedozwolony typ pliku. Akceptowane: PNG, JPEG.");
+        }
+        if (bytes.length > MAX_LOGO_SIZE_BYTES) {
+            throw new IllegalArgumentException("Logo jest za duże. Maksymalny rozmiar: 500 KB.");
+        }
+        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        entity.setCompanyLogo(bytes);
+        entity.setCompanyLogoContentType(contentType);
+        userSettingsRepository.save(entity);
+        log.info("Logo uploaded for userId={} ({} bytes, {})", currentUserProvider.getCurrentUserId(), bytes.length, contentType);
+    }
+
+    /**
+     * Removes the logo for the current user (sets both columns to null).
+     */
+    @Transactional
+    public void deleteLogo() {
+        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        entity.setCompanyLogo(null);
+        entity.setCompanyLogoContentType(null);
+        userSettingsRepository.save(entity);
+        log.info("Logo deleted for userId={}", currentUserProvider.getCurrentUserId());
+    }
+
+    /**
+     * Returns logo bytes + content-type for the current user, or null if no logo.
+     */
+    @Transactional(readOnly = true)
+    public LogoData getLogoData() {
+        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        if (entity.getCompanyLogo() == null || entity.getCompanyLogo().length == 0) {
+            return null;
+        }
+        return new LogoData(entity.getCompanyLogo(), entity.getCompanyLogoContentType());
+    }
+
+    /** Holds logo bytes with its MIME content type. */
+    public record LogoData(byte[] bytes, String contentType) {}
+
     // ── private helpers ──────────────────────────────────────────────────────
 
     private UserSettingsEntity findOrCreateSettings(Long userId) {

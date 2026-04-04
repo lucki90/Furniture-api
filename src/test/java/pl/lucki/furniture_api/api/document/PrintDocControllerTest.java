@@ -3,6 +3,8 @@ package pl.lucki.furniture_api.api.document;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -76,7 +78,7 @@ class PrintDocControllerTest {
         @Test
         @DisplayName("Zwraca 200 OK z danymi Excel")
         void returns200WithExcelBytes() throws Exception {
-            when(docService.generateExcel(anyList())).thenReturn(FAKE_EXCEL_BYTES);
+            when(docService.generateExcel(anyList(), anyString())).thenReturn(FAKE_EXCEL_BYTES);
 
             mockMvc.perform(post("/download/excel")
                             .contentType(MediaType.APPLICATION_JSON)
@@ -87,7 +89,7 @@ class PrintDocControllerTest {
         @Test
         @DisplayName("Content-Type = application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         void returnsExcelContentType() throws Exception {
-            when(docService.generateExcel(anyList())).thenReturn(FAKE_EXCEL_BYTES);
+            when(docService.generateExcel(anyList(), anyString())).thenReturn(FAKE_EXCEL_BYTES);
 
             mockMvc.perform(post("/download/excel")
                             .contentType(MediaType.APPLICATION_JSON)
@@ -100,7 +102,7 @@ class PrintDocControllerTest {
         @Test
         @DisplayName("Content-Disposition zawiera attachment i filename=szafka.xlsx")
         void hasCorrectContentDispositionHeader() throws Exception {
-            when(docService.generateExcel(anyList())).thenReturn(FAKE_EXCEL_BYTES);
+            when(docService.generateExcel(anyList(), anyString())).thenReturn(FAKE_EXCEL_BYTES);
 
             mockMvc.perform(post("/download/excel")
                             .contentType(MediaType.APPLICATION_JSON)
@@ -113,7 +115,7 @@ class PrintDocControllerTest {
         @Test
         @DisplayName("Zwraca niepuste bajty z serwisu")
         void returnsNonEmptyBytesFromService() throws Exception {
-            when(docService.generateExcel(anyList())).thenReturn(FAKE_EXCEL_BYTES);
+            when(docService.generateExcel(anyList(), anyString())).thenReturn(FAKE_EXCEL_BYTES);
 
             MvcResult result = mockMvc.perform(post("/download/excel")
                             .contentType(MediaType.APPLICATION_JSON)
@@ -127,20 +129,20 @@ class PrintDocControllerTest {
         @Test
         @DisplayName("Deleguje dane do serwisu")
         void delegatesToDocService() throws Exception {
-            when(docService.generateExcel(anyList())).thenReturn(FAKE_EXCEL_BYTES);
+            when(docService.generateExcel(anyList(), anyString())).thenReturn(FAKE_EXCEL_BYTES);
 
             mockMvc.perform(post("/download/excel")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(List.of(sampleRow(), sampleRow()))))
                     .andExpect(status().isOk());
 
-            verify(docService).generateExcel(anyList());
+            verify(docService).generateExcel(anyList(), anyString());
         }
 
         @Test
         @DisplayName("Lista wielu wierszy — 200 OK")
         void multipleRows_returns200() throws Exception {
-            when(docService.generateExcel(anyList())).thenReturn(FAKE_EXCEL_BYTES);
+            when(docService.generateExcel(anyList(), anyString())).thenReturn(FAKE_EXCEL_BYTES);
 
             List<ExcelRowRequest> rows = List.of(
                     sampleRow(),
@@ -154,6 +156,52 @@ class PrintDocControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(rows)))
                     .andExpect(status().isOk());
+        }
+    }
+
+    @Nested
+    @DisplayName("Accept-Language header routing")
+    class AcceptLanguageTests {
+
+        @Test
+        @DisplayName("Accept-Language: pl — przekazuje 'pl' do serwisu")
+        void plLanguage_passedToService() throws Exception {
+            when(docService.generateExcel(anyList(), eq("pl"))).thenReturn(FAKE_EXCEL_BYTES);
+
+            mockMvc.perform(post("/download/excel")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .header(HttpHeaders.ACCEPT_LANGUAGE, "pl")
+                            .content(objectMapper.writeValueAsString(List.of(sampleRow()))))
+                    .andExpect(status().isOk());
+
+            verify(docService).generateExcel(anyList(), eq("pl"));
+        }
+
+        @Test
+        @DisplayName("Accept-Language: en — przekazuje 'en' do serwisu")
+        void enLanguage_passedToService() throws Exception {
+            when(docService.generateExcel(anyList(), eq("en"))).thenReturn(FAKE_EXCEL_BYTES);
+
+            mockMvc.perform(post("/download/excel")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .header(HttpHeaders.ACCEPT_LANGUAGE, "en")
+                            .content(objectMapper.writeValueAsString(List.of(sampleRow()))))
+                    .andExpect(status().isOk());
+
+            verify(docService).generateExcel(anyList(), eq("en"));
+        }
+
+        @Test
+        @DisplayName("Brak Accept-Language — defaultuje do 'pl'")
+        void missingLang_defaultsToPl() throws Exception {
+            when(docService.generateExcel(anyList(), eq("pl"))).thenReturn(FAKE_EXCEL_BYTES);
+
+            mockMvc.perform(post("/download/excel")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(List.of(sampleRow()))))
+                    .andExpect(status().isOk());
+
+            verify(docService).generateExcel(anyList(), eq("pl"));
         }
     }
 }

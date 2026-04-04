@@ -200,6 +200,14 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "offer_validity_days", nullable = false)
     private Integer offerValidityDays = 14;
 
+    // ── Logo firmy (opcjonalne, max 500KB, PNG/JPEG) ──────────────────────────
+
+    @Column(name = "company_logo", columnDefinition = "BYTEA")
+    private byte[] companyLogo;
+
+    @Column(name = "company_logo_content_type", length = 50)
+    private String companyLogoContentType;
+
     @Override
     public final boolean equals(Object o) {
         if (this == o) {

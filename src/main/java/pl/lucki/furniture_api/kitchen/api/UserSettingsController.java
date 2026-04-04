@@ -1,20 +1,29 @@
 package pl.lucki.furniture_api.kitchen.api;
 
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateUserSettingsRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.SettingsOptionsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
+import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService.LogoData;
 
 /**
  * REST controller for user global settings.
@@ -63,5 +72,52 @@ public class UserSettingsController {
             @Valid @RequestBody UpdateUserSettingsRequest request) {
         log.info("Updating user settings: {}", request);
         return ResponseEntity.ok(userSettingsService.updateSettings(request));
+    }
+
+    // ── Logo firmy ─────────────────────────────────────────────────────────────
+
+    /**
+     * Uploads a company logo (PNG or JPEG, max 500 KB).
+     * Logo will appear in the PDF offer header.
+     */
+    @PostMapping("/logo")
+    public ResponseEntity<Void> uploadLogo(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        try {
+            userSettingsService.uploadLogo(file.getBytes(), file.getContentType());
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            log.warn("Logo upload rejected: {}", e.getMessage());
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            log.error("Logo upload failed", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /**
+     * Returns the current user's company logo, or 204 No Content if no logo is set.
+     */
+    @GetMapping("/logo")
+    public ResponseEntity<ByteArrayResource> getLogo() {
+        LogoData data = userSettingsService.getLogoData();
+        if (data == null) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(data.contentType()))
+                .header(HttpHeaders.CACHE_CONTROL, "no-cache")
+                .body(new ByteArrayResource(data.bytes()));
+    }
+
+    /**
+     * Removes the current user's company logo.
+     */
+    @DeleteMapping("/logo")
+    public ResponseEntity<Void> deleteLogo() {
+        userSettingsService.deleteLogo();
+        return ResponseEntity.ok().build();
     }
 }

@@ -146,6 +146,7 @@ public class ProjectPricingService {
                 .clientName(project.getClientName())
                 .clientPhone(project.getClientPhone())
                 .clientEmail(project.getClientEmail())
+                .companyLogoBytes(settings.getCompanyLogo())
                 .companyName(settings.getCompanyName())
                 .companyAddress(settings.getCompanyAddress())
                 .companyPhone(settings.getCompanyPhone())

@@ -5,6 +5,7 @@ import com.lowagie.text.DocumentException;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
+import com.lowagie.text.Image;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
@@ -198,12 +199,16 @@ public class OfferPdfService {
         leftCell.setBorder(Rectangle.NO_BORDER);
         leftCell.setPadding(0);
 
-        // TODO: logo rendering
-        // if (ctx.getCompanyLogoBytes() != null) {
-        //     Image logo = Image.getInstance(ctx.getCompanyLogoBytes());
-        //     logo.scaleToFit(120, 50);
-        //     leftCell.addElement(logo);
-        // }
+        if (ctx.getCompanyLogoBytes() != null && ctx.getCompanyLogoBytes().length > 0) {
+            try {
+                Image logo = Image.getInstance(ctx.getCompanyLogoBytes());
+                logo.scaleToFit(120, 50);
+                leftCell.addElement(logo);
+            } catch (Exception e) {
+                // Logo rendering failed (corrupted file?) — skip and continue with text
+                log.warn("Failed to render company logo in PDF: {}", e.getMessage());
+            }
+        }
 
         if (hasText(ctx.getCompanyName())) {
             leftCell.addElement(new Paragraph(ctx.getCompanyName(), f(14, Font.BOLD, C_BLACK)));

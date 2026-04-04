@@ -23,7 +23,8 @@ public class OfferContext {
     String clientEmail;
 
     // ── Company data (from user settings) ────────────────────────────────────
-    /** TODO: logoBytes — when logo upload is implemented in Settings (store as BLOB or file path) */
+    /** Raw bytes of the company logo (PNG/JPEG). Null if no logo configured. */
+    byte[] companyLogoBytes;
     String companyName;
     String companyAddress;
     String companyPhone;
