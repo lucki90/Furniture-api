@@ -15,7 +15,6 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
-import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -35,7 +34,7 @@ class HoodScreenCalculatorTest {
         return BoardCalculationContext.builder()
                 .cabinetRequest(request)
                 .resultBoardList(new ArrayList<>())
-                .componentList(new ArrayList<ComponentDto>())
+                .componentList(new ArrayList<>())
                 .priceCatalogFacade(mock(PriceCatalogFacade.class))
                 .boardCalculator(formula)
                 .componentCatalogService(mock(ComponentCatalogService.class))

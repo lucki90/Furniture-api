@@ -196,18 +196,27 @@ class KitchenServiceTest {
     @DisplayName("calculateLayout() — layout ściany kuchennej")
     class CalculateLayoutTests {
 
-        private KitchenLayout mockLayout(int wallLength, int usedWidth, boolean fits) {
+        private KitchenLayout mockLayout(int usedWidth, boolean fits) {
             KitchenWall wall = new KitchenWall();
-            wall.setLength(wallLength);
+            wall.setLength(3000);
             wall.setHeight(2600);
 
             KitchenLayout layout = new KitchenLayout();
             layout.setWall(wall);
             layout.setCabinets(new ArrayList<>());
             layout.setUsedWidth(usedWidth);
-            layout.setRemainingWidth(wallLength - usedWidth);
+            layout.setRemainingWidth(3000 - usedWidth);
             layout.setFits(fits);
             return layout;
+        }
+
+        private KitchenCabinetRequest cabinetReq(String id) {
+            KitchenCabinetRequest r = new KitchenCabinetRequest();
+            r.setCabinetId(id);
+            r.setKitchenCabinetType("BASE_ONE_DOOR");
+            r.setWidth(600);
+            r.setHeight(720);
+            return r;
         }
 
         private KitchenLayoutRequest layoutRequest(int wallLength, KitchenCabinetRequest... cabinets) {
@@ -221,22 +230,13 @@ class KitchenServiceTest {
             return req;
         }
 
-        private KitchenCabinetRequest cabinetReq(String id, int width, int height) {
-            KitchenCabinetRequest r = new KitchenCabinetRequest();
-            r.setCabinetId(id);
-            r.setKitchenCabinetType("BASE_ONE_DOOR");
-            r.setWidth(width);
-            r.setHeight(height);
-            return r;
-        }
-
         @Test
         @DisplayName("Deleguje do KitchenLayoutCalculator i mapuje wynik")
         void delegatesToCalculatorAndMapsResult() {
             when(kitchenLayoutCalculator.calculate(any(), anyList()))
-                    .thenReturn(mockLayout(3000, 1200, true));
+                    .thenReturn(mockLayout(1200, true));
 
-            KitchenLayoutRequest req = layoutRequest(3000, cabinetReq("A", 600, 720), cabinetReq("B", 600, 720));
+            KitchenLayoutRequest req = layoutRequest(3000, cabinetReq("A"), cabinetReq("B"));
             KitchenLayoutResponse response = kitchenService.calculateLayout(req);
 
             verify(kitchenLayoutCalculator).calculate(any(), anyList());
@@ -250,7 +250,7 @@ class KitchenServiceTest {
         @DisplayName("fits=false — przenosi do odpowiedzi")
         void fitsFalse_propagatesToResponse() {
             when(kitchenLayoutCalculator.calculate(any(), anyList()))
-                    .thenReturn(mockLayout(3000, 3500, false));
+                    .thenReturn(mockLayout(3500, false));
 
             KitchenLayoutResponse response = kitchenService.calculateLayout(layoutRequest(3000));
             assertThat(response.isFits()).isFalse();
@@ -261,7 +261,7 @@ class KitchenServiceTest {
         @DisplayName("Pusta lista szafek — deleguje z pustą listą placements")
         void emptyCabinets_calculatorCalledWithEmptyPlacements() {
             when(kitchenLayoutCalculator.calculate(any(), anyList()))
-                    .thenReturn(mockLayout(3000, 0, true));
+                    .thenReturn(mockLayout(0, true));
 
             KitchenLayoutResponse response = kitchenService.calculateLayout(layoutRequest(3000));
 
@@ -292,7 +292,7 @@ class KitchenServiceTest {
                     .thenReturn(layoutWithCabinet);
 
             KitchenLayoutResponse response = kitchenService.calculateLayout(
-                    layoutRequest(3000, cabinetReq("A", 600, 720)));
+                    layoutRequest(3000, cabinetReq("A")));
 
             assertThat(response.getCabinets()).hasSize(1);
             assertThat(response.getCabinets().get(0).getCabinetId()).isEqualTo("A");

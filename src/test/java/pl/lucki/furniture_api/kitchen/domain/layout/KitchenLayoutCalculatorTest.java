@@ -30,11 +30,11 @@ class KitchenLayoutCalculatorTest {
 
     // ─── helpers ────────────────────────────────────────────────────────────
 
-    private KitchenCabinetPlacement cabinet(String id, int width, int height) {
+    private KitchenCabinetPlacement cabinet(String id, int width) {
         KitchenCabinetPlacement p = new KitchenCabinetPlacement();
         p.setCabinetId(id);
         p.setWidth(width);
-        p.setHeight(height);
+        p.setHeight(720);
         return p;
     }
 
@@ -47,7 +47,7 @@ class KitchenLayoutCalculatorTest {
         @Test
         @DisplayName("Pierwsza szafka — x = 0")
         void firstCabinet_startsAtX0() {
-            KitchenCabinetPlacement c = cabinet("A", 600, 720);
+            KitchenCabinetPlacement c = cabinet("A", 600);
             calculator.calculate(wall3000, List.of(c));
             assertThat(c.getX()).isZero();
         }
@@ -55,9 +55,9 @@ class KitchenLayoutCalculatorTest {
         @Test
         @DisplayName("Trzy szafki — pozycje X akumulują się od lewej")
         void multipleCabinets_accumulateX() {
-            KitchenCabinetPlacement c1 = cabinet("A", 600, 720);
-            KitchenCabinetPlacement c2 = cabinet("B", 800, 720);
-            KitchenCabinetPlacement c3 = cabinet("C", 500, 720);
+            KitchenCabinetPlacement c1 = cabinet("A", 600);
+            KitchenCabinetPlacement c2 = cabinet("B", 800);
+            KitchenCabinetPlacement c3 = cabinet("C", 500);
             calculator.calculate(wall3000, List.of(c1, c2, c3));
 
             assertThat(c1.getX()).isZero();
@@ -68,8 +68,8 @@ class KitchenLayoutCalculatorTest {
         @Test
         @DisplayName("Wszystkie szafki — y zawsze = 0 (uproszczone)")
         void allCabinets_ySetToZero() {
-            KitchenCabinetPlacement c1 = cabinet("A", 600, 720);
-            KitchenCabinetPlacement c2 = cabinet("B", 600, 720);
+            KitchenCabinetPlacement c1 = cabinet("A", 600);
+            KitchenCabinetPlacement c2 = cabinet("B", 600);
             calculator.calculate(wall3000, List.of(c1, c2));
 
             assertThat(c1.getY()).isZero();
@@ -94,7 +94,7 @@ class KitchenLayoutCalculatorTest {
         @Test
         @DisplayName("Jedna szafka 600mm — usedWidth = 600")
         void singleCabinet_usedWidthEqualsWidth() {
-            KitchenLayout layout = calculator.calculate(wall3000, List.of(cabinet("A", 600, 720)));
+            KitchenLayout layout = calculator.calculate(wall3000, List.of(cabinet("A", 600)));
             assertThat(layout.getUsedWidth()).isEqualTo(600);
         }
 
@@ -102,14 +102,14 @@ class KitchenLayoutCalculatorTest {
         @DisplayName("Dwie szafki (600+800mm) — usedWidth = 1400")
         void multipleCabinets_usedWidthIsSum() {
             KitchenLayout layout = calculator.calculate(wall3000,
-                    List.of(cabinet("A", 600, 720), cabinet("B", 800, 720)));
+                    List.of(cabinet("A", 600), cabinet("B", 800)));
             assertThat(layout.getUsedWidth()).isEqualTo(1400);
         }
 
         @Test
         @DisplayName("Jedna szafka 600mm — remainingWidth = 2400")
         void singleCabinet_remainingWidthIsWallMinusUsed() {
-            KitchenLayout layout = calculator.calculate(wall3000, List.of(cabinet("A", 600, 720)));
+            KitchenLayout layout = calculator.calculate(wall3000, List.of(cabinet("A", 600)));
             assertThat(layout.getRemainingWidth()).isEqualTo(2400); // 3000-600
         }
 
@@ -131,7 +131,7 @@ class KitchenLayoutCalculatorTest {
         @Test
         @DisplayName("Szafki zajmują mniej niż długość ściany — fits=true")
         void cabinetsFit_fitsTrue() {
-            KitchenLayout layout = calculator.calculate(wall3000, List.of(cabinet("A", 600, 720)));
+            KitchenLayout layout = calculator.calculate(wall3000, List.of(cabinet("A", 600)));
             assertThat(layout.isFits()).isTrue();
         }
 
@@ -139,9 +139,9 @@ class KitchenLayoutCalculatorTest {
         @DisplayName("Dokładne wypełnienie ściany (3×1000mm / ściana 3000mm) — fits=true, remaining=0")
         void exactFit_fitsTrue_remaining0() {
             KitchenLayout layout = calculator.calculate(wall3000, List.of(
-                    cabinet("A", 1000, 720),
-                    cabinet("B", 1000, 720),
-                    cabinet("C", 1000, 720)
+                    cabinet("A", 1000),
+                    cabinet("B", 1000),
+                    cabinet("C", 1000)
             ));
             assertThat(layout.isFits()).isTrue();
             assertThat(layout.getRemainingWidth()).isZero();
@@ -151,10 +151,10 @@ class KitchenLayoutCalculatorTest {
         @DisplayName("Szafki przekraczają długość ściany (4×1000mm / ściana 3000mm) — fits=false")
         void cabinetsOverflow_fitsFalse() {
             KitchenLayout layout = calculator.calculate(wall3000, List.of(
-                    cabinet("A", 1000, 720),
-                    cabinet("B", 1000, 720),
-                    cabinet("C", 1000, 720),
-                    cabinet("D", 1000, 720)
+                    cabinet("A", 1000),
+                    cabinet("B", 1000),
+                    cabinet("C", 1000),
+                    cabinet("D", 1000)
             ));
             assertThat(layout.isFits()).isFalse();
             assertThat(layout.getRemainingWidth()).isEqualTo(-1000);
@@ -177,14 +177,14 @@ class KitchenLayoutCalculatorTest {
         @Test
         @DisplayName("Odpowiedź zawiera referencję do tej samej ściany co żądanie")
         void responseContainsSameWall() {
-            KitchenLayout layout = calculator.calculate(wall3000, List.of(cabinet("A", 600, 720)));
+            KitchenLayout layout = calculator.calculate(wall3000, List.of(cabinet("A", 600)));
             assertThat(layout.getWall()).isSameAs(wall3000);
         }
 
         @Test
         @DisplayName("Odpowiedź zawiera listę szafek z przypisanymi pozycjami")
         void responseContainsCabinetsWithPositions() {
-            KitchenCabinetPlacement c = cabinet("A", 600, 720);
+            KitchenCabinetPlacement c = cabinet("A", 600);
             KitchenLayout layout = calculator.calculate(wall3000, List.of(c));
             assertThat(layout.getCabinets()).containsExactly(c);
         }

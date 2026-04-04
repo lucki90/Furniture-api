@@ -75,15 +75,15 @@ class CountertopCalculationServiceTest {
     /**
      * Buduje słupek (TALL_CABINET) o podanej szerokości i pozycji.
      */
-    private ProjectCabinetRequest buildTallCabinet(String id, int posX, int widthMm) {
+    private ProjectCabinetRequest buildTallCabinet(String id) {
         return ProjectCabinetRequest.builder()
                 .cabinetId(id)
                 .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
                 .openingType(OpeningModelEnum.HANDLE)
                 .height(2160)
-                .width(widthMm)
+                .width(600)
                 .depth(560)
-                .positionX(posX)
+                .positionX(600)
                 .positionY(0)
                 .shelfQuantity(2)
                 .build();
@@ -202,7 +202,7 @@ class CountertopCalculationServiceTest {
             // Układ: [600mm szafka] [600mm słupek] [600mm szafka]
             List<ProjectCabinetRequest> cabs = new ArrayList<>();
             cabs.add(buildBaseCabinet("base-left", 0, 600, 560));
-            cabs.add(buildTallCabinet("tall-middle", 600, 600));
+            cabs.add(buildTallCabinet("tall-middle"));
             cabs.add(buildBaseCabinet("base-right", 1200, 600, 560));
 
             CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1800);
@@ -392,7 +392,7 @@ class CountertopCalculationServiceTest {
             // Słupek w środku → 2 segmenty
             List<ProjectCabinetRequest> cabs = new ArrayList<>();
             cabs.add(buildBaseCabinet("base-left", 0, 600, 560));
-            cabs.add(buildTallCabinet("tall-mid", 600, 600));
+            cabs.add(buildTallCabinet("tall-mid"));
             cabs.add(buildBaseCabinet("base-right", 1200, 600, 560));
 
             CountertopResponse resp = service.calculateCountertop(cabs, defaultRequest(), 1800);

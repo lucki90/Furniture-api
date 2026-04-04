@@ -34,7 +34,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange - needBacks = false
             // depth=560, VENEER=1
             // result = 560 - 1 = 559 (no front offset for internal cabinet)
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.sideDepth(request);
@@ -49,7 +49,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // baseDepth = 560 - 1 = 559
             // HDF_THICKNESS = 3
             // result = 559 - 3 = 556
-            CabinetRequest request = createRequest(720, 600, 560, true, false, false);
+            CabinetRequest request = createRequest(600, true, false, false);
 
             // Act
             int result = formula.sideDepth(request);
@@ -63,7 +63,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange - needBacks = true, backInGroove = true
             // When back is in groove, side depth is NOT reduced by HDF thickness
             // result = 560 - 1 = 559
-            CabinetRequest request = createRequest(720, 600, 560, true, true, false);
+            CabinetRequest request = createRequest(600, true, true, false);
 
             // Act
             int result = formula.sideDepth(request);
@@ -75,7 +75,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void sideDepth_withHangingOnRail_shouldNotSubtractHdfThickness() {
             // Arrange - needBacks = true, hangingOnRail = true
-            CabinetRequest request = createRequest(720, 600, 560, true, false, true);
+            CabinetRequest request = createRequest(600, true, false, true);
 
             // Act
             int result = formula.sideDepth(request);
@@ -93,7 +93,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange
             // depth=560, VENEER=1
             // result = 560 - 1 = 559
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.wreathDepth(request);
@@ -107,7 +107,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange
             // baseDepth = 559, HDF_THICKNESS = 3
             // result = 559 - 3 = 556
-            CabinetRequest request = createRequest(720, 600, 560, true, false, false);
+            CabinetRequest request = createRequest(600, true, false, false);
 
             // Act
             int result = formula.wreathDepth(request);
@@ -121,7 +121,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange
             // baseDepth = 559, HDF_GROOVE_DISTANCE = 20
             // result = 559 - 20 = 539
-            CabinetRequest request = createRequest(720, 600, 560, true, true, false);
+            CabinetRequest request = createRequest(600, true, true, false);
 
             // Act
             int result = formula.wreathDepth(request);
@@ -133,7 +133,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void wreathDepth_withHangingOnRail_shouldSubtractGrooveDistance() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, true, false, true);
+            CabinetRequest request = createRequest(600, true, false, true);
 
             // Act
             int result = formula.wreathDepth(request);
@@ -152,7 +152,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // wreathDepth = 556 (with backs, not in groove)
             // SHELF_CUTOUT_DEPTH = 2, frontThickness = 18, FRONT_SHIFT = 2
             // result = 556 - 2 - 18 - 2 = 534
-            CabinetRequest request = createRequest(720, 600, 560, true, false, false);
+            CabinetRequest request = createRequest(600, true, false, false);
 
             // Act
             int shelfDepth = formula.shelfDepth(request);
@@ -166,7 +166,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange
             // wreathDepth = 559 (without backs)
             // result = 559 - 2 - 18 - 2 = 537
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int shelfDepth = formula.shelfDepth(request);
@@ -184,7 +184,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange - veneersNumber = 0 (varnished front)
             // height=720, boardThickness=18, SPACE_BETWEEN_WREATH_AND_FRONT=3
             // result = 720 - (2 * 18) - (2 * 3) - 0 = 720 - 36 - 6 = 678
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.frontHeight(request, 0);
@@ -198,7 +198,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange - veneersNumber = 2
             // base = 678, veneerAdjustment = 2
             // result = 678 - 2 = 676
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.frontHeight(request, 2);
@@ -210,7 +210,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void frontHeight_comparedToStandard_shouldBeSmallerByTwoBoardThicknesses() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
             StandardCabinetTypeCalcFormula standardFormula = new StandardCabinetTypeCalcFormula();
 
             // Act
@@ -233,7 +233,7 @@ class InternalCabinetTypeCalcFormulaTest {
         })
         void singleFrontWidth_shouldIncludeBoardThicknessDeduction(int width, int veneers, int expected) {
             // Arrange
-            CabinetRequest request = createRequest(720, width, 560, false, false, false);
+            CabinetRequest request = createRequest(width, false, false, false);
 
             // Act
             int result = formula.singleFrontWidth(request, veneers);
@@ -245,7 +245,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void singleFrontWidth_comparedToStandard_shouldBeSmallerByTwoBoardThicknesses() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
             StandardCabinetTypeCalcFormula standardFormula = new StandardCabinetTypeCalcFormula();
 
             // Act
@@ -268,7 +268,7 @@ class InternalCabinetTypeCalcFormulaTest {
         })
         void doubleFrontWidth_shouldIncludeBoardThicknessDeduction(int width, int veneers, int expected) {
             // Arrange
-            CabinetRequest request = createRequest(720, width, 560, false, false, false);
+            CabinetRequest request = createRequest(width, false, false, false);
 
             // Act
             int result = formula.doubleFrontWidth(request, veneers);
@@ -287,7 +287,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // height=720, boardThickness=18, SPACE_BETWEEN_SIDE_AND_FRONT=2
             // (720 - (2*18) - (2*2) - 0*3) / 1 - veneerAdjustment
             // = (720 - 36 - 4) / 1 = 680
-            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 1);
+            CabinetRequest request = createRequestWithDrawers(1);
 
             // Act
             int result = formula.drawerXEqualsFrontHeight(request, 0);
@@ -301,7 +301,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // Arrange - 3 drawers
             // height=720, boardThickness=18, SPACE_BETWEEN_SIDE_AND_FRONT=2, SPACE_BETWEEN_TWO_DRAWERS=3
             // (720 - 36 - 4 - (2*3)) / 3 = (720 - 36 - 4 - 6) / 3 = 674 / 3 = 224
-            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 3);
+            CabinetRequest request = createRequestWithDrawers(3);
 
             // Act
             int result = formula.drawerXEqualsFrontHeight(request, 0);
@@ -316,7 +316,7 @@ class InternalCabinetTypeCalcFormulaTest {
             // base = (720 - 36 - 4 - 3) / 2 = 677/2 = 338
             // veneerAdjustment = 2 * 2 = 4
             // result = 338 - 4 = 334
-            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 2);
+            CabinetRequest request = createRequestWithDrawers(2);
 
             // Act
             int result = formula.drawerXEqualsFrontHeight(request, 2);
@@ -329,7 +329,7 @@ class InternalCabinetTypeCalcFormulaTest {
             //TODO przyjrzec sie temu testowi czy nie powinien zwracac wartosci 18 !
         void drawerXEqualsFrontHeight_comparedToStandard_shouldBeSmallerByTwoBoardThicknesses() {
             // Arrange
-            CabinetRequest request = createRequestWithDrawers(720, 600, 560, 2);
+            CabinetRequest request = createRequestWithDrawers(2);
             StandardCabinetTypeCalcFormula standardFormula = new StandardCabinetTypeCalcFormula();
 
             // Act
@@ -344,7 +344,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void drawerXEqualsFrontHeight_withNullDrawerRequest_shouldThrowException() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act & Assert
             assertThrows(BoardServiceException.class,
@@ -358,7 +358,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void internalWidth_shouldUseBaseImplementation() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.internalWidth(request);
@@ -370,7 +370,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void internalHeight_shouldUseBaseImplementation() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.internalHeight(request);
@@ -382,7 +382,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void sideHeight_shouldUseBaseImplementation() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.sideHeight(request);
@@ -394,7 +394,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void wreathWidth_shouldUseBaseImplementation() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.wreathWidth(request);
@@ -406,7 +406,7 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void shelfWidth_shouldUseBaseImplementation() {
             // Arrange
-            CabinetRequest request = createRequest(720, 600, 560, false, false, false);
+            CabinetRequest request = createRequest(600, false, false, false);
 
             // Act
             int result = formula.shelfWidth(request);
@@ -418,12 +418,12 @@ class InternalCabinetTypeCalcFormulaTest {
 
     // ==================== HELPER METHODS ====================
 
-    private CabinetRequest createRequest(int height, int width, int depth,
+    private CabinetRequest createRequest(int width,
             boolean needBacks, boolean backInGroove, boolean hangingOnRail) {
         return CabinetRequest.builder()
-                .height(height)
+                .height(720)
                 .width(width)
-                .depth(depth)
+                .depth(560)
                 .needBacks(needBacks)
                 .isBackInGroove(backInGroove)
                 .isHangingOnRail(hangingOnRail)
@@ -431,12 +431,11 @@ class InternalCabinetTypeCalcFormulaTest {
                 .build();
     }
 
-    private CabinetRequest createRequestWithDrawers(int height, int width, int depth,
-            int drawerQuantity) {
+    private CabinetRequest createRequestWithDrawers(int drawerQuantity) {
         return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
+                .height(720)
+                .width(600)
+                .depth(560)
                 .drawerRequest(DrawerRequest.builder()
                         .drawerQuantity(drawerQuantity)
                         .build())

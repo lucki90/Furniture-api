@@ -29,27 +29,4 @@ public final class TestMaterialRequestFactory {
                 .build();
     }
 
-    /**
-     * MaterialRequest with custom box and front colors (CHIPBOARD, 18mm).
-     */
-    public static MaterialRequest withColors(String boxColor, String frontColor) {
-        return MaterialRequest.builder()
-                .boxMaterial("CHIPBOARD")
-                .boxBoardThickness(18)
-                .boxColor(boxColor)
-                .frontMaterial("MDF")
-                .frontBoardThickness(18)
-                .frontColor(frontColor)
-                .build();
-    }
-
-    /**
-     * Minimal MaterialRequest — only board thicknesses set (for preparer tests that don't rely on material values).
-     */
-    public static MaterialRequest minimal() {
-        return MaterialRequest.builder()
-                .boxBoardThickness(18)
-                .frontBoardThickness(18)
-                .build();
-    }
 }

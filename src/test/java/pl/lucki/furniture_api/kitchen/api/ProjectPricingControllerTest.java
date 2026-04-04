@@ -22,7 +22,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -65,7 +64,6 @@ class ProjectPricingControllerTest {
     @Mock
     private CurrentUserProvider currentUserProvider;
 
-    @InjectMocks
     private KitchenController controller;
 
     private MockMvc mockMvc;
@@ -73,6 +71,13 @@ class ProjectPricingControllerTest {
 
     @BeforeEach
     void setUp() {
+        controller = new KitchenController(
+                kitchenService,
+                kitchenProjectService,
+                projectManagementService,
+                projectPricingService,
+                currentUserProvider
+        );
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         objectMapper = new ObjectMapper();
     }

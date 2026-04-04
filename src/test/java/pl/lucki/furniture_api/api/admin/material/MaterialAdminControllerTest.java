@@ -588,11 +588,11 @@ class MaterialAdminControllerTest {
     @DisplayName("POST /admin/materials/bulk-price-update")
     class BulkPriceUpdateTests {
 
-        private BulkPriceUpdateRequest requestWith(long id1, BigDecimal price1, long id2, BigDecimal price2) {
+        private BulkPriceUpdateRequest requestWith(BigDecimal price1, long id2, BigDecimal price2) {
             return BulkPriceUpdateRequest.builder()
                     .updates(List.of(
                             BulkPriceUpdateRequest.PriceUpdate.builder()
-                                    .priceEntryId(id1).newPrice(price1).build(),
+                                    .priceEntryId(100L).newPrice(price1).build(),
                             BulkPriceUpdateRequest.PriceUpdate.builder()
                                     .priceEntryId(id2).newPrice(price2).build()
                     ))
@@ -611,7 +611,7 @@ class MaterialAdminControllerTest {
             when(priceCatalogService.findEntity(200L)).thenReturn(Optional.of(p2));
             when(priceCatalogService.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-            BulkPriceUpdateRequest request = requestWith(100L, new BigDecimal("50.00"), 200L, new BigDecimal("55.00"));
+            BulkPriceUpdateRequest request = requestWith(new BigDecimal("50.00"), 200L, new BigDecimal("55.00"));
 
             mockMvc.perform(post("/admin/materials/bulk-price-update")
                             .contentType(MediaType.APPLICATION_JSON)
@@ -632,7 +632,7 @@ class MaterialAdminControllerTest {
             when(priceCatalogService.findEntity(999L)).thenReturn(Optional.empty()); // nie istnieje
             when(priceCatalogService.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-            BulkPriceUpdateRequest request = requestWith(100L, new BigDecimal("50.00"), 999L, new BigDecimal("99.00"));
+            BulkPriceUpdateRequest request = requestWith(new BigDecimal("50.00"), 999L, new BigDecimal("99.00"));
 
             mockMvc.perform(post("/admin/materials/bulk-price-update")
                             .contentType(MediaType.APPLICATION_JSON)

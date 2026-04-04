@@ -35,7 +35,6 @@ import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
@@ -48,8 +47,6 @@ import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 @DisplayName("AloneStandingCabinetService")
 class AloneStandingCabinetServiceTest {
 
-    @Mock
-    private PriceCatalogFacade priceCatalogFacade;
     @Mock
     private BoardService boardService;
     @Mock
@@ -101,10 +98,10 @@ class AloneStandingCabinetServiceTest {
         return b;
     }
 
-    private StandardComponentDto componentWithPrice(String category, BigDecimal totalPrice) {
+    private StandardComponentDto componentWithPrice(BigDecimal totalPrice) {
         StandardComponentDto c = StandardComponentDto.builder()
-                .category(category)
-                .model("model-" + category)
+                .category("HINGE")
+                .model("model-HINGE")
                 .build();
         c.setTotalPrice(totalPrice);
         return c;
@@ -134,23 +131,19 @@ class AloneStandingCabinetServiceTest {
     @DisplayName("calculate(CabinetRequest) — pojedyncza szafka")
     class SingleCalculateTests {
 
-        private Set<BoardDto> boardSet;
-        private Set<ComponentDto> componentSet;
-        private Set<JobDto> jobSet;
-
         @BeforeEach
         void setUpSingleMocks() {
             BoardDto board = boardWithPrice(new BigDecimal("100.00"));
-            boardSet = new TreeSet<>(Set.of(board));
+            Set<BoardDto> boardSet = new TreeSet<>(Set.of(board));
 
-            StandardComponentDto component = componentWithPrice("HINGE", new BigDecimal("30.00"));
+            StandardComponentDto component = componentWithPrice(new BigDecimal("30.00"));
             SheetWasteDto waste = wasteWithPrice(new BigDecimal("10.00"));
-            componentSet = new TreeSet<>();
+            Set<ComponentDto> componentSet = new TreeSet<>();
             componentSet.add(component);
             componentSet.add(waste);
 
             MillingDto job = jobWithPrice(new BigDecimal("20.00"));
-            jobSet = new TreeSet<>(Set.of(job));
+            Set<JobDto> jobSet = new TreeSet<>(Set.of(job));
 
             when(boardService.getAllBoards(any(), any(), any())).thenReturn(boardSet);
             when(componentService.getAllComponents(any(), any(), any(), any())).thenReturn(componentSet);

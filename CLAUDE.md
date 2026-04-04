@@ -41,10 +41,21 @@ Preferencje:
 - Utrzymuj nazwy testow opisowe i spojne.
 - Helpery testowe trzymaj lokalnie w klasie, jesli nie sa wspoldzielone.
 
+## Ostrzezenia IDE - prewencja (wymagane)
+1. **Brak martwego kodu testowego**: usuwaj nieuzywane metody helper, nieuzywane pola i nieuzywane importy.
+2. **Helpery bez stalych parametrow**: jesli parametr helpera zawsze ma jedna wartosc, usun go z sygnatury i ustaw wartosc stale wewnatrz helpera.
+3. **Mocki musza byc realnie uzyte**: jesli pole `@Mock` sluzy tylko do konstruktora kontrolera, tworz kontroler jawnie w `setUp()` zamiast polegac na `@InjectMocks`.
+4. **Diamond operator**: preferuj `new ArrayList<>()` zamiast jawnych argumentow typu (`new ArrayList<Foo>()`).
+5. **Stale dane testowe**: parametry typu `id`, `height`, `width` przekazuj do helperow tylko gdy sa rzeczywiscie zmienne miedzy testami.
+6. **Spojnosc fabryk testowych**: trzymaj tylko helpery faktycznie wykorzystywane; usuwaj publiczne utility, ktore nie maja call-site.
+
 ## Checklist przed commitem (testy)
 - [ ] Brak zduplikowanych testow, ktore mozna sparametryzowac.
 - [ ] Brak recznego porownywania `hashCode()`.
 - [ ] Brak wielu oddzielnych `assertThat` na tym samym obiekcie bez potrzeby.
 - [ ] Brak deprecated API w testach.
+- [ ] Brak warningow "method/field is never used" w zmienianych klasach testowych.
+- [ ] Brak warningow "Value of parameter is always ..." w helperach testowych.
+- [ ] Brak warningow dot. jawnych argumentow typu, gdy mozliwy jest `<>`.
+- [ ] Brak nieuzywanych importow po refaktoryzacji.
 - [ ] Testy lokalnie przechodza.
-

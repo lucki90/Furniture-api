@@ -57,20 +57,4 @@ public final class TestCabinetRequestFactory {
                 .materialRequest(TestMaterialRequestFactory.defaults())
                 .build();
     }
-
-    /**
-     * BASE cabinet with custom dimensions and explicit needBacks/backInGroove flags. Suitable for CalcFormula tests
-     * that need precise control over these options.
-     */
-    public static CabinetRequest withFlags(int height, int width, int depth,
-            boolean needBacks, boolean backInGroove) {
-        return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
-                .needBacks(needBacks)
-                .isBackInGroove(backInGroove)
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
-    }
 }

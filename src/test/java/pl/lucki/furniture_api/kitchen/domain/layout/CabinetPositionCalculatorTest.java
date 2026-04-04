@@ -40,12 +40,12 @@ class CabinetPositionCalculatorTest {
                 .build();
     }
 
-    private ProjectCabinetRequest tallCabinet(int height) {
+    private ProjectCabinetRequest tallCabinet() {
         return ProjectCabinetRequest.builder()
                 .cabinetId("tall-1")
                 .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
                 .openingType(OpeningModelEnum.HANDLE)
-                .height(height)
+                .height(2400)
                 .width(600)
                 .depth(560)
                 .build();
@@ -96,7 +96,7 @@ class CabinetPositionCalculatorTest {
         @Test
         @DisplayName("TALL_CABINET — positionY = plinthHeightMm")
         void tallCabinet_returnsPlinthHeight() {
-            ProjectCabinetRequest cabinet = tallCabinet(2400);
+            ProjectCabinetRequest cabinet = tallCabinet();
             int result = calculator.calculatePositionY(cabinet, 2400, 100, 38, 100, 720);
             assertThat(result).isEqualTo(100);
         }

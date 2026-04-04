@@ -24,7 +24,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -61,7 +60,6 @@ class PriceAdminControllerTest {
     @Mock
     private UserBoardPriceService boardPriceService;
 
-    @InjectMocks
     private PriceAdminController controller;
 
     private MockMvc mockMvc;
@@ -69,6 +67,7 @@ class PriceAdminControllerTest {
 
     @BeforeEach
     void setUp() {
+        controller = new PriceAdminController(priceCatalogService, scrapingFacade, historyService, boardPriceService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
                 .build();

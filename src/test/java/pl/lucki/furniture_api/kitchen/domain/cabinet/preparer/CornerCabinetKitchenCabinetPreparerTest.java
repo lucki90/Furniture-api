@@ -25,11 +25,11 @@ class CornerCabinetKitchenCabinetPreparerTest {
         preparer = new CornerCabinetKitchenCabinetPreparer();
     }
 
-    private CabinetRequest createTypeABaseRequest(int widthA, int widthB,
+    private CabinetRequest createTypeABaseRequest(int widthA,
             CornerMechanismTypeEnum mechanism, Integer shelfQty, CornerOpeningTypeEnum openingType) {
         CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
                 .widthA(widthA)
-                .widthB(widthB)
+                .widthB(900)
                 .mechanism(mechanism)
                 .shelfQuantity(shelfQty)
                 .upperCabinet(false)
@@ -44,11 +44,11 @@ class CornerCabinetKitchenCabinetPreparerTest {
                 .build();
     }
 
-    private CabinetRequest createTypeAUpperRequest(int widthA, int widthB,
+    private CabinetRequest createTypeAUpperRequest(
             CornerMechanismTypeEnum mechanism, Integer shelfQty) {
         CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
-                .widthA(widthA)
-                .widthB(widthB)
+                .widthA(700)
+                .widthB(700)
                 .mechanism(mechanism)
                 .shelfQuantity(shelfQty)
                 .upperCabinet(true)
@@ -62,10 +62,10 @@ class CornerCabinetKitchenCabinetPreparerTest {
                 .build();
     }
 
-    private CabinetRequest createTypeBRequest(int widthA, CornerMechanismTypeEnum mechanism,
+    private CabinetRequest createTypeBRequest(CornerMechanismTypeEnum mechanism,
             Integer shelfQty, Integer frontUchylnyWidthMm) {
         CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
-                .widthA(widthA)
+                .widthA(1000)
                 .mechanism(mechanism)
                 .shelfQuantity(shelfQty)
                 .frontUchylnyWidthMm(frontUchylnyWidthMm)
@@ -149,7 +149,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set CabinetType to CORNER for Type A base")
         void shouldSetCabinetTypeToCorner() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -160,7 +160,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set depth to 560mm for Type A base")
         void shouldSetDepthTo560ForTypeABase() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -171,7 +171,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set coveredWithCounterTop to true for base cabinet")
         void shouldSetCoveredWithCounterTopTrue() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -182,7 +182,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set standingOnFeet to true for base cabinet")
         void shouldSetStandingOnFeetTrue() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -193,7 +193,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set hanging to false for base cabinet")
         void shouldSetHangingFalse() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -204,7 +204,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set width from widthA")
         void shouldSetWidthFromWidthA() {
             CabinetRequest request = createTypeABaseRequest(
-                    950, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    950, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -220,7 +220,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set TWO_DOORS front when openingType is TWO_DOORS")
         void shouldSetTwoDoorsForTwoDoorsOpening() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2,
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2,
                     CornerOpeningTypeEnum.TWO_DOORS);
 
             CabinetRequest result = preparer.prepare(request);
@@ -232,7 +232,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set TWO_DOORS front by default when openingType is null")
         void shouldSetTwoDoorsWhenOpeningTypeIsNull() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -243,7 +243,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set CORNER_BIFOLD front when openingType is BIFOLD")
         void shouldSetCornerBifoldForBifoldOpening() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2,
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2,
                     CornerOpeningTypeEnum.BIFOLD);
 
             CabinetRequest result = preparer.prepare(request);
@@ -260,7 +260,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should use provided shelf quantity for FIXED_SHELVES")
         void shouldUseProvidedShelfQuantityForFixedShelves() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 3, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 3, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -271,7 +271,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should default to 2 shelves for FIXED_SHELVES when quantity is null")
         void shouldDefaultTo2ShelvesForFixedShelves() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, null, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, null, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -282,7 +282,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set 0 shelves for CAROUSEL_270 (mechanism provides storage)")
         void shouldSetZeroShelvesForCarousel270() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.CAROUSEL_270, null, null);
+                    900, CornerMechanismTypeEnum.CAROUSEL_270, null, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -293,7 +293,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set 0 shelves for CAROUSEL_360")
         void shouldSetZeroShelvesForCarousel360() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.CAROUSEL_360, null, null);
+                    900, CornerMechanismTypeEnum.CAROUSEL_360, null, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -304,7 +304,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set 0 shelves for NONE mechanism")
         void shouldSetZeroShelvesForNone() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.NONE, null, null);
+                    900, CornerMechanismTypeEnum.NONE, null, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -322,7 +322,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set CabinetType to CORNER for Type A upper")
         void shouldSetCabinetTypeToCornerForUpper() {
             CabinetRequest request = createTypeAUpperRequest(
-                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+                    CornerMechanismTypeEnum.FIXED_SHELVES, 2);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -333,7 +333,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set hanging to true for upper cabinet")
         void shouldSetHangingTrueForUpper() {
             CabinetRequest request = createTypeAUpperRequest(
-                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+                    CornerMechanismTypeEnum.FIXED_SHELVES, 2);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -344,7 +344,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set hangingOnRail to true for upper cabinet")
         void shouldSetHangingOnRailTrueForUpper() {
             CabinetRequest request = createTypeAUpperRequest(
-                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+                    CornerMechanismTypeEnum.FIXED_SHELVES, 2);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -355,7 +355,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should always set TWO_DOORS front for upper cabinet (no bifold)")
         void shouldAlwaysSetTwoDoorsForUpper() {
             CabinetRequest request = createTypeAUpperRequest(
-                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+                    CornerMechanismTypeEnum.FIXED_SHELVES, 2);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -366,7 +366,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should fallback to FIXED_SHELVES when mechanism not allowed for upper")
         void shouldFallbackToFixedShelvesForUpperWhenMechanismNotAllowed() {
             CabinetRequest request = createTypeAUpperRequest(
-                    700, 700, CornerMechanismTypeEnum.CAROUSEL_270, 0);
+                    CornerMechanismTypeEnum.CAROUSEL_270, 0);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -378,7 +378,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set coveredWithCounterTop to false for upper cabinet")
         void shouldSetCoveredWithCounterTopFalseForUpper() {
             CabinetRequest request = createTypeAUpperRequest(
-                    700, 700, CornerMechanismTypeEnum.FIXED_SHELVES, 2);
+                    CornerMechanismTypeEnum.FIXED_SHELVES, 2);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -396,7 +396,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set CabinetType to CORNER_BLIND for BLIND_CORNER")
         void shouldSetCabinetTypeToCornerBlindForBlindCorner() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+                    CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -407,7 +407,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set CabinetType to CORNER_BLIND for MAGIC_CORNER")
         void shouldSetCabinetTypeToCornerBlindForMagicCorner() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.MAGIC_CORNER, null, 500);
+                    CornerMechanismTypeEnum.MAGIC_CORNER, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -418,7 +418,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set CabinetType to CORNER_BLIND for LE_MANS")
         void shouldSetCabinetTypeToCornerBlindForLeMans() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.LE_MANS, null, 500);
+                    CornerMechanismTypeEnum.LE_MANS, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -429,7 +429,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set FrontType to CORNER_BLIND for Type B")
         void shouldSetFrontTypeToCornerBlind() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+                    CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -440,7 +440,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set depth to 510mm for Type B")
         void shouldSetDepthTo510ForTypeB() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+                    CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -451,7 +451,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set coveredWithCounterTop to true for Type B base")
         void shouldSetCoveredWithCounterTopTrueForTypeB() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+                    CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -462,7 +462,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should default frontUchylnyWidthMm to 500 when not set")
         void shouldDefaultFrontUchylnyWidthMmTo500() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 1, null);
+                    CornerMechanismTypeEnum.BLIND_CORNER, 1, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -473,7 +473,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set 0 shelves for MAGIC_CORNER")
         void shouldSetZeroShelvesForMagicCorner() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.MAGIC_CORNER, null, 500);
+                    CornerMechanismTypeEnum.MAGIC_CORNER, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -484,7 +484,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set 0 shelves for LE_MANS")
         void shouldSetZeroShelvesForLeMans() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.LE_MANS, null, 500);
+                    CornerMechanismTypeEnum.LE_MANS, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -495,7 +495,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should use provided shelf quantity for BLIND_CORNER")
         void shouldUseProvidedShelfQuantityForBlindCorner() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.BLIND_CORNER, 2, 500);
+                    CornerMechanismTypeEnum.BLIND_CORNER, 2, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -506,7 +506,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should default to 0 shelves for BLIND_CORNER when quantity is null")
         void shouldDefaultToZeroShelvesForBlindCornerWhenNull() {
             CabinetRequest request = createTypeBRequest(
-                    1000, CornerMechanismTypeEnum.BLIND_CORNER, null, 500);
+                    CornerMechanismTypeEnum.BLIND_CORNER, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -524,7 +524,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set box material to CHIPBOARD")
         void shouldSetBoxMaterialToChipboard() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -536,7 +536,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set box board thickness to 18mm")
         void shouldSetBoxBoardThicknessTo18() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -547,7 +547,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set front board thickness to 18mm")
         void shouldSetFrontBoardThicknessTo18() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -565,7 +565,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set needBacks to true")
         void shouldSetNeedBacksToTrue() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -576,7 +576,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set backInGroove to false")
         void shouldSetBackInGrooveFalse() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -587,7 +587,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should set frontExtended to false")
         void shouldSetFrontExtendedFalse() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -598,7 +598,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should clear drawerRequest")
         void shouldClearDrawerRequest() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -609,7 +609,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should clear segments")
         void shouldClearSegments() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -620,7 +620,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should return the same request object")
         void shouldReturnSameRequestObject() {
             CabinetRequest request = createTypeABaseRequest(
-                    900, 900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
+                    900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 

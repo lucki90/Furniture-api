@@ -21,7 +21,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -74,7 +73,6 @@ class KitchenProjectControllerTest {
     @Mock
     private CurrentUserProvider currentUserProvider;
 
-    @InjectMocks
     private KitchenController kitchenController;
 
     private static final String BASE_URL = "/kitchen/projects";
@@ -89,6 +87,14 @@ class KitchenProjectControllerTest {
     @BeforeEach
     void setUp() {
         org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(USER_ID);
+
+        kitchenController = new KitchenController(
+                kitchenService,
+                kitchenProjectService,
+                projectManagementService,
+                projectPricingService,
+                currentUserProvider
+        );
 
         objectMapper = new ObjectMapper();
         objectMapper.findAndRegisterModules(); // For Java 8 date/time support
@@ -273,19 +279,19 @@ class KitchenProjectControllerTest {
                 .wallType(WallTypeEnum.MAIN)
                 .widthMm(3000)
                 .heightMm(2400)
-                .cabinets(List.of(createValidCabinetRequest("cab1", 0)))
+                .cabinets(List.of(createValidCabinetRequest()))
                 .build();
     }
 
-    private ProjectCabinetRequest createValidCabinetRequest(String cabinetId, int positionX) {
+    private ProjectCabinetRequest createValidCabinetRequest() {
         return ProjectCabinetRequest.builder()
-                .cabinetId(cabinetId)
+                .cabinetId("cab1")
                 .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
                 .openingType(OpeningModelEnum.HANDLE)
                 .height(720)
                 .width(600)
                 .depth(560)
-                .positionX(positionX)
+                .positionX(0)
                 .positionY(0)
                 .shelfQuantity(1)
                 .varnishedFront(false)

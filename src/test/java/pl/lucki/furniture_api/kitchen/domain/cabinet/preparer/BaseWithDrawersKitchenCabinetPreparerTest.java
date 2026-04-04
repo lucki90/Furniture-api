@@ -35,10 +35,10 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
                 .build();
     }
 
-    private CabinetRequest createInputRequestWithDrawer(int height, int drawerQuantity, DrawerModelEnum model) {
+    private CabinetRequest createInputRequestWithDrawer(int drawerQuantity, DrawerModelEnum model) {
         return CabinetRequest.builder()
                 .width(450)
-                .height(height)
+                .height(720)
                 .depth(530)
                 .materialRequest(MaterialRequest.builder().build())
                 .drawerRequest(DrawerRequest.builder()
@@ -189,7 +189,7 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve existing drawer quantity when specified")
         void shouldPreserveExistingDrawerQuantity() {
-            CabinetRequest request = createInputRequestWithDrawer(720, 5, DrawerModelEnum.SEVROLL_BALL);
+            CabinetRequest request = createInputRequestWithDrawer(5, DrawerModelEnum.SEVROLL_BALL);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -199,7 +199,7 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve existing drawer model when specified")
         void shouldPreserveExistingDrawerModel() {
-            CabinetRequest request = createInputRequestWithDrawer(720, 4, DrawerModelEnum.SEVROLL_BALL);
+            CabinetRequest request = createInputRequestWithDrawer(4, DrawerModelEnum.SEVROLL_BALL);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -210,7 +210,7 @@ class BaseWithDrawersKitchenCabinetPreparerTest {
         @Test
         @DisplayName("Should preserve drawer base HDF setting")
         void shouldPreserveDrawerBaseHdf() {
-            CabinetRequest request = createInputRequestWithDrawer(720, 3, DrawerModelEnum.ANTARO_TANDEMBOX);
+            CabinetRequest request = createInputRequestWithDrawer(3, DrawerModelEnum.ANTARO_TANDEMBOX);
 
             CabinetRequest result = preparer.prepare(request);
 

@@ -68,44 +68,34 @@ class EnclosureCalculationServiceTest {
     /**
      * Buduje minimalny ProjectCabinetRequest (szafka wisząca).
      */
-    private ProjectCabinetRequest buildUpperCabinet(
-            String id,
-            int height,
-            EnclosureConfig left,
-            EnclosureConfig right,
-            Integer distOverride) {
+    private ProjectCabinetRequest buildUpperCabinet(EnclosureConfig left) {
         return ProjectCabinetRequest.builder()
-                .cabinetId(id)
+                .cabinetId("cab1")
                 .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
                 .openingType(OpeningModelEnum.HANDLE)
-                .height(height)
+                .height(720)
                 .width(600)
                 .depth(300)
                 .leftEnclosure(left)
-                .rightEnclosure(right)
-                .distanceFromWallMm(distOverride)
+                .rightEnclosure(null)
+                .distanceFromWallMm(null)
                 .build();
     }
 
     /**
      * Buduje minimalny ProjectCabinetRequest (słupek TALL_CABINET).
      */
-    private ProjectCabinetRequest buildTallCabinet(
-            String id,
-            int height,
-            EnclosureConfig left,
-            EnclosureConfig right,
-            Integer distOverride) {
+    private ProjectCabinetRequest buildTallCabinet(EnclosureConfig left) {
         return ProjectCabinetRequest.builder()
-                .cabinetId(id)
+                .cabinetId("cab1")
                 .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
                 .openingType(OpeningModelEnum.HANDLE)
-                .height(height)
+                .height(2100)
                 .width(600)
                 .depth(560)
                 .leftEnclosure(left)
-                .rightEnclosure(right)
-                .distanceFromWallMm(distOverride)
+                .rightEnclosure(null)
+                .distanceFromWallMm(null)
                 .build();
     }
 
@@ -388,10 +378,8 @@ class EnclosureCalculationServiceTest {
         @Test
         @DisplayName("Upper cabinet: should add 1 perpendicular closing board")
         void upperCabinet_onePerpBoard() {
-            ProjectCabinetRequest cabinet = buildUpperCabinet("cab1", 720,
-                    enclosure(EnclosureType.PARALLEL_FILLER_STRIP, false),
-                    null,
-                    null);
+            ProjectCabinetRequest cabinet = buildUpperCabinet(
+                    enclosure(EnclosureType.PARALLEL_FILLER_STRIP, false));
 
             EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), defaultSettings()).get(0);
 
@@ -404,10 +392,8 @@ class EnclosureCalculationServiceTest {
         @Test
         @DisplayName("Tall cabinet: should add 2 perpendicular closing boards")
         void tallCabinet_twoPerpBoards() {
-            ProjectCabinetRequest cabinet = buildTallCabinet("cab1", 2100,
-                    enclosure(EnclosureType.PARALLEL_FILLER_STRIP, false),
-                    null,
-                    null);
+            ProjectCabinetRequest cabinet = buildTallCabinet(
+                    enclosure(EnclosureType.PARALLEL_FILLER_STRIP, false));
 
             EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), defaultSettings()).get(0);
 
@@ -486,10 +472,8 @@ class EnclosureCalculationServiceTest {
         void sideWithPlinth_upperCabinet_oneBoardNoPlinth() {
             // corpusH=720, frontGap=2 → H = 720 - 2 = 718
             // Wzór: frontHeight + SPACE_BETWEEN_WREATH_AND_FRONT = (corpusH-2*gap) + gap = corpusH - gap
-            ProjectCabinetRequest cabinet = buildUpperCabinet("cab1", 720,
-                    enclosure(EnclosureType.SIDE_PLATE_WITH_PLINTH, false),
-                    null,
-                    null);
+            ProjectCabinetRequest cabinet = buildUpperCabinet(
+                    enclosure(EnclosureType.SIDE_PLATE_WITH_PLINTH, false));
 
             EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), defaultSettings()).get(0);
 
@@ -517,10 +501,8 @@ class EnclosureCalculationServiceTest {
         @DisplayName("SIDE_PLATE_TO_FLOOR for upper: 1 board 'Płyta boczna do sufitu', H = corpusH - frontGap + upperFillerH")
         void sideToFloor_upperCabinet_toCeiling() {
             // corpusH=720, frontGap=2, upperFillerH=100 → H = 720 - 2 + 100 = 818
-            ProjectCabinetRequest cabinet = buildUpperCabinet("cab1", 720,
-                    enclosure(EnclosureType.SIDE_PLATE_TO_FLOOR, false),
-                    null,
-                    null);
+            ProjectCabinetRequest cabinet = buildUpperCabinet(
+                    enclosure(EnclosureType.SIDE_PLATE_TO_FLOOR, false));
 
             EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), defaultSettings()).get(0);
 
