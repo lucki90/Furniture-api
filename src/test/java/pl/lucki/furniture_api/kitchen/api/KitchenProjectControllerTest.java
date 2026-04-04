@@ -73,8 +73,6 @@ class KitchenProjectControllerTest {
     @Mock
     private CurrentUserProvider currentUserProvider;
 
-    private KitchenController kitchenController;
-
     private static final String BASE_URL = "/kitchen/projects";
     private static final Long USER_ID = 1L;
     private static final Long PROJECT_ID = 100L;
@@ -88,7 +86,7 @@ class KitchenProjectControllerTest {
     void setUp() {
         org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(USER_ID);
 
-        kitchenController = new KitchenController(
+        KitchenController kitchenController = new KitchenController(
                 kitchenService,
                 kitchenProjectService,
                 projectManagementService,
