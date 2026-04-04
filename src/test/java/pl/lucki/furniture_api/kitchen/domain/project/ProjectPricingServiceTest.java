@@ -1,5 +1,12 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import java.math.BigDecimal;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,22 +17,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
-import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import org.mockito.junit.jupiter.MockitoSettings;
-import org.mockito.quality.Strictness;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
 @ExtendWith(MockitoExtension.class)

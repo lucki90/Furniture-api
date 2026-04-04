@@ -60,29 +60,12 @@ class UpperTwoDoorsKitchenCabinetValidatorTest {
             assertThatCode(() -> validator.validate(req, new ArrayList<>())).doesNotThrowAnyException();
         }
 
-        @Test
-        @DisplayName("Should fail for width below 400 (two doors require min 400mm)")
-        void shouldFailForWidthBelowMin() {
+        @ParameterizedTest
+        @ValueSource(ints = {399, 901, 200})
+        @DisplayName("Should fail for invalid widths")
+        void shouldFailForInvalidWidths(int width) {
             CabinetRequest req = createValidRequest();
-            req.setWidth(399);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
-                    .isInstanceOf(KitchenServiceValidationException.class);
-        }
-
-        @Test
-        @DisplayName("Should fail for width above 900")
-        void shouldFailForWidthAboveMax() {
-            CabinetRequest req = createValidRequest();
-            req.setWidth(901);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
-                    .isInstanceOf(KitchenServiceValidationException.class);
-        }
-
-        @Test
-        @DisplayName("Should reject width 200 (valid for one-door, invalid for two-door)")
-        void shouldRejectWidthValidForOneDoorOnly() {
-            CabinetRequest req = createValidRequest();
-            req.setWidth(200);
+            req.setWidth(width);
             assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }

@@ -60,48 +60,6 @@ class UserSettingsControllerTest {
                 .build();
     }
 
-    /**
-     * Helper: creates a fully-populated valid request with default values.
-     * All @NotNull fields are set — avoids 400 due to missing fields in tests.
-     */
-    private UpdateUserSettingsRequest validRequest() {
-        return UpdateUserSettingsRequest.builder()
-                .defaultPlinthHeightMm(100)
-                .defaultCountertopThicknessMm(38)
-                .defaultUpperFillerHeightMm(100)
-                .defaultDistanceFromWallMm(560)
-                .defaultPlinthSetbackMm(60)
-                .defaultFillerWidthMm(50)
-                .defaultFrontGapMm(2)
-                .defaultSupportHeightReductionMm(30)
-                .defaultSupportWidthReductionMm(50)
-                // Techniczne wymiary szafek — wartości domyślne
-                .hdfThicknessMm(3)
-                .hdfGrooveDistanceMm(20)
-                .hdfGrooveDepthMm(10)
-                .hdfBorderDistanceMm(5)
-                .frontShiftMm(2)
-                .extendedFrontMm(23)
-                .veneerMm(1)
-                .spaceBetweenSideAndFrontMm(2)
-                .spaceBetweenWreathAndFrontMm(3)
-                .verticallySpaceBetweenTwoFrontsMm(4)
-                .horizontallySpaceBetweenTwoFrontsMm(3)
-                .shelfCutoutWidthMm(1)
-                .shelfCutoutDepthMm(2)
-                .ballSlideSevrollDrawerThicknessMm(18)
-                .wasteChipboardEnabled(true)
-                .wasteHdfEnabled(false)
-                .wasteMdfEnabled(false)
-                .grainContinuityEnabled(false)
-                .markupMaterialsPct(java.math.BigDecimal.ZERO)
-                .markupComponentsPct(java.math.BigDecimal.ZERO)
-                .markupJobsPct(java.math.BigDecimal.ZERO)
-                .defaultDiscountPct(java.math.BigDecimal.ZERO)
-                .offerValidityDays(14)
-                .build();
-    }
-
     // ── GET /api/settings ─────────────────────────────────────────────────────
 
     @Nested
@@ -178,7 +136,8 @@ class UserSettingsControllerTest {
                     .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
-                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
+                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false)
+                    .grainContinuityEnabled(false)
                     .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
                     .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
                     .offerValidityDays(14)
@@ -356,7 +315,8 @@ class UserSettingsControllerTest {
                     .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
-                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
+                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false)
+                    .grainContinuityEnabled(false)
                     .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
                     .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
                     .offerValidityDays(14)
@@ -454,7 +414,8 @@ class UserSettingsControllerTest {
                     .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
                     .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
                     .ballSlideSevrollDrawerThicknessMm(18)
-                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false).grainContinuityEnabled(false)
+                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false)
+                    .grainContinuityEnabled(false)
                     .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
                     .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
                     .offerValidityDays(14)

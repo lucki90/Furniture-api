@@ -9,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
@@ -29,7 +31,9 @@ class PlinthCalculationServiceTest {
 
     // ── helpers ───────────────────────────────────────────────────────────────
 
-    /** Domyślny request cokołu (PVC, nóżki 100mm). */
+    /**
+     * Domyślny request cokołu (PVC, nóżki 100mm).
+     */
     private PlinthRequest defaultPlinthRequest() {
         return PlinthRequest.builder()
                 .enabled(true)
@@ -68,29 +72,20 @@ class PlinthCalculationServiceTest {
     @DisplayName("Podział cokołu na segmenty (findOptimalSplitPoints)")
     class SplitTests {
 
-        @Test
-        @DisplayName("Cokół ≤ 2800mm → jeden segment, brak podziału")
-        void totalUnder2800_oneSegment() {
-            // 5 × 500mm = 2500mm ≤ 2800mm → brak podziału
-            List<ProjectCabinetRequest> cabs = buildCabinets(5, 500);
+        @ParameterizedTest
+        @CsvSource({
+                "5, 500, 2500",
+                "4, 700, 2800"
+        })
+        @DisplayName("Cokół <= 2800mm -> jeden segment, brak podziału")
+        void totalUpTo2800_oneSegment(int count, int width, int expectedTotalLength) {
+            List<ProjectCabinetRequest> cabs = buildCabinets(count, width);
             PlinthResponse resp = service.calculatePlinth(cabs, defaultPlinthRequest());
 
             assertThat(resp.isEnabled()).isTrue();
             assertThat(resp.getSegments()).hasSize(1);
             assertThat(resp.isWasSplit()).isFalse();
-            assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(2500);
-        }
-
-        @Test
-        @DisplayName("Cokół dokładnie 2800mm → jeden segment, brak podziału")
-        void totalExactly2800_oneSegment() {
-            // 4 × 700mm = 2800mm → nie przekracza limitu
-            List<ProjectCabinetRequest> cabs = buildCabinets(4, 700);
-            PlinthResponse resp = service.calculatePlinth(cabs, defaultPlinthRequest());
-
-            assertThat(resp.getSegments()).hasSize(1);
-            assertThat(resp.isWasSplit()).isFalse();
-            assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(2800);
+            assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(expectedTotalLength);
         }
 
         @Test
@@ -226,7 +221,9 @@ class PlinthCalculationServiceTest {
     @DisplayName("Wolnostojące AGD — wyłączone z cokołu i nóżek")
     class FreestandingTests {
 
-        /** Buduje wolnostojące AGD (BASE_FRIDGE_FREESTANDING) w podanej pozycji. */
+        /**
+         * Buduje wolnostojące AGD (BASE_FRIDGE_FREESTANDING) w podanej pozycji.
+         */
         private ProjectCabinetRequest freestanding(int posX, int widthMm) {
             return ProjectCabinetRequest.builder()
                     .cabinetId("fridge-fs-" + posX)

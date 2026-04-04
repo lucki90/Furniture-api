@@ -113,8 +113,9 @@ class ComponentPriceKeyTest {
         void sameValuesShouldBeEqual() {
             ComponentPriceKey k1 = ComponentPriceKey.of(ComponentCategoryEnum.HINGE, "BLUM_STANDARD_QUIET");
             ComponentPriceKey k2 = ComponentPriceKey.of(ComponentCategoryEnum.HINGE, "BLUM_STANDARD_QUIET");
-            assertThat(k1).isEqualTo(k2);
-            assertThat(k1.hashCode()).isEqualTo(k2.hashCode());
+            assertThat(k1)
+                    .isEqualTo(k2)
+                    .hasSameHashCodeAs(k2);
         }
 
         @Test

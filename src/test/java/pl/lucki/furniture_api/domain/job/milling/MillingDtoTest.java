@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -26,9 +28,9 @@ class MillingDtoTest {
                     .build();
 
             // then
-            assertThat(millingDto.getCategory()).isEqualTo("MILLING");
-            assertThat(millingDto.getType()).isEqualTo("HINGE_MILLING");
-            assertThat(millingDto.getQuantity()).isEqualTo(4.0);
+            assertThat(millingDto)
+                    .extracting(MillingDto::getCategory, MillingDto::getType, MillingDto::getQuantity)
+                    .containsExactly("MILLING", "HINGE_MILLING", 4.0);
             assertThat(millingDto.getAdditionalInfo()).containsExactly("info");
         }
 
@@ -56,30 +58,21 @@ class MillingDtoTest {
             assertThat(millingDto.getTotalPrice()).isEqualTo(BigDecimal.ZERO);
         }
 
-        @Test
-        void shouldCreateGrooveMillingDto() {
+        @ParameterizedTest
+        @CsvSource({
+                "GROOVE_FOR_HDF, 2.0",
+                "HINGE_MILLING, 6.0"
+        })
+        void shouldCreateMillingDtoForGivenType(String type, double quantity) {
             // given/when
             MillingDto millingDto = MillingDto.builder()
                     .category(JobCategoryEnum.MILLING.name())
-                    .type(MillingTypeEnum.GROOVE_FOR_HDF.name())
-                    .quantity(2.0)
+                    .type(type)
+                    .quantity(quantity)
                     .build();
 
             // then
-            assertThat(millingDto.getType()).isEqualTo("GROOVE_FOR_HDF");
-        }
-
-        @Test
-        void shouldCreateHingeMillingDto() {
-            // given/when
-            MillingDto millingDto = MillingDto.builder()
-                    .category(JobCategoryEnum.MILLING.name())
-                    .type(MillingTypeEnum.HINGE_MILLING.name())
-                    .quantity(6.0)
-                    .build();
-
-            // then
-            assertThat(millingDto.getType()).isEqualTo("HINGE_MILLING");
+            assertThat(millingDto.getType()).isEqualTo(type);
         }
     }
 
@@ -124,11 +117,11 @@ class MillingDtoTest {
             JobDto copy = original.copy();
 
             // then
-            assertThat(copy).isInstanceOf(MillingDto.class);
-            assertThat(copy).isNotSameAs(original);
-            assertThat(copy.getCategory()).isEqualTo(original.getCategory());
-            assertThat(copy.getType()).isEqualTo(original.getType());
-            assertThat(copy.getQuantity()).isEqualTo(original.getQuantity());
+            assertThat(copy)
+                    .isInstanceOf(MillingDto.class)
+                    .isNotSameAs(original)
+                    .extracting(JobDto::getCategory, JobDto::getType, JobDto::getQuantity)
+                    .containsExactly(original.getCategory(), original.getType(), original.getQuantity());
         }
 
         @Test
@@ -202,8 +195,9 @@ class MillingDtoTest {
                     .build();
 
             // then
-            assertThat(dto1).isEqualTo(dto2);
-            assertThat(dto1.hashCode()).isEqualTo(dto2.hashCode());
+            assertThat(dto1)
+                    .isEqualTo(dto2)
+                    .hasSameHashCodeAs(dto2);
         }
 
         @Test
@@ -333,7 +327,7 @@ class MillingDtoTest {
                     .build();
 
             // then
-            assertThat(dto1.compareTo(dto2)).isZero();
+            assertThat(dto1).isEqualByComparingTo(dto2);
         }
     }
 }

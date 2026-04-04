@@ -83,7 +83,7 @@ class CabinetPositionCalculatorTest {
         void baseCabinet_noPlinthe_returns0() {
             ProjectCabinetRequest cabinet = baseCabinet(720, 600);
             int result = calculator.calculatePositionY(cabinet, 2400, 0, 38, 100, 720);
-            assertThat(result).isEqualTo(0);
+            assertThat(result).isZero();
         }
     }
 
@@ -123,7 +123,7 @@ class CabinetPositionCalculatorTest {
             // wallH=500, filler=100, cabinetH=720 → 500-100-720 = -320 → max(0, -320) = 0
             ProjectCabinetRequest cabinet = upperCabinet(720, PositioningMode.RELATIVE_TO_CEILING, null);
             int result = calculator.calculatePositionY(cabinet, 500, 100, 38, 100, 720);
-            assertThat(result).isEqualTo(0);
+            assertThat(result).isZero();
         }
 
         @Test

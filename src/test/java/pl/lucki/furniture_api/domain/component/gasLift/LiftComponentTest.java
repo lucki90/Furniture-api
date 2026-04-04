@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -108,11 +111,11 @@ class LiftComponentTest {
             ComponentDto copy = original.copy();
 
             // then
-            assertThat(copy).isInstanceOf(LiftComponent.class);
-            assertThat(copy).isNotSameAs(original);
-            assertThat(copy.getCategory()).isEqualTo(original.getCategory());
-            assertThat(copy.getModel()).isEqualTo(original.getModel());
-            assertThat(copy.getQuantity()).isEqualTo(original.getQuantity());
+            assertThat(copy)
+                    .isInstanceOf(LiftComponent.class)
+                    .isNotSameAs(original)
+                    .extracting(ComponentDto::getCategory, ComponentDto::getModel, ComponentDto::getQuantity)
+                    .containsExactly(original.getCategory(), original.getModel(), original.getQuantity());
             assertThat(((LiftComponent) copy).getForce()).isEqualTo(original.getForce());
         }
 
@@ -160,8 +163,9 @@ class LiftComponentTest {
                     .build();
 
             // then
-            assertThat(component1).isEqualTo(component2);
-            assertThat(component1.hashCode()).isEqualTo(component2.hashCode());
+            assertThat(component1)
+                    .isEqualTo(component2)
+                    .hasSameHashCodeAs(component2);
         }
 
         @Test
@@ -204,26 +208,17 @@ class LiftComponentTest {
     @Nested
     class ForceField {
 
-        @Test
-        void shouldStoreForceValue() {
+        @ParameterizedTest
+        @ValueSource(strings = {"150N"})
+        @NullSource
+        void shouldStoreOrAllowNullForce(String force) {
             // when
             LiftComponent component = LiftComponent.builder()
-                    .force("150N")
+                    .force(force)
                     .build();
 
             // then
-            assertThat(component.getForce()).isEqualTo("150N");
-        }
-
-        @Test
-        void shouldAllowNullForce() {
-            // when
-            LiftComponent component = LiftComponent.builder()
-                    .force(null)
-                    .build();
-
-            // then
-            assertThat(component.getForce()).isNull();
+            assertThat(component.getForce()).isEqualTo(force);
         }
 
         @Test

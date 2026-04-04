@@ -1,5 +1,12 @@
 package pl.lucki.furniture_api.api.prices;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -20,13 +27,6 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.component.Compon
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.component.ComponentVariantRepository;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserComponentPriceService")

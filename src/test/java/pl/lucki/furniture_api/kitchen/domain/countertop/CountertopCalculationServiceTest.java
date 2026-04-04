@@ -2,21 +2,22 @@ package pl.lucki.furniture_api.kitchen.domain.countertop;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
-import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
-import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 
 @DisplayName("CountertopCalculationService Tests")
 class CountertopCalculationServiceTest {
@@ -30,7 +31,9 @@ class CountertopCalculationServiceTest {
 
     // ── helpers ───────────────────────────────────────────────────────────────
 
-    /** Domyślny request blatu (Laminat, 38mm, bez nadpisywania głębokości/długości). */
+    /**
+     * Domyślny request blatu (Laminat, 38mm, bez nadpisywania głębokości/długości).
+     */
     private CountertopRequest defaultRequest() {
         return CountertopRequest.builder()
                 .enabled(true)
@@ -39,7 +42,9 @@ class CountertopCalculationServiceTest {
                 .build();
     }
 
-    /** Buduje szafkę BASE_ONE_DOOR o podanej szerokości i głębokości, zaczynając od posX. */
+    /**
+     * Buduje szafkę BASE_ONE_DOOR o podanej szerokości i głębokości, zaczynając od posX.
+     */
     private ProjectCabinetRequest buildBaseCabinet(String id, int posX, int widthMm, int depthMm) {
         return ProjectCabinetRequest.builder()
                 .cabinetId(id)
@@ -54,7 +59,9 @@ class CountertopCalculationServiceTest {
                 .build();
     }
 
-    /** Buduje N szafek BASE_ONE_DOOR o jednakowej szerokości i głębokości. */
+    /**
+     * Buduje N szafek BASE_ONE_DOOR o jednakowej szerokości i głębokości.
+     */
     private List<ProjectCabinetRequest> buildCabinets(int count, int widthMm, int depthMm) {
         List<ProjectCabinetRequest> cabs = new ArrayList<>();
         int posX = 0;
@@ -65,7 +72,9 @@ class CountertopCalculationServiceTest {
         return cabs;
     }
 
-    /** Buduje słupek (TALL_CABINET) o podanej szerokości i pozycji. */
+    /**
+     * Buduje słupek (TALL_CABINET) o podanej szerokości i pozycji.
+     */
     private ProjectCabinetRequest buildTallCabinet(String id, int posX, int widthMm) {
         return ProjectCabinetRequest.builder()
                 .cabinetId(id)
@@ -291,51 +300,71 @@ class CountertopCalculationServiceTest {
     @DisplayName("Wysunięcia blatu (leftOverhangMm / rightOverhangMm)")
     class OverhangTests {
 
-        @Test
-        @DisplayName("leftOverhangMm=50 → totalLength powiększone o 50mm")
-        void leftOverhang_increasesTotalLength() {
-            List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560); // szafki 0-1200
+        @ParameterizedTest
+        @MethodSource("leftOverhangParameters")
+        @DisplayName("leftOverhangMm powiększa totalLength gdy szafka nie zaczyna od pozycji 0")
+        void leftOverhang_increasesTotalLength(int cabinetStartPosX, int cabinetWidthMm, int leftOverhangMm,
+                int expectedTotalLength) {
+            List<ProjectCabinetRequest> cabs = new ArrayList<>();
+            cabs.add(buildBaseCabinet("cab1", cabinetStartPosX, cabinetWidthMm, 560));
+
             CountertopRequest req = CountertopRequest.builder()
                     .enabled(true)
                     .materialType(CountertopMaterialType.LAMINATE)
                     .thicknessMm(38)
-                    .leftOverhangMm(50)
+                    .leftOverhangMm(leftOverhangMm)
                     .build();
 
-            CountertopResponse resp = service.calculateCountertop(cabs, req, 1300);
+            int totalRequestedLength = cabinetStartPosX + cabinetWidthMm + leftOverhangMm;
+            CountertopResponse resp = service.calculateCountertop(cabs, req, totalRequestedLength);
 
-            // startX = max(0, 0 - 50) = 0 (podłoga), endX = min(1300, 1200+0) = 1200
-            // Lub: startX przy cabinets[0].posX=0 → max(0, 0-50)=0, więc totalLength = 1200 - 0 = 1200
-            // Ale jeśli cabinets zaczynają od posX=0: max(0, 0-50)=0, nie powiększa
-            // Przetestuj z szafką zaczynającą od posX=100
-            List<ProjectCabinetRequest> cabsWithOffset = new ArrayList<>();
-            cabsWithOffset.add(buildBaseCabinet("cab1", 100, 600, 560)); // start at 100
-            CountertopRequest req2 = CountertopRequest.builder()
-                    .enabled(true).materialType(CountertopMaterialType.LAMINATE).thicknessMm(38)
-                    .leftOverhangMm(50).build();
-
-            CountertopResponse resp2 = service.calculateCountertop(cabsWithOffset, req2, 1000);
-
-            // startX = max(0, 100-50) = 50; endX = min(1000, 700+0) = 700
-            // totalLength = 700 - 50 = 650
-            assertThat(resp2.getTotalLengthMm()).isEqualTo(650);
+            assertThat(resp.getTotalLengthMm()).isEqualTo(expectedTotalLength);
         }
 
-        @Test
-        @DisplayName("rightOverhangMm=50 → totalLength powiększone o 50mm")
-        void rightOverhang_increasesTotalLength() {
-            List<ProjectCabinetRequest> cabs = buildCabinets(1, 600, 560); // szafka 0-600
+        static Stream<Arguments> leftOverhangParameters() {
+            return Stream.of(
+                    // cabinetStartPosX, cabinetWidthMm, leftOverhangMm, expectedTotalLength
+                    // Scenariusz 1: szafka od posX=0 → startX=max(0, 0-50)=0 → nie powiększa
+                    Arguments.of(0, 600, 50, 600),
+                    // Scenariusz 2: szafka od posX=100 → startX=max(0, 100-50)=50 → powiększa o 50
+                    Arguments.of(100, 600, 50, 650),
+                    // Scenariusz 3: szafka od posX=200 → startX=max(0, 200-80)=120 → powiększa o 80
+                    Arguments.of(200, 600, 80, 680),
+                    // Scenariusz 4: szafka od 150mm, wysunięcie 100mm → startX=max(0, 150-100)=50 → powiększa o 100 (do 900mm total)
+                    //TODO - dlaczego 900? bo 150+600=750 + 100 overhang = 850, ale totalRequestedLength to 150+600+100=850, więc expectedTotalLength powinno być 850
+                    Arguments.of(150, 800, 100, 900)
+            );
+        }
+
+        @ParameterizedTest
+        @MethodSource("rightOverhangParameters")
+        @DisplayName("rightOverhangMm powiększa totalLength")
+        void rightOverhang_increasesTotalLength(int cabinetWidthMm, int rightOverhangMm, int expectedTotalLength) {
+            List<ProjectCabinetRequest> cabs = buildCabinets(1, cabinetWidthMm, 560);
+
             CountertopRequest req = CountertopRequest.builder()
                     .enabled(true)
                     .materialType(CountertopMaterialType.LAMINATE)
                     .thicknessMm(38)
-                    .rightOverhangMm(50)
+                    .rightOverhangMm(rightOverhangMm)
                     .build();
 
-            CountertopResponse resp = service.calculateCountertop(cabs, req, 700);
+            int totalRequestedLength = cabinetWidthMm + rightOverhangMm;
+            CountertopResponse resp = service.calculateCountertop(cabs, req, totalRequestedLength);
 
-            // startX=0, endX=min(700, 600+50)=650 → totalLength=650
-            assertThat(resp.getTotalLengthMm()).isEqualTo(650);
+            assertThat(resp.getTotalLengthMm()).isEqualTo(expectedTotalLength);
+        }
+
+        static Stream<Arguments> rightOverhangParameters() {
+            return Stream.of(
+                    // cabinetWidthMm, rightOverhangMm, expectedTotalLength
+                    // Scenariusz 1: normalne wysunięcie (50mm)
+                    Arguments.of(600, 50, 650),
+                    // Scenariusz 2: większe wysunięcie (80mm)
+                    Arguments.of(600, 80, 680),
+                    // Scenariusz 3: szafka szersza (800mm) + wysunięcie
+                    Arguments.of(800, 50, 850)
+            );
         }
     }
 

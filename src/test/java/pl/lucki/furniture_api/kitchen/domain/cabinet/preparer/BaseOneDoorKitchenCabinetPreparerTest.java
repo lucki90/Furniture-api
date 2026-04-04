@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
@@ -208,37 +210,15 @@ class BaseOneDoorKitchenCabinetPreparerTest {
     @DisplayName("Height adjustment")
     class HeightAdjustmentTests {
 
-        @Test
-        @DisplayName("Should not modify corpus height")
-        void shouldNotModifyCorpusHeight() {
-            // User enters corpus height directly - no subtraction
-            CabinetRequest request = createInputRequest(720);
+        @ParameterizedTest
+        @ValueSource(ints = {680, 720, 760})
+        @DisplayName("Should not modify corpus height for valid heights")
+        void shouldNotModifyCorpusHeight(int height) {
+            CabinetRequest request = createInputRequest(height);
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getHeight()).isEqualTo(720);
-        }
-
-        @Test
-        @DisplayName("Should correctly adjust minimum height")
-        void shouldCorrectlyAdjustMinimumHeight() {
-            // Minimum corpus height is 680mm - should remain unchanged
-            CabinetRequest request = createInputRequest(680);
-
-            CabinetRequest result = preparer.prepare(request);
-
-            assertThat(result.getHeight()).isEqualTo(680);
-        }
-
-        @Test
-        @DisplayName("Should correctly adjust maximum height")
-        void shouldCorrectlyAdjustMaximumHeight() {
-            // Maximum corpus height is 760mm - should remain unchanged
-            CabinetRequest request = createInputRequest(760);
-
-            CabinetRequest result = preparer.prepare(request);
-
-            assertThat(result.getHeight()).isEqualTo(760);
+            assertThat(result.getHeight()).isEqualTo(height);
         }
     }
 

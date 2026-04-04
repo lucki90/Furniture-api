@@ -286,7 +286,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getShelfQuantity()).isZero();
         }
 
         @Test
@@ -297,7 +297,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getShelfQuantity()).isZero();
         }
 
         @Test
@@ -308,7 +308,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getShelfQuantity()).isZero();
         }
     }
 
@@ -477,7 +477,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getShelfQuantity()).isZero();
         }
 
         @Test
@@ -488,7 +488,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getShelfQuantity()).isZero();
         }
 
         @Test
@@ -510,7 +510,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getShelfQuantity()).isEqualTo(0);
+            assertThat(result.getShelfQuantity()).isZero();
         }
     }
 

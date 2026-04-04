@@ -18,16 +18,13 @@ class CuttingTypeEnumTest {
             assertThat(CuttingTypeEnum.values()).hasSize(2);
         }
 
-        @Test
-        void shouldContainNormalLessThan20() {
-            assertThat(CuttingTypeEnum.valueOf("NORMAL_LESS_THAN_20"))
-                    .isEqualTo(CuttingTypeEnum.NORMAL_LESS_THAN_20);
-        }
-
-        @Test
-        void shouldContainNormalMoreThan20() {
-            assertThat(CuttingTypeEnum.valueOf("NORMAL_MORE_THAN_20"))
-                    .isEqualTo(CuttingTypeEnum.NORMAL_MORE_THAN_20);
+        @ParameterizedTest
+        @CsvSource({
+                "NORMAL_LESS_THAN_20, NORMAL_LESS_THAN_20",
+                "NORMAL_MORE_THAN_20, NORMAL_MORE_THAN_20"
+        })
+        void shouldContainExpectedEnumValues(String name, CuttingTypeEnum expected) {
+            assertThat(CuttingTypeEnum.valueOf(name)).isEqualTo(expected);
         }
     }
 
@@ -81,17 +78,10 @@ class CuttingTypeEnumTest {
             assertThat(result).isEqualTo(expected);
         }
 
-        @Test
-        void shouldHandleZeroThickness() {
-            // Zero thickness is edge case but should still work
-            assertThat(CuttingTypeEnum.getByBoardThickness(0, DEFAULT_THRESHOLD))
-                    .isEqualTo(CuttingTypeEnum.NORMAL_LESS_THAN_20);
-        }
-
-        @Test
-        void shouldHandleNegativeThickness() {
-            // Negative thickness is invalid but should still return a result without throwing
-            assertThat(CuttingTypeEnum.getByBoardThickness(-5, DEFAULT_THRESHOLD))
+        @ParameterizedTest
+        @ValueSource(ints = {0, -5})
+        void shouldHandleNonPositiveThickness(int thickness) {
+            assertThat(CuttingTypeEnum.getByBoardThickness(thickness, DEFAULT_THRESHOLD))
                     .isEqualTo(CuttingTypeEnum.NORMAL_LESS_THAN_20);
         }
 

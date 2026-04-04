@@ -133,7 +133,9 @@ class ProjectStateMachineTest {
         @DisplayName("CANCELLED -> statusy inne niż DRAFT są niedozwolone")
         void cancelledToOtherStatuses_forbidden() {
             for (ProjectStatusEnum target : ProjectStatusEnum.values()) {
-                if (target == ProjectStatusEnum.DRAFT) continue; // DRAFT jest dozwolone
+                if (target == ProjectStatusEnum.DRAFT) {
+                    continue; // DRAFT jest dozwolone
+                }
                 assertThat(ProjectStateMachine.canTransition(
                         ProjectStatusEnum.CANCELLED, target))
                         .as("CANCELLED -> %s powinno być niedozwolone", target)

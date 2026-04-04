@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -62,7 +63,7 @@ class OpeningModelEnumTest {
         @ParameterizedTest
         @EnumSource(OpeningModelEnum.class)
         void toStringShouldReturnName(OpeningModelEnum model) {
-            assertThat(model.toString()).isEqualTo(model.name());
+            assertThat(model).hasToString(model.name());
         }
 
         @Test
@@ -79,24 +80,15 @@ class OpeningModelEnumTest {
     @Nested
     class OpeningTypeSemantics {
 
-        @Test
-        void handleShouldRepresentTraditionalHandle() {
-            assertThat(OpeningModelEnum.HANDLE.name()).isEqualTo("HANDLE");
-        }
-
-        @Test
-        void clickShouldRepresentPushToOpenMechanism() {
-            assertThat(OpeningModelEnum.CLICK.name()).isEqualTo("CLICK");
-        }
-
-        @Test
-        void milledShouldRepresentIntegratedGripProfile() {
-            assertThat(OpeningModelEnum.MILLED.name()).isEqualTo("MILLED");
-        }
-
-        @Test
-        void noneShouldRepresentNoOpeningMechanism() {
-            assertThat(OpeningModelEnum.NONE.name()).isEqualTo("NONE");
+        @ParameterizedTest
+        @CsvSource({
+                "HANDLE, HANDLE",
+                "CLICK, CLICK",
+                "MILLED, MILLED",
+                "NONE, NONE"
+        })
+        void modelNameShouldMatchLiteral(OpeningModelEnum model, String expectedName) {
+            assertThat(model.name()).isEqualTo(expectedName);
         }
     }
 }

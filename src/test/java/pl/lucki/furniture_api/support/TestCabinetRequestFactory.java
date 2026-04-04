@@ -3,8 +3,8 @@ package pl.lucki.furniture_api.support;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
 /**
- * Factory methods for CabinetRequest in tests.
- * Provides standard configurations for common cabinet types to reduce boilerplate.
+ * Factory methods for CabinetRequest in tests. Provides standard configurations for common cabinet types to reduce
+ * boilerplate.
  *
  * <p>Usage example:
  * <pre>
@@ -59,8 +59,8 @@ public final class TestCabinetRequestFactory {
     }
 
     /**
-     * BASE cabinet with custom dimensions and explicit needBacks/backInGroove flags.
-     * Suitable for CalcFormula tests that need precise control over these options.
+     * BASE cabinet with custom dimensions and explicit needBacks/backInGroove flags. Suitable for CalcFormula tests
+     * that need precise control over these options.
      */
     public static CabinetRequest withFlags(int height, int width, int depth,
             boolean needBacks, boolean backInGroove) {

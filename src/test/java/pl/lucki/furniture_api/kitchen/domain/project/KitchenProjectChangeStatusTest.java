@@ -11,11 +11,10 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenP
 class KitchenProjectChangeStatusTest {
 
     private KitchenProjectEntity createProjectWithStatus(ProjectStatusEnum status) {
-        KitchenProjectEntity project = KitchenProjectEntity.builder()
+        return KitchenProjectEntity.builder()
                 .name("Test project")
                 .status(status)
                 .build();
-        return project;
     }
 
     @Nested

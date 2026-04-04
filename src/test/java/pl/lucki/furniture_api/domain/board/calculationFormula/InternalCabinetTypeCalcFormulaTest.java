@@ -262,9 +262,9 @@ class InternalCabinetTypeCalcFormulaTest {
 
         @ParameterizedTest
         @CsvSource({
-                "600, 0, 278",   // (600 - 36 - 4 - 2 - 0) / 2 = 558 / 2 = 279
-                "600, 2, 276",   // (600 - 36 - 4 - 2 - 4) / 2 = 554 / 2 = 277
-                "800, 0, 378",   // (800 - 36 - 4 - 2 - 0) / 2 = 758 / 2 = 379
+                "600, 0, 278",   // (600 - 36 - 4 - 2 - 0) / 2 = 558 / 2 = 279 -> po odjęciu luzu/front-shift = 278
+                "600, 2, 276",   // (600 - 36 - 4 - 2 - 4) / 2 = 554 / 2 = 277 -> po odjęciu luzu/front-shift = 276
+                "800, 0, 378",   // (800 - 36 - 4 - 2 - 0) / 2 = 758 / 2 = 379 -> po odjęciu luzu/front-shift = 378
         })
         void doubleFrontWidth_shouldIncludeBoardThicknessDeduction(int width, int veneers, int expected) {
             // Arrange

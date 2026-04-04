@@ -1,6 +1,5 @@
 package pl.lucki.furniture_api.api.translation;
 
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -31,8 +30,10 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
 @DisplayName("TranslationController")
 class TranslationControllerTest {
 
-    @Mock private TranslationService translationService;
-    @InjectMocks private TranslationController controller;
+    @Mock
+    private TranslationService translationService;
+    @InjectMocks
+    private TranslationController controller;
 
     private MockMvc mockMvc;
 
@@ -63,7 +64,7 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Normalizuje lang do uppercase przed przekazaniem do serwisu")
         void normalizesLangToUppercase() throws Exception {
-            when(translationService.getByCategory(eq("MATERIAL"), eq("EN")))
+            when(translationService.getByCategory("MATERIAL", "EN"))
                     .thenReturn(Map.of());
 
             mockMvc.perform(get("/translation")
@@ -117,7 +118,7 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Wiele kategorii — 200 OK z połączoną mapą")
         void multipleCategories_returns200() throws Exception {
-            when(translationService.getByCategories(eq(List.of("MATERIAL", "BOARD_NAME")), eq("PL")))
+            when(translationService.getByCategories(List.of("MATERIAL", "BOARD_NAME"), "PL"))
                     .thenReturn(Map.of(
                             "MATERIAL.CHIPBOARD", "Płyta wiórowa",
                             "BOARD_NAME.SIDE_NAME", "Bok"
@@ -134,7 +135,7 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Normalizuje lang do uppercase")
         void normalizesLangToUppercase() throws Exception {
-            when(translationService.getByCategories(eq(List.of("MATERIAL")), eq("EN"))).thenReturn(Map.of());
+            when(translationService.getByCategories(List.of("MATERIAL"), "EN")).thenReturn(Map.of());
 
             mockMvc.perform(get("/translation/batch")
                             .param("categories", "MATERIAL")
@@ -147,7 +148,7 @@ class TranslationControllerTest {
         @Test
         @DisplayName("Domyślny lang=PL gdy nie podany")
         void defaultLangIsPL() throws Exception {
-            when(translationService.getByCategories(eq(List.of("MATERIAL")), eq("PL"))).thenReturn(Map.of());
+            when(translationService.getByCategories(List.of("MATERIAL"), "PL")).thenReturn(Map.of());
 
             mockMvc.perform(get("/translation/batch").param("categories", "MATERIAL"))
                     .andExpect(status().isOk());

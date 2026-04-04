@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -29,13 +31,12 @@ class CuttingDtoTest {
                     .build();
 
             // then
-            assertThat(cuttingDto.getCategory()).isEqualTo("BOARD_CUTTING");
-            assertThat(cuttingDto.getType()).isEqualTo("NORMAL_LESS_THAN_20");
-            assertThat(cuttingDto.getQuantity()).isEqualTo(5.0);
+            assertThat(cuttingDto)
+                    .extracting(CuttingDto::getCategory, CuttingDto::getType, CuttingDto::getQuantity,
+                            CuttingDto::getMaterial, CuttingDto::getColor, CuttingDto::getThickness)
+                    .containsExactly("BOARD_CUTTING", "NORMAL_LESS_THAN_20", 5.0,
+                            "CHIPBOARD", "WHITE", 18);
             assertThat(cuttingDto.getAdditionalInfo()).containsExactly("18 mm", "COLOR.WHITE");
-            assertThat(cuttingDto.getMaterial()).isEqualTo("CHIPBOARD");
-            assertThat(cuttingDto.getColor()).isEqualTo("WHITE");
-            assertThat(cuttingDto.getThickness()).isEqualTo(18);
         }
 
         @Test
@@ -85,10 +86,10 @@ class CuttingDtoTest {
                     .build();
 
             // then
-            assertThat(modified.getQuantity()).isEqualTo(10.0);
-            assertThat(modified.getColor()).isEqualTo("BLACK");
-            assertThat(modified.getMaterial()).isEqualTo("CHIPBOARD"); // unchanged
-            assertThat(modified.getThickness()).isEqualTo(18); // unchanged
+            assertThat(modified)
+                    .extracting(CuttingDto::getQuantity, CuttingDto::getColor, CuttingDto::getMaterial,
+                            CuttingDto::getThickness)
+                    .containsExactly(10.0, "BLACK", "CHIPBOARD", 18);
         }
     }
 
@@ -165,11 +166,11 @@ class CuttingDtoTest {
                     .build();
 
             // then
-            assertThat(cuttingDto.getCategory()).isEqualTo("BOARD_CUTTING");
-            assertThat(cuttingDto.getType()).isEqualTo("NORMAL_LESS_THAN_20");
-            assertThat(cuttingDto.getQuantity()).isEqualTo(5.0);
-            assertThat(cuttingDto.getPriceEntry()).isEqualTo(priceEntry);
-            assertThat(cuttingDto.getTotalPrice()).isEqualTo(new BigDecimal("50.00"));
+            assertThat(cuttingDto)
+                    .extracting(CuttingDto::getCategory, CuttingDto::getType, CuttingDto::getQuantity,
+                            CuttingDto::getPriceEntry, CuttingDto::getTotalPrice)
+                    .containsExactly("BOARD_CUTTING", "NORMAL_LESS_THAN_20", 5.0,
+                            priceEntry, new BigDecimal("50.00"));
         }
     }
 
@@ -240,37 +241,23 @@ class CuttingDtoTest {
                     .hasSameHashCodeAs(dto2);
         }
 
-        @Test
-        void shouldNotBeEqualWhenDifferentCategory() {
-            // given
+        @ParameterizedTest
+        @CsvSource({
+                "BOARD_CUTTING, NORMAL_LESS_THAN_20, MILLING, NORMAL_LESS_THAN_20",
+                "BOARD_CUTTING, NORMAL_LESS_THAN_20, BOARD_CUTTING, NORMAL_MORE_THAN_20"
+        })
+        void shouldNotBeEqualWhenCategoryOrTypeDiffers(
+                String category1, String type1, String category2, String type2) {
             CuttingDto dto1 = CuttingDto.builder()
-                    .category("BOARD_CUTTING")
-                    .type("NORMAL_LESS_THAN_20")
+                    .category(category1)
+                    .type(type1)
                     .build();
 
             CuttingDto dto2 = CuttingDto.builder()
-                    .category("MILLING")
-                    .type("NORMAL_LESS_THAN_20")
+                    .category(category2)
+                    .type(type2)
                     .build();
 
-            // then
-            assertThat(dto1).isNotEqualTo(dto2);
-        }
-
-        @Test
-        void shouldNotBeEqualWhenDifferentType() {
-            // given
-            CuttingDto dto1 = CuttingDto.builder()
-                    .category("BOARD_CUTTING")
-                    .type("NORMAL_LESS_THAN_20")
-                    .build();
-
-            CuttingDto dto2 = CuttingDto.builder()
-                    .category("BOARD_CUTTING")
-                    .type("NORMAL_MORE_THAN_20")
-                    .build();
-
-            // then
             assertThat(dto1).isNotEqualTo(dto2);
         }
 

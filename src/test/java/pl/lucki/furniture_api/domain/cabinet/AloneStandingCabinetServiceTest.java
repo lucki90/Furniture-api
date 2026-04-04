@@ -41,21 +41,31 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 
 /**
- * Unit tests for AloneStandingCabinetService — agregacja kosztów szafek, separacja odpadu blachy, fallback ustawień cięcia.
+ * Unit tests for AloneStandingCabinetService — agregacja kosztów szafek, separacja odpadu blachy, fallback ustawień
+ * cięcia.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AloneStandingCabinetService")
 class AloneStandingCabinetServiceTest {
 
-    @Mock private PriceCatalogFacade priceCatalogFacade;
-    @Mock private BoardService boardService;
-    @Mock private BoardMergeService boardMergeService;
-    @Mock private BoardPricingService boardPricingService;
-    @Mock private ComponentService componentService;
-    @Mock private JobService jobService;
-    @Mock private OptimalCuttingCalculator optimalCuttingCalculator;
-    @Mock private CabinetRequestValidator cabinetRequestValidator;
-    @Mock private UserSettingsService userSettingsService;
+    @Mock
+    private PriceCatalogFacade priceCatalogFacade;
+    @Mock
+    private BoardService boardService;
+    @Mock
+    private BoardMergeService boardMergeService;
+    @Mock
+    private BoardPricingService boardPricingService;
+    @Mock
+    private ComponentService componentService;
+    @Mock
+    private JobService jobService;
+    @Mock
+    private OptimalCuttingCalculator optimalCuttingCalculator;
+    @Mock
+    private CabinetRequestValidator cabinetRequestValidator;
+    @Mock
+    private UserSettingsService userSettingsService;
 
     @InjectMocks
     private AloneStandingCabinetService service;
@@ -196,7 +206,7 @@ class AloneStandingCabinetServiceTest {
         void sheetWasteAppearsInComponentsSet() {
             CabinetResponse result = service.calculate(basicRequest());
             boolean hasWaste = result.getComponents().stream()
-                    .anyMatch(c -> c instanceof SheetWasteDto);
+                    .anyMatch(SheetWasteDto.class::isInstance);
             assertThat(hasWaste).isTrue();
         }
     }

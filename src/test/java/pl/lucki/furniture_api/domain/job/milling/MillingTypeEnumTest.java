@@ -41,7 +41,7 @@ class MillingTypeEnumTest {
         @Test
         void shouldHaveCorrectOrdinalValues() {
             // then
-            assertThat(MillingTypeEnum.GROOVE_FOR_HDF.ordinal()).isEqualTo(0);
+            assertThat(MillingTypeEnum.GROOVE_FOR_HDF.ordinal()).isZero();
             assertThat(MillingTypeEnum.HINGE_MILLING.ordinal()).isEqualTo(1);
         }
     }
@@ -57,24 +57,6 @@ class MillingTypeEnumTest {
 
             // then
             assertThat(result).isEqualTo(type);
-        }
-
-        @Test
-        void shouldReturnGrooveForHdfForValidName() {
-            // when
-            MillingTypeEnum result = MillingTypeEnum.valueOf("GROOVE_FOR_HDF");
-
-            // then
-            assertThat(result).isEqualTo(MillingTypeEnum.GROOVE_FOR_HDF);
-        }
-
-        @Test
-        void shouldReturnHingeMillingForValidName() {
-            // when
-            MillingTypeEnum result = MillingTypeEnum.valueOf("HINGE_MILLING");
-
-            // then
-            assertThat(result).isEqualTo(MillingTypeEnum.HINGE_MILLING);
         }
 
         @ParameterizedTest
@@ -93,7 +75,7 @@ class MillingTypeEnumTest {
         @EnumSource(MillingTypeEnum.class)
         void shouldBeComparableToItself(MillingTypeEnum type) {
             // then
-            assertThat(type.compareTo(type)).isZero();
+            assertThat(type).isEqualByComparingTo(type);
         }
 
         @Test
@@ -134,7 +116,7 @@ class MillingTypeEnumTest {
         @EnumSource(MillingTypeEnum.class)
         void toStringShouldReturnName(MillingTypeEnum type) {
             // then
-            assertThat(type.toString()).isEqualTo(type.name());
+            assertThat(type).hasToString(type.name());
         }
 
         @Test

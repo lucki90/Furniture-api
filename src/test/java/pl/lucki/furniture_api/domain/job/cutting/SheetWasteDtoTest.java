@@ -96,7 +96,7 @@ class SheetWasteDtoTest {
 
             // then
             assertThat(copy).isInstanceOf(SheetWasteDto.class)
-                            .isNotSameAs(original);
+                    .isNotSameAs(original);
             assertThat(copy.getCategory()).isEqualTo(original.getCategory());
             assertThat(copy.getModel()).isEqualTo(original.getModel());
             assertThat(copy.getQuantity()).isEqualTo(original.getQuantity());

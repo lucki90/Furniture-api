@@ -2,11 +2,9 @@ package pl.lucki.furniture_api.domain.board.structure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.HOOD_SCREEN;
 
 import java.util.ArrayList;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -166,7 +164,7 @@ class HoodScreenCalculatorTest {
             calculator.calculate(context);
 
             BoardDto board = context.resultBoardList().get(0);
-            assertThat(board.getVeneerX()).isEqualTo(0);
+            assertThat(board.getVeneerX()).isZero();
         }
 
         @Test

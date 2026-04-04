@@ -38,9 +38,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.api.admin.price.dto.request.PriceEntryCreateRequest;
 import pl.lucki.furniture_api.api.admin.price.dto.request.PriceEntryUpdateRequest;
+import pl.lucki.furniture_api.api.prices.UserBoardPriceService;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.history.PriceHistoryEntity;
-import pl.lucki.furniture_api.api.prices.UserBoardPriceService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistoryService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.scraping.PriceScrapingFacade;
@@ -76,18 +76,20 @@ class PriceAdminControllerTest {
     }
 
     private PriceEntryEntity createTestEntity() {
-        PriceEntryEntity entity = new PriceEntryEntity();
-        entity.setId(1L);
-        entity.setName("Test Price");
-        entity.setDescription("Test Description");
-        entity.setUnit("m2");
-        entity.setCurrency("PLN");
-        entity.setCurrentPrice(new BigDecimal("100.00"));
-        entity.setSourceUrl("https://example.com");
-        entity.setUrlSelector(".price");
-        entity.setIsActive(true);
-        entity.setCreatedAt(LocalDateTime.now());
-        entity.setUpdatedAt(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        PriceEntryEntity entity = PriceEntryEntity.builder()
+                .id(1L)
+                .name("Test Price")
+                .description("Test Description")
+                .unit("m2")
+                .currency("PLN")
+                .currentPrice(new BigDecimal("100.00"))
+                .sourceUrl("https://example.com")
+                .urlSelector(".price")
+                .isActive(true)
+                .build();
+        entity.setCreatedAt(now);
+        entity.setUpdatedAt(now);
         return entity;
     }
 

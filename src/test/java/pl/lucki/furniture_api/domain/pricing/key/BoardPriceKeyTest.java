@@ -143,8 +143,9 @@ class BoardPriceKeyTest {
         void sameValuesShouldBeEqual() {
             BoardPriceKey k1 = new BoardPriceKey("CHIPBOARD", 16, "WHITE", false);
             BoardPriceKey k2 = new BoardPriceKey("CHIPBOARD", 16, "WHITE", false);
-            assertThat(k1).isEqualTo(k2);
-            assertThat(k1.hashCode()).isEqualTo(k2.hashCode());
+            assertThat(k1)
+                    .isEqualTo(k2)
+                    .hasSameHashCodeAs(k2);
         }
 
         @Test

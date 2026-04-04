@@ -1,5 +1,7 @@
 package pl.lucki.furniture_api.domain.document.pdf;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -7,13 +9,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 /**
- * Unit tests for OfferPdfService.
- * Generates real PDF bytes via OpenPDF — no mocking of the PDF library.
- * Verifies: output is non-null, starts with PDF magic bytes, handles edge cases.
+ * Unit tests for OfferPdfService. Generates real PDF bytes via OpenPDF — no mocking of the PDF library. Verifies:
+ * output is non-null, starts with PDF magic bytes, handles edge cases.
  */
 @DisplayName("OfferPdfService")
 class OfferPdfServiceTest {
@@ -23,6 +21,7 @@ class OfferPdfServiceTest {
     @BeforeEach
     void setUp() {
         service = new OfferPdfService();
+        service.initFonts();
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────
@@ -73,6 +72,17 @@ class OfferPdfServiceTest {
                 .build();
     }
 
+    private OfferContext ctx(String projectName, String projectDescription, PricingBreakdownResponse pricing) {
+        return OfferContext.builder()
+                .projectName(projectName)
+                .projectDescription(projectDescription)
+                .offerValidityDays(14)
+                .cabinets(java.util.List.of())
+                .pricing(pricing)
+                .showCostDetails(true)
+                .build();
+    }
+
     // ── generate() — output validity ─────────────────────────────────────────
 
     @Nested
@@ -82,14 +92,14 @@ class OfferPdfServiceTest {
         @Test
         @DisplayName("Zwraca niepuste bajty PDF")
         void returnsNonEmptyBytes() {
-            byte[] result = service.generate("Kuchnia testowa", "Opis projektu", fullBreakdown());
+            byte[] result = service.generate(ctx("Kuchnia testowa", "Opis projektu", fullBreakdown()));
             assertThat(result).isNotNull().isNotEmpty();
         }
 
         @Test
         @DisplayName("Plik zaczyna się od sygnatury PDF (%PDF-)")
         void startsWith_PDF_magic_bytes() {
-            byte[] result = service.generate("Kuchnia testowa", null, fullBreakdown());
+            byte[] result = service.generate(ctx("Kuchnia testowa", null, fullBreakdown()));
             String header = new String(result, 0, Math.min(5, result.length));
             assertThat(header).startsWith("%PDF-");
         }
@@ -97,8 +107,8 @@ class OfferPdfServiceTest {
         @Test
         @DisplayName("Rozmiar pliku > 1KB — zawiera rzeczywistą treść")
         void fileSizeAbove1KB() {
-            byte[] result = service.generate("Projekt", null, fullBreakdown());
-            assertThat(result.length).isGreaterThan(1024);
+            byte[] result = service.generate(ctx("Projekt", null, fullBreakdown()));
+            assertThat(result).hasSizeGreaterThan(1024);
         }
     }
 
@@ -111,7 +121,7 @@ class OfferPdfServiceTest {
         @Test
         @DisplayName("Opis projektu null — generuje się poprawnie (bez linii opisu)")
         void nullDescription_doesNotThrow() {
-            byte[] result = service.generate("Kuchnia bez opisu", null, fullBreakdown());
+            byte[] result = service.generate(ctx("Kuchnia bez opisu", null, fullBreakdown()));
             assertThat(result).isNotEmpty();
             assertThat(new String(result, 0, 5)).startsWith("%PDF-");
         }
@@ -122,7 +132,7 @@ class OfferPdfServiceTest {
             PricingBreakdownResponse noNotes = fullBreakdown();
             noNotes.setOfferNotes(null);
 
-            byte[] result = service.generate("Projekt", "Opis", noNotes);
+            byte[] result = service.generate(ctx("Projekt", "Opis", noNotes));
             assertThat(result).isNotEmpty();
         }
 
@@ -132,14 +142,14 @@ class OfferPdfServiceTest {
             PricingBreakdownResponse blankNotes = fullBreakdown();
             blankNotes.setOfferNotes("   ");
 
-            byte[] result = service.generate("Projekt", null, blankNotes);
+            byte[] result = service.generate(ctx("Projekt", null, blankNotes));
             assertThat(result).isNotEmpty();
         }
 
         @Test
         @DisplayName("Zerowe wartości kosztów — generuje się poprawnie (projekt bez szafek)")
         void allZeroCosts_doesNotThrow() {
-            byte[] result = service.generate("Pusty projekt", null, zeroBreakdown());
+            byte[] result = service.generate(ctx("Pusty projekt", null, zeroBreakdown()));
             assertThat(result).isNotEmpty();
             assertThat(new String(result, 0, 5)).startsWith("%PDF-");
         }
@@ -153,7 +163,7 @@ class OfferPdfServiceTest {
             noDiscount.setAfterDiscount(noDiscount.getSubtotal());
             noDiscount.setFinalPrice(noDiscount.getSubtotal());
 
-            byte[] result = service.generate("Projekt bez rabatu", null, noDiscount);
+            byte[] result = service.generate(ctx("Projekt bez rabatu", null, noDiscount));
             assertThat(result).isNotEmpty();
         }
 
@@ -164,7 +174,7 @@ class OfferPdfServiceTest {
             withOverride.setManualPriceOverride(new BigDecimal("9999.00"));
             withOverride.setFinalPrice(new BigDecimal("9999.00"));
 
-            byte[] result = service.generate("Projekt z nadpisaniem", null, withOverride);
+            byte[] result = service.generate(ctx("Projekt z nadpisaniem", null, withOverride));
             assertThat(result).isNotEmpty();
         }
 
@@ -172,7 +182,7 @@ class OfferPdfServiceTest {
         @DisplayName("Długa nazwa projektu — nie powoduje błędu PDF")
         void longProjectName_doesNotThrow() {
             String longName = "Bardzo długa nazwa projektu kuchni, która przekracza normalne długości tekstów w nagłówku dokumentu";
-            byte[] result = service.generate(longName, null, fullBreakdown());
+            byte[] result = service.generate(ctx(longName, null, fullBreakdown()));
             assertThat(result).isNotEmpty();
         }
 
@@ -182,7 +192,7 @@ class OfferPdfServiceTest {
             PricingBreakdownResponse withLongNotes = fullBreakdown();
             withLongNotes.setOfferNotes("Uwagi: ".concat("x".repeat(1992)));
 
-            byte[] result = service.generate("Projekt", null, withLongNotes);
+            byte[] result = service.generate(ctx("Projekt", null, withLongNotes));
             assertThat(result).isNotEmpty();
         }
     }
@@ -197,8 +207,8 @@ class OfferPdfServiceTest {
         @DisplayName("Dwa wywołania z tymi samymi danymi dają pliki o zbliżonym rozmiarze")
         void twoCallsProduceSimilarSize() {
             PricingBreakdownResponse breakdown = fullBreakdown();
-            byte[] first  = service.generate("Kuchnia", "Opis", breakdown);
-            byte[] second = service.generate("Kuchnia", "Opis", breakdown);
+            byte[] first = service.generate(ctx("Kuchnia", "Opis", breakdown));
+            byte[] second = service.generate(ctx("Kuchnia", "Opis", breakdown));
 
             // Rozmiary powinny być identyczne lub bardzo zbliżone (timestamp w PDF może minimalnie różnić)
             assertThat(Math.abs(first.length - second.length)).isLessThan(100);

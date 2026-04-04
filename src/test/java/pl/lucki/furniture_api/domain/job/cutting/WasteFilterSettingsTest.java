@@ -69,7 +69,7 @@ class WasteFilterSettingsTest {
         @ParameterizedTest
         @ValueSource(strings = {"MDF_LAMINATED", "MDF"})
         void shouldReturnFalseForMdfWhenDisabled(String material) {
-            WasteFilterSettings settings = new WasteFilterSettings(true, false, false);
+            WasteFilterSettings settings = WasteFilterSettings.DEFAULT;
             assertThat(settings.shouldCalculateWasteFor(material)).isFalse();
         }
 

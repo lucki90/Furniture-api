@@ -1,5 +1,15 @@
 package pl.lucki.furniture_api.api.prices;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -29,16 +39,6 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUser
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserBoardPriceService")
@@ -349,7 +349,7 @@ class UserBoardPriceServiceTest {
                     new MockMultipartFile("file", csv.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 
             assertThat(result.getAdded()).isEqualTo(1);
-            assertThat(result.getUpdated()).isEqualTo(0);
+            assertThat(result.getUpdated()).isZero();
             assertThat(result.getErrors()).isEmpty();
         }
 
@@ -368,7 +368,7 @@ class UserBoardPriceServiceTest {
             CsvImportResultResponse result = service.importCsv(
                     new MockMultipartFile("file", csv.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 
-            assertThat(result.getAdded()).isEqualTo(0);
+            assertThat(result.getAdded()).isZero();
             assertThat(result.getUpdated()).isEqualTo(1);
             verify(priceCatalogService).updatePrice(eq(100L), any());
             verify(priceCatalogService, never()).save(any(PriceEntryEntity.class));
@@ -385,7 +385,7 @@ class UserBoardPriceServiceTest {
             CsvImportResultResponse result = service.importCsv(
                     new MockMultipartFile("file", csv.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 
-            assertThat(result.getAdded()).isEqualTo(0);
+            assertThat(result.getAdded()).isZero();
             assertThat(result.getErrors()).hasSize(1);
             assertThat(result.getErrors().get(0).getMessage()).contains("Nieznany materialCode");
         }
@@ -426,7 +426,7 @@ class UserBoardPriceServiceTest {
             CsvImportResultResponse result = service.importCsv(
                     new MockMultipartFile("file", csv.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 
-            assertThat(result.getAdded()).isEqualTo(0);
+            assertThat(result.getAdded()).isZero();
             assertThat(result.getErrors()).isEmpty();
         }
 
@@ -597,7 +597,7 @@ class UserBoardPriceServiceTest {
             CsvImportResultResponse result = service.importCsv(
                     new MockMultipartFile("file", csv.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 
-            assertThat(result.getAdded()).isEqualTo(0);
+            assertThat(result.getAdded()).isZero();
             assertThat(result.getErrors()).isEmpty();
         }
     }

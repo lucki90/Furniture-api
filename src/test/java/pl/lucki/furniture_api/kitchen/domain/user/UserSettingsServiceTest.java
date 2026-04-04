@@ -63,21 +63,6 @@ class UserSettingsServiceTest {
                 .build();
     }
 
-    /** Helper: buduje pełny request z domyślnymi wartościami wszystkich pól. */
-    private UpdateUserSettingsRequest fullRequest() {
-        return UpdateUserSettingsRequest.builder()
-                .defaultPlinthHeightMm(100)
-                .defaultCountertopThicknessMm(38)
-                .defaultUpperFillerHeightMm(100)
-                .defaultDistanceFromWallMm(560)
-                .defaultPlinthSetbackMm(60)
-                .defaultFillerWidthMm(50)
-                .defaultFrontGapMm(2)
-                .defaultSupportHeightReductionMm(30)
-                .defaultSupportWidthReductionMm(50)
-                .build();
-    }
-
     // ── getSettings ───────────────────────────────────────────────────────────
 
     @Nested
@@ -240,7 +225,7 @@ class UserSettingsServiceTest {
             UserSettingsResponse result = userSettingsService.updateSettings(request);
 
             // then
-            assertThat(result.getDefaultUpperFillerHeightMm()).isEqualTo(0);
+            assertThat(result.getDefaultUpperFillerHeightMm()).isZero();
         }
 
         @Test

@@ -4,10 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 
@@ -15,8 +19,8 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
  * Tests for CooktopInductionCabinetCalcFormula.
  *
  * <p>Induction cooktop-specific difference: backHeightHDF = standardHDF - 100mm
- * (ventilation gap for heat dissipation from the appliance electronics).
- * All other dimensions (sides, wreaths, shelves) are inherited from Standard formula.</p>
+ * (ventilation gap for heat dissipation from the appliance electronics). All other dimensions (sides, wreaths, shelves)
+ * are inherited from Standard formula.</p>
  */
 @DisplayName("CooktopInductionCabinetCalcFormula Tests")
 class CooktopInductionCabinetCalcFormulaTest {
@@ -46,28 +50,22 @@ class CooktopInductionCabinetCalcFormulaTest {
     @DisplayName("backHeightHDF — HDF panel height reduced by 100mm")
     class BackHeightHdfTests {
 
-        @Test
-        @DisplayName("should return standardHDF - 100mm for 720mm cabinet")
-        void backHeightHDF_720mm_shouldBeStandardMinus100() {
-            CabinetRequest request = createRequest(720, 600, 560);
-            int expected = standard.backHeightHDF(request) - CooktopInductionCabinetCalcFormula.VENTILATION_REDUCTION_MM;
+        @ParameterizedTest
+        @MethodSource("cabinetHeightParameters")
+        @DisplayName("should return standardHDF - 100mm for various cabinet heights")
+        void backHeightHDF_shouldBeStandardMinus100(int height, int width, int depth) {
+            CabinetRequest request = createRequest(height, width, depth);
+            int expected =
+                    standard.backHeightHDF(request) - CooktopInductionCabinetCalcFormula.VENTILATION_REDUCTION_MM;
             assertEquals(expected, formula.backHeightHDF(request));
         }
 
-        @Test
-        @DisplayName("should return standardHDF - 100mm for 600mm cabinet")
-        void backHeightHDF_600mm_shouldBeStandardMinus100() {
-            CabinetRequest request = createRequest(600, 600, 560);
-            int expected = standard.backHeightHDF(request) - CooktopInductionCabinetCalcFormula.VENTILATION_REDUCTION_MM;
-            assertEquals(expected, formula.backHeightHDF(request));
-        }
-
-        @Test
-        @DisplayName("should return standardHDF - 100mm for 900mm cabinet")
-        void backHeightHDF_900mm_shouldBeStandardMinus100() {
-            CabinetRequest request = createRequest(900, 800, 560);
-            int expected = standard.backHeightHDF(request) - CooktopInductionCabinetCalcFormula.VENTILATION_REDUCTION_MM;
-            assertEquals(expected, formula.backHeightHDF(request));
+        static Stream<Arguments> cabinetHeightParameters() {
+            return Stream.of(
+                    Arguments.of(720, 600, 560),
+                    Arguments.of(600, 600, 560),
+                    Arguments.of(900, 800, 560)
+            );
         }
 
         @Test

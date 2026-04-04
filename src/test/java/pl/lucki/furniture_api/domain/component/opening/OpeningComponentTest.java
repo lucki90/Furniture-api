@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -91,11 +93,11 @@ class OpeningComponentTest {
             ComponentDto copy = original.copy();
 
             // then
-            assertThat(copy).isInstanceOf(OpeningComponent.class);
-            assertThat(copy).isNotSameAs(original);
-            assertThat(copy.getCategory()).isEqualTo(original.getCategory());
-            assertThat(copy.getModel()).isEqualTo(original.getModel());
-            assertThat(copy.getQuantity()).isEqualTo(original.getQuantity());
+            assertThat(copy)
+                    .isInstanceOf(OpeningComponent.class)
+                    .isNotSameAs(original)
+                    .extracting(ComponentDto::getCategory, ComponentDto::getModel, ComponentDto::getQuantity)
+                    .containsExactly(original.getCategory(), original.getModel(), original.getQuantity());
         }
     }
 
@@ -126,8 +128,9 @@ class OpeningComponentTest {
                     .build();
 
             // then
-            assertThat(component1).isEqualTo(component2);
-            assertThat(component1.hashCode()).isEqualTo(component2.hashCode());
+            assertThat(component1)
+                    .isEqualTo(component2)
+                    .hasSameHashCodeAs(component2);
         }
 
         @Test
@@ -170,45 +173,21 @@ class OpeningComponentTest {
     @Nested
     class OpeningUseCases {
 
-        @Test
-        void shouldRepresentHandleOpening() {
-            // given - cabinet with handle
+        @ParameterizedTest
+        @CsvSource({
+                "HANDLE, 2.0",
+                "CLICK, 1.0",
+                "MILLED, 0.75"
+        })
+        void shouldRepresentOpeningModel(String model, double quantity) {
             OpeningComponent component = OpeningComponent.builder()
                     .category(ComponentCategoryEnum.OPENING.name())
-                    .model(OpeningModelEnum.HANDLE.name())
-                    .quantity(2) // 2 handles for 2 doors
+                    .model(model)
+                    .quantity(quantity)
                     .build();
 
-            // then
-            assertThat(component.getQuantity()).isEqualTo(2);
-            assertThat(component.getModel()).isEqualTo("HANDLE");
-        }
-
-        @Test
-        void shouldRepresentClickOpening() {
-            // given - push-to-open mechanism
-            OpeningComponent component = OpeningComponent.builder()
-                    .category(ComponentCategoryEnum.OPENING.name())
-                    .model(OpeningModelEnum.CLICK.name())
-                    .quantity(1)
-                    .build();
-
-            // then
-            assertThat(component.getModel()).isEqualTo("CLICK");
-        }
-
-        @Test
-        void shouldRepresentMilledOpening() {
-            // given - milled grip profile (measured in meters)
-            OpeningComponent component = OpeningComponent.builder()
-                    .category(ComponentCategoryEnum.OPENING.name())
-                    .model(OpeningModelEnum.MILLED.name())
-                    .quantity(0.75) // 0.75 meters
-                    .build();
-
-            // then
-            assertThat(component.getModel()).isEqualTo("MILLED");
-            assertThat(component.getQuantity()).isEqualTo(0.75);
+            assertThat(component.getModel()).isEqualTo(model);
+            assertThat(component.getQuantity()).isEqualTo(quantity);
         }
     }
 }

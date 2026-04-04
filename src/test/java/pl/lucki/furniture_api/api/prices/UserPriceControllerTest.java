@@ -43,18 +43,22 @@ import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
 
 /**
- * Unit tests for UserPriceController.
- * Uses standalone MockMvc to test routing, HTTP status codes, serialization and Bean Validation.
+ * Unit tests for UserPriceController. Uses standalone MockMvc to test routing, HTTP status codes, serialization and
+ * Bean Validation.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserPriceController")
 @AutoConfigureMockMvc(addFilters = false)
 class UserPriceControllerTest {
 
-    @Mock private UserBoardPriceService boardPriceService;
-    @Mock private UserComponentPriceService componentPriceService;
-    @Mock private UserJobPriceService jobPriceService;
-    @InjectMocks private UserPriceController controller;
+    @Mock
+    private UserBoardPriceService boardPriceService;
+    @Mock
+    private UserComponentPriceService componentPriceService;
+    @Mock
+    private UserJobPriceService jobPriceService;
+    @InjectMocks
+    private UserPriceController controller;
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;

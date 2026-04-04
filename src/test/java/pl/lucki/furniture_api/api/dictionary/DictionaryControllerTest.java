@@ -24,16 +24,17 @@ import pl.lucki.furniture_api.api.dictionary.dto.AllDictionariesResponse;
 import pl.lucki.furniture_api.api.dictionary.dto.DictionaryItemResponse;
 
 /**
- * Unit tests for DictionaryController.
- * Pokrywa: all-options (z parametrem języka) oraz legacy opening-types.
+ * Unit tests for DictionaryController. Pokrywa: all-options (z parametrem języka) oraz legacy opening-types.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DictionaryController")
 @AutoConfigureMockMvc(addFilters = false)
 class DictionaryControllerTest {
 
-    @Mock private CabinetDictionaryService cabinetDictionaryService;
-    @InjectMocks private DictionaryController controller;
+    @Mock
+    private CabinetDictionaryService cabinetDictionaryService;
+    @InjectMocks
+    private DictionaryController controller;
 
     private MockMvc mockMvc;
 

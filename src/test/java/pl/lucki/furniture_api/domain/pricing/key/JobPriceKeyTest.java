@@ -79,8 +79,9 @@ class JobPriceKeyTest {
         @DisplayName("Should create key via of() factory")
         void shouldCreateViaOfFactory() {
             JobPriceKey key = JobPriceKey.of(JobCategoryEnum.EDGE_BANDING, "EDGE_BANDING_ABS");
-            assertThat(key.category()).isEqualTo(JobCategoryEnum.EDGE_BANDING);
-            assertThat(key.type()).isEqualTo("EDGE_BANDING_ABS");
+            assertThat(key)
+                    .extracting(JobPriceKey::category, JobPriceKey::type)
+                    .containsExactly(JobCategoryEnum.EDGE_BANDING, "EDGE_BANDING_ABS");
         }
     }
 
@@ -93,8 +94,8 @@ class JobPriceKeyTest {
         void sameValuesShouldBeEqual() {
             JobPriceKey k1 = JobPriceKey.of(JobCategoryEnum.BOARD_CUTTING, "NORMAL_LESS_THAN_20");
             JobPriceKey k2 = JobPriceKey.of(JobCategoryEnum.BOARD_CUTTING, "NORMAL_LESS_THAN_20");
-            assertThat(k1).isEqualTo(k2);
-            assertThat(k1.hashCode()).isEqualTo(k2.hashCode());
+            assertThat(k1).isEqualTo(k2)
+                    .hasSameHashCodeAs(k2);
         }
 
         @Test

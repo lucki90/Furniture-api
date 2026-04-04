@@ -30,6 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
@@ -44,7 +45,6 @@ import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementSer
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
-import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**

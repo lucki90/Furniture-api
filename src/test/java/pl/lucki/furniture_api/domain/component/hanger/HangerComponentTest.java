@@ -92,11 +92,11 @@ class HangerComponentTest {
             ComponentDto copy = original.copy();
 
             // then
-            assertThat(copy).isInstanceOf(HangerComponent.class);
-            assertThat(copy).isNotSameAs(original);
-            assertThat(copy.getCategory()).isEqualTo(original.getCategory());
-            assertThat(copy.getModel()).isEqualTo(original.getModel());
-            assertThat(copy.getQuantity()).isEqualTo(original.getQuantity());
+            assertThat(copy)
+                    .isInstanceOf(HangerComponent.class)
+                    .isNotSameAs(original)
+                    .extracting(ComponentDto::getCategory, ComponentDto::getModel, ComponentDto::getQuantity)
+                    .containsExactly(original.getCategory(), original.getModel(), original.getQuantity());
         }
     }
 
@@ -127,8 +127,9 @@ class HangerComponentTest {
                     .build();
 
             // then
-            assertThat(component1).isEqualTo(component2);
-            assertThat(component1.hashCode()).isEqualTo(component2.hashCode());
+            assertThat(component1)
+                    .isEqualTo(component2)
+                    .hasSameHashCodeAs(component2);
         }
 
         @Test

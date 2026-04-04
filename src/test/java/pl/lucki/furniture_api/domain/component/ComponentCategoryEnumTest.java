@@ -7,6 +7,7 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -127,49 +128,20 @@ class ComponentCategoryEnumTest {
     @Nested
     class CategorySemantics {
 
-        @Test
-        void hingeShouldBeForDoorHinges() {
-            assertThat(ComponentCategoryEnum.HINGE.name()).isEqualTo("HINGE");
-        }
-
-        @Test
-        void shelfSupportShouldBeForShelfSupports() {
-            assertThat(ComponentCategoryEnum.SHELF_SUPPORT.name()).isEqualTo("SHELF_SUPPORT");
-        }
-
-        @Test
-        void drawerShouldBeForDrawerComponents() {
-            assertThat(ComponentCategoryEnum.DRAWER.name()).isEqualTo("DRAWER");
-        }
-
-        @Test
-        void veneerShouldBeForEdgeBanding() {
-            assertThat(ComponentCategoryEnum.VENEER.name()).isEqualTo("VENEER");
-        }
-
-        @Test
-        void sheetWasteShouldBeForCuttingWaste() {
-            assertThat(ComponentCategoryEnum.SHEET_WASTE.name()).isEqualTo("SHEET_WASTE");
-        }
-
-        @Test
-        void hangerShouldBeForWallHangers() {
-            assertThat(ComponentCategoryEnum.HANGER.name()).isEqualTo("HANGER");
-        }
-
-        @Test
-        void feetShouldBeForCabinetFeet() {
-            assertThat(ComponentCategoryEnum.FEET.name()).isEqualTo("FEET");
-        }
-
-        @Test
-        void openingShouldBeForDoorOpeningMechanisms() {
-            assertThat(ComponentCategoryEnum.OPENING.name()).isEqualTo("OPENING");
-        }
-
-        @Test
-        void liftShouldBeForGasLifts() {
-            assertThat(ComponentCategoryEnum.LIFT.name()).isEqualTo("LIFT");
+        @ParameterizedTest
+        @CsvSource({
+                "HINGE, HINGE",
+                "SHELF_SUPPORT, SHELF_SUPPORT",
+                "DRAWER, DRAWER",
+                "VENEER, VENEER",
+                "SHEET_WASTE, SHEET_WASTE",
+                "HANGER, HANGER",
+                "FEET, FEET",
+                "OPENING, OPENING",
+                "LIFT, LIFT"
+        })
+        void categoryNameShouldMatchExpected(ComponentCategoryEnum category, String expectedName) {
+            assertThat(category.name()).isEqualTo(expectedName);
         }
     }
 }

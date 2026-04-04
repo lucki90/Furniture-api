@@ -23,7 +23,9 @@ class UpperFillerCalculationServiceTest {
 
     // ── helpers ───────────────────────────────────────────────────────────────
 
-    /** Tworzy szafkę wiszącą z podaną pozycją X i szerokością. */
+    /**
+     * Tworzy szafkę wiszącą z podaną pozycją X i szerokością.
+     */
     private ProjectCabinetRequest upperCabinet(int positionX, int width) {
         return ProjectCabinetRequest.builder()
                 .cabinetId("upper-" + positionX)
@@ -37,7 +39,9 @@ class UpperFillerCalculationServiceTest {
                 .build();
     }
 
-    /** Tworzy szafkę dolną z podaną pozycją X i szerokością. */
+    /**
+     * Tworzy szafkę dolną z podaną pozycją X i szerokością.
+     */
     private ProjectCabinetRequest bottomCabinet(int positionX, int width) {
         return ProjectCabinetRequest.builder()
                 .cabinetId("bottom-" + positionX)
@@ -64,8 +68,8 @@ class UpperFillerCalculationServiceTest {
             UpperFillerResponse result = service.calculateUpperFiller(cabinets, 0);
 
             assertThat(result.isEnabled()).isFalse();
-            assertThat(result.getTotalLengthMm()).isEqualTo(0);
-            assertThat(result.getSegmentCount()).isEqualTo(0);
+            assertThat(result.getTotalLengthMm()).isZero();
+            assertThat(result.getSegmentCount()).isZero();
             assertThat(result.getSegments()).isEmpty();
         }
 
@@ -87,7 +91,7 @@ class UpperFillerCalculationServiceTest {
             UpperFillerResponse result = service.calculateUpperFiller(cabinets, 100);
 
             assertThat(result.isEnabled()).isFalse();
-            assertThat(result.getTotalLengthMm()).isEqualTo(0);
+            assertThat(result.getTotalLengthMm()).isZero();
         }
 
         @Test
@@ -119,8 +123,8 @@ class UpperFillerCalculationServiceTest {
             assertThat(result.getSegments()).hasSize(1);
 
             UpperFillerSegmentDto seg = result.getSegments().get(0);
-            assertThat(seg.getSegmentIndex()).isEqualTo(0);
-            assertThat(seg.getPositionX()).isEqualTo(0);
+            assertThat(seg.getSegmentIndex()).isZero();
+            assertThat(seg.getPositionX()).isZero();
             assertThat(seg.getLengthMm()).isEqualTo(600);
             assertThat(seg.getHeightMm()).isEqualTo(100);
             assertThat(seg.isRequiresJoint()).isFalse();
@@ -193,8 +197,8 @@ class UpperFillerCalculationServiceTest {
             assertThat(result.getSegments()).hasSize(2);
 
             UpperFillerSegmentDto seg0 = result.getSegments().get(0);
-            assertThat(seg0.getSegmentIndex()).isEqualTo(0);
-            assertThat(seg0.getPositionX()).isEqualTo(0);
+            assertThat(seg0.getSegmentIndex()).isZero();
+            assertThat(seg0.getPositionX()).isZero();
             assertThat(seg0.getLengthMm()).isEqualTo(2800);
             assertThat(seg0.isRequiresJoint()).isFalse();
 
@@ -219,7 +223,7 @@ class UpperFillerCalculationServiceTest {
             assertThat(result.isWasSplit()).isTrue();
 
             assertThat(result.getSegments().get(0).getLengthMm()).isEqualTo(2800);
-            assertThat(result.getSegments().get(0).getPositionX()).isEqualTo(0);
+            assertThat(result.getSegments().get(0).getPositionX()).isZero();
             assertThat(result.getSegments().get(1).getLengthMm()).isEqualTo(2800);
             assertThat(result.getSegments().get(1).getPositionX()).isEqualTo(2800);
             assertThat(result.getSegments().get(2).getLengthMm()).isEqualTo(400);

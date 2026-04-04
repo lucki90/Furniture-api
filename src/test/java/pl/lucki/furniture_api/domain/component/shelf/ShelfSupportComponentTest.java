@@ -93,7 +93,7 @@ class ShelfSupportComponentTest {
 
             // then
             assertThat(copy).isInstanceOf(ShelfSupportComponent.class)
-                            .isNotSameAs(original);
+                    .isNotSameAs(original);
             assertThat(copy.getCategory()).isEqualTo(original.getCategory());
             assertThat(copy.getModel()).isEqualTo(original.getModel());
             assertThat(copy.getQuantity()).isEqualTo(original.getQuantity());
@@ -128,7 +128,7 @@ class ShelfSupportComponentTest {
 
             // then
             assertThat(component1).isEqualTo(component2)
-                            .hasSameHashCodeAs(component2);
+                    .hasSameHashCodeAs(component2);
         }
 
         @Test

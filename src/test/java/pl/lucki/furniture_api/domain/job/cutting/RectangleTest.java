@@ -30,7 +30,7 @@ class RectangleTest {
 
             // then
             assertThat(rect1).isEqualTo(rect2)
-                            .hasSameHashCodeAs(rect2);
+                    .hasSameHashCodeAs(rect2);
         }
 
         @Test

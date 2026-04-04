@@ -35,7 +35,7 @@ class RectanglePlacementTest {
 
             // then
             assertThat(placement1).isEqualTo(placement2)
-                            .hasSameHashCodeAs(placement1);
+                    .hasSameHashCodeAs(placement1);
         }
 
         @Test

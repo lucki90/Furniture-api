@@ -41,7 +41,7 @@ class JobCategoryEnumTest {
         @Test
         void shouldHaveCorrectOrdinalValues() {
             // then
-            assertThat(JobCategoryEnum.BOARD_CUTTING.ordinal()).isEqualTo(0);
+            assertThat(JobCategoryEnum.BOARD_CUTTING.ordinal()).isZero();
             assertThat(JobCategoryEnum.MILLING.ordinal()).isEqualTo(1);
         }
     }
@@ -57,24 +57,6 @@ class JobCategoryEnumTest {
 
             // then
             assertThat(result).isEqualTo(category);
-        }
-
-        @Test
-        void shouldReturnBoardCuttingForValidName() {
-            // when
-            JobCategoryEnum result = JobCategoryEnum.valueOf("BOARD_CUTTING");
-
-            // then
-            assertThat(result).isEqualTo(JobCategoryEnum.BOARD_CUTTING);
-        }
-
-        @Test
-        void shouldReturnMillingForValidName() {
-            // when
-            JobCategoryEnum result = JobCategoryEnum.valueOf("MILLING");
-
-            // then
-            assertThat(result).isEqualTo(JobCategoryEnum.MILLING);
         }
 
         @ParameterizedTest
@@ -93,7 +75,7 @@ class JobCategoryEnumTest {
         @EnumSource(JobCategoryEnum.class)
         void shouldBeComparableToItself(JobCategoryEnum category) {
             // then
-            assertThat(category.compareTo(category)).isZero();
+            assertThat(category).isEqualByComparingTo(category);
         }
 
         @Test
@@ -134,7 +116,7 @@ class JobCategoryEnumTest {
         @EnumSource(JobCategoryEnum.class)
         void toStringShouldReturnName(JobCategoryEnum category) {
             // then
-            assertThat(category.toString()).isEqualTo(category.name());
+            assertThat(category.toString()).hasToString(category.name());
         }
 
         @Test

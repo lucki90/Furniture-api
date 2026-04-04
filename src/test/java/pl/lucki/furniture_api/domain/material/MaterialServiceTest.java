@@ -14,7 +14,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -278,7 +277,8 @@ class MaterialServiceTest {
         @Test
         @DisplayName("userId = 2, brak wariantu użytkownika ani systemowego — zwraca Optional.empty()")
         void customUserId_noVariantAnywhere_returnsEmpty() {
-            when(boardVariantRepository.findByMaterialCodeAndParams(anyString(), anyInt(), anyString(), anyBoolean(), any()))
+            when(boardVariantRepository.findByMaterialCodeAndParams(anyString(), anyInt(), anyString(), anyBoolean(),
+                    any()))
                     .thenReturn(Optional.empty());
 
             Optional<BoardVariantEntity> result = service.findBoardVariant("MDF", 18, "WHITE", false, 2L);

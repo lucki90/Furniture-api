@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.pricing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -128,7 +127,8 @@ class BoardPricingServiceTest {
         @DisplayName("Cache — dwie płyty identycznego klucza → facade wywołana raz")
         void twoIdenticalKeyBoards_facadeCalledOnce() {
             BoardDto b1 = board("CHIPBOARD", "WHITE", 500, 700, 1);
-            BoardDto b2 = board("CHIPBOARD", "WHITE", 600, 800, 2); // ten sam klucz (material/thickness/color/varnished)
+            BoardDto b2 = board("CHIPBOARD", "WHITE", 600, 800,
+                    2); // ten sam klucz (material/thickness/color/varnished)
 
             // Use different sideX/sideY so they're different objects (different tree order)
             Set<BoardDto> boards = new TreeSet<>(Set.of(b1, b2));

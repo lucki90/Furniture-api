@@ -36,8 +36,10 @@ import pl.lucki.furniture_api.support.TestCabinetRequestFactory;
 @AutoConfigureMockMvc(addFilters = false)
 class AloneCabinetControllerTest {
 
-    @Mock private AloneCabinetFacade facade;
-    @InjectMocks private AloneCabinetController controller;
+    @Mock
+    private AloneCabinetFacade facade;
+    @InjectMocks
+    private AloneCabinetController controller;
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;

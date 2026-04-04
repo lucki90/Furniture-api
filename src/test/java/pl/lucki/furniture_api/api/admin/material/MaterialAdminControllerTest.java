@@ -66,16 +66,25 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistor
 @AutoConfigureMockMvc(addFilters = false)
 class MaterialAdminControllerTest {
 
-    @Mock private BoardVariantRepository boardVariantRepository;
-    @Mock private ComponentVariantRepository componentVariantRepository;
-    @Mock private JobVariantRepository jobVariantRepository;
-    @Mock private MaterialRepository materialRepository;
-    @Mock private ComponentRepository componentRepository;
-    @Mock private JobRepository jobRepository;
-    @Mock private PriceCatalogService priceCatalogService;
-    @Mock private PriceHistoryService priceHistoryService;
+    @Mock
+    private BoardVariantRepository boardVariantRepository;
+    @Mock
+    private ComponentVariantRepository componentVariantRepository;
+    @Mock
+    private JobVariantRepository jobVariantRepository;
+    @Mock
+    private MaterialRepository materialRepository;
+    @Mock
+    private ComponentRepository componentRepository;
+    @Mock
+    private JobRepository jobRepository;
+    @Mock
+    private PriceCatalogService priceCatalogService;
+    @Mock
+    private PriceHistoryService priceHistoryService;
 
-    @InjectMocks private MaterialAdminController controller;
+    @InjectMocks
+    private MaterialAdminController controller;
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
@@ -455,7 +464,8 @@ class MaterialAdminControllerTest {
                     .currentPrice(new BigDecimal("2.50"))
                     .build();
 
-            PriceEntryEntity savedPriceEntry = PriceEntryEntity.builder().id(200L).name("BLUM_HINGE BLUM_110").unit("szt").currentPrice(new BigDecimal("2.50")).build();
+            PriceEntryEntity savedPriceEntry = PriceEntryEntity.builder().id(200L).name("BLUM_HINGE BLUM_110")
+                    .unit("szt").currentPrice(new BigDecimal("2.50")).build();
             when(priceCatalogService.save(any())).thenReturn(savedPriceEntry);
 
             ComponentVariantEntity saved = componentVariantEntity();

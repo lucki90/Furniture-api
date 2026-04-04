@@ -39,8 +39,10 @@ import pl.lucki.furniture_api.domain.document.excel.ExcelDocService;
 @AutoConfigureMockMvc(addFilters = false)
 class PrintDocControllerTest {
 
-    @Mock private ExcelDocService docService;
-    @InjectMocks private PrintDocController controller;
+    @Mock
+    private ExcelDocService docService;
+    @InjectMocks
+    private PrintDocController controller;
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;

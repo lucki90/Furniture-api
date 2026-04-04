@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.api.document.dto.ExcelRowRequest;
 
 /**
- * Unit tests for ExcelDocService — generowanie nagłówków PL/EN i danych.
- * Używa Apache POI do odczytu wygenerowanych bajtów .xlsx.
+ * Unit tests for ExcelDocService — generowanie nagłówków PL/EN i danych. Używa Apache POI do odczytu wygenerowanych
+ * bajtów .xlsx.
  */
 @DisplayName("ExcelDocService")
 class ExcelDocServiceTest {
@@ -129,7 +129,7 @@ class ExcelDocServiceTest {
             byte[] bytes = service.generateExcel(List.of(), "pl");
             XSSFSheet sheet = readFirstSheet(bytes);
             // Wiersz 0 = nagłówek, wiersz 1 nie istnieje (lastRowNum=0 dla samych nagłówków)
-            assertThat(sheet.getLastRowNum()).isEqualTo(0);
+            assertThat(sheet.getLastRowNum()).isZero();
         }
 
         @Test

@@ -130,7 +130,8 @@ class UpperHoodKitchenCabinetValidatorTest {
         @ValueSource(ints = {50, 100, 150, 200})
         @DisplayName("Should accept hood screen heights in range 50–200mm")
         void shouldAcceptValidScreenHeights(int screenHeight) {
-            assertThatCode(() -> validator.validate(buildRequestWithScreen(600, 500, 350, screenHeight), new ArrayList<>()))
+            assertThatCode(
+                    () -> validator.validate(buildRequestWithScreen(600, 500, 350, screenHeight), new ArrayList<>()))
                     .doesNotThrowAnyException();
         }
 
@@ -138,7 +139,8 @@ class UpperHoodKitchenCabinetValidatorTest {
         @ValueSource(ints = {0, 49, 201, 300})
         @DisplayName("Should reject hood screen heights outside 50–200mm range")
         void shouldRejectInvalidScreenHeights(int screenHeight) {
-            assertThatThrownBy(() -> validator.validate(buildRequestWithScreen(600, 500, 350, screenHeight), new ArrayList<>()))
+            assertThatThrownBy(
+                    () -> validator.validate(buildRequestWithScreen(600, 500, 350, screenHeight), new ArrayList<>()))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 

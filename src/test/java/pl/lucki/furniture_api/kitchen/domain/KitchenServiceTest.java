@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.never;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -21,21 +20,21 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenCabinetRequest;
-import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
-import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenLayoutResponse;
-import pl.lucki.furniture_api.kitchen.domain.layout.model.KitchenCabinetPlacement;
-import pl.lucki.furniture_api.kitchen.domain.layout.model.KitchenLayout;
-import pl.lucki.furniture_api.kitchen.domain.layout.model.KitchenWall;
-import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.cabinet.AloneCabinetFacade;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.validation.DimensionValidator;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenLayoutResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.layout.KitchenLayoutCalculator;
+import pl.lucki.furniture_api.kitchen.domain.layout.model.KitchenCabinetPlacement;
+import pl.lucki.furniture_api.kitchen.domain.layout.model.KitchenLayout;
+import pl.lucki.furniture_api.kitchen.domain.layout.model.KitchenWall;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
+import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 
 /**
  * Unit tests for KitchenService — walidacja, preparacja i delegowanie kalkulacji szafek.
@@ -292,7 +291,8 @@ class KitchenServiceTest {
             when(kitchenLayoutCalculator.calculate(any(), anyList()))
                     .thenReturn(layoutWithCabinet);
 
-            KitchenLayoutResponse response = kitchenService.calculateLayout(layoutRequest(3000, cabinetReq("A", 600, 720)));
+            KitchenLayoutResponse response = kitchenService.calculateLayout(
+                    layoutRequest(3000, cabinetReq("A", 600, 720)));
 
             assertThat(response.getCabinets()).hasSize(1);
             assertThat(response.getCabinets().get(0).getCabinetId()).isEqualTo("A");

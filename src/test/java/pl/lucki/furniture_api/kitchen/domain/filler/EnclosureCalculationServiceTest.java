@@ -26,7 +26,9 @@ class EnclosureCalculationServiceTest {
 
     // ── helpers ───────────────────────────────────────────────────────────────
 
-    /** Domyślne ustawienia globalne (plinth=100, dist=560, fillerW=50, suppH=30, suppW=50). */
+    /**
+     * Domyślne ustawienia globalne (plinth=100, dist=560, fillerW=50, suppH=30, suppW=50).
+     */
     private UserSettingsResponse defaultSettings() {
         return UserSettingsResponse.builder()
                 .defaultPlinthHeightMm(100)
@@ -41,7 +43,9 @@ class EnclosureCalculationServiceTest {
                 .build();
     }
 
-    /** Buduje minimalny ProjectCabinetRequest (dolna szafka) z podanymi wartościami. */
+    /**
+     * Buduje minimalny ProjectCabinetRequest (dolna szafka) z podanymi wartościami.
+     */
     private ProjectCabinetRequest buildCabinet(
             String id,
             int height,
@@ -61,7 +65,9 @@ class EnclosureCalculationServiceTest {
                 .build();
     }
 
-    /** Buduje minimalny ProjectCabinetRequest (szafka wisząca). */
+    /**
+     * Buduje minimalny ProjectCabinetRequest (szafka wisząca).
+     */
     private ProjectCabinetRequest buildUpperCabinet(
             String id,
             int height,
@@ -81,7 +87,9 @@ class EnclosureCalculationServiceTest {
                 .build();
     }
 
-    /** Buduje minimalny ProjectCabinetRequest (słupek TALL_CABINET). */
+    /**
+     * Buduje minimalny ProjectCabinetRequest (słupek TALL_CABINET).
+     */
     private ProjectCabinetRequest buildTallCabinet(
             String id,
             int height,

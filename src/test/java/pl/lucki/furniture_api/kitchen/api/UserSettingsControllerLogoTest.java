@@ -31,10 +31,8 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService.LogoData;
 
 /**
- * Unit tests for logo endpoints in UserSettingsController:
- *   POST   /settings/logo  — upload PNG/JPEG, ≤500KB
- *   GET    /settings/logo  — serve bytes or 204 when absent
- *   DELETE /settings/logo  — remove logo
+ * Unit tests for logo endpoints in UserSettingsController: POST   /settings/logo  — upload PNG/JPEG, ≤500KB GET
+ * /settings/logo  — serve bytes or 204 when absent DELETE /settings/logo  — remove logo
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserSettingsController — Logo endpoints")

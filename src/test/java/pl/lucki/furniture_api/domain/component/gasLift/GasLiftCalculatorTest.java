@@ -258,50 +258,15 @@ class GasLiftCalculatorTest {
                         .hasMessageContaining("Front height is too short or too long");
             }
 
-            @Test
-            void shouldThrowExceptionForWidthTooLarge() {
-                // given - width exceeds any entry in matrix -> empty result
-                int frontWidth = 1300;
-                int frontHeight = 300;
-                mockGasLiftEmpty(frontWidth, frontHeight);
-
-                // when/then
-                assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
-                        .isInstanceOf(GasLiftValidationException.class)
-                        .hasMessageContaining("no lift that fits");
-            }
-
-            @Test
-            void shouldThrowExceptionForHeightTooLarge() {
-                // given - height exceeds any entry in matrix -> empty result
-                int frontWidth = 400;
-                int frontHeight = 700;
-                mockGasLiftEmpty(frontWidth, frontHeight);
-
-                // when/then
-                assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
-                        .isInstanceOf(GasLiftValidationException.class)
-                        .hasMessageContaining("no lift that fits");
-            }
-
-            @Test
-            void shouldThrowExceptionForEmptyTableCell() {
-                // given - configuration that maps to empty cell in table (unavailable)
-                int frontWidth = 1100;
-                int frontHeight = 500;
-                mockGasLiftEmpty(frontWidth, frontHeight);
-
-                // when/then
-                assertThatThrownBy(() -> gasLiftCalculator.calcGTV(frontWidth, frontHeight))
-                        .isInstanceOf(GasLiftValidationException.class)
-                        .hasMessageContaining("no lift that fits");
-            }
-
-            @Test
-            void shouldThrowExceptionForAnotherEmptyTableCell() {
-                // given - another configuration mapping to empty cell
-                int frontWidth = 1000;
-                int frontHeight = 600;
+            @ParameterizedTest
+            @CsvSource({
+                    "1300, 300",
+                    "400, 700",
+                    "1100, 500",
+                    "1000, 600"
+            })
+            void shouldThrowExceptionWhenNoLiftFits(int frontWidth, int frontHeight) {
+                // given - configuration resolves to empty matrix cell / out of supported range
                 mockGasLiftEmpty(frontWidth, frontHeight);
 
                 // when/then

@@ -28,10 +28,14 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.AuthResponse;
 @DisplayName("AuthService")
 class AuthServiceTest {
 
-    @Mock private AppUserRepository userRepository;
-    @Mock private UserSettingsRepository userSettingsRepository;
-    @Mock private PasswordEncoder passwordEncoder;
-    @Mock private JwtService jwtService;
+    @Mock
+    private AppUserRepository userRepository;
+    @Mock
+    private UserSettingsRepository userSettingsRepository;
+    @Mock
+    private PasswordEncoder passwordEncoder;
+    @Mock
+    private JwtService jwtService;
 
     @InjectMocks
     private AuthService authService;

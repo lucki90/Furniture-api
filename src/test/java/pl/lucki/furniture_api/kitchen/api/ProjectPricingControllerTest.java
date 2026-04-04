@@ -18,7 +18,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.http.HttpHeaders;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -27,9 +26,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
@@ -37,15 +38,13 @@ import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementSer
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
-import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 
 /**
- * Unit tests for KitchenController — wyłącznie endpointy wyceny projektu.
- * Używa standalone MockMvc z mockowanymi zależnościami.
+ * Unit tests for KitchenController — wyłącznie endpointy wyceny projektu. Używa standalone MockMvc z mockowanymi
+ * zależnościami.
  * <p>
- * Pokrywa:
- *   GET  /kitchen/projects/{id}/pricing — pobieranie breakdown
- *   PUT  /kitchen/projects/{id}/pricing — aktualizacja discount/override/notes + walidacja Bean
+ * Pokrywa: GET  /kitchen/projects/{id}/pricing — pobieranie breakdown PUT  /kitchen/projects/{id}/pricing —
+ * aktualizacja discount/override/notes + walidacja Bean
  * </p>
  */
 @ExtendWith(MockitoExtension.class)
@@ -55,13 +54,19 @@ class ProjectPricingControllerTest {
 
     // Wszystkie 4 zależności KitchenController muszą być zamockowane,
     // bo @RequiredArgsConstructor generuje konstruktor z 4 parametrami.
-    @Mock private KitchenService kitchenService;
-    @Mock private KitchenProjectService kitchenProjectService;
-    @Mock private KitchenProjectManagementService projectManagementService;
-    @Mock private ProjectPricingService projectPricingService;
-    @Mock private CurrentUserProvider currentUserProvider;
+    @Mock
+    private KitchenService kitchenService;
+    @Mock
+    private KitchenProjectService kitchenProjectService;
+    @Mock
+    private KitchenProjectManagementService projectManagementService;
+    @Mock
+    private ProjectPricingService projectPricingService;
+    @Mock
+    private CurrentUserProvider currentUserProvider;
 
-    @InjectMocks private KitchenController controller;
+    @InjectMocks
+    private KitchenController controller;
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
@@ -74,7 +79,9 @@ class ProjectPricingControllerTest {
 
     // ── helpers ───────────────────────────────────────────────────────────────
 
-    /** Typowy breakdown z marżą 30%/20%/10%, rabatem 5%, bez nadpisania. */
+    /**
+     * Typowy breakdown z marżą 30%/20%/10%, rabatem 5%, bez nadpisania.
+     */
     private PricingBreakdownResponse sampleBreakdown() {
         return PricingBreakdownResponse.builder()
                 .boardsNet(new BigDecimal("1000.00"))
@@ -489,7 +496,9 @@ class ProjectPricingControllerTest {
                     .andExpect(status().isOk());
         }
 
-        /** Minimal fake PDF bytes — wystarczą do testu kontrolera (serwis jest zamockowany). */
+        /**
+         * Minimal fake PDF bytes — wystarczą do testu kontrolera (serwis jest zamockowany).
+         */
         private byte[] samplePdfBytes() {
             return "%PDF-1.4 fake content".getBytes();
         }

@@ -49,7 +49,7 @@ class KitchenLayoutCalculatorTest {
         void firstCabinet_startsAtX0() {
             KitchenCabinetPlacement c = cabinet("A", 600, 720);
             calculator.calculate(wall3000, List.of(c));
-            assertThat(c.getX()).isEqualTo(0);
+            assertThat(c.getX()).isZero();
         }
 
         @Test
@@ -60,7 +60,7 @@ class KitchenLayoutCalculatorTest {
             KitchenCabinetPlacement c3 = cabinet("C", 500, 720);
             calculator.calculate(wall3000, List.of(c1, c2, c3));
 
-            assertThat(c1.getX()).isEqualTo(0);
+            assertThat(c1.getX()).isZero();
             assertThat(c2.getX()).isEqualTo(600);
             assertThat(c3.getX()).isEqualTo(1400);
         }
@@ -72,8 +72,8 @@ class KitchenLayoutCalculatorTest {
             KitchenCabinetPlacement c2 = cabinet("B", 600, 720);
             calculator.calculate(wall3000, List.of(c1, c2));
 
-            assertThat(c1.getY()).isEqualTo(0);
-            assertThat(c2.getY()).isEqualTo(0);
+            assertThat(c1.getY()).isZero();
+            assertThat(c2.getY()).isZero();
         }
 
         @Test
@@ -117,7 +117,7 @@ class KitchenLayoutCalculatorTest {
         @DisplayName("Pusta lista — usedWidth=0, remaining=wallLength")
         void emptyCabinets_usedWidth0_remainingEqualsWall() {
             KitchenLayout layout = calculator.calculate(wall3000, List.of());
-            assertThat(layout.getUsedWidth()).isEqualTo(0);
+            assertThat(layout.getUsedWidth()).isZero();
             assertThat(layout.getRemainingWidth()).isEqualTo(3000);
         }
     }
@@ -144,7 +144,7 @@ class KitchenLayoutCalculatorTest {
                     cabinet("C", 1000, 720)
             ));
             assertThat(layout.isFits()).isTrue();
-            assertThat(layout.getRemainingWidth()).isEqualTo(0);
+            assertThat(layout.getRemainingWidth()).isZero();
         }
 
         @Test
