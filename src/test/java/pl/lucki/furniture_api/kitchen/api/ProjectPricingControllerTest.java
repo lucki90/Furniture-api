@@ -64,14 +64,12 @@ class ProjectPricingControllerTest {
     @Mock
     private CurrentUserProvider currentUserProvider;
 
-    private KitchenController controller;
-
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        controller = new KitchenController(
+        KitchenController controller = new KitchenController(
                 kitchenService,
                 kitchenProjectService,
                 projectManagementService,

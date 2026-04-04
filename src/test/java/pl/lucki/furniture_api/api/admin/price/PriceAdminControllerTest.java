@@ -60,14 +60,13 @@ class PriceAdminControllerTest {
     @Mock
     private UserBoardPriceService boardPriceService;
 
-    private PriceAdminController controller;
-
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        controller = new PriceAdminController(priceCatalogService, scrapingFacade, historyService, boardPriceService);
+        PriceAdminController controller = new PriceAdminController(priceCatalogService, scrapingFacade, historyService,
+                boardPriceService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
                 .build();
