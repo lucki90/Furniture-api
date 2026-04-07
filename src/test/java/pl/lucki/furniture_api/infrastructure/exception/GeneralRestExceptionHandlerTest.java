@@ -1,0 +1,182 @@
+package pl.lucki.furniture_api.infrastructure.exception;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import java.util.Map;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.slf4j.LoggerFactory;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import pl.lucki.furniture_api.domain.validation.DimensionValidationException;
+
+class GeneralRestExceptionHandlerTest {
+
+    private MockMvc mockMvc;
+    private ListAppender<ILoggingEvent> logAppender;
+
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders.standaloneSetup(new ThrowingController())
+                .setControllerAdvice(new GeneralRestExceptionHandler())
+                .build();
+
+        Logger logger = (Logger) LoggerFactory.getLogger(GeneralRestExceptionHandler.class);
+        logAppender = new ListAppender<>();
+        logAppender.start();
+        logger.addAppender(logAppender);
+    }
+
+    @Nested
+    class ValidationHandling {
+
+        @Test
+        void shouldMapTextValidationMessageToStandardCode() throws Exception {
+            // arrange / act / assert
+            mockMvc.perform(get("/test/exceptions/validation-text"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("VALIDATION_ERROR"))
+                    .andExpect(jsonPath("$.errors[0].code").value("field.min"));
+        }
+
+        @Test
+        void shouldKeepValidationCodesWhenMessageContainsCodes() throws Exception {
+            // arrange / act / assert
+            mockMvc.perform(get("/test/exceptions/validation-codes"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].code").value("wall.height.min"))
+                    .andExpect(jsonPath("$.errors[1].code").value("wall.width.max"));
+        }
+
+        @Test
+        void shouldReturnDimensionValidationArguments() throws Exception {
+            // arrange / act / assert
+            mockMvc.perform(get("/test/exceptions/dimension-validation"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].code").value("dimension.too.small"))
+                    .andExpect(jsonPath("$.errors[0].arguments.min").value(100));
+        }
+    }
+
+    @Nested
+    class NotFoundHandling {
+
+        @ParameterizedTest
+        @CsvSource({
+                "/test/exceptions/not-found-code,project.not.found",
+                "/test/exceptions/not-found-text,resource.not.found"
+        })
+        void shouldUseExpectedNotFoundCode(String endpoint, String expectedCode) throws Exception {
+            // arrange / act / assert
+            mockMvc.perform(get(endpoint))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.title").value("NOT_FOUND"))
+                    .andExpect(jsonPath("$.code").value(expectedCode));
+        }
+    }
+
+    @Nested
+    class LoggingLevels {
+
+        @ParameterizedTest
+        @MethodSource("loggingCases")
+        void shouldUseExpectedLogLevelForStatus(
+                String endpoint,
+                int expectedStatus,
+                String expectedHttpStatusFragment,
+                Level expectedLevel,
+                boolean shouldContainThrowable) throws Exception {
+            // arrange / act
+            mockMvc.perform(get(endpoint))
+                    .andExpect(status().is(expectedStatus));
+
+            // assert
+            ILoggingEvent matchingEvent = logAppender.list.stream()
+                    .filter(event -> event.getFormattedMessage().contains(expectedHttpStatusFragment))
+                    .findFirst()
+                    .orElseThrow();
+
+            org.assertj.core.api.Assertions.assertThat(matchingEvent)
+                    .extracting(ILoggingEvent::getLevel)
+                    .isEqualTo(expectedLevel);
+
+            org.assertj.core.api.Assertions.assertThat(matchingEvent.getThrowableProxy() != null)
+                    .isEqualTo(shouldContainThrowable);
+        }
+
+        private static Stream<org.junit.jupiter.params.provider.Arguments> loggingCases() {
+            return Stream.of(
+                    org.junit.jupiter.params.provider.Arguments.of(
+                            "/test/exceptions/not-found-text",
+                            404,
+                            "404 NOT_FOUND",
+                            Level.WARN,
+                            false),
+                    org.junit.jupiter.params.provider.Arguments.of(
+                            "/test/exceptions/calculation",
+                            500,
+                            "500 INTERNAL_SERVER_ERROR",
+                            Level.ERROR,
+                            true),
+                    org.junit.jupiter.params.provider.Arguments.of(
+                            "/test/exceptions/unhandled",
+                            500,
+                            "500 INTERNAL_SERVER_ERROR",
+                            Level.ERROR,
+                            true));
+        }
+    }
+
+    @RestController
+    static class ThrowingController {
+
+        @GetMapping("/test/exceptions/validation-text")
+        void validationText() {
+            throw new BaseValidationException("must be greater than or equal to 10");
+        }
+
+        @GetMapping("/test/exceptions/validation-codes")
+        void validationCodes() {
+            throw new BaseValidationException("wall.height.min; wall.width.max");
+        }
+
+        @GetMapping("/test/exceptions/dimension-validation")
+        void dimensionValidation() {
+            throw new DimensionValidationException(ErrorCode.DIMENSION_TOO_SMALL, Map.of("min", 100));
+        }
+
+        @GetMapping("/test/exceptions/not-found-code")
+        void notFoundCode() {
+            throw new BaseNotFoundException("project.not.found");
+        }
+
+        @GetMapping("/test/exceptions/not-found-text")
+        void notFoundText() {
+            throw new BaseNotFoundException("Project with id 1 not found");
+        }
+
+        @GetMapping("/test/exceptions/calculation")
+        void calculation() {
+            throw new BaseCalculationException("calculation.failed");
+        }
+
+        @GetMapping("/test/exceptions/unhandled")
+        void unhandled() {
+            throw new IllegalStateException("unexpected.failure");
+        }
+    }
+}
+

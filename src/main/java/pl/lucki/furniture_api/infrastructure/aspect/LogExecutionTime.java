@@ -21,7 +21,8 @@ public @interface LogExecutionTime {
     long thresholdMs() default 0;
 
     /**
-     * Czy logować argumenty metody (może być obszerne dla dużych obiektów). Domyślnie false.
+     * Czy logować argumenty metody (może być obszerne dla dużych obiektów). Parametry oznaczone @LogMasked są
+     * maskowane. Domyślnie false.
      */
     boolean logArgs() default false;
 
@@ -29,4 +30,10 @@ public @interface LogExecutionTime {
      * Czy logować wartość zwracaną (może być obszerne dla dużych obiektów). Domyślnie false.
      */
     boolean logResult() default false;
+
+    /**
+     * Próg wolnego wykonania (WARN) w ms. Wartość ujemna oznacza użycie wartości globalnej.
+     */
+    @SuppressWarnings("unused")
+    long slowThresholdMs() default -1;
 }

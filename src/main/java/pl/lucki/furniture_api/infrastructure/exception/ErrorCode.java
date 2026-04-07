@@ -21,6 +21,7 @@ public enum ErrorCode {
     NOT_FOUND("not.found"),
     INTERNAL_ERROR("internal.error"),
     BAD_REQUEST("bad.request"),
+    AUTHENTICATION_REQUIRED("authentication.required"),
     ACCESS_DENIED("access.denied"),
     CALCULATION_ERROR("calculation.error"),
 

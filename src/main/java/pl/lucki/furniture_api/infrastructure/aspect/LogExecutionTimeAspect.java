@@ -1,11 +1,13 @@
 package pl.lucki.furniture_api.infrastructure.aspect;
 
+import java.lang.annotation.Annotation;
 import java.util.Arrays;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -15,18 +17,26 @@ import org.springframework.stereotype.Component;
 @Aspect
 @Component
 @Slf4j
+@SuppressWarnings("unused")
 public class LogExecutionTimeAspect {
 
     private static final int MAX_ARG_LENGTH = 200;
     private static final int MAX_RESULT_LENGTH = 200;
+    private static final long NANOS_IN_MILLI = 1_000_000L;
+    private static final String MASKED_VALUE = "***";
+
+    @Value("${app.logging.execution.slow-threshold-ms:5000}")
+    private long defaultSlowExecutionThresholdMs;
 
     @Around("@annotation(logExecutionTime)")
+    @SuppressWarnings("unused")
     public Object logMethodExecutionTime(ProceedingJoinPoint joinPoint, LogExecutionTime logExecutionTime)
             throws Throwable {
         return executeWithLogging(joinPoint, logExecutionTime);
     }
 
     @Around("@within(logExecutionTime) && !@annotation(pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime)")
+    @SuppressWarnings("unused")
     public Object logClassExecutionTime(ProceedingJoinPoint joinPoint, LogExecutionTime logExecutionTime)
             throws Throwable {
         return executeWithLogging(joinPoint, logExecutionTime);
@@ -42,7 +52,7 @@ public class LogExecutionTimeAspect {
             log.debug("START|class={}|method={}|args={}", className, methodName, args);
         }
 
-        long start = System.currentTimeMillis();
+        long startNanos = System.nanoTime();
         Object result = null;
         boolean success = true;
 
@@ -53,7 +63,7 @@ public class LogExecutionTimeAspect {
             success = false;
             throw ex;
         } finally {
-            long elapsed = System.currentTimeMillis() - start;
+            long elapsed = (System.nanoTime() - startNanos) / NANOS_IN_MILLI;
 
             // Sprawdź próg czasowy
             if (elapsed >= annotation.thresholdMs()) {
@@ -71,7 +81,7 @@ public class LogExecutionTimeAspect {
                 }
 
                 // Ostrzeżenie dla długich wykonań (> 5 sekund)
-                if (elapsed > 5000) {
+                if (elapsed > resolveSlowExecutionThreshold(annotation)) {
                     log.warn("SLOW_EXECUTION|class={}|method={}|executionTime={}",
                             className, methodName, formattedTime);
                 }
@@ -79,10 +89,15 @@ public class LogExecutionTimeAspect {
         }
     }
 
+    private long resolveSlowExecutionThreshold(LogExecutionTime annotation) {
+        return annotation.slowThresholdMs() >= 0 ? annotation.slowThresholdMs() : defaultSlowExecutionThresholdMs;
+    }
+
     private String formatArguments(ProceedingJoinPoint joinPoint) {
         try {
             MethodSignature signature = (MethodSignature) joinPoint.getSignature();
             String[] paramNames = signature.getParameterNames();
+            Annotation[][] parameterAnnotations = signature.getMethod().getParameterAnnotations();
             Object[] args = joinPoint.getArgs();
 
             if (args == null || args.length == 0) {
@@ -95,7 +110,9 @@ public class LogExecutionTimeAspect {
                     sb.append(", ");
                 }
                 String paramName = paramNames != null && i < paramNames.length ? paramNames[i] : "arg" + i;
-                String argValue = truncate(safeToString(args[i]), MAX_ARG_LENGTH);
+                String argValue = isMaskedParameter(parameterAnnotations, i)
+                        ? MASKED_VALUE
+                        : truncate(safeToString(args[i]), MAX_ARG_LENGTH);
                 sb.append(paramName).append("=").append(argValue);
             }
             sb.append("]");
@@ -103,6 +120,18 @@ public class LogExecutionTimeAspect {
         } catch (Exception e) {
             return "[error formatting args]";
         }
+    }
+
+    private boolean isMaskedParameter(Annotation[][] parameterAnnotations, int index) {
+        if (parameterAnnotations == null || index >= parameterAnnotations.length) {
+            return false;
+        }
+        for (Annotation annotation : parameterAnnotations[index]) {
+            if (annotation.annotationType() == LogMasked.class) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String formatResult(Object result) {
@@ -118,12 +147,43 @@ public class LogExecutionTimeAspect {
         }
         try {
             if (obj.getClass().isArray()) {
-                return Arrays.toString((Object[]) obj);
+                return formatArray(obj);
             }
             return obj.toString();
         } catch (Exception e) {
             return obj.getClass().getSimpleName() + "@" + System.identityHashCode(obj);
         }
+    }
+
+    private String formatArray(Object array) {
+        if (array instanceof Object[] objectArray) {
+            return Arrays.deepToString(objectArray);
+        }
+        if (array instanceof int[] intArray) {
+            return Arrays.toString(intArray);
+        }
+        if (array instanceof long[] longArray) {
+            return Arrays.toString(longArray);
+        }
+        if (array instanceof short[] shortArray) {
+            return Arrays.toString(shortArray);
+        }
+        if (array instanceof byte[] byteArray) {
+            return Arrays.toString(byteArray);
+        }
+        if (array instanceof float[] floatArray) {
+            return Arrays.toString(floatArray);
+        }
+        if (array instanceof double[] doubleArray) {
+            return Arrays.toString(doubleArray);
+        }
+        if (array instanceof char[] charArray) {
+            return Arrays.toString(charArray);
+        }
+        if (array instanceof boolean[] booleanArray) {
+            return Arrays.toString(booleanArray);
+        }
+        return "[unsupported-array]";
     }
 
     private String truncate(String str, int maxLength) {
