@@ -125,6 +125,17 @@ public class UserSettingsService {
         entity.setMarkupComponentsPct(request.getMarkupComponentsPct());
         entity.setMarkupJobsPct(request.getMarkupJobsPct());
         entity.setDefaultDiscountPct(request.getDefaultDiscountPct());
+        // Domyślne materiały i kolory płyt
+        entity.setDefaultBoxMaterial(request.getDefaultBoxMaterial());
+        entity.setDefaultBoxBoardThickness(request.getDefaultBoxBoardThickness());
+        entity.setDefaultBoxColor(request.getDefaultBoxColor());
+        entity.setDefaultFrontMaterial(request.getDefaultFrontMaterial());
+        entity.setDefaultFrontBoardThickness(request.getDefaultFrontBoardThickness());
+        entity.setDefaultFrontColor(request.getDefaultFrontColor());
+        entity.setDefaultBackMaterial(request.getDefaultBackMaterial());
+        entity.setDefaultBackBoardThickness(request.getDefaultBackBoardThickness());
+        entity.setDefaultSheetSizeMode(request.getDefaultSheetSizeMode());
+        entity.setDefaultVarnishedFront(Boolean.TRUE.equals(request.getDefaultVarnishedFront()));
         // Dane firmy
         entity.setCompanyName(request.getCompanyName());
         entity.setCompanyAddress(request.getCompanyAddress());
@@ -243,6 +254,17 @@ public class UserSettingsService {
                 .markupComponentsPct(entity.getMarkupComponentsPct())
                 .markupJobsPct(entity.getMarkupJobsPct())
                 .defaultDiscountPct(entity.getDefaultDiscountPct())
+                // Domyślne materiały i kolory płyt
+                .defaultBoxMaterial(entity.getDefaultBoxMaterial())
+                .defaultBoxBoardThickness(entity.getDefaultBoxBoardThickness())
+                .defaultBoxColor(entity.getDefaultBoxColor())
+                .defaultFrontMaterial(entity.getDefaultFrontMaterial())
+                .defaultFrontBoardThickness(entity.getDefaultFrontBoardThickness())
+                .defaultFrontColor(entity.getDefaultFrontColor())
+                .defaultBackMaterial(entity.getDefaultBackMaterial())
+                .defaultBackBoardThickness(entity.getDefaultBackBoardThickness())
+                .defaultSheetSizeMode(entity.getDefaultSheetSizeMode())
+                .defaultVarnishedFront(entity.getDefaultVarnishedFront())
                 // Dane firmy
                 .companyName(entity.getCompanyName())
                 .companyAddress(entity.getCompanyAddress())

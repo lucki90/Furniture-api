@@ -49,4 +49,7 @@ public class ExcelRow {
 
     @ExcelProperty(index = 10)
     private String remarks;
+
+    @ExcelProperty(index = 11)
+    private String veneerEdgeLabel;
 }

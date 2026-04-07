@@ -25,4 +25,5 @@ public class ExcelRowRequest {
     private String veneerColor;
     private String sticker;
     private String remarks;
+    private String veneerEdgeLabel;
 }

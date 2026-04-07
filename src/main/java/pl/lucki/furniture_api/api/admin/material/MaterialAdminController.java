@@ -48,6 +48,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.component.Co
 import pl.lucki.furniture_api.infrastructure.persistence.repository.component.ComponentVariantRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.job.JobRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.job.JobVariantRepository;
+import pl.lucki.furniture_api.api.admin.material.dto.response.BoardColorOptionResponse;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.BoardVariantRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.MaterialRepository;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
@@ -109,6 +110,31 @@ public class MaterialAdminController {
     }
 
     // ============ OPTIONS - dla dropdownów ============
+
+    /**
+     * Returns available board colors for a given material — used by settings UI for color dropdowns.
+     * Accessible to all authenticated users (not admin-only) — read-only.
+     *
+     * @param materialCode filter by material code (e.g. "CHIPBOARD", "MDF_LAMINATED")
+     */
+    @GetMapping("/options/board-colors")
+    public ResponseEntity<List<BoardColorOptionResponse>> getBoardColorOptions(
+            @RequestParam String materialCode) {
+        List<BoardColorOptionResponse> options = boardVariantRepository
+                .searchByMaterialCode(materialCode, org.springframework.data.domain.Pageable.unpaged())
+                .getContent().stream()
+                .filter(v -> v.isActive())
+                .map(v -> new BoardColorOptionResponse(
+                        v.getColorCode(),
+                        v.getColorName(),
+                        v.getColorHex(),
+                        v.isVarnished()))
+                .distinct()
+                .sorted(java.util.Comparator.comparing(BoardColorOptionResponse::colorName,
+                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+                .toList();
+        return ResponseEntity.ok(options);
+    }
 
     @GetMapping("/options/materials")
     public ResponseEntity<List<MaterialOptionResponse>> getMaterialOptions() {

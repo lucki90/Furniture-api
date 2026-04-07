@@ -59,6 +59,18 @@ public class UserSettingsResponse {
     private java.math.BigDecimal markupJobsPct;
     private java.math.BigDecimal defaultDiscountPct;
 
+    // Domyślne materiały i kolory płyt
+    private String defaultBoxMaterial;
+    private Integer defaultBoxBoardThickness;
+    private String defaultBoxColor;
+    private String defaultFrontMaterial;
+    private Integer defaultFrontBoardThickness;
+    private String defaultFrontColor;
+    private String defaultBackMaterial;
+    private Integer defaultBackBoardThickness;
+    private String defaultSheetSizeMode;
+    private Boolean defaultVarnishedFront;
+
     // Dane firmy (dla ofert PDF)
     private String companyName;
     private String companyAddress;

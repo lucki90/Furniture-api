@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 
 /**
  * Provides sheet configuration loaded from database. Caches values at startup for fast access.
@@ -100,5 +101,33 @@ public class SheetConfigProvider {
      */
     public void refresh() {
         loadConfig();
+    }
+
+    /**
+     * Returns the maximum sheet width for the given size mode.
+     * FULL and QUARTER keep full width; HALF uses half width.
+     */
+    public int getMaxSheetWidth(WasteSheetSizeMode mode) {
+        return (mode == WasteSheetSizeMode.FULL) ? maxSheetWidth : halfSheetWidth;
+    }
+
+    /**
+     * Returns the maximum sheet length for the given size mode.
+     * FULL and HALF keep full length; QUARTER uses half length.
+     */
+    public int getMaxSheetLength(WasteSheetSizeMode mode) {
+        return (mode == WasteSheetSizeMode.QUARTER) ? halfSheetLength : maxSheetLength;
+    }
+
+    /**
+     * Returns the available sheet sizes for the given size mode.
+     * The calculator uses these to find the smallest sheet that fits each group.
+     */
+    public int[][] getAvailableSheetSizes(WasteSheetSizeMode mode) {
+        return switch (mode) {
+            case FULL -> availableSheetSizes;
+            case HALF -> new int[][]{{halfSheetWidth, maxSheetLength}, {halfSheetWidth, halfSheetLength}};
+            case QUARTER -> new int[][]{{halfSheetWidth, halfSheetLength}};
+        };
     }
 }

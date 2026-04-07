@@ -52,6 +52,9 @@ class WasteFilterIntegrationTest {
         when(sheetConfigProvider.getCuttingLengthFactor()).thenReturn(0.55);
         when(sheetConfigProvider.getAvailableSheetSizes()).thenReturn(AVAILABLE_SHEET_SIZES);
         when(sheetConfigProvider.getCuttingThicknessThreshold()).thenReturn(20);
+        when(sheetConfigProvider.getMaxSheetWidth(WasteSheetSizeMode.FULL)).thenReturn(MAX_SHEET_WIDTH);
+        when(sheetConfigProvider.getMaxSheetLength(WasteSheetSizeMode.FULL)).thenReturn(MAX_SHEET_LENGTH);
+        when(sheetConfigProvider.getAvailableSheetSizes(WasteSheetSizeMode.FULL)).thenReturn(AVAILABLE_SHEET_SIZES);
         calculator = new OptimalCuttingCalculator(sheetConfigProvider, jobCatalogService);
     }
 

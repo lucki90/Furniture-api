@@ -29,6 +29,7 @@ import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 @Slf4j
@@ -159,7 +160,8 @@ public class AloneStandingCabinetService {
                     Boolean.TRUE.equals(s.getWasteChipboardEnabled()),
                     Boolean.TRUE.equals(s.getWasteHdfEnabled()),
                     Boolean.TRUE.equals(s.getWasteMdfEnabled()),
-                    Boolean.TRUE.equals(s.getGrainContinuityEnabled())
+                    Boolean.TRUE.equals(s.getGrainContinuityEnabled()),
+                    WasteSheetSizeMode.fromString(s.getDefaultSheetSizeMode())
             );
         } catch (Exception e) {
             log.warn("Could not load user settings for cutting — using defaults: {}", e.getMessage());

@@ -60,6 +60,18 @@ class OptimalCuttingCalculatorTest {
         when(sheetConfigProvider.getCuttingLengthFactor()).thenReturn(CUTTING_LENGTH_FACTOR);
         when(sheetConfigProvider.getAvailableSheetSizes()).thenReturn(AVAILABLE_SHEET_SIZES);
         when(sheetConfigProvider.getCuttingThicknessThreshold()).thenReturn(CUTTING_THICKNESS_THRESHOLD);
+        // Mode-based overloads (used by createNewSheetAndPlace)
+        when(sheetConfigProvider.getMaxSheetWidth(WasteSheetSizeMode.FULL)).thenReturn(MAX_SHEET_WIDTH);
+        when(sheetConfigProvider.getMaxSheetLength(WasteSheetSizeMode.FULL)).thenReturn(MAX_SHEET_LENGTH);
+        when(sheetConfigProvider.getAvailableSheetSizes(WasteSheetSizeMode.FULL)).thenReturn(AVAILABLE_SHEET_SIZES);
+        when(sheetConfigProvider.getMaxSheetWidth(WasteSheetSizeMode.HALF)).thenReturn(HALF_SHEET_WIDTH);
+        when(sheetConfigProvider.getMaxSheetLength(WasteSheetSizeMode.HALF)).thenReturn(MAX_SHEET_LENGTH);
+        when(sheetConfigProvider.getAvailableSheetSizes(WasteSheetSizeMode.HALF)).thenReturn(
+                new int[][]{{HALF_SHEET_WIDTH, MAX_SHEET_LENGTH}, {HALF_SHEET_WIDTH, HALF_SHEET_LENGTH}});
+        when(sheetConfigProvider.getMaxSheetWidth(WasteSheetSizeMode.QUARTER)).thenReturn(HALF_SHEET_WIDTH);
+        when(sheetConfigProvider.getMaxSheetLength(WasteSheetSizeMode.QUARTER)).thenReturn(HALF_SHEET_LENGTH);
+        when(sheetConfigProvider.getAvailableSheetSizes(WasteSheetSizeMode.QUARTER)).thenReturn(
+                new int[][]{{HALF_SHEET_WIDTH, HALF_SHEET_LENGTH}});
 
         calculator = new OptimalCuttingCalculator(sheetConfigProvider, jobCatalogService);
     }
@@ -643,6 +655,67 @@ class OptimalCuttingCalculatorTest {
             SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
             assertThat(wasteDto.getAdditionalInfo())
                     .containsExactlyInAnyOrder("25 mm", "COLOR.RED");
+        }
+    }
+
+    @Nested
+    class SheetSizeModeTests {
+
+        private BoardDto smallBoard() {
+            return BoardDto.builder()
+                    .sideX(400).sideY(500).quantity(1)
+                    .boardThickness(18).color("WHITE").material("CHIPBOARD")
+                    .build();
+        }
+
+        @Test
+        void fullModeShouldProduceCuttingJob() {
+            // given
+            CuttingSettings settings = CuttingSettings.of(true, false, false, false, WasteSheetSizeMode.FULL);
+
+            // when
+            CuttingCalculationResult result = calculator.calculate(Set.of(smallBoard()), settings);
+
+            // then
+            assertThat(result.cuttingJobs()).hasSize(1);
+            assertThat(result.wasteComponents()).hasSize(1);
+        }
+
+        @Test
+        void halfModeShouldProduceCuttingJob() {
+            // given
+            CuttingSettings settings = CuttingSettings.of(true, false, false, false, WasteSheetSizeMode.HALF);
+
+            // when
+            CuttingCalculationResult result = calculator.calculate(Set.of(smallBoard()), settings);
+
+            // then
+            assertThat(result.cuttingJobs()).hasSize(1);
+            assertThat(result.wasteComponents()).hasSize(1);
+        }
+
+        @Test
+        void quarterModeShouldProduceCuttingJob() {
+            // given
+            CuttingSettings settings = CuttingSettings.of(true, false, false, false, WasteSheetSizeMode.QUARTER);
+
+            // when
+            CuttingCalculationResult result = calculator.calculate(Set.of(smallBoard()), settings);
+
+            // then
+            assertThat(result.cuttingJobs()).hasSize(1);
+            assertThat(result.wasteComponents()).hasSize(1);
+        }
+
+        @Test
+        void cuttingSettingsDefaultSheetSizeModeShouldBeFull() {
+            assertThat(CuttingSettings.DEFAULT.sheetSizeMode()).isEqualTo(WasteSheetSizeMode.FULL);
+        }
+
+        @Test
+        void cuttingSettingsBackwardCompatConstructorShouldUseFull() {
+            CuttingSettings settings = new CuttingSettings(WasteFilterSettings.DEFAULT, false);
+            assertThat(settings.sheetSizeMode()).isEqualTo(WasteSheetSizeMode.FULL);
         }
     }
 }

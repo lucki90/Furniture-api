@@ -80,7 +80,8 @@ public class OptimalCuttingCalculator {
                 ));
 
         boardsMap.forEach((key, boardDtoList) -> {
-            List<Sheet> usedSheets = packRectanglesOptimized(boardDtoList, settings.grainContinuityEnabled());
+            List<Sheet> usedSheets = packRectanglesOptimized(boardDtoList, settings.grainContinuityEnabled(),
+                    settings.sheetSizeMode());
 
             CuttingDto cuttingDto = createCuttingDto(key, usedSheets);
             cuttingJobs.add(cuttingDto);
@@ -168,14 +169,15 @@ public class OptimalCuttingCalculator {
      * Fast packing using single strategy (area-descending). This provides good results for typical furniture board
      * layouts with much better performance than testing multiple strategies.
      */
-    private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList, boolean grainContinuityEnabled) {
+    private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList, boolean grainContinuityEnabled,
+            WasteSheetSizeMode sheetSizeMode) {
         if (boardDtoList.isEmpty()) {
             return new ArrayList<>();
         }
 
         // Sort by area descending (largest first) - best general-purpose heuristic
         List<Rectangle> rectangles = buildRectanglesSortedByArea(boardDtoList, grainContinuityEnabled);
-        return placeRectangles(rectangles);
+        return placeRectangles(rectangles, sheetSizeMode);
     }
 
     /**
@@ -217,14 +219,14 @@ public class OptimalCuttingCalculator {
      * Places rectangles on sheets using first-fit algorithm. Creates new sheets when rectangles don't fit on existing
      * ones. Optimizes sheet sizes after all rectangles are placed.
      */
-    private List<Sheet> placeRectangles(List<Rectangle> rectangles) {
+    private List<Sheet> placeRectangles(List<Rectangle> rectangles, WasteSheetSizeMode sheetSizeMode) {
         List<Sheet> usedSheets = new ArrayList<>();
 
         for (Rectangle rectangle : rectangles) {
             boolean placed = tryPlaceOnExistingSheets(rectangle, usedSheets);
 
             if (!placed) {
-                placed = createNewSheetAndPlace(rectangle, usedSheets);
+                placed = createNewSheetAndPlace(rectangle, usedSheets, sheetSizeMode);
             }
 
             if (!placed) {
@@ -246,11 +248,11 @@ public class OptimalCuttingCalculator {
         return false;
     }
 
-    private boolean createNewSheetAndPlace(Rectangle rectangle, List<Sheet> sheets) {
+    private boolean createNewSheetAndPlace(Rectangle rectangle, List<Sheet> sheets, WasteSheetSizeMode mode) {
         Sheet newSheet = Sheet.create(
-                sheetConfigProvider.getMaxSheetWidth(),
-                sheetConfigProvider.getMaxSheetLength(),
-                sheetConfigProvider.getAvailableSheetSizes(),
+                sheetConfigProvider.getMaxSheetWidth(mode),
+                sheetConfigProvider.getMaxSheetLength(mode),
+                sheetConfigProvider.getAvailableSheetSizes(mode),
                 sheetConfigProvider.getCuttingLengthFactor());
         if (newSheet.placeRectangle(rectangle)) {
             sheets.add(newSheet);
@@ -271,10 +273,10 @@ public class OptimalCuttingCalculator {
     }
 
     /**
-     * Packs boards into sheets and returns the list of used sheets (no grain continuity).
+     * Packs boards into sheets and returns the list of used sheets (no grain continuity, full sheet size).
      */
     public List<Sheet> packRectangles(List<BoardDto> boardDtoList) {
-        return packRectanglesOptimized(boardDtoList, false);
+        return packRectanglesOptimized(boardDtoList, false, WasteSheetSizeMode.FULL);
     }
 
     /**

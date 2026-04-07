@@ -200,6 +200,48 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "offer_validity_days", nullable = false)
     private Integer offerValidityDays = 14;
 
+    // ============ DOMYŚLNE MATERIAŁY I KOLORY PŁYT ============
+
+    @Builder.Default
+    @Column(name = "default_box_material", nullable = false, length = 50)
+    private String defaultBoxMaterial = "CHIPBOARD";
+
+    @Builder.Default
+    @Column(name = "default_box_board_thickness", nullable = false)
+    private Integer defaultBoxBoardThickness = 18;
+
+    @Builder.Default
+    @Column(name = "default_box_color", nullable = false, length = 100)
+    private String defaultBoxColor = "WHITE";
+
+    @Builder.Default
+    @Column(name = "default_front_material", nullable = false, length = 50)
+    private String defaultFrontMaterial = "CHIPBOARD";
+
+    @Builder.Default
+    @Column(name = "default_front_board_thickness", nullable = false)
+    private Integer defaultFrontBoardThickness = 18;
+
+    @Builder.Default
+    @Column(name = "default_front_color", nullable = false, length = 100)
+    private String defaultFrontColor = "WHITE";
+
+    @Builder.Default
+    @Column(name = "default_back_material", nullable = false, length = 50)
+    private String defaultBackMaterial = "HDF";
+
+    @Builder.Default
+    @Column(name = "default_back_board_thickness", nullable = false)
+    private Integer defaultBackBoardThickness = 3;
+
+    @Builder.Default
+    @Column(name = "default_sheet_size_mode", nullable = false, length = 20)
+    private String defaultSheetSizeMode = "FULL";
+
+    @Builder.Default
+    @Column(name = "default_varnished_front", nullable = false)
+    private Boolean defaultVarnishedFront = false;
+
     // ── Logo firmy (opcjonalne, max 500KB, PNG/JPEG) ──────────────────────────
 
     @Column(name = "company_logo", columnDefinition = "BYTEA")

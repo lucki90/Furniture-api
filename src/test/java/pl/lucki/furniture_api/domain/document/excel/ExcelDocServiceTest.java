@@ -25,6 +25,7 @@ class ExcelDocServiceTest {
                 .lp(1).quantity(2).symbol("RAL 9016").thickness(18)
                 .length(700).lengthVeneer(1).width(560).widthVeneer(0)
                 .veneerColor("Biały").sticker("Bok L").remarks("")
+                .veneerEdgeLabel("przód, góra, dół")
                 .build();
     }
 
@@ -62,6 +63,7 @@ class ExcelDocServiceTest {
             assertThat(getCellValue(sheet, 0, 2)).isEqualTo("Symbol płyty laminowanej");
             assertThat(getCellValue(sheet, 0, 3)).isEqualTo("Grubość mm");
             assertThat(getCellValue(sheet, 0, 10)).isEqualTo("Uwagi");
+            assertThat(getCellValue(sheet, 0, 11)).isEqualTo("Krawędzie okleiny");
         }
 
         @Test
@@ -98,6 +100,7 @@ class ExcelDocServiceTest {
             assertThat(getCellValue(sheet, 0, 2)).isEqualTo("Board symbol");
             assertThat(getCellValue(sheet, 0, 3)).isEqualTo("Thickness mm");
             assertThat(getCellValue(sheet, 0, 10)).isEqualTo("Remarks");
+            assertThat(getCellValue(sheet, 0, 11)).isEqualTo("Veneered edges");
         }
 
         @Test

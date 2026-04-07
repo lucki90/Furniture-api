@@ -229,6 +229,68 @@ class UserSettingsServiceTest {
         }
 
         @Test
+        @DisplayName("Should update material defaults and return updated values")
+        void shouldUpdateMaterialDefaults() {
+            // given
+            when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.of(existingEntity));
+            when(userSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                    .defaultBoxMaterial("MDF").defaultBoxBoardThickness(22).defaultBoxColor("OAK_NATURAL")
+                    .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18).defaultFrontColor("ANTHRACITE")
+                    .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
+                    .build();
+
+            // when
+            UserSettingsResponse result = userSettingsService.updateSettings(request);
+
+            // then
+            assertThat(result.getDefaultBoxMaterial()).isEqualTo("MDF");
+            assertThat(result.getDefaultBoxBoardThickness()).isEqualTo(22);
+            assertThat(result.getDefaultBoxColor()).isEqualTo("OAK_NATURAL");
+            assertThat(result.getDefaultFrontMaterial()).isEqualTo("MDF_LAMINATED");
+            assertThat(result.getDefaultFrontBoardThickness()).isEqualTo(18);
+            assertThat(result.getDefaultFrontColor()).isEqualTo("ANTHRACITE");
+            assertThat(result.getDefaultBackMaterial()).isEqualTo("HDF");
+            assertThat(result.getDefaultBackBoardThickness()).isEqualTo(3);
+
+            verify(userSettingsRepository).save(entityCaptor.capture());
+            UserSettingsEntity saved = entityCaptor.getValue();
+            assertThat(saved.getDefaultBoxMaterial()).isEqualTo("MDF");
+            assertThat(saved.getDefaultFrontColor()).isEqualTo("ANTHRACITE");
+        }
+
+        @Test
+        @DisplayName("Should update defaultSheetSizeMode and return updated value")
+        void shouldUpdateSheetSizeMode() {
+            // given
+            when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.of(existingEntity));
+            when(userSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                    .defaultBoxMaterial("CHIPBOARD").defaultBoxBoardThickness(18).defaultBoxColor("WHITE")
+                    .defaultFrontMaterial("CHIPBOARD").defaultFrontBoardThickness(18).defaultFrontColor("WHITE")
+                    .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
+                    .defaultSheetSizeMode("QUARTER")
+                    .build();
+
+            // when
+            UserSettingsResponse result = userSettingsService.updateSettings(request);
+
+            // then
+            assertThat(result.getDefaultSheetSizeMode()).isEqualTo("QUARTER");
+
+            verify(userSettingsRepository).save(entityCaptor.capture());
+            assertThat(entityCaptor.getValue().getDefaultSheetSizeMode()).isEqualTo("QUARTER");
+        }
+
+        @Test
         @DisplayName("Should update distanceFromWall to new value")
         void shouldUpdateDistanceFromWall() {
             // given

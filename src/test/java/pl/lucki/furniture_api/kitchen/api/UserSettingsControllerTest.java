@@ -42,6 +42,29 @@ class UserSettingsControllerTest {
 
     private UserSettingsResponse defaultResponse;
 
+    /** Returns a builder pre-filled with all required fields (including new material defaults). */
+    private UpdateUserSettingsRequest.UpdateUserSettingsRequestBuilder fullValidRequestBuilder() {
+        return UpdateUserSettingsRequest.builder()
+                .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
+                .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
+                .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                .hdfThicknessMm(3).hdfGrooveDistanceMm(20).hdfGrooveDepthMm(10).hdfBorderDistanceMm(5)
+                .frontShiftMm(2).extendedFrontMm(23).veneerMm(1)
+                .spaceBetweenSideAndFrontMm(2).spaceBetweenWreathAndFrontMm(3)
+                .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
+                .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
+                .ballSlideSevrollDrawerThicknessMm(18)
+                .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false)
+                .grainContinuityEnabled(false)
+                .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
+                .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
+                .offerValidityDays(14)
+                .defaultBoxMaterial("CHIPBOARD").defaultBoxBoardThickness(18).defaultBoxColor("WHITE")
+                .defaultFrontMaterial("CHIPBOARD").defaultFrontBoardThickness(18).defaultFrontColor("WHITE")
+                .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
+                .defaultSheetSizeMode("FULL");
+    }
+
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
@@ -120,27 +143,10 @@ class UserSettingsControllerTest {
         @DisplayName("Should return 200 with updated settings on valid request")
         void shouldReturn200OnValidRequest() throws Exception {
             // given
-            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
-                    .defaultPlinthHeightMm(150)
-                    .defaultCountertopThicknessMm(40)
-                    .defaultUpperFillerHeightMm(80)
-                    .defaultDistanceFromWallMm(600)
-                    .defaultPlinthSetbackMm(70)
-                    .defaultFillerWidthMm(60)
-                    .defaultFrontGapMm(3)
-                    .defaultSupportHeightReductionMm(40)
-                    .defaultSupportWidthReductionMm(60)
-                    .hdfThicknessMm(3).hdfGrooveDistanceMm(20).hdfGrooveDepthMm(10).hdfBorderDistanceMm(5)
-                    .frontShiftMm(2).extendedFrontMm(23).veneerMm(1)
-                    .spaceBetweenSideAndFrontMm(2).spaceBetweenWreathAndFrontMm(3)
-                    .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
-                    .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
-                    .ballSlideSevrollDrawerThicknessMm(18)
-                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false)
-                    .grainContinuityEnabled(false)
-                    .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
-                    .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
-                    .offerValidityDays(14)
+            UpdateUserSettingsRequest request = fullValidRequestBuilder()
+                    .defaultPlinthHeightMm(150).defaultCountertopThicknessMm(40).defaultUpperFillerHeightMm(80)
+                    .defaultDistanceFromWallMm(600).defaultPlinthSetbackMm(70).defaultFillerWidthMm(60)
+                    .defaultFrontGapMm(3).defaultSupportHeightReductionMm(40).defaultSupportWidthReductionMm(60)
                     .build();
             UserSettingsResponse updatedResponse = UserSettingsResponse.builder()
                     .defaultPlinthHeightMm(150)
@@ -299,28 +305,7 @@ class UserSettingsControllerTest {
         @DisplayName("Should accept filler = 0 (minimum allowed)")
         void shouldAcceptZeroFiller() throws Exception {
             // given
-            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
-                    .defaultPlinthHeightMm(100)
-                    .defaultCountertopThicknessMm(38)
-                    .defaultUpperFillerHeightMm(0)
-                    .defaultDistanceFromWallMm(560)
-                    .defaultPlinthSetbackMm(60)
-                    .defaultFillerWidthMm(50)
-                    .defaultFrontGapMm(2)
-                    .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
-                    .hdfThicknessMm(3).hdfGrooveDistanceMm(20).hdfGrooveDepthMm(10).hdfBorderDistanceMm(5)
-                    .frontShiftMm(2).extendedFrontMm(23).veneerMm(1)
-                    .spaceBetweenSideAndFrontMm(2).spaceBetweenWreathAndFrontMm(3)
-                    .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
-                    .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
-                    .ballSlideSevrollDrawerThicknessMm(18)
-                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false)
-                    .grainContinuityEnabled(false)
-                    .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
-                    .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
-                    .offerValidityDays(14)
-                    .build();
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultUpperFillerHeightMm(0).build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 
             // when/then
@@ -395,37 +380,105 @@ class UserSettingsControllerTest {
                     .andExpect(status().isBadRequest());
         }
 
+        // ── Domyślne materiały — walidacja ────────────────────────────────────
+
+        @Test
+        @DisplayName("Should return 200 with custom material defaults")
+        void shouldReturn200WithCustomMaterialDefaults() throws Exception {
+            // given
+            UpdateUserSettingsRequest request = fullValidRequestBuilder()
+                    .defaultBoxMaterial("MDF").defaultBoxBoardThickness(22).defaultBoxColor("OAK_NATURAL")
+                    .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18).defaultFrontColor("ANTHRACITE")
+                    .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
+                    .build();
+            when(userSettingsService.updateSettings(any())).thenReturn(
+                    UserSettingsResponse.builder()
+                            .defaultBoxMaterial("MDF").defaultBoxBoardThickness(22).defaultBoxColor("OAK_NATURAL")
+                            .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18).defaultFrontColor("ANTHRACITE")
+                            .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
+                            .build());
+
+            // when/then
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.defaultBoxMaterial").value("MDF"))
+                    .andExpect(jsonPath("$.defaultBoxBoardThickness").value(22))
+                    .andExpect(jsonPath("$.defaultBoxColor").value("OAK_NATURAL"))
+                    .andExpect(jsonPath("$.defaultFrontMaterial").value("MDF_LAMINATED"))
+                    .andExpect(jsonPath("$.defaultBackBoardThickness").value(3));
+        }
+
+        @Test
+        @DisplayName("Should return 400 when boxMaterial is blank")
+        void shouldReturn400WhenBoxMaterialBlank() throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultBoxMaterial("").build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("Should return 400 when backBoardThickness exceeds maximum (6mm)")
+        void shouldReturn400WhenBackThicknessTooLarge() throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultBackBoardThickness(7).build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("Should return 400 when boxBoardThickness exceeds maximum (40mm)")
+        void shouldReturn400WhenBoxThicknessTooLarge() throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultBoxBoardThickness(41).build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+
         @Test
         @DisplayName("Should accept distanceFromWall = 400 (minimum allowed)")
         void shouldAcceptMinDistanceFromWall() throws Exception {
-            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
-                    .defaultPlinthHeightMm(100)
-                    .defaultCountertopThicknessMm(38)
-                    .defaultUpperFillerHeightMm(100)
-                    .defaultDistanceFromWallMm(400)  // exactly @Min(400)
-                    .defaultPlinthSetbackMm(60)
-                    .defaultFillerWidthMm(50)
-                    .defaultFrontGapMm(2)
-                    .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
-                    .hdfThicknessMm(3).hdfGrooveDistanceMm(20).hdfGrooveDepthMm(10).hdfBorderDistanceMm(5)
-                    .frontShiftMm(2).extendedFrontMm(23).veneerMm(1)
-                    .spaceBetweenSideAndFrontMm(2).spaceBetweenWreathAndFrontMm(3)
-                    .verticallySpaceBetweenTwoFrontsMm(4).horizontallySpaceBetweenTwoFrontsMm(3)
-                    .shelfCutoutWidthMm(1).shelfCutoutDepthMm(2)
-                    .ballSlideSevrollDrawerThicknessMm(18)
-                    .wasteChipboardEnabled(true).wasteHdfEnabled(false).wasteMdfEnabled(false)
-                    .grainContinuityEnabled(false)
-                    .markupMaterialsPct(java.math.BigDecimal.ZERO).markupComponentsPct(java.math.BigDecimal.ZERO)
-                    .markupJobsPct(java.math.BigDecimal.ZERO).defaultDiscountPct(java.math.BigDecimal.ZERO)
-                    .offerValidityDays(14)
-                    .build();
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultDistanceFromWallMm(400).build();
             when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
 
             mockMvc.perform(put(BASE_URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk());
+        }
+
+        @Test
+        @DisplayName("Should return 200 with HALF sheet size mode")
+        void shouldReturn200WithHalfSheetSizeMode() throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultSheetSizeMode("HALF").build();
+            UserSettingsResponse halfResponse = defaultResponse;
+            halfResponse.setDefaultSheetSizeMode("HALF");
+            when(userSettingsService.updateSettings(any())).thenReturn(halfResponse);
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.defaultSheetSizeMode").value("HALF"));
+        }
+
+        @Test
+        @DisplayName("Should return 400 when defaultSheetSizeMode is blank")
+        void shouldReturn400WhenSheetSizeModeBlank() throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultSheetSizeMode("").build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
         }
     }
 }

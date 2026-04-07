@@ -2,7 +2,9 @@ package pl.lucki.furniture_api.kitchen.api.dto.request;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -176,6 +178,49 @@ public class UpdateUserSettingsRequest {
     @jakarta.validation.constraints.DecimalMin("0.00")
     @jakarta.validation.constraints.DecimalMax("100.00")
     private java.math.BigDecimal defaultDiscountPct;
+
+    // === Domyślne materiały i kolory płyt ===
+
+    @NotBlank
+    @Size(max = 50)
+    private String defaultBoxMaterial;
+
+    @NotNull
+    @Min(12)
+    @Max(40)
+    private Integer defaultBoxBoardThickness;
+
+    @NotBlank
+    @Size(max = 100)
+    private String defaultBoxColor;
+
+    @NotBlank
+    @Size(max = 50)
+    private String defaultFrontMaterial;
+
+    @NotNull
+    @Min(12)
+    @Max(40)
+    private Integer defaultFrontBoardThickness;
+
+    @NotBlank
+    @Size(max = 100)
+    private String defaultFrontColor;
+
+    @NotBlank
+    @Size(max = 50)
+    private String defaultBackMaterial;
+
+    @NotNull
+    @Min(2)
+    @Max(6)
+    private Integer defaultBackBoardThickness;
+
+    @NotBlank
+    @Size(max = 20)
+    private String defaultSheetSizeMode;
+
+    private Boolean defaultVarnishedFront;
 
     // === Dane firmy (dla ofert PDF) ===
 
