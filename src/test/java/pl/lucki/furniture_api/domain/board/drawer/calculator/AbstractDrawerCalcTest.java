@@ -1,9 +1,9 @@
 package pl.lucki.furniture_api.domain.board.drawer.calculator;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -23,7 +23,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
@@ -152,7 +151,8 @@ class AbstractDrawerCalcTest {
             DrawerCalculationException exception = assertThrows(DrawerCalculationException.class,
                     () -> drawerCalc.drawerSlideLength(internalDepth));
 
-            assertNotNull(exception.getMessage());
+            assertThat(exception.getCode()).isEqualTo("ex.calculation.drawer.slide.depth.too.small");
+            assertThat(exception.getLogMessage()).contains("Not enough space");
             // adjustedDepth = internalDepth - 3, minSlideAdjustedDepth = 250
             // So 253 is minimum valid (253-3=250)
         }
@@ -182,7 +182,7 @@ class AbstractDrawerCalcTest {
 
             BoardCalculationContext context = BoardCalculationContext.builder()
                     .cabinetRequest(mock(CabinetRequest.class))
-                    .resultBoardList(new ArrayList<BoardDto>())
+                    .resultBoardList(new ArrayList<>())
                     .componentList(componentList)
                     .priceCatalogFacade(priceFacade)
                     .boardCalculator(mock(CabinetTypeCalcFormulaInterface.class))
@@ -211,7 +211,7 @@ class AbstractDrawerCalcTest {
 
             BoardCalculationContext context = BoardCalculationContext.builder()
                     .cabinetRequest(mock(CabinetRequest.class))
-                    .resultBoardList(new ArrayList<BoardDto>())
+                    .resultBoardList(new ArrayList<>())
                     .componentList(componentList)
                     .priceCatalogFacade(priceFacade)
                     .boardCalculator(mock(CabinetTypeCalcFormulaInterface.class))
@@ -239,22 +239,23 @@ class AbstractDrawerCalcTest {
         @Test
         void validateBackHeight_withValidHeight_shouldNotThrow() {
             // Act & Assert
-            assertDoesNotThrow(() -> drawerCalc.callValidateBackHeight(100, 50));
+            assertDoesNotThrow(() -> drawerCalc.callValidateBackHeight(100));
         }
 
         @Test
         void validateBackHeight_atExactMinimum_shouldNotThrow() {
             // Act & Assert
-            assertDoesNotThrow(() -> drawerCalc.callValidateBackHeight(50, 50));
+            assertDoesNotThrow(() -> drawerCalc.callValidateBackHeight(50));
         }
 
         @Test
         void validateBackHeight_belowMinimum_shouldThrowException() {
             // Act & Assert
             DrawerCalculationException exception = assertThrows(DrawerCalculationException.class,
-                    () -> drawerCalc.callValidateBackHeight(49, 50));
+                    () -> drawerCalc.callValidateBackHeight(49));
 
-            assertNotNull(exception.getMessage());
+            assertThat(exception.getCode()).isEqualTo("ex.calculation.drawer.back.height.too.small");
+            assertThat(exception.getLogMessage()).contains("Not enough space");
         }
     }
 
@@ -269,7 +270,7 @@ class AbstractDrawerCalcTest {
             testMap.put(200, 20);
 
             // Act
-            int result = drawerCalc.callGetCeilingValue(testMap, 150, "Test error");
+            int result = drawerCalc.callGetCeilingValue(testMap, "Test error");
 
             // Assert
             assertEquals(20, result);
@@ -283,10 +284,10 @@ class AbstractDrawerCalcTest {
 
             // Act & Assert
             DrawerCalculationException exception = assertThrows(DrawerCalculationException.class,
-                    () -> drawerCalc.callGetCeilingValue(testMap, 150, "No entry found"));
+                    () -> drawerCalc.callGetCeilingValue(testMap, "No entry found"));
 
-            assertEquals("ex.calculation.error", exception.getCode());
-            assertEquals("No entry found: 150", exception.getLogMessage());
+            assertThat(exception.getCode()).isEqualTo("ex.calculation.drawer.value.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo("No entry found: 150");
         }
     }
 
@@ -332,12 +333,12 @@ class AbstractDrawerCalcTest {
         }
 
         // Expose protected methods for testing
-        void callValidateBackHeight(int adjustedHeight, int minHeight) {
-            validateBackHeight(adjustedHeight, minHeight);
+        void callValidateBackHeight(int adjustedHeight) {
+            validateBackHeight(adjustedHeight, 50);
         }
 
-        int callGetCeilingValue(NavigableMap<Integer, Integer> map, int key, String errorMessage) {
-            return getCeilingValue(map, key, errorMessage);
+        int callGetCeilingValue(NavigableMap<Integer, Integer> map, String errorMessage) {
+            return getCeilingValue(map, 150, errorMessage);
         }
 
         DrawerModelEnum callGetDrawerModel() {

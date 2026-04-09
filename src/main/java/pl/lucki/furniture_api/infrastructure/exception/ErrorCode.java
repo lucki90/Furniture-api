@@ -134,7 +134,7 @@ public enum ErrorCode {
     /**
      * Tworzy FieldErrorDetail z nazwą pola i jednym argumentem.
      */
-    public FieldErrorDetail toError(String field, String argName, Object argValue) {
+    public FieldErrorDetail toError(String field, String argName, String argValue) {
         return FieldErrorDetail.builder()
                 .field(field)
                 .code(this.code)
@@ -146,7 +146,7 @@ public enum ErrorCode {
     /**
      * Tworzy FieldErrorDetail z nazwą pola i wieloma argumentami.
      */
-    public FieldErrorDetail toError(String field, Map<String, Object> arguments) {
+    public FieldErrorDetail toError(String field, Map<String, String> arguments) {
         return FieldErrorDetail.builder()
                 .field(field)
                 .code(this.code)
@@ -158,7 +158,7 @@ public enum ErrorCode {
     /**
      * Tworzy FieldErrorDetail bez pola ale z argumentami.
      */
-    public FieldErrorDetail toErrorWithArgs(Map<String, Object> arguments) {
+    public FieldErrorDetail toErrorWithArgs(Map<String, String> arguments) {
         return FieldErrorDetail.builder()
                 .code(this.code)
                 .message(ErrorMessageCatalog.resolve(this.code))
@@ -169,7 +169,7 @@ public enum ErrorCode {
     /**
      * Tworzy FieldErrorDetail bez pola ale z jednym argumentem.
      */
-    public FieldErrorDetail toErrorWithArgs(String argName, Object argValue) {
+    public FieldErrorDetail toErrorWithArgs(String argName, String argValue) {
         return FieldErrorDetail.builder()
                 .code(this.code)
                 .message(ErrorMessageCatalog.resolve(this.code))

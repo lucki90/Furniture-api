@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.component.gasLift;
 
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
@@ -19,13 +20,6 @@ public class GasLiftCalculator {
     private static final int MIN_DIMENSION = 50;
     private static final String LIFT_TYPE_GTV = "GTV";
 
-    private static final String ERROR_WIDTH_MSG =
-            "Front width is too short or too long!|actualWidth=%s";
-    private static final String ERROR_HEIGHT_MSG =
-            "Front height is too short or too long!|actualHeight=%s";
-    private static final String ERROR_MSG =
-            "There is no lift that fits your configuration|actualWidth=%s|actualHeight=%s";
-
     private final DomainConfigService domainConfigService;
     private final ComponentCatalogService componentCatalogService;
 
@@ -42,7 +36,13 @@ public class GasLiftCalculator {
 
         GasLiftResult result = domainConfigService.findGasLift("GTV", sideWithHinges, frontHeight)
                 .orElseThrow(() -> new GasLiftValidationException(
-                        String.format(ERROR_MSG, sideWithHinges, frontHeight)));
+                        "ex.validation.gas.lift.not.found",
+                        String.format("There is no lift that fits your configuration: width=%d, height=%d",
+                                sideWithHinges,
+                                frontHeight),
+                        Map.of(
+                                "actualWidth", String.valueOf(sideWithHinges),
+                                "actualHeight", String.valueOf(frontHeight))));
 
         String forceLabel = result.forceNewtons() + "N";
         String modelCode = LIFT_TYPE_GTV + "_" + forceLabel;
@@ -56,13 +56,23 @@ public class GasLiftCalculator {
                 .build();
     }
 
-    //TODO przesylac info ktorej szafki dotyczy blad
+    // TODO przesylac info ktorej szafki dotyczy blad
     private void validateDimensions(int width, int height) {
         if (width < MIN_DIMENSION) {
-            throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, width));
+            throw new GasLiftValidationException(
+                    "ex.validation.gas.lift.width.out.of.range",
+                    "Front width is too short or too long: " + width,
+                    Map.of(
+                            "actualWidth", String.valueOf(width),
+                            "minimumWidth", String.valueOf(MIN_DIMENSION)));
         }
         if (height < MIN_DIMENSION) {
-            throw new GasLiftValidationException(String.format(ERROR_HEIGHT_MSG, height));
+            throw new GasLiftValidationException(
+                    "ex.validation.gas.lift.height.out.of.range",
+                    "Front height is too short or too long: " + height,
+                    Map.of(
+                            "actualHeight", String.valueOf(height),
+                            "minimumHeight", String.valueOf(MIN_DIMENSION)));
         }
     }
 

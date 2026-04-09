@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.layout;
 
 import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
@@ -108,13 +109,19 @@ public class CabinetPositionCalculator {
 
             if (gap < CabinetConstraints.MIN_WORKSPACE_GAP_MM) {
                 throw new KitchenServiceValidationException(
-                        "ex.validation.failed",
+                        "ex.workspace.gap.too.small",
                         String.format(
                                 "Szafka wisząca '%s': minimalna odległość od blatu wynosi %dmm, aktualna: %dmm",
                                 cabinet.getCabinetId(),
                                 CabinetConstraints.MIN_WORKSPACE_GAP_MM,
                                 gap
-                        )
+                        ),
+                        Map.of(
+                                "cabinetId", cabinet.getCabinetId(),
+                                "minimumGap", String.valueOf(CabinetConstraints.MIN_WORKSPACE_GAP_MM),
+                                "actualGap", String.valueOf(gap),
+                                "countertopHeight", String.valueOf(countertopHeight),
+                                "cabinetBottom", String.valueOf(positionY))
                 );
             }
         }

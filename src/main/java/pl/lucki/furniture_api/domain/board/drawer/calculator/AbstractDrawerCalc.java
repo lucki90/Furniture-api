@@ -84,13 +84,22 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
         final int adjustedDepth = internalDepth - INTERNAL_DEPTH_OFFSET_MM;
         if (adjustedDepth < minSlideAdjustedDepth) {
             log.error("Not enough space for drawer slide length: {}", adjustedDepth);
-            throw new DrawerCalculationException("ex.calculation.error", "Not enough space for drawer slide length: " + adjustedDepth);
+            throw new DrawerCalculationException(
+                    "ex.calculation.drawer.slide.depth.too.small",
+                    "Not enough space for drawer slide length: " + adjustedDepth,
+                    Map.of(
+                            "actualDepth", String.valueOf(adjustedDepth),
+                            "minimumDepth", String.valueOf(minSlideAdjustedDepth)
+                    ));
         }
 
         Map.Entry<Integer, Integer> entry = slideLengthMap.ceilingEntry(adjustedDepth);
         if (entry == null) {
             log.error("No slide length found for depth: {}", adjustedDepth);
-            throw new DrawerCalculationException("ex.calculation.error", "No slide length available for depth: " + adjustedDepth);
+            throw new DrawerCalculationException(
+                    "ex.calculation.drawer.slide.length.not.found",
+                    "No slide length available for depth: " + adjustedDepth,
+                    Map.of("actualDepth", String.valueOf(adjustedDepth)));
         }
 
         return entry.getValue();
@@ -155,7 +164,13 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
     protected void validateBackHeight(int adjustedHeight, int minHeight) {
         if (adjustedHeight < minHeight) {
             log.error("Not enough space for drawer back height: {}", adjustedHeight);
-            throw new DrawerCalculationException("ex.calculation.error", "Not enough space for drawer back height: " + adjustedHeight);
+            throw new DrawerCalculationException(
+                    "ex.calculation.drawer.back.height.too.small",
+                    "Not enough space for drawer back height: " + adjustedHeight,
+                    Map.of(
+                            "actualHeight", String.valueOf(adjustedHeight),
+                            "minimumHeight", String.valueOf(minHeight)
+                    ));
         }
     }
 
@@ -173,7 +188,10 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
         if (entry == null) {
             String logMessage = errorMessage + ": {}";
             log.error(logMessage, key);
-            throw new DrawerCalculationException("ex.calculation.error", errorMessage + ": " + key);
+            throw new DrawerCalculationException(
+                    "ex.calculation.drawer.value.not.found",
+                    errorMessage + ": " + key,
+                    Map.of("requestedKey", String.valueOf(key)));
         }
         return entry.getValue();
     }

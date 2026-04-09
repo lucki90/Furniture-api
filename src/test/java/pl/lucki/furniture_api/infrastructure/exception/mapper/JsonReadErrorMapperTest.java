@@ -19,11 +19,11 @@ class JsonReadErrorMapperTest {
 
         @ParameterizedTest
         @CsvSource({
-                "Cannot deserialize value of type,json.invalid.value",
-                "Unexpected character ('x'),json.unexpected.char",
-                "Unexpected end-of-input,json.incomplete",
-                "Missing required creator property 'widthMm',json.missing.field",
-                "Some other parser problem,json.invalid.format"
+                "Cannot deserialize value of type,ex.json.invalid.value",
+                "Unexpected character ('x'),ex.json.unexpected.char",
+                "Unexpected end-of-input,ex.json.incomplete",
+                "Missing required creator property 'widthMm',ex.json.missing.field",
+                "Some other parser problem,ex.json.invalid.format"
         })
         void shouldMapJsonReadMessageToCode(String message, String expectedCode) {
             // arrange

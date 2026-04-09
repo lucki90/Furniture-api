@@ -42,7 +42,7 @@ public class FieldErrorDetail {
     /**
      * Argumenty do interpolacji w komunikacie. Np. { "min": 1500, "max": 3000 }
      */
-    private Map<String, Object> arguments;
+    private Map<String, String> arguments;
 
     /**
      * Factory method dla prostego błędu bez argumentów.
@@ -58,7 +58,7 @@ public class FieldErrorDetail {
     /**
      * Factory method dla błędu z jednym argumentem.
      */
-    public static FieldErrorDetail of(String field, String code, String argName, Object argValue) {
+    public static FieldErrorDetail of(String field, String code, String argName, String argValue) {
         return FieldErrorDetail.builder()
                 .field(field)
                 .code(code)
@@ -70,7 +70,7 @@ public class FieldErrorDetail {
     /**
      * Factory method dla błędu z wieloma argumentami.
      */
-    public static FieldErrorDetail of(String field, String code, Map<String, Object> arguments) {
+    public static FieldErrorDetail of(String field, String code, Map<String, String> arguments) {
         return FieldErrorDetail.builder()
                 .field(field)
                 .code(code)

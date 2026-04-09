@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.api.prices;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -101,7 +102,10 @@ public class UserPriceController {
         if (file.getSize() > MAX_FILE_SIZE_BYTES) {
             throw new FileValidationException(
                     "ex.file.size.exceeds.limit",
-                    "Board CSV import rejected: file too large, bytes=" + file.getSize());
+                    "Board CSV import rejected: file too large, bytes=" + file.getSize(),
+                    Map.of(
+                            "actualSize", String.valueOf(file.getSize()),
+                            "maxSize", String.valueOf(MAX_FILE_SIZE_BYTES)));
         }
         return ResponseEntity.ok(boardPriceService.importCsv(file));
     }

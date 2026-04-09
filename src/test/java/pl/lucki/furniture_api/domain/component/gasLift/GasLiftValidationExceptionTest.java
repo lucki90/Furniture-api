@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.domain.component.gasLift;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,8 @@ class GasLiftValidationExceptionTest {
             GasLiftValidationException exception = new GasLiftValidationException(message);
 
             // then
-            assertThat(exception.getMessage()).isEqualTo(message);
+            assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+            assertThat(exception.getLogMessage()).isEqualTo(message);
         }
 
         @Test
@@ -29,8 +30,9 @@ class GasLiftValidationExceptionTest {
             // when
             GasLiftValidationException exception = new GasLiftValidationException(null);
 
-            // then
-            assertThat(exception.getMessage()).isNull();
+            // then — null logMessage is normalized to code value
+            assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+            assertThat(exception.getLogMessage()).isEqualTo("ex.validation.failed");
         }
 
         @Test
@@ -42,8 +44,9 @@ class GasLiftValidationExceptionTest {
             GasLiftValidationException exception = new GasLiftValidationException(message);
 
             // then
-            assertThat(exception.getMessage()).contains("actualWidth=1300");
-            assertThat(exception.getMessage()).contains("actualHeight=700");
+            assertThat(exception.getLogMessage())
+                    .contains("actualWidth=1300")
+                    .contains("actualHeight=700");
         }
     }
 
@@ -51,21 +54,14 @@ class GasLiftValidationExceptionTest {
     class Inheritance {
 
         @Test
-        void shouldExtendBaseValidationException() {
+        void shouldExtendCorrectBaseClasses() {
             // given
             GasLiftValidationException exception = new GasLiftValidationException("test");
 
             // then
-            assertThat(exception).isInstanceOf(BaseValidationException.class);
-        }
-
-        @Test
-        void shouldExtendRuntimeException() {
-            // given
-            GasLiftValidationException exception = new GasLiftValidationException("test");
-
-            // then
-            assertThat(exception).isInstanceOf(RuntimeException.class);
+            assertThat(exception)
+                    .isInstanceOf(BaseValidationException.class)
+                    .isInstanceOf(RuntimeException.class);
         }
     }
 
@@ -77,13 +73,13 @@ class GasLiftValidationExceptionTest {
             // given
             String message = "Gas lift validation failed";
 
-            // when/then
-            try {
-                throw new GasLiftValidationException(message);
-            } catch (GasLiftValidationException e) {
-                assertEquals("ex.validation.failed", e.getCode());
-                assertEquals("Gas lift validation failed", e.getLogMessage());
-            }
+            // when
+            GasLiftValidationException ex = assertThrows(GasLiftValidationException.class,
+                    () -> { throw new GasLiftValidationException(message); });
+
+            // then
+            assertThat(ex.getCode()).isEqualTo("ex.validation.failed");
+            assertThat(ex.getLogMessage()).isEqualTo(message);
         }
 
         @Test

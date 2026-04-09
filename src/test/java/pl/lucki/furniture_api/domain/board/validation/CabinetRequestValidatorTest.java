@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.domain.board.validation;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -11,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
@@ -56,8 +56,7 @@ class CabinetRequestValidatorTest {
         @Test
         @DisplayName("Should throw NullPointerException when request is null")
         void shouldThrowWhenRequestIsNull() {
-            assertThatThrownBy(() -> validator.validate(null))
-                    .isInstanceOf(NullPointerException.class);
+            assertThrows(NullPointerException.class, () -> validator.validate(null));
         }
     }
 
@@ -149,7 +148,7 @@ class CabinetRequestValidatorTest {
                     () -> validator.validate(req));
 
             assertEquals("ex.validation.failed", exception.getCode());
-            assertEquals("Validation failed: Height must be at least 100 mm (was 0)", exception.getLogMessage());
+            assertEquals("Validation failed: Height must be at least 100 mm (was " + height + ")", exception.getLogMessage());
         }
 
         @Test
@@ -158,9 +157,11 @@ class CabinetRequestValidatorTest {
             CabinetRequest req = validRequest();
             req.setHeight(3001);
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Height");
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: Height must be at most 3000 mm (was 3001)", exception.getLogMessage());
         }
 
         @Test
@@ -169,9 +170,11 @@ class CabinetRequestValidatorTest {
             CabinetRequest req = validRequest();
             req.setWidth(99);
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Width");
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: Width must be at least 100 mm (was 99)", exception.getLogMessage());
         }
 
         @Test
@@ -180,9 +183,11 @@ class CabinetRequestValidatorTest {
             CabinetRequest req = validRequest();
             req.setDepth(3001);
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Depth");
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: Depth must be at most 3000 mm (was 3001)", exception.getLogMessage());
         }
     }
 
@@ -209,9 +214,11 @@ class CabinetRequestValidatorTest {
             CabinetRequest req = validRequest();
             req.getMaterialRequest().setBoxMaterial(null);
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Box material is required");
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: Box material is required", exception.getLogMessage());
         }
 
         @Test
@@ -220,9 +227,11 @@ class CabinetRequestValidatorTest {
             CabinetRequest req = validRequest();
             req.getMaterialRequest().setFrontMaterial(null);
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Front material is required");
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: Front material is required", exception.getLogMessage());
         }
 
         @Test
@@ -244,9 +253,11 @@ class CabinetRequestValidatorTest {
             CabinetRequest req = validRequest();
             req.getMaterialRequest().setFrontBoardThickness(0);
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Front board thickness must be positive");
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: Front board thickness must be positive", exception.getLogMessage());
         }
     }
 
@@ -283,9 +294,11 @@ class CabinetRequestValidatorTest {
             CabinetRequest req = validRequest();
             req.setShelfQuantity(21);
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Shelf quantity cannot exceed");
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: Shelf quantity cannot exceed 20 (was 21)", exception.getLogMessage());
         }
     }
 
@@ -329,36 +342,26 @@ class CabinetRequestValidatorTest {
             assertEquals("Validation failed: Drawer quantity cannot exceed 10 (was 11)", exception.getLogMessage());
         }
 
-        @Test
-        @DisplayName("Should fail when drawerFrontDetail height is too small")
-        void shouldFailWhenDrawerFrontDetailHeightTooSmall() {
+        @ParameterizedTest
+        @CsvSource({
+                "50,  Drawer front height at index 0 must be at least 100 mm (was 50)",
+                "3001, Drawer front height at index 0 must be at most 3000 mm (was 3001)"
+        })
+        @DisplayName("Should fail when drawerFrontDetail height is invalid")
+        void shouldFailWhenDrawerFrontDetailHeightInvalid(int height, String expectedSuffix) {
             CabinetRequest req = validRequest();
             DrawerFrontDetail detail = new DrawerFrontDetail();
-            detail.setHeight(50);
+            detail.setHeight(height);
             req.setDrawerRequest(DrawerRequest.builder()
                     .drawerQuantity(1)
                     .drawerFrontDetails(List.of(detail))
                     .build());
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Drawer front height");
-        }
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
 
-        @Test
-        @DisplayName("Should fail when drawerFrontDetail height exceeds maximum")
-        void shouldFailWhenDrawerFrontDetailHeightTooLarge() {
-            CabinetRequest req = validRequest();
-            DrawerFrontDetail detail = new DrawerFrontDetail();
-            detail.setHeight(3001);
-            req.setDrawerRequest(DrawerRequest.builder()
-                    .drawerQuantity(1)
-                    .drawerFrontDetails(List.of(detail))
-                    .build());
-
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("Drawer front height");
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: " + expectedSuffix, exception.getLogMessage());
         }
     }
 
@@ -376,10 +379,6 @@ class CabinetRequestValidatorTest {
                     .height(400)
                     .build();
             req.setSegments(List.of(segment));
-
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("segmentType is required");
 
             BoardServiceException exception = assertThrows(BoardServiceException.class,
                     () -> validator.validate(req));
@@ -399,9 +398,11 @@ class CabinetRequestValidatorTest {
                     .build();
             req.setSegments(List.of(segment));
 
-            assertThatThrownBy(() -> validator.validate(req))
-                    .isInstanceOf(BoardServiceException.class)
-                    .hasMessageContaining("height must be at least");
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Validation failed: Segment 0: height must be at least 100 mm", exception.getLogMessage());
         }
     }
 

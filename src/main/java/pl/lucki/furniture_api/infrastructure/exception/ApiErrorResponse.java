@@ -72,5 +72,5 @@ public class ApiErrorResponse {
     /**
      * Argumenty dla pojedynczego kodu błędu.
      */
-    private java.util.Map<String, Object> arguments;
+    private java.util.Map<String, String> arguments;
 }

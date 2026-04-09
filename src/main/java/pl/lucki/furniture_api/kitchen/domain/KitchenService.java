@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.kitchen.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -91,7 +92,8 @@ public class KitchenService {
         if (cabinetRequest.getKitchenCabinetType() == null) {
             throw new KitchenServiceValidationException(
                     "ex.cabinet.kitchenCabinetType.required",
-                    "Kitchen cabinet type is missing");
+                    "Kitchen cabinet type is missing",
+                    Map.of("field", "kitchenCabinetType"));
         }
         List<String> errors = new ArrayList<>();
         KitchenValidatorFactory.createStrategy(cabinetRequest.getKitchenCabinetType())

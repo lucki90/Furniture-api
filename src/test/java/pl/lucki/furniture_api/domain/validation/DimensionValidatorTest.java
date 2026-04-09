@@ -2,7 +2,7 @@ package pl.lucki.furniture_api.domain.validation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -10,6 +10,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
@@ -51,52 +53,23 @@ class DimensionValidatorTest {
                     .isThrownBy(() -> validator.validateCabinetDimensions(100, 100, 100));
         }
 
-        @Test
-        @DisplayName("Szerokość < 100mm — DimensionValidationException")
-        void widthTooSmall_throwsException() {
-            assertThatThrownBy(() -> validator.validateCabinetDimensions(99, 720, 560))
-                    .isInstanceOf(DimensionValidationException.class)
-                    .hasMessageContaining("100");
-        }
+        @ParameterizedTest
+        @CsvSource({
+                "99, 720, 560, ex.dimension.too.small, Width (99 mm) is below minimum (100 mm)",
+                "600, 99, 560, ex.dimension.too.small, Height (99 mm) is below minimum (100 mm)",
+                "600, 720, 99, ex.dimension.too.small, Depth (99 mm) is below minimum (100 mm)",
+                "600, 2601, 560, ex.dimension.height.exceeds.max, Height (2601 mm) exceeds maximum cabinet height (2600 mm)",
+                "2401, 720, 560, ex.dimension.width.exceeds.max, Width (2401 mm) exceeds maximum cabinet width (2400 mm)",
+                "600, 720, 801, ex.dimension.depth.exceeds.max, Depth (801 mm) exceeds maximum cabinet depth (800 mm)"
+        })
+        @DisplayName("Nieprawidłowe wymiary szafki — wyjątek z poprawnym code i logMessage")
+        void invalidCabinetDimensions_throwException(int width, int height, int depth, String expectedCode,
+                String expectedLogMessage) {
+            DimensionValidationException exception = assertThrows(DimensionValidationException.class,
+                    () -> validator.validateCabinetDimensions(width, height, depth));
 
-        @Test
-        @DisplayName("Wysokość < 100mm — DimensionValidationException")
-        void heightTooSmall_throwsException() {
-            assertThatThrownBy(() -> validator.validateCabinetDimensions(600, 99, 560))
-                    .isInstanceOf(DimensionValidationException.class)
-                    .hasMessageContaining("100");
-        }
-
-        @Test
-        @DisplayName("Głębokość < 100mm — DimensionValidationException")
-        void depthTooSmall_throwsException() {
-            assertThatThrownBy(() -> validator.validateCabinetDimensions(600, 720, 99))
-                    .isInstanceOf(DimensionValidationException.class)
-                    .hasMessageContaining("100");
-        }
-
-        @Test
-        @DisplayName("Wysokość > 2600mm — DimensionValidationException")
-        void heightTooLarge_throwsException() {
-            assertThatThrownBy(() -> validator.validateCabinetDimensions(600, 2601, 560))
-                    .isInstanceOf(DimensionValidationException.class)
-                    .hasMessageContaining("2600");
-        }
-
-        @Test
-        @DisplayName("Szerokość > 2400mm — DimensionValidationException")
-        void widthTooLarge_throwsException() {
-            assertThatThrownBy(() -> validator.validateCabinetDimensions(2401, 720, 560))
-                    .isInstanceOf(DimensionValidationException.class)
-                    .hasMessageContaining("2400");
-        }
-
-        @Test
-        @DisplayName("Głębokość > 800mm — DimensionValidationException")
-        void depthTooLarge_throwsException() {
-            assertThatThrownBy(() -> validator.validateCabinetDimensions(600, 720, 801))
-                    .isInstanceOf(DimensionValidationException.class)
-                    .hasMessageContaining("800");
+            assertThat(exception.getCode()).isEqualTo(expectedCode);
+            assertThat(exception.getLogMessage()).isEqualTo(expectedLogMessage);
         }
 
         @Test
@@ -139,8 +112,12 @@ class DimensionValidatorTest {
         @DisplayName("Płyta za duża w obu orientacjach — DimensionValidationException")
         void tooLargeInBothOrientations_throwsException() {
             // 3000×3000 > 2800×2070 w obu orientacjach
-            assertThatThrownBy(() -> validator.validateBoardDimensions(3000, 3000))
-                    .isInstanceOf(DimensionValidationException.class);
+            DimensionValidationException exception = assertThrows(DimensionValidationException.class,
+                    () -> validator.validateBoardDimensions(3000, 3000));
+
+            assertThat(exception.getCode()).isEqualTo("ex.dimension.exceeds.sheet");
+            assertThat(exception.getLogMessage())
+                    .isEqualTo("Board dimensions 3000x3000 mm exceed maximum sheet size 2070x2800 mm");
         }
 
         @Test
@@ -178,22 +155,19 @@ class DimensionValidatorTest {
                     .isThrownBy(() -> validator.validateDimension("height", 2600, 100, 2600));
         }
 
-        @Test
-        @DisplayName("Wartość poniżej minimum — DimensionValidationException z komunikatem")
-        void valueBelowMin_throwsWithMessage() {
-            assertThatThrownBy(() -> validator.validateDimension("shelfHeight", 49, 50, 500))
-                    .isInstanceOf(DimensionValidationException.class)
-                    .hasMessageContaining("shelfHeight")
-                    .hasMessageContaining("49");
-        }
+        @ParameterizedTest
+        @CsvSource({
+                "shelfHeight, 49, 50, 500, ex.dimension.too.small, shelfHeight (49 mm) is below minimum (50 mm)",
+                "ovenHeight, 601, 100, 600, ex.dimension.too.large, ovenHeight (601 mm) exceeds maximum (600 mm)"
+        })
+        @DisplayName("Wartość poza zakresem — DimensionValidationException z poprawnym code i logMessage")
+        void valueOutOfRange_throwsWithMessage(String dimensionName, int value, int min, int max, String expectedCode,
+                String expectedLogMessage) {
+            DimensionValidationException exception = assertThrows(DimensionValidationException.class,
+                    () -> validator.validateDimension(dimensionName, value, min, max));
 
-        @Test
-        @DisplayName("Wartość powyżej maksimum — DimensionValidationException z komunikatem")
-        void valueAboveMax_throwsWithMessage() {
-            assertThatThrownBy(() -> validator.validateDimension("ovenHeight", 601, 100, 600))
-                    .isInstanceOf(DimensionValidationException.class)
-                    .hasMessageContaining("ovenHeight")
-                    .hasMessageContaining("601");
+            assertThat(exception.getCode()).isEqualTo(expectedCode);
+            assertThat(exception.getLogMessage()).isEqualTo(expectedLogMessage);
         }
     }
 

@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.domain.component.hinge;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,8 @@ class HingeValidationExceptionTest {
             HingeValidationException exception = new HingeValidationException(message);
 
             // then
-            assertThat(exception.getMessage()).isEqualTo(message);
+            assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+            assertThat(exception.getLogMessage()).isEqualTo(message);
         }
 
         @Test
@@ -29,8 +30,9 @@ class HingeValidationExceptionTest {
             // when
             HingeValidationException exception = new HingeValidationException(null);
 
-            // then
-            assertThat(exception.getMessage()).isNull();
+            // then — null logMessage is normalized to code value
+            assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+            assertThat(exception.getLogMessage()).isEqualTo("ex.validation.failed");
         }
 
         @Test
@@ -42,8 +44,9 @@ class HingeValidationExceptionTest {
             HingeValidationException exception = new HingeValidationException(message);
 
             // then
-            assertThat(exception.getMessage()).contains("weight=15kg");
-            assertThat(exception.getMessage()).contains("height=2000mm");
+            assertThat(exception.getLogMessage())
+                    .contains("weight=15kg")
+                    .contains("height=2000mm");
         }
     }
 
@@ -51,21 +54,14 @@ class HingeValidationExceptionTest {
     class Inheritance {
 
         @Test
-        void shouldExtendBaseValidationException() {
+        void shouldExtendCorrectBaseClasses() {
             // given
             HingeValidationException exception = new HingeValidationException("test");
 
             // then
-            assertThat(exception).isInstanceOf(BaseValidationException.class);
-        }
-
-        @Test
-        void shouldExtendRuntimeException() {
-            // given
-            HingeValidationException exception = new HingeValidationException("test");
-
-            // then
-            assertThat(exception).isInstanceOf(RuntimeException.class);
+            assertThat(exception)
+                    .isInstanceOf(BaseValidationException.class)
+                    .isInstanceOf(RuntimeException.class);
         }
     }
 
@@ -77,13 +73,13 @@ class HingeValidationExceptionTest {
             // given
             String message = "Hinge validation failed";
 
-            // when/then
-            try {
-                throw new HingeValidationException(message);
-            } catch (HingeValidationException e) {
-                assertEquals("ex.validation.failed", e.getCode());
-                assertEquals("Hinge validation failed", e.getLogMessage());
-            }
+            // when
+            HingeValidationException ex = assertThrows(HingeValidationException.class,
+                    () -> { throw new HingeValidationException(message); });
+
+            // then
+            assertThat(ex.getCode()).isEqualTo("ex.validation.failed");
+            assertThat(ex.getLogMessage()).isEqualTo(message);
         }
 
         @Test

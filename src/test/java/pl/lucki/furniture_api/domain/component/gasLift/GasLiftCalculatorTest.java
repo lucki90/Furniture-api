@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.domain.component.gasLift;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
@@ -16,7 +15,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
@@ -237,32 +235,28 @@ class GasLiftCalculatorTest {
         @Nested
         class ValidationErrors {
 
-            @Test
-            void shouldThrowExceptionForWidthTooSmall() {
-                // given
-                int frontWidth = 40; // below MIN_DIMENSION (50)
-                int frontHeight = 300;
+            @ParameterizedTest
+            @ValueSource(ints = {0, -1, -100, 40})
+            void shouldThrowWhenWidthTooSmall(int width) {
+                // when
+                GasLiftValidationException ex = assertThrows(GasLiftValidationException.class,
+                        () -> gasLiftCalculator.calcGTV(width, 300));
 
-                // when/then
-                GasLiftValidationException exception = assertThrows(GasLiftValidationException.class,
-                        () -> gasLiftCalculator.calcGTV(frontWidth, frontHeight));
-
-                assertEquals("ex.validation.failed", exception.getCode());
-                assertEquals("Front width is too short or too long!|actualWidth=40", exception.getLogMessage());
+                // then
+                assertThat(ex.getCode()).isEqualTo("ex.validation.gas.lift.width.out.of.range");
+                assertThat(ex.getLogMessage()).contains(String.valueOf(width));
             }
 
-            @Test
-            void shouldThrowExceptionForHeightTooSmall() {
-                // given
-                int frontWidth = 400;
-                int frontHeight = 40; // below MIN_DIMENSION (50)
+            @ParameterizedTest
+            @ValueSource(ints = {0, -1, -100, 40})
+            void shouldThrowWhenHeightTooSmall(int height) {
+                // when
+                GasLiftValidationException ex = assertThrows(GasLiftValidationException.class,
+                        () -> gasLiftCalculator.calcGTV(400, height));
 
-                // when/then
-                GasLiftValidationException exception = assertThrows(GasLiftValidationException.class,
-                        () -> gasLiftCalculator.calcGTV(frontWidth, frontHeight));
-
-                assertEquals("ex.validation.failed", exception.getCode());
-                assertEquals("Front height is too short or too long!|actualHeight=40", exception.getLogMessage());
+                // then
+                assertThat(ex.getCode()).isEqualTo("ex.validation.gas.lift.height.out.of.range");
+                assertThat(ex.getLogMessage()).contains(String.valueOf(height));
             }
 
             @ParameterizedTest
@@ -276,29 +270,16 @@ class GasLiftCalculatorTest {
                 // given - configuration resolves to empty matrix cell / out of supported range
                 mockGasLiftEmpty(frontWidth, frontHeight);
 
-                // when/then
+                // when
                 GasLiftValidationException exception = assertThrows(GasLiftValidationException.class,
                         () -> gasLiftCalculator.calcGTV(frontWidth, frontHeight));
 
-                assertEquals("ex.validation.failed", exception.getCode());
-                assertEquals(String.format("There is no lift that fits your configuration|actualWidth=%s|actualHeight=%s",
-                                frontWidth, frontHeight), exception.getLogMessage());
-            }
-
-            @ParameterizedTest
-            @ValueSource(ints = {0, -1, -100})
-            void shouldThrowExceptionForNonPositiveWidth(int width) {
-                // when/then
-                assertThatThrownBy(() -> gasLiftCalculator.calcGTV(width, 300))
-                        .isInstanceOf(GasLiftValidationException.class);
-            }
-
-            @ParameterizedTest
-            @ValueSource(ints = {0, -1, -100})
-            void shouldThrowExceptionForNonPositiveHeight(int height) {
-                // when/then
-                assertThatThrownBy(() -> gasLiftCalculator.calcGTV(400, height))
-                        .isInstanceOf(GasLiftValidationException.class);
+                // then
+                assertEquals("ex.validation.gas.lift.not.found", exception.getCode());
+                assertThat(exception.getLogMessage())
+                        .contains("There is no lift that fits your configuration")
+                        .contains(String.valueOf(frontWidth))
+                        .contains(String.valueOf(frontHeight));
             }
         }
 

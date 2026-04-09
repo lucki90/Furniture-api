@@ -41,8 +41,17 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.json.invalid.format", "JSON has invalid format."),
             Map.entry("ex.calculation.error", "Calculation failed."),
             Map.entry("ex.calculation.failed", "Calculation failed."),
+            Map.entry("ex.calculation.drawer.slide.depth.too.small", "Drawer slide depth is too small."),
+            Map.entry("ex.calculation.drawer.slide.length.not.found", "No drawer slide length is available for given depth."),
+            Map.entry("ex.calculation.drawer.back.height.too.small", "Drawer back height is too small."),
+            Map.entry("ex.calculation.drawer.value.not.found", "Required drawer configuration value was not found."),
             Map.entry("ex.file.type.not.allowed", "File content type is invalid."),
             Map.entry("ex.file.size.exceeds.limit", "File size exceeds allowed limit."),
+            Map.entry("ex.validation.gas.lift.width.out.of.range", "Gas lift width is out of allowed range."),
+            Map.entry("ex.validation.gas.lift.height.out.of.range", "Gas lift height is out of allowed range."),
+            Map.entry("ex.validation.gas.lift.not.found", "No gas lift matches the provided dimensions."),
+            Map.entry("ex.validation.hinge.not.found", "No hinge configuration matches provided dimensions/weight."),
+            Map.entry("ex.workspace.gap.too.small", "Workspace gap is below the minimum allowed value."),
             Map.entry("ex.internal.error", DEFAULT_SERVER_MESSAGE),
             Map.entry("ex.illegal.argument", "Invalid request argument.")
     );

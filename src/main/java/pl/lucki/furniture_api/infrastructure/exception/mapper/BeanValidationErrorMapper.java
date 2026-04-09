@@ -16,7 +16,7 @@ public final class BeanValidationErrorMapper {
 
     public static FieldErrorDetail mapFieldError(FieldError fieldError) {
         String code = ValidationMessageCodeMapper.extractCodeFromMessage(fieldError.getDefaultMessage());
-        Map<String, Object> arguments = extractArgumentsFromFieldError(fieldError);
+        Map<String, String> arguments = extractArgumentsFromFieldError(fieldError);
         return FieldErrorDetail.builder()
                 .field(fieldError.getField())
                 .code(code)
@@ -28,7 +28,7 @@ public final class BeanValidationErrorMapper {
     public static FieldErrorDetail mapConstraintViolation(ConstraintViolation<?> violation) {
         String propertyPath = normalizePropertyPath(violation.getPropertyPath().toString());
         String code = ValidationMessageCodeMapper.extractCodeFromMessage(violation.getMessage());
-        Map<String, Object> arguments = extractArgumentsFromViolation(violation);
+        Map<String, String> arguments = extractArgumentsFromViolation(violation);
         return FieldErrorDetail.builder()
                 .field(propertyPath)
                 .code(code)
@@ -45,8 +45,8 @@ public final class BeanValidationErrorMapper {
         return propertyPath;
     }
 
-    private static Map<String, Object> extractArgumentsFromFieldError(FieldError fieldError) {
-        Map<String, Object> arguments = new HashMap<>();
+    private static Map<String, String> extractArgumentsFromFieldError(FieldError fieldError) {
+        Map<String, String> arguments = new HashMap<>();
         Object[] args = fieldError.getArguments();
         if (args == null || args.length <= 1) {
             return arguments;
@@ -55,7 +55,7 @@ public final class BeanValidationErrorMapper {
         for (int i = 1; i < args.length; i++) {
             Object arg = args[i];
             if (arg instanceof Number) {
-                arguments.putIfAbsent(argName, arg);
+                arguments.putIfAbsent(argName, String.valueOf(arg));
             }
         }
         return arguments;
@@ -94,17 +94,23 @@ public final class BeanValidationErrorMapper {
         return null;
     }
 
-    private static Map<String, Object> extractArgumentsFromViolation(ConstraintViolation<?> violation) {
-        Map<String, Object> arguments = new HashMap<>();
+    private static Map<String, String> extractArgumentsFromViolation(ConstraintViolation<?> violation) {
+        Map<String, String> arguments = new HashMap<>();
         Map<String, Object> attrs = violation.getConstraintDescriptor().getAttributes();
-        arguments.computeIfAbsent("min", key -> attrs.get("min"));
-        arguments.computeIfAbsent("max", key -> attrs.get("max"));
+        if (attrs.get("min") != null) {
+            arguments.putIfAbsent("min", String.valueOf(attrs.get("min")));
+        }
+        if (attrs.get("max") != null) {
+            arguments.putIfAbsent("max", String.valueOf(attrs.get("max")));
+        }
         if (attrs.containsKey(ARG_NAME_VALUE) && !arguments.containsKey("min") && !arguments.containsKey("max")) {
             Object value = attrs.get(ARG_NAME_VALUE);
             String annotationType = violation.getConstraintDescriptor().getAnnotation().annotationType()
                     .getSimpleName();
             String argName = determineArgumentNameFromViolation(violation.getMessage(), annotationType);
-            arguments.put(argName, value);
+            if (value != null) {
+                arguments.put(argName, String.valueOf(value));
+            }
         }
         return arguments;
     }

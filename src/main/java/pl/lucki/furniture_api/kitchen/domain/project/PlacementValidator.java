@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
+import java.util.Map;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -162,13 +163,17 @@ public class PlacementValidator {
 
             if (gap < CabinetConstraints.MIN_WORKSPACE_GAP_MM) {
                 throw new KitchenServiceValidationException(
-                        "ex.validation.failed",
+                        "ex.workspace.gap.too.small",
                         String.format(
                                 "Szafka wisząca '%s': minimalna przestrzeń robocza wynosi %d mm, aktualna: %d mm",
                                 cabinet.getCabinetId(),
                                 CabinetConstraints.MIN_WORKSPACE_GAP_MM,
                                 gap
-                        )
+                        ),
+                        Map.of(
+                                "cabinetId", cabinet.getCabinetId(),
+                                "minimumGap", String.valueOf(CabinetConstraints.MIN_WORKSPACE_GAP_MM),
+                                "actualGap", String.valueOf(gap))
                 );
             }
         }

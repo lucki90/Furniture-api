@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.domain.component.hinge;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -23,7 +23,6 @@ class HingeCalculatorTest {
 
     private static final String CHIPBOARD = "CHIPBOARD";
     private static final String MDF = "MDF";
-    private static final String GLASS = "GLASS";
 
     @Mock
     private DomainConfigService domainConfigService;
@@ -236,43 +235,25 @@ class HingeCalculatorTest {
         @Nested
         class ValidationErrors {
 
-            @Test
-            void shouldThrowExceptionForTooHighDoor() {
-                // given - door higher than max threshold (2500mm) -> ~25kg (too heavy)
-                when(boardWeightCalculator.calcWeight(3000, 400, 18, CHIPBOARD))
-                        .thenReturn(new BigDecimal("25.000"));
+            @ParameterizedTest
+            @CsvSource({
+                    "3000, 400, 18, CHIPBOARD, 25.000",  // exceeds max height (2500mm)
+                    "2600, 400, 18, MDF,       23.000",  // height above last threshold
+                    "2400, 800, 18, GLASS,     90.000"   // glass door - way too heavy
+            })
+            void shouldThrowWhenDoorExceedsHingeCapacity(int height, int width, int thickness,
+                    String material, String weight) {
+                // arrange
+                when(boardWeightCalculator.calcWeight(height, width, thickness, material))
+                        .thenReturn(new BigDecimal(weight));
 
-                // when/then
-                assertThatThrownBy(() ->
-                        hingeCalculator.hingeQuantityCalc(3000, 400, 18, CHIPBOARD))
-                        .isInstanceOf(HingeValidationException.class)
-                        .hasMessageContaining("too heavy or too high");
-            }
+                // act
+                HingeValidationException ex = assertThrows(HingeValidationException.class,
+                        () -> hingeCalculator.hingeQuantityCalc(height, width, thickness, material));
 
-            @Test
-            void shouldThrowExceptionForDoorExceedingMaxHeight() {
-                // given - door height exceeds maximum threshold (2500mm) -> ~23kg (too heavy)
-                when(boardWeightCalculator.calcWeight(2600, 400, 18, MDF))
-                        .thenReturn(new BigDecimal("23.000"));
-
-                // when/then
-                assertThatThrownBy(() ->
-                        hingeCalculator.hingeQuantityCalc(2600, 400, 18, MDF))
-                        .isInstanceOf(HingeValidationException.class)
-                        .hasMessageContaining("too heavy or too high");
-            }
-
-            @Test
-            void shouldThrowExceptionForDoorExceedingMaxWeight() {
-                // given - glass is heavy -> ~90kg (way too heavy)
-                when(boardWeightCalculator.calcWeight(2400, 800, 18, GLASS))
-                        .thenReturn(new BigDecimal("90.000"));
-
-                // when/then
-                assertThatThrownBy(() ->
-                        hingeCalculator.hingeQuantityCalc(2400, 800, 18, GLASS))
-                        .isInstanceOf(HingeValidationException.class)
-                        .hasMessageContaining("too heavy or too high");
+                // assert
+                assertThat(ex.getCode()).isEqualTo("ex.validation.hinge.not.found");
+                assertThat(ex.getLogMessage()).contains("too heavy or too high");
             }
         }
 

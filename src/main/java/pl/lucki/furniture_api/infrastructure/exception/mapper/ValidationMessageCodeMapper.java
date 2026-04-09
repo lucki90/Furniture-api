@@ -48,6 +48,10 @@ public final class ValidationMessageCodeMapper {
         return NOT_FOUND_CODE_FALLBACK;
     }
 
+    public static boolean isErrorCode(String value) {
+        return looksLikeErrorCode(value);
+    }
+
     private static boolean looksLikeErrorCode(String value) {
         if (value == null || value.isBlank()) {
             return false;

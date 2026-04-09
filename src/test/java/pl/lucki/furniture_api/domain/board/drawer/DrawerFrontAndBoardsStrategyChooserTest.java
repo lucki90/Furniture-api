@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.board.drawer;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -101,11 +102,13 @@ class DrawerFrontAndBoardsStrategyChooserTest {
             // Arrange
             BoardCalculationContext context = createContextWithoutDrawerRequest();
 
-            // Act & Assert
+            // Act
             BoardServiceException exception = assertThrows(BoardServiceException.class,
                     () -> strategyChooser.calcFronts(context));
 
-            assertEquals("DrawerRequest is required for DRAWER front type", exception.getMessage());
+            // Assert
+            assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+            assertThat(exception.getLogMessage()).isEqualTo("DrawerRequest is required for DRAWER front type");
         }
 
         @Test
@@ -113,11 +116,13 @@ class DrawerFrontAndBoardsStrategyChooserTest {
             // Arrange
             BoardCalculationContext context = createContextWithNullDrawerModel();
 
-            // Act & Assert
+            // Act
             BoardServiceException exception = assertThrows(BoardServiceException.class,
                     () -> strategyChooser.calcFronts(context));
 
-            assertEquals("DrawerModel is required in DrawerRequest", exception.getMessage());
+            // Assert
+            assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+            assertThat(exception.getLogMessage()).isEqualTo("DrawerModel is required in DrawerRequest");
         }
     }
 
@@ -136,7 +141,7 @@ class DrawerFrontAndBoardsStrategyChooserTest {
             // Assert
             assertAll(
                     () -> assertNotNull(result, "Result should not be null"),
-                    () -> assertTrue(result.size() > 0, "Should produce boards for " + drawerModel)
+                    () -> assertThat(result).isNotEmpty()
             );
         }
 

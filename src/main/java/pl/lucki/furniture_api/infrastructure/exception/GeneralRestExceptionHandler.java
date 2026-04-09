@@ -67,8 +67,13 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     @ExceptionHandler(BaseCalculationException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleCalculationException(BaseCalculationException ex, WebRequest request) {
-        return buildErrorResponse(ex, HttpStatus.INTERNAL_SERVER_ERROR, "CALCULATION_ERROR", "ex.calculation.error",
-                request);
+        String normalizedCode = ErrorCodeNormalizer.normalize(ex.getCode());
+        FieldErrorDetail detail = FieldErrorDetail.builder()
+                .code(normalizedCode)
+                .message(ErrorMessageCatalog.resolve(normalizedCode))
+                .arguments(ex.getArguments().isEmpty() ? null : new HashMap<>(ex.getArguments()))
+                .build();
+        return buildCalculationErrorResponse(ex, List.of(detail), request);
     }
 
     @ExceptionHandler(FileValidationException.class)
@@ -78,6 +83,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         FieldErrorDetail detail = FieldErrorDetail.builder()
                 .code(code)
                 .message(ErrorMessageCatalog.resolve(code))
+                .arguments(ex.getArguments().isEmpty() ? null : new HashMap<>(ex.getArguments()))
                 .build();
         return buildValidationErrorResponse(ex, List.of(detail), request);
     }
@@ -90,6 +96,17 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         }
 
         String message = ex.getCode();
+
+        // Dla nowych wyjątków: pojedynczy code + arguments przekazywane jawnie w wyjątku.
+        if (isErrorCode(message)) {
+            String normalizedCode = ErrorCodeNormalizer.normalize(message);
+            FieldErrorDetail detail = FieldErrorDetail.builder()
+                    .code(normalizedCode)
+                    .message(ErrorMessageCatalog.resolve(normalizedCode))
+                    .arguments(ex.getArguments().isEmpty() ? null : new HashMap<>(ex.getArguments()))
+                    .build();
+            return buildValidationErrorResponse(ex, List.of(detail), request);
+        }
 
         // Jeśli brak wiadomości — fallback do ogólnego kodu
         if (message == null || message.isBlank()) {
@@ -104,11 +121,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         List<FieldErrorDetail> errors = Arrays.stream(message.split(VALIDATION_ERRORS_SEPARATOR))
                 .map(String::trim)
                 .filter(m -> !m.isEmpty())
-                .map(ValidationMessageCodeMapper::extractCodeFromMessage)
-                .map(code -> FieldErrorDetail.builder()
-                        .code(code)
-                        .message(ErrorMessageCatalog.resolve(code))
-                        .build())
+                .map(raw -> toFieldErrorDetail(raw, ex.getArguments()))
                 .toList();
 
         if (errors.isEmpty()) {
@@ -206,7 +219,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
 
         String errorId = ExceptionIdGenerator.newId();
         String jsonErrorCode = JsonReadErrorMapper.extractJsonErrorCode(exception);
-        Map<String, Object> arguments = new HashMap<>();
+        Map<String, String> arguments = new HashMap<>();
 
         // Dla brakującego pola dodaj nazwę pola do argumentów
         if ("ex.json.missing.field".equals(jsonErrorCode)) {
@@ -300,6 +313,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .path(getRequestPath(request))
                 .code(normalizedCode)
                 .message(ErrorMessageCatalog.resolve(normalizedCode))
+                .arguments(resolveTopLevelArguments(ex))
                 .build();
 
         return handleExceptionInternal(ex, response, new HttpHeaders(), status, request);
@@ -331,6 +345,83 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .build();
 
         return handleExceptionInternal(ex, response, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
+    }
+
+    private ResponseEntity<Object> buildCalculationErrorResponse(
+            BaseCalculationException ex,
+            List<FieldErrorDetail> errors,
+            WebRequest request) {
+
+        log.error(VALIDATION_LOG_PATTERN, ex.getMessage(), ex.getErrorId(), errors, HttpStatus.INTERNAL_SERVER_ERROR, ex);
+
+        String normalizedCode = ErrorCodeNormalizer.normalize(ex.getCode());
+        ApiErrorResponse response = ApiErrorResponse.builder()
+                .title("CALCULATION_ERROR")
+                .errorId(ex.getErrorId())
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .path(getRequestPath(request))
+                .code(normalizedCode)
+                .message(ErrorMessageCatalog.resolve(normalizedCode))
+                .arguments(resolveTopLevelArguments(ex))
+                .errors(errors)
+                .build();
+
+        return handleExceptionInternal(ex, response, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+    }
+
+    private FieldErrorDetail toFieldErrorDetail(String raw, Map<String, String> fallbackArguments) {
+        String[] parts = raw.split("\\|");
+        String messagePart = parts[0].trim();
+        String code = isErrorCode(messagePart)
+                ? ErrorCodeNormalizer.normalize(messagePart)
+                : ValidationMessageCodeMapper.extractCodeFromMessage(messagePart);
+
+        Map<String, String> arguments = new HashMap<>();
+        for (int i = 1; i < parts.length; i++) {
+            String token = parts[i].trim();
+            int eqIdx = token.indexOf('=');
+            if (eqIdx <= 0 || eqIdx == token.length() - 1) {
+                continue;
+            }
+            String key = token.substring(0, eqIdx).trim();
+            String value = token.substring(eqIdx + 1).trim();
+            if (!key.isEmpty() && !value.isEmpty()) {
+                arguments.put(key, value);
+            }
+        }
+
+        if (arguments.isEmpty() && fallbackArguments != null && !fallbackArguments.isEmpty()) {
+            arguments.putAll(fallbackArguments);
+        }
+
+        return FieldErrorDetail.builder()
+                .code(code)
+                .message(ErrorMessageCatalog.resolve(code))
+                .arguments(arguments.isEmpty() ? null : arguments)
+                .build();
+    }
+
+    private Map<String, String> resolveTopLevelArguments(BaseIdException ex) {
+        if (ex instanceof BaseValidationException validationException) {
+            if (validationException.getArguments().isEmpty()) {
+                return null;
+            }
+            return new HashMap<>(validationException.getArguments());
+        }
+        if (ex instanceof BaseCalculationException calculationException) {
+            if (calculationException.getArguments().isEmpty()) {
+                return null;
+            }
+            return new HashMap<>(calculationException.getArguments());
+        }
+        return null;
+    }
+
+    private boolean isErrorCode(String value) {
+        if (value == null || value.isBlank()) {
+            return false;
+        }
+        return value.matches("^ex\\.[a-z0-9]+(?:\\.[a-z0-9]+)*$");
     }
 
     @Nullable

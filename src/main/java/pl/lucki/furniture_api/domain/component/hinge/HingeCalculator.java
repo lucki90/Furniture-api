@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.domain.component.hinge;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.util.BoardWeightCalculator;
@@ -15,9 +16,6 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService.
 @Component
 @RequiredArgsConstructor
 public class HingeCalculator {
-
-    private static final String ERROR_MSG =
-            "Front door is too heavy or too high to fit hinges!|actualWeight=%s|actualHeight=%s";
 
     private final DomainConfigService domainConfigService;
     private final BoardWeightCalculator boardWeightCalculator;
@@ -46,6 +44,12 @@ public class HingeCalculator {
                 .findFirst()
                 .map(HingeThresholdDto::hingeCount)
                 .orElseThrow(() -> new HingeValidationException(
-                        String.format(ERROR_MSG, weight, height)));
+                        "ex.validation.hinge.not.found",
+                        String.format("Front door is too heavy or too high to fit hinges: weight=%s, height=%d",
+                                weight,
+                                height),
+                        Map.of(
+                                "actualWeight", weight.toPlainString(),
+                                "actualHeight", String.valueOf(height))));
     }
 }

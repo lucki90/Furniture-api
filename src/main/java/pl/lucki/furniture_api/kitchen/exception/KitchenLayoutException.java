@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.exception;
 
+import java.util.Map;
 import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 /**
@@ -11,29 +12,47 @@ public class KitchenLayoutException extends BaseValidationException {
         super(code, logMessage);
     }
 
+    public KitchenLayoutException(String code, String logMessage, Map<String, String> arguments) {
+        super(code, logMessage, arguments);
+    }
+
     public static KitchenLayoutException cabinetExceedsWallWidth(String cabinetId, int cabinetEndX, int wallLength) {
         return new KitchenLayoutException(
                 "ex.cabinet.exceeds.wall.width",
                 String.format("Cabinet '%s' exceeds wall width: cabinet ends at %dmm but wall length is %dmm",
-                        cabinetId, cabinetEndX, wallLength));
+                        cabinetId, cabinetEndX, wallLength),
+                Map.of(
+                        "cabinetId", cabinetId,
+                        "actual", String.valueOf(cabinetEndX),
+                        "max", String.valueOf(wallLength)));
     }
 
     public static KitchenLayoutException cabinetExceedsWallHeight(String cabinetId, int cabinetTopY, int wallHeight) {
         return new KitchenLayoutException(
                 "ex.cabinet.exceeds.wall.height",
                 String.format("Cabinet '%s' exceeds wall height: cabinet top at %dmm but wall height is %dmm",
-                        cabinetId, cabinetTopY, wallHeight));
+                        cabinetId, cabinetTopY, wallHeight),
+                Map.of(
+                        "cabinetId", cabinetId,
+                        "actual", String.valueOf(cabinetTopY),
+                        "max", String.valueOf(wallHeight)));
     }
 
     public static KitchenLayoutException cabinetsOverlap(String cabinetId1, String cabinetId2) {
         return new KitchenLayoutException(
                 "ex.cabinets.overlap",
-                String.format("Cabinets '%s' and '%s' overlap on the wall", cabinetId1, cabinetId2));
+                String.format("Cabinets '%s' and '%s' overlap on the wall", cabinetId1, cabinetId2),
+                Map.of(
+                        "cabinetId1", cabinetId1,
+                        "cabinetId2", cabinetId2));
     }
 
     public static KitchenLayoutException invalidPosition(String cabinetId, String reason) {
         return new KitchenLayoutException(
                 "ex.cabinet.position.invalid",
-                String.format("Invalid position for cabinet '%s': %s", cabinetId, reason));
+                String.format("Invalid position for cabinet '%s': %s", cabinetId, reason),
+                Map.of(
+                        "cabinetId", cabinetId,
+                        "reason", reason));
     }
 }

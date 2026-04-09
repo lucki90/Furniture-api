@@ -172,7 +172,7 @@ class GeneralRestExceptionHandlerTest {
 
         @GetMapping("/test/exceptions/dimension-validation")
         void dimensionValidation() {
-            throw new DimensionValidationException(ErrorCode.DIMENSION_TOO_SMALL, Map.of("min", 100));
+            throw new DimensionValidationException(ErrorCode.DIMENSION_TOO_SMALL, Map.of("min", String.valueOf(100)));
         }
 
         @GetMapping("/test/exceptions/not-found-code")

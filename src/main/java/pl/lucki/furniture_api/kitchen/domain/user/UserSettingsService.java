@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.domain.user;
 
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -165,12 +166,16 @@ public class UserSettingsService {
         if (!"image/png".equals(contentType) && !"image/jpeg".equals(contentType)) {
             throw new FileValidationException(
                     "ex.file.type.not.allowed",
-                    "Logo upload rejected: unsupported contentType=" + contentType);
+                    "Logo upload rejected: unsupported contentType=" + contentType,
+                    Map.of("contentType", String.valueOf(contentType)));
         }
         if (bytes.length > MAX_LOGO_SIZE_BYTES) {
             throw new FileValidationException(
                     "ex.file.size.exceeds.limit",
-                    "Logo upload rejected: file too large, bytes=" + bytes.length);
+                    "Logo upload rejected: file too large, bytes=" + bytes.length,
+                    Map.of(
+                            "actualSize", String.valueOf(bytes.length),
+                            "maxSize", String.valueOf(MAX_LOGO_SIZE_BYTES)));
         }
         UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
         entity.setCompanyLogo(bytes);
