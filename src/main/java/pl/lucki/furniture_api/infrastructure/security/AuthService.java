@@ -42,7 +42,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new ResourceConflictException("auth.email.taken");
+            throw new ResourceConflictException("ex.auth.duplicate.email");
         }
 
         AppUserEntity user = new AppUserEntity();
@@ -69,18 +69,18 @@ public class AuthService {
      */
     public AuthResponse login(LoginRequest request) {
         AppUserEntity user = userRepository.findByEmail(request.getEmail().toLowerCase().trim())
-                .orElseThrow(() -> new AuthenticationException("auth.invalid.credentials"));
+                .orElseThrow(() -> new AuthenticationException("ex.auth.invalid.credentials"));
 
         if (!Boolean.TRUE.equals(user.getIsActive())) {
-            throw new AuthenticationException("auth.account.inactive");
+            throw new AuthenticationException("ex.auth.account.deactivated");
         }
 
         if (ROLE_SYSTEM.equals(user.getRole())) {
-            throw new AuthenticationException("auth.invalid.credentials");
+            throw new AuthenticationException("ex.auth.invalid.credentials");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new AuthenticationException("auth.invalid.credentials");
+            throw new AuthenticationException("ex.auth.invalid.credentials");
         }
 
         log.info("User logged in: id={}, email={}, role={}", user.getId(), user.getEmail(), user.getRole());
@@ -94,13 +94,13 @@ public class AuthService {
      */
     public AuthResponse refresh(String refreshToken) {
         if (!jwtService.isTokenValid(refreshToken) || !jwtService.isRefreshToken(refreshToken)) {
-            throw new AuthenticationException("auth.invalid.token");
+            throw new AuthenticationException("ex.auth.invalid.refresh.token");
         }
 
         Long userId = jwtService.extractUserId(refreshToken);
         AppUserEntity user = userRepository.findById(userId)
                 .filter(u -> Boolean.TRUE.equals(u.getIsActive()))
-                .orElseThrow(() -> new AuthenticationException("auth.user.not.found"));
+                .orElseThrow(() -> new AuthenticationException("ex.auth.user.not.found"));
 
         log.debug("Token refreshed for user: id={}", userId);
         return buildAuthResponse(user);

@@ -26,6 +26,7 @@ public class SecurityErrorResponseWriter {
                 .status(status.value())
                 .path(request.getRequestURI())
                 .code(code)
+                .message(ErrorMessageCatalog.resolve(code))
                 .build();
     }
 

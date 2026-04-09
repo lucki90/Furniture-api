@@ -49,7 +49,7 @@ class GeneralRestExceptionHandlerTest {
             mockMvc.perform(get("/test/exceptions/validation-text"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.title").value("VALIDATION_ERROR"))
-                    .andExpect(jsonPath("$.errors[0].code").value("field.min"));
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.field.min"));
         }
 
         @Test
@@ -57,8 +57,8 @@ class GeneralRestExceptionHandlerTest {
             // arrange / act / assert
             mockMvc.perform(get("/test/exceptions/validation-codes"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.errors[0].code").value("wall.height.min"))
-                    .andExpect(jsonPath("$.errors[1].code").value("wall.width.max"));
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.wall.height.min"))
+                    .andExpect(jsonPath("$.errors[1].code").value("ex.wall.width.max"));
         }
 
         @Test
@@ -66,7 +66,7 @@ class GeneralRestExceptionHandlerTest {
             // arrange / act / assert
             mockMvc.perform(get("/test/exceptions/dimension-validation"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.errors[0].code").value("dimension.too.small"))
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.dimension.too.small"))
                     .andExpect(jsonPath("$.errors[0].arguments.min").value(100));
         }
     }
@@ -76,8 +76,8 @@ class GeneralRestExceptionHandlerTest {
 
         @ParameterizedTest
         @CsvSource({
-                "/test/exceptions/not-found-code,project.not.found",
-                "/test/exceptions/not-found-text,resource.not.found"
+                "/test/exceptions/not-found-code,ex.project.not.found",
+                "/test/exceptions/not-found-text,ex.resource.not.found"
         })
         void shouldUseExpectedNotFoundCode(String endpoint, String expectedCode) throws Exception {
             // arrange / act / assert
@@ -150,7 +150,7 @@ class GeneralRestExceptionHandlerTest {
 
         @GetMapping("/test/exceptions/validation-codes")
         void validationCodes() {
-            throw new BaseValidationException("wall.height.min; wall.width.max");
+            throw new BaseValidationException("ex.wall.height.min; ex.wall.width.max");
         }
 
         @GetMapping("/test/exceptions/dimension-validation")
@@ -160,7 +160,7 @@ class GeneralRestExceptionHandlerTest {
 
         @GetMapping("/test/exceptions/not-found-code")
         void notFoundCode() {
-            throw new BaseNotFoundException("project.not.found");
+            throw new BaseNotFoundException("ex.project.not.found");
         }
 
         @GetMapping("/test/exceptions/not-found-text")
@@ -170,7 +170,7 @@ class GeneralRestExceptionHandlerTest {
 
         @GetMapping("/test/exceptions/calculation")
         void calculation() {
-            throw new BaseCalculationException("calculation.failed");
+            throw new BaseCalculationException("ex.calculation.error");
         }
 
         @GetMapping("/test/exceptions/unhandled")

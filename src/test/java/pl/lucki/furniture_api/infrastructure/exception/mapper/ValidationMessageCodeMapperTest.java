@@ -13,13 +13,13 @@ class ValidationMessageCodeMapperTest {
 
         @ParameterizedTest
         @CsvSource({
-                "must be greater than or equal to 10,field.min",
-                "must be less than or equal to 10,field.max",
-                "must not be null,field.required",
-                "must not be blank,field.not.blank",
-                "size must be between 1 and 2,field.size",
-                "must be a valid email,field.email.invalid",
-                "wall.height.min,wall.height.min"
+                "must be greater than or equal to 10,ex.field.min",
+                "must be less than or equal to 10,ex.field.max",
+                "must not be null,ex.field.required",
+                "must not be blank,ex.field.not.blank",
+                "size must be between 1 and 2,ex.field.size",
+                "must be a valid email,ex.field.email.invalid",
+                "ex.wall.height.min,ex.wall.height.min"
         })
         void shouldMapMessageToExpectedCode(String message, String expectedCode) {
             // arrange / act
@@ -35,8 +35,8 @@ class ValidationMessageCodeMapperTest {
 
         @ParameterizedTest
         @CsvSource({
-                "project.not.found,project.not.found",
-                "Project with id 1 not found,resource.not.found"
+                "ex.project.not.found,ex.project.not.found",
+                "Project with id 1 not found,ex.resource.not.found"
         })
         void shouldResolveNotFoundCodeWithFallback(String message, String expectedCode) {
             // arrange / act

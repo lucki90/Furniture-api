@@ -45,20 +45,20 @@ public class CabinetRequest {
     private OpeningModelEnum openingType;
 
     /// wymiary zewnętrzne
-    @Min(value = CabinetConstraints.HEIGHT_MIN, message = "cabinet.height.min")
-    @Max(value = CabinetConstraints.HEIGHT_MAX, message = "cabinet.height.max")
+    @Min(value = CabinetConstraints.HEIGHT_MIN, message = "ex.cabinet.height.min")
+    @Max(value = CabinetConstraints.HEIGHT_MAX, message = "ex.cabinet.height.max")
     private int height;
 
-    @Min(value = CabinetConstraints.WIDTH_MIN, message = "cabinet.width.min")
-    @Max(value = CabinetConstraints.WIDTH_MAX, message = "cabinet.width.max")
+    @Min(value = CabinetConstraints.WIDTH_MIN, message = "ex.cabinet.width.min")
+    @Max(value = CabinetConstraints.WIDTH_MAX, message = "ex.cabinet.width.max")
     private int width;
 
-    @Min(value = CabinetConstraints.DEPTH_MIN, message = "cabinet.depth.min")
-    @Max(value = CabinetConstraints.DEPTH_MAX, message = "cabinet.depth.max")
+    @Min(value = CabinetConstraints.DEPTH_MIN, message = "ex.cabinet.depth.min")
+    @Max(value = CabinetConstraints.DEPTH_MAX, message = "ex.cabinet.depth.max")
     private int depth;
 
-    @Min(value = CabinetConstraints.SHELF_QUANTITY_MIN, message = "cabinet.shelfQuantity.min")
-    @Max(value = CabinetConstraints.SHELF_QUANTITY_MAX, message = "cabinet.shelfQuantity.max")
+    @Min(value = CabinetConstraints.SHELF_QUANTITY_MIN, message = "ex.cabinet.shelfQuantity.min")
+    @Max(value = CabinetConstraints.SHELF_QUANTITY_MAX, message = "ex.cabinet.shelfQuantity.max")
     private int shelfQuantity;
 
     /// fronty
@@ -80,7 +80,7 @@ public class CabinetRequest {
     private DrawerRequest drawerRequest;
 
     ///  materialy
-    @NotNull(message = "cabinet.materialRequest.required")
+    @NotNull(message = "ex.cabinet.materialRequest.required")
     @Valid
     private MaterialRequest materialRequest;
 

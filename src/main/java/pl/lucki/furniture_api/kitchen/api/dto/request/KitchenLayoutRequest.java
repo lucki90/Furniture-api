@@ -9,7 +9,7 @@ import pl.lucki.furniture_api.kitchen.domain.layout.model.KitchenWall;
 @Data
 public class KitchenLayoutRequest {
 
-    @NotNull(message = "layout.wall.required")
+    @NotNull(message = "ex.layout.wall.required")
     private KitchenWall wall;
 
     @Valid

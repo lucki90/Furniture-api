@@ -48,15 +48,15 @@ public class UpdateKitchenProjectRequest {
 
     // ============ Global project settings ============
 
-    @Min(value = 80, message = "project.plinthHeight.min")
-    @Max(value = 200, message = "project.plinthHeight.max")
+    @Min(value = 80, message = "ex.project.plinthHeight.min")
+    @Max(value = 200, message = "ex.project.plinthHeight.max")
     private Integer plinthHeightMm;
 
-    @Min(value = 18, message = "project.countertopThickness.min")
-    @Max(value = 80, message = "project.countertopThickness.max")
+    @Min(value = 18, message = "ex.project.countertopThickness.min")
+    @Max(value = 80, message = "ex.project.countertopThickness.max")
     private Integer countertopThicknessMm;
 
-    @Min(value = 0, message = "project.upperFillerHeight.min")
-    @Max(value = 150, message = "project.upperFillerHeight.max")
+    @Min(value = 0, message = "ex.project.upperFillerHeight.min")
+    @Max(value = 150, message = "ex.project.upperFillerHeight.max")
     private Integer upperFillerHeightMm;
 }

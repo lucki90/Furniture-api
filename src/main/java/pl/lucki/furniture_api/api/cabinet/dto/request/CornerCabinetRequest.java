@@ -31,8 +31,8 @@ public class CornerCabinetRequest {
     /**
      * Width on wall A (main wall) in millimeters. Base cabinet: 800-1000mm, Upper cabinet: 600-900mm.
      */
-    @Min(value = CabinetConstraints.CORNER_WIDTH_MIN, message = "corner.widthA.min")
-    @Max(value = CabinetConstraints.CORNER_WIDTH_MAX, message = "corner.widthA.max")
+    @Min(value = CabinetConstraints.CORNER_WIDTH_MIN, message = "ex.corner.widthA.min")
+    @Max(value = CabinetConstraints.CORNER_WIDTH_MAX, message = "ex.corner.widthA.max")
     private int widthA;
 
     /**
@@ -40,22 +40,22 @@ public class CornerCabinetRequest {
      * Nullable — null for Type B (blind/rectangular) cabinets which have only widthA.
      * Bean Validation @Min/@Max annotations are skipped for null (validated by custom KitchenCabinetValidator).
      */
-    @Min(value = CabinetConstraints.CORNER_WIDTH_MIN, message = "corner.widthB.min")
-    @Max(value = CabinetConstraints.CORNER_WIDTH_MAX, message = "corner.widthB.max")
+    @Min(value = CabinetConstraints.CORNER_WIDTH_MIN, message = "ex.corner.widthB.min")
+    @Max(value = CabinetConstraints.CORNER_WIDTH_MAX, message = "ex.corner.widthB.max")
     private Integer widthB;
 
     /**
      * Type of internal organization mechanism. Some mechanisms are only available for base cabinets.
      */
-    @NotNull(message = "corner.mechanism.required")
+    @NotNull(message = "ex.corner.mechanism.required")
     private CornerMechanismTypeEnum mechanism;
 
     /**
      * Number of shelves inside the cabinet. Only applicable when mechanism is FIXED_SHELVES. Base cabinet: 0-4 shelves,
      * Upper cabinet: 1-3 shelves.
      */
-    @Min(value = CabinetConstraints.SHELF_QUANTITY_MIN, message = "corner.shelfQuantity.min")
-    @Max(value = CabinetConstraints.CORNER_SHELF_QUANTITY_MAX, message = "corner.shelfQuantity.max")
+    @Min(value = CabinetConstraints.SHELF_QUANTITY_MIN, message = "ex.corner.shelfQuantity.min")
+    @Max(value = CabinetConstraints.CORNER_SHELF_QUANTITY_MAX, message = "ex.corner.shelfQuantity.max")
     private Integer shelfQuantity;
 
     /**
@@ -80,8 +80,8 @@ public class CornerCabinetRequest {
      * Applies only to Type B cabinets: BLIND_CORNER, MAGIC_CORNER, LE_MANS.
      * Valid range: 400–600mm.
      */
-    @Min(value = 0, message = "corner.frontUchylnyWidth.min")
-    @Max(value = 600, message = "corner.frontUchylnyWidth.max")
+    @Min(value = 0, message = "ex.corner.frontUchylnyWidth.min")
+    @Max(value = 600, message = "ex.corner.frontUchylnyWidth.max")
     private Integer frontUchylnyWidthMm;
 
     /**

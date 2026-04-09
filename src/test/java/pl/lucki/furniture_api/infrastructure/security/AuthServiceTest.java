@@ -94,7 +94,7 @@ class AuthServiceTest {
 
             assertThatThrownBy(() -> authService.register(request))
                     .isInstanceOf(ResourceConflictException.class)
-                    .hasMessageContaining("auth.email.taken");
+                    .hasMessageContaining("ex.auth.duplicate.email");
         }
     }
 
@@ -127,7 +127,7 @@ class AuthServiceTest {
 
             assertThatThrownBy(() -> authService.login(request))
                     .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("auth.invalid.credentials");
+                    .hasMessageContaining("ex.auth.invalid.credentials");
         }
 
         @Test
@@ -139,7 +139,7 @@ class AuthServiceTest {
 
             assertThatThrownBy(() -> authService.login(request))
                     .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("auth.invalid.credentials");
+                    .hasMessageContaining("ex.auth.invalid.credentials");
         }
 
         @Test
@@ -151,7 +151,7 @@ class AuthServiceTest {
 
             assertThatThrownBy(() -> authService.login(request))
                     .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("auth.account.inactive");
+                    .hasMessageContaining("ex.auth.account.deactivated");
         }
 
         @Test
@@ -163,7 +163,7 @@ class AuthServiceTest {
 
             assertThatThrownBy(() -> authService.login(request))
                     .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("auth.invalid.credentials");
+                    .hasMessageContaining("ex.auth.invalid.credentials");
         }
     }
 
@@ -194,7 +194,7 @@ class AuthServiceTest {
 
             assertThatThrownBy(() -> authService.refresh("invalid"))
                     .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("auth.invalid.token");
+                    .hasMessageContaining("ex.auth.invalid.refresh.token");
         }
 
         @Test
@@ -205,7 +205,7 @@ class AuthServiceTest {
 
             assertThatThrownBy(() -> authService.refresh("access-token"))
                     .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("auth.invalid.token");
+                    .hasMessageContaining("ex.auth.invalid.refresh.token");
         }
     }
 }

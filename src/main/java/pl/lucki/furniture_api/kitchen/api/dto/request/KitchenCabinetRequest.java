@@ -9,17 +9,17 @@ import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 @Data
 public class KitchenCabinetRequest {
 
-    @NotBlank(message = "cabinet.id.required")
+    @NotBlank(message = "ex.cabinet.id.required")
     private String cabinetId;
 
-    @NotBlank(message = "cabinet.kitchenCabinetType.required")
+    @NotBlank(message = "ex.cabinet.kitchenCabinetType.required")
     private String kitchenCabinetType;
 
-    @Min(value = CabinetConstraints.WIDTH_MIN, message = "cabinet.width.min")
-    @Max(value = CabinetConstraints.WIDTH_MAX, message = "cabinet.width.max")
+    @Min(value = CabinetConstraints.WIDTH_MIN, message = "ex.cabinet.width.min")
+    @Max(value = CabinetConstraints.WIDTH_MAX, message = "ex.cabinet.width.max")
     private int width;
 
-    @Min(value = CabinetConstraints.HEIGHT_MIN, message = "cabinet.height.min")
-    @Max(value = CabinetConstraints.HEIGHT_MAX, message = "cabinet.height.max")
+    @Min(value = CabinetConstraints.HEIGHT_MIN, message = "ex.cabinet.height.min")
+    @Max(value = CabinetConstraints.HEIGHT_MAX, message = "ex.cabinet.height.max")
     private int height;
 }

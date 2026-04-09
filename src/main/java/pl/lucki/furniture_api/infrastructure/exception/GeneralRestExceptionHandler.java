@@ -40,6 +40,7 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationExce
 public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String VALIDATION_ERROR = "VALIDATION_ERROR";
+    private static final String VALIDATION_FAILED_CODE = "ex.validation.failed";
     private static final String LOG_ERROR_PATTERN = "errorId={}|errorMessage={}|httpStatus={}";
     private static final String VALIDATION_LOG_PATTERN = "errorId={}|errorMessage={}|validationErrors={}|httpStatus={}";
     private static final String VALIDATION_ERRORS_SEPARATOR = ";\\s*";
@@ -60,21 +61,25 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     @ExceptionHandler(TranslationException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleTranslationException(TranslationException ex, WebRequest request) {
-        return buildErrorResponse(ex, HttpStatus.NOT_FOUND, "TRANSLATION_ERROR", "translation.not.found", request);
+        return buildErrorResponse(ex, HttpStatus.NOT_FOUND, "TRANSLATION_ERROR", "ex.translation.not.found", request);
     }
 
     @ExceptionHandler(BaseCalculationException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleCalculationException(BaseCalculationException ex, WebRequest request) {
-        return buildErrorResponse(ex, HttpStatus.INTERNAL_SERVER_ERROR, "CALCULATION_ERROR", "calculation.failed",
+        return buildErrorResponse(ex, HttpStatus.INTERNAL_SERVER_ERROR, "CALCULATION_ERROR", "ex.calculation.error",
                 request);
     }
 
     @ExceptionHandler(FileValidationException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleFileValidationException(FileValidationException ex, WebRequest request) {
-        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, VALIDATION_ERROR,
-                ValidationMessageCodeMapper.extractCodeFromMessage(ex.getOriginalMessage()), request);
+        String code = ValidationMessageCodeMapper.extractCodeFromMessage(ex.getOriginalMessage());
+        FieldErrorDetail detail = FieldErrorDetail.builder()
+                .code(code)
+                .message(ErrorMessageCatalog.resolve(code))
+                .build();
+        return buildValidationErrorResponse(ex, List.of(detail), request);
     }
 
     @ExceptionHandler(BaseValidationException.class)
@@ -88,7 +93,11 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
 
         // Jeśli brak wiadomości — fallback do ogólnego kodu
         if (message == null || message.isBlank()) {
-            return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, VALIDATION_ERROR, "validation.failed", request);
+            FieldErrorDetail detail = FieldErrorDetail.builder()
+                    .code(VALIDATION_FAILED_CODE)
+                    .message(ErrorMessageCatalog.resolve(VALIDATION_FAILED_CODE))
+                    .build();
+            return buildValidationErrorResponse(ex, List.of(detail), request);
         }
 
         // Rozdziel wielokrotne błędy (KitchenServiceValidationException joinuje je z "; ")
@@ -96,11 +105,17 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .map(String::trim)
                 .filter(m -> !m.isEmpty())
                 .map(ValidationMessageCodeMapper::extractCodeFromMessage)
-                .map(code -> FieldErrorDetail.builder().code(code).build())
+                .map(code -> FieldErrorDetail.builder()
+                        .code(code)
+                        .message(ErrorMessageCatalog.resolve(code))
+                        .build())
                 .toList();
 
         if (errors.isEmpty()) {
-            errors = List.of(FieldErrorDetail.builder().code("validation.failed").build());
+            errors = List.of(FieldErrorDetail.builder()
+                    .code(VALIDATION_FAILED_CODE)
+                    .message(ErrorMessageCatalog.resolve(VALIDATION_FAILED_CODE))
+                    .build());
         }
 
         return buildValidationErrorResponse(ex, errors, request);
@@ -130,6 +145,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 // Global error (niezwiązany z konkretnym polem)
                 errors.add(FieldErrorDetail.builder()
                         .code(ValidationMessageCodeMapper.extractCodeFromMessage(error.getDefaultMessage()))
+                        .message(ErrorMessageCatalog.resolve(
+                                ValidationMessageCodeMapper.extractCodeFromMessage(error.getDefaultMessage())))
                         .build());
             }
         });
@@ -141,6 +158,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .errorId(errorId)
                 .status(HttpStatus.BAD_REQUEST.value())
                 .path(getRequestPath(request))
+                .code(VALIDATION_FAILED_CODE)
+                .message(ErrorMessageCatalog.resolve(VALIDATION_FAILED_CODE))
                 .errors(errors)
                 .build();
 
@@ -165,6 +184,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .errorId(errorId)
                 .status(HttpStatus.BAD_REQUEST.value())
                 .path(getRequestPath(request))
+                .code(VALIDATION_FAILED_CODE)
+                .message(ErrorMessageCatalog.resolve(VALIDATION_FAILED_CODE))
                 .errors(errors)
                 .build();
 
@@ -188,7 +209,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         Map<String, Object> arguments = new HashMap<>();
 
         // Dla brakującego pola dodaj nazwę pola do argumentów
-        if ("json.missing.field".equals(jsonErrorCode)) {
+        if ("ex.json.missing.field".equals(jsonErrorCode)) {
             String fieldName = JsonReadErrorMapper.extractMissingFieldName(exception);
             if (fieldName != null) {
                 arguments.put("field", fieldName);
@@ -197,19 +218,26 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
 
         log.warn(LOG_ERROR_PATTERN, errorId, exception.getMessage(), HttpStatus.BAD_REQUEST);
 
+        FieldErrorDetail detail = FieldErrorDetail.builder()
+                .field(arguments.containsKey("field") ? String.valueOf(arguments.get("field")) : null)
+                .code(jsonErrorCode)
+                .message(ErrorMessageCatalog.resolve(jsonErrorCode))
+                .arguments(arguments.isEmpty() ? null : arguments)
+                .build();
+
         ApiErrorResponse response = ApiErrorResponse.builder()
-                .title("BAD_REQUEST")
+                .title(VALIDATION_ERROR)
                 .errorId(errorId)
                 .status(HttpStatus.BAD_REQUEST.value())
                 .path(getRequestPath(request))
-                .code(jsonErrorCode)
-                .arguments(arguments.isEmpty() ? null : arguments)
+                .code(VALIDATION_FAILED_CODE)
+                .message(ErrorMessageCatalog.resolve(VALIDATION_FAILED_CODE))
+                .errors(List.of(detail))
                 .build();
 
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
-//TODO burdel w kodach błedów.
-    //TODO ustalic zalecenie do przekazywania wiadomosci / kodów na front + ddodac tlumaczenia do slownikow
+
     // ============ Fallback dla pozostałych wyjątków ============
 
     @ExceptionHandler(ResourceConflictException.class)
@@ -242,7 +270,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .errorId(errorId)
                 .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
                 .path(getRequestPath(request))
-                .code("internal.error")
+                .code("ex.internal.error")
+                .message(ErrorMessageCatalog.resolve("ex.internal.error"))
                 .build();
 
         return handleExceptionInternal(ex, response, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
@@ -257,6 +286,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             String code,
             WebRequest request) {
 
+        String normalizedCode = ErrorCodeNormalizer.normalize(code);
+
         logByStatus(status, ex.getErrorId(), ex.getOriginalMessage(), ex);
 
         ApiErrorResponse response = ApiErrorResponse.builder()
@@ -264,7 +295,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .errorId(ex.getErrorId())
                 .status(status.value())
                 .path(getRequestPath(request))
-                .code(code)
+                .code(normalizedCode)
+                .message(ErrorMessageCatalog.resolve(normalizedCode))
                 .build();
 
         return handleExceptionInternal(ex, response, new HttpHeaders(), status, request);
@@ -290,6 +322,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .errorId(ex.getErrorId())
                 .status(HttpStatus.BAD_REQUEST.value())
                 .path(getRequestPath(request))
+                .code(VALIDATION_FAILED_CODE)
+                .message(ErrorMessageCatalog.resolve(VALIDATION_FAILED_CODE))
                 .errors(errors)
                 .build();
 

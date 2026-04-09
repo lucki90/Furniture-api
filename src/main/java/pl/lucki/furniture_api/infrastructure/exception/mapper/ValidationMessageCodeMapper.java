@@ -2,12 +2,13 @@ package pl.lucki.furniture_api.infrastructure.exception.mapper;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.infrastructure.exception.ErrorCodeNormalizer;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ValidationMessageCodeMapper {
 
-    private static final String VALIDATION_ERROR_FALLBACK = "validation.error";
-    private static final String NOT_FOUND_CODE_FALLBACK = "resource.not.found";
+    private static final String VALIDATION_ERROR_FALLBACK = "ex.validation.error";
+    private static final String NOT_FOUND_CODE_FALLBACK = "ex.resource.not.found";
 
     public static String extractCodeFromMessage(String message) {
         if (message == null) {
@@ -15,26 +16,26 @@ public final class ValidationMessageCodeMapper {
         }
 
         if (looksLikeErrorCode(message)) {
-            return message;
+            return ErrorCodeNormalizer.normalize(message);
         }
 
         if (message.contains("must be greater than or equal to")) {
-            return "field.min";
+            return "ex.field.min";
         }
         if (message.contains("must be less than or equal to")) {
-            return "field.max";
+            return "ex.field.max";
         }
         if (message.contains("must not be null")) {
-            return "field.required";
+            return "ex.field.required";
         }
         if (message.contains("must not be blank") || message.contains("must not be empty")) {
-            return "field.not.blank";
+            return "ex.field.not.blank";
         }
         if (message.contains("size must be")) {
-            return "field.size";
+            return "ex.field.size";
         }
         if (message.contains("must be a valid email")) {
-            return "field.email.invalid";
+            return "ex.field.email.invalid";
         }
 
         return VALIDATION_ERROR_FALLBACK;
@@ -42,7 +43,7 @@ public final class ValidationMessageCodeMapper {
 
     public static String resolveNotFoundCode(String message) {
         if (looksLikeErrorCode(message)) {
-            return message;
+            return ErrorCodeNormalizer.normalize(message);
         }
         return NOT_FOUND_CODE_FALLBACK;
     }

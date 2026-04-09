@@ -163,10 +163,10 @@ public class UserSettingsService {
     @Transactional
     public void uploadLogo(byte[] bytes, String contentType) {
         if (!"image/png".equals(contentType) && !"image/jpeg".equals(contentType)) {
-            throw new FileValidationException("file.content.type.invalid");
+            throw new FileValidationException("ex.file.type.not.allowed");
         }
         if (bytes.length > MAX_LOGO_SIZE_BYTES) {
-            throw new FileValidationException("file.size.exceeded");
+            throw new FileValidationException("ex.file.size.exceeds.limit");
         }
         UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
         entity.setCompanyLogo(bytes);

@@ -11,21 +11,21 @@ public final class JsonReadErrorMapper {
     public static String extractJsonErrorCode(HttpMessageNotReadableException ex) {
         String message = ex.getMessage();
         if (message == null) {
-            return "json.malformed";
+            return "ex.json.malformed";
         }
         if (message.contains("Cannot deserialize value of type")) {
-            return "json.invalid.value";
+            return "ex.json.invalid.value";
         }
         if (message.contains("Unexpected character")) {
-            return "json.unexpected.char";
+            return "ex.json.unexpected.char";
         }
         if (message.contains("Unexpected end-of-input")) {
-            return "json.incomplete";
+            return "ex.json.incomplete";
         }
         if (message.contains("Missing required creator property")) {
-            return "json.missing.field";
+            return "ex.json.missing.field";
         }
-        return "json.invalid.format";
+        return "ex.json.invalid.format";
     }
 
     @Nullable

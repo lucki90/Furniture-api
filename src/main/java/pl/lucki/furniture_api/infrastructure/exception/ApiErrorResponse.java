@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
  * <p>
  * Przykładowa odpowiedź: { "title": "VALIDATION_ERROR", "status": 400, "path":
  * "/api/furniture/kitchen/project/calculate-all", "errorId": "FA-XMT9IOLI", "timestamp": "2026-02-19T19:35:44Z",
- * "errors": [ { "field": "walls[7].heightMm", "code": "wall.height.min", "arguments": { "min": 1500 } } ] }
+ * "errors": [ { "field": "walls[7].heightMm", "code": "ex.wall.height.min", "arguments": { "min": 1500 } } ] }
  */
 @Data
 @Builder
@@ -63,6 +63,11 @@ public class ApiErrorResponse {
      * Pojedynczy kod błędu (dla prostych błędów bez pól). Używane gdy nie ma wielu błędów walidacji.
      */
     private String code;
+
+    /**
+     * Fallbackowy komunikat błędu po angielsku (gdy tłumaczenie po code jest niedostępne).
+     */
+    private String message;
 
     /**
      * Argumenty dla pojedynczego kodu błędu.

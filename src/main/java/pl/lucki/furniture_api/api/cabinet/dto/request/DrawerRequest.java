@@ -22,11 +22,11 @@ import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 @JsonTypeName(value = "drawerRequest")
 public class DrawerRequest {
 
-    @NotNull(message = "drawer.model.required")
+    @NotNull(message = "ex.drawer.model.required")
     private DrawerModelEnum drawerModel;
 
-    @Min(value = CabinetConstraints.DRAWER_QUANTITY_MIN, message = "drawer.quantity.min")
-    @Max(value = CabinetConstraints.DRAWER_QUANTITY_MAX, message = "drawer.quantity.max")
+    @Min(value = CabinetConstraints.DRAWER_QUANTITY_MIN, message = "ex.drawer.quantity.min")
+    @Max(value = CabinetConstraints.DRAWER_QUANTITY_MAX, message = "ex.drawer.quantity.max")
     private int drawerQuantity;
 
     private boolean drawerBaseHdf;

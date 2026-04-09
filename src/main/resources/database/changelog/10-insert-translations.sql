@@ -401,21 +401,21 @@ VALUES ('UI.frontOpen', 'PL', 'Bez frontów'),
 
 -- 19. Komunikaty błędów
 INSERT INTO translation (translation_key, lang, value)
-VALUES ('ERROR.INVALID_SHELF_QUANTITY', 'PL', 'Nieprawidłowa liczba półek'),
-       ('ERROR.INVALID_SHELF_QUANTITY', 'EN', 'Invalid shelf quantity'),
-       ('ERROR.INVALID_DRAWER_QUANTITY', 'PL', 'Nieprawidłowa liczba szuflad'),
-       ('ERROR.INVALID_DRAWER_QUANTITY', 'EN', 'Invalid drawers quantity'),
-       ('ERROR.INVALID_HEIGHT', 'PL', 'Nieprawidłowa wysokość szafki'),
-       ('ERROR.INVALID_HEIGHT', 'EN', 'Invalid cabinet height'),
-       ('ERROR.INVALID_WIDTH', 'PL', 'Nieprawidłowa szerokość szafki'),
-       ('ERROR.INVALID_WIDTH', 'EN', 'Invalid cabinet width'),
-       ('ERROR.INVALID_DEPTH', 'PL', 'Nieprawidłowa głębokość szafki'),
-       ('ERROR.INVALID_DEPTH', 'EN', 'Invalid cabinet depth'),
-       ('ERROR.GENERIC', 'PL', 'Wystąpił nieoczekiwany błąd. Spróbuj ponownie później.'),
-       ('ERROR.GENERIC', 'EN', 'An unexpected error occurred. Please try again later.'),
-       ('ERROR.HEIGHT_TOO_LARGE', 'PL', 'Wysokość jest za duża. Wprowadź mniejszą wartość.'),
-       ('ERROR.HEIGHT_TOO_LARGE', 'EN', 'Height is too large. Enter a smaller value.'),
-       ('ERROR.WIDTH_TOO_LARGE', 'PL', 'Szerokość jest za duża. Wprowadź mniejszą wartość.'),
-       ('ERROR.WIDTH_TOO_LARGE', 'EN', 'Width is too large. Enter a smaller value.');
+VALUES ('ex.invalid.shelf.quantity', 'PL', 'Nieprawidłowa liczba półek'),
+       ('ex.invalid.shelf.quantity', 'EN', 'Invalid shelf quantity'),
+       ('ex.invalid.drawer.quantity', 'PL', 'Nieprawidłowa liczba szuflad'),
+       ('ex.invalid.drawer.quantity', 'EN', 'Invalid drawers quantity'),
+       ('ex.invalid.height', 'PL', 'Nieprawidłowa wysokość szafki'),
+       ('ex.invalid.height', 'EN', 'Invalid cabinet height'),
+       ('ex.invalid.width', 'PL', 'Nieprawidłowa szerokość szafki'),
+       ('ex.invalid.width', 'EN', 'Invalid cabinet width'),
+       ('ex.invalid.depth', 'PL', 'Nieprawidłowa głębokość szafki'),
+       ('ex.invalid.depth', 'EN', 'Invalid cabinet depth'),
+       ('ex.generic', 'PL', 'Wystąpił nieoczekiwany błąd. Spróbuj ponownie później.'),
+       ('ex.generic', 'EN', 'An unexpected error occurred. Please try again later.'),
+       ('ex.height.too.large', 'PL', 'Wysokość jest za duża. Wprowadź mniejszą wartość.'),
+       ('ex.height.too.large', 'EN', 'Height is too large. Enter a smaller value.'),
+       ('ex.width.too.large', 'PL', 'Szerokość jest za duża. Wprowadź mniejszą wartość.'),
+       ('ex.width.too.large', 'EN', 'Width is too large. Enter a smaller value.');
 
 COMMIT;

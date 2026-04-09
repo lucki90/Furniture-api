@@ -43,7 +43,7 @@ import pl.lucki.furniture_api.infrastructure.exception.FileValidationException;
 @RequiredArgsConstructor
 public class UserPriceController {
 
-    private static final long MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+    private static final long MAX_FILE_SIZE_BYTES = 10L * 1024 * 1024; // 10 MB
 
     private final UserBoardPriceService boardPriceService;
     private final UserComponentPriceService componentPriceService;
@@ -99,7 +99,7 @@ public class UserPriceController {
     public ResponseEntity<CsvImportResultResponse> importBoardCsv(
             @RequestParam("file") MultipartFile file) {
         if (file.getSize() > MAX_FILE_SIZE_BYTES) {
-            throw new FileValidationException("file.size.exceeds.limit");
+            throw new FileValidationException("ex.file.size.exceeds.limit");
         }
         return ResponseEntity.ok(boardPriceService.importCsv(file));
     }

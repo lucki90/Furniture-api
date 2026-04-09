@@ -6,6 +6,7 @@ import java.util.Map;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.validation.FieldError;
+import pl.lucki.furniture_api.infrastructure.exception.ErrorMessageCatalog;
 import pl.lucki.furniture_api.infrastructure.exception.FieldErrorDetail;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -19,6 +20,7 @@ public final class BeanValidationErrorMapper {
         return FieldErrorDetail.builder()
                 .field(fieldError.getField())
                 .code(code)
+                .message(ErrorMessageCatalog.resolve(code))
                 .arguments(arguments.isEmpty() ? null : arguments)
                 .build();
     }
@@ -30,6 +32,7 @@ public final class BeanValidationErrorMapper {
         return FieldErrorDetail.builder()
                 .field(propertyPath)
                 .code(code)
+                .message(ErrorMessageCatalog.resolve(code))
                 .arguments(arguments.isEmpty() ? null : arguments)
                 .build();
     }
