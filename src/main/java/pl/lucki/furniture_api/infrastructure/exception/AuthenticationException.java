@@ -5,12 +5,12 @@ package pl.lucki.furniture_api.infrastructure.exception;
  */
 public class AuthenticationException extends BaseIdException {
 
-    public AuthenticationException(String message) {
-        super(message);
+    public AuthenticationException(String code, String logMessage) {
+        super(code, logMessage);
     }
 
-    public AuthenticationException(String message, Exception e) {
-        super(message, e);
+    public AuthenticationException(String code, String logMessage, Throwable cause) {
+        super(code, logMessage, cause);
     }
 }
 

@@ -24,17 +24,19 @@ public class DrawerFrontAndBoardsStrategyChooser implements FrontCalcInterface {
 
         DrawerRequest drawerRequest = context.cabinetRequest().getDrawerRequest();
         if (drawerRequest == null) {
-            throw new BoardServiceException("DrawerRequest is required for DRAWER front type");
+            throw new BoardServiceException("ex.validation.failed", "DrawerRequest is required for DRAWER front type");
         }
 
         DrawerModelEnum drawerModel = drawerRequest.getDrawerModel();
         if (drawerModel == null) {
-            throw new BoardServiceException("DrawerModel is required in DrawerRequest");
+            throw new BoardServiceException("ex.validation.failed", "DrawerModel is required in DrawerRequest");
         }
 
         DrawerCalcFactory drawerCalcFactory = context.drawerCalcFactory();
         if (drawerCalcFactory == null) {
-            throw new BoardServiceException("DrawerCalcFactory is required in context for DRAWER front type");
+            throw new BoardServiceException(
+                    "ex.validation.failed",
+                    "DrawerCalcFactory is required in context for DRAWER front type");
         }
 
         DrawerCalcInterface drawerCalculator = drawerCalcFactory.createCalculator(drawerModel);

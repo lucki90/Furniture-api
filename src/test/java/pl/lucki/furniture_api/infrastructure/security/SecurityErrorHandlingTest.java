@@ -75,19 +75,19 @@ class SecurityErrorHandlingTest {
                         null,
                         401,
                         "UNAUTHORIZED",
-                        "authentication.required"),
+                        "ex.authentication.required"),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "/secured/test",
                         authorizationHeader("Bearer invalid-token"),
                         401,
                         "UNAUTHORIZED",
-                        "authentication.required"),
+                        "ex.authentication.required"),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "/admin/test",
                         user("test-user").roles("USER"),
                         403,
                         "ACCESS_DENIED",
-                        "access.denied"));
+                        "ex.access.denied"));
     }
 
     private static RequestPostProcessor authorizationHeader(String value) {

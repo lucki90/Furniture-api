@@ -99,7 +99,9 @@ public class UserPriceController {
     public ResponseEntity<CsvImportResultResponse> importBoardCsv(
             @RequestParam("file") MultipartFile file) {
         if (file.getSize() > MAX_FILE_SIZE_BYTES) {
-            throw new FileValidationException("ex.file.size.exceeds.limit");
+            throw new FileValidationException(
+                    "ex.file.size.exceeds.limit",
+                    "Board CSV import rejected: file too large, bytes=" + file.getSize());
         }
         return ResponseEntity.ok(boardPriceService.importCsv(file));
     }

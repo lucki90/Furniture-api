@@ -5,15 +5,15 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 public class KitchenServiceValidationException extends BaseValidationException {
 
-    public KitchenServiceValidationException(String message) {
-        super(message);
+    public KitchenServiceValidationException(String code, String logMessage) {
+        super(code, logMessage);
     }
 
     public KitchenServiceValidationException(List<String> errors) {
-        super(String.join("; ", errors));
+        super(String.join("; ", errors), "Kitchen validation failed: " + String.join("; ", errors));
     }
 
-    public KitchenServiceValidationException(String message, Exception e) {
-        super(message, e);
+    public KitchenServiceValidationException(String code, String logMessage, Throwable cause) {
+        super(code, logMessage, cause);
     }
 }

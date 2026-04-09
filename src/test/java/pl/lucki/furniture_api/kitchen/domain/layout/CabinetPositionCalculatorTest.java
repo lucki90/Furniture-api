@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.kitchen.domain.layout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -226,9 +228,11 @@ class CabinetPositionCalculatorTest {
             ProjectCabinetRequest upper = upperCabinet(720, PositioningMode.RELATIVE_TO_CEILING, null);
             upper.setPositionY(1000);  // gap = 1000 - 858 = 142 < 450
 
-            assertThatThrownBy(() -> calculator.validateWorkspaceGap(List.of(upper), 858))
-                    .isInstanceOf(KitchenServiceValidationException.class)
-                    .hasMessageContaining("450");
+            KitchenServiceValidationException exception = assertThrows(KitchenServiceValidationException.class,
+                    () -> calculator.validateWorkspaceGap(List.of(upper), 858));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("Szafka wisząca 'upper-1': minimalna odległość od blatu wynosi 450mm, aktualna: 142mm", exception.getLogMessage());
         }
 
         @Test

@@ -167,7 +167,7 @@ class KitchenProjectManagementServiceTest {
             // when/then
             assertThatThrownBy(() -> managementService.createProject(createRequest, USER_ID))
                     .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("User not found");
+                    .hasMessageContaining("ex.user.not.found");
 
             verify(projectRepository, never()).save(any());
         }
@@ -177,13 +177,13 @@ class KitchenProjectManagementServiceTest {
         void shouldThrowExceptionWhenCabinetsOverlap() {
             // given
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
-            doThrow(new KitchenLayoutException("Cabinets 'cab1' and 'cab2' overlap"))
+            doThrow(new KitchenLayoutException("ex.cabinets.overlap", "Cabinets 'cab1' and 'cab2' overlap"))
                     .when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
 
             // when/then
             assertThatThrownBy(() -> managementService.createProject(createRequest, USER_ID))
                     .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("overlap");
+                    .hasMessageContaining("ex.cabinets.overlap");
 
             verify(projectRepository, never()).save(any());
         }
@@ -292,7 +292,7 @@ class KitchenProjectManagementServiceTest {
             // when/then
             assertThatThrownBy(() -> managementService.getProjectById(999L))
                     .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("Project not found");
+                    .hasMessageContaining("ex.project.not.found");
         }
     }
 
@@ -356,7 +356,7 @@ class KitchenProjectManagementServiceTest {
             // when/then
             assertThatThrownBy(() -> managementService.updateProject(PROJECT_ID, updateRequest, USER_ID))
                     .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("Access denied");
+                    .hasMessageContaining("ex.project.access.denied");
         }
 
         @Test
@@ -374,7 +374,7 @@ class KitchenProjectManagementServiceTest {
             // when/then
             assertThatThrownBy(() -> managementService.updateProject(999L, updateRequest, USER_ID))
                     .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("Project not found");
+                    .hasMessageContaining("ex.project.not.found");
         }
     }
 
@@ -417,7 +417,7 @@ class KitchenProjectManagementServiceTest {
             // when/then
             assertThatThrownBy(() -> managementService.deleteProject(PROJECT_ID, USER_ID))
                     .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("Access denied");
+                    .hasMessageContaining("ex.project.access.denied");
 
             verify(projectRepository, never()).save(any());
         }
@@ -432,7 +432,7 @@ class KitchenProjectManagementServiceTest {
             // when/then
             assertThatThrownBy(() -> managementService.deleteProject(999L, USER_ID))
                     .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("Project not found");
+                    .hasMessageContaining("ex.project.not.found");
         }
     }
 

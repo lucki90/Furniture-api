@@ -263,7 +263,7 @@ public class JobService {
 
     private JobServiceException handleException(String message, Exception e) {
         log.error("{}: {}", message, e.getMessage(), e);
-        return new JobServiceException(message, e);
+        return new JobServiceException("ex.validation.failed", message, e);
     }
 
     /**

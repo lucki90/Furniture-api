@@ -48,7 +48,7 @@ public class CabinetRequestValidator {
         if (!errors.isEmpty()) {
             String errorMessage = String.join("; ", errors);
             log.warn("Validation failed for CabinetRequest: {}", errorMessage);
-            throw new BoardServiceException("Validation failed: " + errorMessage);
+            throw new BoardServiceException("ex.validation.failed", "Validation failed: " + errorMessage);
         }
     }
 

@@ -84,13 +84,13 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
         final int adjustedDepth = internalDepth - INTERNAL_DEPTH_OFFSET_MM;
         if (adjustedDepth < minSlideAdjustedDepth) {
             log.error("Not enough space for drawer slide length: {}", adjustedDepth);
-            throw new DrawerCalculationException("Not enough space for drawer slide length: " + adjustedDepth);
+            throw new DrawerCalculationException("ex.calculation.error", "Not enough space for drawer slide length: " + adjustedDepth);
         }
 
         Map.Entry<Integer, Integer> entry = slideLengthMap.ceilingEntry(adjustedDepth);
         if (entry == null) {
             log.error("No slide length found for depth: {}", adjustedDepth);
-            throw new DrawerCalculationException("No slide length available for depth: " + adjustedDepth);
+            throw new DrawerCalculationException("ex.calculation.error", "No slide length available for depth: " + adjustedDepth);
         }
 
         return entry.getValue();
@@ -155,7 +155,7 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
     protected void validateBackHeight(int adjustedHeight, int minHeight) {
         if (adjustedHeight < minHeight) {
             log.error("Not enough space for drawer back height: {}", adjustedHeight);
-            throw new DrawerCalculationException("Not enough space for drawer back height: " + adjustedHeight);
+            throw new DrawerCalculationException("ex.calculation.error", "Not enough space for drawer back height: " + adjustedHeight);
         }
     }
 
@@ -173,7 +173,7 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
         if (entry == null) {
             String logMessage = errorMessage + ": {}";
             log.error(logMessage, key);
-            throw new DrawerCalculationException(errorMessage + ": " + key);
+            throw new DrawerCalculationException("ex.calculation.error", errorMessage + ": " + key);
         }
         return entry.getValue();
     }

@@ -85,17 +85,17 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
     private void calculateDrawerSegmentFront(BoardCalculationContext context, SegmentRequest segment) {
         DrawerRequest drawerRequest = segment.getDrawerRequest();
         if (drawerRequest == null) {
-            throw new BoardServiceException("DrawerRequest is required for DRAWER segment");
+            throw new BoardServiceException("ex.validation.failed", "DrawerRequest is required for DRAWER segment");
         }
 
         DrawerModelEnum drawerModel = drawerRequest.getDrawerModel();
         if (drawerModel == null) {
-            throw new BoardServiceException("DrawerModel is required for DRAWER segment");
+            throw new BoardServiceException("ex.validation.failed", "DrawerModel is required for DRAWER segment");
         }
 
         DrawerCalcFactory drawerCalcFactory = context.drawerCalcFactory();
         if (drawerCalcFactory == null) {
-            throw new BoardServiceException("DrawerCalcFactory is required for DRAWER segment");
+            throw new BoardServiceException("ex.validation.failed", "DrawerCalcFactory is required for DRAWER segment");
         }
 
         // Create a temporary cabinet request with segment-specific height and drawer config
@@ -126,7 +126,7 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
         MaterialRequest material = cabinetRequest.getMaterialRequest();
 
         if (material == null || material.getFrontMaterial() == null) {
-            throw new BoardServiceException("MaterialRequest with front material is required");
+            throw new BoardServiceException("ex.validation.failed", "MaterialRequest with front material is required");
         }
 
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;

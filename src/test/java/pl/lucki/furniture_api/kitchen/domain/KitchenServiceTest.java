@@ -96,7 +96,11 @@ class KitchenServiceTest {
 
             assertThatThrownBy(() -> kitchenService.calculate(req))
                     .isInstanceOf(KitchenServiceValidationException.class)
-                    .hasMessageContaining("Kitchen cabinet type");
+                    .extracting(
+                            ex -> ((KitchenServiceValidationException) ex).getCode(),
+                            ex -> ((KitchenServiceValidationException) ex).getLogMessage()
+                    )
+                    .containsExactly("ex.cabinet.kitchenCabinetType.required", "Kitchen cabinet type is missing");
         }
 
         @Test

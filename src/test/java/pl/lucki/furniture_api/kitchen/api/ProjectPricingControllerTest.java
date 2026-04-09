@@ -200,7 +200,7 @@ class ProjectPricingControllerTest {
         @DisplayName("Serwis rzuca KitchenLayoutException — wyjątek propagowany")
         void serviceThrows_exceptionPropagated() {
             when(projectPricingService.getBreakdown(999L))
-                    .thenThrow(new KitchenLayoutException("Project not found: 999"));
+                    .thenThrow(new KitchenLayoutException("ex.project.not.found", "Project not found: 999"));
 
             assertThatThrownBy(() -> mockMvc.perform(get("/kitchen/projects/999/pricing")))
                     .hasCauseInstanceOf(KitchenLayoutException.class);

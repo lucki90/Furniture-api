@@ -132,7 +132,7 @@ public class ProjectPricingService {
         // Load project with walls+cabinets for the cabinet list
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
                 .filter(p -> Boolean.TRUE.equals(p.getIsActive()))
-                .orElseThrow(() -> new KitchenLayoutException("Project not found: " + projectId));
+                .orElseThrow(() -> new KitchenLayoutException("ex.project.not.found", "Project not found: " + projectId));
 
         PricingBreakdownResponse breakdown = getBreakdown(projectId);
         UserSettingsEntity settings = userSettingsService.getSettingsEntity(currentUserProvider.getCurrentUserId());
@@ -202,7 +202,7 @@ public class ProjectPricingService {
     private KitchenProjectEntity loadProject(Long projectId) {
         return projectRepository.findById(projectId)
                 .filter(p -> Boolean.TRUE.equals(p.getIsActive()))
-                .orElseThrow(() -> new KitchenLayoutException("Project not found: " + projectId));
+                .orElseThrow(() -> new KitchenLayoutException("ex.project.not.found", "Project not found: " + projectId));
     }
 
     /** Oblicza kwotę narzutu: value * pct / 100, zaokrągloną do 2 miejsc po przecinku. */

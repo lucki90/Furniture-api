@@ -91,6 +91,23 @@ class GeneralRestExceptionHandlerTest {
     @Nested
     class LoggingLevels {
 
+        @Test
+        void shouldLogAuthenticationLogMessageAndReturnCode() throws Exception {
+            // arrange / act
+            mockMvc.perform(get("/test/exceptions/auth-detailed"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("ex.auth.invalid.credentials"));
+
+            // assert
+            ILoggingEvent matchingEvent = logAppender.list.stream()
+                    .filter(event -> event.getFormattedMessage().contains("Login failed: password mismatch"))
+                    .findFirst()
+                    .orElseThrow();
+
+            org.assertj.core.api.Assertions.assertThat(matchingEvent.getLevel())
+                    .isEqualTo(Level.WARN);
+        }
+
         @ParameterizedTest
         @MethodSource("loggingCases")
         void shouldUseExpectedLogLevelForStatus(
@@ -145,12 +162,12 @@ class GeneralRestExceptionHandlerTest {
 
         @GetMapping("/test/exceptions/validation-text")
         void validationText() {
-            throw new BaseValidationException("must be greater than or equal to 10");
+            throw new BaseValidationException("must be greater than or equal to 10", "must be greater than or equal to 10");
         }
 
         @GetMapping("/test/exceptions/validation-codes")
         void validationCodes() {
-            throw new BaseValidationException("ex.wall.height.min; ex.wall.width.max");
+            throw new BaseValidationException("ex.wall.height.min; ex.wall.width.max", "validation codes payload");
         }
 
         @GetMapping("/test/exceptions/dimension-validation")
@@ -160,22 +177,29 @@ class GeneralRestExceptionHandlerTest {
 
         @GetMapping("/test/exceptions/not-found-code")
         void notFoundCode() {
-            throw new BaseNotFoundException("ex.project.not.found");
+            throw new BaseNotFoundException("ex.project.not.found", "Project with id 1 not found");
         }
 
         @GetMapping("/test/exceptions/not-found-text")
         void notFoundText() {
-            throw new BaseNotFoundException("Project with id 1 not found");
+            throw new BaseNotFoundException("ex.resource.not.found", "Project with id 1 not found");
         }
 
         @GetMapping("/test/exceptions/calculation")
         void calculation() {
-            throw new BaseCalculationException("ex.calculation.error");
+            throw new BaseCalculationException("ex.calculation.error", "Calculation failed");
         }
 
         @GetMapping("/test/exceptions/unhandled")
         void unhandled() {
             throw new IllegalStateException("unexpected.failure");
+        }
+
+        @GetMapping("/test/exceptions/auth-detailed")
+        void authDetailed() {
+            throw new AuthenticationException(
+                    "ex.auth.invalid.credentials",
+                    "Login failed: password mismatch");
         }
     }
 }

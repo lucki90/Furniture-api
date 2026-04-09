@@ -91,7 +91,7 @@ public class BoardService {
         } catch (RuntimeException e) {
             String msg = "Błąd podczas generowania płyt";
             log.error("{}", msg, e);
-            throw new BoardServiceException(msg, e);
+            throw new BoardServiceException("ex.validation.failed", msg, e);
         }
     }
 

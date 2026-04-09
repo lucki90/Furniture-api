@@ -56,6 +56,7 @@ public class GasLiftCalculator {
                 .build();
     }
 
+    //TODO przesylac info ktorej szafki dotyczy blad
     private void validateDimensions(int width, int height) {
         if (width < MIN_DIMENSION) {
             throw new GasLiftValidationException(String.format(ERROR_WIDTH_MSG, width));

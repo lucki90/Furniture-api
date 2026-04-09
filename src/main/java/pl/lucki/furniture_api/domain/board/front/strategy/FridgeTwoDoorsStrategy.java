@@ -54,6 +54,7 @@ public class FridgeTwoDoorsStrategy implements FrontCalcInterface {
         int lowerFrontNominal = req.getLowerFrontHeightMm();
         if (lowerFrontNominal <= 0) {
             throw new BoardServiceException(
+                    "ex.validation.failed",
                     "lowerFrontHeightMm must be positive for FRIDGE_TWO_DOORS, was: " + lowerFrontNominal);
         }
 
@@ -78,6 +79,7 @@ public class FridgeTwoDoorsStrategy implements FrontCalcInterface {
 
         if (upperBoardH <= 0) {
             throw new BoardServiceException(
+                    "ex.validation.failed",
                     "Calculated upper front board height is not positive (" + upperBoardH + "mm). "
                             + "Lower front nominal height (" + lowerFrontNominal + "mm) is too large for cabinet height ("
                             + req.getHeight() + "mm).");

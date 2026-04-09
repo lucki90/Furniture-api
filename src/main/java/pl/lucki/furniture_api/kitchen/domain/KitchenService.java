@@ -89,7 +89,9 @@ public class KitchenService {
 
     private static void validate(CabinetRequest cabinetRequest) {
         if (cabinetRequest.getKitchenCabinetType() == null) {
-            throw new KitchenServiceValidationException("Kitchen cabinet type must be provided");
+            throw new KitchenServiceValidationException(
+                    "ex.cabinet.kitchenCabinetType.required",
+                    "Kitchen cabinet type is missing");
         }
         List<String> errors = new ArrayList<>();
         KitchenValidatorFactory.createStrategy(cabinetRequest.getKitchenCabinetType())

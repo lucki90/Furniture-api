@@ -31,10 +31,54 @@ Preferencje:
 7. **Mockito eq(...)**: jesli wszystkie argumenty sa stale, nie uzywaj `eq(...)` - przekazuj wartosci bezposrednio.
 8. **Deprecated API**: nie uzywaj metod/klas oznaczonych `@Deprecated`/`forRemoval=true`.
 
+## Kontrakt wyjatkow (error-contract-v1.1)
+**Wszystkie wyjatki domenowe musza zgodne z kontraktem błędów v1.1.**
+
+### Struktura wyjatku
+Wyjątek posiada dwa niezależne pola:
+- `code` (wymagane) - identyfikator błędu dla i18n (np. `ex.auth.invalid.credentials`)
+- `logMessage` (wymagane) - opisowa wiadomość dla logów i debugowania
+
+**W testach:** Sprawdzaj OBA pola oddzielnie:
+```java
+SomeException exception = assertThrows(SomeException.class, () -> service.doSomething());
+assertEquals("ex.specific.error.code", exception.getCode());
+assertEquals("Descriptive message for logs", exception.getLogMessage());
+```
+
+**NIE RÓB:**
+```java
+assertThatThrownBy(...).hasMessageContaining("tekst"); // ❌ message = code, pomieszasz logike
+```
+
+### Zasady rzucania wyjatkow
+1. **Zawsze podawaj `code`** - wszystkie wyjatki domenowe wymagają kodu (np. `new AuthException("ex.auth.invalid.refresh.token", "...")`).
+2. **`logMessage` to opis dla logs/supportu** - ma zawierać szczegóły przydatne przy debugowaniu.
+3. **Konwencja kodów**: wszystkie kody zaczynają się od `ex.` (np. `ex.project.not.found`, `ex.validation.failed`, `ex.cabinets.overlap`).
+4. **Nie polegaj na `RuntimeException.getMessage()`** - to pole jest zarezerwowane dla `code`. Używaj getterów `getCode()` i `getLogMessage()`.
+
+### Testowanie wyjatkow
+Wzorzec do naśladowania (per CLAUDE.md):
+```java
+@Test
+void shouldThrowWhenCondition() {
+    // arrange
+    Thing thing = prepareThing();
+    
+    // act & assert
+    SomeException ex = assertThrows(SomeException.class, 
+        () -> service.doRiskyOperation(thing));
+    
+    // Sprawdzaj OBA pola
+    assertEquals("ex.specific.code", ex.getCode());
+    assertEquals(true, ex.getLogMessage().contains("relevant context"));
+}
+```
+
 ## Dobre praktyki asercji
 - Preferuj AssertJ (`assertThat`) i czytelne komunikaty.
 - Dla obiektow z wieloma polami preferuj `extracting(...).containsExactly(...)`.
-- Dla wyjatkow asertuj typ i istotny fragment komunikatu.
+- **Dla wyjatkow:** Oddzielnie asertuj `code` i `logMessage` (nie łącz ich za pomocą `hasMessageContaining`).
 
 ## Struktura testow
 - Grupuj testy przez `@Nested` wedlug odpowiedzialnosci.
@@ -58,4 +102,6 @@ Preferencje:
 - [ ] Brak warningow "Value of parameter is always ..." w helperach testowych.
 - [ ] Brak warningow dot. jawnych argumentow typu, gdy mozliwy jest `<>`.
 - [ ] Brak nieuzywanych importow po refaktoryzacji.
+- [ ] **Testy wyjatkow:** Asertuj `code` i `logMessage` oddzielnie (nie `hasMessageContaining`).
+- [ ] **Kody bledow:** Wszystkie kody rozpoczynają się od `ex.` i zgadzają się z kontraktem v1.1.
 - [ ] Testy lokalnie przechodza.

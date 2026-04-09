@@ -4,11 +4,11 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 public class BoardServiceException extends BaseValidationException {
 
-    public BoardServiceException(String message) {
-        super(message);
+    public BoardServiceException(String code, String logMessage) {
+        super(code, logMessage);
     }
 
-    public BoardServiceException(String message, Exception e) {
-        super(message, e);
+    public BoardServiceException(String code, String logMessage, Throwable cause) {
+        super(code, logMessage, cause);
     }
 }

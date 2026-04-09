@@ -2,6 +2,9 @@ package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.verify;
@@ -241,9 +244,11 @@ class ProjectPricingServiceTest {
         void projectNotFound_throwsException() {
             when(projectRepository.findById(999L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.getBreakdown(999L))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("not found");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> service.getBreakdown(999L));
+
+            assertEquals("ex.project.not.found", exception.getCode());
+            assertEquals("Project not found: 999", exception.getLogMessage());
         }
 
         @Test
@@ -252,9 +257,10 @@ class ProjectPricingServiceTest {
             project.setIsActive(false);
             when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
 
-            assertThatThrownBy(() -> service.getBreakdown(1L))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("not found");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> service.getBreakdown(1L));
+
+            assertTrue(exception.getLogMessage().contains("not found"));
         }
 
         @Test

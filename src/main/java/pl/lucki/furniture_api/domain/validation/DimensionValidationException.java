@@ -16,19 +16,19 @@ public class DimensionValidationException extends BaseValidationException {
     private final transient Map<String, Object> arguments;
 
     public DimensionValidationException(ErrorCode errorCode) {
-        this(errorCode, errorCode.getCode(), Map.of());
+        this(errorCode, "Dimension validation failed", Map.of());
     }
 
-    public DimensionValidationException(ErrorCode errorCode, String message) {
-        this(errorCode, message, Map.of());
+    public DimensionValidationException(ErrorCode errorCode, String logMessage) {
+        this(errorCode, logMessage, Map.of());
     }
 
     public DimensionValidationException(ErrorCode errorCode, Map<String, Object> arguments) {
-        this(errorCode, errorCode.getCode(), arguments);
+        this(errorCode, "Dimension validation failed", arguments);
     }
 
-    public DimensionValidationException(ErrorCode errorCode, String message, Map<String, Object> arguments) {
-        super(message);
+    public DimensionValidationException(ErrorCode errorCode, String logMessage, Map<String, Object> arguments) {
+        super(errorCode.getCode(), logMessage);
         this.errorCode = errorCode;
         this.arguments = Map.copyOf(arguments != null ? arguments : Map.of());
     }

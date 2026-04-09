@@ -5,12 +5,12 @@ package pl.lucki.furniture_api.infrastructure.exception;
  */
 public class FileValidationException extends BaseValidationException {
 
-    public FileValidationException(String message) {
-        super(message);
+    public FileValidationException(String code, String logMessage) {
+        super(code, logMessage);
     }
 
-    public FileValidationException(String message, Exception e) {
-        super(message, e);
+    public FileValidationException(String code, String logMessage, Throwable cause) {
+        super(code, logMessage, cause);
     }
 }
 

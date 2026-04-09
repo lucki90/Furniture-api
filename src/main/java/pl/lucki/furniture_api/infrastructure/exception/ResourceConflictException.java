@@ -6,8 +6,8 @@ package pl.lucki.furniture_api.infrastructure.exception;
  */
 public class ResourceConflictException extends BaseIdException {
 
-    public ResourceConflictException(String message) {
-        super(message);
+    public ResourceConflictException(String code, String logMessage) {
+        super(code, logMessage);
     }
 }
 

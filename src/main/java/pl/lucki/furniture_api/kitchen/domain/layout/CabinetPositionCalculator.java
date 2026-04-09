@@ -108,6 +108,7 @@ public class CabinetPositionCalculator {
 
             if (gap < CabinetConstraints.MIN_WORKSPACE_GAP_MM) {
                 throw new KitchenServiceValidationException(
+                        "ex.validation.failed",
                         String.format(
                                 "Szafka wisząca '%s': minimalna odległość od blatu wynosi %dmm, aktualna: %dmm",
                                 cabinet.getCabinetId(),

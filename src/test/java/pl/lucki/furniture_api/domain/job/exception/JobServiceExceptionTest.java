@@ -8,51 +8,55 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 class JobServiceExceptionTest {
 
+    private static final String CODE = "ex.validation.failed";
+
     @Nested
     class Constructor {
 
         @Test
         void shouldCreateExceptionWithMessage() {
             // given
-            String message = "Test error message";
+            String logMessage = "Test error message";
 
             // when
-            JobServiceException exception = new JobServiceException(message);
+            JobServiceException exception = new JobServiceException(CODE, logMessage);
 
             // then
-            assertThat(exception.getMessage()).isEqualTo(message);
+            assertThat(exception).extracting(JobServiceException::getCode, JobServiceException::getLogMessage)
+                    .containsExactly(CODE, logMessage);
         }
 
         @Test
         void shouldCreateExceptionWithMessageAndCause() {
             // given
-            String message = "Test error message";
+            String logMessage = "Test error message";
             Exception cause = new RuntimeException("Original cause");
 
             // when
-            JobServiceException exception = new JobServiceException(message, cause);
+            JobServiceException exception = new JobServiceException(CODE, logMessage, cause);
 
             // then
-            assertThat(exception.getMessage()).isEqualTo(message);
-            assertThat(exception.getCause()).isEqualTo(cause);
+            assertThat(exception)
+                    .extracting(JobServiceException::getCode, JobServiceException::getLogMessage, Throwable::getCause)
+                    .containsExactly(CODE, logMessage, cause);
         }
 
         @Test
         void shouldCreateExceptionWithNullMessage() {
             // when
-            JobServiceException exception = new JobServiceException(null);
+            JobServiceException exception = new JobServiceException(CODE, null);
 
             // then
-            assertThat(exception.getMessage()).isNull();
+            assertThat(exception.getLogMessage()).isEqualTo(CODE);
         }
 
         @Test
         void shouldCreateExceptionWithEmptyMessage() {
             // when
-            JobServiceException exception = new JobServiceException("");
+            JobServiceException exception = new JobServiceException(CODE, "");
 
             // then
-            assertThat(exception.getMessage()).isEmpty();
+            assertThat(exception.getLogMessage()).isEqualTo(CODE);
         }
     }
 
@@ -62,7 +66,7 @@ class JobServiceExceptionTest {
         @Test
         void shouldExtendBaseValidationException() {
             // given
-            JobServiceException exception = new JobServiceException("test");
+            JobServiceException exception = new JobServiceException(CODE, "test");
 
             // then
             assertThat(exception).isInstanceOf(BaseValidationException.class);
@@ -71,7 +75,7 @@ class JobServiceExceptionTest {
         @Test
         void shouldExtendRuntimeException() {
             // given
-            JobServiceException exception = new JobServiceException("test");
+            JobServiceException exception = new JobServiceException(CODE, "test");
 
             // then
             assertThat(exception).isInstanceOf(RuntimeException.class);
@@ -80,7 +84,7 @@ class JobServiceExceptionTest {
         @Test
         void shouldBeThrowable() {
             // given
-            JobServiceException exception = new JobServiceException("test");
+            JobServiceException exception = new JobServiceException(CODE, "test");
 
             // then
             assertThat(exception).isInstanceOf(Throwable.class);
@@ -93,13 +97,14 @@ class JobServiceExceptionTest {
         @Test
         void shouldBeThrowableAndCatchable() {
             // given
-            String message = "Job processing failed";
+            String logMessage = "Job processing failed";
 
             // when/then
             try {
-                throw new JobServiceException(message);
+                throw new JobServiceException(CODE, logMessage);
             } catch (JobServiceException e) {
-                assertThat(e.getMessage()).isEqualTo(message);
+                assertThat(e).extracting(JobServiceException::getCode, JobServiceException::getLogMessage)
+                        .containsExactly(CODE, logMessage);
             }
         }
 
@@ -107,7 +112,7 @@ class JobServiceExceptionTest {
         void shouldPreserveCauseStackTrace() {
             // given
             Exception cause = new IllegalArgumentException("Invalid argument");
-            JobServiceException exception = new JobServiceException("Wrapper exception", cause);
+            JobServiceException exception = new JobServiceException(CODE, "Wrapper exception", cause);
 
             // then
             assertThat(exception.getCause()).isEqualTo(cause);
@@ -117,7 +122,7 @@ class JobServiceExceptionTest {
         @Test
         void shouldHaveStackTrace() {
             // given
-            JobServiceException exception = new JobServiceException("test");
+            JobServiceException exception = new JobServiceException(CODE, "test");
 
             // then
             assertThat(exception.getStackTrace()).isNotEmpty();
@@ -133,10 +138,10 @@ class JobServiceExceptionTest {
             String polishMessage = "Błąd podczas przetwarzania zadania cięcia";
 
             // when
-            JobServiceException exception = new JobServiceException(polishMessage);
+            JobServiceException exception = new JobServiceException(CODE, polishMessage);
 
             // then
-            assertThat(exception.getMessage()).isEqualTo(polishMessage);
+            assertThat(exception.getLogMessage()).isEqualTo(polishMessage);
         }
 
         @Test
@@ -145,10 +150,10 @@ class JobServiceExceptionTest {
             String specialMessage = "Error: value=100, unit='mm', ratio=1.5";
 
             // when
-            JobServiceException exception = new JobServiceException(specialMessage);
+            JobServiceException exception = new JobServiceException(CODE, specialMessage);
 
             // then
-            assertThat(exception.getMessage()).isEqualTo(specialMessage);
+            assertThat(exception.getLogMessage()).isEqualTo(specialMessage);
         }
     }
 }

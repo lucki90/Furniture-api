@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -83,10 +85,11 @@ class PlacementValidatorTest {
             // Cabinet ends at 2500 + 600 = 3100mm, wall is 3000mm
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, List.of(cabinet)))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("cab1")
-                    .hasMessageContaining("exceeds wall width");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, List.of(cabinet)));
+
+            assertEquals("ex.cabinet.exceeds.wall.width", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("cab1") && exception.getLogMessage().contains("exceeds wall width"));
         }
 
         @Test
@@ -98,10 +101,11 @@ class PlacementValidatorTest {
             // Cabinet top at 1800 + 720 = 2520mm, wall is 2400mm
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, List.of(cabinet)))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("cab1")
-                    .hasMessageContaining("exceeds wall height");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, List.of(cabinet)));
+
+            assertEquals("ex.cabinet.exceeds.wall.height", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("cab1") && exception.getLogMessage().contains("exceeds wall height"));
         }
 
         @ParameterizedTest
@@ -117,10 +121,11 @@ class PlacementValidatorTest {
             ProjectCabinetRequest cabinet = createCabinet("cab1", posX, posY, 600, 720);
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, List.of(cabinet)))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("cab1")
-                    .hasMessageContaining("Position X");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, List.of(cabinet)));
+
+            assertEquals("ex.cabinet.position.invalid", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("cab1") && exception.getLogMessage().contains("Position X"));
         }
 
         @ParameterizedTest
@@ -136,10 +141,11 @@ class PlacementValidatorTest {
             ProjectCabinetRequest cabinet = createCabinet("cab1", posX, posY, 600, 720);
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, List.of(cabinet)))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("cab1")
-                    .hasMessageContaining("Position Y");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, List.of(cabinet)));
+
+            assertEquals("ex.cabinet.position.invalid", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("cab1") && exception.getLogMessage().contains("Position Y"));
         }
     }
 
@@ -196,11 +202,13 @@ class PlacementValidatorTest {
             ProjectCabinetRequest cab2 = createCabinet("cab2", 0, 0, 600, 720);
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, Arrays.asList(cab1, cab2)))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("cab1")
-                    .hasMessageContaining("cab2")
-                    .hasMessageContaining("overlap");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, Arrays.asList(cab1, cab2)));
+
+            assertEquals("ex.cabinets.overlap", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("cab1") &&
+                    exception.getLogMessage().contains("cab2") &&
+                    exception.getLogMessage().contains("overlap"));
         }
 
         @Test
@@ -212,9 +220,11 @@ class PlacementValidatorTest {
             ProjectCabinetRequest cab2 = createCabinet("cab2", 300, 0, 600, 720);
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, Arrays.asList(cab1, cab2)))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("overlap");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, Arrays.asList(cab1, cab2)));
+
+            assertEquals("ex.cabinets.overlap", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("overlap"));
         }
 
         @Test
@@ -226,9 +236,11 @@ class PlacementValidatorTest {
             ProjectCabinetRequest small = createCabinet("small", 300, 100, 600, 500);
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, Arrays.asList(large, small)))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("overlap");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, Arrays.asList(large, small)));
+
+            assertEquals("ex.cabinets.overlap", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("overlap"));
         }
 
         @Test
@@ -262,9 +274,11 @@ class PlacementValidatorTest {
             );
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, cabinets))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("overlap");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, cabinets));
+
+            assertEquals("ex.cabinets.overlap", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("overlap"));
         }
     }
 
@@ -310,10 +324,12 @@ class PlacementValidatorTest {
             );
 
             // when/then
-            assertThatThrownBy(() -> validator.validateForWall(
-                    WallTypeEnum.LEFT, 2000, 2400, cabinets))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("exceeds wall width");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validateForWall(
+                            WallTypeEnum.LEFT, 2000, 2400, cabinets));
+
+            assertEquals("ex.cabinet.exceeds.wall.width", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("exceeds wall width"));
         }
 
         @Test
@@ -358,9 +374,11 @@ class PlacementValidatorTest {
             ProjectCabinetRequest hangingCab = createCabinet("hanging", 0, 719, 600, 600);
 
             // when/then
-            assertThatThrownBy(() -> validator.validate(wall, Arrays.asList(baseCab, hangingCab)))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("overlap");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, Arrays.asList(baseCab, hangingCab)));
+
+            assertEquals("ex.cabinets.overlap", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("overlap"));
         }
 
         @Test
@@ -435,10 +453,12 @@ class PlacementValidatorTest {
             );
 
             // when/then - wall is 1200mm, cabinet ends at 1600mm
-            assertThatThrownBy(() -> validator.validateForWall(
-                    WallTypeEnum.CORNER_LEFT, 1200, 2400, cabinets))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("exceeds wall width");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validateForWall(
+                            WallTypeEnum.CORNER_LEFT, 1200, 2400, cabinets));
+
+            assertEquals("ex.cabinet.exceeds.wall.width", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("exceeds wall width"));
         }
 
         @Test
@@ -450,10 +470,12 @@ class PlacementValidatorTest {
             );
 
             // when/then - cabinet top at 2500mm, wall is 2400mm
-            assertThatThrownBy(() -> validator.validateForWall(
-                    WallTypeEnum.CORNER_RIGHT, 1500, 2400, cabinets))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("exceeds wall height");
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validateForWall(
+                            WallTypeEnum.CORNER_RIGHT, 1500, 2400, cabinets));
+
+            assertEquals("ex.cabinet.exceeds.wall.height", exception.getCode());
+            assertEquals(true, exception.getLogMessage().contains("exceeds wall height"));
         }
 
         @Test

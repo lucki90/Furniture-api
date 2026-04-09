@@ -162,6 +162,7 @@ public class PlacementValidator {
 
             if (gap < CabinetConstraints.MIN_WORKSPACE_GAP_MM) {
                 throw new KitchenServiceValidationException(
+                        "ex.validation.failed",
                         String.format(
                                 "Szafka wisząca '%s': minimalna przestrzeń robocza wynosi %d mm, aktualna: %d mm",
                                 cabinet.getCabinetId(),

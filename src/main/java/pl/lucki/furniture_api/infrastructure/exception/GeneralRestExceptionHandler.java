@@ -54,7 +54,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 ex,
                 HttpStatus.NOT_FOUND,
                 "NOT_FOUND",
-                ValidationMessageCodeMapper.resolveNotFoundCode(ex.getOriginalMessage()),
+                ex.getCode(),
                 request);
     }
 
@@ -74,7 +74,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     @ExceptionHandler(FileValidationException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleFileValidationException(FileValidationException ex, WebRequest request) {
-        String code = ValidationMessageCodeMapper.extractCodeFromMessage(ex.getOriginalMessage());
+        String code = ex.getCode();
         FieldErrorDetail detail = FieldErrorDetail.builder()
                 .code(code)
                 .message(ErrorMessageCatalog.resolve(code))
@@ -89,7 +89,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             return buildValidationErrorResponse(ex, List.of(dimensionValidationException.toFieldError()), request);
         }
 
-        String message = ex.getOriginalMessage();
+        String message = ex.getCode();
 
         // Jeśli brak wiadomości — fallback do ogólnego kodu
         if (message == null || message.isBlank()) {
@@ -243,19 +243,22 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     @ExceptionHandler(ResourceConflictException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleConflictException(ResourceConflictException ex, WebRequest request) {
-        return buildErrorResponse(ex, HttpStatus.CONFLICT, "CONFLICT", ex.getOriginalMessage(), request);
+        return buildErrorResponse(ex, HttpStatus.CONFLICT, "CONFLICT", ex.getCode(), request);
     }
 
     @ExceptionHandler(AuthenticationException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleAuthenticationException(AuthenticationException ex, WebRequest request) {
-        return buildErrorResponse(ex, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_ERROR", ex.getOriginalMessage(), request);
+        return buildErrorResponse(ex, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_ERROR", ex.getCode(), request);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
-        BaseValidationException exception = new BaseValidationException(ex.getMessage(), ex);
+        BaseValidationException exception = new BaseValidationException(
+                "ex.illegal.argument",
+                ex.getMessage(),
+                ex);
         return buildErrorResponse(exception, HttpStatus.BAD_REQUEST, "ILLEGAL_ARGUMENT", "ex.illegal.argument", request);
     }
 
@@ -286,9 +289,9 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             String code,
             WebRequest request) {
 
-        String normalizedCode = ErrorCodeNormalizer.normalize(code);
+        String normalizedCode = ErrorCodeNormalizer.normalize(code != null ? code : ex.getCode());
 
-        logByStatus(status, ex.getErrorId(), ex.getOriginalMessage(), ex);
+        logByStatus(status, ex.getErrorId(), ex.getLogMessage(), ex);
 
         ApiErrorResponse response = ApiErrorResponse.builder()
                 .title(title)

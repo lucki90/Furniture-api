@@ -5,29 +5,33 @@ import lombok.Getter;
 @Getter
 public class BaseIdException extends RuntimeException {
 
-    private final String errorId;
+    private String errorId;
+    private String code;
+    private String logMessage;
 
-    public BaseIdException(String message) {
-        super(message);
+    public BaseIdException(String code, String logMessage) {
+        super(code);
         this.errorId = ExceptionIdGenerator.newId();
+        this.code = code;
+        this.logMessage = normalizeLogMessage(code, logMessage);
     }
 
-    public BaseIdException(String message, Throwable cause) {
-        super(message, cause);
+    public BaseIdException(String code, String logMessage, Throwable cause) {
+        super(code, cause);
         this.errorId = ExceptionIdGenerator.newId();
+        this.code = code;
+        this.logMessage = normalizeLogMessage(code, logMessage);
     }
 
-    public BaseIdException(String message, String errorId) {
-        super(message);
-        this.errorId = errorId;
-    }
-
-    protected BaseIdException(String message, boolean generateId) {
-        super(message);
-        this.errorId = generateId ? ExceptionIdGenerator.newId() : null;
-    }
 
     public String getOriginalMessage() {
         return super.getMessage();
+    }
+
+    private static String normalizeLogMessage(String code, String logMessage) {
+        if (logMessage == null || logMessage.isBlank()) {
+            return code;
+        }
+        return logMessage;
     }
 }

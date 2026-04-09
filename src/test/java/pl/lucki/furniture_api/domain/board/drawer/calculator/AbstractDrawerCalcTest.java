@@ -285,7 +285,8 @@ class AbstractDrawerCalcTest {
             DrawerCalculationException exception = assertThrows(DrawerCalculationException.class,
                     () -> drawerCalc.callGetCeilingValue(testMap, 150, "No entry found"));
 
-            assertEquals("No entry found: 150", exception.getMessage());
+            assertEquals("ex.calculation.error", exception.getCode());
+            assertEquals("No entry found: 150", exception.getLogMessage());
         }
     }
 

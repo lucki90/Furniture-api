@@ -8,7 +8,7 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 public class IllegalStatusTransitionException extends BaseValidationException {
 
     public IllegalStatusTransitionException(ProjectStatusEnum from, ProjectStatusEnum to) {
-        super(String.format(
+        super("ex.validation.failed", String.format(
                 "Niedozwolone przejście statusu: %s -> %s", from.name(), to.name()
         ));
     }
