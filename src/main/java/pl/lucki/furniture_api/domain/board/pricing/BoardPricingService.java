@@ -10,6 +10,7 @@ import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -87,8 +88,10 @@ public class BoardPricingService {
 
     private BigDecimal computeAreaM2(int sideXmm, int sideYmm) {
         if (sideXmm <= 0 || sideYmm <= 0) {
-            throw new IllegalArgumentException(
-                    String.format("Board dimensions must be positive: sideX=%d, sideY=%d", sideXmm, sideYmm));
+            throw new BoardServiceException(
+                    "ex.validation.board.dimensions.positive",
+                    String.format("Board dimensions must be positive: sideX=%d, sideY=%d", sideXmm, sideYmm),
+                    Map.of("sideX", String.valueOf(sideXmm), "sideY", String.valueOf(sideYmm)));
         }
         return BigDecimal.valueOf((long) sideXmm * (long) sideYmm)
                 .divide(MILLION, 4, RoundingMode.HALF_UP);

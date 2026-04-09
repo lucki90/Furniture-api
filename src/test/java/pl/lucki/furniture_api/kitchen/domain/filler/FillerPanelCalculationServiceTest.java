@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.kitchen.api.dto.request.FillerPanelRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
  * Unit tests for FillerPanelCalculationService — kalkulacja blend (kosztów i komponentów).
@@ -44,21 +45,23 @@ class FillerPanelCalculationServiceTest {
     class ValidationTests {
 
         @Test
-        @DisplayName("Szerokość poniżej 20mm — IllegalArgumentException")
+        @DisplayName("Szerokość poniżej 20mm — KitchenServiceValidationException")
         void widthBelowMin_throwsException() {
             FillerPanelRequest req = validRequest().widthMm(19).build();
             assertThatThrownBy(() -> service.calculateFillerPanel(req))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("20");
+                    .isInstanceOf(KitchenServiceValidationException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.kitchen.filler.width.too.small");
         }
 
         @Test
-        @DisplayName("Szerokość powyżej 300mm — IllegalArgumentException")
+        @DisplayName("Szerokość powyżej 300mm — KitchenServiceValidationException")
         void widthAboveMax_throwsException() {
             FillerPanelRequest req = validRequest().widthMm(301).build();
             assertThatThrownBy(() -> service.calculateFillerPanel(req))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("300");
+                    .isInstanceOf(KitchenServiceValidationException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.kitchen.filler.width.too.large");
         }
 
         @Test

@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.config.GasLiftMa
 import pl.lucki.furniture_api.infrastructure.persistence.repository.config.DrawerSystemRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.config.GasLiftMatrixRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.config.HingeThresholdRepository;
+import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.config.SheetConfigRepository;
 
 /**
@@ -126,7 +127,9 @@ public class DomainConfigService {
     public NavigableMap<Integer, Integer> getSlideLengthMap(String systemCode) {
         DrawerSystemDto system = drawerSystemCache.get(systemCode);
         if (system == null) {
-            throw new ConfigNotFoundException("Drawer system not found: " + systemCode);
+            throw new ConfigNotFoundException(
+                    "ex.config.drawer.system.not.found",
+                    "Drawer system not found: " + systemCode);
         }
         return system.slideLengthMap();
     }
@@ -139,7 +142,9 @@ public class DomainConfigService {
     public int getSheetConfigInt(String key) {
         SheetConfigValue value = sheetConfigCache.get(key);
         if (value == null || value.intValue() == null) {
-            throw new ConfigNotFoundException("Sheet config not found: " + key);
+            throw new ConfigNotFoundException(
+                    "ex.config.sheet.not.found",
+                    "Sheet config not found: " + key);
         }
         return value.intValue();
     }
@@ -150,7 +155,9 @@ public class DomainConfigService {
     public BigDecimal getSheetConfigDecimal(String key) {
         SheetConfigValue value = sheetConfigCache.get(key);
         if (value == null || value.decimalValue() == null) {
-            throw new ConfigNotFoundException("Sheet config not found: " + key);
+            throw new ConfigNotFoundException(
+                    "ex.config.sheet.not.found",
+                    "Sheet config not found: " + key);
         }
         return value.decimalValue();
     }
@@ -273,10 +280,10 @@ public class DomainConfigService {
 
     }
 
-    public static class ConfigNotFoundException extends RuntimeException {
+    public static class ConfigNotFoundException extends BaseNotFoundException {
 
-        public ConfigNotFoundException(String message) {
-            super(message);
+        public ConfigNotFoundException(String code, String logMessage) {
+            super(code, logMessage);
         }
     }
 }

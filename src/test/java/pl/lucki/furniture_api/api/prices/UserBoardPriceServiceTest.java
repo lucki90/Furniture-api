@@ -39,6 +39,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUser
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
+import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserBoardPriceService")
@@ -284,7 +285,7 @@ class UserBoardPriceServiceTest {
         }
 
         @Test
-        @DisplayName("throws when variant belongs to another user")
+        @DisplayName("throws AuthenticationException when variant belongs to another user")
         void throwsOnOwnershipViolation() {
             AppUserEntity otherUser = new AppUserEntity();
             otherUser.setId(99L);
@@ -302,8 +303,9 @@ class UserBoardPriceServiceTest {
 
             assertThatThrownBy(() -> service.update(5L, UpdateBoardPriceRequest.builder()
                     .pricePerM2(BigDecimal.ONE).build()))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("does not belong to the current user");
+                    .isInstanceOf(AuthenticationException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.auth.board.variant.access.denied");
         }
     }
 

@@ -20,6 +20,7 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
 
 @ExtendWith(MockitoExtension.class)
@@ -487,7 +488,7 @@ class OptimalCuttingCalculatorTest {
         }
 
         @Test
-        void shouldThrowExceptionForOversizedRectangle() {
+        void shouldThrowJobServiceExceptionForOversizedRectangle() {
             // given - rectangle larger than max sheet size
             List<BoardDto> boards = List.of(
                     BoardDto.builder().sideX(3000).sideY(3000).quantity(1).build()
@@ -495,8 +496,9 @@ class OptimalCuttingCalculatorTest {
 
             // when/then
             assertThatThrownBy(() -> calculator.packRectangles(boards))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("too large to fit");
+                    .isInstanceOf(JobServiceException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.calculation.job.rectangle.too.large");
         }
 
         @Test

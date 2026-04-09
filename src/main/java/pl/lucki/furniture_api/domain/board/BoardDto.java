@@ -5,7 +5,9 @@ import java.util.Comparator;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import java.util.Map;
 
 /**
  * Data Transfer Object representing a board (piece of material) in furniture manufacturing.
@@ -66,25 +68,38 @@ public class BoardDto implements Comparable<BoardDto> {
     /**
      * Validates board dimensions and throws exception if invalid.
      *
-     * @throws IllegalArgumentException if any dimension is invalid
+     * @throws BoardServiceException if any dimension is invalid
      */
     public void validateDimensions() {
         if (sideX <= 0) {
-            throw new IllegalArgumentException("Board sideX must be positive, was: " + sideX);
+            throw new BoardServiceException(
+                    "ex.validation.board.side.x.positive",
+                    "Board sideX must be positive, was: " + sideX,
+                    Map.of("sideX", String.valueOf(sideX)));
         }
         if (sideY <= 0) {
-            throw new IllegalArgumentException("Board sideY must be positive, was: " + sideY);
+            throw new BoardServiceException(
+                    "ex.validation.board.side.y.positive",
+                    "Board sideY must be positive, was: " + sideY,
+                    Map.of("sideY", String.valueOf(sideY)));
         }
         if (boardThickness <= 0) {
-            throw new IllegalArgumentException("Board thickness must be positive, was: " + boardThickness);
+            throw new BoardServiceException(
+                    "ex.validation.board.thickness.positive",
+                    "Board thickness must be positive, was: " + boardThickness,
+                    Map.of("thickness", String.valueOf(boardThickness)));
         }
         if (veneerX < 0 || veneerX > MAX_VENEER_COUNT) {
-            throw new IllegalArgumentException(
-                    "veneerX must be between 0 and " + MAX_VENEER_COUNT + ", was: " + veneerX);
+            throw new BoardServiceException(
+                    "ex.validation.board.veneer.x.range",
+                    "veneerX must be between 0 and " + MAX_VENEER_COUNT + ", was: " + veneerX,
+                    Map.of("veneerX", String.valueOf(veneerX), "maxVeneer", String.valueOf(MAX_VENEER_COUNT)));
         }
         if (veneerY < 0 || veneerY > MAX_VENEER_COUNT) {
-            throw new IllegalArgumentException(
-                    "veneerY must be between 0 and " + MAX_VENEER_COUNT + ", was: " + veneerY);
+            throw new BoardServiceException(
+                    "ex.validation.board.veneer.y.range",
+                    "veneerY must be between 0 and " + MAX_VENEER_COUNT + ", was: " + veneerY,
+                    Map.of("veneerY", String.valueOf(veneerY), "maxVeneer", String.valueOf(MAX_VENEER_COUNT)));
         }
     }
 

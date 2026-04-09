@@ -54,7 +54,9 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
         this.drawerModel = Objects.requireNonNull(drawerModel, "drawerModel cannot be null");
         Objects.requireNonNull(slideLengthMap, "slideLengthMap cannot be null");
         if (slideLengthMap.isEmpty()) {
-            throw new IllegalArgumentException("slideLengthMap cannot be empty");
+            throw new DrawerCalculationException(
+                    "ex.validation.drawer.slide.length.map.empty",
+                    "slideLengthMap cannot be empty");
         }
         this.slideLengthMap = Collections.unmodifiableNavigableMap(new TreeMap<>(slideLengthMap));
         this.minSlideAdjustedDepth = minSlideAdjustedDepth;

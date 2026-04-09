@@ -79,14 +79,15 @@ class AbstractDrawerCalcTest {
         }
 
         @Test
-        void constructor_withEmptySlideLengthMap_shouldThrowIAE() {
+        void constructor_withEmptySlideLengthMap_shouldThrowDrawerCalculationException() {
             // Arrange
             NavigableMap<Integer, Integer> emptyMap = new TreeMap<>();
 
             // Act & Assert
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            DrawerCalculationException exception = assertThrows(DrawerCalculationException.class,
                     () -> new TestableDrawerCalc(DrawerModelEnum.SEVROLL_BALL, emptyMap, MIN_SLIDE_ADJUSTED_DEPTH));
-            assertEquals("slideLengthMap cannot be empty", exception.getMessage());
+            assertEquals("ex.validation.drawer.slide.length.map.empty", exception.getCode());
+            assertEquals("slideLengthMap cannot be empty", exception.getLogMessage());
         }
 
         @Test

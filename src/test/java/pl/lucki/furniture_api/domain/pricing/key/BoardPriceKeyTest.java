@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 @DisplayName("BoardPriceKey Tests")
 class BoardPriceKeyTest {
@@ -39,8 +40,9 @@ class BoardPriceKeyTest {
         @DisplayName("Should throw when material is blank")
         void shouldThrowWhenMaterialIsBlank() {
             assertThatThrownBy(() -> new BoardPriceKey("   ", 16, "WHITE", false))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("material cannot be blank");
+                    .isInstanceOf(BaseValidationException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.board.price.key.material.blank");
         }
 
         @Test
@@ -55,15 +57,18 @@ class BoardPriceKeyTest {
         @DisplayName("Should throw when thickness is zero")
         void shouldThrowWhenThicknessIsZero() {
             assertThatThrownBy(() -> new BoardPriceKey("CHIPBOARD", 0, "WHITE", false))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("thickness must be positive");
+                    .isInstanceOf(BaseValidationException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.board.price.key.thickness.positive");
         }
 
         @Test
         @DisplayName("Should throw when thickness is negative")
         void shouldThrowWhenThicknessIsNegative() {
             assertThatThrownBy(() -> new BoardPriceKey("CHIPBOARD", -1, "WHITE", false))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(BaseValidationException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.board.price.key.thickness.positive");
         }
     }
 

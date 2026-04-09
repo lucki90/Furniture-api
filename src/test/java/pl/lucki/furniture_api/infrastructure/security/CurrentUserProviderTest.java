@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.infrastructure.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -10,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
 
 @DisplayName("CurrentUserProvider")
 class CurrentUserProviderTest {
@@ -57,10 +60,12 @@ class CurrentUserProviderTest {
     @DisplayName("getCurrentUserId() throws when no authentication")
     void shouldThrowWhenNoAuthentication() {
         SecurityContextHolder.clearContext();
+        AuthenticationException exception = assertThrows(AuthenticationException.class,
+                provider::getCurrentUserId);
 
-        assertThatThrownBy(provider::getCurrentUserId)
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("No authenticated user");
+        assertEquals("ex.auth.not.authenticated", exception.getCode());
+        assertEquals("No authenticated user in SecurityContext", exception.getLogMessage());
+
     }
 
     @Test
@@ -71,7 +76,7 @@ class CurrentUserProviderTest {
         SecurityContextHolder.getContext().setAuthentication(auth);
 
         assertThatThrownBy(provider::getCurrentUserId)
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(AuthenticationException.class);
     }
 
     private void setAuthentication(Long userId, String email, String role) {

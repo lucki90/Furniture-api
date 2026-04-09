@@ -2,9 +2,11 @@ package pl.lucki.furniture_api.domain.board.util;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Map;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.material.MaterialService;
 
 /**
@@ -38,7 +40,11 @@ public class BoardWeightCalculator {
     public BigDecimal calcWeight(int height, int width, int thickness, String materialCode) {
         Objects.requireNonNull(materialCode, ERR_NULL_MATERIAL);
         if (height <= 0 || width <= 0 || thickness <= 0) {
-            throw new IllegalArgumentException(ERR_NON_POSITIVE_DIMENSION);
+            throw new BoardServiceException(
+                    "ex.validation.board.dimensions.positive",
+                    ERR_NON_POSITIVE_DIMENSION,
+                    Map.of("height", String.valueOf(height), "width", String.valueOf(width),
+                           "thickness", String.valueOf(thickness)));
         }
 
         BigDecimal thicknessDm = BigDecimal.valueOf(thickness).divide(MILLIMETERS_IN_DECIMETERS, SCALE, ROUNDING);

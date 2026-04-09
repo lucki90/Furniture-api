@@ -17,6 +17,7 @@ import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
+import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
 import pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService;
@@ -230,8 +231,11 @@ public class OptimalCuttingCalculator {
             }
 
             if (!placed) {
-                throw new IllegalArgumentException(
-                        "Rectangle %s is too large to fit on a single sheet.".formatted(rectangle));
+                log.error("Rectangle {} is too large to fit on a single sheet", rectangle);
+                throw new JobServiceException(
+                        "ex.calculation.job.rectangle.too.large",
+                        "Rectangle %s is too large to fit on a single sheet.".formatted(rectangle),
+                        Map.of("rectangle", rectangle.toString()));
             }
         }
 

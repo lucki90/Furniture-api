@@ -9,6 +9,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 /**
  * Service for scraping prices from web pages.
@@ -29,13 +30,15 @@ public class WebScrapingService {
      * @param url      the URL to scrape
      * @param selector CSS selector to find price element
      * @return the scraped price
-     * @throws IllegalArgumentException if no price found
+     * @throws BaseValidationException if no price found
      */
     public BigDecimal scrapePrice(String url, String selector) {
         return findPriceText(url, selector)
                 .map(this::extractPrice)
                 .map(BigDecimal::new)
-                .orElseThrow(() -> new ScrapingException("No price found|url=" + url + "|selector=" + selector));
+                .orElseThrow(() -> new BaseValidationException(
+                        "ex.price.scraping.failed",
+                        "No price found|url=" + url + "|selector=" + selector));
     }
 
     /**
@@ -78,7 +81,9 @@ public class WebScrapingService {
      */
     private String extractPrice(String input) {
         if (input == null || input.isEmpty()) {
-            throw new IllegalArgumentException("Input string cannot be null or empty");
+            throw new BaseValidationException(
+                    "ex.price.extraction.failed",
+                    "Input string cannot be null or empty");
         }
 
         Matcher matcher = PRICE_PATTERN.matcher(input);
@@ -88,7 +93,9 @@ public class WebScrapingService {
             return rawPrice.replace(COMMA, DOT);
         }
 
-        throw new IllegalArgumentException("No price found in the input string: " + input);
+        throw new BaseValidationException(
+                "ex.price.extraction.failed",
+                "No price found in the input string: " + input);
     }
 
     /**

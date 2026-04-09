@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.kitchen.api.dto.request.FillerPanelRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
  * Serwis kalkulacji blend (paneli wypełniających). Oblicza materiał, cięcie i oklejiny dla blend.
@@ -97,12 +99,18 @@ public class FillerPanelCalculationService {
      */
     private void validateRequest(FillerPanelRequest request) {
         if (request.getWidthMm() < MIN_WIDTH_MM) {
-            throw new IllegalArgumentException(
-                    String.format("Filler panel width cannot be less than %dmm", MIN_WIDTH_MM));
+            throw new KitchenServiceValidationException(
+                    "ex.validation.kitchen.filler.width.too.small",
+                    String.format("Filler panel width cannot be less than %dmm", MIN_WIDTH_MM),
+                    Map.of("actualWidth", String.valueOf(request.getWidthMm()),
+                           "minimumWidth", String.valueOf(MIN_WIDTH_MM)));
         }
         if (request.getWidthMm() > MAX_WIDTH_MM) {
-            throw new IllegalArgumentException(
-                    String.format("Filler panel width cannot exceed %dmm", MAX_WIDTH_MM));
+            throw new KitchenServiceValidationException(
+                    "ex.validation.kitchen.filler.width.too.large",
+                    String.format("Filler panel width cannot exceed %dmm", MAX_WIDTH_MM),
+                    Map.of("actualWidth", String.valueOf(request.getWidthMm()),
+                           "maximumWidth", String.valueOf(MAX_WIDTH_MM)));
         }
     }
 

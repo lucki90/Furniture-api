@@ -26,6 +26,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUser
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
+import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
 
 /**
  * User-facing service for managing personal board price catalog.
@@ -290,7 +291,8 @@ public class UserBoardPriceService {
 
     private void validateOwnership(BoardVariantEntity entity, Long variantId) {
         if (entity.getCreatedBy() == null || !currentUserProvider.getCurrentUserId().equals(entity.getCreatedBy().getId())) {
-            throw new IllegalArgumentException(
+            throw new AuthenticationException(
+                    "ex.auth.board.variant.access.denied",
                     "Board variant " + variantId + " does not belong to the current user");
         }
     }

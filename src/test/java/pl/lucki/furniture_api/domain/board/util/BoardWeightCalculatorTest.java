@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.material.MaterialService;
 
 @ExtendWith(MockitoExtension.class)
@@ -87,25 +88,30 @@ class BoardWeightCalculatorTest {
         }
 
         @Test
-        @DisplayName("Should throw IllegalArgumentException when height is zero")
+        @DisplayName("Should throw BoardServiceException when height is zero")
         void shouldThrowWhenHeightIsZero() {
             assertThatThrownBy(() -> calculator.calcWeight(0, 400, 18, "CHIPBOARD"))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("dimension|<=0");
+                    .isInstanceOf(BoardServiceException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.board.dimensions.positive");
         }
 
         @Test
-        @DisplayName("Should throw IllegalArgumentException when width is negative")
+        @DisplayName("Should throw BoardServiceException when width is negative")
         void shouldThrowWhenWidthIsNegative() {
             assertThatThrownBy(() -> calculator.calcWeight(600, -1, 18, "CHIPBOARD"))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(BoardServiceException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.board.dimensions.positive");
         }
 
         @Test
-        @DisplayName("Should throw IllegalArgumentException when thickness is zero")
+        @DisplayName("Should throw BoardServiceException when thickness is zero")
         void shouldThrowWhenThicknessIsZero() {
             assertThatThrownBy(() -> calculator.calcWeight(600, 400, 0, "CHIPBOARD"))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(BoardServiceException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.board.dimensions.positive");
         }
 
         @Test

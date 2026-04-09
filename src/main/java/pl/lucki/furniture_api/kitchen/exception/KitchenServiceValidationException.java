@@ -14,8 +14,17 @@ public class KitchenServiceValidationException extends BaseValidationException {
         super(code, logMessage, arguments);
     }
 
+    /**
+     * Constructor for multiple validation errors.
+     * Joins errors with "; " separator as the code (for display),
+     * and constructs a unified log message.
+     */
     public KitchenServiceValidationException(List<String> errors) {
-        super(String.join("; ", errors), "Kitchen validation failed: " + String.join("; ", errors));
+        super(
+                "ex.validation.failed",
+                "Kitchen validation failed: " + String.join("; ", errors),
+                Map.of("errors", String.join("; ", errors))
+        );
     }
 
     public KitchenServiceValidationException(String code, String logMessage, Throwable cause) {

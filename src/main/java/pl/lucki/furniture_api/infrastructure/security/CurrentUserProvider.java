@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.infrastructure.security;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
 
 /**
  * Utility to extract current user identity from SecurityContext.
@@ -37,7 +38,9 @@ public class CurrentUserProvider {
     private AuthenticatedUser getAuthenticatedUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof AuthenticatedUser user)) {
-            throw new IllegalStateException("No authenticated user in SecurityContext");
+            throw new AuthenticationException(
+                    "ex.auth.not.authenticated",
+                    "No authenticated user in SecurityContext");
         }
         return user;
     }

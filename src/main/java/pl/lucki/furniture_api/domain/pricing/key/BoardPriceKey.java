@@ -1,7 +1,9 @@
 package pl.lucki.furniture_api.domain.pricing.key;
 
+import java.util.Map;
 import java.util.Objects;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 /**
  * Type-safe key for board prices. Category format: MATERIAL_THICKNESS (e.g., "CHIPBOARD_16", "MDF_18") Variant format:
@@ -17,11 +19,16 @@ public record BoardPriceKey(
     public BoardPriceKey {
         Objects.requireNonNull(material, "material cannot be null");
         if (material.isBlank()) {
-            throw new IllegalArgumentException("material cannot be blank");
+            throw new BaseValidationException(
+                    "ex.validation.board.price.key.material.blank",
+                    "material cannot be blank");
         }
         Objects.requireNonNull(color, "color cannot be null");
         if (thickness <= 0) {
-            throw new IllegalArgumentException("thickness must be positive");
+            throw new BaseValidationException(
+                    "ex.validation.board.price.key.thickness.positive",
+                    "thickness must be positive",
+                    Map.of("thickness", String.valueOf(thickness)));
         }
     }
 
