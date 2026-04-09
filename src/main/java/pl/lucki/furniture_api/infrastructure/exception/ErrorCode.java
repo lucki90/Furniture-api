@@ -92,7 +92,18 @@ public enum ErrorCode {
     DEPTH_EXCEEDS_MAX("dimension.depth.exceeds.max"),
 
     // ============ DOSTĘP ============
-    PROJECT_ACCESS_DENIED("project.access.denied");
+    PROJECT_ACCESS_DENIED("project.access.denied"),
+
+    // ============ PLIKI (upload/import) ============
+    FILE_SIZE_EXCEEDS_LIMIT("file.size.exceeds.limit"),
+    FILE_TYPE_NOT_ALLOWED("file.type.not.allowed"),
+
+    // ============ AUTENTYKACJA ============
+    AUTH_DUPLICATE_EMAIL("auth.duplicate.email"),
+    AUTH_INVALID_CREDENTIALS("auth.invalid.credentials"),
+    AUTH_ACCOUNT_DEACTIVATED("auth.account.deactivated"),
+    AUTH_INVALID_REFRESH_TOKEN("auth.invalid.refresh.token"),
+    AUTH_USER_NOT_FOUND("auth.user.not.found");
 
     /**
      * Kod błędu używany jako klucz tłumaczenia. Format: kategoria.element.typ (np. "wall.height.min")

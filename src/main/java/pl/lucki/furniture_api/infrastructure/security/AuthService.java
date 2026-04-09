@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
+import pl.lucki.furniture_api.infrastructure.exception.ResourceConflictException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
@@ -35,12 +37,12 @@ public class AuthService {
      * Registers a new user with role USER.
      * Automatically creates default UserSettings.
      *
-     * @throws IllegalArgumentException if email already taken
+     * @throws ResourceConflictException if email already taken
      */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already registered: " + request.getEmail());
+            throw new ResourceConflictException("auth.email.taken");
         }
 
         AppUserEntity user = new AppUserEntity();
@@ -63,22 +65,22 @@ public class AuthService {
     /**
      * Authenticates user by email + password and returns JWT tokens.
      *
-     * @throws IllegalArgumentException if credentials invalid or account inactive/system
+     * @throws AuthenticationException if credentials invalid or account inactive/system
      */
     public AuthResponse login(LoginRequest request) {
         AppUserEntity user = userRepository.findByEmail(request.getEmail().toLowerCase().trim())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
+                .orElseThrow(() -> new AuthenticationException("auth.invalid.credentials"));
 
         if (!Boolean.TRUE.equals(user.getIsActive())) {
-            throw new IllegalArgumentException("Account is deactivated");
+            throw new AuthenticationException("auth.account.inactive");
         }
 
         if (ROLE_SYSTEM.equals(user.getRole())) {
-            throw new IllegalArgumentException("Invalid email or password");
+            throw new AuthenticationException("auth.invalid.credentials");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Invalid email or password");
+            throw new AuthenticationException("auth.invalid.credentials");
         }
 
         log.info("User logged in: id={}, email={}, role={}", user.getId(), user.getEmail(), user.getRole());
@@ -88,17 +90,17 @@ public class AuthService {
     /**
      * Refreshes the access token using a valid refresh token.
      *
-     * @throws IllegalArgumentException if refresh token is invalid
+     * @throws AuthenticationException if refresh token is invalid
      */
     public AuthResponse refresh(String refreshToken) {
         if (!jwtService.isTokenValid(refreshToken) || !jwtService.isRefreshToken(refreshToken)) {
-            throw new IllegalArgumentException("Invalid or expired refresh token");
+            throw new AuthenticationException("auth.invalid.token");
         }
 
         Long userId = jwtService.extractUserId(refreshToken);
         AppUserEntity user = userRepository.findById(userId)
                 .filter(u -> Boolean.TRUE.equals(u.getIsActive()))
-                .orElseThrow(() -> new IllegalArgumentException("User not found or inactive"));
+                .orElseThrow(() -> new AuthenticationException("auth.user.not.found"));
 
         log.debug("Token refreshed for user: id={}", userId);
         return buildAuthResponse(user);

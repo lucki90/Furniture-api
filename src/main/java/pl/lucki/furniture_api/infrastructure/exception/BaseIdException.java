@@ -3,23 +3,28 @@ package pl.lucki.furniture_api.infrastructure.exception;
 import lombok.Getter;
 
 @Getter
-public abstract class BaseIdException extends RuntimeException {
+public class BaseIdException extends RuntimeException {
 
     private final String errorId;
 
-    protected BaseIdException(String message) {
+    public BaseIdException(String message) {
         super(message);
         this.errorId = ExceptionIdGenerator.newId();
     }
 
-    protected BaseIdException(String message, Throwable cause) {
+    public BaseIdException(String message, Throwable cause) {
         super(message, cause);
         this.errorId = ExceptionIdGenerator.newId();
     }
 
-    protected BaseIdException(String message, String errorId) {
+    public BaseIdException(String message, String errorId) {
         super(message);
         this.errorId = errorId;
+    }
+
+    protected BaseIdException(String message, boolean generateId) {
+        super(message);
+        this.errorId = generateId ? ExceptionIdGenerator.newId() : null;
     }
 
     public String getOriginalMessage() {

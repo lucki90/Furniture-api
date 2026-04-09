@@ -40,8 +40,8 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationExce
 public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String VALIDATION_ERROR = "VALIDATION_ERROR";
-    private static final String LOG_ERROR_PATTERN = "errorId={}|message={}|httpStatus={}";
-    private static final String VALIDATION_LOG_PATTERN = "errorId={}|validationErrors={}|httpStatus={}";
+    private static final String LOG_ERROR_PATTERN = "errorId={}|errorMessage={}|httpStatus={}";
+    private static final String VALIDATION_LOG_PATTERN = "errorId={}|errorMessage={}|validationErrors={}|httpStatus={}";
     private static final String VALIDATION_ERRORS_SEPARATOR = ";\\s*";
 
     // ============ Obsługa wyjątków domenowych ============
@@ -68,6 +68,13 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     public ResponseEntity<Object> handleCalculationException(BaseCalculationException ex, WebRequest request) {
         return buildErrorResponse(ex, HttpStatus.INTERNAL_SERVER_ERROR, "CALCULATION_ERROR", "calculation.failed",
                 request);
+    }
+
+    @ExceptionHandler(FileValidationException.class)
+    @SuppressWarnings("unused")
+    public ResponseEntity<Object> handleFileValidationException(FileValidationException ex, WebRequest request) {
+        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, VALIDATION_ERROR,
+                ValidationMessageCodeMapper.extractCodeFromMessage(ex.getOriginalMessage()), request);
     }
 
     @ExceptionHandler(BaseValidationException.class)
@@ -127,7 +134,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             }
         });
 
-        log.warn(VALIDATION_LOG_PATTERN, errorId, errors, HttpStatus.BAD_REQUEST);
+        log.warn(VALIDATION_LOG_PATTERN, ex.getMessage(), errorId, errors, HttpStatus.BAD_REQUEST);
 
         ApiErrorResponse response = ApiErrorResponse.builder()
                 .title(VALIDATION_ERROR)
@@ -151,7 +158,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .map(BeanValidationErrorMapper::mapConstraintViolation)
                 .toList();
 
-        log.warn(VALIDATION_LOG_PATTERN, errorId, errors, HttpStatus.BAD_REQUEST);
+        log.warn(VALIDATION_LOG_PATTERN, ex.getMessage(), errorId, errors, HttpStatus.BAD_REQUEST);
 
         ApiErrorResponse response = ApiErrorResponse.builder()
                 .title(VALIDATION_ERROR)
@@ -201,8 +208,28 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
 
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
-
+//TODO burdel w kodach błedów.
+    //TODO ustalic zalecenie do przekazywania wiadomosci / kodów na front + ddodac tlumaczenia do slownikow
     // ============ Fallback dla pozostałych wyjątków ============
+
+    @ExceptionHandler(ResourceConflictException.class)
+    @SuppressWarnings("unused")
+    public ResponseEntity<Object> handleConflictException(ResourceConflictException ex, WebRequest request) {
+        return buildErrorResponse(ex, HttpStatus.CONFLICT, "CONFLICT", ex.getOriginalMessage(), request);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    @SuppressWarnings("unused")
+    public ResponseEntity<Object> handleAuthenticationException(AuthenticationException ex, WebRequest request) {
+        return buildErrorResponse(ex, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_ERROR", ex.getOriginalMessage(), request);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @SuppressWarnings("unused")
+    public ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
+        BaseValidationException exception = new BaseValidationException(ex.getMessage(), ex);
+        return buildErrorResponse(exception, HttpStatus.BAD_REQUEST, "ILLEGAL_ARGUMENT", "ex.illegal.argument", request);
+    }
 
     @ExceptionHandler(Exception.class)
     @SuppressWarnings("unused")
@@ -256,7 +283,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             List<FieldErrorDetail> errors,
             WebRequest request) {
 
-        log.warn(VALIDATION_LOG_PATTERN, ex.getErrorId(), errors, HttpStatus.BAD_REQUEST);
+        log.warn(VALIDATION_LOG_PATTERN, ex.getMessage(), ex.getErrorId(), errors, HttpStatus.BAD_REQUEST);
 
         ApiErrorResponse response = ApiErrorResponse.builder()
                 .title(VALIDATION_ERROR)

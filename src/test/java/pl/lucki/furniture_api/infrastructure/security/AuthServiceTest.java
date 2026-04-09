@@ -16,6 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
+import pl.lucki.furniture_api.infrastructure.exception.ResourceConflictException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
@@ -91,8 +93,8 @@ class AuthServiceTest {
             when(userRepository.existsByEmail("user@test.com")).thenReturn(true);
 
             assertThatThrownBy(() -> authService.register(request))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("already registered");
+                    .isInstanceOf(ResourceConflictException.class)
+                    .hasMessageContaining("auth.email.taken");
         }
     }
 
@@ -124,8 +126,8 @@ class AuthServiceTest {
             when(userRepository.findByEmail("nonexistent@test.com")).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> authService.login(request))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("Invalid email or password");
+                    .isInstanceOf(AuthenticationException.class)
+                    .hasMessageContaining("auth.invalid.credentials");
         }
 
         @Test
@@ -136,8 +138,8 @@ class AuthServiceTest {
             when(passwordEncoder.matches("wrongPassword", "$2a$10$encodedPassword")).thenReturn(false);
 
             assertThatThrownBy(() -> authService.login(request))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("Invalid email or password");
+                    .isInstanceOf(AuthenticationException.class)
+                    .hasMessageContaining("auth.invalid.credentials");
         }
 
         @Test
@@ -148,8 +150,8 @@ class AuthServiceTest {
             when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
 
             assertThatThrownBy(() -> authService.login(request))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("deactivated");
+                    .isInstanceOf(AuthenticationException.class)
+                    .hasMessageContaining("auth.account.inactive");
         }
 
         @Test
@@ -160,8 +162,8 @@ class AuthServiceTest {
             when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
 
             assertThatThrownBy(() -> authService.login(request))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("Invalid email or password");
+                    .isInstanceOf(AuthenticationException.class)
+                    .hasMessageContaining("auth.invalid.credentials");
         }
     }
 
@@ -191,8 +193,8 @@ class AuthServiceTest {
             when(jwtService.isTokenValid("invalid")).thenReturn(false);
 
             assertThatThrownBy(() -> authService.refresh("invalid"))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("Invalid or expired");
+                    .isInstanceOf(AuthenticationException.class)
+                    .hasMessageContaining("auth.invalid.token");
         }
 
         @Test
@@ -202,8 +204,8 @@ class AuthServiceTest {
             when(jwtService.isRefreshToken("access-token")).thenReturn(false);
 
             assertThatThrownBy(() -> authService.refresh("access-token"))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("Invalid or expired");
+                    .isInstanceOf(AuthenticationException.class)
+                    .hasMessageContaining("auth.invalid.token");
         }
     }
 }

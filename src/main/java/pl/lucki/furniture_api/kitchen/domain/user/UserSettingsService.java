@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.lucki.furniture_api.infrastructure.exception.FileValidationException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.UserSettingsRepository;
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
@@ -157,15 +158,15 @@ public class UserSettingsService {
      *
      * @param bytes       raw image bytes (PNG or JPEG)
      * @param contentType MIME type, must be "image/png" or "image/jpeg"
-     * @throws IllegalArgumentException if type is invalid or file exceeds 500 KB
+     * @throws FileValidationException if type is invalid or file exceeds 500 KB
      */
     @Transactional
     public void uploadLogo(byte[] bytes, String contentType) {
         if (!"image/png".equals(contentType) && !"image/jpeg".equals(contentType)) {
-            throw new IllegalArgumentException("Niedozwolony typ pliku. Akceptowane: PNG, JPEG.");
+            throw new FileValidationException("file.content.type.invalid");
         }
         if (bytes.length > MAX_LOGO_SIZE_BYTES) {
-            throw new IllegalArgumentException("Logo jest za duże. Maksymalny rozmiar: 500 KB.");
+            throw new FileValidationException("file.size.exceeded");
         }
         UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
         entity.setCompanyLogo(bytes);

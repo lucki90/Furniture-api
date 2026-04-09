@@ -23,6 +23,7 @@ import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.ComponentPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
+import pl.lucki.furniture_api.infrastructure.exception.FileValidationException;
 
 /**
  * User-facing REST endpoints for personal board price catalog management.
@@ -98,7 +99,7 @@ public class UserPriceController {
     public ResponseEntity<CsvImportResultResponse> importBoardCsv(
             @RequestParam("file") MultipartFile file) {
         if (file.getSize() > MAX_FILE_SIZE_BYTES) {
-            throw new IllegalArgumentException("File size exceeds maximum of 10 MB");
+            throw new FileValidationException("file.size.exceeds.limit");
         }
         return ResponseEntity.ok(boardPriceService.importCsv(file));
     }
