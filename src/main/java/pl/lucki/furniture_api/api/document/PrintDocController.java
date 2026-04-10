@@ -16,12 +16,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.api.document.dto.ExcelRowRequest;
 import pl.lucki.furniture_api.domain.document.excel.ExcelDocService;
+import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 
 @RestController
 @RequestMapping("/download")
 @CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
 @Validated
+@LogExecutionTime(thresholdMs = 100)
 public class PrintDocController {
 
     private final ExcelDocService docService;

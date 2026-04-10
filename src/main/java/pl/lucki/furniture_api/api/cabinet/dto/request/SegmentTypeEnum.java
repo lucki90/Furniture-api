@@ -21,25 +21,22 @@ public enum SegmentTypeEnum {
     OPEN_SHELF,
 
     /**
-     * Segment na wbudowany piekarnik (szafka słupkowa TALL_OVEN).
-     * Brak frontu (FrontType = OPEN) — otwór wypełnia sprzęt.
-     * Górna i dolna przegroda (SEGMENT_DIVIDER_NAME) służą jako listwy montażowe.
-     * Brak półek (shelfQuantity = 0).
+     * Segment na wbudowany piekarnik (szafka słupkowa TALL_OVEN). Brak frontu (FrontType = OPEN) — otwór wypełnia
+     * sprzęt. Górna i dolna przegroda (SEGMENT_DIVIDER_NAME) służą jako listwy montażowe. Brak półek (shelfQuantity =
+     * 0).
      */
     OVEN,
 
     /**
-     * Segment na wbudowaną mikrofalówkę (szafka słupkowa TALL_OVEN).
-     * Brak frontu (FrontType = OPEN) — otwór wypełnia sprzęt.
-     * Brak półek (shelfQuantity = 0).
+     * Segment na wbudowaną mikrofalówkę (szafka słupkowa TALL_OVEN). Brak frontu (FrontType = OPEN) — otwór wypełnia
+     * sprzęt. Brak półek (shelfQuantity = 0).
      */
     MICROWAVE,
 
     /**
-     * Segment sekcji lodówki w zabudowie (BASE_FRIDGE z sekcjami nad lodówką).
-     * Zawiera front lodówki (ONE_DOOR lub FRIDGE_TWO_DOORS) na podstawie frontType.
-     * Generowany automatycznie przez BaseFridgeKitchenCabinetPreparer — NIE pojawia się w formularzu UI.
-     * Wysokość segmentu = całkowita wysokość szafki − suma wysokości sekcji górnych.
+     * Segment sekcji lodówki w zabudowie (BASE_FRIDGE z sekcjami nad lodówką). Zawiera front lodówki (ONE_DOOR lub
+     * FRIDGE_TWO_DOORS) na podstawie frontType. Generowany automatycznie przez BaseFridgeKitchenCabinetPreparer — NIE
+     * pojawia się w formularzu UI. Wysokość segmentu = całkowita wysokość szafki − suma wysokości sekcji górnych.
      */
     FRIDGE_BUILT_IN
 }

@@ -8,8 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * User-facing board price entry.
- * Combines board variant data with its current price and source info.
+ * User-facing board price entry. Combines board variant data with its current price and source info.
  */
 @Data
 @Builder

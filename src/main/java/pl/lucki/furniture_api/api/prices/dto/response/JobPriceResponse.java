@@ -8,8 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * User-facing job variant price entry.
- * Combines job variant data with its current price.
+ * User-facing job variant price entry. Combines job variant data with its current price.
  */
 @Data
 @Builder
@@ -20,12 +19,16 @@ public class JobPriceResponse {
     private Long id;
     private Long jobId;
     private String jobCode;
-    /** Translation key of the parent job (e.g. "JOB.BOARD_CUTTING"). */
+    /**
+     * Translation key of the parent job (e.g. "JOB.BOARD_CUTTING").
+     */
     private String jobName;
     private String jobCategory;
     private String variantCode;
     private String unit;
-    /** Optional thickness threshold — relevant for board-cutting variants. */
+    /**
+     * Optional thickness threshold — relevant for board-cutting variants.
+     */
     private Integer thicknessThresholdMm;
     private BigDecimal pricePerUnit;
     private boolean jobActive;

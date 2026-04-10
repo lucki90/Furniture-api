@@ -14,24 +14,30 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.cabinet.AloneCabinetFacade;
+import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 
 @RestController
 @RequestMapping("/alone")
 @RequiredArgsConstructor
 @Slf4j
 @Validated
+@LogExecutionTime(thresholdMs = 100)
 public class AloneCabinetController {
 
     private final AloneCabinetFacade facade;
 
     @PostMapping(value = "/calculate", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CabinetResponse> calculate(@Valid @RequestBody CabinetRequest request) {
-        return ResponseEntity.ok(facade.calculate(request));
+        log.info("Cabinet calculation requested|request={}", request);
+        CabinetResponse response = facade.calculate(request);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping(value = "/calculate-many", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CabinetResponse> calculate(@Valid @RequestBody List<CabinetRequest> requests) {
-        return ResponseEntity.ok(facade.calculate(requests));
+    public ResponseEntity<CabinetResponse> calculateMany(@Valid @RequestBody List<CabinetRequest> requests) {
+        log.info("Batch cabinet calculation requested|count={}", requests.size());
+        CabinetResponse response = facade.calculate(requests);
+        return ResponseEntity.ok(response);
     }
 
 }

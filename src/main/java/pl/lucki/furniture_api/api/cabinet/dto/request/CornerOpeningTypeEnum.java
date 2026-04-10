@@ -23,15 +23,15 @@ public enum CornerOpeningTypeEnum {
     TWO_DOORS,
 
     /**
-     * Drzwi składane (harmonijka) na jednym ramieniu — 2 panele o szerokości = singleFrontWidth/2.
-     * Montowane na zawiasach puszkowych (zewnętrzny) i zawiasach bifold (wewnętrzny).
+     * Drzwi składane (harmonijka) na jednym ramieniu — 2 panele o szerokości = singleFrontWidth/2. Montowane na
+     * zawiasach puszkowych (zewnętrzny) i zawiasach bifold (wewnętrzny).
      */
     BIFOLD,
 
     /**
-     * Jedno ramię z drzwiami (ramię A), drugie ramię (ramię B) bez frontu — zasłonięte przez sąsiednią szafkę lub ścianę.
-     * Używany dla górnych szafek narożnych (ślepy narożnik górny).
-     * Mapuje na FrontTypeEnum.ONE_DOOR — 1 płyta frontu o szerokości = depth - T - szczeliny.
+     * Jedno ramię z drzwiami (ramię A), drugie ramię (ramię B) bez frontu — zasłonięte przez sąsiednią szafkę lub
+     * ścianę. Używany dla górnych szafek narożnych (ślepy narożnik górny). Mapuje na FrontTypeEnum.ONE_DOOR — 1 płyta
+     * frontu o szerokości = depth - T - szczeliny.
      */
     BLIND
 }

@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.api.prices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.verify;
@@ -22,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.prices.dto.request.UpdateComponentPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.job.JobEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.job.JobVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
@@ -213,11 +216,13 @@ class UserJobPriceServiceTest {
         void throwsWhenNotFound() {
             when(jobVariantRepository.findById(anyLong())).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(99L,
-                    UpdateComponentPriceRequest.builder()
-                            .pricePerUnit(new BigDecimal("5.00")).build()))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("99");
+            BaseNotFoundException exception = assertThrows(BaseNotFoundException.class,
+                    () -> service.update(99L,
+                            UpdateComponentPriceRequest.builder()
+                                    .pricePerUnit(new BigDecimal("5.00")).build()));
+
+            assertEquals("ex.job.variant.not.found", exception.getCode());
+            assertEquals("Job variant not found: 99", exception.getLogMessage());
         }
 
         @Test

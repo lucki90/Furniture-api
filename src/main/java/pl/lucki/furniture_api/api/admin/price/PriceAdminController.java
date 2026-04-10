@@ -32,6 +32,7 @@ import pl.lucki.furniture_api.api.admin.price.dto.response.ScrapingAllResultResp
 import pl.lucki.furniture_api.api.admin.price.dto.response.ScrapingResultResponse;
 import pl.lucki.furniture_api.api.prices.UserBoardPriceService;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
+import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.history.PriceHistoryEntity;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
@@ -47,6 +48,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.scraping.PriceScrap
 @RequiredArgsConstructor
 @Slf4j
 @Validated
+@LogExecutionTime(thresholdMs = 100)
 public class PriceAdminController {
 
     private static final String PRICE_ENTRY_NOT_FOUND_MSG = "Price entry not found: ";
@@ -69,7 +71,7 @@ public class PriceAdminController {
             @RequestParam(required = false, defaultValue = "false") boolean activeOnly,
             Pageable pageable) {
 
-        log.debug("Listing prices|name={}|activeOnly={}|page={}", name, activeOnly, pageable);
+        log.info("Listing prices|name={}|activeOnly={}|page={}", name, activeOnly, pageable);
 
         Page<PriceEntryAdminResponse> result = priceCatalogService.findAllPaged(name, activeOnly, pageable)
                 .map(this::toAdminResponse);
@@ -85,7 +87,7 @@ public class PriceAdminController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<PriceEntryAdminResponse> getById(@PathVariable Long id) {
-        log.debug("Getting price entry|id={}", id);
+        log.info("Getting price entry|id={}", id);
 
         PriceEntryEntity entity = priceCatalogService.findEntity(id)
                 .orElseThrow(() -> new PriceCatalogService.PriceEntryNotFoundException(PRICE_ENTRY_NOT_FOUND_MSG + id));
@@ -207,13 +209,12 @@ public class PriceAdminController {
     // ============ Import Operations ============
 
     /**
-     * Importuje ceny płyt z pliku CSV (UTF-8, separator: średnik).
-     * Format: materialCode;thicknessMm;colorCode;colorName;colorHex;varnished;pricePerM2
-     * Tryb upsert: istniejące warianty (materialCode+thicknessMm+colorCode+varnished) aktualizowane,
-     * nowe tworzone.
+     * Importuje ceny płyt z pliku CSV (UTF-8, separator: średnik). Format:
+     * materialCode;thicknessMm;colorCode;colorName;colorHex;varnished;pricePerM2 Tryb upsert: istniejące warianty
+     * (materialCode+thicknessMm+colorCode+varnished) aktualizowane, nowe tworzone.
      * <p>
-     * Deleguje do {@link UserBoardPriceService#importCsv(MultipartFile)} — wspólna logika
-     * importu zarówno z panelu admina jak i endpointu użytkownika (/prices/boards/import).
+     * Deleguje do {@link UserBoardPriceService#importCsv(MultipartFile)} — wspólna logika importu zarówno z panelu
+     * admina jak i endpointu użytkownika (/prices/boards/import).
      *
      * @param file plik CSV (UTF-8, separator: ;)
      * @return wynik importu z liczbą dodanych/zaktualizowanych i listą błędów
@@ -315,7 +316,7 @@ public class PriceAdminController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
 
-        log.debug("Getting price history|id={}|from={}|to={}", id, from, to);
+        log.info("Getting price history|id={}|from={}|to={}", id, from, to);
 
         PriceEntryEntity entity = priceCatalogService.findEntity(id)
                 .orElseThrow(() -> new PriceCatalogService.PriceEntryNotFoundException(PRICE_ENTRY_NOT_FOUND_MSG + id));

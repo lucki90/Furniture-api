@@ -16,6 +16,8 @@ import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
+import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.MaterialEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
@@ -26,13 +28,12 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUser
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
-import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
 
 /**
  * User-facing service for managing personal board price catalog.
  * <p>
- * Each user can maintain their own board variant prices alongside the global (system) price catalog.
- * System variants are visible to all users as fallback prices.
+ * Each user can maintain their own board variant prices alongside the global (system) price catalog. System variants
+ * are visible to all users as fallback prices.
  * </p>
  */
 @Service
@@ -60,7 +61,8 @@ public class UserBoardPriceService {
      * Returns all board variants visible to the current user: own + system/global.
      */
     public List<BoardPriceResponse> listForUser() {
-        List<BoardVariantEntity> variants = boardVariantRepository.findAllForUser(currentUserProvider.getCurrentUserId(), SYSTEM_USER_ID);
+        List<BoardVariantEntity> variants = boardVariantRepository.findAllForUser(
+                currentUserProvider.getCurrentUserId(), SYSTEM_USER_ID);
 
         List<Long> priceIds = variants.stream()
                 .map(BoardVariantEntity::getPriceEntryId)
@@ -74,13 +76,15 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Creates a new board price variant owned by the current user.
-     * Creates a new PriceEntry + BoardVariant in one transaction.
+     * Creates a new board price variant owned by the current user. Creates a new PriceEntry + BoardVariant in one
+     * transaction.
      */
     @Transactional
     public BoardPriceResponse create(CreateBoardPriceRequest request) {
         MaterialEntity material = materialRepository.findByCode(request.getMaterialCode())
-                .orElseThrow(() -> new IllegalArgumentException("Material not found: " + request.getMaterialCode()));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        "ex.material.not.found",
+                        "Material not found: " + request.getMaterialCode()));
 
         AppUserEntity currentUser = loadCurrentUser();
 
@@ -108,13 +112,15 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Updates price and optional color metadata of a user-owned board variant.
-     * Only the current user's own variants can be updated (not system variants).
+     * Updates price and optional color metadata of a user-owned board variant. Only the current user's own variants can
+     * be updated (not system variants).
      */
     @Transactional
     public BoardPriceResponse update(Long variantId, UpdateBoardPriceRequest request) {
         BoardVariantEntity entity = boardVariantRepository.findById(variantId)
-                .orElseThrow(() -> new IllegalArgumentException("Board variant not found: " + variantId));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        "ex.board.variant.not.found",
+                        "Board variant not found: " + variantId));
 
         validateOwnership(entity, variantId);
 
@@ -134,8 +140,8 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Returns CSV template bytes (UTF-8, semicolon-separated).
-     * Download and fill in real prices, then import via POST /boards/import.
+     * Returns CSV template bytes (UTF-8, semicolon-separated). Download and fill in real prices, then import via POST
+     * /boards/import.
      */
     public byte[] getCsvTemplate() {
         String template = CSV_HEADER + "\n"
@@ -277,7 +283,8 @@ public class UserBoardPriceService {
 
     private AppUserEntity loadCurrentUser() {
         return appUserRepository.findById(currentUserProvider.getCurrentUserId())
-                .orElseThrow(() -> new IllegalStateException("Current user not found: " + currentUserProvider.getCurrentUserId()));
+                .orElseThrow(() -> new IllegalStateException(
+                        "Current user not found: " + currentUserProvider.getCurrentUserId()));
     }
 
     private PriceEntryEntity buildPriceEntry(String materialCode, int thicknessMm,
@@ -290,7 +297,8 @@ public class UserBoardPriceService {
     }
 
     private void validateOwnership(BoardVariantEntity entity, Long variantId) {
-        if (entity.getCreatedBy() == null || !currentUserProvider.getCurrentUserId().equals(entity.getCreatedBy().getId())) {
+        if (entity.getCreatedBy() == null || !currentUserProvider.getCurrentUserId()
+                .equals(entity.getCreatedBy().getId())) {
             throw new AuthenticationException(
                     "ex.auth.board.variant.access.denied",
                     "Board variant " + variantId + " does not belong to the current user");
@@ -319,8 +327,8 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Resolves the display name for a color variant with fallback chain:
-     * translate(translationKey) → colorName → colorCode
+     * Resolves the display name for a color variant with fallback chain: translate(translationKey) → colorName →
+     * colorCode
      */
     private String resolveColorName(BoardVariantEntity entity) {
         if (entity.getTranslationKey() != null && !entity.getTranslationKey().isBlank()) {
@@ -349,8 +357,8 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Upserts translation entries for a color code if namePL or nameEN are provided.
-     * Auto-generates translation key as "COLOR.{colorCode}".
+     * Upserts translation entries for a color code if namePL or nameEN are provided. Auto-generates translation key as
+     * "COLOR.{colorCode}".
      *
      * @return the translation key if any translation was created, null otherwise
      */

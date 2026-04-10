@@ -36,7 +36,9 @@ public class CreateBoardPriceRequest {
     @Size(max = 200)
     private String colorName;
 
-    /** Format: #RRGGBB. Opcjonalny — do podglądu koloru w UI. */
+    /**
+     * Format: #RRGGBB. Opcjonalny — do podglądu koloru w UI.
+     */
     @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "Kolor hex musi być w formacie #RRGGBB")
     private String colorHex;
 

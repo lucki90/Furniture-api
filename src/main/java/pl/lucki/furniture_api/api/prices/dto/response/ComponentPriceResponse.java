@@ -8,8 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * User-facing component variant price entry.
- * Combines component variant data with its current price.
+ * User-facing component variant price entry. Combines component variant data with its current price.
  */
 @Data
 @Builder
@@ -20,7 +19,9 @@ public class ComponentPriceResponse {
     private Long id;
     private Long componentId;
     private String componentCode;
-    /** Translation key of the parent component (e.g. "COMPONENT.HINGE") */
+    /**
+     * Translation key of the parent component (e.g. "COMPONENT.HINGE")
+     */
     private String componentName;
     private String category;
     private String modelCode;

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lucki.furniture_api.api.prices.dto.request.UpdateComponentPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.ComponentPriceResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.component.ComponentVariantRepository;
@@ -18,9 +19,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 /**
  * User-facing service for viewing and updating component variant prices.
  * <p>
- * Unlike board prices (where users can create their own variants), component variants are managed
- * by the admin panel. This service allows users to view all active component prices and update
- * prices on existing variants.
+ * Unlike board prices (where users can create their own variants), component variants are managed by the admin panel.
+ * This service allows users to view all active component prices and update prices on existing variants.
  * </p>
  * User identity resolved from SecurityContext via CurrentUserProvider (when per-user isolation is needed).
  */
@@ -59,7 +59,9 @@ public class UserComponentPriceService {
     @Transactional
     public ComponentPriceResponse update(Long variantId, UpdateComponentPriceRequest request) {
         ComponentVariantEntity entity = componentVariantRepository.findById(variantId)
-                .orElseThrow(() -> new IllegalArgumentException("Component variant not found: " + variantId));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        "ex.component.variant.not.found",
+                        "Component variant not found: " + variantId));
 
         PriceEntryEntity updatedPrice = priceCatalogService.updatePrice(
                 entity.getPriceEntryId(), request.getPricePerUnit());

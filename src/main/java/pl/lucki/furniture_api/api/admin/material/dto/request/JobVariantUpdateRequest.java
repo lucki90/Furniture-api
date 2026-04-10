@@ -8,8 +8,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Request do aktualizacji wariantu pracy.
- * Tylko cena może być zmieniona — pozostałe pola są ściśle powiązane z logiką kalkulacji.
+ * Request do aktualizacji wariantu pracy. Tylko cena może być zmieniona — pozostałe pola są ściśle powiązane z logiką
+ * kalkulacji.
  */
 @Data
 @Builder

@@ -16,16 +16,16 @@ import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
-import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeFreestandingTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
@@ -68,9 +68,9 @@ public class CabinetRequest {
     private boolean isFrontExtended; //tylko w zwyklych szafkach, NIE W INTERNALACH
 
     /**
-     * True = front wiszącej to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe.
-     * Dotyczy UPPER_ONE_DOOR i UPPER_CASCADE.
-     * Uwaga: @JsonProperty wymagany, bo Lombok getter to isLiftUp() → Jackson mapuje na "liftUp" bez adnotacji.
+     * True = front wiszącej to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe. Dotyczy UPPER_ONE_DOOR i
+     * UPPER_CASCADE. Uwaga: @JsonProperty wymagany, bo Lombok getter to isLiftUp() → Jackson mapuje na "liftUp" bez
+     * adnotacji.
      */
     @JsonProperty("isLiftUp")
     private boolean liftUp;
@@ -79,7 +79,7 @@ public class CabinetRequest {
     @Valid
     private DrawerRequest drawerRequest;
 
-    ///  materialy
+    /// materialy
     @NotNull(message = "ex.cabinet.materialRequest.required")
     @Valid
     private MaterialRequest materialRequest;
@@ -110,9 +110,9 @@ public class CabinetRequest {
     private CornerCabinetRequest cornerRequest;
 
     /**
-     * Nowy sposób liczenia desek szafek dolnych: dolny wieniec ma pełną szerokość zewnętrzną,
-     * a boki opierają się na nim. Skutkuje użyciem formuły {@code CabinetTypeEnum.BOTTOM_ON_FLOOR}
-     * zamiast {@code STANDARD} dla szafek dolnych (BASE_*).
+     * Nowy sposób liczenia desek szafek dolnych: dolny wieniec ma pełną szerokość zewnętrzną, a boki opierają się na
+     * nim. Skutkuje użyciem formuły {@code CabinetTypeEnum.BOTTOM_ON_FLOOR} zamiast {@code STANDARD} dla szafek dolnych
+     * (BASE_*).
      *
      * <p>Różnice w wymiarach (szafka 600×720mm, T=18mm):</p>
      * <ul>
@@ -125,69 +125,64 @@ public class CabinetRequest {
     // ============ Sink cabinet (BASE_SINK) specific fields ============
 
     /**
-     * Front type variant for sink cabinet: ONE_DOOR, TWO_DOORS, or DRAWER.
-     * Used by {@link pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseSinkKitchenCabinetPreparer}
-     * to determine the correct {@link FrontTypeEnum}.
+     * Front type variant for sink cabinet: ONE_DOOR, TWO_DOORS, or DRAWER. Used by
+     * {@link pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseSinkKitchenCabinetPreparer} to determine the
+     * correct {@link FrontTypeEnum}.
      */
     private SinkFrontTypeEnum sinkFrontType;
 
     /**
-     * Whether the sink apron (false front / masking panel) is enabled.
-     * When true, the front type is resolved to SINK_ONE_DOOR / SINK_TWO_DOORS / SINK_DRAWER.
-     * When false, standard ONE_DOOR / TWO_DOORS / DRAWER strategies are used.
+     * Whether the sink apron (false front / masking panel) is enabled. When true, the front type is resolved to
+     * SINK_ONE_DOOR / SINK_TWO_DOORS / SINK_DRAWER. When false, standard ONE_DOOR / TWO_DOORS / DRAWER strategies are
+     * used.
      */
     private boolean sinkApronEnabled;
 
     /**
-     * Height of the sink apron (false front) in millimetres.
-     * Valid range: 50–200mm (typically 150mm by default).
-     * Only relevant when {@link #sinkApronEnabled} is true.
+     * Height of the sink apron (false front) in millimetres. Valid range: 50–200mm (typically 150mm by default). Only
+     * relevant when {@link #sinkApronEnabled} is true.
      */
     private int sinkApronHeightMm;
 
     // ============ Cooktop cabinet (BASE_COOKTOP) specific fields ============
 
     /**
-     * Type of cooktop installed above: GAS or INDUCTION.
-     * GAS → no HDF back panel (ventilation required by PN-83/B-03430).
-     * INDUCTION → standard full HDF back.
+     * Type of cooktop installed above: GAS or INDUCTION. GAS → no HDF back panel (ventilation required by
+     * PN-83/B-03430). INDUCTION → standard full HDF back.
      */
     private CooktopTypeEnum cooktopType;
 
     /**
-     * Front configuration for cooktop cabinet: DRAWERS, TWO_DOORS, or ONE_DOOR.
-     * DRAWERS is most ergonomic (pots and pans access while cooking).
+     * Front configuration for cooktop cabinet: DRAWERS, TWO_DOORS, or ONE_DOOR. DRAWERS is most ergonomic (pots and
+     * pans access while cooking).
      */
     private CooktopFrontTypeEnum cooktopFrontType;
 
     // ============ Hood cabinet (UPPER_HOOD) specific fields ============
 
     /**
-     * Front type for hood cabinet: FLAP (lift-up, most common), TWO_DOORS, or OPEN.
-     * FLAP boards have identical dimensions to ONE_DOOR; the lift mechanism is hardware.
+     * Front type for hood cabinet: FLAP (lift-up, most common), TWO_DOORS, or OPEN. FLAP boards have identical
+     * dimensions to ONE_DOOR; the lift mechanism is hardware.
      */
     private HoodFrontTypeEnum hoodFrontType;
 
     /**
-     * Whether the internal hood screen (blenda wewnętrzna / panel maskujący) is included.
-     * The screen is a horizontal panel fixed at the front-bottom of the corpus interior,
-     * masking the hood mechanism (fan, controls) from view.
+     * Whether the internal hood screen (blenda wewnętrzna / panel maskujący) is included. The screen is a horizontal
+     * panel fixed at the front-bottom of the corpus interior, masking the hood mechanism (fan, controls) from view.
      * Default: true for built-in hood cabinets.
      */
     private boolean hoodScreenEnabled;
 
     /**
-     * Height (depth into cabinet) of the hood screen panel in millimetres.
-     * Valid range: 50–200mm (typically 100mm default).
-     * Only relevant when {@link #hoodScreenEnabled} is true.
+     * Height (depth into cabinet) of the hood screen panel in millimetres. Valid range: 50–200mm (typically 100mm
+     * default). Only relevant when {@link #hoodScreenEnabled} is true.
      */
     private int hoodScreenHeightMm;
 
     /**
-     * Konfiguracja segmentów szafki kaskadowej (UPPER_CASCADE).
-     * Każdy segment obliczany jest jako osobna wisząca szafka (własna głębokość, wysokość, front).
-     * Gdy lista jest niepusta i typ to UPPER_CASCADE, {@link KitchenService} dzieli kalkulację
-     * na tyle sub-requestów ile jest segmentów, a wyniki są łączone.
+     * Konfiguracja segmentów szafki kaskadowej (UPPER_CASCADE). Każdy segment obliczany jest jako osobna wisząca szafka
+     * (własna głębokość, wysokość, front). Gdy lista jest niepusta i typ to UPPER_CASCADE, {@link KitchenService}
+     * dzieli kalkulację na tyle sub-requestów ile jest segmentów, a wyniki są łączone.
      */
     @Valid
     private List<CascadeSegmentRequest> cascadeSegments;
@@ -195,68 +190,63 @@ public class CabinetRequest {
     // ============ Oven cabinet (BASE_OVEN) specific fields ============
 
     /**
-     * Height type of the built-in oven: STANDARD (595mm slot) or COMPACT (455mm slot).
-     * Determines the oven slot height used in OvenCabinetCalcFormula.
+     * Height type of the built-in oven: STANDARD (595mm slot) or COMPACT (455mm slot). Determines the oven slot height
+     * used in OvenCabinetCalcFormula.
      */
     private OvenHeightTypeEnum ovenHeightType;
 
     /**
-     * Lower section type below the oven slot: LOW_DRAWER, HINGED_DOOR, or NONE.
-     * LOW_DRAWER  → OvenTrayCalculator adds tray bottom/back/front; frontType=OPEN on corpus.
-     * HINGED_DOOR → standard ONE_DOOR front; standard hinges added.
+     * Lower section type below the oven slot: LOW_DRAWER, HINGED_DOOR, or NONE. LOW_DRAWER  → OvenTrayCalculator adds
+     * tray bottom/back/front; frontType=OPEN on corpus. HINGED_DOOR → standard ONE_DOOR front; standard hinges added.
      * NONE        → no boards below; frontType=OPEN.
      */
     private OvenLowerSectionTypeEnum ovenLowerSectionType;
 
     /**
-     * Whether an oven apron (decorative filler strip above oven slot) is included.
-     * When true, OvenApronCalculator adds a horizontal panel of ovenApronHeightMm × shelfWidth().
+     * Whether an oven apron (decorative filler strip above oven slot) is included. When true, OvenApronCalculator adds
+     * a horizontal panel of ovenApronHeightMm × shelfWidth().
      */
     private boolean ovenApronEnabled;
 
     /**
-     * Height of the oven apron strip in millimetres (30–150mm).
-     * Only relevant when ovenApronEnabled is true.
+     * Height of the oven apron strip in millimetres (30–150mm). Only relevant when ovenApronEnabled is true.
      */
     private int ovenApronHeightMm;
 
     // ============ Fridge cabinet (BASE_FRIDGE) specific fields ============
 
     /**
-     * Section type for built-in fridge cabinet: ONE_DOOR (single door) or TWO_DOORS (fridge + freezer).
-     * ONE_DOOR  → FrontTypeEnum.ONE_DOOR (single front spanning full height).
-     * TWO_DOORS → FrontTypeEnum.FRIDGE_TWO_DOORS (upper=fridge, lower=freezer; requires lowerFrontHeightMm).
+     * Section type for built-in fridge cabinet: ONE_DOOR (single door) or TWO_DOORS (fridge + freezer). ONE_DOOR  →
+     * FrontTypeEnum.ONE_DOOR (single front spanning full height). TWO_DOORS → FrontTypeEnum.FRIDGE_TWO_DOORS
+     * (upper=fridge, lower=freezer; requires lowerFrontHeightMm).
      */
     private FridgeSectionTypeEnum fridgeSectionType;
 
     /**
-     * Height of the lower front (freezer compartment) in millimetres.
-     * Only relevant when fridgeSectionType=TWO_DOORS.
-     * Valid range: 500–900mm (default ~713mm).
-     * Formula: upperFrontH = cabinetH - lowerFrontH - 3 (gap) - 3 (top offset).
+     * Height of the lower front (freezer compartment) in millimetres. Only relevant when fridgeSectionType=TWO_DOORS.
+     * Valid range: 500–900mm (default ~713mm). Formula: upperFrontH = cabinetH - lowerFrontH - 3 (gap) - 3 (top
+     * offset).
      */
     private int lowerFrontHeightMm;
 
     /**
      * Door/division type for freestanding refrigerator (BASE_FRIDGE_FREESTANDING) — for SVG visualization only.
-     * SINGLE_DOOR: silver rectangle, no division line.
-     * TWO_DOORS:   horizontal division line at ~lowerFrontHeightMm from bottom.
-     * SIDE_BY_SIDE: vertical division line in the middle.
+     * SINGLE_DOOR: silver rectangle, no division line. TWO_DOORS:   horizontal division line at ~lowerFrontHeightMm
+     * from bottom. SIDE_BY_SIDE: vertical division line in the middle.
      */
     private FridgeFreestandingTypeEnum fridgeFreestandingType;
 
     // ==================== UPPER_DRAINER ====================
 
     /**
-     * Front type for UPPER_DRAINER cabinet.
-     * Determines visual front and openings calculation.
+     * Front type for UPPER_DRAINER cabinet. Determines visual front and openings calculation.
      */
     private DrainerFrontTypeEnum drainerFrontType;
 
     /**
-     * Per-user configurable technical dimensions (veneer, HDF thickness, gaps etc.).
-     * Set by KitchenProjectService before calculation. Not validated by API — it is injected by the service layer.
-     * When null, the calculation formula falls back to {@link UserDimensionSettings#defaults()}.
+     * Per-user configurable technical dimensions (veneer, HDF thickness, gaps etc.). Set by KitchenProjectService
+     * before calculation. Not validated by API — it is injected by the service layer. When null, the calculation
+     * formula falls back to {@link UserDimensionSettings#defaults()}.
      */
     private UserDimensionSettings dimensionSettings;
 

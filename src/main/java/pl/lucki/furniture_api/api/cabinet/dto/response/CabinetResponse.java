@@ -30,7 +30,9 @@ public class CabinetResponse {
     @Builder.Default
     private Set<JobDto> jobs = new TreeSet<>();
     private BigDecimal jobTotalCost;
-    /** Koszt odpadu z cięcia płyt — wyłączony z componentTotalCost, zawarty w summaryCosts */
+    /**
+     * Koszt odpadu z cięcia płyt — wyłączony z componentTotalCost, zawarty w summaryCosts
+     */
     private BigDecimal wasteTotalCost;
     private BigDecimal summaryCosts;
 

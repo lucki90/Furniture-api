@@ -1,12 +1,13 @@
 package pl.lucki.furniture_api.api.dictionary.dto;
 
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
-import java.util.List;
 
 @Getter
 @Builder
 public class AllDictionariesResponse {
+
     private List<DictionaryItemResponse> cooktopTypes;
     private List<DictionaryItemResponse> cooktopFrontTypes;
     private List<DictionaryItemResponse> sinkFrontTypes;

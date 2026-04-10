@@ -7,8 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Result of a CSV board price import operation.
- * Reports how many rows were added, updated, and which lines had errors.
+ * Result of a CSV board price import operation. Reports how many rows were added, updated, and which lines had errors.
  */
 @Data
 @Builder
@@ -25,6 +24,7 @@ public class CsvImportResultResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class CsvLineError {
+
         private int lineNumber;
         private String line;
         private String message;

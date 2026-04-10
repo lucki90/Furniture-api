@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,24 +25,26 @@ import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.ComponentPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
+import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.exception.FileValidationException;
 
 /**
  * User-facing REST endpoints for personal board price catalog management.
  * <p>
- * Allows users to view global/system board prices and manage their own price overrides.
- * CSV import supports bulk upsert (merge mode).
+ * Allows users to view global/system board prices and manage their own price overrides. CSV import supports bulk upsert
+ * (merge mode).
  * </p>
  *
  * <p>TODO: Dodać import komponentów przez CSV analogicznie do płyt (POST /prices/components/import).
- * Format CSV: componentCode;model;pricePerUnit — upsert po (componentCode + model).
- * Priorytet: niski — aktualnie komponenty dodawane ręcznie przez panel admina (/admin/materials/components).
- * Roboty (prace) NIE będą importowane przez CSV — ich logika jest zakodowana w aplikacji;
- * zmiana cen robót odbywa się wyłącznie przez panel admina.</p>
+ * Format CSV: componentCode;model;pricePerUnit — upsert po (componentCode + model). Priorytet: niski — aktualnie
+ * komponenty dodawane ręcznie przez panel admina (/admin/materials/components). Roboty (prace) NIE będą importowane
+ * przez CSV — ich logika jest zakodowana w aplikacji; zmiana cen robót odbywa się wyłącznie przez panel admina.</p>
  */
 @RestController
 @RequestMapping("/prices")
 @RequiredArgsConstructor
+@Slf4j
+@LogExecutionTime(thresholdMs = 100)
 public class UserPriceController {
 
     private static final long MAX_FILE_SIZE_BYTES = 10L * 1024 * 1024; // 10 MB
@@ -51,12 +54,14 @@ public class UserPriceController {
     private final UserJobPriceService jobPriceService;
 
     /**
-     * Returns all board variants visible to the current user: own + system/global.
-     * source=OWN for user's own prices, source=GLOBAL for system prices.
+     * Returns all board variants visible to the current user: own + system/global. source=OWN for user's own prices,
+     * source=GLOBAL for system prices.
      */
     @GetMapping("/boards")
     public ResponseEntity<List<BoardPriceResponse>> listBoardPrices() {
-        return ResponseEntity.ok(boardPriceService.listForUser());
+        log.info("Board prices list requested");
+        List<BoardPriceResponse> prices = boardPriceService.listForUser();
+        return ResponseEntity.ok(prices);
     }
 
     /**
@@ -65,7 +70,9 @@ public class UserPriceController {
     @PostMapping(value = "/boards", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<BoardPriceResponse> createBoardPrice(
             @Valid @RequestBody CreateBoardPriceRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(boardPriceService.create(request));
+        log.info("Create board price requested|request={}", request);
+        BoardPriceResponse response = boardPriceService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     /**
@@ -75,46 +82,55 @@ public class UserPriceController {
     public ResponseEntity<BoardPriceResponse> updateBoardPrice(
             @PathVariable Long id,
             @Valid @RequestBody UpdateBoardPriceRequest request) {
-        return ResponseEntity.ok(boardPriceService.update(id, request));
+        log.info("Update board price requested|id={}|request={}", id, request);
+        BoardPriceResponse response = boardPriceService.update(id, request);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     /**
      * Downloads CSV template for board price import (UTF-8, semicolon-separated).
      */
-    @GetMapping("/boards/template")
-    public ResponseEntity<byte[]> getBoardCsvTemplate() {
-        byte[] template = boardPriceService.getCsvTemplate();
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"board_prices_template.csv\"")
-                .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
-                .body(template);
-    }
+     @GetMapping("/boards/template")
+     public ResponseEntity<byte[]> getBoardCsvTemplate() {
+         log.info("CSV template download requested");
+         byte[] template = boardPriceService.getCsvTemplate();
+         return ResponseEntity.ok()
+                 .header(HttpHeaders.CONTENT_DISPOSITION,
+                         "attachment; filename=\"board_prices_template.csv\"")
+                 .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                 .body(template);
+     }
 
-    /**
-     * Imports board prices from CSV file (UTF-8, semicolon-separated).
-     * Upsert mode: existing variants are updated, new ones are created.
-     * Returns a report with added/updated counts and per-line errors.
-     */
-    @PostMapping(value = "/boards/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<CsvImportResultResponse> importBoardCsv(
-            @RequestParam("file") MultipartFile file) {
-        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
-            throw new FileValidationException(
-                    "ex.file.size.exceeds.limit",
-                    "Board CSV import rejected: file too large, bytes=" + file.getSize(),
-                    Map.of(
-                            "actualSize", String.valueOf(file.getSize()),
-                            "maxSize", String.valueOf(MAX_FILE_SIZE_BYTES)));
-        }
-        return ResponseEntity.ok(boardPriceService.importCsv(file));
-    }
+     /**
+      * Imports board prices from CSV file (UTF-8, semicolon-separated). Upsert mode: existing variants are updated, new
+      * ones are created. Returns a report with added/updated counts and per-line errors.
+      * CSV imports can be large; limit to 10MB to prevent DoS attacks
+      */
+     @PostMapping(value = "/boards/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+     public ResponseEntity<CsvImportResultResponse> importBoardCsv(
+             @RequestParam("file") MultipartFile file) {
+         log.info("CSV import requested|fileName={}|fileSize={}bytes", file.getOriginalFilename(), file.getSize());
+
+         if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+             log.warn("CSV upload rejected - exceeds size limit|fileSize={}bytes|limit={}bytes",
+                     file.getSize(), MAX_FILE_SIZE_BYTES);
+             throw new FileValidationException(
+                     "ex.file.size.exceeds.limit",
+                     "Board CSV import rejected: file too large, bytes=" + file.getSize(),
+                     Map.of(
+                             "actualSize", String.valueOf(file.getSize()),
+                             "maxSize", String.valueOf(MAX_FILE_SIZE_BYTES)));
+         }
+
+         CsvImportResultResponse result = boardPriceService.importCsv(file);
+         return ResponseEntity.ok(result);
+     }
 
     // ── Component prices ────────────────────────────────────────────────────
 
     /**
-     * Returns all component variants with their current prices.
-     * Components are managed by admin; this endpoint allows viewing and updating prices.
+     * Returns all component variants with their current prices. Components are managed by admin; this endpoint allows
+     * viewing and updating prices.
      */
     @GetMapping("/components")
     public ResponseEntity<List<ComponentPriceResponse>> listComponentPrices() {
@@ -128,28 +144,31 @@ public class UserPriceController {
     public ResponseEntity<ComponentPriceResponse> updateComponentPrice(
             @PathVariable Long id,
             @Valid @RequestBody UpdateComponentPriceRequest request) {
-        return ResponseEntity.ok(componentPriceService.update(id, request));
+        return ResponseEntity.status(HttpStatus.OK).body(componentPriceService.update(id, request));
     }
 
     // ── Job prices ───────────────────────────────────────────────────────────
 
     /**
-     * Returns all job variants with their current prices.
-     * Job variants are managed by admin; this endpoint allows viewing and updating prices only.
+     * Returns all job variants with their current prices. Job variants are managed by admin; this endpoint allows
+     * viewing and updating prices only.
      */
-    @GetMapping("/jobs")
-    public ResponseEntity<List<JobPriceResponse>> listJobPrices() {
-        return ResponseEntity.ok(jobPriceService.listAll());
-    }
+      @GetMapping("/jobs")
+      public ResponseEntity<List<JobPriceResponse>> listJobPrices() {
+          log.info("Job prices list requested");
+          List<JobPriceResponse> prices = jobPriceService.listAll();
+          return ResponseEntity.ok(prices);
+      }
 
-    /**
-     * Updates the price of a job variant.
-     * Reuses UpdateComponentPriceRequest — same structure (pricePerUnit only).
-     */
-    @PutMapping(value = "/jobs/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<JobPriceResponse> updateJobPrice(
-            @PathVariable Long id,
-            @Valid @RequestBody UpdateComponentPriceRequest request) {
-        return ResponseEntity.ok(jobPriceService.update(id, request));
-    }
-}
+      /**
+       * Updates the price of a job variant. Reuses UpdateComponentPriceRequest — same structure (pricePerUnit only).
+       */
+      @PutMapping(value = "/jobs/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+      public ResponseEntity<JobPriceResponse> updateJobPrice(
+              @PathVariable Long id,
+              @Valid @RequestBody UpdateComponentPriceRequest request) {
+          log.info("Update job price requested|id={}|request={}", id, request);
+          JobPriceResponse response = jobPriceService.update(id, request);
+          return ResponseEntity.status(HttpStatus.OK).body(response);
+      }
+  }

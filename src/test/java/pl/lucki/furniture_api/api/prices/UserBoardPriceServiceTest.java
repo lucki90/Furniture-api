@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.api.prices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -29,6 +31,7 @@ import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.MaterialEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
@@ -195,9 +198,12 @@ class UserBoardPriceServiceTest {
                     .pricePerM2(new BigDecimal("45.00"))
                     .build();
 
-            assertThatThrownBy(() -> service.create(req))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("Material not found: UNKNOWN");
+            BaseNotFoundException exception = assertThrows(BaseNotFoundException.class,
+                    () -> service.create(req));
+
+            assertEquals("ex.material.not.found", exception.getCode());
+            assertEquals("Material not found: UNKNOWN", exception.getLogMessage());
+
         }
 
         @Test
@@ -278,10 +284,12 @@ class UserBoardPriceServiceTest {
         void throwsOnMissingVariant() {
             when(boardVariantRepository.findById(99L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(99L, UpdateBoardPriceRequest.builder()
-                    .pricePerM2(BigDecimal.ONE).build()))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("Board variant not found: 99");
+            BaseNotFoundException exception = assertThrows(BaseNotFoundException.class,
+                    () -> service.update(99L, UpdateBoardPriceRequest.builder()
+                            .pricePerM2(BigDecimal.ONE).build()));
+
+            assertEquals("ex.board.variant.not.found", exception.getCode());
+            assertEquals("Board variant not found: 99", exception.getLogMessage());
         }
 
         @Test

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.lucki.furniture_api.api.prices.dto.request.UpdateComponentPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.job.JobVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.job.JobVariantRepository;
@@ -18,8 +19,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 /**
  * User-facing service for viewing and updating job variant prices.
  * <p>
- * Job variants (cutting, milling, edge-banding etc.) are defined and managed by the admin panel.
- * This service allows users to view all job prices and update them on existing variants.
+ * Job variants (cutting, milling, edge-banding etc.) are defined and managed by the admin panel. This service allows
+ * users to view all job prices and update them on existing variants.
  * </p>
  * User identity resolved from SecurityContext via CurrentUserProvider (when per-user isolation is needed).
  */
@@ -58,7 +59,9 @@ public class UserJobPriceService {
     @Transactional
     public JobPriceResponse update(Long variantId, UpdateComponentPriceRequest request) {
         JobVariantEntity entity = jobVariantRepository.findById(variantId)
-                .orElseThrow(() -> new IllegalArgumentException("Job variant not found: " + variantId));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        "ex.job.variant.not.found",
+                        "Job variant not found: " + variantId));
 
         PriceEntryEntity updatedPrice = priceCatalogService.updatePrice(
                 entity.getPriceEntryId(), request.getPricePerUnit());

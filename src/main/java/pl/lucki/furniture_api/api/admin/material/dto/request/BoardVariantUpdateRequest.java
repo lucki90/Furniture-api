@@ -37,7 +37,9 @@ public class BoardVariantUpdateRequest {
     @DecimalMin(value = "0.0", message = "Density must be positive")
     private BigDecimal densityKgDm3;
 
-    /** Aktualizacja ceny — backend aktualizuje istniejący price_entry. */
+    /**
+     * Aktualizacja ceny — backend aktualizuje istniejący price_entry.
+     */
     @DecimalMin(value = "0.01", message = "Price must be greater than 0")
     private BigDecimal currentPrice;
 
