@@ -17,8 +17,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.AuthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserInfoResponse;
 
 /**
- * Handles user registration, login and token refresh.
- * Creates UserSettings automatically on registration.
+ * Handles user registration, login and token refresh. Creates UserSettings automatically on registration.
  */
 @Service
 @RequiredArgsConstructor
@@ -34,8 +33,7 @@ public class AuthService {
     private final JwtService jwtService;
 
     /**
-     * Registers a new user with role USER.
-     * Automatically creates default UserSettings.
+     * Registers a new user with role USER. Automatically creates default UserSettings.
      *
      * @throws ResourceConflictException if email already taken
      */

@@ -78,11 +78,17 @@ public class CabinetSummary {
     // ============ Koszty ============
 
     private BigDecimal boardCost;
-    /** Koszt komponentów (bez odpadu z cięcia płyt). */
+    /**
+     * Koszt komponentów (bez odpadu z cięcia płyt).
+     */
     private BigDecimal componentCost;
-    /** Koszt odpadu z cięcia płyt (wydzielony z komponentów). */
+    /**
+     * Koszt odpadu z cięcia płyt (wydzielony z komponentów).
+     */
     private BigDecimal wasteCost;
     private BigDecimal jobCost;
-    /** Koszt całkowity (boardCost + componentCost + wasteCost + jobCost). */
+    /**
+     * Koszt całkowity (boardCost + componentCost + wasteCost + jobCost).
+     */
     private BigDecimal totalCost;
 }

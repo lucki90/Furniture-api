@@ -5,9 +5,9 @@ import lombok.Getter;
 @Getter
 public class BaseIdException extends RuntimeException {
 
-    private String errorId;
-    private String code;
-    private String logMessage;
+    private final String errorId;
+    private final String code;
+    private final String logMessage;
 
     public BaseIdException(String code, String logMessage) {
         super(code);

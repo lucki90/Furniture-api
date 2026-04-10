@@ -6,26 +6,43 @@ import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 
 /**
- * Preparer for UPPER_TWO_DOOR kitchen cabinet (hanging, no plinth, no countertop).
- * Lift-up is not supported for two-door cabinets — always TWO_DOORS.
- * frontExtended is preserved from the request — not overwritten.
+ * Preparer for UPPER_TWO_DOOR kitchen cabinet (hanging, no plinth, no countertop). Lift-up is not supported for
+ * two-door cabinets — always TWO_DOORS. frontExtended is preserved from the request — not overwritten.
  */
 @Service
 public class UpperTwoDoorsKitchenCabinetPreparer extends AbstractKitchenCabinetPreparer {
 
-    @Override protected boolean isCoveredWithCounterTop() { return false; }
-    @Override protected boolean isHanging()               { return true; }
-    @Override protected boolean isHangingOnRail()         { return true; }
-    @Override protected boolean standingOnFeet()          { return false; }
+    @Override
+    protected boolean isCoveredWithCounterTop() {
+        return false;
+    }
+
+    @Override
+    protected boolean isHanging() {
+        return true;
+    }
+
+    @Override
+    protected boolean isHangingOnRail() {
+        return true;
+    }
+
+    @Override
+    protected boolean standingOnFeet() {
+        return false;
+    }
 
     @Override
     protected CabinetTypeEnum determineCabinetType(CabinetRequest req) {
         return CabinetTypeEnum.STANDARD;
     }
 
-    /** frontExtended value comes from the request — do not overwrite. */
+    /**
+     * frontExtended value comes from the request — do not overwrite.
+     */
     @Override
-    protected void applyFrontExtended(CabinetRequest req) { }
+    protected void applyFrontExtended(CabinetRequest req) {
+    }
 
     @Override
     protected FrontTypeEnum determineFrontType(CabinetRequest req) {

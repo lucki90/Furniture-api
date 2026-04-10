@@ -42,9 +42,13 @@ public class UserSettingsResponse {
     private Integer shelfCutoutDepthMm;
 
     // Grubości płyt szuflad
-    /** Grubość płyt Blum Antaro / Tandembox (stała 16mm — tylko do odczytu). */
+    /**
+     * Grubość płyt Blum Antaro / Tandembox (stała 16mm — tylko do odczytu).
+     */
     private Integer antaroTandemboxDrawerThicknessMm;
-    /** Grubość płyt Sevroll Ball Slide (konfigurowalna 16–22mm). */
+    /**
+     * Grubość płyt Sevroll Ball Slide (konfigurowalna 16–22mm).
+     */
     private Integer ballSlideSevrollDrawerThicknessMm;
 
     // Ustawienia kalkulacji odpadu i kierunku słoi

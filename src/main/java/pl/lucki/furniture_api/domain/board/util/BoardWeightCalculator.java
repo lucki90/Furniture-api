@@ -44,7 +44,7 @@ public class BoardWeightCalculator {
                     "ex.validation.board.dimensions.positive",
                     ERR_NON_POSITIVE_DIMENSION,
                     Map.of("height", String.valueOf(height), "width", String.valueOf(width),
-                           "thickness", String.valueOf(thickness)));
+                            "thickness", String.valueOf(thickness)));
         }
 
         BigDecimal thicknessDm = BigDecimal.valueOf(thickness).divide(MILLIMETERS_IN_DECIMETERS, SCALE, ROUNDING);

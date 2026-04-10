@@ -5,8 +5,8 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Centrala fallbackowych komunikatow EN mapowanych po code.
- * Frontend nadal powinien preferowac tlumaczenie po code, a message traktowac jako fallback.
+ * Centrala fallbackowych komunikatow EN mapowanych po code. Frontend nadal powinien preferowac tlumaczenie po code, a
+ * message traktowac jako fallback.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ErrorMessageCatalog {
@@ -42,7 +42,8 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.calculation.error", "Calculation failed."),
             Map.entry("ex.calculation.failed", "Calculation failed."),
             Map.entry("ex.calculation.drawer.slide.depth.too.small", "Drawer slide depth is too small."),
-            Map.entry("ex.calculation.drawer.slide.length.not.found", "No drawer slide length is available for given depth."),
+            Map.entry("ex.calculation.drawer.slide.length.not.found",
+                    "No drawer slide length is available for given depth."),
             Map.entry("ex.calculation.drawer.back.height.too.small", "Drawer back height is too small."),
             Map.entry("ex.calculation.drawer.value.not.found", "Required drawer configuration value was not found."),
             Map.entry("ex.file.type.not.allowed", "File content type is invalid."),
@@ -78,7 +79,8 @@ public final class ErrorMessageCatalog {
         if (normalizedCode.endsWith(".not.found")) {
             return DEFAULT_NOT_FOUND_MESSAGE;
         }
-        if (normalizedCode.contains("duplicate") || normalizedCode.contains("taken") || normalizedCode.contains("conflict")) {
+        if (normalizedCode.contains("duplicate") || normalizedCode.contains("taken") || normalizedCode.contains(
+                "conflict")) {
             return DEFAULT_CONFLICT_MESSAGE;
         }
 

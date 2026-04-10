@@ -16,9 +16,9 @@ import org.hibernate.proxy.HibernateProxy;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.BaseEntity;
 
 /**
- * Entity representing per-user global settings (e.g. default kitchen dimensions).
- * One row per user (UNIQUE constraint on user_id).
- * Currently hardcoded to userId=1 (system user) — will be replaced with SecurityContext when auth is added.
+ * Entity representing per-user global settings (e.g. default kitchen dimensions). One row per user (UNIQUE constraint
+ * on user_id). Currently hardcoded to userId=1 (system user) — will be replaced with SecurityContext when auth is
+ * added.
  */
 @Entity
 @Table(name = "user_settings")
@@ -131,16 +131,16 @@ public class UserSettingsEntity extends BaseEntity {
     // --- Grubości płyt szuflad ---
 
     /**
-     * Grubość płyt szuflad systemu Blum Antaro / Tandembox (16mm).
-     * Stała właściwość systemu szuflad — nie modyfikowana przez API, tylko odczytywana.
+     * Grubość płyt szuflad systemu Blum Antaro / Tandembox (16mm). Stała właściwość systemu szuflad — nie modyfikowana
+     * przez API, tylko odczytywana.
      */
     @Builder.Default
     @Column(name = "antaro_tandembox_drawer_thickness_mm", nullable = false)
     private Integer antaroTandemboxDrawerThicknessMm = 16;
 
     /**
-     * Grubość płyt szuflad systemu Sevroll Ball Slide (domyślnie 18mm, zakres 16–22mm).
-     * Konfigurowalna per użytkownik — zależy od grubości płyty korpusu warsztatu.
+     * Grubość płyt szuflad systemu Sevroll Ball Slide (domyślnie 18mm, zakres 16–22mm). Konfigurowalna per użytkownik —
+     * zależy od grubości płyty korpusu warsztatu.
      */
     @Builder.Default
     @Column(name = "ball_slide_sevroll_drawer_thickness_mm", nullable = false)

@@ -40,8 +40,8 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
     // ==================== TOP STRIP WIDTH ====================
 
     /**
-     * Top wreath strip width for blind corner: 100mm (wider than standard 80mm).
-     * Provides structural support and matches the technical spec ("paski 100mm").
+     * Top wreath strip width for blind corner: 100mm (wider than standard 80mm). Provides structural support and
+     * matches the technical spec ("paski 100mm").
      */
     @Override
     public int topStripWidthMm() {
@@ -112,9 +112,8 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
     }
 
     /**
-     * Width of the active front (front uchylny) board.
-     * Uses frontUchylnyWidthMm from cornerRequest (user-specified opening width),
-     * minus side gaps and veneer adjustment.
+     * Width of the active front (front uchylny) board. Uses frontUchylnyWidthMm from cornerRequest (user-specified
+     * opening width), minus side gaps and veneer adjustment.
      *
      * <p>Falls back to standard single-door formula if frontUchylnyWidthMm is not set.</p>
      */
@@ -134,8 +133,8 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
     }
 
     /**
-     * Width of the blind panel (front ślepy) board.
-     * Blind panel fills remaining space: (widthA - frontUchylnyWidthMm) minus gaps minus veneer.
+     * Width of the blind panel (front ślepy) board. Blind panel fills remaining space: (widthA - frontUchylnyWidthMm)
+     * minus gaps minus veneer.
      *
      * <p>Formula: (widthA - frontUchylnyWidthMm) - 2×SBSF - VSBF - veneerAdjustment</p>
      */
@@ -154,8 +153,7 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
     }
 
     /**
-     * doubleFrontWidth is not directly used for blind corner cabinets.
-     * Returns same as singleFrontWidth for symmetry.
+     * doubleFrontWidth is not directly used for blind corner cabinets. Returns same as singleFrontWidth for symmetry.
      */
     @Override
     public int doubleFrontWidth(CabinetRequest request, int veneersNumber) {

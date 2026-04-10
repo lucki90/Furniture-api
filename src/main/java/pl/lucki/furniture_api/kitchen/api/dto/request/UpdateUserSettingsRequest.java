@@ -135,8 +135,8 @@ public class UpdateUserSettingsRequest {
     // === Grubości płyt szuflad ===
 
     /**
-     * Grubość płyt szuflad Sevroll Ball Slide (16–22mm, domyślnie 18mm).
-     * Konfigurowalna per użytkownik zależnie od modelu szuflad.
+     * Grubość płyt szuflad Sevroll Ball Slide (16–22mm, domyślnie 18mm). Konfigurowalna per użytkownik zależnie od
+     * modelu szuflad.
      */
     @NotNull
     @Min(16)

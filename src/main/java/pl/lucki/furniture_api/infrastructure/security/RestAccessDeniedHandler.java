@@ -37,7 +37,8 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
                 "ACCESS_DENIED",
                 ErrorCode.ACCESS_DENIED.getCode());
 
-        log.warn(LOG_ERROR_PATTERN, errorResponse.getErrorId(), accessDeniedException.getMessage(), HttpStatus.FORBIDDEN);
+        log.warn(LOG_ERROR_PATTERN, errorResponse.getErrorId(), accessDeniedException.getMessage(),
+                HttpStatus.FORBIDDEN);
         securityErrorResponseWriter.write(response, errorResponse);
     }
 }

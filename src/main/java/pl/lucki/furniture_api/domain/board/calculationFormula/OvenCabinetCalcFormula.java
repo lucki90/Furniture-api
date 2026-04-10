@@ -21,7 +21,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
  *  NÓŻKI
  * </pre>
  *
- * <p>HDF back panel height = lower section height = {@code externalH - 2*T - ovenSlotH - apronH - T_separator - 2*SPACE}.
+ * <p>HDF back panel height = lower section height =
+ * {@code externalH - 2*T - ovenSlotH - apronH - T_separator - 2*SPACE}.
  * Simplified: {@code externalH - 2*T - ovenSlotH - apronH - T}.</p>
  *
  * <p>Front height = lower section front height (standard formula applied only to lower section).
@@ -30,15 +31,18 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 @NoArgsConstructor
 public class OvenCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
 
-    /** Standard oven slot height (mm). */
+    /**
+     * Standard oven slot height (mm).
+     */
     public static final int OVEN_SLOT_STANDARD_MM = 595;
 
-    /** Compact oven slot height (mm). */
+    /**
+     * Compact oven slot height (mm).
+     */
     public static final int OVEN_SLOT_COMPACT_MM = 455;
 
     /**
-     * Returns the oven slot height based on the request's ovenHeightType.
-     * Defaults to STANDARD if null.
+     * Returns the oven slot height based on the request's ovenHeightType. Defaults to STANDARD if null.
      */
     public static int ovenSlotHeight(CabinetRequest request) {
         OvenHeightTypeEnum type = request.getOvenHeightType();
@@ -49,9 +53,8 @@ public class OvenCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
     }
 
     /**
-     * Height of the lower section (below separator, above bottom wreath).
-     * lowerH = externalH - 2×T - ovenSlotH - separatorT - apronH
-     * where separatorT = boxBoardThickness (= T).
+     * Height of the lower section (below separator, above bottom wreath). lowerH = externalH - 2×T - ovenSlotH -
+     * separatorT - apronH where separatorT = boxBoardThickness (= T).
      */
     public int lowerSectionHeight(CabinetRequest request) {
         int externalH = request.getHeight();
@@ -63,9 +66,8 @@ public class OvenCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
     }
 
     /**
-     * HDF back panel height = covers only the lower section (below separator).
-     * Lower section height minus two small spacing gaps (2 × spaceBetweenWreathAndFront).
-     * Guaranteed to be non-negative (clamped to 0).
+     * HDF back panel height = covers only the lower section (below separator). Lower section height minus two small
+     * spacing gaps (2 × spaceBetweenWreathAndFront). Guaranteed to be non-negative (clamped to 0).
      */
     @Override
     public int backHeightHDF(CabinetRequest request) {
@@ -74,8 +76,8 @@ public class OvenCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
     }
 
     /**
-     * Front height applies only to the lower section (drzwi lub szuflada niska).
-     * Overrides Standard formula to use lowerSectionHeight instead of total externalHeight.
+     * Front height applies only to the lower section (drzwi lub szuflada niska). Overrides Standard formula to use
+     * lowerSectionHeight instead of total externalHeight.
      */
     @Override
     public int frontHeight(CabinetRequest request, int veneersNumber) {

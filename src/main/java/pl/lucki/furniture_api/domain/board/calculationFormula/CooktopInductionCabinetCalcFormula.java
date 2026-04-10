@@ -20,12 +20,14 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 @NoArgsConstructor
 public class CooktopInductionCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
 
-    /** Ventilation reduction applied to the HDF back panel height (mm). */
+    /**
+     * Ventilation reduction applied to the HDF back panel height (mm).
+     */
     public static final int VENTILATION_REDUCTION_MM = 100;
 
     /**
-     * Returns HDF back panel height reduced by {@value #VENTILATION_REDUCTION_MM}mm
-     * to allow heat dissipation behind the induction hob.
+     * Returns HDF back panel height reduced by {@value #VENTILATION_REDUCTION_MM}mm to allow heat dissipation behind
+     * the induction hob.
      *
      * @param request the cabinet request
      * @return standard backHeightHDF minus 100mm (minimum 0)

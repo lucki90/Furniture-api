@@ -1,11 +1,11 @@
 package pl.lucki.furniture_api.kitchen.domain.countertop;
 
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.CUTTING_THICKNESS_THRESHOLD_MM;
+import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.DEFAULT_COUNTERTOP_DEPTH_MM;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.JOIN_BOLTS_PER_JOINT;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.MAX_SEGMENT_LENGTH_MM;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.SPLIT_NOTICE_MAX_LENGTH;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.SPLIT_NOTICE_TALL_CABINET;
-import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.DEFAULT_COUNTERTOP_DEPTH_MM;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.STANDARD_BASE_CABINET_DEPTH_MM;
 
 import java.math.BigDecimal;
@@ -132,8 +132,8 @@ public class CountertopCalculationService {
     }
 
     /**
-     * Znajduje szafki dolne (wymagające blatu) na podstawie typu.
-     * Szafki dolne to BASE_ONE_DOOR, BASE_TWO_DOOR, BASE_WITH_DRAWERS, CORNER_CABINET (dolny).
+     * Znajduje szafki dolne (wymagające blatu) na podstawie typu. Szafki dolne to BASE_ONE_DOOR, BASE_TWO_DOOR,
+     * BASE_WITH_DRAWERS, CORNER_CABINET (dolny).
      */
     private List<ProjectCabinetRequest> findBaseCabinets(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
@@ -143,8 +143,8 @@ public class CountertopCalculationService {
     }
 
     /**
-     * Znajduje szafki przerywające ciągłość blatu.
-     * Logika klasyfikacji zdefiniowana w {@link KitchenCabinetTypeEnum#interruptsCountertop()}.
+     * Znajduje szafki przerywające ciągłość blatu. Logika klasyfikacji zdefiniowana w
+     * {@link KitchenCabinetTypeEnum#interruptsCountertop()}.
      */
     private List<ProjectCabinetRequest> findTallCabinets(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
@@ -180,8 +180,8 @@ public class CountertopCalculationService {
      * Oblicza głębokość blatu.
      *
      * <p>Gdy nie ustawiono ręcznej głębokości (manualDepthMm == null):
-     * głębokość = max(DEFAULT_COUNTERTOP_DEPTH_MM=600mm, maxGłębokośćSzafek).
-     * Gwarantuje minimum 600mm (standard kuchenny), ale obsługuje też wyspy/szafki głębsze niż 600mm.
+     * głębokość = max(DEFAULT_COUNTERTOP_DEPTH_MM=600mm, maxGłębokośćSzafek). Gwarantuje minimum 600mm (standard
+     * kuchenny), ale obsługuje też wyspy/szafki głębsze niż 600mm.
      *
      * <p>Gdy ustawiono ręczną głębokość: zwraca podaną wartość (walidacja po stronie frontendu).
      */

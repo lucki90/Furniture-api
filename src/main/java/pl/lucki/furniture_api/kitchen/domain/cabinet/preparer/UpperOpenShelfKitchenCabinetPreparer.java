@@ -11,10 +11,25 @@ import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 @Service
 public class UpperOpenShelfKitchenCabinetPreparer extends AbstractKitchenCabinetPreparer {
 
-    @Override protected boolean isCoveredWithCounterTop() { return false; }
-    @Override protected boolean isHanging()               { return true; }
-    @Override protected boolean isHangingOnRail()         { return true; }
-    @Override protected boolean standingOnFeet()          { return false; }
+    @Override
+    protected boolean isCoveredWithCounterTop() {
+        return false;
+    }
+
+    @Override
+    protected boolean isHanging() {
+        return true;
+    }
+
+    @Override
+    protected boolean isHangingOnRail() {
+        return true;
+    }
+
+    @Override
+    protected boolean standingOnFeet() {
+        return false;
+    }
 
     @Override
     protected CabinetTypeEnum determineCabinetType(CabinetRequest req) {

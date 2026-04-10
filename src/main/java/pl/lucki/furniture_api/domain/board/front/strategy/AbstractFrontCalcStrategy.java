@@ -137,7 +137,8 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
 
         MaterialRequest material = cabinetRequest.getMaterialRequest();
         if (material == null) {
-            throw new BoardServiceException("ex.validation.failed", "MaterialRequest is required for front calculation");
+            throw new BoardServiceException("ex.validation.failed",
+                    "MaterialRequest is required for front calculation");
         }
         if (material.getFrontMaterial() == null) {
             throw new BoardServiceException("ex.validation.failed", "Front material is required");

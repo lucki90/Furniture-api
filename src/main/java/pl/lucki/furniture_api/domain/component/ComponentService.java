@@ -18,12 +18,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.corner.CornerMechanismComponent;
 import pl.lucki.furniture_api.domain.component.drainer.DrainerSystemComponent;
 import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
@@ -59,7 +59,9 @@ public class ComponentService {
     // NOTE: KITCHEN_STANDARD feet are intentionally removed — feet for kitchen projects are
     // calculated exclusively by PlinthCalculationService (FEET_100) to avoid double-counting.
     private static final String HINGE_MODEL_BLUM_STANDARD_QUIET = "BLUM_STANDARD_QUIET";
-    /** Bifold hinge (170°) connecting inner panel to outer panel of BIFOLD corner cabinet. Fixed qty = 2 per pair. */
+    /**
+     * Bifold hinge (170°) connecting inner panel to outer panel of BIFOLD corner cabinet. Fixed qty = 2 per pair.
+     */
     private static final String HINGE_MODEL_BLUM_BIFOLD_170 = "BLUM_BIFOLD_170";
     private static final int BIFOLD_HINGE_QTY = 2;
     private static final String HANGER_MODEL_BLUM_STANDARD = "BLUM_STANDARD";
@@ -161,9 +163,8 @@ public class ComponentService {
     }
 
     /**
-     * Adds the drainer system component for UPPER_DRAINER cabinets.
-     * The system (wire racks + drip tray + rails) is sold as a complete unit per cabinet width.
-     * Model code pattern: DRAINER_SYSTEM_400, DRAINER_SYSTEM_500, etc.
+     * Adds the drainer system component for UPPER_DRAINER cabinets. The system (wire racks + drip tray + rails) is sold
+     * as a complete unit per cabinet width. Model code pattern: DRAINER_SYSTEM_400, DRAINER_SYSTEM_500, etc.
      */
     private void calculateDrainerSystem(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
         if (cabinetRequest.getCabinetType() != CabinetTypeEnum.DRAINER) {
@@ -266,7 +267,8 @@ public class ComponentService {
                 .forEach(boardDto -> componentList.add(HingeComponent.builder()
                         .category(ComponentCategoryEnum.HINGE.name())
                         .model(HINGE_MODEL_BLUM_BIFOLD_170)
-                        .translationKey(getTranslationKey(ComponentCategoryEnum.HINGE.name(), HINGE_MODEL_BLUM_BIFOLD_170))
+                        .translationKey(
+                                getTranslationKey(ComponentCategoryEnum.HINGE.name(), HINGE_MODEL_BLUM_BIFOLD_170))
                         .quantity(BIFOLD_HINGE_QTY)
                         .build()));
     }

@@ -12,18 +12,18 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.liquibase.LiquibaseAutoConfiguration;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
-import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.infrastructure.exception.SecurityErrorResponseWriter;
@@ -62,9 +62,9 @@ class SecurityErrorHandlingTest {
                     .andExpect(jsonPath("$.path").value(endpoint))
                     .andExpect(jsonPath("$.code").value(expectedCode))
                     .andExpect(jsonPath("$.errorId").isString())
-                     .andExpect(jsonPath("$.timestamp").isString())
-                     .andExpect(jsonPath("$.errors").doesNotExist())
-                     .andExpect(jsonPath("$.arguments").doesNotExist());
+                    .andExpect(jsonPath("$.timestamp").isString())
+                    .andExpect(jsonPath("$.errors").doesNotExist())
+                    .andExpect(jsonPath("$.arguments").doesNotExist());
         }
     }
 
@@ -127,6 +127,7 @@ class SecurityErrorHandlingTest {
             TestController.class
     })
     static class TestApplication {
+
     }
 
     @RestController

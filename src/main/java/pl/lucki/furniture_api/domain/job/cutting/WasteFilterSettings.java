@@ -12,15 +12,19 @@ public record WasteFilterSettings(
         boolean mdfEnabled
 ) {
 
-    /** All materials generate waste — used for standalone cabinet calculations. */
+    /**
+     * All materials generate waste — used for standalone cabinet calculations.
+     */
     public static final WasteFilterSettings ALL_ENABLED = new WasteFilterSettings(true, true, true);
 
-    /** Application default: chipboard only. */
+    /**
+     * Application default: chipboard only.
+     */
     public static final WasteFilterSettings DEFAULT = new WasteFilterSettings(true, false, false);
 
     /**
-     * Returns true if waste should be calculated for the given raw material code.
-     * Material codes are compared case-insensitively.
+     * Returns true if waste should be calculated for the given raw material code. Material codes are compared
+     * case-insensitively.
      *
      * @param material raw material string from {@link BoardGroupingKey} (e.g. "CHIPBOARD", "HDF", "MDF_LAMINATED")
      */

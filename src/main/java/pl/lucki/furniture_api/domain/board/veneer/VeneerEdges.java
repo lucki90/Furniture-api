@@ -14,18 +14,26 @@ import java.util.stream.Collectors;
  */
 public record VeneerEdges(Set<VeneerEdge> edges) {
 
-    /** Empty (no edges veneered). */
+    /**
+     * Empty (no edges veneered).
+     */
     public static final VeneerEdges NONE = new VeneerEdges(Collections.emptySet());
 
-    /** All four edges veneered. */
+    /**
+     * All four edges veneered.
+     */
     public static final VeneerEdges ALL = new VeneerEdges(EnumSet.allOf(VeneerEdge.class));
 
-    /** Creates a VeneerEdges with no edges veneered. */
+    /**
+     * Creates a VeneerEdges with no edges veneered.
+     */
     public static VeneerEdges none() {
         return NONE;
     }
 
-    /** Creates a VeneerEdges with all four edges veneered. */
+    /**
+     * Creates a VeneerEdges with all four edges veneered.
+     */
     public static VeneerEdges all() {
         return ALL;
     }
@@ -43,19 +51,23 @@ public record VeneerEdges(Set<VeneerEdge> edges) {
         return new VeneerEdges(Collections.unmodifiableSet(set));
     }
 
-    /** Returns the total number of veneered edges (0–4). */
+    /**
+     * Returns the total number of veneered edges (0–4).
+     */
     public int totalEdgeCount() {
         return edges.size();
     }
 
-    /** Returns true when no edges are veneered. */
+    /**
+     * Returns true when no edges are veneered.
+     */
     public boolean isEmpty() {
         return edges.isEmpty();
     }
 
     /**
-     * Returns a comma-separated Polish label, e.g. {@code "przód, góra, dół"}.
-     * Returns an empty string when there are no veneered edges.
+     * Returns a comma-separated Polish label, e.g. {@code "przód, góra, dół"}. Returns an empty string when there are
+     * no veneered edges.
      */
     public String toPolishLabel() {
         if (edges.isEmpty()) {

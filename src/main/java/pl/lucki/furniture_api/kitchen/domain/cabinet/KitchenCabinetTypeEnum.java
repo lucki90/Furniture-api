@@ -7,9 +7,9 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherFree
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseFridgeFreestandingKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseFridgeKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOneDoorKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOvenFreestandingKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOvenKitchenCabinetPreparer;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOneDoorKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseSinkKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseTwoDoorsKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseWithDrawersKitchenCabinetPreparer;
@@ -27,9 +27,9 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherFre
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseFridgeFreestandingKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseFridgeKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOneDoorKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOvenFreestandingKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOvenKitchenCabinetValidator;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOneDoorKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseSinkKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseTwoDoorsKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseWithDrawersKitchenCabinetValidator;
@@ -52,11 +52,14 @@ public enum KitchenCabinetTypeEnum {
     BASE_SINK(new BaseSinkKitchenCabinetPreparer(), new BaseSinkKitchenCabinetValidator()),
     BASE_COOKTOP(new BaseCooktopKitchenCabinetPreparer(), new BaseCooktopKitchenCabinetValidator()),
     BASE_DISHWASHER(new BaseDishwasherKitchenCabinetPreparer(), new BaseDishwasherKitchenCabinetValidator()),
-    BASE_DISHWASHER_FREESTANDING(new BaseDishwasherFreestandingKitchenCabinetPreparer(), new BaseDishwasherFreestandingKitchenCabinetValidator()),
+    BASE_DISHWASHER_FREESTANDING(new BaseDishwasherFreestandingKitchenCabinetPreparer(),
+            new BaseDishwasherFreestandingKitchenCabinetValidator()),
     BASE_OVEN(new BaseOvenKitchenCabinetPreparer(), new BaseOvenKitchenCabinetValidator()),
-    BASE_OVEN_FREESTANDING(new BaseOvenFreestandingKitchenCabinetPreparer(), new BaseOvenFreestandingKitchenCabinetValidator()),
+    BASE_OVEN_FREESTANDING(new BaseOvenFreestandingKitchenCabinetPreparer(),
+            new BaseOvenFreestandingKitchenCabinetValidator()),
     BASE_FRIDGE(new BaseFridgeKitchenCabinetPreparer(), new BaseFridgeKitchenCabinetValidator()),
-    BASE_FRIDGE_FREESTANDING(new BaseFridgeFreestandingKitchenCabinetPreparer(), new BaseFridgeFreestandingKitchenCabinetValidator()),
+    BASE_FRIDGE_FREESTANDING(new BaseFridgeFreestandingKitchenCabinetPreparer(),
+            new BaseFridgeFreestandingKitchenCabinetValidator()),
     TALL_CABINET(new TallCabinetKitchenCabinetPreparer(), new TallCabinetKitchenCabinetValidator()),
     CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator()),
     UPPER_ONE_DOOR(new UpperOneDoorKitchenCabinetPreparer(), new UpperOneDoorKitchenCabinetValidator()),
@@ -70,16 +73,16 @@ public enum KitchenCabinetTypeEnum {
     private final KitchenCabinetValidator validator;
 
     /**
-     * Sprawdza czy typ szafki jest szafką wiszącą (górną).
-     * Szafki wiszące montowane są na ścianie powyżej ciągu dolnego.
+     * Sprawdza czy typ szafki jest szafką wiszącą (górną). Szafki wiszące montowane są na ścianie powyżej ciągu
+     * dolnego.
      */
     public boolean isUpperCabinet() {
         return this.name().startsWith("UPPER_");
     }
 
     /**
-     * Sprawdza czy typ szafki jest szafką dolną (stojącą na podłodze).
-     * Obejmuje szafki dolne i narożne (ale nie słupki).
+     * Sprawdza czy typ szafki jest szafką dolną (stojącą na podłodze). Obejmuje szafki dolne i narożne (ale nie
+     * słupki).
      */
     public boolean isBaseCabinet() {
         return this.name().startsWith("BASE_") || this == CORNER_CABINET;
@@ -93,8 +96,8 @@ public enum KitchenCabinetTypeEnum {
     }
 
     /**
-     * Sprawdza czy szafka wymaga cokołu (stoi na podłodze).
-     * Wolnostojące urządzenia (piekarnik wolnostojący) mają własną podstawę — nie wymagają listwy cokołowej.
+     * Sprawdza czy szafka wymaga cokołu (stoi na podłodze). Wolnostojące urządzenia (piekarnik wolnostojący) mają
+     * własną podstawę — nie wymagają listwy cokołowej.
      */
     public boolean requiresPlinth() {
         if (this == BASE_OVEN_FREESTANDING || this == BASE_FRIDGE_FREESTANDING) {
@@ -104,8 +107,7 @@ public enum KitchenCabinetTypeEnum {
     }
 
     /**
-     * Sprawdza czy szafka jest przykryta blatem.
-     * Wolnostojące urządzenia nie mają blatu — stoją jako wolnostojące AGD.
+     * Sprawdza czy szafka jest przykryta blatem. Wolnostojące urządzenia nie mają blatu — stoją jako wolnostojące AGD.
      * Szafka na lodówkę (BASE_FRIDGE) to słupek — nie ma blatu roboczego.
      */
     public boolean requiresCountertop() {
@@ -148,8 +150,7 @@ public enum KitchenCabinetTypeEnum {
     }
 
     /**
-     * Zwraca przyjazną dla klienta nazwę typu szafki po polsku.
-     * Używana na liście szafek w ofercie PDF.
+     * Zwraca przyjazną dla klienta nazwę typu szafki po polsku. Używana na liście szafek w ofercie PDF.
      */
     public String getClientDisplayName() {
         return switch (this) {

@@ -29,7 +29,8 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
 
         // Validate DrawerRequest is present for drawer calculations
         if (cabinetRequest.getDrawerRequest() == null) {
-            throw new BoardServiceException("ex.validation.failed", "DrawerRequest is required for drawer front calculation");
+            throw new BoardServiceException("ex.validation.failed",
+                    "DrawerRequest is required for drawer front calculation");
         }
 
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
@@ -97,10 +98,12 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
             PriceCatalogFacade priceCatalogFacade) {
         MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
         if (materialRequest == null) {
-            throw new BoardServiceException("ex.validation.failed", "MaterialRequest is required for drawer front calculation");
+            throw new BoardServiceException("ex.validation.failed",
+                    "MaterialRequest is required for drawer front calculation");
         }
         if (materialRequest.getFrontMaterial() == null) {
-            throw new BoardServiceException("ex.validation.failed", "Front material is required for drawer front calculation");
+            throw new BoardServiceException("ex.validation.failed",
+                    "Front material is required for drawer front calculation");
         }
 
         return priceCatalogFacade.getPrice(

@@ -13,8 +13,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateUserSettingsRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 
 /**
- * Service for managing per-user global settings (default kitchen dimensions).
- * User identity resolved from SecurityContext via {@link CurrentUserProvider}.
+ * Service for managing per-user global settings (default kitchen dimensions). User identity resolved from
+ * SecurityContext via {@link CurrentUserProvider}.
  */
 @Service
 @RequiredArgsConstructor
@@ -26,8 +26,7 @@ public class UserSettingsService {
     private final UserSettingsRepository userSettingsRepository;
 
     /**
-     * Returns settings for the current user.
-     * If no row exists yet (lazy init), creates one with default values.
+     * Returns settings for the current user. If no row exists yet (lazy init), creates one with default values.
      */
     @Transactional
     public UserSettingsResponse getSettings() {
@@ -36,8 +35,8 @@ public class UserSettingsService {
     }
 
     /**
-     * Returns per-user configurable technical dimensions for cabinet calculations.
-     * Falls back to {@link UserDimensionSettings#defaults()} if no record exists.
+     * Returns per-user configurable technical dimensions for cabinet calculations. Falls back to
+     * {@link UserDimensionSettings#defaults()} if no record exists.
      */
     @Transactional
     public UserDimensionSettings getDimensionSettings() {
@@ -70,8 +69,8 @@ public class UserSettingsService {
     }
 
     /**
-     * Returns the raw settings entity for the current user (for internal service use).
-     * If no row exists yet, creates one with default values.
+     * Returns the raw settings entity for the current user (for internal service use). If no row exists yet, creates
+     * one with default values.
      */
     @Transactional
     public UserSettingsEntity getSettingsEntity(Long userId) {
@@ -151,7 +150,9 @@ public class UserSettingsService {
 
     // ── Logo firmy ────────────────────────────────────────────────────────────
 
-    /** Max allowed logo size in bytes (500 KB). */
+    /**
+     * Max allowed logo size in bytes (500 KB).
+     */
     private static final int MAX_LOGO_SIZE_BYTES = 512_000;
 
     /**
@@ -181,7 +182,8 @@ public class UserSettingsService {
         entity.setCompanyLogo(bytes);
         entity.setCompanyLogoContentType(contentType);
         userSettingsRepository.save(entity);
-        log.info("Logo uploaded for userId={} ({} bytes, {})", currentUserProvider.getCurrentUserId(), bytes.length, contentType);
+        log.info("Logo uploaded for userId={} ({} bytes, {})", currentUserProvider.getCurrentUserId(), bytes.length,
+                contentType);
     }
 
     /**
@@ -208,8 +210,12 @@ public class UserSettingsService {
         return new LogoData(entity.getCompanyLogo(), entity.getCompanyLogoContentType());
     }
 
-    /** Holds logo bytes with its MIME content type. */
-    public record LogoData(byte[] bytes, String contentType) {}
+    /**
+     * Holds logo bytes with its MIME content type.
+     */
+    public record LogoData(byte[] bytes, String contentType) {
+
+    }
 
     // ── private helpers ──────────────────────────────────────────────────────
 

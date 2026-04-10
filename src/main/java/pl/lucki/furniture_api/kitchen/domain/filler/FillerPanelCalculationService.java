@@ -103,14 +103,14 @@ public class FillerPanelCalculationService {
                     "ex.validation.kitchen.filler.width.too.small",
                     String.format("Filler panel width cannot be less than %dmm", MIN_WIDTH_MM),
                     Map.of("actualWidth", String.valueOf(request.getWidthMm()),
-                           "minimumWidth", String.valueOf(MIN_WIDTH_MM)));
+                            "minimumWidth", String.valueOf(MIN_WIDTH_MM)));
         }
         if (request.getWidthMm() > MAX_WIDTH_MM) {
             throw new KitchenServiceValidationException(
                     "ex.validation.kitchen.filler.width.too.large",
                     String.format("Filler panel width cannot exceed %dmm", MAX_WIDTH_MM),
                     Map.of("actualWidth", String.valueOf(request.getWidthMm()),
-                           "maximumWidth", String.valueOf(MAX_WIDTH_MM)));
+                            "maximumWidth", String.valueOf(MAX_WIDTH_MM)));
         }
     }
 

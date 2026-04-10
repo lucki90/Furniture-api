@@ -84,14 +84,14 @@ public class ProjectCabinetRequest {
     // ============ Pozycjonowanie szafek wiszących ============
 
     /**
-     * Tryb pozycjonowania szafki wiszącej: RELATIVE_TO_CEILING lub RELATIVE_TO_COUNTERTOP.
-     * Null dla szafek dolnych i słupków.
+     * Tryb pozycjonowania szafki wiszącej: RELATIVE_TO_CEILING lub RELATIVE_TO_COUNTERTOP. Null dla szafek dolnych i
+     * słupków.
      */
     private PositioningMode positioningMode;
 
     /**
-     * Odstęp od blatu (w mm) — używany gdy positioningMode = RELATIVE_TO_COUNTERTOP.
-     * Minimum 450mm (walidowane w PlacementValidator).
+     * Odstęp od blatu (w mm) — używany gdy positioningMode = RELATIVE_TO_COUNTERTOP. Minimum 450mm (walidowane w
+     * PlacementValidator).
      */
     @Min(value = 0, message = "Gap from countertop cannot be negative")
     private Integer gapFromCountertopMm;
@@ -133,9 +133,8 @@ public class ProjectCabinetRequest {
     // ============ Segmenty kaskadowe (dla UPPER_CASCADE) ============
 
     /**
-     * Lista segmentów szafki kaskadowej (dla UPPER_CASCADE).
-     * Zawsze dokładnie 2 segmenty: dolny (orderIndex=0, głębszy) i górny (orderIndex=1, płytszy).
-     * Przechowywane w configuration_json do odtworzenia konfiguracji.
+     * Lista segmentów szafki kaskadowej (dla UPPER_CASCADE). Zawsze dokładnie 2 segmenty: dolny (orderIndex=0, głębszy)
+     * i górny (orderIndex=1, płytszy). Przechowywane w configuration_json do odtworzenia konfiguracji.
      */
     @Valid
     private List<CascadeSegmentRequest> cascadeSegments;
@@ -143,20 +142,18 @@ public class ProjectCabinetRequest {
     // ============ Obudowa boczna ============
 
     /**
-     * Konfiguracja obudowy lewej strony szafki.
-     * null lub typ=NONE oznacza brak obudowy po tej stronie.
+     * Konfiguracja obudowy lewej strony szafki. null lub typ=NONE oznacza brak obudowy po tej stronie.
      */
     private EnclosureConfig leftEnclosure;
 
     /**
-     * Konfiguracja obudowy prawej strony szafki.
-     * null lub typ=NONE oznacza brak obudowy po tej stronie.
+     * Konfiguracja obudowy prawej strony szafki. null lub typ=NONE oznacza brak obudowy po tej stronie.
      */
     private EnclosureConfig rightEnclosure;
 
     /**
-     * Głębokość zabudowy (odległość od tylnej ściany) w mm dla tej konkretnej szafki.
-     * null = użyj wartości z globalnych ustawień użytkownika.
+     * Głębokość zabudowy (odległość od tylnej ściany) w mm dla tej konkretnej szafki. null = użyj wartości z globalnych
+     * ustawień użytkownika.
      */
     @Min(value = 1, message = "Distance from wall must be positive if set")
     private Integer distanceFromWallMm;
@@ -164,9 +161,9 @@ public class ProjectCabinetRequest {
     // ============ Sposób budowy wieńca dolnego ============
 
     /**
-     * Nowy sposób liczenia desek szafek dolnych: dolny wieniec ma pełną szerokość zewnętrzną (W - 2×VENEER),
-     * a boki opierają się na nim (krótsze o grubość wieńca, veneerY=1).
-     * Dotyczy tylko szafek dolnych: BASE_ONE_DOOR, BASE_TWO_DOOR, BASE_WITH_DRAWERS, BASE_SINK.
+     * Nowy sposób liczenia desek szafek dolnych: dolny wieniec ma pełną szerokość zewnętrzną (W - 2×VENEER), a boki
+     * opierają się na nim (krótsze o grubość wieńca, veneerY=1). Dotyczy tylko szafek dolnych: BASE_ONE_DOOR,
+     * BASE_TWO_DOOR, BASE_WITH_DRAWERS, BASE_SINK.
      */
     private boolean bottomWreathOnFloor;
 
@@ -178,24 +175,22 @@ public class ProjectCabinetRequest {
     private SinkFrontTypeEnum sinkFrontType;
 
     /**
-     * Whether the sink apron (false front / masking panel) is enabled (default: true).
-     * When true, the front type resolves to SINK_ONE_DOOR / SINK_TWO_DOORS / SINK_DRAWER.
-     * When false, standard ONE_DOOR / TWO_DOORS / DRAWER strategies are used.
+     * Whether the sink apron (false front / masking panel) is enabled (default: true). When true, the front type
+     * resolves to SINK_ONE_DOOR / SINK_TWO_DOORS / SINK_DRAWER. When false, standard ONE_DOOR / TWO_DOORS / DRAWER
+     * strategies are used.
      */
     private boolean sinkApronEnabled;
 
     /**
-     * Height of the sink apron in millimetres (50–200mm, default: 150mm).
-     * Only relevant when sinkApronEnabled is true.
+     * Height of the sink apron in millimetres (50–200mm, default: 150mm). Only relevant when sinkApronEnabled is true.
      */
     private int sinkApronHeightMm;
 
     // ============ Cooktop cabinet (BASE_COOKTOP) specific fields ============
 
     /**
-     * Type of cooktop installed above: GAS or INDUCTION.
-     * GAS → no HDF back panel (ventilation required by PN-83/B-03430).
-     * INDUCTION → standard full HDF back.
+     * Type of cooktop installed above: GAS or INDUCTION. GAS → no HDF back panel (ventilation required by
+     * PN-83/B-03430). INDUCTION → standard full HDF back.
      */
     private CooktopTypeEnum cooktopType;
 
@@ -206,63 +201,77 @@ public class ProjectCabinetRequest {
 
     // ============ Hood cabinet (UPPER_HOOD) specific fields ============
 
-    /** Front type for hood cabinet: FLAP, TWO_DOORS, or OPEN. */
+    /**
+     * Front type for hood cabinet: FLAP, TWO_DOORS, or OPEN.
+     */
     private HoodFrontTypeEnum hoodFrontType;
 
-    /** Whether the internal hood screen (blenda wewnętrzna) is included. */
+    /**
+     * Whether the internal hood screen (blenda wewnętrzna) is included.
+     */
     private boolean hoodScreenEnabled;
 
-    /** Height (depth into cabinet) of the hood screen panel in mm (50–200mm). */
+    /**
+     * Height (depth into cabinet) of the hood screen panel in mm (50–200mm).
+     */
     private int hoodScreenHeightMm;
 
     // ============ Oven cabinet (BASE_OVEN) specific fields ============
 
-    /** Height type of the built-in oven: STANDARD (595mm) or COMPACT (455mm). */
+    /**
+     * Height type of the built-in oven: STANDARD (595mm) or COMPACT (455mm).
+     */
     private OvenHeightTypeEnum ovenHeightType;
 
-    /** Lower section type: LOW_DRAWER, HINGED_DOOR, or NONE. */
+    /**
+     * Lower section type: LOW_DRAWER, HINGED_DOOR, or NONE.
+     */
     private OvenLowerSectionTypeEnum ovenLowerSectionType;
 
-    /** Whether the oven apron strip is enabled. */
+    /**
+     * Whether the oven apron strip is enabled.
+     */
     private boolean ovenApronEnabled;
 
-    /** Height of the oven apron in mm (30–150mm). */
+    /**
+     * Height of the oven apron in mm (30–150mm).
+     */
     private int ovenApronHeightMm;
 
     // ============ Fridge cabinet (BASE_FRIDGE) specific fields ============
 
     /**
-     * Section type for built-in fridge cabinet: ONE_DOOR or TWO_DOORS.
-     * ONE_DOOR  → single door spanning full height.
+     * Section type for built-in fridge cabinet: ONE_DOOR or TWO_DOORS. ONE_DOOR  → single door spanning full height.
      * TWO_DOORS → upper (fridge) + lower (freezer) fronts; requires lowerFrontHeightMm.
      */
     private FridgeSectionTypeEnum fridgeSectionType;
 
     /**
-     * Height of the lower front (freezer compartment) in mm.
-     * Only relevant when fridgeSectionType=TWO_DOORS. Valid range: 500–900mm.
+     * Height of the lower front (freezer compartment) in mm. Only relevant when fridgeSectionType=TWO_DOORS. Valid
+     * range: 500–900mm.
      */
     private int lowerFrontHeightMm;
 
     /**
-     * Door/division type for freestanding refrigerator (BASE_FRIDGE_FREESTANDING) — SVG only.
-     * SINGLE_DOOR | TWO_DOORS | SIDE_BY_SIDE.
+     * Door/division type for freestanding refrigerator (BASE_FRIDGE_FREESTANDING) — SVG only. SINGLE_DOOR | TWO_DOORS |
+     * SIDE_BY_SIDE.
      */
     private FridgeFreestandingTypeEnum fridgeFreestandingType;
 
     // ============ Upper cabinet front options (UPPER_ONE_DOOR, UPPER_CASCADE) ============
 
     /**
-     * True = front wiszącej to klapa lift-up (FrontTypeEnum.UPWARDS).
-     * Dostępne: UPPER_ONE_DOOR, UPPER_CASCADE.
+     * True = front wiszącej to klapa lift-up (FrontTypeEnum.UPWARDS). Dostępne: UPPER_ONE_DOOR, UPPER_CASCADE.
+     *
      * @JsonProperty wymagany — Lombok generuje getter isLiftUp(), Jackson mapuje na "liftUp" bez adnotacji.
      */
     @JsonProperty("isLiftUp")
     private boolean liftUp;
 
     /**
-     * True = front wychodzi ponad górny wieniec szafki wiszącej o extendedFrontMm (domyślnie 23mm).
-     * Dostępne: UPPER_ONE_DOOR, UPPER_TWO_DOOR, UPPER_HOOD, UPPER_CASCADE.
+     * True = front wychodzi ponad górny wieniec szafki wiszącej o extendedFrontMm (domyślnie 23mm). Dostępne:
+     * UPPER_ONE_DOOR, UPPER_TWO_DOOR, UPPER_HOOD, UPPER_CASCADE.
+     *
      * @JsonProperty wymagany — getter isFrontExtended(), Jackson mapuje na "frontExtended" bez adnotacji.
      */
     @JsonProperty("isFrontExtended")

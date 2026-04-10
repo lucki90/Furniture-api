@@ -11,9 +11,8 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 
 /**
- * DTO dla pojedynczego segmentu szafki kaskadowej (UPPER_CASCADE).
- * Szafka kaskadowa składa się z dokładnie 2 segmentów o różnych głębokościach.
- * Segment dolny (orderIndex=0) jest głębszy, górny (orderIndex=1) płytszy.
+ * DTO dla pojedynczego segmentu szafki kaskadowej (UPPER_CASCADE). Szafka kaskadowa składa się z dokładnie 2 segmentów
+ * o różnych głębokościach. Segment dolny (orderIndex=0) jest głębszy, górny (orderIndex=1) płytszy.
  */
 @Data
 @Builder
@@ -36,16 +35,14 @@ public class CascadeSegmentRequest {
     private int height;
 
     /**
-     * Głębokość segmentu w mm.
-     * Dolny segment: 300-560mm, górny segment: 250-400mm.
+     * Głębokość segmentu w mm. Dolny segment: 300-560mm, górny segment: 250-400mm.
      */
     @Min(value = 250, message = "ex.cascade.segment.depth.min")
     @Max(value = 560, message = "ex.cascade.segment.depth.max")
     private int depth;
 
     /**
-     * Typ frontu segmentu: ONE_DOOR lub OPEN.
-     * Nadpisywany przez isLiftUp=true → UPWARDS.
+     * Typ frontu segmentu: ONE_DOOR lub OPEN. Nadpisywany przez isLiftUp=true → UPWARDS.
      */
     @NotNull(message = "ex.cascade.segment.frontType.required")
     private FrontTypeEnum frontType;
@@ -58,24 +55,23 @@ public class CascadeSegmentRequest {
     private int shelfQuantity;
 
     /**
-     * True = front segmentu to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe.
-     * Nadpisuje pole frontType (gdy true → zawsze UPWARDS).
-     * Uwaga: @JsonProperty wymagany — Lombok getter to isLiftUp() → Jackson mapuje na "liftUp" bez adnotacji.
+     * True = front segmentu to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe. Nadpisuje pole frontType
+     * (gdy true → zawsze UPWARDS). Uwaga: @JsonProperty wymagany — Lombok getter to isLiftUp() → Jackson mapuje na
+     * "liftUp" bez adnotacji.
      */
     @JsonProperty("isLiftUp")
     private boolean liftUp;
 
     /**
-     * True = front wychodzi ponad górny wieniec segmentu (isFrontExtended).
-     * Zalecane tylko dla segmentu dolnego (orderIndex=0).
-     * Uwaga: @JsonProperty wymagany — Lombok getter to isFrontExtended().
+     * True = front wychodzi ponad górny wieniec segmentu (isFrontExtended). Zalecane tylko dla segmentu dolnego
+     * (orderIndex=0). Uwaga: @JsonProperty wymagany — Lombok getter to isFrontExtended().
      */
     @JsonProperty("isFrontExtended")
     private boolean frontExtended;
 
     /**
-     * Zwraca efektywny typ frontu z uwzględnieniem isLiftUp.
-     * Gdy isLiftUp=true → UPWARDS, w przeciwnym razie używa frontType (domyślnie ONE_DOOR).
+     * Zwraca efektywny typ frontu z uwzględnieniem isLiftUp. Gdy isLiftUp=true → UPWARDS, w przeciwnym razie używa
+     * frontType (domyślnie ONE_DOOR).
      */
     public FrontTypeEnum getEffectiveFrontType() {
         if (liftUp) {

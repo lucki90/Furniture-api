@@ -1,14 +1,12 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 
 class ProjectStateMachineTest {
 
@@ -171,7 +169,8 @@ class ProjectStateMachineTest {
         @DisplayName("Rzuca wyjątek przy niedozwolonym przejściu")
         void throwsOnIllegalTransition() {
             IllegalStatusTransitionException exception = assertThrows(IllegalStatusTransitionException.class,
-                    () -> ProjectStateMachine.assertTransitionAllowed(ProjectStatusEnum.DRAFT, ProjectStatusEnum.COMPLETED));
+                    () -> ProjectStateMachine.assertTransitionAllowed(ProjectStatusEnum.DRAFT,
+                            ProjectStatusEnum.COMPLETED));
 
             assertEquals("ex.validation.failed", exception.getCode());
             assertEquals("Niedozwolone przejście statusu: DRAFT -> COMPLETED", exception.getLogMessage());

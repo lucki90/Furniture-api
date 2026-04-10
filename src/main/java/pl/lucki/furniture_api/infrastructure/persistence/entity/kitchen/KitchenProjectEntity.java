@@ -114,34 +114,44 @@ public class KitchenProjectEntity extends BaseEntity {
 
     // ============ DANE KLIENTA ============
 
-    /** Imię/nazwa klienta — używane w ofercie PDF. */
+    /**
+     * Imię/nazwa klienta — używane w ofercie PDF.
+     */
     @Column(name = "client_name", length = 255)
     private String clientName;
 
-    /** Telefon klienta. */
+    /**
+     * Telefon klienta.
+     */
     @Column(name = "client_phone", length = 50)
     private String clientPhone;
 
-    /** Email klienta. */
+    /**
+     * Email klienta.
+     */
     @Column(name = "client_email", length = 255)
     private String clientEmail;
 
     // ============ PRICING / WYCENA ============
 
-    /** Rabat procentowy dla klienta (0–100). Aplikowany po marżach. */
+    /**
+     * Rabat procentowy dla klienta (0–100). Aplikowany po marżach.
+     */
     @Column(name = "discount_pct", nullable = false, precision = 5, scale = 2)
     @Builder.Default
     private BigDecimal discountPct = BigDecimal.ZERO;
 
     /**
-     * Ręczne nadpisanie ceny końcowej. Gdy ustawione — zastępuje wyliczoną cenę po marżach i rabacie.
-     * null = brak nadpisania, używana cena wyliczona.
+     * Ręczne nadpisanie ceny końcowej. Gdy ustawione — zastępuje wyliczoną cenę po marżach i rabacie. null = brak
+     * nadpisania, używana cena wyliczona.
      * TODO PDF: dodać offer_pdf_path gdy będzie generowanie ofert PDF.
      */
     @Column(name = "manual_price_override", precision = 12, scale = 2)
     private BigDecimal manualPriceOverride;
 
-    /** Uwagi do oferty widoczne dla klienta. */
+    /**
+     * Uwagi do oferty widoczne dla klienta.
+     */
     @Column(name = "offer_notes", columnDefinition = "TEXT")
     private String offerNotes;
 

@@ -7,8 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Full pricing breakdown for a kitchen project.
- * Shows: net costs → markup per category → subtotal → discount → final price.
+ * Full pricing breakdown for a kitchen project. Shows: net costs → markup per category → subtotal → discount → final
+ * price.
  * TODO PDF: used as data source when generating client offer PDF.
  */
 @Data
@@ -43,12 +43,14 @@ public class PricingBreakdownResponse {
     private BigDecimal afterDiscount;
 
     /**
-     * Ręczne nadpisanie ceny końcowej. null = brak nadpisania.
-     * Gdy ustawione — zastępuje afterDiscount jako finalPrice.
+     * Ręczne nadpisanie ceny końcowej. null = brak nadpisania. Gdy ustawione — zastępuje afterDiscount jako
+     * finalPrice.
      */
     private BigDecimal manualPriceOverride;
 
-    /** Cena końcowa: manualPriceOverride ?? afterDiscount. */
+    /**
+     * Cena końcowa: manualPriceOverride ?? afterDiscount.
+     */
     private BigDecimal finalPrice;
 
     private String offerNotes;

@@ -17,19 +17,19 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenP
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenWallEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
-import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
 /**
- * Calculates full pricing breakdown for a kitchen project.
- * Applies per-category markups (from user settings) then project-level discount and optional manual override.
- *
- * Flow: boardsNet × (1 + markupMaterials%) + componentsNet × (1 + markupComponents%) + jobsNet × (1 + markupJobs%)
- *       → subtotal → subtotal × (1 - discountPct%) → afterDiscount → manualOverride ?? afterDiscount = finalPrice
+ * Calculates full pricing breakdown for a kitchen project. Applies per-category markups (from user settings) then
+ * project-level discount and optional manual override.
+ * <p>
+ * Flow: boardsNet × (1 + markupMaterials%) + componentsNet × (1 + markupComponents%) + jobsNet × (1 + markupJobs%) →
+ * subtotal → subtotal × (1 - discountPct%) → afterDiscount → manualOverride ?? afterDiscount = finalPrice
  */
 @Service
 @RequiredArgsConstructor
@@ -45,36 +45,36 @@ public class ProjectPricingService {
     private final CurrentUserProvider currentUserProvider;
 
     /**
-     * Returns full pricing breakdown for a project.
-     * Loads project costs from DB, reads markup settings from user settings, calculates breakdown.
+     * Returns full pricing breakdown for a project. Loads project costs from DB, reads markup settings from user
+     * settings, calculates breakdown.
      */
     public PricingBreakdownResponse getBreakdown(Long projectId) {
         KitchenProjectEntity project = loadProject(projectId);
         UserSettingsEntity settings = userSettingsService.getSettingsEntity(currentUserProvider.getCurrentUserId());
 
-        BigDecimal boardsNet      = nullSafe(project.getTotalBoardsCost());
-        BigDecimal componentsNet  = nullSafe(project.getTotalComponentsCost());
-        BigDecimal jobsNet        = nullSafe(project.getTotalJobsCost());
+        BigDecimal boardsNet = nullSafe(project.getTotalBoardsCost());
+        BigDecimal componentsNet = nullSafe(project.getTotalComponentsCost());
+        BigDecimal jobsNet = nullSafe(project.getTotalJobsCost());
 
-        BigDecimal markupMat  = nullSafe(settings.getMarkupMaterialsPct());
+        BigDecimal markupMat = nullSafe(settings.getMarkupMaterialsPct());
         BigDecimal markupComp = nullSafe(settings.getMarkupComponentsPct());
         BigDecimal markupJobs = nullSafe(settings.getMarkupJobsPct());
 
-        BigDecimal boardsMarkup     = calculateMarkupAmount(boardsNet, markupMat);
+        BigDecimal boardsMarkup = calculateMarkupAmount(boardsNet, markupMat);
         BigDecimal componentsMarkup = calculateMarkupAmount(componentsNet, markupComp);
-        BigDecimal jobsMarkup       = calculateMarkupAmount(jobsNet, markupJobs);
+        BigDecimal jobsMarkup = calculateMarkupAmount(jobsNet, markupJobs);
 
-        BigDecimal boardsTotal     = boardsNet.add(boardsMarkup);
+        BigDecimal boardsTotal = boardsNet.add(boardsMarkup);
         BigDecimal componentsTotal = componentsNet.add(componentsMarkup);
-        BigDecimal jobsTotal       = jobsNet.add(jobsMarkup);
+        BigDecimal jobsTotal = jobsNet.add(jobsMarkup);
 
-        BigDecimal subtotal     = boardsTotal.add(componentsTotal).add(jobsTotal);
-        BigDecimal discountPct  = nullSafe(project.getDiscountPct());
-        BigDecimal discountAmt  = calculateMarkupAmount(subtotal, discountPct);
+        BigDecimal subtotal = boardsTotal.add(componentsTotal).add(jobsTotal);
+        BigDecimal discountPct = nullSafe(project.getDiscountPct());
+        BigDecimal discountAmt = calculateMarkupAmount(subtotal, discountPct);
         BigDecimal afterDiscount = subtotal.subtract(discountAmt);
 
         BigDecimal manualOverride = project.getManualPriceOverride();
-        BigDecimal finalPrice     = manualOverride != null ? manualOverride : afterDiscount;
+        BigDecimal finalPrice = manualOverride != null ? manualOverride : afterDiscount;
 
         return PricingBreakdownResponse.builder()
                 .boardsNet(boardsNet)
@@ -100,8 +100,7 @@ public class ProjectPricingService {
     }
 
     /**
-     * Updates project-level pricing settings: discount, manual override, offer notes.
-     * Returns updated breakdown.
+     * Updates project-level pricing settings: discount, manual override, offer notes. Returns updated breakdown.
      */
     @Transactional
     public PricingBreakdownResponse updatePricingSettings(Long projectId, UpdateProjectPricingRequest request) {
@@ -120,8 +119,8 @@ public class ProjectPricingService {
     }
 
     /**
-     * Generates a PDF offer document for the given project.
-     * Loads current pricing breakdown and delegates rendering to OfferPdfService.
+     * Generates a PDF offer document for the given project. Loads current pricing breakdown and delegates rendering to
+     * OfferPdfService.
      *
      * @param projectId project to generate offer for
      * @return raw PDF bytes
@@ -132,7 +131,8 @@ public class ProjectPricingService {
         // Load project with walls+cabinets for the cabinet list
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
                 .filter(p -> Boolean.TRUE.equals(p.getIsActive()))
-                .orElseThrow(() -> new KitchenLayoutException("ex.project.not.found", "Project not found: " + projectId));
+                .orElseThrow(
+                        () -> new KitchenLayoutException("ex.project.not.found", "Project not found: " + projectId));
 
         PricingBreakdownResponse breakdown = getBreakdown(projectId);
         UserSettingsEntity settings = userSettingsService.getSettingsEntity(currentUserProvider.getCurrentUserId());
@@ -181,12 +181,20 @@ public class ProjectPricingService {
         return items;
     }
 
-    /** Determines the visual zone for an OfferCabinetItem ("BASE" | "UPPER" | "FULL"). */
+    /**
+     * Determines the visual zone for an OfferCabinetItem ("BASE" | "UPPER" | "FULL").
+     */
     private String resolveZone(KitchenCabinetTypeEnum type) {
-        if (type == null) return "BASE";
-        if (type.isUpperCabinet()) return "UPPER";
+        if (type == null) {
+            return "BASE";
+        }
+        if (type.isUpperCabinet()) {
+            return "UPPER";
+        }
         if (type.isTallCabinet() || type == KitchenCabinetTypeEnum.BASE_FRIDGE
-                || type == KitchenCabinetTypeEnum.BASE_FRIDGE_FREESTANDING) return "FULL";
+                || type == KitchenCabinetTypeEnum.BASE_FRIDGE_FREESTANDING) {
+            return "FULL";
+        }
         return "BASE";
     }
 
@@ -202,10 +210,13 @@ public class ProjectPricingService {
     private KitchenProjectEntity loadProject(Long projectId) {
         return projectRepository.findById(projectId)
                 .filter(p -> Boolean.TRUE.equals(p.getIsActive()))
-                .orElseThrow(() -> new KitchenLayoutException("ex.project.not.found", "Project not found: " + projectId));
+                .orElseThrow(
+                        () -> new KitchenLayoutException("ex.project.not.found", "Project not found: " + projectId));
     }
 
-    /** Oblicza kwotę narzutu: value * pct / 100, zaokrągloną do 2 miejsc po przecinku. */
+    /**
+     * Oblicza kwotę narzutu: value * pct / 100, zaokrągloną do 2 miejsc po przecinku.
+     */
     private BigDecimal calculateMarkupAmount(BigDecimal value, BigDecimal pct) {
         if (value.compareTo(BigDecimal.ZERO) == 0 || pct.compareTo(BigDecimal.ZERO) == 0) {
             return BigDecimal.ZERO.setScale(SCALE, ROUNDING);

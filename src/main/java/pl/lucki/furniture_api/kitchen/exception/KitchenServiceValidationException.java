@@ -15,9 +15,8 @@ public class KitchenServiceValidationException extends BaseValidationException {
     }
 
     /**
-     * Constructor for multiple validation errors.
-     * Joins errors with "; " separator as the code (for display),
-     * and constructs a unified log message.
+     * Constructor for multiple validation errors. Joins errors with "; " separator as the code (for display), and
+     * constructs a unified log message.
      */
     public KitchenServiceValidationException(List<String> errors) {
         super(

@@ -13,8 +13,8 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
  * Calculator for the internal hood screen panel (blenda okapu / panel maskujący).
  *
  * <p>The hood screen is a horizontal board fixed at the front-bottom of the corpus interior
- * in an {@code UPPER_HOOD} cabinet. It masks the hood mechanism (fan, controls, filters)
- * from view when the cabinet front is open or absent.</p>
+ * in an {@code UPPER_HOOD} cabinet. It masks the hood mechanism (fan, controls, filters) from view when the cabinet
+ * front is open or absent.</p>
  *
  * <p>Board dimensions:</p>
  * <ul>

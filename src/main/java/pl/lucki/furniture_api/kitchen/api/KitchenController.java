@@ -1,6 +1,9 @@
 package pl.lucki.furniture_api.kitchen.api;
 
 import jakarta.validation.Valid;
+import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,24 +24,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
-import pl.lucki.furniture_api.kitchen.api.dto.request.ChangeProjectStatusRequest;
-import java.text.Normalizer;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
-import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
+import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ChangeProjectStatusRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenLayoutResponse;
-import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
-import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
+import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
@@ -85,8 +85,8 @@ public class KitchenController {
     }
 
     /**
-     * Kalkuluje projekt kuchni dla jednej ściany bez zapisu do bazy.
-     * Waliduje rozmieszczenie szafek, oblicza każdą pozycję i zwraca podsumowanie kosztów.
+     * Kalkuluje projekt kuchni dla jednej ściany bez zapisu do bazy. Waliduje rozmieszczenie szafek, oblicza każdą
+     * pozycję i zwraca podsumowanie kosztów.
      *
      * @param request wymiary ściany oraz lista szafek z pozycjami
      * @return wynik kalkulacji projektu dla jednej ściany
@@ -104,8 +104,8 @@ public class KitchenController {
     }
 
     /**
-     * Kalkuluje projekt kuchni dla wielu ścian bez zapisu do bazy.
-     * Waliduje rozmieszczenie szafek na każdej ścianie i agreguje łączny wynik.
+     * Kalkuluje projekt kuchni dla wielu ścian bez zapisu do bazy. Waliduje rozmieszczenie szafek na każdej ścianie i
+     * agreguje łączny wynik.
      *
      * @param request lista ścian wraz z przypisanymi szafkami
      * @return kalkulacja dla każdej ściany oraz podsumowanie globalne
@@ -179,7 +179,7 @@ public class KitchenController {
      * Aktualizuje istniejący projekt i przelicza jego elementy.
      *
      * @param projectId identyfikator projektu
-     * @param request zaktualizowane dane projektu
+     * @param request   zaktualizowane dane projektu
      * @return zaktualizowany projekt po ponownej kalkulacji
      */
     @PutMapping(value = "/projects/{projectId}", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -199,7 +199,7 @@ public class KitchenController {
      * Zmienia status projektu zgodnie z dozwolonymi przejściami w logice domenowej.
      *
      * @param projectId identyfikator projektu
-     * @param request żądanie zawierające nowy status
+     * @param request   żądanie zawierające nowy status
      * @return projekt po zmianie statusu
      */
     @PatchMapping(value = "/projects/{projectId}/status", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -219,8 +219,7 @@ public class KitchenController {
     // ============ PROJECT PRICING ============
 
     /**
-     * Zwraca pełne rozbicie wyceny projektu.
-     * Obejmuje m.in. koszty bazowe, narzuty, rabat i cenę końcową.
+     * Zwraca pełne rozbicie wyceny projektu. Obejmuje m.in. koszty bazowe, narzuty, rabat i cenę końcową.
      *
      * @param projectId identyfikator projektu
      * @return szczegółowe dane wyceny projektu
@@ -233,21 +232,21 @@ public class KitchenController {
     }
 
     /**
-     * Generuje i zwraca plik PDF z ofertą dla projektu.
-     * Opcje dokumentu są opcjonalne, a nazwa pliku jest budowana z nazwy projektu i daty.
+     * Generuje i zwraca plik PDF z ofertą dla projektu. Opcje dokumentu są opcjonalne, a nazwa pliku jest budowana z
+     * nazwy projektu i daty.
      *
      * @param projectId identyfikator projektu
-     * @param options opcjonalne ustawienia zawartości oferty
+     * @param options   opcjonalne ustawienia zawartości oferty
      * @return zawartość PDF do pobrania
      */
     @PostMapping(value = "/projects/{projectId}/offer/pdf",
-                 consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.ALL_VALUE})
+            consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.ALL_VALUE})
     public ResponseEntity<ByteArrayResource> downloadOfferPdf(
             @PathVariable Long projectId,
             @RequestBody(required = false) OfferOptionsRequest options) {
 
         byte[] pdfBytes = projectPricingService.generateOfferPdf(projectId, options);
-        String dateStr  = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
         // Build filename from project name (sanitized) + date
         String rawName = projectPricingService.getProjectName(projectId);
@@ -256,7 +255,9 @@ public class KitchenController {
                 .replaceAll("[^A-Za-z0-9_\\- ]", "")
                 .trim()
                 .replaceAll("\\s+", "_");
-        if (safeName.isEmpty()) safeName = "projekt";
+        if (safeName.isEmpty()) {
+            safeName = "projekt";
+        }
         String filename = safeName + "_oferta_" + dateStr + ".pdf";
 
         return ResponseEntity.ok()
@@ -269,7 +270,7 @@ public class KitchenController {
      * Aktualizuje ustawienia wyceny projektu (np. rabat, ręczne nadpisanie ceny, notatki).
      *
      * @param projectId identyfikator projektu
-     * @param request nowe ustawienia wyceny
+     * @param request   nowe ustawienia wyceny
      * @return zaktualizowane rozbicie wyceny
      */
     @PutMapping(value = "/projects/{projectId}/pricing", consumes = MediaType.APPLICATION_JSON_VALUE)

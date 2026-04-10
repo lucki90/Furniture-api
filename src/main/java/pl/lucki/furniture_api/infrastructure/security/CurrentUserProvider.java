@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
 
 /**
- * Utility to extract current user identity from SecurityContext.
- * Replaces all hardcoded CURRENT_USER_ID = 1L across services.
+ * Utility to extract current user identity from SecurityContext. Replaces all hardcoded CURRENT_USER_ID = 1L across
+ * services.
  */
 @Component
 public class CurrentUserProvider {

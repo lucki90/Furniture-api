@@ -14,16 +14,24 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class OfferOptionsRequest {
 
-    /** Whether to include the cost breakdown section (materials + labor). Default: true. */
+    /**
+     * Whether to include the cost breakdown section (materials + labor). Default: true.
+     */
     @Builder.Default
     private boolean showCostDetails = true;
 
-    /** Optional description of fronts, e.g. "Lakierowane matowe MDF". */
+    /**
+     * Optional description of fronts, e.g. "Lakierowane matowe MDF".
+     */
     private String frontDescription;
 
-    /** Optional description of countertop, e.g. "38mm Dąb laminowany". */
+    /**
+     * Optional description of countertop, e.g. "38mm Dąb laminowany".
+     */
     private String countertopDescription;
 
-    /** Optional hardware brand/description, e.g. "Blum". */
+    /**
+     * Optional hardware brand/description, e.g. "Blum".
+     */
     private String hardwareDescription;
 }

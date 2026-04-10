@@ -69,7 +69,9 @@ public class BoardVariantEntity extends BaseEntity {
     @Column(name = "color_name", length = 200)
     private String colorName;
 
-    /** Kolor hex do podglądu w UI (Opcja A). Format: #RRGGBB. TODO Option C: dodać thumbnail_url. */
+    /**
+     * Kolor hex do podglądu w UI (Opcja A). Format: #RRGGBB. TODO Option C: dodać thumbnail_url.
+     */
     @Column(name = "color_hex", length = 7)
     private String colorHex;
 

@@ -81,22 +81,22 @@ public class OfferPdfService {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     // ── Design palette ──────────────────────────────────────────────────────
-    private static final Color C_BLACK        = new Color(33, 33, 33);
-    private static final Color C_DARK         = new Color(55, 65, 81);
-    private static final Color C_MUTED        = new Color(107, 114, 128);
-    private static final Color C_LIGHT_BG     = new Color(248, 250, 252);  // slate-50
-    private static final Color C_ALT_ROW      = new Color(249, 250, 251);  // gray-50
-    private static final Color C_BORDER       = new Color(226, 232, 240);  // slate-200
-    private static final Color C_ACCENT       = new Color(13, 148, 136);   // teal-600
-    private static final Color C_ACCENT_BG    = new Color(240, 253, 250);  // teal-50
-    private static final Color C_RED          = new Color(185, 28, 28);    // red-700
-    private static final Color C_PRICE_BG     = new Color(13, 148, 136);   // teal-600 (final price bg)
-    private static final Color C_GROUP_BG     = new Color(241, 245, 249);  // slate-100
+    private static final Color C_BLACK = new Color(33, 33, 33);
+    private static final Color C_DARK = new Color(55, 65, 81);
+    private static final Color C_MUTED = new Color(107, 114, 128);
+    private static final Color C_LIGHT_BG = new Color(248, 250, 252);  // slate-50
+    private static final Color C_ALT_ROW = new Color(249, 250, 251);  // gray-50
+    private static final Color C_BORDER = new Color(226, 232, 240);  // slate-200
+    private static final Color C_ACCENT = new Color(13, 148, 136);   // teal-600
+    private static final Color C_ACCENT_BG = new Color(240, 253, 250);  // teal-50
+    private static final Color C_RED = new Color(185, 28, 28);    // red-700
+    private static final Color C_PRICE_BG = new Color(13, 148, 136);   // teal-600 (final price bg)
+    private static final Color C_GROUP_BG = new Color(241, 245, 249);  // slate-100
 
     // ── Fonts (classpath) ───────────────────────────────────────────────────
     private static final String FONT_REGULAR = "/fonts/Roboto-Regular.ttf";
-    private static final String FONT_BOLD    = "/fonts/Roboto-Bold.ttf";
-    private static final String FONT_MEDIUM  = "/fonts/Roboto-Medium.ttf";
+    private static final String FONT_BOLD = "/fonts/Roboto-Bold.ttf";
+    private static final String FONT_MEDIUM = "/fonts/Roboto-Medium.ttf";
 
     private BaseFont bfNormal;
     private BaseFont bfBold;
@@ -105,10 +105,14 @@ public class OfferPdfService {
     @PostConstruct
     void initFonts() {
         bfNormal = loadClasspathFont(FONT_REGULAR);
-        bfBold   = loadClasspathFont(FONT_BOLD);
+        bfBold = loadClasspathFont(FONT_BOLD);
         bfMedium = loadClasspathFont(FONT_MEDIUM);
-        if (bfBold   == null) bfBold   = bfNormal;
-        if (bfMedium == null) bfMedium = bfBold;
+        if (bfBold == null) {
+            bfBold = bfNormal;
+        }
+        if (bfMedium == null) {
+            bfMedium = bfBold;
+        }
         if (bfNormal == null) {
             log.warn("Roboto TTF not found in classpath. Place font files in src/main/resources/fonts/");
         } else {
@@ -118,7 +122,9 @@ public class OfferPdfService {
 
     private BaseFont loadClasspathFont(String resource) {
         try (InputStream is = getClass().getResourceAsStream(resource)) {
-            if (is == null) return null;
+            if (is == null) {
+                return null;
+            }
             byte[] bytes = is.readAllBytes();
             return BaseFont.createFont(resource, BaseFont.IDENTITY_H, BaseFont.EMBEDDED, true, bytes, null);
         } catch (IOException | DocumentException e) {
@@ -176,7 +182,9 @@ public class OfferPdfService {
         return out.toByteArray();
     }
 
-    /** @deprecated Use {@link #generate(OfferContext)} */
+    /**
+     * @deprecated Use {@link #generate(OfferContext)}
+     */
     @Deprecated
     public byte[] generate(String projectName, String projectDesc, PricingBreakdownResponse pricing) {
         return generate(OfferContext.builder()
@@ -220,9 +228,13 @@ public class OfferPdfService {
         }
         // Phone + email on one line
         StringBuilder contactLine = new StringBuilder();
-        if (hasText(ctx.getCompanyPhone())) contactLine.append("tel. ").append(ctx.getCompanyPhone());
+        if (hasText(ctx.getCompanyPhone())) {
+            contactLine.append("tel. ").append(ctx.getCompanyPhone());
+        }
         if (hasText(ctx.getCompanyEmail())) {
-            if (!contactLine.isEmpty()) contactLine.append("  /  ");
+            if (!contactLine.isEmpty()) {
+                contactLine.append("  /  ");
+            }
             contactLine.append(ctx.getCompanyEmail());
         }
         if (!contactLine.isEmpty()) {
@@ -273,18 +285,24 @@ public class OfferPdfService {
     // ═════════════════════════════════════════════════════════════════════════
 
     /**
-     * Single-row client bar with teal-tinted background.
-     * "Przygotowano dla: Jan Kowalski  /  tel. 555...  /  jan@wp.pl"
+     * Single-row client bar with teal-tinted background. "Przygotowano dla: Jan Kowalski  /  tel. 555...  /
+     * jan@wp.pl"
      */
     private void addClientBar(Document doc, OfferContext ctx) throws DocumentException {
         StringBuilder sb = new StringBuilder("Przygotowano dla:  ");
-        if (hasText(ctx.getClientName())) sb.append(ctx.getClientName());
+        if (hasText(ctx.getClientName())) {
+            sb.append(ctx.getClientName());
+        }
         if (hasText(ctx.getClientPhone())) {
-            if (sb.length() > 20) sb.append("   /   ");
+            if (sb.length() > 20) {
+                sb.append("   /   ");
+            }
             sb.append("tel. ").append(ctx.getClientPhone());
         }
         if (hasText(ctx.getClientEmail())) {
-            if (sb.length() > 20) sb.append("   /   ");
+            if (sb.length() > 20) {
+                sb.append("   /   ");
+            }
             sb.append(ctx.getClientEmail());
         }
 
@@ -327,18 +345,30 @@ public class OfferPdfService {
 
         // Build "Materiały i wykończenie" from fronts + countertop
         List<String> matParts = new ArrayList<>();
-        if (hasText(ctx.getFrontDescription())) matParts.add("Fronty: " + ctx.getFrontDescription());
-        if (hasText(ctx.getCountertopDescription())) matParts.add("Blat: " + ctx.getCountertopDescription());
+        if (hasText(ctx.getFrontDescription())) {
+            matParts.add("Fronty: " + ctx.getFrontDescription());
+        }
+        if (hasText(ctx.getCountertopDescription())) {
+            matParts.add("Blat: " + ctx.getCountertopDescription());
+        }
         String materialsValue = matParts.isEmpty() ? null : String.join("\n", matParts);
 
         String hardwareValue = hasText(ctx.getHardwareDescription()) ? ctx.getHardwareDescription() : null;
 
         // Count actual tiles
         int count = 0;
-        if (cabinetCount != null) count++;
-        if (materialsValue != null) count++;
-        if (hardwareValue != null) count++;
-        if (count == 0) return;
+        if (cabinetCount != null) {
+            count++;
+        }
+        if (materialsValue != null) {
+            count++;
+        }
+        if (hardwareValue != null) {
+            count++;
+        }
+        if (count == 0) {
+            return;
+        }
 
         PdfPTable row = new PdfPTable(3);
         row.setWidthPercentage(100);
@@ -393,7 +423,7 @@ public class OfferPdfService {
     // ═════════════════════════════════════════════════════════════════════════
 
     private void addCabinetTable(Document doc, List<OfferCabinetItem> items,
-                                 boolean showPriceColumns) throws DocumentException {
+            boolean showPriceColumns) throws DocumentException {
         // Section label
         PdfPTable labelRow = new PdfPTable(2);
         labelRow.setWidthPercentage(100);
@@ -427,9 +457,9 @@ public class OfferPdfService {
         }
 
         // Aggregate identical items per zone
-        List<OfferCabinetItem> baseItems  = aggregateByName(items, "BASE");
+        List<OfferCabinetItem> baseItems = aggregateByName(items, "BASE");
         List<OfferCabinetItem> upperItems = aggregateByName(items, "UPPER");
-        List<OfferCabinetItem> fullItems  = aggregateByName(items, "FULL");
+        List<OfferCabinetItem> fullItems = aggregateByName(items, "FULL");
 
         int lp = 1;
         if (!baseItems.isEmpty()) {
@@ -449,15 +479,17 @@ public class OfferPdfService {
     }
 
     /**
-     * Aggregates identical cabinet items (by displayName) within a zone.
-     * Sums quantities and averages unitPrice for grouped items.
+     * Aggregates identical cabinet items (by displayName) within a zone. Sums quantities and averages unitPrice for
+     * grouped items.
      */
     private List<OfferCabinetItem> aggregateByName(List<OfferCabinetItem> all, String zone) {
         // Key: displayName → [totalQty, totalPrice]
         Map<String, int[]> qtyMap = new LinkedHashMap<>();
         Map<String, BigDecimal> priceMap = new LinkedHashMap<>();
         for (OfferCabinetItem item : all) {
-            if (!zone.equals(item.zone())) continue;
+            if (!zone.equals(item.zone())) {
+                continue;
+            }
             qtyMap.computeIfAbsent(item.displayName(), k -> new int[]{0})[0] += item.quantity();
             if (item.unitPrice() != null) {
                 priceMap.merge(item.displayName(), item.unitPrice(), BigDecimal::add);
@@ -588,7 +620,8 @@ public class OfferPdfService {
         rightCell.setPadding(12f);
 
         if (ctx.isShowCostDetails()) {
-            pricingLine(rightCell, "Materia\u0142y i komponenty:", fmtPrice(safeAdd(p.getBoardsTotal(), p.getComponentsTotal())), false);
+            pricingLine(rightCell, "Materia\u0142y i komponenty:",
+                    fmtPrice(safeAdd(p.getBoardsTotal(), p.getComponentsTotal())), false);
             pricingLine(rightCell, "Monta\u017c i prace:", fmtPrice(p.getJobsTotal()), false);
             pricingDivider(rightCell);
             pricingLine(rightCell, "Suma netto:", fmtPrice(p.getSubtotal()), true);
@@ -654,13 +687,19 @@ public class OfferPdfService {
         thinLine(doc);
 
         StringBuilder sb = new StringBuilder();
-        if (hasText(ctx.getCompanyName())) sb.append(ctx.getCompanyName());
+        if (hasText(ctx.getCompanyName())) {
+            sb.append(ctx.getCompanyName());
+        }
         if (hasText(ctx.getCompanyPhone())) {
-            if (!sb.isEmpty()) sb.append("  /  ");
+            if (!sb.isEmpty()) {
+                sb.append("  /  ");
+            }
             sb.append("tel. ").append(ctx.getCompanyPhone());
         }
         if (hasText(ctx.getCompanyEmail())) {
-            if (!sb.isEmpty()) sb.append("  /  ");
+            if (!sb.isEmpty()) {
+                sb.append("  /  ");
+            }
             sb.append(ctx.getCompanyEmail());
         }
         if (!sb.isEmpty()) {
@@ -676,18 +715,23 @@ public class OfferPdfService {
 
     private void pricingLine(PdfPCell container, String label, String value, boolean bold) {
         PdfPTable row = new PdfPTable(2);
-        try { row.setWidths(new float[]{1.4f, 1f}); } catch (DocumentException ignored) {}
+        try {
+            row.setWidths(new float[]{1.4f, 1f});
+        } catch (DocumentException ignored) {
+        }
         row.setWidthPercentage(100);
 
         Font lf = bold ? f(9, Font.BOLD, C_BLACK) : f(8.5f, Font.NORMAL, C_DARK);
         Font vf = bold ? f(10, Font.BOLD, C_BLACK) : f(9, Font.NORMAL, C_BLACK);
 
         PdfPCell lc = new PdfPCell(new Phrase(label, lf));
-        lc.setBorder(Rectangle.NO_BORDER); lc.setPadding(2f);
+        lc.setBorder(Rectangle.NO_BORDER);
+        lc.setPadding(2f);
         row.addCell(lc);
 
         PdfPCell vc = new PdfPCell(new Phrase(value, vf));
-        vc.setBorder(Rectangle.NO_BORDER); vc.setPadding(2f);
+        vc.setBorder(Rectangle.NO_BORDER);
+        vc.setPadding(2f);
         vc.setHorizontalAlignment(Element.ALIGN_RIGHT);
         row.addCell(vc);
 
@@ -721,9 +765,9 @@ public class OfferPdfService {
     // ═════════════════════════════════════════════════════════════════════════
 
     private String buildCabinetCountLine(List<OfferCabinetItem> items) {
-        long base  = items.stream().filter(i -> "BASE".equals(i.zone())).count();
+        long base = items.stream().filter(i -> "BASE".equals(i.zone())).count();
         long upper = items.stream().filter(i -> "UPPER".equals(i.zone())).count();
-        long full  = items.stream().filter(i -> "FULL".equals(i.zone())).count();
+        long full = items.stream().filter(i -> "FULL".equals(i.zone())).count();
         long total = items.size();
 
         StringBuilder sb = new StringBuilder(String.valueOf(total));
@@ -735,12 +779,16 @@ public class OfferPdfService {
                 first = false;
             }
             if (upper > 0) {
-                if (!first) sb.append(", ");
+                if (!first) {
+                    sb.append(", ");
+                }
                 sb.append(upper).append(" g\u00f3rn").append(upper == 1 ? "a" : (upper < 5 ? "e" : "ych"));
                 first = false;
             }
             if (full > 0) {
-                if (!first) sb.append(", ");
+                if (!first) {
+                    sb.append(", ");
+                }
                 sb.append(full).append(" s\u0142up").append(full == 1 ? "ek" : (full < 5 ? "ki" : "k\u00f3w"));
             }
             sb.append(")");
@@ -794,7 +842,9 @@ public class OfferPdfService {
     // ─── Formatting ──────────────────────────────────────────────────────────
 
     private String fmtPrice(BigDecimal v) {
-        if (v == null) return "0,00 z\u0142";
+        if (v == null) {
+            return "0,00 z\u0142";
+        }
         String raw = String.format("%,.2f", v);
         return raw.replace(",", "X").replace(".", ",").replace("X", ".") + "\u00a0z\u0142";
     }
@@ -811,8 +861,13 @@ public class OfferPdfService {
         return v != null && v.compareTo(BigDecimal.ZERO) > 0;
     }
 
-    private boolean hasText(String s) { return s != null && !s.isBlank(); }
-    private String orDash(String s) { return hasText(s) ? s : "\u2014"; }
+    private boolean hasText(String s) {
+        return s != null && !s.isBlank();
+    }
+
+    private String orDash(String s) {
+        return hasText(s) ? s : "\u2014";
+    }
 
     private boolean hasClientData(OfferContext ctx) {
         return hasText(ctx.getClientName()) || hasText(ctx.getClientPhone()) || hasText(ctx.getClientEmail());

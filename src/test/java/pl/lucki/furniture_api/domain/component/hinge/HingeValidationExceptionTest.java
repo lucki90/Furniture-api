@@ -75,7 +75,9 @@ class HingeValidationExceptionTest {
 
             // when
             HingeValidationException ex = assertThrows(HingeValidationException.class,
-                    () -> { throw new HingeValidationException(message); });
+                    () -> {
+                        throw new HingeValidationException(message);
+                    });
 
             // then
             assertThat(ex.getCode()).isEqualTo("ex.validation.failed");

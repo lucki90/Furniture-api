@@ -29,20 +29,20 @@ import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 public class FridgeTwoDoorsStrategy implements FrontCalcInterface {
 
     /**
-     * Gap between the top wreath and the upper front panel (3mm = SPACE_BETWEEN_WREATH_AND_FRONT).
-     * From documentation: "obniżenie frontu górnego względem korpusu".
+     * Gap between the top wreath and the upper front panel (3mm = SPACE_BETWEEN_WREATH_AND_FRONT). From documentation:
+     * "obniżenie frontu górnego względem korpusu".
      */
     private static final int FRIDGE_TOP_OFFSET_MM = 3;
 
     /**
-     * Gap between the bottom wreath and the lower front panel (3mm = SPACE_BETWEEN_WREATH_AND_FRONT).
-     * Symmetric to FRIDGE_TOP_OFFSET_MM.
+     * Gap between the bottom wreath and the lower front panel (3mm = SPACE_BETWEEN_WREATH_AND_FRONT). Symmetric to
+     * FRIDGE_TOP_OFFSET_MM.
      */
     private static final int FRIDGE_BOTTOM_OFFSET_MM = 3;
 
     /**
-     * Gap between the upper and lower front panels (4mm = HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS).
-     * From documentation: "odstęp pomiędzy frontami".
+     * Gap between the upper and lower front panels (4mm = HORIZONTALLY_SPACE_BETWEEN_TWO_FRONTS). From documentation:
+     * "odstęp pomiędzy frontami".
      */
     private static final int FRIDGE_FRONT_GAP_MM = 4;
 
@@ -81,7 +81,8 @@ public class FridgeTwoDoorsStrategy implements FrontCalcInterface {
             throw new BoardServiceException(
                     "ex.validation.failed",
                     "Calculated upper front board height is not positive (" + upperBoardH + "mm). "
-                            + "Lower front nominal height (" + lowerFrontNominal + "mm) is too large for cabinet height ("
+                            + "Lower front nominal height (" + lowerFrontNominal
+                            + "mm) is too large for cabinet height ("
                             + req.getHeight() + "mm).");
         }
 

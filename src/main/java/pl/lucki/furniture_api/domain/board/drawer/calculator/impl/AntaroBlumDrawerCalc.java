@@ -19,9 +19,8 @@ import pl.lucki.furniture_api.infrastructure.service.config.DomainConfigService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 /**
- * Calculator for Antaro Blum / Tandembox drawer system. This system uses thin boards (16mm by default,
- * configurable via {@link pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings}) and specific
- * component sizing.
+ * Calculator for Antaro Blum / Tandembox drawer system. This system uses thin boards (16mm by default, configurable via
+ * {@link pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings}) and specific component sizing.
  *
  * <p>Uses drawer system configuration from database via {@link DomainConfigService}.</p>
  */
@@ -149,8 +148,8 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     }
 
     /**
-     * Calculates boards for a single Antaro/Tandembox drawer with a known front height.
-     * Used by {@code OvenTrayCalculator} for the oven low drawer (szuflada niska).
+     * Calculates boards for a single Antaro/Tandembox drawer with a known front height. Used by
+     * {@code OvenTrayCalculator} for the oven low drawer (szuflada niska).
      *
      * <p>Adds: BASE_DRAWER_NAME (dno) and BACK_DRAWER_NAME (tył) — the two internal boards
      * of the Antaro system. The decorative front and slide component are handled externally.</p>

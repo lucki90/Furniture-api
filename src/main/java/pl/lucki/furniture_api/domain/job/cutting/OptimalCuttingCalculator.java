@@ -55,12 +55,12 @@ public class OptimalCuttingCalculator {
      * Calculates cutting jobs and waste components for the given board set.
      *
      * <p>Waste filtering: only materials enabled in {@code settings.wasteFilter()} produce a
-     * {@link SheetWasteDto} entry. Cutting jobs are always generated regardless of waste settings
-     * (the supplier always performs the cuts).</p>
+     * {@link SheetWasteDto} entry. Cutting jobs are always generated regardless of waste settings (the supplier always
+     * performs the cuts).</p>
      *
      * <p>Grain continuity: when {@code settings.grainContinuityEnabled()} is true, boards whose
-     * {@link BoardNameEnum#isGrainDirectionSensitive()} returns true are placed without rotation,
-     * preserving the visual grain direction across all sheets.</p>
+     * {@link BoardNameEnum#isGrainDirectionSensitive()} returns true are placed without rotation, preserving the visual
+     * grain direction across all sheets.</p>
      *
      * @param boardSet set of boards to cut
      * @param settings user-configured cutting settings
@@ -182,9 +182,8 @@ public class OptimalCuttingCalculator {
     }
 
     /**
-     * Builds rectangle list sorted by area (descending).
-     * When {@code grainContinuityEnabled} is true, grain-sensitive boards receive
-     * {@code canRotate=false} so their orientation is preserved during bin-packing.
+     * Builds rectangle list sorted by area (descending). When {@code grainContinuityEnabled} is true, grain-sensitive
+     * boards receive {@code canRotate=false} so their orientation is preserved during bin-packing.
      */
     private List<Rectangle> buildRectanglesSortedByArea(List<BoardDto> boards, boolean grainContinuityEnabled) {
         // Sort by area descending, then by max side descending for tie-breaking
@@ -202,8 +201,8 @@ public class OptimalCuttingCalculator {
     }
 
     /**
-     * Returns true when the board's grain direction must be preserved
-     * (i.e. it should not be rotated during cutting optimisation).
+     * Returns true when the board's grain direction must be preserved (i.e. it should not be rotated during cutting
+     * optimisation).
      */
     private boolean isGrainSensitive(BoardDto board) {
         if (board.getBoardName() == null) {

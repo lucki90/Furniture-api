@@ -232,7 +232,8 @@ class CabinetPositionCalculatorTest {
                     () -> calculator.validateWorkspaceGap(List.of(upper), 858));
 
             assertThat(exception.getCode()).isEqualTo("ex.workspace.gap.too.small");
-            assertEquals("Szafka wisząca 'upper-1': minimalna odległość od blatu wynosi 450mm, aktualna: 142mm", exception.getLogMessage());
+            assertEquals("Szafka wisząca 'upper-1': minimalna odległość od blatu wynosi 450mm, aktualna: 142mm",
+                    exception.getLogMessage());
         }
 
         @Test

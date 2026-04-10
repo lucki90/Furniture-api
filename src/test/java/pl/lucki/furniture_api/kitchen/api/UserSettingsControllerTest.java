@@ -42,7 +42,9 @@ class UserSettingsControllerTest {
 
     private UserSettingsResponse defaultResponse;
 
-    /** Returns a builder pre-filled with all required fields (including new material defaults). */
+    /**
+     * Returns a builder pre-filled with all required fields (including new material defaults).
+     */
     private UpdateUserSettingsRequest.UpdateUserSettingsRequestBuilder fullValidRequestBuilder() {
         return UpdateUserSettingsRequest.builder()
                 .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
@@ -388,13 +390,15 @@ class UserSettingsControllerTest {
             // given
             UpdateUserSettingsRequest request = fullValidRequestBuilder()
                     .defaultBoxMaterial("MDF").defaultBoxBoardThickness(22).defaultBoxColor("OAK_NATURAL")
-                    .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18).defaultFrontColor("ANTHRACITE")
+                    .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18)
+                    .defaultFrontColor("ANTHRACITE")
                     .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(
                     UserSettingsResponse.builder()
                             .defaultBoxMaterial("MDF").defaultBoxBoardThickness(22).defaultBoxColor("OAK_NATURAL")
-                            .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18).defaultFrontColor("ANTHRACITE")
+                            .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18)
+                            .defaultFrontColor("ANTHRACITE")
                             .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
                             .build());
 

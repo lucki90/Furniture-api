@@ -43,8 +43,8 @@ public class MaterialService {
     }
 
     /**
-     * Returns the density for a given material code. Density is a physical property of the material,
-     * stored in the material table (not board_variant). Falls back to default density (0.7) if not found.
+     * Returns the density for a given material code. Density is a physical property of the material, stored in the
+     * material table (not board_variant). Falls back to default density (0.7) if not found.
      */
     public BigDecimal getBoardVariantDensity(String materialCode) {
         MaterialDto material = materialCache.get(materialCode);

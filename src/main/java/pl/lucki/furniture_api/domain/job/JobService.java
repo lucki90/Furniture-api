@@ -22,9 +22,9 @@ import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingSettings;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
-import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.job.edgebanding.EdgeBandingDto;
 import pl.lucki.furniture_api.domain.job.edgebanding.EdgeBandingTypeEnum;
+import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;
 import pl.lucki.furniture_api.domain.job.milling.MillingTypeEnum;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
@@ -55,12 +55,13 @@ public class JobService {
      */
     public Set<JobDto> getAllJobs(CabinetRequest cabinetRequest, List<JobDto> jobList, Set<BoardDto> boardSet,
             Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {
-        return getAllJobs(cabinetRequest, jobList, boardSet, componentSet, priceCatalogFacade, CuttingSettings.ALL_ENABLED);
+        return getAllJobs(cabinetRequest, jobList, boardSet, componentSet, priceCatalogFacade,
+                CuttingSettings.ALL_ENABLED);
     }
 
     /**
-     * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment.
-     * Accepts {@link CuttingSettings} to control waste filtering and grain-continuity behaviour.
+     * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment. Accepts
+     * {@link CuttingSettings} to control waste filtering and grain-continuity behaviour.
      */
     public Set<JobDto> getAllJobs(CabinetRequest cabinetRequest, List<JobDto> jobList, Set<BoardDto> boardSet,
             Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade, CuttingSettings cuttingSettings) {
@@ -154,7 +155,8 @@ public class JobService {
 
         // Sum total veneer length across all boards (in mm)
         long totalVeneerLengthMm = boardSet.stream()
-                .mapToLong(b -> (long) b.getQuantity() * ((long) b.getVeneerX() * b.getSideX() + (long) b.getVeneerY() * b.getSideY()))
+                .mapToLong(b -> (long) b.getQuantity() * ((long) b.getVeneerX() * b.getSideX()
+                        + (long) b.getVeneerY() * b.getSideY()))
                 .sum();
 
         if (totalVeneerLengthMm > 0) {

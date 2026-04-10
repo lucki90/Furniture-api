@@ -187,10 +187,9 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
     /**
      * Calculates fridge fronts for a FRIDGE_BUILT_IN segment.
      * <p>
-     * Uses the segment height as the effective cabinet height, so FridgeTwoDoorsStrategy
-     * and OneInternalFrontCalcStrategy calculate front dimensions for the fridge section only
-     * (not the full cabinet height which includes upper sections).
-     * The lowerFrontHeightMm is copied from the original cabinet request.
+     * Uses the segment height as the effective cabinet height, so FridgeTwoDoorsStrategy and
+     * OneInternalFrontCalcStrategy calculate front dimensions for the fridge section only (not the full cabinet height
+     * which includes upper sections). The lowerFrontHeightMm is copied from the original cabinet request.
      * </p>
      */
     private void calculateFridgeSegmentFront(BoardCalculationContext context, SegmentRequest segment) {

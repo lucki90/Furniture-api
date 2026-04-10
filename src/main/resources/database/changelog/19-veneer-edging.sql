@@ -4,8 +4,8 @@
 
 -- ==================== PRICE ENTRY ====================
 INSERT INTO price_entry (id, unit, currency, current_price)
-VALUES
-    (67, 'm', 'PLN', 3.50);   -- EDGE_BANDING (oklejanie krawędzi) — cena za metr bieżący
+VALUES (67, 'm', 'PLN', 3.50);
+-- EDGE_BANDING (oklejanie krawędzi) — cena za metr bieżący
 
 -- ==================== JOB (KATEGORIA) ====================
 INSERT INTO job (id, code, category, translation_key)
@@ -20,12 +20,12 @@ VALUES
 
 -- ==================== TRANSLATIONS ====================
 INSERT INTO translation (translation_key, lang, value)
-VALUES ('JOB_CATEGORY.EDGE_BANDING',       'PL', 'Oklejanie krawędzi'),
-       ('JOB_CATEGORY.EDGE_BANDING',       'EN', 'Edge banding'),
-       ('EDGE_BANDING_TYPE.EDGE_BANDING',  'PL', 'Oklejanie krawędzi'),
-       ('EDGE_BANDING_TYPE.EDGE_BANDING',  'EN', 'Edge banding');
+VALUES ('JOB_CATEGORY.EDGE_BANDING', 'PL', 'Oklejanie krawędzi'),
+       ('JOB_CATEGORY.EDGE_BANDING', 'EN', 'Edge banding'),
+       ('EDGE_BANDING_TYPE.EDGE_BANDING', 'PL', 'Oklejanie krawędzi'),
+       ('EDGE_BANDING_TYPE.EDGE_BANDING', 'EN', 'Edge banding');
 
 -- ==================== SEQUENCE UPDATES ====================
 SELECT setval('price_entry_id_seq', (SELECT MAX(id) FROM price_entry));
-SELECT setval('job_id_seq',         (SELECT MAX(id) FROM job));
+SELECT setval('job_id_seq', (SELECT MAX(id) FROM job));
 SELECT setval('job_variant_id_seq', (SELECT MAX(id) FROM job_variant));

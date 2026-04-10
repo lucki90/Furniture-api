@@ -23,14 +23,13 @@ public class EnclosureConfig {
     private EnclosureType type;
 
     /**
-     * Czy generować podporę blendy (tylko dla PARALLEL_FILLER_STRIP).
-     * Ignorowane dla innych typów.
+     * Czy generować podporę blendy (tylko dla PARALLEL_FILLER_STRIP). Ignorowane dla innych typów.
      */
     private boolean supportPlate;
 
     /**
-     * Nadpisanie szerokości blendy równoległej w mm (tylko dla PARALLEL_FILLER_STRIP).
-     * Jeśli null — używa globalnego ustawienia fillerWidthMm z UserSettings.
+     * Nadpisanie szerokości blendy równoległej w mm (tylko dla PARALLEL_FILLER_STRIP). Jeśli null — używa globalnego
+     * ustawienia fillerWidthMm z UserSettings.
      */
     @Min(value = 20, message = "Filler width override must be at least 20mm if set")
     @Max(value = 200, message = "Filler width override must be at most 200mm")

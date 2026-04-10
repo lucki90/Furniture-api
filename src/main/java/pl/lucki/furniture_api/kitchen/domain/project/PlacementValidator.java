@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
@@ -146,10 +146,10 @@ public class PlacementValidator {
     }
 
     /**
-     * Waliduje minimalną przestrzeń roboczą między blatem a szafkami wiszącymi (min. 450mm).
-     * Wywołać po obliczeniu positionY dla wszystkich szafek.
+     * Waliduje minimalną przestrzeń roboczą między blatem a szafkami wiszącymi (min. 450mm). Wywołać po obliczeniu
+     * positionY dla wszystkich szafek.
      *
-     * @param cabinets        lista szafek z obliczonymi positionY
+     * @param cabinets         lista szafek z obliczonymi positionY
      * @param countertopHeight wysokość blatu od podłogi (cokół + maks. korpus + blat) w mm
      * @throws KitchenServiceValidationException jeśli odstęp < 450mm
      */
@@ -183,8 +183,8 @@ public class PlacementValidator {
      * Sprawdza czy dwie szafki się nakładają (AABB collision detection).
      *
      * <p>Szafki wiszące (UPPER_*) i dolne/słupki (BOTTOM/FULL) montowane są na różnych
-     * głębokościach ściany — nigdy fizycznie nie kolidują, nawet jeśli mają ten sam X i Y.
-     * Dlatego para szafka wisząca + szafka dolna/słupek zawsze zwraca false.</p>
+     * głębokościach ściany — nigdy fizycznie nie kolidują, nawet jeśli mają ten sam X i Y. Dlatego para szafka wisząca
+     * + szafka dolna/słupek zawsze zwraca false.</p>
      */
     private boolean doOverlap(ProjectCabinetRequest cab1, ProjectCabinetRequest cab2) {
         // Szafka wisząca i dolna/słupek nigdy nie kolidują (różne głębokości montażu).

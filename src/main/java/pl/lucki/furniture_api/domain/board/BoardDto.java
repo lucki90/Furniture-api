@@ -2,12 +2,12 @@ package pl.lucki.furniture_api.domain.board;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.Map;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
-import java.util.Map;
 
 /**
  * Data Transfer Object representing a board (piece of material) in furniture manufacturing.

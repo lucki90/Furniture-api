@@ -104,24 +104,23 @@ public class SheetConfigProvider {
     }
 
     /**
-     * Returns the maximum sheet width for the given size mode.
-     * FULL and QUARTER keep full width; HALF uses half width.
+     * Returns the maximum sheet width for the given size mode. FULL and QUARTER keep full width; HALF uses half width.
      */
     public int getMaxSheetWidth(WasteSheetSizeMode mode) {
         return (mode == WasteSheetSizeMode.FULL) ? maxSheetWidth : halfSheetWidth;
     }
 
     /**
-     * Returns the maximum sheet length for the given size mode.
-     * FULL and HALF keep full length; QUARTER uses half length.
+     * Returns the maximum sheet length for the given size mode. FULL and HALF keep full length; QUARTER uses half
+     * length.
      */
     public int getMaxSheetLength(WasteSheetSizeMode mode) {
         return (mode == WasteSheetSizeMode.QUARTER) ? halfSheetLength : maxSheetLength;
     }
 
     /**
-     * Returns the available sheet sizes for the given size mode.
-     * The calculator uses these to find the smallest sheet that fits each group.
+     * Returns the available sheet sizes for the given size mode. The calculator uses these to find the smallest sheet
+     * that fits each group.
      */
     public int[][] getAvailableSheetSizes(WasteSheetSizeMode mode) {
         return switch (mode) {

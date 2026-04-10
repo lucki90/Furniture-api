@@ -11,8 +11,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
- * Serwis obliczający pozycję Y szafek kuchennych na podstawie trybu pozycjonowania
- * i globalnych ustawień projektu (cokół, blat, blenda górna).
+ * Serwis obliczający pozycję Y szafek kuchennych na podstawie trybu pozycjonowania i globalnych ustawień projektu
+ * (cokół, blat, blenda górna).
  */
 @Service
 @Slf4j
@@ -21,12 +21,12 @@ public class CabinetPositionCalculator {
     /**
      * Oblicza positionY dla szafki na podstawie jej typu i ustawień projektu.
      *
-     * @param cabinet                 szafka do obliczenia pozycji
-     * @param wallHeightMm            wysokość ściany w mm
-     * @param plinthHeightMm          wysokość cokołu w mm
-     * @param countertopThicknessMm   grubość blatu w mm
-     * @param upperFillerHeightMm     wysokość blendy górnej w mm
-     * @param maxBaseCorpusHeightMm   maksymalna wysokość korpusu dolnych szafek (do obliczenia blatu)
+     * @param cabinet               szafka do obliczenia pozycji
+     * @param wallHeightMm          wysokość ściany w mm
+     * @param plinthHeightMm        wysokość cokołu w mm
+     * @param countertopThicknessMm grubość blatu w mm
+     * @param upperFillerHeightMm   wysokość blendy górnej w mm
+     * @param maxBaseCorpusHeightMm maksymalna wysokość korpusu dolnych szafek (do obliczenia blatu)
      * @return obliczona pozycja Y (od podłogi) w mm
      */
     public int calculatePositionY(
@@ -72,8 +72,7 @@ public class CabinetPositionCalculator {
     }
 
     /**
-     * Oblicza maksymalną wysokość korpusu spośród szafek dolnych.
-     * Potrzebne do wyznaczenia wysokości blatu.
+     * Oblicza maksymalną wysokość korpusu spośród szafek dolnych. Potrzebne do wyznaczenia wysokości blatu.
      *
      * @param cabinets lista szafek w projekcie
      * @return maksymalna wysokość korpusu, lub 720mm jako wartość domyślna
@@ -91,10 +90,10 @@ public class CabinetPositionCalculator {
     }
 
     /**
-     * Waliduje minimalną przestrzeń roboczą między blatem a szafkami wiszącymi (min. 450mm).
-     * Dotyczy tylko szafek w trybie RELATIVE_TO_COUNTERTOP.
+     * Waliduje minimalną przestrzeń roboczą między blatem a szafkami wiszącymi (min. 450mm). Dotyczy tylko szafek w
+     * trybie RELATIVE_TO_COUNTERTOP.
      *
-     * @param cabinets        lista szafek (z obliczonymi positionY)
+     * @param cabinets         lista szafek (z obliczonymi positionY)
      * @param countertopHeight wysokość blatu od podłogi w mm
      * @throws KitchenServiceValidationException jeśli odstęp < 450mm
      */

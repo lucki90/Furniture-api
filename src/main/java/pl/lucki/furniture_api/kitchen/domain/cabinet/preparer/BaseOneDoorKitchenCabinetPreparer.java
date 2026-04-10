@@ -5,8 +5,8 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 
 /**
- * Preparer for BASE_ONE_DOOR kitchen cabinet.
- * User provides corpus height directly (plinth and countertop added by the service).
+ * Preparer for BASE_ONE_DOOR kitchen cabinet. User provides corpus height directly (plinth and countertop added by the
+ * service).
  */
 @Service
 public class BaseOneDoorKitchenCabinetPreparer extends AbstractKitchenCabinetPreparer {

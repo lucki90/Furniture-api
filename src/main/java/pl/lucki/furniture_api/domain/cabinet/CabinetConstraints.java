@@ -1,8 +1,8 @@
 package pl.lucki.furniture_api.domain.cabinet;
 
 /**
- * Stałe domenowe definiujące dopuszczalne zakresy wymiarów i ilości dla szafek.
- * Używane w adnotacjach walidacji (@Min/@Max) w DTO oraz w walidatorach domenowych.
+ * Stałe domenowe definiujące dopuszczalne zakresy wymiarów i ilości dla szafek. Używane w adnotacjach walidacji
+ * (@Min/@Max) w DTO oraz w walidatorach domenowych.
  */
 public final class CabinetConstraints {
 
@@ -55,5 +55,6 @@ public final class CabinetConstraints {
     public static final int UPPER_FILLER_HEIGHT_DEFAULT = 100;
     public static final int MIN_WORKSPACE_GAP_MM = 450;
 
-    private CabinetConstraints() {}
+    private CabinetConstraints() {
+    }
 }

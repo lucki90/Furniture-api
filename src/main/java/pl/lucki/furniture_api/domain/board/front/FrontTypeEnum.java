@@ -64,42 +64,40 @@ public enum FrontTypeEnum {
     DRAWER(DrawerFrontAndBoardsStrategyChooser::new),
 
     /**
-     * Sink cabinet with apron + single door. The apron (false front) sits above the door.
-     * Use when sinkApronEnabled=true and sinkFrontType=ONE_DOOR.
+     * Sink cabinet with apron + single door. The apron (false front) sits above the door. Use when
+     * sinkApronEnabled=true and sinkFrontType=ONE_DOOR.
      */
     SINK_ONE_DOOR(SinkOneDoorFrontStrategy::new),
 
     /**
-     * Sink cabinet with apron + two doors. The apron spans the full width above both doors.
-     * Use when sinkApronEnabled=true and sinkFrontType=TWO_DOORS.
+     * Sink cabinet with apron + two doors. The apron spans the full width above both doors. Use when
+     * sinkApronEnabled=true and sinkFrontType=TWO_DOORS.
      */
     SINK_TWO_DOORS(SinkTwoDoorsStrategy::new),
 
     /**
-     * Sink cabinet with apron + drawer front. The apron sits above the drawer front.
-     * Use when sinkApronEnabled=true and sinkFrontType=DRAWER.
+     * Sink cabinet with apron + drawer front. The apron sits above the drawer front. Use when sinkApronEnabled=true and
+     * sinkFrontType=DRAWER.
      */
     SINK_DRAWER(SinkDrawerFrontStrategy::new),
 
     /**
-     * L-shaped corner cabinet (Type A) with bifold (harmonijka) door on one arm.
-     * Creates 2 front panels, each = singleFrontWidth / 2.
-     * Use when cornerOpeningType=BIFOLD.
+     * L-shaped corner cabinet (Type A) with bifold (harmonijka) door on one arm. Creates 2 front panels, each =
+     * singleFrontWidth / 2. Use when cornerOpeningType=BIFOLD.
      */
     CORNER_BIFOLD(CornerBifoldFrontCalcStrategy::new),
 
     /**
-     * Rectangular/blind corner cabinet (Type B): active front (front uchylny) + blind panel (front ślepy).
-     * Active front width = frontUchylnyWidthMm; blind panel fills remaining width.
-     * Use for BLIND_CORNER, MAGIC_CORNER, LE_MANS mechanisms.
+     * Rectangular/blind corner cabinet (Type B): active front (front uchylny) + blind panel (front ślepy). Active front
+     * width = frontUchylnyWidthMm; blind panel fills remaining width. Use for BLIND_CORNER, MAGIC_CORNER, LE_MANS
+     * mechanisms.
      */
     CORNER_BLIND(CornerBlindPanelFrontCalcStrategy::new),
 
     /**
-     * Built-in refrigerator two-door front (BASE_FRIDGE with fridgeSectionType=TWO_DOORS).
-     * Upper front = fridge compartment (height calculated from total minus lower front minus gaps).
-     * Lower front = freezer compartment (height from lowerFrontHeightMm).
-     * Formula: upperH = cabinetH - lowerFrontH - 3 (gap) - 3 (top offset).
+     * Built-in refrigerator two-door front (BASE_FRIDGE with fridgeSectionType=TWO_DOORS). Upper front = fridge
+     * compartment (height calculated from total minus lower front minus gaps). Lower front = freezer compartment
+     * (height from lowerFrontHeightMm). Formula: upperH = cabinetH - lowerFrontH - 3 (gap) - 3 (top offset).
      */
     FRIDGE_TWO_DOORS(FridgeTwoDoorsStrategy::new);
 

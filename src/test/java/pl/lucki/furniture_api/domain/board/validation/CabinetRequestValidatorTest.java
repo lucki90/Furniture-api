@@ -148,7 +148,8 @@ class CabinetRequestValidatorTest {
                     () -> validator.validate(req));
 
             assertEquals("ex.validation.failed", exception.getCode());
-            assertEquals("Validation failed: Height must be at least 100 mm (was " + height + ")", exception.getLogMessage());
+            assertEquals("Validation failed: Height must be at least 100 mm (was " + height + ")",
+                    exception.getLogMessage());
         }
 
         @Test
@@ -326,7 +327,8 @@ class CabinetRequestValidatorTest {
                     () -> validator.validate(req));
 
             assertEquals("ex.validation.failed", exception.getCode());
-            assertEquals("Validation failed: Drawer quantity has to be at least 1 when front type is DRAWER", exception.getLogMessage());
+            assertEquals("Validation failed: Drawer quantity has to be at least 1 when front type is DRAWER",
+                    exception.getLogMessage());
         }
 
         @Test
@@ -422,7 +424,9 @@ class CabinetRequestValidatorTest {
                     () -> validator.validate(req));
 
             assertEquals("ex.validation.failed", exception.getCode());
-            assertEquals("Validation failed: CabinetType is required; FrontType is required; Height must be at least 100 mm (was 50)", exception.getLogMessage());
+            assertEquals(
+                    "Validation failed: CabinetType is required; FrontType is required; Height must be at least 100 mm (was 50)",
+                    exception.getLogMessage());
         }
     }
 }

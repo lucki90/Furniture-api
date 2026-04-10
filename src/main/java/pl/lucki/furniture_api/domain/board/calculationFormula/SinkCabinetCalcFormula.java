@@ -24,8 +24,8 @@ public class SinkCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
     private static final int SINK_HDF_HEIGHT_MM = 100;
 
     /**
-     * Returns a fixed 100mm height for the HDF back panel.
-     * This leaves the upper portion of the cabinet open for plumbing.
+     * Returns a fixed 100mm height for the HDF back panel. This leaves the upper portion of the cabinet open for
+     * plumbing.
      *
      * @param request the cabinet request (not used — height is constant)
      * @return 100 mm

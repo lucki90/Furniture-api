@@ -20,7 +20,9 @@ public enum VeneerEdge {
     TOP,
     BOTTOM;
 
-    /** Returns the Polish label for this edge (used in BOM and Excel). */
+    /**
+     * Returns the Polish label for this edge (used in BOM and Excel).
+     */
     public String toPolishLabel() {
         return switch (this) {
             case FRONT -> "przód";

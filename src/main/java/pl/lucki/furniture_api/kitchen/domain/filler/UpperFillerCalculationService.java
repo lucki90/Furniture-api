@@ -22,19 +22,25 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 @Service
 public class UpperFillerCalculationService {
 
-    /** Maksymalna długość segmentu blendy górnej (mm) — limit standardowej płyty. */
+    /**
+     * Maksymalna długość segmentu blendy górnej (mm) — limit standardowej płyty.
+     */
     public static final int MAX_SEGMENT_LENGTH_MM = 2800;
 
-    /** Cena za m² płyty 18 mm (placeholder, docelowo z PriceCatalogFacade). */
+    /**
+     * Cena za m² płyty 18 mm (placeholder, docelowo z PriceCatalogFacade).
+     */
     private static final BigDecimal PRICE_PER_M2 = BigDecimal.valueOf(80.0);
 
-    /** Cena cięcia za metr krawędzi (placeholder). */
+    /**
+     * Cena cięcia za metr krawędzi (placeholder).
+     */
     private static final BigDecimal PRICE_PER_M_CUTTING = BigDecimal.valueOf(2.0);
 
     /**
      * Oblicza blendę górną dla ściany.
      *
-     * @param cabinets           wszystkie szafki na ścianie
+     * @param cabinets            wszystkie szafki na ścianie
      * @param upperFillerHeightMm wysokość blendy górnej (mm); 0 = brak blendy
      * @return wynik kalkulacji (disabled gdy brak szafek wiszących lub wysokość = 0)
      */
@@ -58,9 +64,9 @@ public class UpperFillerCalculationService {
             return disabledResponse();
         }
 
-        int startX     = topCabinets.get(0).getPositionX();
+        int startX = topCabinets.get(0).getPositionX();
         ProjectCabinetRequest lastCab = topCabinets.get(topCabinets.size() - 1);
-        int endX       = lastCab.getPositionX() + lastCab.getWidth();
+        int endX = lastCab.getPositionX() + lastCab.getWidth();
         int totalLength = endX - startX;
 
         List<UpperFillerSegmentDto> segments = splitIntoSegments(startX, totalLength, upperFillerHeightMm);
@@ -89,12 +95,12 @@ public class UpperFillerCalculationService {
             int startX, int totalLength, int heightMm) {
 
         List<UpperFillerSegmentDto> result = new ArrayList<>();
-        int currentX  = startX;
+        int currentX = startX;
         int remaining = totalLength;
-        int index     = 0;
+        int index = 0;
 
         while (remaining > 0) {
-            int segLen     = Math.min(remaining, MAX_SEGMENT_LENGTH_MM);
+            int segLen = Math.min(remaining, MAX_SEGMENT_LENGTH_MM);
             BigDecimal mat = calculateMaterialCost(segLen, heightMm);
             BigDecimal cut = calculateCuttingCost(segLen, heightMm);
 
@@ -109,7 +115,7 @@ public class UpperFillerCalculationService {
                     .totalCost(mat.add(cut))
                     .build());
 
-            currentX  += segLen;
+            currentX += segLen;
             remaining -= segLen;
             index++;
         }
@@ -117,14 +123,18 @@ public class UpperFillerCalculationService {
         return result;
     }
 
-    /** Koszt materiału = powierzchnia (m²) × cena za m². */
+    /**
+     * Koszt materiału = powierzchnia (m²) × cena za m².
+     */
     private BigDecimal calculateMaterialCost(int lengthMm, int heightMm) {
         BigDecimal areaM2 = BigDecimal.valueOf((long) lengthMm * heightMm)
                 .divide(BigDecimal.valueOf(1_000_000), 6, RoundingMode.HALF_UP);
         return areaM2.multiply(PRICE_PER_M2).setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Koszt cięcia = obwód (m) × cena za metr. */
+    /**
+     * Koszt cięcia = obwód (m) × cena za metr.
+     */
     private BigDecimal calculateCuttingCost(int lengthMm, int heightMm) {
         int perimeterMm = 2 * (lengthMm + heightMm);
         BigDecimal perimeterM = BigDecimal.valueOf(perimeterMm)

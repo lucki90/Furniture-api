@@ -82,7 +82,8 @@ public class OvenTrayCalculator implements StructurePartCalculator {
                     log.debug("OvenTrayCalculator: dodano szufladę niską {} frontH={}mm prowadnica={}mm",
                             drawerRequest.getDrawerModel(), frontH, slideLength);
                 } else {
-                    log.warn("OvenTrayCalculator: kalkulator szuflady nie jest AbstractDrawerCalc — pomijam płyty i prowadnicę");
+                    log.warn(
+                            "OvenTrayCalculator: kalkulator szuflady nie jest AbstractDrawerCalc — pomijam płyty i prowadnicę");
                 }
             } catch (Exception e) {
                 log.warn("OvenTrayCalculator: błąd kalkulacji szuflady niskiej: {}", e.getMessage());

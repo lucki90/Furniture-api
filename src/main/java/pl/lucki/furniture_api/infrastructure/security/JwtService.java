@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
 
 /**
- * Service for generating and validating JWT tokens (access + refresh).
- * Uses HMAC-SHA256 signing with a configurable secret key.
+ * Service for generating and validating JWT tokens (access + refresh). Uses HMAC-SHA256 signing with a configurable
+ * secret key.
  */
 @Service
 @Slf4j

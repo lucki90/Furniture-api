@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * JWT authentication filter — extracts Bearer token from Authorization header,
- * validates it, and populates SecurityContext with AuthenticatedUser.
+ * JWT authentication filter — extracts Bearer token from Authorization header, validates it, and populates
+ * SecurityContext with AuthenticatedUser.
  */
 @Component
 @RequiredArgsConstructor
@@ -30,8 +30,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+            HttpServletResponse response,
+            FilterChain filterChain) throws ServletException, IOException {
         String authHeader = request.getHeader(AUTHORIZATION_HEADER);
 
         if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {

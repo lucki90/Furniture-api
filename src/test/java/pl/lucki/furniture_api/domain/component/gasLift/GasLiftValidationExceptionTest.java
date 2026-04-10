@@ -75,7 +75,9 @@ class GasLiftValidationExceptionTest {
 
             // when
             GasLiftValidationException ex = assertThrows(GasLiftValidationException.class,
-                    () -> { throw new GasLiftValidationException(message); });
+                    () -> {
+                        throw new GasLiftValidationException(message);
+                    });
 
             // then
             assertThat(ex.getCode()).isEqualTo("ex.validation.failed");

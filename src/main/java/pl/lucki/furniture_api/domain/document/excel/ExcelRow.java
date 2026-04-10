@@ -7,9 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Domain model for Excel row with EasyExcel annotations.
- * Uses numeric index-based @ExcelProperty to decouple header text from the model.
- * Actual header labels are supplied dynamically by ExcelDocService (PL/EN via lang param).
+ * Domain model for Excel row with EasyExcel annotations. Uses numeric index-based @ExcelProperty to decouple header
+ * text from the model. Actual header labels are supplied dynamically by ExcelDocService (PL/EN via lang param).
  */
 @Data
 @Builder

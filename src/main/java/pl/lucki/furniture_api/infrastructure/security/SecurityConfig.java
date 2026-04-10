@@ -1,8 +1,8 @@
 package pl.lucki.furniture_api.infrastructure.security;
 
-import lombok.RequiredArgsConstructor;
 import java.util.Arrays;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -83,9 +83,9 @@ public class SecurityConfig {
     }
 
     /**
-     * CORS configuration at Spring Security level — must be here so preflight OPTIONS
-     * requests are handled BEFORE the security filter chain rejects them as unauthenticated.
-     * This replaces the WebMvcConfigurer-level CORS (which runs too late with Security enabled).
+     * CORS configuration at Spring Security level — must be here so preflight OPTIONS requests are handled BEFORE the
+     * security filter chain rejects them as unauthenticated. This replaces the WebMvcConfigurer-level CORS (which runs
+     * too late with Security enabled).
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {

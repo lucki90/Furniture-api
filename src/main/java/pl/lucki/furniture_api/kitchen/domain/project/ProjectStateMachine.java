@@ -6,14 +6,10 @@ import java.util.Set;
 /**
  * Maszyna stanow dla projektu kuchennego. Definiuje dozwolone przejscia miedzy statusami.
  * <p>
- * Dozwolone przejscia:
- * DRAFT              -> OFFER_SENT, CANCELLED
- * OFFER_SENT         -> ACCEPTED, DRAFT, CANCELLED
- * ACCEPTED           -> IN_PRODUCTION, CANCELLED
- * IN_PRODUCTION      -> IN_INSTALLATION, COMPLETED
- * IN_INSTALLATION    -> COMPLETED
- * COMPLETED          -> (brak — status terminalny)
- * CANCELLED          -> DRAFT (przywrocenie anulowanego projektu do edycji)
+ * Dozwolone przejscia: DRAFT              -> OFFER_SENT, CANCELLED OFFER_SENT         -> ACCEPTED, DRAFT, CANCELLED
+ * ACCEPTED           -> IN_PRODUCTION, CANCELLED IN_PRODUCTION      -> IN_INSTALLATION, COMPLETED IN_INSTALLATION    ->
+ * COMPLETED COMPLETED          -> (brak — status terminalny) CANCELLED          -> DRAFT (przywrocenie anulowanego
+ * projektu do edycji)
  */
 public final class ProjectStateMachine {
 

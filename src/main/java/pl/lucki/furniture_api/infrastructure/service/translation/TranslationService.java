@@ -121,8 +121,8 @@ public class TranslationService {
     }
 
     /**
-     * Upserts a translation entry: if the key+lang combination exists, updates the value;
-     * otherwise creates a new entry. Also updates the cache immediately.
+     * Upserts a translation entry: if the key+lang combination exists, updates the value; otherwise creates a new
+     * entry. Also updates the cache immediately.
      *
      * @param translationKey the translation key (e.g., "COLOR.RAL9016_BIALY")
      * @param lang           the language code (e.g., "PL", "EN")

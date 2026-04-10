@@ -59,7 +59,8 @@ public interface FrontCalcInterface {
 
         MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
         if (materialRequest == null) {
-            throw new BoardServiceException("ex.validation.failed", "MaterialRequest is required for front calculation");
+            throw new BoardServiceException("ex.validation.failed",
+                    "MaterialRequest is required for front calculation");
         }
         if (materialRequest.getFrontMaterial() == null) {
             throw new BoardServiceException("ex.validation.failed", "Front material is required");

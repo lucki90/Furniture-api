@@ -33,7 +33,9 @@ public class BaseFridgeKitchenCabinetValidator implements KitchenCabinetValidato
     private static final int LOWER_FRONT_MIN = 500;
     private static final int LOWER_FRONT_MAX = 900;
 
-    /** Minimum height left for the upper front (fridge compartment). */
+    /**
+     * Minimum height left for the upper front (fridge compartment).
+     */
     private static final int UPPER_FRONT_MIN = 100;
 
     @Override
@@ -77,7 +79,7 @@ public class BaseFridgeKitchenCabinetValidator implements KitchenCabinetValidato
             if (errors.isEmpty() && lowerFrontH >= height - UPPER_FRONT_MIN) {
                 errors.add(String.format(
                         "Front zamrażarki za wysoki — front lodówki musiałby mieć mniej niż %dmm. "
-                        + "Zmniejsz wysokość frontu zamrażarki lub zwiększ wysokość szafki.",
+                                + "Zmniejsz wysokość frontu zamrażarki lub zwiększ wysokość szafki.",
                         UPPER_FRONT_MIN));
             }
         }

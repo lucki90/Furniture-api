@@ -4,8 +4,8 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
 /**
- * Calculation formula for base cabinets where the bottom wreath spans the full external width
- * and the side panels rest ON TOP of it (instead of fitting between the sides as in Standard formula).
+ * Calculation formula for base cabinets where the bottom wreath spans the full external width and the side panels rest
+ * ON TOP of it (instead of fitting between the sides as in Standard formula).
  *
  * <p>Key differences from Standard formula:</p>
  * <ul>
@@ -28,8 +28,8 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 public class BottomWreathOnFloorCalcFormula extends StandardCabinetTypeCalcFormula {
 
     /**
-     * Sides are shorter by one board thickness because they rest ON the bottom wreath.
-     * Formula: (H - 2×VENEER) - T = super.sideHeight() - boardThickness
+     * Sides are shorter by one board thickness because they rest ON the bottom wreath. Formula: (H - 2×VENEER) - T =
+     * super.sideHeight() - boardThickness
      */
     @Override
     public int sideHeight(CabinetRequest request) {
@@ -48,8 +48,7 @@ public class BottomWreathOnFloorCalcFormula extends StandardCabinetTypeCalcFormu
     }
 
     /**
-     * Bottom wreath spans the full external width — only veneer deduction on both short ends.
-     * Formula: W - 2×VENEER
+     * Bottom wreath spans the full external width — only veneer deduction on both short ends. Formula: W - 2×VENEER
      */
     @Override
     public int bottomWreathWidth(CabinetRequest request) {

@@ -19,8 +19,8 @@ import org.mockito.quality.Strictness;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
-import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
 
 @ExtendWith(MockitoExtension.class)
@@ -225,7 +225,7 @@ class OptimalCuttingCalculatorTest {
             CuttingCalculationResult result = calculator.calculate(Set.of(board));
 
             // then
-            SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
+            SheetWasteDto wasteDto = result.wasteComponents().get(0);
             assertThat(wasteDto.getCategory()).isEqualTo(ComponentCategoryEnum.SHEET_WASTE.name());
         }
 
@@ -243,7 +243,7 @@ class OptimalCuttingCalculatorTest {
             CuttingCalculationResult result = calculator.calculate(Set.of(board));
 
             // then
-            SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
+            SheetWasteDto wasteDto = result.wasteComponents().get(0);
             assertThat(wasteDto.getPriceEntry().getPrice()).isEqualTo(boardPrice);
         }
 
@@ -638,7 +638,7 @@ class OptimalCuttingCalculatorTest {
             CuttingCalculationResult result = calculator.calculate(Set.of(board));
 
             // then
-            SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
+            SheetWasteDto wasteDto = result.wasteComponents().get(0);
             assertThat(wasteDto.getModel()).isEqualTo("MATERIAL.CHIPBOARD");
         }
 
@@ -654,7 +654,7 @@ class OptimalCuttingCalculatorTest {
             CuttingCalculationResult result = calculator.calculate(Set.of(board), CuttingSettings.ALL_ENABLED);
 
             // then
-            SheetWasteDto wasteDto = (SheetWasteDto) result.wasteComponents().get(0);
+            SheetWasteDto wasteDto = result.wasteComponents().get(0);
             assertThat(wasteDto.getAdditionalInfo())
                     .containsExactlyInAnyOrder("25 mm", "COLOR.RED");
         }

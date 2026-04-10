@@ -12,7 +12,7 @@ import pl.lucki.furniture_api.api.dictionary.dto.AllDictionariesResponse;
 import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 
 /**
- * Controller dla słowników (dropdown options). Endpointy zwracają listy opcji do rozwijanych list w UI.
+ * Controller dla słowników (dropdown options). Endpoint'y zwracają listy opcji do rozwijanych list w UI.
  */
 @RestController
 @RequestMapping("/dictionaries")

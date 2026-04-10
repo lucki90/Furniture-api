@@ -34,9 +34,8 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     private static final int CORNER_PANEL_WIDTH_MM = 100;
 
     /**
-     * Gets widthB from corner request, falls back to widthA if not available.
-     * widthB is Integer (nullable for Type B blind corners), but this formula
-     * is only used for Type A (CabinetTypeEnum.CORNER) where widthB is always set.
+     * Gets widthB from corner request, falls back to widthA if not available. widthB is Integer (nullable for Type B
+     * blind corners), but this formula is only used for Type A (CabinetTypeEnum.CORNER) where widthB is always set.
      */
     private int getWidthB(CabinetRequest request) {
         CornerCabinetRequest cornerRequest = request.getCornerRequest();
@@ -91,8 +90,8 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * For L-shaped corner: width of bottom wreath arm A = widthA - T.
-     * This is Part A of the two-piece L-shaped bottom wreath.
+     * For L-shaped corner: width of bottom wreath arm A = widthA - T. This is Part A of the two-piece L-shaped bottom
+     * wreath.
      */
     @Override
     public int wreathWidthPartA(CabinetRequest request) {
@@ -100,8 +99,8 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * For L-shaped corner: width of bottom wreath arm B = widthB - depth.
-     * This is Part B of the two-piece L-shaped bottom wreath.
+     * For L-shaped corner: width of bottom wreath arm B = widthB - depth. This is Part B of the two-piece L-shaped
+     * bottom wreath.
      */
     @Override
     public int wreathWidthPartB(CabinetRequest request) {
@@ -109,9 +108,8 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Combined wreath width (for backward compatibility). Not used directly in L-shaped calculations
-     * (WreathCalculator branches to wreathWidthPartA/B for isCornerLShaped=true).
-     * Returns Part A width as representative value.
+     * Combined wreath width (for backward compatibility). Not used directly in L-shaped calculations (WreathCalculator
+     * branches to wreathWidthPartA/B for isCornerLShaped=true). Returns Part A width as representative value.
      */
     @Override
     public int wreathWidth(CabinetRequest request) {
@@ -217,8 +215,8 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Width of HDF back panel for arm B (wall B side).
-     * Used by BackPanelCalculator when isCornerLShaped()=true to add the second HDF panel.
+     * Width of HDF back panel for arm B (wall B side). Used by BackPanelCalculator when isCornerLShaped()=true to add
+     * the second HDF panel.
      */
     @Override
     public int backWidthHDFWallB(CabinetRequest request) {
@@ -232,8 +230,7 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     // ==================== CORNER STRUCTURAL PANEL ====================
 
     /**
-     * Width of the corner structural panel (ścianka narożna).
-     * Fixed at 100mm for all L-shaped corner cabinets.
+     * Width of the corner structural panel (ścianka narożna). Fixed at 100mm for all L-shaped corner cabinets.
      */
     @Override
     public int cornerPanelWidthMm() {

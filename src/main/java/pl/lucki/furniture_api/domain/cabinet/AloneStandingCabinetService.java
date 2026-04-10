@@ -27,9 +27,9 @@ import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingSettings;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
+import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 @Slf4j
@@ -113,7 +113,8 @@ public class AloneStandingCabinetService {
 
         // Krok 4: przeliczenie odpadu i cięć RAZ na połączonym zestawie płyt
         // — bin-packing jest bardziej efektywny przy większej liczbie płyt, więc wynik jest dokładniejszy
-        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult, buildCuttingSettings());
+        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult,
+                buildCuttingSettings());
         componentResult.addAll(cuttingResult.wasteComponents());
         componentService.assignPriceInfoToComponents(
                 new TreeSet<>(cuttingResult.wasteComponents()), priceCatalogFacade);
@@ -150,8 +151,8 @@ public class AloneStandingCabinetService {
     }
 
     /**
-     * Reads current user's waste/grain settings and returns a {@link CuttingSettings} object.
-     * Falls back to application defaults if the settings service is unavailable.
+     * Reads current user's waste/grain settings and returns a {@link CuttingSettings} object. Falls back to application
+     * defaults if the settings service is unavailable.
      */
     private CuttingSettings buildCuttingSettings() {
         try {

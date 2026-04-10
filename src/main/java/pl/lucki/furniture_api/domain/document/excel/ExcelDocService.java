@@ -10,7 +10,9 @@ import pl.lucki.furniture_api.api.document.dto.ExcelRowRequest;
 @Service
 public class ExcelDocService {
 
-    /** Polish column headers (index order: 0-11). */
+    /**
+     * Polish column headers (index order: 0-11).
+     */
     private static final List<String> HEADERS_PL = List.of(
             "Lp",
             "Ilość",
@@ -26,7 +28,9 @@ public class ExcelDocService {
             "Krawędzie okleiny"
     );
 
-    /** English column headers (index order: 0-11). */
+    /**
+     * English column headers (index order: 0-11).
+     */
     private static final List<String> HEADERS_EN = List.of(
             "No.",
             "Qty",
@@ -42,7 +46,9 @@ public class ExcelDocService {
             "Veneered edges"
     );
 
-    /** Sheet name translations. */
+    /**
+     * Sheet name translations.
+     */
     private static final Map<String, String> SHEET_NAME = Map.of(
             "en", "Board_order",
             "pl", "Plyty_meblowe_zamowienie"

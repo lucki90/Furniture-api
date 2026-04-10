@@ -26,15 +26,17 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  */
 public abstract class AbstractKitchenCabinetValidator implements KitchenCabinetValidator {
 
-    protected static final String REQ_NULL                 = "Request must not be null|request=null";
-    protected static final String MSG_HEIGHT               = "Height must be in the range %d-%d mm|height=%s";
-    protected static final String MSG_WIDTH_RANGE          = "Width must be between %d and %d mm|width=%s";
-    protected static final String MSG_DEPTH                = "Depth must be between %d and %d mm|depth=%s";
-    protected static final String MSG_SHELF_Q              = "Shelf quantity must be between %d and %d|shelfQuantity=%s";
-    protected static final String MSG_FRONT_MATERIAL_NULL  = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
+    protected static final String REQ_NULL = "Request must not be null|request=null";
+    protected static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
+    protected static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
+    protected static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
+    protected static final String MSG_SHELF_Q = "Shelf quantity must be between %d and %d|shelfQuantity=%s";
+    protected static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
     protected static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
 
-    /** Template method — defines validation order. */
+    /**
+     * Template method — defines validation order.
+     */
     @Override
     public final void validate(CabinetRequest request, List<String> errors) {
         if (request == null) {
@@ -59,33 +61,47 @@ public abstract class AbstractKitchenCabinetValidator implements KitchenCabinetV
     // ---- Abstract dimension bounds ----
 
     protected abstract int getHeightMin();
+
     protected abstract int getHeightMax();
+
     protected abstract int getWidthMin();
+
     protected abstract int getWidthMax();
+
     protected abstract int getDepthMin();
+
     protected abstract int getDepthMax();
 
     // ---- Optional hooks ----
 
-    /** Minimum shelf count. Used only when {@link #getShelfMax()} is non-null. */
-    protected int getShelfMin() { return 0; }
+    /**
+     * Minimum shelf count. Used only when {@link #getShelfMax()} is non-null.
+     */
+    protected int getShelfMin() {
+        return 0;
+    }
 
     /**
      * Maximum shelf count. Return {@code null} (default) to skip shelf validation entirely.
      */
-    protected Integer getShelfMax() { return null; }
+    protected Integer getShelfMax() {
+        return null;
+    }
 
     /**
-     * Return {@code true} to validate varnished-front material (cabinets that have a door/front).
-     * Default: {@code false}.
+     * Return {@code true} to validate varnished-front material (cabinets that have a door/front). Default:
+     * {@code false}.
      */
-    protected boolean hasVarnishedFrontValidation() { return false; }
+    protected boolean hasVarnishedFrontValidation() {
+        return false;
+    }
 
     /**
-     * Cabinet-specific extra validations (e.g. drawer model, hood screen height).
-     * Called after H/W/D/shelf checks, before varnished-front check.
+     * Cabinet-specific extra validations (e.g. drawer model, hood screen height). Called after H/W/D/shelf checks,
+     * before varnished-front check.
      */
-    protected void additionalValidations(CabinetRequest request, List<String> errors) { }
+    protected void additionalValidations(CabinetRequest request, List<String> errors) {
+    }
 
     // ---- Private shared implementations ----
 
@@ -118,7 +134,9 @@ public abstract class AbstractKitchenCabinetValidator implements KitchenCabinetV
     }
 
     private void doValidateVarnishedFront(CabinetRequest request, List<String> errors) {
-        if (!request.isVarnishedFront()) return;
+        if (!request.isVarnishedFront()) {
+            return;
+        }
         if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
             errors.add(MSG_FRONT_MATERIAL_NULL);
         } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {

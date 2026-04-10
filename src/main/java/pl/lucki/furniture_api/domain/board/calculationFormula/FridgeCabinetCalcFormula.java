@@ -24,8 +24,8 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 public class FridgeCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
 
     /**
-     * Returns 0 for the basic variant (BRAK PLECÓW — no back panel).
-     * Returns standard HDF height for the shelf variant (shelf requires a back panel).
+     * Returns 0 for the basic variant (BRAK PLECÓW — no back panel). Returns standard HDF height for the shelf variant
+     * (shelf requires a back panel).
      */
     @Override
     public int backHeightHDF(CabinetRequest request) {

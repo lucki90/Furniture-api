@@ -89,8 +89,8 @@ public class KitchenProjectService {
      * Kalkuluje pojedynczą szafkę i tworzy jej podsumowanie.
      *
      * <p><b>TODO [odpad per-szafka]:</b> Odpad i cięcia są tutaj obliczane <em>osobno dla każdej szafki</em>
-     * (bin-packing per-szafka). W rzeczywistości hurtownia/tartak tnie cały materiał naraz, więc
-     * wspólne pakowanie dałoby mniejszy odpad i dokładniejsze cięcia.
+     * (bin-packing per-szafka). W rzeczywistości hurtownia/tartak tnie cały materiał naraz, więc wspólne pakowanie
+     * dałoby mniejszy odpad i dokładniejsze cięcia.
      *
      * <p>Żeby to naprawić, trzeba zmienić architekturę przepływu danych w {@link #calculateSingleWall}:
      * <ol>
@@ -378,7 +378,8 @@ public class KitchenProjectService {
             }
             boardCost = boardCost.add(nullSafe(cabinet.getBoardCost()));
             componentCost = componentCost.add(nullSafe(cabinet.getComponentCost()));
-            wasteCost = wasteCost.add(nullSafe(cabinet.getWasteCost())); // TODO [odpad per-szafka]: suma per-szafka — patrz Javadoc calculateSingleCabinet()
+            wasteCost = wasteCost.add(nullSafe(
+                    cabinet.getWasteCost())); // TODO [odpad per-szafka]: suma per-szafka — patrz Javadoc calculateSingleCabinet()
             jobCost = jobCost.add(nullSafe(cabinet.getJobCost()));
             cabinetsCost = cabinetsCost.add(nullSafe(cabinet.getTotalCost()));
         }

@@ -19,8 +19,8 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet;
 public enum OvenLowerSectionTypeEnum {
 
     /**
-     * Szuflada niska (low drawer, ~84mm): dno + tył + front szuflady.
-     * Obliczana przez OvenTrayCalculator. Brak zawiasów.
+     * Szuflada niska (low drawer, ~84mm): dno + tył + front szuflady. Obliczana przez OvenTrayCalculator. Brak
+     * zawiasów.
      */
     LOW_DRAWER,
 

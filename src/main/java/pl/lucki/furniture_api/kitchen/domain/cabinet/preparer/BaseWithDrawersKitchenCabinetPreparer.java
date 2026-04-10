@@ -7,9 +7,8 @@ import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 
 /**
- * Preparer for BASE_WITH_DRAWERS kitchen cabinet (equal-height drawers).
- * Preserves user-supplied drawer quantity / model when present; defaults to
- * 3 drawers with ANTARO_TANDEMBOX system.
+ * Preparer for BASE_WITH_DRAWERS kitchen cabinet (equal-height drawers). Preserves user-supplied drawer quantity /
+ * model when present; defaults to 3 drawers with ANTARO_TANDEMBOX system.
  */
 @Service
 public class BaseWithDrawersKitchenCabinetPreparer extends AbstractKitchenCabinetPreparer {
@@ -22,8 +21,8 @@ public class BaseWithDrawersKitchenCabinetPreparer extends AbstractKitchenCabine
     }
 
     /**
-     * Called before the original drawer request is overwritten, so the user-supplied
-     * values (quantity, model, baseHdf) can still be read from {@code req}.
+     * Called before the original drawer request is overwritten, so the user-supplied values (quantity, model, baseHdf)
+     * can still be read from {@code req}.
      */
     @Override
     protected DrawerRequest buildDrawerRequest(CabinetRequest req) {

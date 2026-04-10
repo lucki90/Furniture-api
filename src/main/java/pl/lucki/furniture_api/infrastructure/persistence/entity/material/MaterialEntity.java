@@ -54,7 +54,9 @@ public class MaterialEntity extends BaseEntity {
     @Column(name = "translation_key", nullable = false, length = 255)
     private String translationKey;
 
-    /** Gęstość materiału w kg/dm³ — właściwość fizyczna (np. CHIPBOARD=0.7, MDF=0.9, HDF=0.8). */
+    /**
+     * Gęstość materiału w kg/dm³ — właściwość fizyczna (np. CHIPBOARD=0.7, MDF=0.9, HDF=0.8).
+     */
     @Column(name = "density_kg_dm3", precision = 6, scale = 4)
     private BigDecimal densityKgDm3;
 

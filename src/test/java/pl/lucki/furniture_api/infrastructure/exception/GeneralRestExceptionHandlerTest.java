@@ -162,7 +162,8 @@ class GeneralRestExceptionHandlerTest {
 
         @GetMapping("/test/exceptions/validation-text")
         void validationText() {
-            throw new BaseValidationException("must be greater than or equal to 10", "must be greater than or equal to 10");
+            throw new BaseValidationException("must be greater than or equal to 10",
+                    "must be greater than or equal to 10");
         }
 
         @GetMapping("/test/exceptions/validation-codes")

@@ -4,8 +4,8 @@ package pl.lucki.furniture_api.domain.board.util;
  * Names identifying the role of each board in the cabinet BOM.
  *
  * <p>Use {@link #isGrainDirectionSensitive()} to determine whether a board's grain direction
- * must be preserved during cutting optimisation (i.e. the board must not be rotated 90°).
- * This applies to all boards that are aesthetically visible from outside or inside the cabinet.</p>
+ * must be preserved during cutting optimisation (i.e. the board must not be rotated 90°). This applies to all boards
+ * that are aesthetically visible from outside or inside the cabinet.</p>
  */
 public enum BoardNameEnum {
     SIDE_NAME,
@@ -30,9 +30,8 @@ public enum BoardNameEnum {
     // Dno i tył szuflady niskiej (BASE_DRAWER_NAME, BACK_DRAWER_NAME) — standardowe nazwy systemu szuflad
 
     /**
-     * Returns {@code true} if the grain direction of this board matters aesthetically and the board
-     * must therefore <em>not</em> be rotated 90° during cutting optimisation when grain-continuity
-     * mode is active.
+     * Returns {@code true} if the grain direction of this board matters aesthetically and the board must therefore
+     * <em>not</em> be rotated 90° during cutting optimisation when grain-continuity mode is active.
      *
      * <p>Grain-sensitive boards are those visible from outside or inside the cabinet:</p>
      * <ul>

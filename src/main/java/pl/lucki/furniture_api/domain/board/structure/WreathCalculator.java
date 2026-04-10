@@ -128,10 +128,9 @@ public class WreathCalculator implements StructurePartCalculator {
     // ==================== STANDARD WREATHS ====================
 
     /**
-     * Adds the bottom wreath board. Uses formula-specific width and veneerX:
-     * - Standard formula: wreathWidth() = W - 2×T, veneerX=0
-     * - BottomOnFloor formula: bottomWreathWidth() = W - 2×VENEER, veneerX=2
-     * - Blind corner: wreathWidth() = W - 2×T (same as standard), veneerX=0
+     * Adds the bottom wreath board. Uses formula-specific width and veneerX: - Standard formula: wreathWidth() = W -
+     * 2×T, veneerX=0 - BottomOnFloor formula: bottomWreathWidth() = W - 2×VENEER, veneerX=2 - Blind corner:
+     * wreathWidth() = W - 2×T (same as standard), veneerX=0
      */
     private void addBottomWreath(BoardCalculationContext context,
             CabinetTypeCalcFormulaInterface calculator) {
@@ -153,8 +152,8 @@ public class WreathCalculator implements StructurePartCalculator {
     }
 
     /**
-     * Adds the top wreath board (full depth, fits between side panels).
-     * Used when cabinet is NOT covered with countertop.
+     * Adds the top wreath board (full depth, fits between side panels). Used when cabinet is NOT covered with
+     * countertop.
      */
     private void addTopWreath(BoardCalculationContext context,
             CabinetTypeCalcFormulaInterface calculator) {
@@ -176,9 +175,8 @@ public class WreathCalculator implements StructurePartCalculator {
     }
 
     /**
-     * Adds top wreath strips when cabinet IS covered with countertop (standard path).
-     * Strip width (sideX) = calculator.topStripWidthMm() — 80mm for standard, 100mm for blind corner.
-     * Quantity = 2 (front and back strip).
+     * Adds top wreath strips when cabinet IS covered with countertop (standard path). Strip width (sideX) =
+     * calculator.topStripWidthMm() — 80mm for standard, 100mm for blind corner. Quantity = 2 (front and back strip).
      */
     private void addTopWreathStrips(BoardCalculationContext context,
             CabinetTypeCalcFormulaInterface calculator) {

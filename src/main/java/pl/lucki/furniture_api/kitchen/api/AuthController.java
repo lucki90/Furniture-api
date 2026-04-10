@@ -1,9 +1,9 @@
 package pl.lucki.furniture_api.kitchen.api;
 
 import jakarta.validation.Valid;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,8 +18,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.RegisterRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.AuthResponse;
 
 /**
- * Authentication endpoints: register, login, refresh token.
- * All endpoints are public (configured in SecurityConfig).
+ * Authentication endpoints: register, login, refresh token. All endpoints are public (configured in SecurityConfig).
  */
 @RestController
 @RequestMapping("/auth")
@@ -48,8 +47,8 @@ public class AuthController {
     }
 
     /**
-     * Handles auth-related business errors (invalid credentials, duplicate email, etc.)
-     * and returns 400 Bad Request with error message.
+     * Handles auth-related business errors (invalid credentials, duplicate email, etc.) and returns 400 Bad Request
+     * with error message.
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleAuthError(IllegalArgumentException ex) {

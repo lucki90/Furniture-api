@@ -6,8 +6,8 @@ import lombok.Value;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 
 /**
- * All data needed to render the client offer PDF.
- * Built by KitchenController/ProjectPricingService — orchestrates management + pricing + settings services.
+ * All data needed to render the client offer PDF. Built by KitchenController/ProjectPricingService — orchestrates
+ * management + pricing + settings services.
  */
 @Value
 @Builder
@@ -23,7 +23,9 @@ public class OfferContext {
     String clientEmail;
 
     // ── Company data (from user settings) ────────────────────────────────────
-    /** Raw bytes of the company logo (PNG/JPEG). Null if no logo configured. */
+    /**
+     * Raw bytes of the company logo (PNG/JPEG). Null if no logo configured.
+     */
     byte[] companyLogoBytes;
     String companyName;
     String companyAddress;
@@ -35,15 +37,23 @@ public class OfferContext {
     List<OfferCabinetItem> cabinets;
 
     // ── Optional project summary fields (from offer generation dialog) ────────
-    /** e.g. "Lakierowane matowe MDF" */
+    /**
+     * e.g. "Lakierowane matowe MDF"
+     */
     String frontDescription;
-    /** e.g. "38mm Dąb laminowany" */
+    /**
+     * e.g. "38mm Dąb laminowany"
+     */
     String countertopDescription;
-    /** e.g. "Blum" */
+    /**
+     * e.g. "Blum"
+     */
     String hardwareDescription;
 
     // ── Presentation options ──────────────────────────────────────────────────
-    /** When true, shows cost breakdown section (materials + labor + discount). */
+    /**
+     * When true, shows cost breakdown section (materials + labor + discount).
+     */
     @Builder.Default
     boolean showCostDetails = true;
 

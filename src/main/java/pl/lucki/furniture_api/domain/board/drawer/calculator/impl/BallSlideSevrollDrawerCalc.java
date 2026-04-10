@@ -214,13 +214,12 @@ public class BallSlideSevrollDrawerCalc extends AbstractDrawerCalc {
     }
 
     /**
-     * Calculates boards for a single Sevroll Ball Slide drawer with a known front height.
-     * Used by {@code OvenTrayCalculator} for the oven low drawer (szuflada niska).
+     * Calculates boards for a single Sevroll Ball Slide drawer with a known front height. Used by
+     * {@code OvenTrayCalculator} for the oven low drawer (szuflada niska).
      *
      * <p>Adds: BASE_DRAWER_NAME (dno), BACK_DRAWER_NAME (tył),
-     * FRONT_SUPPORTER_DRAWER_NAME (podpora frontu), SIDE_DRAWER_NAME (boki ×2) —
-     * the four board types of the Sevroll system. The decorative front and slide
-     * component are handled externally.</p>
+     * FRONT_SUPPORTER_DRAWER_NAME (podpora frontu), SIDE_DRAWER_NAME (boki ×2) — the four board types of the Sevroll
+     * system. The decorative front and slide component are handled externally.</p>
      *
      * @param context     the board calculation context
      * @param frontHeight the drawer front height in mm

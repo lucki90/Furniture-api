@@ -6,9 +6,8 @@ import lombok.experimental.SuperBuilder;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 
 /**
- * System ociekacza dla szafki wiszącej z ociekaczem (UPPER_DRAINER).
- * Kompletny zestaw: ramki druciane na naczynia + tacka ociekacza + reling.
- * Dostępny w szerokościach: 400, 500, 600, 800, 900mm.
+ * System ociekacza dla szafki wiszącej z ociekaczem (UPPER_DRAINER). Kompletny zestaw: ramki druciane na naczynia +
+ * tacka ociekacza + reling. Dostępny w szerokościach: 400, 500, 600, 800, 900mm.
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

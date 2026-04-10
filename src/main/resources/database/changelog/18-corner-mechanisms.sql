@@ -5,12 +5,12 @@
 -- ==================== PRICE ENTRIES ====================
 -- BLIND_CORNER nie ma osobnego mechanizmu (tylko front uchylny na standardowych zawiasach)
 INSERT INTO price_entry (id, unit, currency, current_price)
-VALUES
-    (62, 'GENERAL.UNIT_PIECE', 'PLN', 18.00),   -- BLUM_BIFOLD_170 hinge (zawias harmonijkowy 170°)
-    (63, 'GENERAL.UNIT_PIECE', 'PLN', 350.00),  -- MAGIC_CORNER mechanism
-    (64, 'GENERAL.UNIT_PIECE', 'PLN', 280.00),  -- CAROUSEL_270 mechanism (karuzela 270°)
-    (65, 'GENERAL.UNIT_PIECE', 'PLN', 320.00),  -- CAROUSEL_360 mechanism (karuzela 360°)
-    (66, 'GENERAL.UNIT_PIECE', 'PLN', 380.00);  -- LE_MANS mechanism
+VALUES (62, 'GENERAL.UNIT_PIECE', 'PLN', 18.00),  -- BLUM_BIFOLD_170 hinge (zawias harmonijkowy 170°)
+       (63, 'GENERAL.UNIT_PIECE', 'PLN', 350.00), -- MAGIC_CORNER mechanism
+       (64, 'GENERAL.UNIT_PIECE', 'PLN', 280.00), -- CAROUSEL_270 mechanism (karuzela 270°)
+       (65, 'GENERAL.UNIT_PIECE', 'PLN', 320.00), -- CAROUSEL_360 mechanism (karuzela 360°)
+       (66, 'GENERAL.UNIT_PIECE', 'PLN', 380.00);
+-- LE_MANS mechanism
 
 -- ==================== COMPONENT — CORNER_MECHANISM ====================
 INSERT INTO component (id, code, category, translation_key)
@@ -22,11 +22,11 @@ VALUES
     -- HINGE (component_id=1) — zawias bifold 170°
     (41, 1, 'BLUM_BIFOLD_170', NULL, 62, 'HINGE_TYPE.BLUM_BIFOLD_170'),
     -- CORNER_MECHANISM (component_id=10) — tylko mechanizmy wymagające osobnego akcesorium
-    (42, 10, 'MAGIC_CORNER',  NULL, 63, 'CORNER_MECHANISM.MAGIC_CORNER'),
-    (43, 10, 'CAROUSEL_270',  NULL, 64, 'CORNER_MECHANISM.CAROUSEL_270'),
-    (44, 10, 'CAROUSEL_360',  NULL, 65, 'CORNER_MECHANISM.CAROUSEL_360'),
-    (45, 10, 'LE_MANS',       NULL, 66, 'CORNER_MECHANISM.LE_MANS');
-    -- BLIND_CORNER pominięty — front uchylny na standardowych zawiasach, brak osobnego komponentu
+    (42, 10, 'MAGIC_CORNER', NULL, 63, 'CORNER_MECHANISM.MAGIC_CORNER'),
+    (43, 10, 'CAROUSEL_270', NULL, 64, 'CORNER_MECHANISM.CAROUSEL_270'),
+    (44, 10, 'CAROUSEL_360', NULL, 65, 'CORNER_MECHANISM.CAROUSEL_360'),
+    (45, 10, 'LE_MANS', NULL, 66, 'CORNER_MECHANISM.LE_MANS');
+-- BLIND_CORNER pominięty — front uchylny na standardowych zawiasach, brak osobnego komponentu
 
 -- ==================== TŁUMACZENIA ====================
 
@@ -42,20 +42,20 @@ VALUES ('HINGE_TYPE.BLUM_BIFOLD_170', 'PL', 'Blum 170° harmonijka'),
 
 -- Mechanizmy narożne (wszystkie opcje słownikowe formularza)
 INSERT INTO translation (translation_key, lang, value)
-VALUES ('CORNER_MECHANISM.FIXED_SHELVES',  'PL', 'Półki stałe'),
-       ('CORNER_MECHANISM.FIXED_SHELVES',  'EN', 'Fixed shelves'),
-       ('CORNER_MECHANISM.CAROUSEL_270',   'PL', 'Karuzela 270°'),
-       ('CORNER_MECHANISM.CAROUSEL_270',   'EN', 'Carousel 270°'),
-       ('CORNER_MECHANISM.CAROUSEL_360',   'PL', 'Karuzela 360°'),
-       ('CORNER_MECHANISM.CAROUSEL_360',   'EN', 'Carousel 360°'),
-       ('CORNER_MECHANISM.MAGIC_CORNER',   'PL', 'Magic Corner'),
-       ('CORNER_MECHANISM.MAGIC_CORNER',   'EN', 'Magic Corner'),
-       ('CORNER_MECHANISM.LE_MANS',        'PL', 'Fasolka (Le Mans)'),
-       ('CORNER_MECHANISM.LE_MANS',        'EN', 'Le Mans'),
-       ('CORNER_MECHANISM.BLIND_CORNER',   'PL', 'Ślepy narożnik (front uchylny)'),
-       ('CORNER_MECHANISM.BLIND_CORNER',   'EN', 'Blind corner'),
-       ('CORNER_MECHANISM.NONE',           'PL', 'Brak (pusta)'),
-       ('CORNER_MECHANISM.NONE',           'EN', 'None (empty)');
+VALUES ('CORNER_MECHANISM.FIXED_SHELVES', 'PL', 'Półki stałe'),
+       ('CORNER_MECHANISM.FIXED_SHELVES', 'EN', 'Fixed shelves'),
+       ('CORNER_MECHANISM.CAROUSEL_270', 'PL', 'Karuzela 270°'),
+       ('CORNER_MECHANISM.CAROUSEL_270', 'EN', 'Carousel 270°'),
+       ('CORNER_MECHANISM.CAROUSEL_360', 'PL', 'Karuzela 360°'),
+       ('CORNER_MECHANISM.CAROUSEL_360', 'EN', 'Carousel 360°'),
+       ('CORNER_MECHANISM.MAGIC_CORNER', 'PL', 'Magic Corner'),
+       ('CORNER_MECHANISM.MAGIC_CORNER', 'EN', 'Magic Corner'),
+       ('CORNER_MECHANISM.LE_MANS', 'PL', 'Fasolka (Le Mans)'),
+       ('CORNER_MECHANISM.LE_MANS', 'EN', 'Le Mans'),
+       ('CORNER_MECHANISM.BLIND_CORNER', 'PL', 'Ślepy narożnik (front uchylny)'),
+       ('CORNER_MECHANISM.BLIND_CORNER', 'EN', 'Blind corner'),
+       ('CORNER_MECHANISM.NONE', 'PL', 'Brak (pusta)'),
+       ('CORNER_MECHANISM.NONE', 'EN', 'None (empty)');
 
 -- ==================== SEQUENCE RESET ====================
 SELECT setval('price_entry_id_seq', (SELECT MAX(id) FROM price_entry));

@@ -45,7 +45,8 @@ public class BaseOvenKitchenCabinetValidator implements KitchenCabinetValidator 
         }
 
         if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
-            errors.add(String.format("Wysokość szafki na piekarnik musi być między %d a %d mm", HEIGHT_MIN, HEIGHT_MAX));
+            errors.add(
+                    String.format("Wysokość szafki na piekarnik musi być między %d a %d mm", HEIGHT_MIN, HEIGHT_MAX));
         }
 
         if (depth < DEPTH_MIN || depth > DEPTH_MAX) {
@@ -55,7 +56,8 @@ public class BaseOvenKitchenCabinetValidator implements KitchenCabinetValidator 
         if (request.isOvenApronEnabled()) {
             int apron = request.getOvenApronHeightMm();
             if (apron < APRON_MIN || apron > APRON_MAX) {
-                errors.add(String.format("Wysokość blendy piekarnika musi być między %d a %d mm", APRON_MIN, APRON_MAX));
+                errors.add(
+                        String.format("Wysokość blendy piekarnika musi być między %d a %d mm", APRON_MIN, APRON_MAX));
             }
         }
 
@@ -67,7 +69,7 @@ public class BaseOvenKitchenCabinetValidator implements KitchenCabinetValidator 
         if (errors.isEmpty() && lowerSection < LOWER_SECTION_MIN) {
             errors.add(String.format(
                     "Szafka za niska dla wybranego typu piekarnika. Sekcja dolna: %dmm (minimum %dmm). "
-                    + "Zwiększ wysokość lub wybierz kompaktowy typ piekarnika.",
+                            + "Zwiększ wysokość lub wybierz kompaktowy typ piekarnika.",
                     lowerSection, LOWER_SECTION_MIN));
         }
     }

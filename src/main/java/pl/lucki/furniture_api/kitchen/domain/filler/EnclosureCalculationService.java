@@ -13,20 +13,26 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 
 /**
- * Serwis kalkulacji obudów bocznych szafek (płyty boczne, cokół prostopadły, blendy równoległe).
- * Każda szafka może mieć niezależną obudowę po stronie lewej i/lub prawej.
+ * Serwis kalkulacji obudów bocznych szafek (płyty boczne, cokół prostopadły, blendy równoległe). Każda szafka może mieć
+ * niezależną obudowę po stronie lewej i/lub prawej.
  */
 @Slf4j
 @Service
 public class EnclosureCalculationService {
 
-    /** Standardowa grubość płyty obudowy w mm. */
+    /**
+     * Standardowa grubość płyty obudowy w mm.
+     */
     private static final int BOARD_THICKNESS_MM = 18;
 
-    /** Cena za m² płyty (placeholder – docelowo z PriceCatalogFacade). */
+    /**
+     * Cena za m² płyty (placeholder – docelowo z PriceCatalogFacade).
+     */
     private static final BigDecimal PRICE_PER_M2 = BigDecimal.valueOf(80.0);
 
-    /** Cena cięcia za metr (placeholder). */
+    /**
+     * Cena cięcia za metr (placeholder).
+     */
     private static final BigDecimal PRICE_PER_M_CUTTING = BigDecimal.valueOf(2.0);
 
     /**

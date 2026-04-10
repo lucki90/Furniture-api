@@ -64,7 +64,8 @@ public class KitchenProjectManagementService {
                 .clientPhone(request.getClientPhone())
                 .clientEmail(request.getClientEmail())
                 .plinthHeightMm(request.getPlinthHeightMm() != null ? request.getPlinthHeightMm() : 100)
-                .countertopThicknessMm(request.getCountertopThicknessMm() != null ? request.getCountertopThicknessMm() : 38)
+                .countertopThicknessMm(
+                        request.getCountertopThicknessMm() != null ? request.getCountertopThicknessMm() : 38)
                 .upperFillerHeightMm(request.getUpperFillerHeightMm() != null ? request.getUpperFillerHeightMm() : 100)
                 .build();
 
@@ -118,7 +119,8 @@ public class KitchenProjectManagementService {
     public KitchenProjectDetailResponse getProjectById(Long projectId) {
         log.debug("Fetching project {}", projectId);
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
-                .orElseThrow(() -> new KitchenLayoutException("ex.project.not.found", PROJECT_NOT_FOUND_MSG + projectId));
+                .orElseThrow(
+                        () -> new KitchenLayoutException("ex.project.not.found", PROJECT_NOT_FOUND_MSG + projectId));
         return mapToDetailResponse(project);
     }
 
@@ -131,7 +133,8 @@ public class KitchenProjectManagementService {
         log.info("Updating kitchen project {} for user {}", projectId, ownerId);
 
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
-                .orElseThrow(() -> new KitchenLayoutException("ex.project.not.found", PROJECT_NOT_FOUND_MSG + projectId));
+                .orElseThrow(
+                        () -> new KitchenLayoutException("ex.project.not.found", PROJECT_NOT_FOUND_MSG + projectId));
 
         // Verify ownership
         if (!project.getOwner().getId().equals(ownerId)) {
@@ -202,7 +205,8 @@ public class KitchenProjectManagementService {
         log.info("Deleting kitchen project {} for user {}", projectId, ownerId);
 
         KitchenProjectEntity project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new KitchenLayoutException("ex.project.not.found", PROJECT_NOT_FOUND_MSG + projectId));
+                .orElseThrow(
+                        () -> new KitchenLayoutException("ex.project.not.found", PROJECT_NOT_FOUND_MSG + projectId));
 
         if (!project.getOwner().getId().equals(ownerId)) {
             throw new KitchenLayoutException("ex.project.access.denied", "Access denied: you don't own this project");
@@ -223,7 +227,8 @@ public class KitchenProjectManagementService {
         log.info("Changing status of project {} to {} for user {}", projectId, newStatus, ownerId);
 
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
-                .orElseThrow(() -> new KitchenLayoutException("ex.project.not.found", PROJECT_NOT_FOUND_MSG + projectId));
+                .orElseThrow(
+                        () -> new KitchenLayoutException("ex.project.not.found", PROJECT_NOT_FOUND_MSG + projectId));
 
         // Verify ownership
         if (!project.getOwner().getId().equals(ownerId)) {

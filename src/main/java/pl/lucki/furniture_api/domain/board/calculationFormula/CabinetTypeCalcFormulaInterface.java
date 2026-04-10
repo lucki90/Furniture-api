@@ -17,9 +17,8 @@ public interface CabinetTypeCalcFormulaInterface {
     int sideDepth(CabinetRequest request);
 
     /**
-     * Number of Y-direction edges (top/bottom) of the side panel that get veneer.
-     * Standard: 2 (both top and bottom edges).
-     * BottomOnFloor: 1 (only top — bottom edge hidden under bottom wreath).
+     * Number of Y-direction edges (top/bottom) of the side panel that get veneer. Standard: 2 (both top and bottom
+     * edges). BottomOnFloor: 1 (only top — bottom edge hidden under bottom wreath).
      */
     default int sideVeneerY() {
         return 2;
@@ -31,18 +30,16 @@ public interface CabinetTypeCalcFormulaInterface {
     int wreathDepth(CabinetRequest request);
 
     /**
-     * Width of the bottom wreath board.
-     * Standard: wreathWidth() = W - 2×T (fits between sides).
-     * BottomOnFloor: W - 2×VENEER (full external width minus veneer on both short ends).
+     * Width of the bottom wreath board. Standard: wreathWidth() = W - 2×T (fits between sides). BottomOnFloor: W -
+     * 2×VENEER (full external width minus veneer on both short ends).
      */
     default int bottomWreathWidth(CabinetRequest request) {
         return wreathWidth(request);
     }
 
     /**
-     * Number of X-direction edges (depth ends) of the bottom wreath that get veneer.
-     * Standard: 0 (hidden by side panels).
-     * BottomOnFloor: 2 (both depth ends visible — sides rest on top, not alongside).
+     * Number of X-direction edges (depth ends) of the bottom wreath that get veneer. Standard: 0 (hidden by side
+     * panels). BottomOnFloor: 2 (both depth ends visible — sides rest on top, not alongside).
      */
     default int bottomWreathVeneerX() {
         return 0;
@@ -72,51 +69,48 @@ public interface CabinetTypeCalcFormulaInterface {
     int backHeightHDF(CabinetRequest request);
 
     /**
-     * Grubość płyty HDF tylnej ścianki. Odczytywana z {@code UserDimensionSettings} (domyślnie 3mm).
-     * Implementowana przez {@code AbstractCabinetTypeCalcFormula}.
+     * Grubość płyty HDF tylnej ścianki. Odczytywana z {@code UserDimensionSettings} (domyślnie 3mm). Implementowana
+     * przez {@code AbstractCabinetTypeCalcFormula}.
      */
     int hdfThickness();
 
     /**
-     * Grubość płyt szuflad systemu Blum Antaro / Tandembox (domyślnie 16mm).
-     * Stała właściwość systemu — nie modyfikowana przez użytkownika.
-     * Implementowana przez {@code AbstractCabinetTypeCalcFormula}.
+     * Grubość płyt szuflad systemu Blum Antaro / Tandembox (domyślnie 16mm). Stała właściwość systemu — nie
+     * modyfikowana przez użytkownika. Implementowana przez {@code AbstractCabinetTypeCalcFormula}.
      */
     int antaroTandemboxDrawerThickness();
 
     /**
-     * Grubość płyt szuflad systemu Sevroll Ball Slide (domyślnie 18mm, zakres 16–22mm).
-     * Konfigurowalna per użytkownik.
+     * Grubość płyt szuflad systemu Sevroll Ball Slide (domyślnie 18mm, zakres 16–22mm). Konfigurowalna per użytkownik.
      * Implementowana przez {@code AbstractCabinetTypeCalcFormula}.
      */
     int ballSlideSevrollDrawerThickness();
 
     /**
-     * Szczelina pozioma między frontami szuflad.
-     * Implementowana przez {@code AbstractCabinetTypeCalcFormula} z {@code UserDimensionSettings}.
+     * Szczelina pozioma między frontami szuflad. Implementowana przez {@code AbstractCabinetTypeCalcFormula} z
+     * {@code UserDimensionSettings}.
      */
     int horizontallySpaceBetweenTwoFronts();
 
     /**
-     * Whether this cabinet type includes side panels.
-     * Standard: true. Dishwasher module: false (no corpus, only front).
+     * Whether this cabinet type includes side panels. Standard: true. Dishwasher module: false (no corpus, only
+     * front).
      */
     default boolean includeSides() {
         return true;
     }
 
     /**
-     * Whether this cabinet type includes wreath boards (top/bottom horizontal boards).
-     * Standard: true. Dishwasher module: false (no corpus, only front).
+     * Whether this cabinet type includes wreath boards (top/bottom horizontal boards). Standard: true. Dishwasher
+     * module: false (no corpus, only front).
      */
     default boolean includeWreaths() {
         return true;
     }
 
     /**
-     * Whether this cabinet type includes a bottom wreath board.
-     * Standard: true. Drainer cabinet (UPPER_DRAINER): false — no bottom panel,
-     * water drips through to the sink below.
+     * Whether this cabinet type includes a bottom wreath board. Standard: true. Drainer cabinet (UPPER_DRAINER): false
+     * — no bottom panel, water drips through to the sink below.
      */
     default boolean includeBottomWreath() {
         return true;
@@ -125,18 +119,18 @@ public interface CabinetTypeCalcFormulaInterface {
     // ==================== CORNER CABINET FLAGS ====================
 
     /**
-     * Whether this formula produces an L-shaped (Type A) corner cabinet.
-     * Type A: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360 — two widths, two HDF backs, L-wreaths.
-     * Default: false (overridden in CornerCabinetTypeCalcFormula).
+     * Whether this formula produces an L-shaped (Type A) corner cabinet. Type A: FIXED_SHELVES, NONE, CAROUSEL_270,
+     * CAROUSEL_360 — two widths, two HDF backs, L-wreaths. Default: false (overridden in
+     * CornerCabinetTypeCalcFormula).
      */
     default boolean isCornerLShaped() {
         return false;
     }
 
     /**
-     * Whether this formula produces a rectangular (Type B) blind corner cabinet.
-     * Type B: BLIND_CORNER, MAGIC_CORNER, LE_MANS — one width, fixed depth 510mm, active front + blind panel.
-     * Default: false (overridden in CornerBlindCabinetCalcFormula).
+     * Whether this formula produces a rectangular (Type B) blind corner cabinet. Type B: BLIND_CORNER, MAGIC_CORNER,
+     * LE_MANS — one width, fixed depth 510mm, active front + blind panel. Default: false (overridden in
+     * CornerBlindCabinetCalcFormula).
      */
     default boolean isCornerBlind() {
         return false;
@@ -145,34 +139,31 @@ public interface CabinetTypeCalcFormulaInterface {
     // ==================== CORNER L-SHAPED WREATH / SHELF PARTS ====================
 
     /**
-     * Width of the bottom wreath board for arm A (main wall) of an L-shaped corner cabinet.
-     * For L-shaped: widthA - boxBoardThickness.
-     * Default: wreathWidth(request) — used for non-corner cabinets (single wreath board).
+     * Width of the bottom wreath board for arm A (main wall) of an L-shaped corner cabinet. For L-shaped: widthA -
+     * boxBoardThickness. Default: wreathWidth(request) — used for non-corner cabinets (single wreath board).
      */
     default int wreathWidthPartA(CabinetRequest request) {
         return wreathWidth(request);
     }
 
     /**
-     * Width of the bottom wreath board for arm B (side wall) of an L-shaped corner cabinet.
-     * For L-shaped: widthB - depth.
-     * Default: 0 — indicates no second wreath board (non-corner cabinets).
+     * Width of the bottom wreath board for arm B (side wall) of an L-shaped corner cabinet. For L-shaped: widthB -
+     * depth. Default: 0 — indicates no second wreath board (non-corner cabinets).
      */
     default int wreathWidthPartB(CabinetRequest request) {
         return 0;
     }
 
     /**
-     * Width of the shelf board for arm A of an L-shaped corner cabinet.
-     * Default: shelfWidth(request).
+     * Width of the shelf board for arm A of an L-shaped corner cabinet. Default: shelfWidth(request).
      */
     default int shelfWidthPartA(CabinetRequest request) {
         return shelfWidth(request);
     }
 
     /**
-     * Width of the shelf board for arm B of an L-shaped corner cabinet.
-     * Default: 0 — indicates no second shelf board (non-corner cabinets).
+     * Width of the shelf board for arm B of an L-shaped corner cabinet. Default: 0 — indicates no second shelf board
+     * (non-corner cabinets).
      */
     default int shelfWidthPartB(CabinetRequest request) {
         return 0;
@@ -181,18 +172,16 @@ public interface CabinetTypeCalcFormulaInterface {
     // ==================== CORNER HDF / STRUCTURAL ====================
 
     /**
-     * Width of the HDF back panel for wall B of an L-shaped corner cabinet.
-     * For L-shaped: widthB - depth - boxBoardThickness + veneerThickness.
-     * Default: 0 — no second HDF back (non-L-shaped cabinets).
+     * Width of the HDF back panel for wall B of an L-shaped corner cabinet. For L-shaped: widthB - depth -
+     * boxBoardThickness + veneerThickness. Default: 0 — no second HDF back (non-L-shaped cabinets).
      */
     default int backWidthHDFWallB(CabinetRequest request) {
         return 0;
     }
 
     /**
-     * Width of the corner structural panel (ścianka narożna) inside an L-shaped corner cabinet.
-     * Mounted at the inner corner for structural rigidity.
-     * Default: 0 — no corner panel (non-L-shaped cabinets).
+     * Width of the corner structural panel (ścianka narożna) inside an L-shaped corner cabinet. Mounted at the inner
+     * corner for structural rigidity. Default: 0 — no corner panel (non-L-shaped cabinets).
      */
     default int cornerPanelWidthMm() {
         return 0;
@@ -201,17 +190,16 @@ public interface CabinetTypeCalcFormulaInterface {
     // ==================== CORNER BLIND (TYPE B) FRONTS ====================
 
     /**
-     * Width of the top wreath strip in mm. Used when cabinet is covered with a countertop.
-     * Standard: 80mm. Blind corner (Type B): 100mm.
+     * Width of the top wreath strip in mm. Used when cabinet is covered with a countertop. Standard: 80mm. Blind corner
+     * (Type B): 100mm.
      */
     default int topStripWidthMm() {
         return 80;
     }
 
     /**
-     * Width of the blind panel (front ślepy) for Type B corner cabinet.
-     * Blind panel fills the remaining space after the active swing-out front (front uchylny).
-     * Default: 0 — no blind panel (non-Type-B cabinets).
+     * Width of the blind panel (front ślepy) for Type B corner cabinet. Blind panel fills the remaining space after the
+     * active swing-out front (front uchylny). Default: 0 — no blind panel (non-Type-B cabinets).
      */
     default int blindPanelWidth(CabinetRequest request, int veneerCount) {
         return 0;

@@ -56,8 +56,7 @@ public class VeneerEdgeResolver {
             case SIDE_NAME -> resolveSide(veneerX, veneerY);
             case WREATH_NAME -> resolveWreath(veneerX, veneerY);
             case TOP_WREATH_NAME -> resolveTopWreath(veneerY);
-            case SHELF_NAME, HOOD_SCREEN, CORNER_PANEL, OVEN_APRON, SEGMENT_DIVIDER_NAME
-                    -> resolveShelfLike(veneerY);
+            case SHELF_NAME, HOOD_SCREEN, CORNER_PANEL, OVEN_APRON, SEGMENT_DIVIDER_NAME -> resolveShelfLike(veneerY);
             case FRONT_NAME, FRONT_DRAWER_NAME, SINK_APRON, BLIND_PANEL,
                  BIFOLD_INNER_FRONT, OVEN_TRAY_FRONT -> resolveFront(veneerX, veneerY);
             case HDF_NAME, BASE_DRAWER_NAME, BACK_DRAWER_NAME,
@@ -78,11 +77,21 @@ public class VeneerEdgeResolver {
         boolean hasTop = veneerY >= 1;
         boolean hasBottom = veneerY >= 2;
 
-        if (!hasFront && !hasTop) return VeneerEdges.NONE;
-        if (hasFront && hasBottom) return VeneerEdges.of(VeneerEdge.FRONT, VeneerEdge.TOP, VeneerEdge.BOTTOM);
-        if (hasFront && hasTop)   return VeneerEdges.of(VeneerEdge.FRONT, VeneerEdge.TOP);
-        if (hasFront)             return VeneerEdges.of(VeneerEdge.FRONT);
-        if (hasBottom)            return VeneerEdges.of(VeneerEdge.TOP, VeneerEdge.BOTTOM);
+        if (!hasFront && !hasTop) {
+            return VeneerEdges.NONE;
+        }
+        if (hasFront && hasBottom) {
+            return VeneerEdges.of(VeneerEdge.FRONT, VeneerEdge.TOP, VeneerEdge.BOTTOM);
+        }
+        if (hasFront && hasTop) {
+            return VeneerEdges.of(VeneerEdge.FRONT, VeneerEdge.TOP);
+        }
+        if (hasFront) {
+            return VeneerEdges.of(VeneerEdge.FRONT);
+        }
+        if (hasBottom) {
+            return VeneerEdges.of(VeneerEdge.TOP, VeneerEdge.BOTTOM);
+        }
         return VeneerEdges.of(VeneerEdge.TOP);
     }
 
@@ -98,11 +107,21 @@ public class VeneerEdgeResolver {
         boolean hasBack = veneerY >= 2;
         boolean hasLateralEnds = veneerX >= 2;
 
-        if (!hasFront && !hasLateralEnds) return VeneerEdges.NONE;
-        if (hasFront && hasBack && hasLateralEnds) return VeneerEdges.ALL;
-        if (hasFront && hasBack)       return VeneerEdges.of(VeneerEdge.FRONT, VeneerEdge.BACK);
-        if (hasFront && hasLateralEnds) return VeneerEdges.of(VeneerEdge.FRONT, VeneerEdge.BOTTOM, VeneerEdge.TOP);
-        if (hasFront)                   return VeneerEdges.of(VeneerEdge.FRONT);
+        if (!hasFront && !hasLateralEnds) {
+            return VeneerEdges.NONE;
+        }
+        if (hasFront && hasBack && hasLateralEnds) {
+            return VeneerEdges.ALL;
+        }
+        if (hasFront && hasBack) {
+            return VeneerEdges.of(VeneerEdge.FRONT, VeneerEdge.BACK);
+        }
+        if (hasFront && hasLateralEnds) {
+            return VeneerEdges.of(VeneerEdge.FRONT, VeneerEdge.BOTTOM, VeneerEdge.TOP);
+        }
+        if (hasFront) {
+            return VeneerEdges.of(VeneerEdge.FRONT);
+        }
         return VeneerEdges.of(VeneerEdge.BOTTOM, VeneerEdge.TOP);
     }
 
@@ -134,14 +153,18 @@ public class VeneerEdgeResolver {
      * <p>veneerX=veneerY=2 → ALL 4 edges (non-varnished); veneerX=veneerY=0 → NONE (varnished).</p>
      */
     private VeneerEdges resolveFront(int veneerX, int veneerY) {
-        if (veneerX == 0 && veneerY == 0) return VeneerEdges.NONE;
-        if (veneerX >= 2 && veneerY >= 2) return VeneerEdges.ALL;
+        if (veneerX == 0 && veneerY == 0) {
+            return VeneerEdges.NONE;
+        }
+        if (veneerX >= 2 && veneerY >= 2) {
+            return VeneerEdges.ALL;
+        }
         return resolveFromCounts(veneerX, veneerY);
     }
 
     /**
-     * Fallback: resolves edges purely from raw counts, used for unknown board names or
-     * edge cases not covered by board-specific logic.
+     * Fallback: resolves edges purely from raw counts, used for unknown board names or edge cases not covered by
+     * board-specific logic.
      */
     private VeneerEdges resolveFromCounts(int veneerX, int veneerY) {
         int total = veneerX + veneerY;

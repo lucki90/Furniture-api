@@ -4,22 +4,17 @@ import java.util.List;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
- * Validator dla szafki wiszącej kaskadowej (UPPER_CASCADE).
- * Szafka składa się z 2 segmentów o różnych głębokościach.
- *
- * Logika głębokości:
- *   - Dolny segment (płytszy, bliżej blatu):  250-400 mm
- *   - Górny segment (głębszy, bliżej sufitu): 300-560 mm
- *
- * Wymiary walidowane (depth = górny segment):
- *   - Wysokość: 200-1800mm (suma obu segmentów)
- *   - Szerokość: 200-900mm
- *   - Głębokość: 300-560mm (głębokość górnego, głębszego segmentu)
+ * Validator dla szafki wiszącej kaskadowej (UPPER_CASCADE). Szafka składa się z 2 segmentów o różnych głębokościach.
+ * <p>
+ * Logika głębokości: - Dolny segment (płytszy, bliżej blatu):  250-400 mm - Górny segment (głębszy, bliżej sufitu):
+ * 300-560 mm
+ * <p>
+ * Wymiary walidowane (depth = górny segment): - Wysokość: 200-1800mm (suma obu segmentów) - Szerokość: 200-900mm -
+ * Głębokość: 300-560mm (głębokość górnego, głębszego segmentu)
  */
 @Component
 public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValidator {

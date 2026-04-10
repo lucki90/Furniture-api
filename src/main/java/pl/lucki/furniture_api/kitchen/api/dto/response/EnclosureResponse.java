@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureType;
 
 /**
- * Response z kalkulacji obudowy bocznej dla jednej strony jednej szafki.
- * Obudowa może się składać z kilku płyt (np. SIDE_PLATE_WITH_PLINTH → płyta boczna + cokół prostopadły).
+ * Response z kalkulacji obudowy bocznej dla jednej strony jednej szafki. Obudowa może się składać z kilku płyt (np.
+ * SIDE_PLATE_WITH_PLINTH → płyta boczna + cokół prostopadły).
  */
 @Data
 @Builder

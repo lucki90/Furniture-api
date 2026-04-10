@@ -11,8 +11,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Request DTO for updating project-level pricing settings (discount, override, notes).
- * Markup percentages are defined globally in user settings — not per project.
+ * Request DTO for updating project-level pricing settings (discount, override, notes). Markup percentages are defined
+ * globally in user settings — not per project.
  */
 @Data
 @Builder

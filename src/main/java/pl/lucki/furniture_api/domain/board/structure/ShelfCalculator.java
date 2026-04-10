@@ -90,8 +90,8 @@ public class ShelfCalculator implements StructurePartCalculator {
     }
 
     /**
-     * Adds L-shaped corner shelf boards: 2 boards per shelf (Part A + Part B).
-     * Each shelf is composed of two rectangular plates forming an L-shape together.
+     * Adds L-shaped corner shelf boards: 2 boards per shelf (Part A + Part B). Each shelf is composed of two
+     * rectangular plates forming an L-shape together.
      */
     private void addCornerLShapedShelfBoards(BoardCalculationContext context, int shelfQuantity,
             CabinetTypeCalcFormulaInterface calculator) {

@@ -272,7 +272,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 "ex.illegal.argument",
                 ex.getMessage(),
                 ex);
-        return buildErrorResponse(exception, HttpStatus.BAD_REQUEST, "ILLEGAL_ARGUMENT", "ex.illegal.argument", request);
+        return buildErrorResponse(exception, HttpStatus.BAD_REQUEST, "ILLEGAL_ARGUMENT", "ex.illegal.argument",
+                request);
     }
 
     @ExceptionHandler(Exception.class)
@@ -352,7 +353,8 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             List<FieldErrorDetail> errors,
             WebRequest request) {
 
-        log.error(VALIDATION_LOG_PATTERN, ex.getMessage(), ex.getErrorId(), errors, HttpStatus.INTERNAL_SERVER_ERROR, ex);
+        log.error(VALIDATION_LOG_PATTERN, ex.getMessage(), ex.getErrorId(), errors, HttpStatus.INTERNAL_SERVER_ERROR,
+                ex);
 
         String normalizedCode = ErrorCodeNormalizer.normalize(ex.getCode());
         ApiErrorResponse response = ApiErrorResponse.builder()

@@ -50,8 +50,8 @@ public class UserSettingsController {
     }
 
     /**
-     * Returns available option values for settings dropdowns.
-     * Frontend uses this to populate plinth, countertop, etc. selects without hardcoding values.
+     * Returns available option values for settings dropdowns. Frontend uses this to populate plinth, countertop, etc.
+     * selects without hardcoding values.
      */
     @GetMapping("/options")
     public ResponseEntity<SettingsOptionsResponse> getOptions() {
@@ -77,8 +77,7 @@ public class UserSettingsController {
     // ── Logo firmy ─────────────────────────────────────────────────────────────
 
     /**
-     * Uploads a company logo (PNG or JPEG, max 500 KB).
-     * Logo will appear in the PDF offer header.
+     * Uploads a company logo (PNG or JPEG, max 500 KB). Logo will appear in the PDF offer header.
      */
     @PostMapping("/logo")
     public ResponseEntity<Void> uploadLogo(@RequestParam("file") MultipartFile file) {

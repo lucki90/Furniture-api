@@ -26,7 +26,9 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  */
 public abstract class AbstractKitchenCabinetPreparer implements KitchenCabinetPreparer {
 
-    /** Template method — defines the preparation order. */
+    /**
+     * Template method — defines the preparation order.
+     */
     @Override
     public final CabinetRequest prepare(CabinetRequest req) {
         req.setCabinetType(determineCabinetType(req));
@@ -48,49 +50,68 @@ public abstract class AbstractKitchenCabinetPreparer implements KitchenCabinetPr
 
     // ---- Abstract ----
 
-    /** Front type to assign. */
+    /**
+     * Front type to assign.
+     */
     protected abstract FrontTypeEnum determineFrontType(CabinetRequest req);
 
     // ---- Hooks with defaults matching BASE cabinet behaviour ----
 
     /**
-     * Cabinet calculation formula.
-     * Base cabinets check {@code bottomWreathOnFloor}; upper cabinets always return STANDARD.
+     * Cabinet calculation formula. Base cabinets check {@code bottomWreathOnFloor}; upper cabinets always return
+     * STANDARD.
      */
     protected CabinetTypeEnum determineCabinetType(CabinetRequest req) {
         return req.isBottomWreathOnFloor() ? CabinetTypeEnum.BOTTOM_ON_FLOOR : CabinetTypeEnum.STANDARD;
     }
 
-    /** {@code true} for base cabinets (default); {@code false} for upper/tall. */
-    protected boolean isCoveredWithCounterTop() { return true; }
-
-    /** {@code false} for base/tall (default); {@code true} for upper. */
-    protected boolean isHanging() { return false; }
-
-    /** {@code false} for base/tall (default); {@code true} for upper. */
-    protected boolean isHangingOnRail() { return false; }
-
-    /** {@code true} by default; freestanding / dishwasher-type cabinets return {@code false}. */
-    protected boolean needBacks() { return true; }
-
-    /** {@code true} for base (default); {@code false} for upper/tall/freestanding. */
-    protected boolean standingOnFeet() { return true; }
+    /**
+     * {@code true} for base cabinets (default); {@code false} for upper/tall.
+     */
+    protected boolean isCoveredWithCounterTop() {
+        return true;
+    }
 
     /**
-     * Applies frontExtended to the request.
-     * Default: force {@code false} (base cabinet behaviour).
-     * Upper cabinets that support lift-up should override to a no-op so the value
-     * already in the request (supplied by the user) is preserved.
+     * {@code false} for base/tall (default); {@code true} for upper.
+     */
+    protected boolean isHanging() {
+        return false;
+    }
+
+    /**
+     * {@code false} for base/tall (default); {@code true} for upper.
+     */
+    protected boolean isHangingOnRail() {
+        return false;
+    }
+
+    /**
+     * {@code true} by default; freestanding / dishwasher-type cabinets return {@code false}.
+     */
+    protected boolean needBacks() {
+        return true;
+    }
+
+    /**
+     * {@code true} for base (default); {@code false} for upper/tall/freestanding.
+     */
+    protected boolean standingOnFeet() {
+        return true;
+    }
+
+    /**
+     * Applies frontExtended to the request. Default: force {@code false} (base cabinet behaviour). Upper cabinets that
+     * support lift-up should override to a no-op so the value already in the request (supplied by the user) is
+     * preserved.
      */
     protected void applyFrontExtended(CabinetRequest req) {
         req.setFrontExtended(false);
     }
 
     /**
-     * Drawer request to place into the cabinet request.
-     * Called before {@link #additionalPreparations}, so the original request value
-     * ({@code req.getDrawerRequest()}) is still accessible at this point.
-     * Default: zero-drawer request.
+     * Drawer request to place into the cabinet request. Called before {@link #additionalPreparations}, so the original
+     * request value ({@code req.getDrawerRequest()}) is still accessible at this point. Default: zero-drawer request.
      */
     protected DrawerRequest buildDrawerRequest(CabinetRequest req) {
         return DrawerRequest.builder()
@@ -101,8 +122,9 @@ public abstract class AbstractKitchenCabinetPreparer implements KitchenCabinetPr
     }
 
     /**
-     * Cabinet-specific extra setup not expressible via other hooks
-     * (e.g. zeroing shelf count, setting additional flags).
+     * Cabinet-specific extra setup not expressible via other hooks (e.g. zeroing shelf count, setting additional
+     * flags).
      */
-    protected void additionalPreparations(CabinetRequest req) { }
+    protected void additionalPreparations(CabinetRequest req) {
+    }
 }

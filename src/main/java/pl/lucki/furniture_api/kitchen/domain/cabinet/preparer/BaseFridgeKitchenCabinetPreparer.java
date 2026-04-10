@@ -112,9 +112,9 @@ public class BaseFridgeKitchenCabinetPreparer implements KitchenCabinetPreparer 
     }
 
     /**
-     * Prepares a BASE_FRIDGE with optional upper sections above the fridge.
-     * Sets orderIndex on upper segments and appends a FRIDGE_BUILT_IN segment at the bottom.
-     * The fridge section height = total cabinet height - sum of upper section heights.
+     * Prepares a BASE_FRIDGE with optional upper sections above the fridge. Sets orderIndex on upper segments and
+     * appends a FRIDGE_BUILT_IN segment at the bottom. The fridge section height = total cabinet height - sum of upper
+     * section heights.
      */
     private void prepareWithUpperSections(CabinetRequest cabinetRequest, List<SegmentRequest> upperSections) {
         // Przypisz orderIndex dla sekcji górnych (0-based, od góry)

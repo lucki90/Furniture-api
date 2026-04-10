@@ -46,8 +46,8 @@ public interface JobVariantRepository extends JpaRepository<JobVariantEntity, Lo
     Page<JobVariantEntity> searchByCodeOrVariant(@Param("search") String search, Pageable pageable);
 
     /**
-     * Returns all job variants with job eagerly loaded (avoids N+1).
-     * Ordered by category, job code, variant code — for user price panel display.
+     * Returns all job variants with job eagerly loaded (avoids N+1). Ordered by category, job code, variant code — for
+     * user price panel display.
      */
     @Query("SELECT jv FROM JobVariantEntity jv JOIN FETCH jv.job j "
             + "ORDER BY j.category, j.code, jv.variantCode")

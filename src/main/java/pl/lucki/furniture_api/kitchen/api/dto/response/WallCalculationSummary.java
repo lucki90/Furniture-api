@@ -59,8 +59,7 @@ public class WallCalculationSummary {
     private List<EnclosureResponse> enclosures;
 
     /**
-     * Blenda górna (listwa nad szafkami wiszącymi).
-     * Może być podzielona na segmenty gdy łączna długość > 2800 mm.
+     * Blenda górna (listwa nad szafkami wiszącymi). Może być podzielona na segmenty gdy łączna długość > 2800 mm.
      */
     private UpperFillerResponse upperFiller;
 

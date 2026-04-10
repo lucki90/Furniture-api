@@ -5,13 +5,15 @@ package pl.lucki.furniture_api.domain.job.cutting;
  *
  * @param width     the width of the rectangle in mm
  * @param height    the height of the rectangle in mm
- * @param canRotate whether the rectangle may be rotated 90° during bin-packing.
- *                  Set to {@code false} for boards where grain direction must be preserved
- *                  (e.g. fronts, visible sides) when grain-continuity mode is active.
+ * @param canRotate whether the rectangle may be rotated 90° during bin-packing. Set to {@code false} for boards where
+ *                  grain direction must be preserved (e.g. fronts, visible sides) when grain-continuity mode is
+ *                  active.
  */
 public record Rectangle(int width, int height, boolean canRotate) {
 
-    /** Convenience constructor — rotation allowed (backward-compatible default). */
+    /**
+     * Convenience constructor — rotation allowed (backward-compatible default).
+     */
     public Rectangle(int width, int height) {
         this(width, height, true);
     }

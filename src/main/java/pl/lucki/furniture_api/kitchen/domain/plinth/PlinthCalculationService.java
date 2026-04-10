@@ -95,7 +95,7 @@ public class PlinthCalculationService {
                         ? PlinthConstants.FEET_PER_CORNER_CABINET
                         : FEET_PER_CABINET)
                 .sum();
-        int totalMountingClipCount = (int) cabinetsForFeet.size() * CLIPS_PER_CABINET;
+        int totalMountingClipCount = cabinetsForFeet.size() * CLIPS_PER_CABINET;
 
         // Oblicz koszty
         BigDecimal totalMaterialCost = segments.stream()
@@ -138,9 +138,8 @@ public class PlinthCalculationService {
     }
 
     /**
-     * Gdy cokół jest wyłączony, nadal oblicza nóżki dla szafek wymagających nóżek.
-     * Zwraca PlinthResponse z enabled=false i feetHeightMm/components (nóżki),
-     * ale bez segmentów deski cokołowej ani klipsów montażowych.
+     * Gdy cokół jest wyłączony, nadal oblicza nóżki dla szafek wymagających nóżek. Zwraca PlinthResponse z
+     * enabled=false i feetHeightMm/components (nóżki), ale bez segmentów deski cokołowej ani klipsów montażowych.
      */
     private PlinthResponse calculateFeetOnlyResponse(List<ProjectCabinetRequest> cabinets, PlinthRequest config) {
         List<ProjectCabinetRequest> cabinetsNeedingFeet = findCabinetsRequiringPlinth(cabinets).stream()
@@ -179,8 +178,7 @@ public class PlinthCalculationService {
     }
 
     /**
-     * Znajduje szafki wymagające cokołu (dolne i słupki).
-     * Korzysta z typu szafki (requiresPlinth()) zamiast positionY.
+     * Znajduje szafki wymagające cokołu (dolne i słupki). Korzysta z typu szafki (requiresPlinth()) zamiast positionY.
      */
     private List<ProjectCabinetRequest> findCabinetsRequiringPlinth(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
@@ -207,8 +205,8 @@ public class PlinthCalculationService {
     }
 
     /**
-     * Oblicza całkowitą długość cokołu jako sumę ciągłych odcinków.
-     * Przerwy spowodowane przez wolnostojące AGD (freestanding) są wykluczone.
+     * Oblicza całkowitą długość cokołu jako sumę ciągłych odcinków. Przerwy spowodowane przez wolnostojące AGD
+     * (freestanding) są wykluczone.
      */
     private int calculateTotalPlinthLength(List<ProjectCabinetRequest> cabinets) {
         List<int[]> ranges = findContiguousPlinthRanges(cabinets);
@@ -216,9 +214,8 @@ public class PlinthCalculationService {
     }
 
     /**
-     * Grupuje szafki wymagające cokołu w ciągłe odcinki.
-     * Luka między szafkami (np. wolnostojące AGD pomiędzy szafkami dolnymi)
-     * tworzy osobny odcinek cokołu.
+     * Grupuje szafki wymagające cokołu w ciągłe odcinki. Luka między szafkami (np. wolnostojące AGD pomiędzy szafkami
+     * dolnymi) tworzy osobny odcinek cokołu.
      *
      * @param sortedCabinets posortowane rosnąco wg positionX szafki wymagające cokołu
      * @return lista [startX, endX] dla każdego ciągłego odcinka
@@ -246,13 +243,12 @@ public class PlinthCalculationService {
     }
 
     /**
-     * Dzieli cokół na segmenty uwzględniając:
-     * - Przerwy spowodowane przez wolnostojące AGD (osobne odcinki cokołu)
-     * - Maksymalną długość segmentu (2800mm) — preferowane łączenie na styku szafek
+     * Dzieli cokół na segmenty uwzględniając: - Przerwy spowodowane przez wolnostojące AGD (osobne odcinki cokołu) -
+     * Maksymalną długość segmentu (2800mm) — preferowane łączenie na styku szafek
      *
      * <p>Słupki (TALL_CABINET) są w {@code cabinetsWithPlinth} — cokół biegnie pod nimi.
-     * Wolnostojące AGD (BASE_FRIDGE_FREESTANDING, BASE_OVEN_FREESTANDING itd.) są
-     * wykluczone z {@code cabinetsWithPlinth} i tworzą luki między odcinkami cokołu.
+     * Wolnostojące AGD (BASE_FRIDGE_FREESTANDING, BASE_OVEN_FREESTANDING itd.) są wykluczone z
+     * {@code cabinetsWithPlinth} i tworzą luki między odcinkami cokołu.
      */
     private List<PlinthSegmentResponse> calculateSegments(
             List<ProjectCabinetRequest> cabinetsWithPlinth,

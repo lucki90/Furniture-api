@@ -9,7 +9,7 @@ import pl.lucki.furniture_api.api.dictionary.dto.DictionaryItemResponse;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
 
 /**
- * Serwis słowników dla formularza szafek kuchennych. Używa TranslationService (tabela translation w DB) jako jedynego
+ * Serwis słowników dla formularza szafek kuchennych. Używa #TranslationService (tabela translation w DB) jako jedynego
  * źródła etykiet. Kategorie kluczy: COOKTOP_TYPE, SINK_FRONT_TYPE, HOOD_FRONT_TYPE, itd. (changeset 22)
  */
 @Service

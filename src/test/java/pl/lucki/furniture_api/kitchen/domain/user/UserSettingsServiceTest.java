@@ -240,7 +240,8 @@ class UserSettingsServiceTest {
                     .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
                     .defaultBoxMaterial("MDF").defaultBoxBoardThickness(22).defaultBoxColor("OAK_NATURAL")
-                    .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18).defaultFrontColor("ANTHRACITE")
+                    .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18)
+                    .defaultFrontColor("ANTHRACITE")
                     .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
                     .build();
 

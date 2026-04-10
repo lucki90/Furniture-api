@@ -52,8 +52,8 @@ public class KitchenService {
     }
 
     /**
-     * Buduje listę sub-requestów dla kaskady — jeden CabinetRequest per segment.
-     * Każdy segment traktowany jest jak osobna wisząca szafka (własna H, D, frontType, shelf).
+     * Buduje listę sub-requestów dla kaskady — jeden CabinetRequest per segment. Każdy segment traktowany jest jak
+     * osobna wisząca szafka (własna H, D, frontType, shelf).
      */
     private static List<CabinetRequest> buildCascadeSegmentRequests(CabinetRequest parent) {
         List<CabinetRequest> segmentRequests = new ArrayList<>();

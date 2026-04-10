@@ -19,8 +19,8 @@ public enum FridgeSectionTypeEnum {
     ONE_DOOR,
 
     /**
-     * Refrigerator with freezer compartment — two fronts (upper=fridge, lower=freezer).
-     * Lower front height is user-defined based on the fridge manufacturer's specification.
+     * Refrigerator with freezer compartment — two fronts (upper=fridge, lower=freezer). Lower front height is
+     * user-defined based on the fridge manufacturer's specification.
      */
     TWO_DOORS
 }

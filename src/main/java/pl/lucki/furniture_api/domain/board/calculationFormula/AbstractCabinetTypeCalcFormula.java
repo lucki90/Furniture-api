@@ -10,12 +10,14 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
  * Base class for cabinet type calculation formulas. Contains shared logic for Standard and Internal cabinet types.
  *
  * <p>All dimension constants are read from {@link UserDimensionSettings}, which is injected by
- * the calculation pipeline. Default values (via {@link UserDimensionSettings#defaults()}) ensure
- * backward compatibility for tests that instantiate formulas directly with no-arg constructor.</p>
+ * the calculation pipeline. Default values (via {@link UserDimensionSettings#defaults()}) ensure backward compatibility
+ * for tests that instantiate formulas directly with no-arg constructor.</p>
  */
 public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcFormulaInterface {
 
-    /** Konfigurowalne wymiary techniczne szafek. */
+    /**
+     * Konfigurowalne wymiary techniczne szafek.
+     */
     @Setter
     private UserDimensionSettings settings = UserDimensionSettings.defaults();
 
@@ -101,84 +103,112 @@ public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcF
 
     // ==================== HELPER METHODS ====================
 
-    /** Oblicza korektę okleiny dla podanej liczby krawędzi. */
+    /**
+     * Oblicza korektę okleiny dla podanej liczby krawędzi.
+     */
     protected int veneerAdjustment(int veneersNumber) {
         return veneerThickness() * veneersNumber;
     }
 
-    /** Szczelina bok–front. */
+    /**
+     * Szczelina bok–front.
+     */
     protected int spaceBetweenSideAndFront() {
         return settings.getSpaceBetweenSideAndFrontMm();
     }
 
-    /** Szczelina pionowa między dwoma frontami (drzwiami). */
+    /**
+     * Szczelina pionowa między dwoma frontami (drzwiami).
+     */
     protected int verticallySpaceBetweenTwoFronts() {
         return settings.getVerticallySpaceBetweenTwoFrontsMm();
     }
 
-    /** Szczelina pionowa wieniec–front. */
+    /**
+     * Szczelina pionowa wieniec–front.
+     */
     protected int spaceBetweenWreathAndFront() {
         return settings.getSpaceBetweenWreathAndFrontMm();
     }
 
     /**
-     * Szczelina pozioma między frontami szuflad.
-     * Public — wymagane przez {@link CabinetTypeCalcFormulaInterface#horizontallySpaceBetweenTwoFronts()}.
+     * Szczelina pozioma między frontami szuflad. Public — wymagane przez
+     * {@link CabinetTypeCalcFormulaInterface#horizontallySpaceBetweenTwoFronts()}.
      */
     @Override
     public int horizontallySpaceBetweenTwoFronts() {
         return settings.getHorizontallySpaceBetweenTwoFrontsMm();
     }
 
-    /** Wcięcie półki od tyłu. */
+    /**
+     * Wcięcie półki od tyłu.
+     */
     protected int shelfCutoutDepth() {
         return settings.getShelfCutoutDepthMm();
     }
 
-    /** Wcięcie półki od boku. */
+    /**
+     * Wcięcie półki od boku.
+     */
     protected int shelfCutoutWidth() {
         return settings.getShelfCutoutWidthMm();
     }
 
-    /** Wysunięcie frontu poza ramę. */
+    /**
+     * Wysunięcie frontu poza ramę.
+     */
     protected int frontShift() {
         return settings.getFrontShiftMm();
     }
 
-    /** Grubość jednej okleiny. */
+    /**
+     * Grubość jednej okleiny.
+     */
     protected int veneerThickness() {
         return settings.getVeneerMm();
     }
 
-    /** Grubość płyty HDF. */
+    /**
+     * Grubość płyty HDF.
+     */
     @Override
     public int hdfThickness() {
         return settings.getHdfThicknessMm();
     }
 
-    /** Grubość płyt szuflad Blum Antaro / Tandembox. */
+    /**
+     * Grubość płyt szuflad Blum Antaro / Tandembox.
+     */
     @Override
     public int antaroTandemboxDrawerThickness() {
         return settings.getAntaroTandemboxDrawerThicknessMm();
     }
 
-    /** Grubość płyt szuflad Sevroll Ball Slide. */
+    /**
+     * Grubość płyt szuflad Sevroll Ball Slide.
+     */
     @Override
     public int ballSlideSevrollDrawerThickness() {
         return settings.getBallSlideSevrollDrawerThicknessMm();
     }
 
-    /** Odległość nutu od tylnej krawędzi. */
+    /**
+     * Odległość nutu od tylnej krawędzi.
+     */
     protected int hdfGrooveDistance() {
         return settings.getHdfGrooveDistanceMm();
     }
 
-    /** Odległość HDF od krawędzi korpusu. */
+    /**
+     * Odległość HDF od krawędzi korpusu.
+     */
     protected int hdfBorderDistance() {
         return settings.getHdfBorderDistanceMm();
     }
 
-    /** Naddatek wysokości dla górnych szafek (EXTENDED_FRONT). */
+    /**
+     * Naddatek wysokości dla górnych szafek (EXTENDED_FRONT).
+     */
     protected int extendedFront() {
         return settings.getExtendedFrontMm();
     }
@@ -193,7 +223,8 @@ public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcF
     protected int getDrawerQuantityOrThrow(CabinetRequest request) {
         DrawerRequest drawerRequest = request.getDrawerRequest();
         if (drawerRequest == null) {
-            throw new BoardServiceException("ex.validation.failed", "DrawerRequest is required for drawer calculations");
+            throw new BoardServiceException("ex.validation.failed",
+                    "DrawerRequest is required for drawer calculations");
         }
         return drawerRequest.getDrawerQuantity();
     }

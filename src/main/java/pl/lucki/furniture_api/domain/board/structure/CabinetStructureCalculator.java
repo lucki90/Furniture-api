@@ -80,7 +80,8 @@ public class CabinetStructureCalculator {
     private void validateMaterialRequest(CabinetRequest cabinetRequest) {
         MaterialRequest m = cabinetRequest.getMaterialRequest();
         if (m == null) {
-            throw new BoardServiceException("ex.validation.failed", "MaterialRequest is required for structure calculation");
+            throw new BoardServiceException("ex.validation.failed",
+                    "MaterialRequest is required for structure calculation");
         }
         if (m.getBoxMaterial() == null) {
             throw new BoardServiceException("ex.validation.failed", "Box material is required");
