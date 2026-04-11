@@ -49,8 +49,9 @@ public class ProjectPricingService {
      * settings, calculates breakdown.
      */
     public PricingBreakdownResponse getBreakdown(Long projectId) {
-        KitchenProjectEntity project = loadProject(projectId);
-        UserSettingsEntity settings = userSettingsService.getSettingsEntity(currentUserProvider.getCurrentUserId());
+        Long userId = currentUserProvider.getCurrentUserId();
+        KitchenProjectEntity project = loadProject(projectId, userId);
+        UserSettingsEntity settings = userSettingsService.getSettingsEntity(userId);
 
         BigDecimal boardsNet = nullSafe(project.getTotalBoardsCost());
         BigDecimal componentsNet = nullSafe(project.getTotalComponentsCost());
@@ -104,7 +105,8 @@ public class ProjectPricingService {
      */
     @Transactional
     public PricingBreakdownResponse updatePricingSettings(Long projectId, UpdateProjectPricingRequest request) {
-        KitchenProjectEntity project = loadProject(projectId);
+        Long userId = currentUserProvider.getCurrentUserId();
+        KitchenProjectEntity project = loadProject(projectId, userId);
 
         project.setDiscountPct(request.getDiscountPct());
         project.setManualPriceOverride(request.getManualPriceOverride()); // null clears override
@@ -127,15 +129,16 @@ public class ProjectPricingService {
      */
     public byte[] generateOfferPdf(Long projectId, OfferOptionsRequest options) {
         OfferOptionsRequest opts = options != null ? options : OfferOptionsRequest.builder().build();
+        Long userId = currentUserProvider.getCurrentUserId();
 
         // Load project with walls+cabinets for the cabinet list
-        KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinets(projectId)
-                .filter(p -> Boolean.TRUE.equals(p.getIsActive()))
-                .orElseThrow(
-                        () -> new KitchenLayoutException("ex.project.not.found", "Project not found: " + projectId));
+        KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(projectId, userId)
+                .orElseThrow(() -> new KitchenLayoutException(
+                        "ex.project.not.found",
+                        "Project not found or access denied: projectId=" + projectId + ", ownerId=" + userId));
 
         PricingBreakdownResponse breakdown = getBreakdown(projectId);
-        UserSettingsEntity settings = userSettingsService.getSettingsEntity(currentUserProvider.getCurrentUserId());
+        UserSettingsEntity settings = userSettingsService.getSettingsEntity(userId);
 
         // Build cabinet list for the offer
         List<OfferCabinetItem> cabinetItems = buildCabinetItems(project);
@@ -202,16 +205,16 @@ public class ProjectPricingService {
      * Returns the project name for use in the PDF filename. Public so KitchenController can call it.
      */
     public String getProjectName(Long projectId) {
-        return loadProject(projectId).getName();
+        return loadProject(projectId, currentUserProvider.getCurrentUserId()).getName();
     }
 
     // ── private helpers ───────────────────────────────────────────────────────
 
-    private KitchenProjectEntity loadProject(Long projectId) {
-        return projectRepository.findById(projectId)
-                .filter(p -> Boolean.TRUE.equals(p.getIsActive()))
-                .orElseThrow(
-                        () -> new KitchenLayoutException("ex.project.not.found", "Project not found: " + projectId));
+    private KitchenProjectEntity loadProject(Long projectId, Long ownerId) {
+        return projectRepository.findByIdAndOwnerIdAndIsActiveTrue(projectId, ownerId)
+                .orElseThrow(() -> new KitchenLayoutException(
+                        "ex.project.not.found",
+                        "Project not found or access denied: projectId=" + projectId + ", ownerId=" + ownerId));
     }
 
     /**

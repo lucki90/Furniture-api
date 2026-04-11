@@ -1,13 +1,19 @@
 package pl.lucki.furniture_api.kitchen.domain.filler;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.test.util.ReflectionTestUtils;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 
@@ -281,6 +287,28 @@ class UpperFillerCalculationServiceTest {
                     .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
 
             assertThat(result.getTotalCost()).isEqualByComparingTo(expectedTotal);
+        }
+
+        @Test
+        @DisplayName("catalog prices should override default material and cutting costs")
+        void catalogPricesShouldOverrideDefaultCosts() {
+            PriceCatalogFacade priceCatalogFacade = Mockito.mock(PriceCatalogFacade.class);
+            ReflectionTestUtils.setField(service, "priceCatalogFacade", priceCatalogFacade);
+            when(priceCatalogFacade.getPriceByName("upper.filler.board.m2"))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("120.00"))
+                            .build()));
+            when(priceCatalogFacade.getPriceByName("upper.filler.cutting.m"))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("3.00"))
+                            .build()));
+
+            UpperFillerResponse result = service.calculateUpperFiller(List.of(upperCabinet(0, 600)), 100);
+
+            assertThat(result.getSegments()).hasSize(1);
+            assertThat(result.getSegments().get(0).getMaterialCost()).isEqualByComparingTo("7.20");
+            assertThat(result.getSegments().get(0).getCuttingCost()).isEqualByComparingTo("4.20");
+            assertThat(result.getTotalCost()).isEqualByComparingTo("11.40");
         }
     }
 }

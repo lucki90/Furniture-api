@@ -34,6 +34,14 @@ public class PriceCatalogService {
     }
 
     /**
+     * Finds an active price entry by exact name ignoring case.
+     */
+    public Optional<PriceEntryDto> findActiveByName(String name) {
+        return priceEntryRepository.findFirstByNameIgnoreCaseAndIsActiveTrue(name)
+                .map(PriceEntryDto::fromEntity);
+    }
+
+    /**
      * Gets a price entry by ID or returns empty DTO if not found.
      */
     public PriceEntryDto getById(Long id) {

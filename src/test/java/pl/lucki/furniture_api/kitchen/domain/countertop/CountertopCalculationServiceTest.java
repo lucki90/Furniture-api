@@ -1,7 +1,9 @@
 package pl.lucki.furniture_api.kitchen.domain.countertop;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -13,11 +15,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import org.mockito.Mockito;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @DisplayName("CountertopCalculationService Tests")
 class CountertopCalculationServiceTest {
@@ -429,6 +435,27 @@ class CountertopCalculationServiceTest {
 
             assertThat(thickResp.getTotalCuttingCost())
                     .isGreaterThan(thinResp.getTotalCuttingCost());
+        }
+
+        @Test
+        @DisplayName("catalog cutting price should override default cutting price")
+        void catalogCuttingPriceShouldOverrideDefaultCuttingPrice() {
+            PriceCatalogFacade priceCatalogFacade = Mockito.mock(PriceCatalogFacade.class);
+            ReflectionTestUtils.setField(service, "priceCatalogFacade", priceCatalogFacade);
+            when(priceCatalogFacade.getPriceByName("countertop.cutting.laminate.m"))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("4.00"))
+                            .build()));
+
+            CountertopRequest request = CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(15)
+                    .build();
+
+            CountertopResponse response = service.calculateCountertop(buildCabinets(2, 600, 560), request, 1200);
+
+            assertThat(response.getTotalCuttingCost()).isEqualByComparingTo("14.40");
         }
     }
 }

@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import pl.lucki.furniture_api.domain.document.pdf.OfferPdfService;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
@@ -40,6 +41,9 @@ class ProjectPricingServiceTest {
 
     @Mock
     private UserSettingsService userSettingsService;
+
+    @Mock
+    private OfferPdfService offerPdfService;
 
     @Mock
     private CurrentUserProvider currentUserProvider;
@@ -70,7 +74,7 @@ class ProjectPricingServiceTest {
                 .build();
 
         when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
-        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(1L, 1L)).thenReturn(Optional.of(project));
         when(userSettingsService.getSettingsEntity(anyLong())).thenReturn(settings);
     }
 
@@ -187,7 +191,7 @@ class ProjectPricingServiceTest {
             UserSettingsEntity settingsWithNulls = new UserSettingsEntity();
             // markupMaterialsPct / Components / Jobs — wszystkie null
 
-            when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+            when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(1L, 1L)).thenReturn(Optional.of(project));
             when(userSettingsService.getSettingsEntity(anyLong())).thenReturn(settingsWithNulls);
 
             PricingBreakdownResponse result = service.getBreakdown(1L);
@@ -242,31 +246,30 @@ class ProjectPricingServiceTest {
         @Test
         @DisplayName("Projekt nie istnieje — rzuca KitchenLayoutException")
         void projectNotFound_throwsException() {
-            when(projectRepository.findById(999L)).thenReturn(Optional.empty());
+            when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(999L, 1L)).thenReturn(Optional.empty());
 
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
                     () -> service.getBreakdown(999L));
 
             assertEquals("ex.project.not.found", exception.getCode());
-            assertEquals("Project not found: 999", exception.getLogMessage());
+            assertTrue(exception.getLogMessage().contains("Project not found or access denied"));
         }
 
         @Test
         @DisplayName("Projekt nieaktywny (isActive=false) — rzuca KitchenLayoutException")
         void inactiveProject_throwsException() {
             project.setIsActive(false);
-            when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+            when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(1L, 1L)).thenReturn(Optional.empty());
 
-            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> service.getBreakdown(1L));
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class, () -> service.getBreakdown(1L));
 
-            assertTrue(exception.getLogMessage().contains("not found"));
+            assertTrue(exception.getLogMessage().contains("Project not found or access denied"));
         }
 
         @Test
         @DisplayName("updatePricingSettings — projekt nie istnieje — rzuca KitchenLayoutException")
         void updatePricingSettings_projectNotFound_throwsException() {
-            when(projectRepository.findById(999L)).thenReturn(Optional.empty());
+            when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(999L, 1L)).thenReturn(Optional.empty());
 
             UpdateProjectPricingRequest request = UpdateProjectPricingRequest.builder()
                     .discountPct(BigDecimal.ZERO)

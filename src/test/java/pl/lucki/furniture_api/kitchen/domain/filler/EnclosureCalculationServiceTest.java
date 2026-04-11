@@ -1,13 +1,19 @@
 package pl.lucki.furniture_api.kitchen.domain.filler;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.test.util.ReflectionTestUtils;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
@@ -620,6 +626,32 @@ class EnclosureCalculationServiceTest {
 
             assertThat(enc.getMaterialCost()).isPositive();
             assertThat(enc.getCuttingCost()).isPositive();
+        }
+
+        @Test
+        @DisplayName("Should use catalog prices for enclosure board and cutting when available")
+        void shouldUseCatalogPricesWhenAvailable() {
+            PriceCatalogFacade priceCatalogFacade = Mockito.mock(PriceCatalogFacade.class);
+            ReflectionTestUtils.setField(service, "priceCatalogFacade", priceCatalogFacade);
+            when(priceCatalogFacade.getPriceByName("enclosure.board.m2"))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("100.00"))
+                            .build()));
+            when(priceCatalogFacade.getPriceByName("enclosure.cutting.m"))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("4.00"))
+                            .build()));
+
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
+                    enclosure(EnclosureType.SIDE_PLATE_TO_FLOOR, false),
+                    null,
+                    null);
+
+            EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), defaultSettings()).get(0);
+
+            assertThat(enc.getMaterialCost()).isEqualByComparingTo("45.92");
+            assertThat(enc.getCuttingCost()).isEqualByComparingTo("11.04");
+            assertThat(enc.getTotalCost()).isEqualByComparingTo("56.96");
         }
     }
 }

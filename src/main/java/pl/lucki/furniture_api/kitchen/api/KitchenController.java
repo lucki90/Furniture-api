@@ -168,9 +168,10 @@ public class KitchenController {
     public ResponseEntity<KitchenProjectDetailResponse> getProject(
             @PathVariable Long projectId) {
 
-        log.debug("Fetching project {}", projectId);
+        Long userId = currentUserProvider.getCurrentUserId();
+        log.debug("Fetching project {} for user {}", projectId, userId);
 
-        KitchenProjectDetailResponse response = projectManagementService.getProjectById(projectId);
+        KitchenProjectDetailResponse response = projectManagementService.getProjectById(projectId, userId);
 
         return ResponseEntity.ok(response);
     }

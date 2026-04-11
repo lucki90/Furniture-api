@@ -164,7 +164,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             }
         });
 
-        log.warn(VALIDATION_LOG_PATTERN, ex.getMessage(), errorId, errors, HttpStatus.BAD_REQUEST);
+        log.warn(VALIDATION_LOG_PATTERN, errorId, ex.getMessage(), errors, HttpStatus.BAD_REQUEST);
 
         ApiErrorResponse response = ApiErrorResponse.builder()
                 .title(VALIDATION_ERROR)
@@ -190,7 +190,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .map(BeanValidationErrorMapper::mapConstraintViolation)
                 .toList();
 
-        log.warn(VALIDATION_LOG_PATTERN, ex.getMessage(), errorId, errors, HttpStatus.BAD_REQUEST);
+        log.warn(VALIDATION_LOG_PATTERN, errorId, ex.getMessage(), errors, HttpStatus.BAD_REQUEST);
 
         ApiErrorResponse response = ApiErrorResponse.builder()
                 .title(VALIDATION_ERROR)
@@ -333,7 +333,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             List<FieldErrorDetail> errors,
             WebRequest request) {
 
-        log.warn(VALIDATION_LOG_PATTERN, ex.getMessage(), ex.getErrorId(), errors, HttpStatus.BAD_REQUEST);
+        log.warn(VALIDATION_LOG_PATTERN, ex.getErrorId(), ex.getMessage(), errors, HttpStatus.BAD_REQUEST);
 
         ApiErrorResponse response = ApiErrorResponse.builder()
                 .title(VALIDATION_ERROR)

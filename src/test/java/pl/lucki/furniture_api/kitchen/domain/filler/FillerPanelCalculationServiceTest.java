@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.kitchen.domain.filler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -9,8 +10,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.test.util.ReflectionTestUtils;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.FillerPanelRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
+import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -188,6 +194,33 @@ class FillerPanelCalculationServiceTest {
                     .build();
             FillerPanelResponse resp = service.calculateFillerPanel(req);
             assertThat(resp.getComponents()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Katalog cen powinien nadpisac domyslny koszt ciecia i okleiny")
+        void catalogPricesShouldOverrideDefaultCuttingAndVeneerCosts() {
+            PriceCatalogFacade priceCatalogFacade = Mockito.mock(PriceCatalogFacade.class);
+            ReflectionTestUtils.setField(service, "priceCatalogFacade", priceCatalogFacade);
+            when(priceCatalogFacade.getPriceByName(KitchenPriceCatalogKeys.FILLER_CUTTING_PER_METER))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("4.00"))
+                            .build()));
+            when(priceCatalogFacade.getPriceByName(KitchenPriceCatalogKeys.FILLER_VENEER_PER_METER))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("5.00"))
+                            .build()));
+
+            FillerPanelRequest req = validRequest()
+                    .widthMm(50)
+                    .heightMm(720)
+                    .veneerShortEdges(1)
+                    .veneerLongEdges(0)
+                    .build();
+
+            FillerPanelResponse resp = service.calculateFillerPanel(req);
+
+            assertThat(resp.getCuttingCost()).isEqualByComparingTo("6.16");
+            assertThat(resp.getVeneerCost()).isEqualByComparingTo("0.25");
         }
     }
 

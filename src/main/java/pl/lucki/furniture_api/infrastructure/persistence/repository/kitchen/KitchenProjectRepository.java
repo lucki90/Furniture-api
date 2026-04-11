@@ -29,6 +29,37 @@ public interface KitchenProjectRepository extends JpaRepository<KitchenProjectEn
     Optional<KitchenProjectEntity> findByIdWithWallsAndCabinets(@Param("projectId") Long projectId);
 
     /**
+     * Find project by ID with all walls and cabinet placements eagerly loaded for a specific owner.
+     */
+    @Query("""
+            SELECT DISTINCT p FROM KitchenProjectEntity p
+            LEFT JOIN FETCH p.walls w
+            LEFT JOIN FETCH w.cabinetPlacements
+            WHERE p.id = :projectId AND p.owner.id = :ownerId AND p.isActive = true
+            """)
+    Optional<KitchenProjectEntity> findByIdWithWallsAndCabinetsAndOwnerId(
+            @Param("projectId") Long projectId,
+            @Param("ownerId") Long ownerId);
+
+    /**
+     * Find active project by ID with all walls and cabinet placements eagerly loaded for a specific owner.
+     */
+    @Query("""
+            SELECT DISTINCT p FROM KitchenProjectEntity p
+            LEFT JOIN FETCH p.walls w
+            LEFT JOIN FETCH w.cabinetPlacements
+            WHERE p.id = :projectId AND p.owner.id = :ownerId AND p.isActive = true
+            """)
+    Optional<KitchenProjectEntity> findActiveByIdWithWallsAndCabinetsAndOwnerId(
+            @Param("projectId") Long projectId,
+            @Param("ownerId") Long ownerId);
+
+    /**
+     * Find active project by ID for a specific owner.
+     */
+    Optional<KitchenProjectEntity> findByIdAndOwnerIdAndIsActiveTrue(Long projectId, Long ownerId);
+
+    /**
      * Find all projects by status.
      */
     List<KitchenProjectEntity> findByStatusAndIsActiveTrueOrderByUpdatedAtDesc(ProjectStatusEnum status);

@@ -6,8 +6,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 
 /**
  * Serwis kalkulacji blendy górnej (listwa biegnąca nad wszystkimi szafkami wiszącymi).
@@ -21,6 +25,9 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 @Slf4j
 @Service
 public class UpperFillerCalculationService {
+
+    @Autowired(required = false)
+    private PriceCatalogFacade priceCatalogFacade;
 
     /**
      * Maksymalna długość segmentu blendy górnej (mm) — limit standardowej płyty.
@@ -129,7 +136,8 @@ public class UpperFillerCalculationService {
     private BigDecimal calculateMaterialCost(int lengthMm, int heightMm) {
         BigDecimal areaM2 = BigDecimal.valueOf((long) lengthMm * heightMm)
                 .divide(BigDecimal.valueOf(1_000_000), 6, RoundingMode.HALF_UP);
-        return areaM2.multiply(PRICE_PER_M2).setScale(2, RoundingMode.HALF_UP);
+        return areaM2.multiply(getCatalogPriceOrDefault(KitchenPriceCatalogKeys.UPPER_FILLER_BOARD_PER_M2, PRICE_PER_M2))
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     /**
@@ -139,7 +147,10 @@ public class UpperFillerCalculationService {
         int perimeterMm = 2 * (lengthMm + heightMm);
         BigDecimal perimeterM = BigDecimal.valueOf(perimeterMm)
                 .divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP);
-        return perimeterM.multiply(PRICE_PER_M_CUTTING).setScale(2, RoundingMode.HALF_UP);
+        return perimeterM.multiply(getCatalogPriceOrDefault(
+                        KitchenPriceCatalogKeys.UPPER_FILLER_CUTTING_PER_METER,
+                        PRICE_PER_M_CUTTING))
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     private UpperFillerResponse disabledResponse() {
@@ -152,6 +163,19 @@ public class UpperFillerCalculationService {
                 .segments(List.of())
                 .totalCost(BigDecimal.ZERO)
                 .build();
+    }
+
+    private BigDecimal getCatalogPriceOrDefault(String entryName, BigDecimal fallbackPrice) {
+        if (priceCatalogFacade == null) {
+            return fallbackPrice;
+        }
+
+        PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
+        if (price == null || !price.hasPrice()) {
+            return fallbackPrice;
+        }
+
+        return price.getPrice();
     }
 
 }

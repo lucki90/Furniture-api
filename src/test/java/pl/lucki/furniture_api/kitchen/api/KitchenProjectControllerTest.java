@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.infrastructure.exception.GeneralRestExceptionHandler;
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
@@ -45,6 +46,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
+import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
 /**
  * Unit tests for KitchenController project management endpoints. Uses standalone MockMvc setup with mocked
@@ -98,6 +100,7 @@ class KitchenProjectControllerTest {
         objectMapper.findAndRegisterModules(); // For Java 8 date/time support
 
         mockMvc = MockMvcBuilders.standaloneSetup(kitchenController)
+                .setControllerAdvice(new GeneralRestExceptionHandler())
                 .build();
 
         validCreateRequest = createValidProjectRequest();
@@ -193,7 +196,7 @@ class KitchenProjectControllerTest {
         @DisplayName("Should return project details")
         void shouldReturnProjectDetails() throws Exception {
             // given
-            when(projectManagementService.getProjectById(PROJECT_ID))
+            when(projectManagementService.getProjectById(PROJECT_ID, USER_ID))
                     .thenReturn(detailResponse);
 
             // when/then
@@ -209,6 +212,21 @@ class KitchenProjectControllerTest {
                     .andExpect(jsonPath("$.walls").isArray())
                     .andExpect(jsonPath("$.walls[0].wallType").value("MAIN"))
                     .andExpect(jsonPath("$.walls[0].cabinets").isArray());
+        }
+
+        @Test
+        @DisplayName("Should return validation error when project belongs to another user")
+        void shouldReturnValidationErrorWhenProjectBelongsToAnotherUser() throws Exception {
+            when(projectManagementService.getProjectById(PROJECT_ID, USER_ID))
+                    .thenThrow(new KitchenLayoutException(
+                            "ex.project.not.found",
+                            "Project not found or access denied: projectId=100, ownerId=1"));
+
+            mockMvc.perform(get(BASE_URL + "/{projectId}", PROJECT_ID))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("VALIDATION_ERROR"))
+                    .andExpect(jsonPath("$.code").value("ex.validation.failed"))
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.project.not.found"));
         }
     }
 

@@ -10,16 +10,19 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthSegmentResponse;
+import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 
 /**
@@ -27,8 +30,10 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class PlinthCalculationService {
+
+    @Autowired(required = false)
+    private PriceCatalogFacade priceCatalogFacade;
 
     /**
      * Oblicza cokół dla ściany na podstawie szafek dolnych i słupków.
@@ -492,7 +497,9 @@ public class PlinthCalculationService {
                 || config.getMaterialType() == PlinthMaterialType.MDF_LAMINATED) {
             // 2 cięcia na segment (lewy i prawy koniec)
             BigDecimal cuttingPrice = BigDecimal.valueOf(2.0); // za jedno cięcie
-            segment.setCuttingCost(cuttingPrice.multiply(BigDecimal.valueOf(2)));
+            segment.setCuttingCost(getCatalogPriceOrDefault(
+                    KitchenPriceCatalogKeys.plinthCuttingPerCut(config.getMaterialType()),
+                    cuttingPrice).multiply(BigDecimal.valueOf(2)));
         } else {
             segment.setCuttingCost(BigDecimal.ZERO);
         }
@@ -506,11 +513,26 @@ public class PlinthCalculationService {
      * TODO: Integracja z PriceCatalogFacade.
      */
     private BigDecimal getPricePerMeterForMaterial(PlinthMaterialType materialType) {
-        return switch (materialType) {
+        return getCatalogPriceOrDefault(
+                KitchenPriceCatalogKeys.plinthMaterialPerMeter(materialType),
+                switch (materialType) {
             case PVC -> BigDecimal.valueOf(15.0);
             case MDF_LAMINATED -> BigDecimal.valueOf(20.0);
             case ALUMINUM -> BigDecimal.valueOf(35.0);
             case CHIPBOARD -> BigDecimal.valueOf(10.0);
-        };
+                });
+    }
+
+    private BigDecimal getCatalogPriceOrDefault(String entryName, BigDecimal fallbackPrice) {
+        if (priceCatalogFacade == null) {
+            return fallbackPrice;
+        }
+
+        PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
+        if (price == null || !price.hasPrice()) {
+            return fallbackPrice;
+        }
+
+        return price.getPrice();
     }
 }

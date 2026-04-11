@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -165,9 +165,11 @@ class KitchenProjectManagementServiceTest {
             when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
             // when/then
-            assertThatThrownBy(() -> managementService.createProject(createRequest, USER_ID))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("ex.user.not.found");
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.createProject(createRequest, USER_ID));
+            assertThat(exception.getCode()).isEqualTo("ex.user.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo("User not found: 1");
 
             verify(projectRepository, never()).save(any());
         }
@@ -181,9 +183,11 @@ class KitchenProjectManagementServiceTest {
                     .when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
 
             // when/then
-            assertThatThrownBy(() -> managementService.createProject(createRequest, USER_ID))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("ex.cabinets.overlap");
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.createProject(createRequest, USER_ID));
+            assertThat(exception.getCode()).isEqualTo("ex.cabinets.overlap");
+            assertThat(exception.getLogMessage()).isEqualTo("Cabinets 'cab1' and 'cab2' overlap");
 
             verify(projectRepository, never()).save(any());
         }
@@ -269,11 +273,11 @@ class KitchenProjectManagementServiceTest {
             // given
             KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
 
-            when(projectRepository.findByIdWithWallsAndCabinets(PROJECT_ID))
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
                     .thenReturn(Optional.of(project));
 
             // when
-            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID);
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
 
             // then
             assertThat(response.getId()).isEqualTo(PROJECT_ID);
@@ -286,13 +290,16 @@ class KitchenProjectManagementServiceTest {
         @DisplayName("Should throw exception when project not found by ID")
         void shouldThrowExceptionWhenProjectNotFound() {
             // given
-            when(projectRepository.findByIdWithWallsAndCabinets(999L))
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(999L, USER_ID))
                     .thenReturn(Optional.empty());
 
             // when/then
-            assertThatThrownBy(() -> managementService.getProjectById(999L))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("ex.project.not.found");
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.getProjectById(999L, USER_ID));
+            assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo(
+                    "Project not found or access denied: projectId=999, ownerId=1");
         }
     }
 
@@ -314,7 +321,7 @@ class KitchenProjectManagementServiceTest {
                     .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
                     .build();
 
-            when(projectRepository.findByIdWithWallsAndCabinets(PROJECT_ID))
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
                     .thenReturn(Optional.of(existingProject));
             doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
             when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
@@ -338,28 +345,6 @@ class KitchenProjectManagementServiceTest {
         }
 
         @Test
-        @DisplayName("Should throw exception when trying to update non-owned project")
-        void shouldThrowExceptionWhenNotOwner() {
-            // given
-            AppUserEntity otherUser = createTestUser(999L);
-            KitchenProjectEntity existingProject = createProjectEntityWithWallsAndCabinets();
-            existingProject.setOwner(otherUser);
-
-            UpdateKitchenProjectRequest updateRequest = UpdateKitchenProjectRequest.builder()
-                    .name("Updated Kitchen")
-                    .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
-                    .build();
-
-            when(projectRepository.findByIdWithWallsAndCabinets(PROJECT_ID))
-                    .thenReturn(Optional.of(existingProject));
-
-            // when/then
-            assertThatThrownBy(() -> managementService.updateProject(PROJECT_ID, updateRequest, USER_ID))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("ex.project.access.denied");
-        }
-
-        @Test
         @DisplayName("Should throw exception when project not found for update")
         void shouldThrowExceptionWhenProjectNotFoundForUpdate() {
             // given
@@ -368,13 +353,16 @@ class KitchenProjectManagementServiceTest {
                     .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
                     .build();
 
-            when(projectRepository.findByIdWithWallsAndCabinets(999L))
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(999L, USER_ID))
                     .thenReturn(Optional.empty());
 
             // when/then
-            assertThatThrownBy(() -> managementService.updateProject(999L, updateRequest, USER_ID))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("ex.project.not.found");
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.updateProject(999L, updateRequest, USER_ID));
+            assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo(
+                    "Project not found or access denied: projectId=999, ownerId=1");
         }
     }
 
@@ -389,7 +377,7 @@ class KitchenProjectManagementServiceTest {
             KitchenProjectEntity existingProject = createProjectEntity(PROJECT_ID, "Test Kitchen");
             existingProject.setOwner(testUser);
 
-            when(projectRepository.findById(PROJECT_ID))
+            when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(PROJECT_ID, USER_ID))
                     .thenReturn(Optional.of(existingProject));
             when(projectRepository.save(any())).thenReturn(existingProject);
 
@@ -404,35 +392,109 @@ class KitchenProjectManagementServiceTest {
         }
 
         @Test
-        @DisplayName("Should throw exception when trying to delete non-owned project")
-        void shouldThrowExceptionWhenNotOwnerForDelete() {
-            // given
-            AppUserEntity otherUser = createTestUser(999L);
-            KitchenProjectEntity existingProject = createProjectEntity(PROJECT_ID, "Test Kitchen");
-            existingProject.setOwner(otherUser);
-
-            when(projectRepository.findById(PROJECT_ID))
-                    .thenReturn(Optional.of(existingProject));
-
-            // when/then
-            assertThatThrownBy(() -> managementService.deleteProject(PROJECT_ID, USER_ID))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("ex.project.access.denied");
-
-            verify(projectRepository, never()).save(any());
-        }
-
-        @Test
         @DisplayName("Should throw exception when project not found for deletion")
         void shouldThrowExceptionWhenProjectNotFoundForDelete() {
             // given
-            when(projectRepository.findById(999L))
+            when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(999L, USER_ID))
                     .thenReturn(Optional.empty());
 
             // when/then
-            assertThatThrownBy(() -> managementService.deleteProject(999L, USER_ID))
-                    .isInstanceOf(KitchenLayoutException.class)
-                    .hasMessageContaining("ex.project.not.found");
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.deleteProject(999L, USER_ID));
+            assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo(
+                    "Project not found or access denied: projectId=999, ownerId=1");
+        }
+    }
+
+    @Nested
+    @DisplayName("Change Status Tests")
+    class ChangeStatusTests {
+
+        @Test
+        @DisplayName("Should change status for owned project")
+        void shouldChangeStatusForOwnedProject() {
+            KitchenProjectEntity existingProject = createProjectEntityWithWallsAndCabinets();
+
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(existingProject));
+            when(projectRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+            KitchenProjectDetailResponse response = managementService.changeProjectStatus(
+                    PROJECT_ID, ProjectStatusEnum.OFFER_SENT, USER_ID);
+
+            assertThat(response.getStatus()).isEqualTo(ProjectStatusEnum.OFFER_SENT);
+        }
+
+        @Test
+        @DisplayName("Should throw exception when project not found for status change")
+        void shouldThrowExceptionWhenProjectNotFoundForStatusChange() {
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(999L, USER_ID))
+                    .thenReturn(Optional.empty());
+
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.changeProjectStatus(999L, ProjectStatusEnum.OFFER_SENT, USER_ID));
+
+            assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo(
+                    "Project not found or access denied: projectId=999, ownerId=1");
+        }
+    }
+
+    @Nested
+    @DisplayName("Ownership fallback tests")
+    class OwnershipFallbackTests {
+
+        @Test
+        @DisplayName("Should return not found when owned update lookup fails")
+        void shouldReturnNotFoundWhenOwnedUpdateLookupFails() {
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.empty());
+
+            UpdateKitchenProjectRequest updateRequest = UpdateKitchenProjectRequest.builder()
+                    .name("Updated Kitchen")
+                    .walls(List.of(createWallRequest(WallTypeEnum.MAIN, 3000)))
+                    .build();
+
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.updateProject(PROJECT_ID, updateRequest, USER_ID));
+
+            assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo(
+                    "Project not found or access denied: projectId=100, ownerId=1");
+        }
+
+        @Test
+        @DisplayName("Should return not found when owned delete lookup fails")
+        void shouldReturnNotFoundWhenOwnedDeleteLookupFails() {
+            when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.empty());
+
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.deleteProject(PROJECT_ID, USER_ID));
+
+            assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo(
+                    "Project not found or access denied: projectId=100, ownerId=1");
+        }
+
+        @Test
+        @DisplayName("Should return not found when owned status lookup fails")
+        void shouldReturnNotFoundWhenOwnedStatusLookupFails() {
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.empty());
+
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.changeProjectStatus(PROJECT_ID, ProjectStatusEnum.OFFER_SENT, USER_ID));
+
+            assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
+            assertThat(exception.getLogMessage()).isEqualTo(
+                    "Project not found or access denied: projectId=100, ownerId=1");
         }
     }
 

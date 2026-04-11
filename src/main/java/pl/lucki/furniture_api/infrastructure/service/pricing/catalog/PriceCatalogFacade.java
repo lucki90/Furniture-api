@@ -41,6 +41,13 @@ public class PriceCatalogFacade {
     }
 
     /**
+     * Gets an active price by exact catalog entry name.
+     */
+    public Optional<PriceEntryDto> getPriceByName(String name) {
+        return priceCatalogService.findActiveByName(name);
+    }
+
+    /**
      * Gets price for a board based on material, thickness, color, and varnish status. Uses system user for lookups
      * (default prices). Looks up the board_variant table to find the price_entry_id.
      */

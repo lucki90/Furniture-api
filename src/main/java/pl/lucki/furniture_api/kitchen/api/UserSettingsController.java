@@ -70,7 +70,15 @@ public class UserSettingsController {
     @PutMapping
     public ResponseEntity<UserSettingsResponse> updateSettings(
             @Valid @RequestBody UpdateUserSettingsRequest request) {
-        log.info("Updating user settings: {}", request);
+        log.info("Updating user settings: plinth={}mm, countertop={}mm, upperFiller={}mm, distanceFromWall={}mm,"
+                        + " markups=[materials={}, components={}, jobs={}]",
+                request.getDefaultPlinthHeightMm(),
+                request.getDefaultCountertopThicknessMm(),
+                request.getDefaultUpperFillerHeightMm(),
+                request.getDefaultDistanceFromWallMm(),
+                request.getMarkupMaterialsPct(),
+                request.getMarkupComponentsPct(),
+                request.getMarkupJobsPct());
         return ResponseEntity.ok(userSettingsService.updateSettings(request));
     }
 

@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.plinth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -11,8 +12,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.Mockito;
+import org.springframework.test.util.ReflectionTestUtils;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
@@ -463,6 +468,33 @@ class PlinthCalculationServiceTest {
 
             assertThat(resp.getTotalFeetCount())
                     .isEqualTo(PlinthConstants.FEET_PER_CORNER_CABINET + 2 * PlinthConstants.FEET_PER_CABINET);
+        }
+    }
+
+    @Nested
+    @DisplayName("Catalog pricing")
+    class CatalogPricingTests {
+
+        @Test
+        @DisplayName("catalog cutting price should override default per-cut price")
+        void catalogCuttingPriceShouldOverrideDefaultPerCutPrice() {
+            PriceCatalogFacade priceCatalogFacade = Mockito.mock(PriceCatalogFacade.class);
+            ReflectionTestUtils.setField(service, "priceCatalogFacade", priceCatalogFacade);
+            when(priceCatalogFacade.getPriceByName("plinth.cutting.chipboard.per_cut"))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("3.50"))
+                            .build()));
+
+            PlinthRequest request = PlinthRequest.builder()
+                    .enabled(true)
+                    .feetType(FeetType.FEET_100)
+                    .materialType(PlinthMaterialType.CHIPBOARD)
+                    .build();
+
+            PlinthResponse response = service.calculatePlinth(buildCabinets(1, 600), request);
+
+            assertThat(response.getSegments()).hasSize(1);
+            assertThat(response.getSegments().get(0).getCuttingCost()).isEqualByComparingTo("7.00");
         }
     }
 }

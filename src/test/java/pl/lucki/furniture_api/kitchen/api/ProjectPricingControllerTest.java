@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.kitchen.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -29,6 +28,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import pl.lucki.furniture_api.infrastructure.exception.GeneralRestExceptionHandler;
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
@@ -69,6 +69,8 @@ class ProjectPricingControllerTest {
 
     @BeforeEach
     void setUp() {
+        org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
+
         KitchenController controller = new KitchenController(
                 kitchenService,
                 kitchenProjectService,
@@ -76,7 +78,9 @@ class ProjectPricingControllerTest {
                 projectPricingService,
                 currentUserProvider
         );
-        mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new GeneralRestExceptionHandler())
+                .build();
         objectMapper = new ObjectMapper();
     }
 
@@ -197,13 +201,18 @@ class ProjectPricingControllerTest {
         }
 
         @Test
-        @DisplayName("Serwis rzuca KitchenLayoutException — wyjątek propagowany")
-        void serviceThrows_exceptionPropagated() {
+        @DisplayName("Zwraca 400 gdy projekt należy do innego użytkownika")
+        void returns400WhenProjectBelongsToAnotherUser() throws Exception {
             when(projectPricingService.getBreakdown(999L))
-                    .thenThrow(new KitchenLayoutException("ex.project.not.found", "Project not found: 999"));
+                    .thenThrow(new KitchenLayoutException(
+                            "ex.project.not.found",
+                            "Project not found or access denied: projectId=999, ownerId=1"));
 
-            assertThatThrownBy(() -> mockMvc.perform(get("/kitchen/projects/999/pricing")))
-                    .hasCauseInstanceOf(KitchenLayoutException.class);
+            mockMvc.perform(get("/kitchen/projects/999/pricing"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("VALIDATION_ERROR"))
+                    .andExpect(jsonPath("$.code").value("ex.validation.failed"))
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.project.not.found"));
         }
     }
 
@@ -420,6 +429,23 @@ class ProjectPricingControllerTest {
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk());
         }
+
+        @Test
+        @DisplayName("Zwraca 400 gdy aktualizowany projekt naleĹĽy do innego uĹĽytkownika")
+        void returns400WhenUpdatedProjectBelongsToAnotherUser() throws Exception {
+            when(projectPricingService.updatePricingSettings(eq(77L), any()))
+                    .thenThrow(new KitchenLayoutException(
+                            "ex.project.not.found",
+                            "Project not found or access denied: projectId=77, ownerId=1"));
+
+            mockMvc.perform(put("/kitchen/projects/77/pricing")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(validUpdateRequest())))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("VALIDATION_ERROR"))
+                    .andExpect(jsonPath("$.code").value("ex.validation.failed"))
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.project.not.found"));
+        }
     }
 
     // ── POST /kitchen/projects/{id}/offer/pdf ─────────────────────────────────
@@ -497,6 +523,23 @@ class ProjectPricingControllerTest {
 
             mockMvc.perform(post("/kitchen/projects/1/offer/pdf"))
                     .andExpect(status().isOk());
+        }
+
+        @Test
+        @DisplayName("Zwraca 400 gdy PDF jest generowany dla cudzego projektu")
+        void returns400WhenPdfProjectBelongsToAnotherUser() throws Exception {
+            when(projectPricingService.generateOfferPdf(eq(88L), any()))
+                    .thenThrow(new KitchenLayoutException(
+                            "ex.project.not.found",
+                            "Project not found or access denied: projectId=88, ownerId=1"));
+
+            mockMvc.perform(post("/kitchen/projects/88/offer/pdf")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("VALIDATION_ERROR"))
+                    .andExpect(jsonPath("$.code").value("ex.validation.failed"))
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.project.not.found"));
         }
 
         /**

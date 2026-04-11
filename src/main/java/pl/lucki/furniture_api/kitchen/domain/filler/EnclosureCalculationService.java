@@ -5,12 +5,16 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureBoardDto;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
+import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 
 /**
  * Serwis kalkulacji obudów bocznych szafek (płyty boczne, cokół prostopadły, blendy równoległe). Każda szafka może mieć
@@ -19,6 +23,9 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 @Slf4j
 @Service
 public class EnclosureCalculationService {
+
+    @Autowired(required = false)
+    private PriceCatalogFacade priceCatalogFacade;
 
     /**
      * Standardowa grubość płyty obudowy w mm.
@@ -192,7 +199,8 @@ public class EnclosureCalculationService {
     private BigDecimal calculateMaterialCost(int widthMm, int heightMm) {
         BigDecimal areaM2 = BigDecimal.valueOf((long) widthMm * heightMm)
                 .divide(BigDecimal.valueOf(1_000_000), 6, RoundingMode.HALF_UP);
-        return areaM2.multiply(PRICE_PER_M2).setScale(2, RoundingMode.HALF_UP);
+        return areaM2.multiply(getCatalogPriceOrDefault(KitchenPriceCatalogKeys.ENCLOSURE_BOARD_PER_M2, PRICE_PER_M2))
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     /**
@@ -202,6 +210,22 @@ public class EnclosureCalculationService {
         int perimeterMm = 2 * (widthMm + heightMm);
         BigDecimal perimeterM = BigDecimal.valueOf(perimeterMm)
                 .divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP);
-        return perimeterM.multiply(PRICE_PER_M_CUTTING).setScale(2, RoundingMode.HALF_UP);
+        return perimeterM.multiply(getCatalogPriceOrDefault(
+                        KitchenPriceCatalogKeys.ENCLOSURE_CUTTING_PER_METER,
+                        PRICE_PER_M_CUTTING))
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal getCatalogPriceOrDefault(String entryName, BigDecimal fallbackPrice) {
+        if (priceCatalogFacade == null) {
+            return fallbackPrice;
+        }
+
+        PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
+        if (price == null || !price.hasPrice()) {
+            return fallbackPrice;
+        }
+
+        return price.getPrice();
     }
 }

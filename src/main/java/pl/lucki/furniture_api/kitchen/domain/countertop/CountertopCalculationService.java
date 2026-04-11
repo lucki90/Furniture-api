@@ -13,25 +13,30 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 /**
  * Serwis kalkulacji blatów kuchennych. Oblicza segmenty blatu, łączenia i koszty.
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class CountertopCalculationService {
+
+    @Autowired(required = false)
+    private PriceCatalogFacade priceCatalogFacade;
 
     /**
      * Oblicza blat dla ściany na podstawie szafek dolnych.
@@ -541,13 +546,15 @@ public class CountertopCalculationService {
      * TODO: Integracja z PriceCatalogFacade.
      */
     private BigDecimal getPricePerM2ForMaterial(CountertopMaterialType materialType) {
-        return switch (materialType) {
-            case LAMINATE -> BigDecimal.valueOf(150.0);
-            case SOLID_WOOD -> BigDecimal.valueOf(400.0);
-            case STONE -> BigDecimal.valueOf(800.0);
-            case QUARTZ_COMPOSITE -> BigDecimal.valueOf(600.0);
-            case COMPACT -> BigDecimal.valueOf(500.0);
-        };
+        return getCatalogPriceOrDefault(
+                KitchenPriceCatalogKeys.countertopMaterialPerM2(materialType),
+                switch (materialType) {
+                    case LAMINATE -> BigDecimal.valueOf(150.0);
+                    case SOLID_WOOD -> BigDecimal.valueOf(400.0);
+                    case STONE -> BigDecimal.valueOf(800.0);
+                    case QUARTZ_COMPOSITE -> BigDecimal.valueOf(600.0);
+                    case COMPACT -> BigDecimal.valueOf(500.0);
+                });
     }
 
     /**
@@ -571,15 +578,30 @@ public class CountertopCalculationService {
      * TODO: Integracja z PriceCatalogFacade.
      */
     private BigDecimal getCuttingPricePerMeter(CountertopMaterialType materialType, boolean thickCut) {
-        BigDecimal basePrice = switch (materialType) {
-            case LAMINATE -> BigDecimal.valueOf(2.0);
-            case SOLID_WOOD -> BigDecimal.valueOf(5.0);
-            case STONE -> BigDecimal.valueOf(20.0);
-            case QUARTZ_COMPOSITE -> BigDecimal.valueOf(15.0);
-            case COMPACT -> BigDecimal.valueOf(10.0);
-        };
+        BigDecimal basePrice = getCatalogPriceOrDefault(
+                KitchenPriceCatalogKeys.countertopCuttingPerMeter(materialType),
+                switch (materialType) {
+                    case LAMINATE -> BigDecimal.valueOf(2.0);
+                    case SOLID_WOOD -> BigDecimal.valueOf(5.0);
+                    case STONE -> BigDecimal.valueOf(20.0);
+                    case QUARTZ_COMPOSITE -> BigDecimal.valueOf(15.0);
+                    case COMPACT -> BigDecimal.valueOf(10.0);
+                });
 
         // Dla grubych płyt - 50% więcej
         return thickCut ? basePrice.multiply(BigDecimal.valueOf(1.5)) : basePrice;
+    }
+
+    private BigDecimal getCatalogPriceOrDefault(String entryName, BigDecimal fallbackPrice) {
+        if (priceCatalogFacade == null) {
+            return fallbackPrice;
+        }
+
+        PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
+        if (price == null || !price.hasPrice()) {
+            return fallbackPrice;
+        }
+
+        return price.getPrice();
     }
 }
