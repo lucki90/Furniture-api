@@ -9,8 +9,7 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureType;
 
 /**
- * Response z kalkulacji obudowy bocznej dla jednej strony jednej szafki. Obudowa może się składać z kilku płyt (np.
- * SIDE_PLATE_WITH_PLINTH → płyta boczna + cokół prostopadły).
+ * Response z kalkulacji obudowy bocznej dla jednej strony jednej szafki.
  */
 @Data
 @Builder
@@ -18,38 +17,21 @@ import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureType;
 @AllArgsConstructor
 public class EnclosureResponse {
 
-    /**
-     * ID szafki, dla której obliczono obudowę.
-     */
     private String cabinetId;
-
-    /**
-     * Czy obudowa jest po lewej stronie szafki (true = lewa, false = prawa).
-     */
     private boolean leftSide;
-
-    /**
-     * Typ zastosowanej obudowy.
-     */
     private EnclosureType enclosureType;
-
-    /**
-     * Lista wygenerowanych płyt z wymiarami i kosztami materiału.
-     */
     private List<EnclosureBoardDto> boards;
-
-    /**
-     * Suma kosztów materiału (wszystkich płyt).
-     */
     private BigDecimal materialCost;
-
-    /**
-     * Suma kosztów cięcia (wszystkich płyt).
-     */
     private BigDecimal cuttingCost;
+    private BigDecimal totalCost;
+    private boolean materialPriceConfigured;
+    private boolean cuttingPriceConfigured;
 
     /**
-     * Całkowity koszt obudowy (materialCost + cuttingCost).
+     * False gdy przynajmniej jedna cena wymagana do kalkulacji nie istnieje w katalogu.
+     * TODO(frontend): pokazać użytkownikowi ostrzeżenie o niekompletnej wycenie.
      */
-    private BigDecimal totalCost;
+    private boolean pricingComplete;
+
+    private List<String> missingPriceEntries;
 }

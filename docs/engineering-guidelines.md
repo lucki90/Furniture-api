@@ -17,8 +17,9 @@ Ten plik jest wspólnym zbiorem zasad dla programistów i agentów AI pracujący
 ## Pricing i katalog cen
 
 - Klucze katalogu cen dla modułu kitchen definiujemy centralnie i utrzymujemy w jednej konwencji.
-- Jeśli wprowadzamy fallback do stawek domyślnych, fallback ma być świadomy i opisany w kodzie lub dokumentacji.
-- Nowe elementy wyceny powinny najpierw próbować korzystać z katalogu cen, a dopiero potem z wartości zapasowych.
+- Dla modułu kitchen nie podstawiamy sztucznych stawek "z rękawa", gdy cena katalogowa nie istnieje.
+- Jeśli cena nie istnieje w bazie, koszt wraca jako `0`, a response/DTO powinien sygnalizować brak kompletnego pricingu przez metadata.
+- Nowe elementy wyceny powinny pobierać ceny bezpośrednio z katalogu, a brak ceny traktować jako brak konfiguracji danych, nie jako pretekst do fallbacku liczbowego.
 
 ### Jak dodawać nowe ceny do kitchen
 
@@ -26,11 +27,11 @@ Ten plik jest wspólnym zbiorem zasad dla programistów i agentów AI pracujący
 2. Jeśli cena jest wspólna dla całej kategorii lub operacji, dodaj klucz nazwany do `KitchenPriceCatalogKeys`.
 3. Jeśli cena zależy od materiału płyty, grubości i koloru, użyj helpera budującego `BoardPriceKey` z `KitchenPriceCatalogKeys`.
 4. Nie buduj nowych kluczy pricingowych przez ręczne stringi lub ręczne `new BoardPriceKey(...)` w serwisach domenowych.
-5. Dodaj fallback tylko wtedy, gdy brak danych katalogowych nie może blokować działania modułu. Fallback powinien być prosty i jawny.
+5. Gdy cena katalogowa nie istnieje, zwróć koszt `0` i oznacz brak konfiguracji w metadata response, zamiast dodawać liczbowy fallback.
 6. Dla nowego lookupu dopisz albo zaktualizuj wpis w `docs/price-catalog-keys.md`.
 7. Dla każdej istotnej zmiany pricingowej dopisz wpis do `docs/CHANGELOG.md`.
 8. Dodaj test regresyjny pokazujący, że serwis używa ceny z katalogu, gdy ta jest dostępna.
-9. Jeśli pozostawiasz fallback, test powinien nadal chronić zachowanie przy braku ceny w katalogu.
+9. Dodaj test regresyjny pokazujący, że przy braku ceny koszt wynosi `0`, a metadata sygnalizują brak kompletnego pricingu.
 
 ### Kiedy używać lookupu po nazwie
 

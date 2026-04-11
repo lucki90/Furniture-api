@@ -366,7 +366,7 @@ class PlinthCalculationServiceTest {
 
         @Test
         @DisplayName("Materiał CHIPBOARD → koszt cięcia > 0 (2 cięcia × 2 PLN = 4 PLN)")
-        void chipboardMaterial_hasCuttingCost() {
+        void chipboardMaterial_withoutCatalogPrice_hasZeroCuttingCost() {
             List<ProjectCabinetRequest> cabs = buildCabinets(1, 600);
             PlinthRequest req = PlinthRequest.builder()
                     .enabled(true)
@@ -378,12 +378,14 @@ class PlinthCalculationServiceTest {
 
             assertThat(resp.getSegments()).hasSize(1);
             assertThat(resp.getSegments().get(0).getCuttingCost())
-                    .isGreaterThan(BigDecimal.ZERO);
+                    .isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(resp.getSegments().get(0).isCuttingPriceConfigured()).isFalse();
+            assertThat(resp.isPricingComplete()).isFalse();
         }
 
         @Test
         @DisplayName("Materiał MDF_LAMINATED → koszt cięcia > 0")
-        void mdfMaterial_hasCuttingCost() {
+        void mdfMaterial_withoutCatalogPrice_hasZeroCuttingCost() {
             List<ProjectCabinetRequest> cabs = buildCabinets(1, 600);
             PlinthRequest req = PlinthRequest.builder()
                     .enabled(true)
@@ -394,7 +396,9 @@ class PlinthCalculationServiceTest {
             PlinthResponse resp = service.calculatePlinth(cabs, req);
 
             assertThat(resp.getSegments().get(0).getCuttingCost())
-                    .isGreaterThan(BigDecimal.ZERO);
+                    .isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(resp.getSegments().get(0).isCuttingPriceConfigured()).isFalse();
+            assertThat(resp.isPricingComplete()).isFalse();
         }
 
         @Test

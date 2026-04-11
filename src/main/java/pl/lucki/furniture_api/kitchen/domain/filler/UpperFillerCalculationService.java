@@ -12,16 +12,8 @@ import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
+import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 
-/**
- * Serwis kalkulacji blendy górnej (listwa biegnąca nad wszystkimi szafkami wiszącymi).
- *
- * <p>Jeśli łączna długość blendy przekracza {@code MAX_SEGMENT_LENGTH_MM} (2800 mm),
- * blenda jest dzielona na segmenty — analogicznie do cokołu w {@code PlinthCalculationService}.
- *
- * <p>Brak zależności @Autowired — serwis przyjmuje wszystkie parametry jako argumenty,
- * co ułatwia testowanie (można wywołać {@code new UpperFillerCalculationService()} bez Mockito).
- */
 @Slf4j
 @Service
 public class UpperFillerCalculationService {
@@ -29,28 +21,8 @@ public class UpperFillerCalculationService {
     @Autowired(required = false)
     private PriceCatalogFacade priceCatalogFacade;
 
-    /**
-     * Maksymalna długość segmentu blendy górnej (mm) — limit standardowej płyty.
-     */
     public static final int MAX_SEGMENT_LENGTH_MM = 2800;
 
-    /**
-     * Cena za m² płyty 18 mm (placeholder, docelowo z PriceCatalogFacade).
-     */
-    private static final BigDecimal PRICE_PER_M2 = BigDecimal.valueOf(80.0);
-
-    /**
-     * Cena cięcia za metr krawędzi (placeholder).
-     */
-    private static final BigDecimal PRICE_PER_M_CUTTING = BigDecimal.valueOf(2.0);
-
-    /**
-     * Oblicza blendę górną dla ściany.
-     *
-     * @param cabinets            wszystkie szafki na ścianie
-     * @param upperFillerHeightMm wysokość blendy górnej (mm); 0 = brak blendy
-     * @return wynik kalkulacji (disabled gdy brak szafek wiszących lub wysokość = 0)
-     */
     public UpperFillerResponse calculateUpperFiller(
             List<ProjectCabinetRequest> cabinets,
             int upperFillerHeightMm) {
@@ -60,7 +32,6 @@ public class UpperFillerCalculationService {
             return disabledResponse();
         }
 
-        // Szafki wiszące (UPPER_*), posortowane wg positionX
         List<ProjectCabinetRequest> topCabinets = cabinets.stream()
                 .filter(c -> c.getKitchenCabinetType().isUpperCabinet())
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
@@ -76,11 +47,17 @@ public class UpperFillerCalculationService {
         int endX = lastCab.getPositionX() + lastCab.getWidth();
         int totalLength = endX - startX;
 
-        List<UpperFillerSegmentDto> segments = splitIntoSegments(startX, totalLength, upperFillerHeightMm);
+        CatalogPriceResult materialPrice = resolveNamedPrice(KitchenPriceCatalogKeys.UPPER_FILLER_BOARD_PER_M2);
+        CatalogPriceResult cuttingPrice = resolveNamedPrice(KitchenPriceCatalogKeys.UPPER_FILLER_CUTTING_PER_METER);
+
+        List<UpperFillerSegmentDto> segments = splitIntoSegments(
+                startX, totalLength, upperFillerHeightMm, materialPrice, cuttingPrice);
 
         BigDecimal totalCost = segments.stream()
                 .map(UpperFillerSegmentDto::getTotalCost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice);
 
         log.debug("Upper filler: totalLength={}mm, segments={}, wasSplit={}",
                 totalLength, segments.size(), segments.size() > 1);
@@ -93,13 +70,17 @@ public class UpperFillerCalculationService {
                 .wasSplit(segments.size() > 1)
                 .segments(segments)
                 .totalCost(totalCost)
+                .pricingComplete(missingPriceEntries.isEmpty())
+                .missingPriceEntries(missingPriceEntries)
                 .build();
     }
 
-    // ── private helpers ───────────────────────────────────────────────────────
-
     private List<UpperFillerSegmentDto> splitIntoSegments(
-            int startX, int totalLength, int heightMm) {
+            int startX,
+            int totalLength,
+            int heightMm,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice) {
 
         List<UpperFillerSegmentDto> result = new ArrayList<>();
         int currentX = startX;
@@ -108,8 +89,8 @@ public class UpperFillerCalculationService {
 
         while (remaining > 0) {
             int segLen = Math.min(remaining, MAX_SEGMENT_LENGTH_MM);
-            BigDecimal mat = calculateMaterialCost(segLen, heightMm);
-            BigDecimal cut = calculateCuttingCost(segLen, heightMm);
+            BigDecimal mat = calculateMaterialCost(segLen, heightMm, materialPrice.price());
+            BigDecimal cut = calculateCuttingCost(segLen, heightMm, cuttingPrice.price());
 
             result.add(UpperFillerSegmentDto.builder()
                     .segmentIndex(index)
@@ -120,6 +101,8 @@ public class UpperFillerCalculationService {
                     .materialCost(mat)
                     .cuttingCost(cut)
                     .totalCost(mat.add(cut))
+                    .materialPriceConfigured(materialPrice.configured())
+                    .cuttingPriceConfigured(cuttingPrice.configured())
                     .build());
 
             currentX += segLen;
@@ -130,27 +113,17 @@ public class UpperFillerCalculationService {
         return result;
     }
 
-    /**
-     * Koszt materiału = powierzchnia (m²) × cena za m².
-     */
-    private BigDecimal calculateMaterialCost(int lengthMm, int heightMm) {
+    private BigDecimal calculateMaterialCost(int lengthMm, int heightMm, BigDecimal pricePerM2) {
         BigDecimal areaM2 = BigDecimal.valueOf((long) lengthMm * heightMm)
                 .divide(BigDecimal.valueOf(1_000_000), 6, RoundingMode.HALF_UP);
-        return areaM2.multiply(getCatalogPriceOrDefault(KitchenPriceCatalogKeys.UPPER_FILLER_BOARD_PER_M2, PRICE_PER_M2))
-                .setScale(2, RoundingMode.HALF_UP);
+        return areaM2.multiply(pricePerM2).setScale(2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Koszt cięcia = obwód (m) × cena za metr.
-     */
-    private BigDecimal calculateCuttingCost(int lengthMm, int heightMm) {
+    private BigDecimal calculateCuttingCost(int lengthMm, int heightMm, BigDecimal pricePerMeter) {
         int perimeterMm = 2 * (lengthMm + heightMm);
         BigDecimal perimeterM = BigDecimal.valueOf(perimeterMm)
                 .divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP);
-        return perimeterM.multiply(getCatalogPriceOrDefault(
-                        KitchenPriceCatalogKeys.UPPER_FILLER_CUTTING_PER_METER,
-                        PRICE_PER_M_CUTTING))
-                .setScale(2, RoundingMode.HALF_UP);
+        return perimeterM.multiply(pricePerMeter).setScale(2, RoundingMode.HALF_UP);
     }
 
     private UpperFillerResponse disabledResponse() {
@@ -162,20 +135,29 @@ public class UpperFillerCalculationService {
                 .wasSplit(false)
                 .segments(List.of())
                 .totalCost(BigDecimal.ZERO)
+                .pricingComplete(true)
+                .missingPriceEntries(List.of())
                 .build();
     }
 
-    private BigDecimal getCatalogPriceOrDefault(String entryName, BigDecimal fallbackPrice) {
+    private CatalogPriceResult resolveNamedPrice(String entryName) {
         if (priceCatalogFacade == null) {
-            return fallbackPrice;
+            return CatalogPriceResult.missing(entryName);
         }
 
         PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
         if (price == null || !price.hasPrice()) {
-            return fallbackPrice;
+            return CatalogPriceResult.missing(entryName);
         }
 
-        return price.getPrice();
+        return CatalogPriceResult.configured(price.getPrice());
     }
 
+    private List<String> missingEntries(CatalogPriceResult... results) {
+        return java.util.Arrays.stream(results)
+                .map(CatalogPriceResult::missingEntry)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+    }
 }

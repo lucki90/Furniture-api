@@ -259,18 +259,21 @@ class UpperFillerCalculationServiceTest {
         }
 
         @Test
-        @DisplayName("costs are positive for valid segments")
-        void costs_arePositive() {
+        @DisplayName("Bez cen w katalogu koszty są zerowe i response sygnalizuje brak pricingu")
+        void costs_areZeroWithoutCatalogPrices() {
             List<ProjectCabinetRequest> cabinets = List.of(
                     upperCabinet(0, 1500),
                     upperCabinet(1500, 1600));
             UpperFillerResponse result = service.calculateUpperFiller(cabinets, 100);
 
-            assertThat(result.getTotalCost()).isPositive();
+            assertThat(result.getTotalCost()).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(result.isPricingComplete()).isFalse();
             for (UpperFillerSegmentDto seg : result.getSegments()) {
-                assertThat(seg.getMaterialCost()).isPositive();
-                assertThat(seg.getCuttingCost()).isPositive();
-                assertThat(seg.getTotalCost()).isPositive();
+                assertThat(seg.getMaterialCost()).isEqualByComparingTo(BigDecimal.ZERO);
+                assertThat(seg.getCuttingCost()).isEqualByComparingTo(BigDecimal.ZERO);
+                assertThat(seg.getTotalCost()).isEqualByComparingTo(BigDecimal.ZERO);
+                assertThat(seg.isMaterialPriceConfigured()).isFalse();
+                assertThat(seg.isCuttingPriceConfigured()).isFalse();
             }
         }
 

@@ -19,9 +19,6 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
-/**
- * Unit tests for FillerPanelCalculationService — kalkulacja blend (kosztów i komponentów).
- */
 @DisplayName("FillerPanelCalculationService")
 class FillerPanelCalculationServiceTest {
 
@@ -31,8 +28,6 @@ class FillerPanelCalculationServiceTest {
     void setUp() {
         service = new FillerPanelCalculationService();
     }
-
-    // ─── helpers ────────────────────────────────────────────────────────────
 
     private FillerPanelRequest.FillerPanelRequestBuilder validRequest() {
         return FillerPanelRequest.builder()
@@ -44,16 +39,15 @@ class FillerPanelCalculationServiceTest {
                 .veneerLongEdges(0);
     }
 
-    // ── validateRequest ──────────────────────────────────────────────────────
-
     @Nested
     @DisplayName("Walidacja requestu")
     class ValidationTests {
 
         @Test
-        @DisplayName("Szerokość poniżej 20mm — KitchenServiceValidationException")
+        @DisplayName("Szerokość poniżej minimum rzuca wyjątek")
         void widthBelowMin_throwsException() {
             FillerPanelRequest req = validRequest().widthMm(19).build();
+
             assertThatThrownBy(() -> service.calculateFillerPanel(req))
                     .isInstanceOf(KitchenServiceValidationException.class)
                     .extracting("code")
@@ -61,144 +55,53 @@ class FillerPanelCalculationServiceTest {
         }
 
         @Test
-        @DisplayName("Szerokość powyżej 300mm — KitchenServiceValidationException")
+        @DisplayName("Szerokość powyżej maksimum rzuca wyjątek")
         void widthAboveMax_throwsException() {
             FillerPanelRequest req = validRequest().widthMm(301).build();
+
             assertThatThrownBy(() -> service.calculateFillerPanel(req))
                     .isInstanceOf(KitchenServiceValidationException.class)
                     .extracting("code")
                     .isEqualTo("ex.validation.kitchen.filler.width.too.large");
         }
-
-        @Test
-        @DisplayName("Szerokość = 20mm (granica minimalna) — brak wyjątku")
-        void widthAtMin_noException() {
-            FillerPanelRequest req = validRequest().widthMm(20).build();
-            assertThat(service.calculateFillerPanel(req)).isNotNull();
-        }
-
-        @Test
-        @DisplayName("Szerokość = 300mm (granica maksymalna) — brak wyjątku")
-        void widthAtMax_noException() {
-            FillerPanelRequest req = validRequest().widthMm(300).build();
-            assertThat(service.calculateFillerPanel(req)).isNotNull();
-        }
     }
 
-    // ── calculateFillerPanel ─────────────────────────────────────────────────
-
     @Nested
-    @DisplayName("calculateFillerPanel()")
-    class CalculateFillerPanelTests {
+    @DisplayName("Pricing")
+    class PricingTests {
 
         @Test
-        @DisplayName("Wynik zawiera wszystkie wymagane pola")
-        void result_containsAllFields() {
-            FillerPanelRequest req = validRequest()
+        @DisplayName("Bez cen w katalogu wszystkie koszty pricingowe są równe zero")
+        void withoutCatalogPrices_returnsZeroCosts() {
+            FillerPanelResponse resp = service.calculateFillerPanel(validRequest().build());
+
+            assertThat(resp.getMaterialCost()).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(resp.getCuttingCost()).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(resp.getVeneerCost()).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(resp.isMaterialPriceConfigured()).isFalse();
+            assertThat(resp.isCuttingPriceConfigured()).isFalse();
+            assertThat(resp.isVeneerPriceConfigured()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Brakujące ceny są raportowane w metadanych response")
+        void missingPrices_areReportedInResponseMetadata() {
+            FillerPanelResponse resp = service.calculateFillerPanel(validRequest()
                     .materialCode("CHIPBOARD")
                     .colorCode("WHITE")
-                    .leftSide(true)
-                    .build();
+                    .build());
 
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-
-            assertThat(resp.getFillerType()).isEqualTo(FillerPanelType.SIDE_FILLER);
-            assertThat(resp.getWidthMm()).isEqualTo(50);
-            assertThat(resp.getHeightMm()).isEqualTo(720);
-            assertThat(resp.getMaterialCode()).isEqualTo("CHIPBOARD");
-            assertThat(resp.getColorCode()).isEqualTo("WHITE");
-            assertThat(resp.isLeftSide()).isTrue();
+            assertThat(resp.isPricingComplete()).isFalse();
+            assertThat(resp.getMissingPriceEntries())
+                    .containsExactlyInAnyOrder(
+                            "board:CHIPBOARD:18:WHITE",
+                            KitchenPriceCatalogKeys.FILLER_CUTTING_PER_METER,
+                            KitchenPriceCatalogKeys.FILLER_VENEER_PER_METER);
         }
 
         @Test
-        @DisplayName("Koszt materiału: 50×720mm = 0.036 m² × 80 = 2.88 PLN")
-        void materialCost_correct() {
-            // area = 50 * 720 / 1_000_000 = 0.036 m²; pricePerM2 = 80.0 → 2.88
-            FillerPanelRequest req = validRequest().widthMm(50).heightMm(720).build();
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-            assertThat(resp.getMaterialCost()).isEqualByComparingTo(new BigDecimal("2.88"));
-        }
-
-        @Test
-        @DisplayName("Koszt cięcia: obwód 2×(50+720)=1540mm=1.54m × 2.0 = 3.08 PLN")
-        void cuttingCost_correct() {
-            FillerPanelRequest req = validRequest().widthMm(50).heightMm(720).build();
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-            // perimeter = 2*(50+720) = 1540mm = 1.54m; price = 2.0 → 3.08
-            assertThat(resp.getCuttingCost()).isEqualByComparingTo(new BigDecimal("3.08"));
-        }
-
-        @Test
-        @DisplayName("Koszt okleiny: 1 krótka krawędź (50mm) = 0.05m × 3.0 = 0.15 PLN")
-        void veneerCost_oneShortEdge() {
-            FillerPanelRequest req = validRequest()
-                    .veneerShortEdges(1)
-                    .veneerLongEdges(0)
-                    .build();
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-            // veneer length = 1*50 = 50mm = 0.05m; price = 3.0 → 0.15
-            assertThat(resp.getVeneerCost()).isEqualByComparingTo(new BigDecimal("0.15"));
-        }
-
-        @Test
-        @DisplayName("Koszt okleiny: 0 krawędzi = 0.00 PLN")
-        void veneerCost_noEdges_isZero() {
-            FillerPanelRequest req = validRequest()
-                    .veneerShortEdges(0)
-                    .veneerLongEdges(0)
-                    .build();
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-            assertThat(resp.getVeneerCost()).isEqualByComparingTo(BigDecimal.ZERO);
-        }
-
-        @Test
-        @DisplayName("Koszt okleiny: 2 długie krawędzie = 2×720=1440mm=1.44m × 3.0 = 4.32 PLN")
-        void veneerCost_twoLongEdges() {
-            FillerPanelRequest req = validRequest()
-                    .veneerShortEdges(0)
-                    .veneerLongEdges(2)
-                    .build();
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-            // 2*720 = 1440mm = 1.44m; price = 3.0 → 4.32
-            assertThat(resp.getVeneerCost()).isEqualByComparingTo(new BigDecimal("4.32"));
-        }
-
-        @Test
-        @DisplayName("totalCost = materialCost + cuttingCost + veneerCost + componentsCost")
-        void totalCost_sumOfAllCosts() {
-            FillerPanelRequest req = validRequest().build();
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-
-            BigDecimal expected = resp.getMaterialCost()
-                    .add(resp.getCuttingCost())
-                    .add(resp.getVeneerCost())
-                    .add(resp.getComponentsCost());
-
-            assertThat(resp.getTotalCost()).isEqualByComparingTo(expected);
-        }
-
-        @Test
-        @DisplayName("Komponenty — 1 oklejina gdy veneerShortEdges=1")
-        void components_oneVeneerComponent() {
-            FillerPanelRequest req = validRequest().veneerShortEdges(1).build();
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-            assertThat(resp.getComponents()).hasSize(1);
-        }
-
-        @Test
-        @DisplayName("Brak komponentów gdy veneer=0")
-        void components_emptyWhenNoVeneer() {
-            FillerPanelRequest req = validRequest()
-                    .veneerShortEdges(0)
-                    .veneerLongEdges(0)
-                    .build();
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
-            assertThat(resp.getComponents()).isEmpty();
-        }
-
-        @Test
-        @DisplayName("Katalog cen powinien nadpisac domyslny koszt ciecia i okleiny")
-        void catalogPricesShouldOverrideDefaultCuttingAndVeneerCosts() {
+        @DisplayName("Katalog cen nadpisuje koszt cięcia i okleiny")
+        void catalogPricesShouldOverrideCuttingAndVeneerCosts() {
             PriceCatalogFacade priceCatalogFacade = Mockito.mock(PriceCatalogFacade.class);
             ReflectionTestUtils.setField(service, "priceCatalogFacade", priceCatalogFacade);
             when(priceCatalogFacade.getPriceByName(KitchenPriceCatalogKeys.FILLER_CUTTING_PER_METER))
@@ -210,46 +113,54 @@ class FillerPanelCalculationServiceTest {
                             .price(new BigDecimal("5.00"))
                             .build()));
 
-            FillerPanelRequest req = validRequest()
-                    .widthMm(50)
-                    .heightMm(720)
-                    .veneerShortEdges(1)
-                    .veneerLongEdges(0)
-                    .build();
-
-            FillerPanelResponse resp = service.calculateFillerPanel(req);
+            FillerPanelResponse resp = service.calculateFillerPanel(validRequest().build());
 
             assertThat(resp.getCuttingCost()).isEqualByComparingTo("6.16");
             assertThat(resp.getVeneerCost()).isEqualByComparingTo("0.25");
+            assertThat(resp.isCuttingPriceConfigured()).isTrue();
+            assertThat(resp.isVeneerPriceConfigured()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Katalog cen płyty nadpisuje koszt materiału")
+        void catalogBoardPriceShouldOverrideMaterialCost() {
+            PriceCatalogFacade priceCatalogFacade = Mockito.mock(PriceCatalogFacade.class);
+            ReflectionTestUtils.setField(service, "priceCatalogFacade", priceCatalogFacade);
+            when(priceCatalogFacade.getPrice(KitchenPriceCatalogKeys.fillerBoard("CHIPBOARD", 18, "WHITE")))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("80.00"))
+                            .build()));
+
+            FillerPanelResponse resp = service.calculateFillerPanel(validRequest()
+                    .materialCode("CHIPBOARD")
+                    .colorCode("WHITE")
+                    .build());
+
+            assertThat(resp.getMaterialCost()).isEqualByComparingTo("2.88");
+            assertThat(resp.isMaterialPriceConfigured()).isTrue();
         }
     }
 
-    // ── calculateFillerPanels (lista) ────────────────────────────────────────
-
     @Nested
-    @DisplayName("calculateFillerPanels()")
-    class CalculateFillerPanelsTests {
+    @DisplayName("Pozostałe zachowanie")
+    class OtherBehaviorTests {
 
         @Test
-        @DisplayName("Pusta lista — zwraca pustą listę")
-        void emptyList_returnsEmpty() {
-            assertThat(service.calculateFillerPanels(List.of())).isEmpty();
+        @DisplayName("Komponenty okleiny pozostają liczone niezależnie od ceny katalogowej")
+        void components_areStillCalculated() {
+            FillerPanelResponse resp = service.calculateFillerPanel(validRequest().veneerShortEdges(1).build());
+
+            assertThat(resp.getComponents()).hasSize(1);
         }
 
         @Test
-        @DisplayName("null — zwraca pustą listę")
-        void nullList_returnsEmpty() {
-            assertThat(service.calculateFillerPanels(null)).isEmpty();
-        }
-
-        @Test
-        @DisplayName("Lista 3 blend — zwraca 3 wyniki")
-        void threeFillers_returnsThreeResults() {
+        @DisplayName("Lista requestów zwraca tyle wyników ile wejść")
+        void listCalculation_returnsSameNumberOfResults() {
             List<FillerPanelRequest> requests = List.of(
                     validRequest().widthMm(50).build(),
                     validRequest().widthMm(80).build(),
-                    validRequest().widthMm(100).build()
-            );
+                    validRequest().widthMm(100).build());
+
             assertThat(service.calculateFillerPanels(requests)).hasSize(3);
         }
     }

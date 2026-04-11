@@ -16,6 +16,7 @@ public final class KitchenPriceCatalogKeys {
     public static final String FILLER_VENEER_PER_METER = "filler.veneer.m";
     public static final String UPPER_FILLER_BOARD_PER_M2 = "upper.filler.board.m2";
     public static final String UPPER_FILLER_CUTTING_PER_METER = "upper.filler.cutting.m";
+    public static final String COUNTERTOP_EDGING_PER_METER = "countertop.edging.m";
 
     private KitchenPriceCatalogKeys() {
     }
@@ -42,6 +43,10 @@ public final class KitchenPriceCatalogKeys {
 
     public static BoardPriceKey fillerBoard(String materialCode, int thicknessMm, String colorCode) {
         return boardKey(materialCode, thicknessMm, colorCode);
+    }
+
+    public static String fillerBoardDescriptor(String materialCode, int thicknessMm, String colorCode) {
+        return "board:" + materialCode + ":" + thicknessMm + ":" + colorCode;
     }
 
     private static String toKey(String enumName) {

@@ -18,83 +18,34 @@ import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelType;
 @AllArgsConstructor
 public class FillerPanelResponse {
 
-    /**
-     * Typ blendy.
-     */
     private FillerPanelType fillerType;
-
-    /**
-     * Szerokość blendy w mm.
-     */
     private int widthMm;
-
-    /**
-     * Wysokość blendy w mm.
-     */
     private int heightMm;
-
-    /**
-     * Grubość blendy w mm.
-     */
     private int thicknessMm;
-
-    /**
-     * Pozycja X na ścianie w mm.
-     */
     private int positionX;
-
-    /**
-     * Pozycja Y (wysokość od podłogi) w mm.
-     */
     private int positionY;
-
-    /**
-     * Kod materiału.
-     */
     private String materialCode;
-
-    /**
-     * Kod koloru.
-     */
     private String colorCode;
-
-    /**
-     * ID szafki, przy której jest blenda.
-     */
     private String adjacentCabinetId;
-
-    /**
-     * Czy blenda jest po lewej stronie szafki.
-     */
     private boolean leftSide;
-
-    /**
-     * Lista komponentów blendy: - Oklejiny (VENEER) - Łączniki (jeśli będą w przyszłości)
-     */
     private List<ComponentDto> components;
-
-    /**
-     * Koszt materiału (płyty).
-     */
     private BigDecimal materialCost;
-
-    /**
-     * Koszt cięcia.
-     */
     private BigDecimal cuttingCost;
-
-    /**
-     * Koszt oklejiny.
-     */
     private BigDecimal veneerCost;
-
-    /**
-     * Koszt komponentów (łączniki, jeśli będą).
-     */
     private BigDecimal componentsCost;
+    private BigDecimal totalCost;
+    private boolean materialPriceConfigured;
+    private boolean cuttingPriceConfigured;
+    private boolean veneerPriceConfigured;
 
     /**
-     * Całkowity koszt blendy.
+     * False gdy przynajmniej jedna cena wymagana do kalkulacji nie istnieje w katalogu.
+     * TODO(frontend): pokazać użytkownikowi ostrzeżenie o niekompletnej wycenie.
      */
-    private BigDecimal totalCost;
+    private boolean pricingComplete;
+
+    /**
+     * Lista brakujących wpisów katalogu cen wykorzystanych przez kalkulację blendy.
+     */
+    private List<String> missingPriceEntries;
 }

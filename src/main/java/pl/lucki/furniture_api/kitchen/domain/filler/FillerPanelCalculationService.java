@@ -16,6 +16,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 import pl.lucki.furniture_api.kitchen.api.dto.request.FillerPanelRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
+import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -27,9 +28,6 @@ public class FillerPanelCalculationService {
 
     public static final int MIN_WIDTH_MM = 20;
     public static final int MAX_WIDTH_MM = 300;
-    private static final BigDecimal DEFAULT_BOARD_PRICE_PER_M2 = BigDecimal.valueOf(80.0);
-    private static final BigDecimal DEFAULT_CUTTING_PRICE_PER_METER = BigDecimal.valueOf(2.0);
-    private static final BigDecimal DEFAULT_VENEER_PRICE_PER_METER = BigDecimal.valueOf(3.0);
 
     @Autowired(required = false)
     private PriceCatalogFacade priceCatalogFacade;
@@ -38,13 +36,18 @@ public class FillerPanelCalculationService {
         validateRequest(request);
 
         List<ComponentDto> components = calculateComponents(request);
-        BigDecimal materialCost = calculateMaterialCost(request);
-        BigDecimal cuttingCost = calculateCuttingCost(request);
-        BigDecimal veneerCost = calculateVeneerCost(request);
+        CatalogPriceResult materialPrice = resolveBoardPricePerM2(request);
+        CatalogPriceResult cuttingPrice = resolveNamedPrice(KitchenPriceCatalogKeys.FILLER_CUTTING_PER_METER);
+        CatalogPriceResult veneerPrice = resolveNamedPrice(KitchenPriceCatalogKeys.FILLER_VENEER_PER_METER);
+
+        BigDecimal materialCost = calculateMaterialCost(request, materialPrice.price());
+        BigDecimal cuttingCost = calculateCuttingCost(request, cuttingPrice.price());
+        BigDecimal veneerCost = calculateVeneerCost(request, veneerPrice.price());
         BigDecimal componentsCost = components.stream()
                 .map(ComponentDto::getTotalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice, veneerPrice);
         BigDecimal totalCost = materialCost
                 .add(cuttingCost)
                 .add(veneerCost)
@@ -67,6 +70,11 @@ public class FillerPanelCalculationService {
                 .veneerCost(veneerCost)
                 .componentsCost(componentsCost)
                 .totalCost(totalCost)
+                .materialPriceConfigured(materialPrice.configured())
+                .cuttingPriceConfigured(cuttingPrice.configured())
+                .veneerPriceConfigured(veneerPrice.configured())
+                .pricingComplete(missingPriceEntries.isEmpty())
+                .missingPriceEntries(missingPriceEntries)
                 .build();
     }
 
@@ -123,29 +131,32 @@ public class FillerPanelCalculationService {
         return components;
     }
 
-    private BigDecimal calculateVeneerCost(FillerPanelRequest request) {
+    private BigDecimal calculateVeneerCost(FillerPanelRequest request, BigDecimal pricePerMeter) {
         double shortEdgesMeters = request.getVeneerShortEdges() * (request.getWidthMm() / 1000.0);
         double longEdgesMeters = request.getVeneerLongEdges() * (request.getHeightMm() / 1000.0);
         double totalMeters = shortEdgesMeters + longEdgesMeters;
 
         return BigDecimal.valueOf(totalMeters)
-                .multiply(getCatalogPriceOrDefault(
-                        KitchenPriceCatalogKeys.FILLER_VENEER_PER_METER,
-                        DEFAULT_VENEER_PRICE_PER_METER))
+                .multiply(pricePerMeter)
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    private BigDecimal calculateMaterialCost(FillerPanelRequest request) {
+    private BigDecimal calculateMaterialCost(FillerPanelRequest request, BigDecimal pricePerM2) {
         BigDecimal areaM2 = BigDecimal.valueOf(request.getWidthMm())
                 .multiply(BigDecimal.valueOf(request.getHeightMm()))
                 .divide(BigDecimal.valueOf(1_000_000), 6, RoundingMode.HALF_UP);
 
-        return areaM2.multiply(resolveBoardPricePerM2(request)).setScale(2, RoundingMode.HALF_UP);
+        return areaM2.multiply(pricePerM2).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private BigDecimal resolveBoardPricePerM2(FillerPanelRequest request) {
-        if (priceCatalogFacade == null || request.getMaterialCode() == null || request.getColorCode() == null) {
-            return DEFAULT_BOARD_PRICE_PER_M2;
+    private CatalogPriceResult resolveBoardPricePerM2(FillerPanelRequest request) {
+        if (request.getMaterialCode() == null || request.getColorCode() == null) {
+            return CatalogPriceResult.missing(KitchenPriceCatalogKeys.fillerBoardDescriptor(
+                    request.getMaterialCode(), request.getThicknessMm(), request.getColorCode()));
+        }
+        if (priceCatalogFacade == null) {
+            return CatalogPriceResult.missing(KitchenPriceCatalogKeys.fillerBoardDescriptor(
+                    request.getMaterialCode(), request.getThicknessMm(), request.getColorCode()));
         }
 
         PriceEntryDto price = priceCatalogFacade.getPrice(KitchenPriceCatalogKeys.fillerBoard(
@@ -154,33 +165,40 @@ public class FillerPanelCalculationService {
                 request.getColorCode())).orElse(null);
 
         if (price == null || !price.hasPrice()) {
-            return DEFAULT_BOARD_PRICE_PER_M2;
+            return CatalogPriceResult.missing(KitchenPriceCatalogKeys.fillerBoardDescriptor(
+                    request.getMaterialCode(), request.getThicknessMm(), request.getColorCode()));
         }
 
-        return price.getPrice();
+        return CatalogPriceResult.configured(price.getPrice());
     }
 
-    private BigDecimal calculateCuttingCost(FillerPanelRequest request) {
+    private BigDecimal calculateCuttingCost(FillerPanelRequest request, BigDecimal pricePerMeter) {
         int perimeterMm = 2 * (request.getWidthMm() + request.getHeightMm());
         double perimeterMeters = perimeterMm / 1000.0;
 
         return BigDecimal.valueOf(perimeterMeters)
-                .multiply(getCatalogPriceOrDefault(
-                        KitchenPriceCatalogKeys.FILLER_CUTTING_PER_METER,
-                        DEFAULT_CUTTING_PRICE_PER_METER))
+                .multiply(pricePerMeter)
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    private BigDecimal getCatalogPriceOrDefault(String entryName, BigDecimal fallbackPrice) {
+    private CatalogPriceResult resolveNamedPrice(String entryName) {
         if (priceCatalogFacade == null) {
-            return fallbackPrice;
+            return CatalogPriceResult.missing(entryName);
         }
 
         PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
         if (price == null || !price.hasPrice()) {
-            return fallbackPrice;
+            return CatalogPriceResult.missing(entryName);
         }
 
-        return price.getPrice();
+        return CatalogPriceResult.configured(price.getPrice());
+    }
+
+    private List<String> missingEntries(CatalogPriceResult... results) {
+        return java.util.Arrays.stream(results)
+                .map(CatalogPriceResult::missingEntry)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
     }
 }

@@ -72,7 +72,7 @@ public class JobService {
         Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
 
         try {
-            log.info("Starting job generation for cabinet: {}", cabinetRequest);
+            log.info("Starting job generation for cabinet|summary={}", summarizeRequest(cabinetRequest));
             // cięcie płyt
             jobList.addAll(generateCuttingJobs(boardSet, componentSet, cuttingSettings));
             // frezowanie wpustów pod HDF
@@ -145,7 +145,7 @@ public class JobService {
                                     .doubleValue())
                             // .additionalInfo(...) // Docelowo można wskazać, której szafki dotyczy
                             .build());
-            log.debug("Added groove milling for HDF for cabinet: {}", cabinetRequest);
+            log.debug("Added groove milling for HDF|summary={}", summarizeRequest(cabinetRequest));
         }
         return jobs;
     }
@@ -266,6 +266,18 @@ public class JobService {
     private JobServiceException handleException(String message, Exception e) {
         log.error("{}: {}", message, e.getMessage(), e);
         return new JobServiceException("ex.validation.failed", message, e);
+    }
+
+    private String summarizeRequest(CabinetRequest cabinetRequest) {
+        int segmentCount = cabinetRequest.getSegments() == null ? 0 : cabinetRequest.getSegments().size();
+        return "type=" + cabinetRequest.getCabinetType()
+                + ", kitchenType=" + cabinetRequest.getKitchenCabinetType()
+                + ", width=" + cabinetRequest.getWidth()
+                + ", height=" + cabinetRequest.getHeight()
+                + ", depth=" + cabinetRequest.getDepth()
+                + ", shelves=" + cabinetRequest.getShelfQuantity()
+                + ", segments=" + segmentCount
+                + ", frontType=" + cabinetRequest.getFrontType();
     }
 
     /**

@@ -422,6 +422,13 @@ class CountertopCalculationServiceTest {
         @Test
         @DisplayName("Blat gruby (>20mm) → o 50% wyższy koszt cięcia niż cienki (≤20mm)")
         void thickCountertop_higherCuttingCost_thanThin() {
+            PriceCatalogFacade priceCatalogFacade = Mockito.mock(PriceCatalogFacade.class);
+            ReflectionTestUtils.setField(service, "priceCatalogFacade", priceCatalogFacade);
+            when(priceCatalogFacade.getPriceByName("countertop.cutting.laminate.m"))
+                    .thenReturn(java.util.Optional.of(PriceEntryDto.builder()
+                            .price(new BigDecimal("4.00"))
+                            .build()));
+
             // Próg grubości = 20mm. Blat 15mm = cienki (thickCut=false), 25mm = gruby (thickCut=true)
             List<ProjectCabinetRequest> cabs = buildCabinets(2, 600, 560);
 
@@ -435,6 +442,24 @@ class CountertopCalculationServiceTest {
 
             assertThat(thickResp.getTotalCuttingCost())
                     .isGreaterThan(thinResp.getTotalCuttingCost());
+        }
+
+        @Test
+        @DisplayName("Bez ceny cięcia w katalogu koszt cięcia jest zerowy i response sygnalizuje brak pricingu")
+        void missingCuttingPrice_returnsZeroAndIncompletePricing() {
+            CountertopRequest request = CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(15)
+                    .build();
+
+            CountertopResponse response = service.calculateCountertop(buildCabinets(2, 600, 560), request, 1200);
+
+            assertThat(response.getTotalCuttingCost()).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(response.isPricingComplete()).isFalse();
+            assertThat(response.getMissingPriceEntries()).contains("countertop.cutting.laminate.m");
+            assertThat(response.getSegments())
+                    .allSatisfy(segment -> assertThat(segment.isCuttingPriceConfigured()).isFalse());
         }
 
         @Test

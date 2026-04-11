@@ -15,11 +15,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureBoardDto;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
+import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 
-/**
- * Serwis kalkulacji obudów bocznych szafek (płyty boczne, cokół prostopadły, blendy równoległe). Każda szafka może mieć
- * niezależną obudowę po stronie lewej i/lub prawej.
- */
 @Slf4j
 @Service
 public class EnclosureCalculationService {
@@ -27,28 +24,8 @@ public class EnclosureCalculationService {
     @Autowired(required = false)
     private PriceCatalogFacade priceCatalogFacade;
 
-    /**
-     * Standardowa grubość płyty obudowy w mm.
-     */
     private static final int BOARD_THICKNESS_MM = 18;
 
-    /**
-     * Cena za m² płyty (placeholder – docelowo z PriceCatalogFacade).
-     */
-    private static final BigDecimal PRICE_PER_M2 = BigDecimal.valueOf(80.0);
-
-    /**
-     * Cena cięcia za metr (placeholder).
-     */
-    private static final BigDecimal PRICE_PER_M_CUTTING = BigDecimal.valueOf(2.0);
-
-    /**
-     * Oblicza obudowy dla wszystkich szafek na ścianie.
-     *
-     * @param cabinets       lista szafek z konfigurowanymi obudowami
-     * @param globalSettings globalne ustawienia użytkownika (domyślne wymiary)
-     * @return lista odpowiedzi – po jednej per strona (lewa/prawa) per szafka z obudową ≠ NONE
-     */
     public List<EnclosureResponse> calculateEnclosures(
             List<ProjectCabinetRequest> cabinets,
             UserSettingsResponse globalSettings) {
@@ -78,11 +55,6 @@ public class EnclosureCalculationService {
         return result;
     }
 
-    // ── private helpers ───────────────────────────────────────────────────────
-
-    /**
-     * Wyznacza głębokość zabudowy dla szafki: per-szafka (jeśli ustawiona) lub z ustawień globalnych.
-     */
     private int resolveDistanceFromWall(ProjectCabinetRequest cabinet, UserSettingsResponse settings) {
         if (cabinet.getDistanceFromWallMm() != null) {
             return cabinet.getDistanceFromWallMm();
@@ -90,9 +62,6 @@ public class EnclosureCalculationService {
         return settings.getDefaultDistanceFromWallMm();
     }
 
-    /**
-     * Oblicza obudowę dla jednej strony jednej szafki.
-     */
     private EnclosureResponse calculateEnclosureSide(
             ProjectCabinetRequest cabinet,
             EnclosureConfig config,
@@ -112,51 +81,41 @@ public class EnclosureCalculationService {
         boolean isUpper = cabinet.getKitchenCabinetType().isUpperCabinet();
         boolean isTall = cabinet.getKitchenCabinetType().isTallCabinet();
 
+        CatalogPriceResult materialPrice = resolveNamedPrice(KitchenPriceCatalogKeys.ENCLOSURE_BOARD_PER_M2);
+        CatalogPriceResult cuttingPrice = resolveNamedPrice(KitchenPriceCatalogKeys.ENCLOSURE_CUTTING_PER_METER);
+
         List<EnclosureBoardDto> boards = new ArrayList<>();
 
         switch (config.getType()) {
             case SIDE_PLATE_WITH_PLINTH -> {
                 if (isUpper) {
-                    // Szafka wisząca — płyta boczna bez cokołu.
-                    // H = frontHeight + SPACE_BETWEEN_WREATH_AND_FRONT
-                    //   = (corpusH - 2×gap) + gap = corpusH - gap
-                    // Blenda górna nakłada się od góry → płyta NIE musi sięgać do sufitu.
-                    boards.add(createBoard("Płyta boczna", distMm, corpusH - frontGapMm));
+                    boards.add(createBoard("Płyta boczna", distMm, corpusH - frontGapMm, materialPrice));
                 } else {
-                    // Szafka dolna/słupek — płyta boczna (D × H_corpus) + cokół prostopadły (D × H_plinth)
-                    boards.add(createBoard("Płyta boczna", distMm, corpusH));
-                    boards.add(createBoard("Cokół prostopadły", distMm, plinthH));
+                    boards.add(createBoard("Płyta boczna", distMm, corpusH, materialPrice));
+                    boards.add(createBoard("Cokół prostopadły", distMm, plinthH, materialPrice));
                 }
             }
             case SIDE_PLATE_TO_FLOOR -> {
                 if (isUpper) {
-                    // "Płyta boczna do sufitu" — H = corpusH - frontGap + upperFillerH
-                    boards.add(createBoard("Płyta boczna do sufitu", distMm, corpusH - frontGapMm + upperFillerH));
+                    boards.add(createBoard("Płyta boczna do sufitu", distMm, corpusH - frontGapMm + upperFillerH,
+                            materialPrice));
                 } else {
-                    // Szafka dolna/słupek — jedna płyta od podłogi do wierzchu korpusu (D × (H_corpus + H_plinth))
-                    boards.add(createBoard("Płyta boczna do podłogi", distMm, corpusH + plinthH));
+                    boards.add(createBoard("Płyta boczna do podłogi", distMm, corpusH + plinthH, materialPrice));
                 }
             }
             case PARALLEL_FILLER_STRIP -> {
-                // Blenda równoległa: wysokość = korpus minus prześwit frontu z góry i dołu
-                boards.add(createBoard("Blenda boczna", fillerWidthMm, corpusH - 2 * frontGapMm));
+                boards.add(createBoard("Blenda boczna", fillerWidthMm, corpusH - 2 * frontGapMm, materialPrice));
                 if (config.isSupportPlate()) {
-                    // Podpora blendy: szerokość = fillerWidthMm - redukcja (mniejsza niż blenda)
                     int supportW = Math.max(1, fillerWidthMm - supportWReduction);
                     int supportH = Math.max(1, corpusH - supportHReduction);
-                    boards.add(createBoard("Podpora blendy", supportW, supportH));
+                    boards.add(createBoard("Podpora blendy", supportW, supportH, materialPrice));
                 }
-                // Blenda prostopadła: zamknięcie przestrzeni (W=fillerWidthMm, D=distMm)
-                // Słupek (TALL_CABINET) → 2 sztuki (góra i dół), pozostałe → 1 sztuka
                 int perpCount = isTall ? 2 : 1;
                 for (int i = 0; i < perpCount; i++) {
-                    boards.add(createBoard("Blenda prostopadła", fillerWidthMm, distMm));
+                    boards.add(createBoard("Blenda prostopadła", fillerWidthMm, distMm, materialPrice));
                 }
             }
-            default -> {
-                // NONE – nie powinno tu trafić, ale bezpiecznie zwrócimy pustą listę
-                log.warn("Unexpected EnclosureType {} in calculateEnclosureSide", config.getType());
-            }
+            default -> log.warn("Unexpected EnclosureType {} in calculateEnclosureSide", config.getType());
         }
 
         BigDecimal materialCost = boards.stream()
@@ -164,9 +123,10 @@ public class EnclosureCalculationService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal cuttingCost = boards.stream()
-                .map(b -> calculateCuttingCost(b.getWidthMm(), b.getHeightMm()))
+                .map(b -> calculateCuttingCost(b.getWidthMm(), b.getHeightMm(), cuttingPrice.price()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice);
         BigDecimal totalCost = materialCost.add(cuttingCost);
 
         return EnclosureResponse.builder()
@@ -177,55 +137,55 @@ public class EnclosureCalculationService {
                 .materialCost(materialCost)
                 .cuttingCost(cuttingCost)
                 .totalCost(totalCost)
+                .materialPriceConfigured(materialPrice.configured())
+                .cuttingPriceConfigured(cuttingPrice.configured())
+                .pricingComplete(missingPriceEntries.isEmpty())
+                .missingPriceEntries(missingPriceEntries)
                 .build();
     }
 
-    /**
-     * Tworzy DTO płyty z obliczonym kosztem materiału.
-     */
-    private EnclosureBoardDto createBoard(String label, int widthMm, int heightMm) {
+    private EnclosureBoardDto createBoard(String label, int widthMm, int heightMm, CatalogPriceResult materialPrice) {
         return EnclosureBoardDto.builder()
                 .label(label)
                 .widthMm(widthMm)
                 .heightMm(heightMm)
                 .thicknessMm(BOARD_THICKNESS_MM)
-                .materialCost(calculateMaterialCost(widthMm, heightMm))
+                .materialCost(calculateMaterialCost(widthMm, heightMm, materialPrice.price()))
+                .materialPriceConfigured(materialPrice.configured())
                 .build();
     }
 
-    /**
-     * Koszt materiału = powierzchnia (m²) × cena za m².
-     */
-    private BigDecimal calculateMaterialCost(int widthMm, int heightMm) {
+    private BigDecimal calculateMaterialCost(int widthMm, int heightMm, BigDecimal pricePerM2) {
         BigDecimal areaM2 = BigDecimal.valueOf((long) widthMm * heightMm)
                 .divide(BigDecimal.valueOf(1_000_000), 6, RoundingMode.HALF_UP);
-        return areaM2.multiply(getCatalogPriceOrDefault(KitchenPriceCatalogKeys.ENCLOSURE_BOARD_PER_M2, PRICE_PER_M2))
-                .setScale(2, RoundingMode.HALF_UP);
+        return areaM2.multiply(pricePerM2).setScale(2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Koszt cięcia = obwód (m) × cena za metr.
-     */
-    private BigDecimal calculateCuttingCost(int widthMm, int heightMm) {
+    private BigDecimal calculateCuttingCost(int widthMm, int heightMm, BigDecimal pricePerMeter) {
         int perimeterMm = 2 * (widthMm + heightMm);
         BigDecimal perimeterM = BigDecimal.valueOf(perimeterMm)
                 .divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP);
-        return perimeterM.multiply(getCatalogPriceOrDefault(
-                        KitchenPriceCatalogKeys.ENCLOSURE_CUTTING_PER_METER,
-                        PRICE_PER_M_CUTTING))
-                .setScale(2, RoundingMode.HALF_UP);
+        return perimeterM.multiply(pricePerMeter).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private BigDecimal getCatalogPriceOrDefault(String entryName, BigDecimal fallbackPrice) {
+    private CatalogPriceResult resolveNamedPrice(String entryName) {
         if (priceCatalogFacade == null) {
-            return fallbackPrice;
+            return CatalogPriceResult.missing(entryName);
         }
 
         PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
         if (price == null || !price.hasPrice()) {
-            return fallbackPrice;
+            return CatalogPriceResult.missing(entryName);
         }
 
-        return price.getPrice();
+        return CatalogPriceResult.configured(price.getPrice());
+    }
+
+    private List<String> missingEntries(CatalogPriceResult... results) {
+        return java.util.Arrays.stream(results)
+                .map(CatalogPriceResult::missingEntry)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
     }
 }

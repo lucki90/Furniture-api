@@ -57,7 +57,7 @@ public class BoardService {
         validator.validate(cabinetRequest);
 
         try {
-            log.info("Rozpoczynam generowanie płyt dla szafki: {}", cabinetRequest);
+            log.info("Rozpoczynam generowanie płyt dla szafki|summary={}", summarizeRequest(cabinetRequest));
             CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType()
                     .createCalculator(cabinetRequest.getDimensionSettings() != null
                             ? cabinetRequest.getDimensionSettings()
@@ -113,4 +113,15 @@ public class BoardService {
         // If frontType is null and no segments, no fronts to calculate
     }
 
+    private String summarizeRequest(CabinetRequest cabinetRequest) {
+        int segmentCount = cabinetRequest.getSegments() == null ? 0 : cabinetRequest.getSegments().size();
+        return "type=" + cabinetRequest.getCabinetType()
+                + ", kitchenType=" + cabinetRequest.getKitchenCabinetType()
+                + ", width=" + cabinetRequest.getWidth()
+                + ", height=" + cabinetRequest.getHeight()
+                + ", depth=" + cabinetRequest.getDepth()
+                + ", shelves=" + cabinetRequest.getShelfQuantity()
+                + ", segments=" + segmentCount
+                + ", frontType=" + cabinetRequest.getFrontType();
+    }
 }

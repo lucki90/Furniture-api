@@ -615,8 +615,8 @@ class EnclosureCalculationServiceTest {
         }
 
         @Test
-        @DisplayName("MaterialCost should be positive for non-zero boards")
-        void materialCostShouldBePositive() {
+        @DisplayName("Without catalog prices material and cutting cost should be zero and pricing should be incomplete")
+        void materialCostShouldBeZeroWithoutCatalogPrices() {
             ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
                     enclosure(EnclosureType.PARALLEL_FILLER_STRIP, true),
                     null,
@@ -624,8 +624,14 @@ class EnclosureCalculationServiceTest {
 
             EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), defaultSettings()).get(0);
 
-            assertThat(enc.getMaterialCost()).isPositive();
-            assertThat(enc.getCuttingCost()).isPositive();
+            assertThat(enc.getMaterialCost()).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(enc.getCuttingCost()).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(enc).extracting(
+                    EnclosureResponse::isMaterialPriceConfigured,
+                    EnclosureResponse::isCuttingPriceConfigured,
+                    EnclosureResponse::isPricingComplete)
+                    .containsExactly(false, false, false);
+            assertThat(enc.getMissingPriceEntries()).contains("enclosure.board.m2", "enclosure.cutting.m");
         }
 
         @Test

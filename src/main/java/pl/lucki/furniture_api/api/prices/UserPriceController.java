@@ -70,7 +70,8 @@ public class UserPriceController {
     @PostMapping(value = "/boards", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<BoardPriceResponse> createBoardPrice(
             @Valid @RequestBody CreateBoardPriceRequest request) {
-        log.info("Create board price requested|request={}", request);
+        log.info("Create board price requested|code={}|thickness={}mm|color={}|price={}",
+                request.getMaterialCode(), request.getThicknessMm(), request.getColorCode(), request.getPricePerM2());
         BoardPriceResponse response = boardPriceService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -82,7 +83,8 @@ public class UserPriceController {
     public ResponseEntity<BoardPriceResponse> updateBoardPrice(
             @PathVariable Long id,
             @Valid @RequestBody UpdateBoardPriceRequest request) {
-        log.info("Update board price requested|id={}|request={}", id, request);
+        log.info("Update board price requested|id={}|price={}|colorName={}|colorHex={}", id, request.getPricePerM2(),
+                request.getColorName(), request.getColorHex());
         BoardPriceResponse response = boardPriceService.update(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -167,7 +169,7 @@ public class UserPriceController {
     public ResponseEntity<JobPriceResponse> updateJobPrice(
             @PathVariable Long id,
             @Valid @RequestBody UpdateComponentPriceRequest request) {
-        log.info("Update job price requested|id={}|request={}", id, request);
+        log.info("Update job price requested|id={}|price={}", id, request.getPricePerUnit());
         JobPriceResponse response = jobPriceService.update(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

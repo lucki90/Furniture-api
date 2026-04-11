@@ -20,17 +20,15 @@ import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 
-/**
- * Serwis kalkulacji blatów kuchennych. Oblicza segmenty blatu, łączenia i koszty.
- */
 @Slf4j
 @Service
 public class CountertopCalculationService {
@@ -38,79 +36,67 @@ public class CountertopCalculationService {
     @Autowired(required = false)
     private PriceCatalogFacade priceCatalogFacade;
 
-    /**
-     * Oblicza blat dla ściany na podstawie szafek dolnych.
-     *
-     * @param cabinets    lista szafek na ścianie
-     * @param request     konfiguracja blatu (może być null - użyte domyślne)
-     * @param wallWidthMm szerokość ściany
-     * @return odpowiedź z kalkulacji blatu
-     */
     public CountertopResponse calculateCountertop(
             List<ProjectCabinetRequest> cabinets,
             CountertopRequest request,
             int wallWidthMm) {
 
-        // Użyj domyślnych wartości jeśli brak konfiguracji
         CountertopRequest config = request != null ? request : CountertopRequest.builder().build();
 
         if (!config.isEnabled()) {
             return CountertopResponse.builder()
                     .enabled(false)
+                    .pricingComplete(true)
+                    .missingPriceEntries(List.of())
                     .build();
         }
 
-        // Znajdź szafki dolne (positionY = 0 lub małe, nie wiszące, nie słupki)
         List<ProjectCabinetRequest> baseCabinets = findBaseCabinets(cabinets);
-
         if (baseCabinets.isEmpty()) {
             log.debug("No base cabinets found, countertop disabled");
             return CountertopResponse.builder()
                     .enabled(false)
+                    .pricingComplete(true)
+                    .missingPriceEntries(List.of())
                     .build();
         }
 
-        // Znajdź słupki (TALL_CABINET) - przecinają blat
-        List<ProjectCabinetRequest> tallCabinets = findTallCabinets(cabinets);
+        CatalogPriceResult materialPrice = resolveNamedPrice(
+                KitchenPriceCatalogKeys.countertopMaterialPerM2(config.getMaterialType()));
+        CatalogPriceResult cuttingPrice = resolveNamedPrice(
+                KitchenPriceCatalogKeys.countertopCuttingPerMeter(config.getMaterialType()));
+        CatalogPriceResult edgingPrice = resolveNamedPrice(KitchenPriceCatalogKeys.COUNTERTOP_EDGING_PER_METER);
 
-        // Oblicz zakres blatu (od pierwszej do ostatniej szafki dolnej)
+        List<ProjectCabinetRequest> tallCabinets = findTallCabinets(cabinets);
         int countertopStartX = calculateCountertopStartX(baseCabinets, config);
         int countertopEndX = calculateCountertopEndX(baseCabinets, config, wallWidthMm);
         int totalLengthMm = config.getManualLengthMm() != null
                 ? config.getManualLengthMm()
                 : countertopEndX - countertopStartX;
-
-        // Oblicz głębokość blatu
         int depthMm = calculateDepthMm(baseCabinets, config);
 
-        // Podziel blat na segmenty (uwzględniając słupki i max. długość)
         List<CountertopSegmentResponse> segments = calculateSegments(
-                countertopStartX, totalLengthMm, depthMm, config, tallCabinets, baseCabinets);
+                countertopStartX, totalLengthMm, depthMm, config, tallCabinets, baseCabinets,
+                materialPrice, cuttingPrice, edgingPrice);
 
-        // Sprawdź czy blat był podzielony
         boolean wasSplit = segments.size() > 1;
         String splitReason = determineSplitReason(segments, tallCabinets);
-
-        // Oblicz komponenty (śruby łączeniowe, oklejiny, listewki)
         List<ComponentDto> components = calculateComponents(segments, config);
 
-        // Oblicz koszty
         BigDecimal totalMaterialCost = segments.stream()
                 .map(CountertopSegmentResponse::getMaterialCost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
         BigDecimal totalCuttingCost = segments.stream()
                 .map(CountertopSegmentResponse::getCuttingCost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
         BigDecimal totalEdgingCost = segments.stream()
                 .map(CountertopSegmentResponse::getEdgingCost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
         BigDecimal totalComponentsCost = components.stream()
                 .map(ComponentDto::getTotalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice, edgingPrice);
         BigDecimal totalCost = totalMaterialCost
                 .add(totalCuttingCost)
                 .add(totalEdgingCost)
@@ -133,13 +119,11 @@ public class CountertopCalculationService {
                 .totalEdgingCost(totalEdgingCost)
                 .totalComponentsCost(totalComponentsCost)
                 .totalCost(totalCost)
+                .pricingComplete(missingPriceEntries.isEmpty())
+                .missingPriceEntries(missingPriceEntries)
                 .build();
     }
 
-    /**
-     * Znajduje szafki dolne (wymagające blatu) na podstawie typu. Szafki dolne to BASE_ONE_DOOR, BASE_TWO_DOOR,
-     * BASE_WITH_DRAWERS, CORNER_CABINET (dolny).
-     */
     private List<ProjectCabinetRequest> findBaseCabinets(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
                 .filter(c -> c.getKitchenCabinetType().requiresCountertop())
@@ -147,10 +131,6 @@ public class CountertopCalculationService {
                 .toList();
     }
 
-    /**
-     * Znajduje szafki przerywające ciągłość blatu. Logika klasyfikacji zdefiniowana w
-     * {@link KitchenCabinetTypeEnum#interruptsCountertop()}.
-     */
     private List<ProjectCabinetRequest> findTallCabinets(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
                 .filter(c -> c.getKitchenCabinetType().interruptsCountertop())
@@ -158,9 +138,6 @@ public class CountertopCalculationService {
                 .toList();
     }
 
-    /**
-     * Oblicza początek blatu (X) z uwzględnieniem wysunięcia.
-     */
     private int calculateCountertopStartX(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config) {
         int firstCabinetX = baseCabinets.stream()
                 .mapToInt(ProjectCabinetRequest::getPositionX)
@@ -169,9 +146,6 @@ public class CountertopCalculationService {
         return Math.max(0, firstCabinetX - config.getLeftOverhangMm());
     }
 
-    /**
-     * Oblicza koniec blatu (X) z uwzględnieniem wysunięcia.
-     */
     private int calculateCountertopEndX(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config,
             int wallWidthMm) {
         int lastCabinetEndX = baseCabinets.stream()
@@ -181,44 +155,31 @@ public class CountertopCalculationService {
         return Math.min(wallWidthMm, lastCabinetEndX + config.getRightOverhangMm());
     }
 
-    /**
-     * Oblicza głębokość blatu.
-     *
-     * <p>Gdy nie ustawiono ręcznej głębokości (manualDepthMm == null):
-     * głębokość = max(DEFAULT_COUNTERTOP_DEPTH_MM=600mm, maxGłębokośćSzafek). Gwarantuje minimum 600mm (standard
-     * kuchenny), ale obsługuje też wyspy/szafki głębsze niż 600mm.
-     *
-     * <p>Gdy ustawiono ręczną głębokość: zwraca podaną wartość (walidacja po stronie frontendu).
-     */
     private int calculateDepthMm(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config) {
         if (config.getManualDepthMm() != null) {
             return config.getManualDepthMm();
         }
 
-        // Znajdź maksymalną głębokość szafek dolnych
         int maxCabinetDepth = baseCabinets.stream()
                 .mapToInt(ProjectCabinetRequest::getDepth)
                 .max()
                 .orElse(STANDARD_BASE_CABINET_DEPTH_MM);
 
-        // Blat ma minimum 600mm (standard kuchenny); dla wysp/głębszych szafek — nie mniej niż szafka
         return Math.max(DEFAULT_COUNTERTOP_DEPTH_MM, maxCabinetDepth);
     }
 
-    /**
-     * Dzieli blat na segmenty uwzględniając: - Maksymalną długość segmentu (4100mm) - Słupki (przerywa blat)
-     */
     private List<CountertopSegmentResponse> calculateSegments(
             int startX,
             int totalLength,
             int depthMm,
             CountertopRequest config,
             List<ProjectCabinetRequest> tallCabinets,
-            List<ProjectCabinetRequest> baseCabinets) {
+            List<ProjectCabinetRequest> baseCabinets,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice,
+            CatalogPriceResult edgingPrice) {
 
         List<CountertopSegmentResponse> segments = new ArrayList<>();
-
-        // Najpierw podziel przez słupki
         List<int[]> ranges = splitByTallCabinets(startX, startX + totalLength, tallCabinets);
 
         int segmentIndex = 0;
@@ -226,7 +187,6 @@ public class CountertopCalculationService {
             int rangeStart = range[0];
             int rangeLength = range[1] - range[0];
 
-            // Następnie podziel przez max. długość
             List<CountertopSegmentResponse> rangeSegments = splitByMaxLength(
                     segmentIndex, rangeStart, rangeLength, depthMm, config, ranges.size() > 1);
 
@@ -234,28 +194,16 @@ public class CountertopCalculationService {
             segmentIndex += rangeSegments.size();
         }
 
-        // Ustaw typy łączeń między segmentami
         setJointTypes(segments, config);
-
-        // Ustaw typy krawędzi
         setEdgeTypes(segments, config);
 
-        segments.forEach(s -> {
-            // Builder nie pozwala na modyfikację, więc musimy użyć settera
-            // Tworzymy nowy obiekt z odpowiednią pozycją Y
-        });
-
-        // Oblicz koszty dla każdego segmentu
         for (CountertopSegmentResponse segment : segments) {
-            calculateSegmentCosts(segment, config);
+            calculateSegmentCosts(segment, config, materialPrice, cuttingPrice, edgingPrice);
         }
 
         return segments;
     }
 
-    /**
-     * Dzieli zakres przez słupki.
-     */
     private List<int[]> splitByTallCabinets(int startX, int endX, List<ProjectCabinetRequest> tallCabinets) {
         List<int[]> ranges = new ArrayList<>();
 
@@ -264,15 +212,12 @@ public class CountertopCalculationService {
             int tallStart = tall.getPositionX();
             int tallEnd = tallStart + tall.getWidth();
 
-            // Sprawdź czy słupek jest w zakresie blatu
             if (tallStart > currentStart && tallStart < endX) {
-                // Dodaj zakres przed słupkiem
                 ranges.add(new int[]{currentStart, tallStart});
                 currentStart = tallEnd;
             }
         }
 
-        // Dodaj ostatni zakres (po ostatnim słupku lub cały jeśli brak słupków)
         if (currentStart < endX) {
             ranges.add(new int[]{currentStart, endX});
         }
@@ -280,9 +225,6 @@ public class CountertopCalculationService {
         return ranges;
     }
 
-    /**
-     * Dzieli zakres przez maksymalną długość segmentu.
-     */
     private List<CountertopSegmentResponse> splitByMaxLength(
             int startIndex,
             int startX,
@@ -309,7 +251,7 @@ public class CountertopCalculationService {
                     .materialType(config.getMaterialType())
                     .colorCode(config.getColorCode())
                     .positionX(currentX)
-                    .positionY(0) // Ustawimy później
+                    .positionY(0)
                     .hasUserNotice(hasNotice || (splitByTallCabinet && index == startIndex))
                     .userNoticeKey(noticeKey)
                     .build();
@@ -324,9 +266,6 @@ public class CountertopCalculationService {
         return segments;
     }
 
-    /**
-     * Określa klucz komunikatu dla segmentu.
-     */
     private String determineNoticeKey(boolean hasNotice, boolean splitByTallCabinet, int index, int startIndex) {
         if (hasNotice) {
             return SPLIT_NOTICE_MAX_LENGTH;
@@ -337,9 +276,6 @@ public class CountertopCalculationService {
         return null;
     }
 
-    /**
-     * Ustawia typy łączeń między segmentami.
-     */
     private void setJointTypes(List<CountertopSegmentResponse> segments, CountertopRequest config) {
         for (int i = 0; i < segments.size(); i++) {
             CountertopSegmentResponse segment = segments.get(i);
@@ -352,9 +288,6 @@ public class CountertopCalculationService {
         }
     }
 
-    /**
-     * Określa typ lewego łączenia dla segmentu.
-     */
     private CountertopJointType determineLeftJointType(int segmentIndex, CountertopRequest config) {
         if (segmentIndex == 0) {
             return CountertopJointType.NONE;
@@ -364,9 +297,6 @@ public class CountertopCalculationService {
                 : CountertopJointType.ALUMINUM_STRIP;
     }
 
-    /**
-     * Określa typ prawego łączenia dla segmentu.
-     */
     private CountertopJointType determineRightJointType(int segmentIndex, int totalSegments, CountertopRequest config) {
         if (segmentIndex == totalSegments - 1) {
             return CountertopJointType.NONE;
@@ -376,38 +306,24 @@ public class CountertopCalculationService {
                 : CountertopJointType.ALUMINUM_STRIP;
     }
 
-    /**
-     * Ustawia typy krawędzi dla segmentów.
-     */
     private void setEdgeTypes(List<CountertopSegmentResponse> segments, CountertopRequest config) {
         for (int i = 0; i < segments.size(); i++) {
             CountertopSegmentResponse segment = segments.get(i);
 
             segment.setFrontEdgeType(config.getFrontEdgeType());
             segment.setBackEdgeType(config.getBackEdgeType());
-
-            // Lewa krawędź - tylko dla pierwszego segmentu
             segment.setLeftEdgeType(i == 0 ? config.getLeftEdgeType() : CountertopEdgeType.NONE);
-
-            // Prawa krawędź - tylko dla ostatniego segmentu
             segment.setRightEdgeType(i == segments.size() - 1 ? config.getRightEdgeType() : CountertopEdgeType.NONE);
         }
     }
 
-    /**
-     * Oblicza pozycję Y blatu (wysokość od podłogi).
-     */
     private int calculateCountertopPositionY(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config) {
-        // Wysokość szafki dolnej - grubość blatu = pozycja górnej powierzchni szafki
         return baseCabinets.stream()
                 .mapToInt(ProjectCabinetRequest::getHeight)
                 .max()
-                .orElse(720); // Domyślna wysokość szafki dolnej
+                .orElse(720);
     }
 
-    /**
-     * Określa powód podziału blatu.
-     */
     private String determineSplitReason(List<CountertopSegmentResponse> segments,
             List<ProjectCabinetRequest> tallCabinets) {
         if (segments.size() <= 1) {
@@ -416,7 +332,6 @@ public class CountertopCalculationService {
 
         boolean splitByLength = segments.stream()
                 .anyMatch(s -> SPLIT_NOTICE_MAX_LENGTH.equals(s.getUserNoticeKey()));
-
         boolean splitByTall = !tallCabinets.isEmpty();
 
         if (splitByLength && splitByTall) {
@@ -424,20 +339,15 @@ public class CountertopCalculationService {
         } else if (splitByLength) {
             return "countertop.split.max_length";
         } else if (splitByTall) {
-            // Może być słupek lub lodówka w zabudowie — oba przerywają blat
             return "countertop.split.tall_cabinet";
         }
 
         return null;
     }
 
-    /**
-     * Oblicza komponenty związane z blatem.
-     */
     private List<ComponentDto> calculateComponents(List<CountertopSegmentResponse> segments, CountertopRequest config) {
         List<ComponentDto> components = new ArrayList<>();
 
-        // Śruby łączeniowe - 2 na każde złącze
         int jointsCount = Math.max(0, segments.size() - 1);
         if (jointsCount > 0) {
             StandardComponentDto joinBolts = StandardComponentDto.builder()
@@ -449,7 +359,6 @@ public class CountertopCalculationService {
             components.add(joinBolts);
         }
 
-        // Listewki łączeniowe aluminiowe (jeśli jointType = ALUMINUM_STRIP)
         if (config.getJointType() == CountertopJointType.ALUMINUM_STRIP && jointsCount > 0) {
             StandardComponentDto strips = StandardComponentDto.builder()
                     .category(ComponentCategoryEnum.COUNTERTOP_STRIP.name())
@@ -460,7 +369,6 @@ public class CountertopCalculationService {
             components.add(strips);
         }
 
-        // Oklejiny krawędzi - oblicz długość w metrach
         double edgingLengthMeters = calculateEdgingLength(segments, config);
         if (edgingLengthMeters > 0) {
             StandardComponentDto edging = StandardComponentDto.builder()
@@ -475,51 +383,44 @@ public class CountertopCalculationService {
         return components;
     }
 
-    /**
-     * Oblicza całkowitą długość oklejiny krawędzi w metrach.
-     */
     private double calculateEdgingLength(List<CountertopSegmentResponse> segments, CountertopRequest config) {
         double totalMm = 0;
 
         for (CountertopSegmentResponse segment : segments) {
-            // Przednia krawędź
             if (segment.getFrontEdgeType() != null && segment.getFrontEdgeType() != CountertopEdgeType.NONE) {
                 totalMm += segment.getLengthMm();
             }
-
-            // Tylna krawędź
             if (segment.getBackEdgeType() != null && segment.getBackEdgeType() != CountertopEdgeType.NONE) {
                 totalMm += segment.getLengthMm();
             }
-
-            // Lewa krawędź - tylko dla pierwszego segmentu
             if (segment.getLeftEdgeType() != null && segment.getLeftEdgeType() != CountertopEdgeType.NONE) {
                 totalMm += segment.getDepthMm();
             }
-
-            // Prawa krawędź - tylko dla ostatniego segmentu
             if (segment.getRightEdgeType() != null && segment.getRightEdgeType() != CountertopEdgeType.NONE) {
                 totalMm += segment.getDepthMm();
             }
         }
 
-        return totalMm / 1000.0; // Konwersja na metry
+        return totalMm / 1000.0;
     }
 
-    /**
-     * Oblicza koszty dla pojedynczego segmentu.
-     * TODO: Integracja z systemem cen po dodaniu cen blatów do bazy.
-     */
-    private void calculateSegmentCosts(CountertopSegmentResponse segment, CountertopRequest config) {
+    private void calculateSegmentCosts(
+            CountertopSegmentResponse segment,
+            CountertopRequest config,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice,
+            CatalogPriceResult edgingPrice) {
+
         BigDecimal areaM2 = BigDecimal.valueOf(segment.getLengthMm())
                 .multiply(BigDecimal.valueOf(segment.getDepthMm()))
                 .divide(BigDecimal.valueOf(1_000_000), 4, RoundingMode.HALF_UP);
 
-        BigDecimal pricePerM2 = getPricePerM2ForMaterial(config.getMaterialType());
-        segment.setMaterialCost(areaM2.multiply(pricePerM2).setScale(2, RoundingMode.HALF_UP));
+        segment.setMaterialCost(areaM2.multiply(materialPrice.price()).setScale(2, RoundingMode.HALF_UP));
+        segment.setMaterialPriceConfigured(materialPrice.configured());
 
-        BigDecimal cuttingCost = calculateCuttingCost(segment, config);
+        BigDecimal cuttingCost = calculateCuttingCost(segment, config, cuttingPrice.price());
         segment.setCuttingCost(cuttingCost);
+        segment.setCuttingPriceConfigured(cuttingPrice.configured());
 
         double edgingLength = 0;
         if (segment.getFrontEdgeType() != null && segment.getFrontEdgeType() != CountertopEdgeType.NONE) {
@@ -531,77 +432,51 @@ public class CountertopCalculationService {
         if (segment.getRightEdgeType() != null && segment.getRightEdgeType() != CountertopEdgeType.NONE) {
             edgingLength += segment.getDepthMm();
         }
-        BigDecimal edgingPricePerMeter = BigDecimal.valueOf(5.0);
+
         segment.setEdgingCost(BigDecimal.valueOf(edgingLength / 1000.0)
-                .multiply(edgingPricePerMeter)
+                .multiply(edgingPrice.price())
                 .setScale(2, RoundingMode.HALF_UP));
+        segment.setEdgingPriceConfigured(edgingPrice.configured());
 
         segment.setTotalCost(segment.getMaterialCost()
                 .add(segment.getCuttingCost())
                 .add(segment.getEdgingCost()));
     }
 
-    /**
-     * Pobiera cenę materiału na m² (placeholder).
-     * TODO: Integracja z PriceCatalogFacade.
-     */
-    private BigDecimal getPricePerM2ForMaterial(CountertopMaterialType materialType) {
-        return getCatalogPriceOrDefault(
-                KitchenPriceCatalogKeys.countertopMaterialPerM2(materialType),
-                switch (materialType) {
-                    case LAMINATE -> BigDecimal.valueOf(150.0);
-                    case SOLID_WOOD -> BigDecimal.valueOf(400.0);
-                    case STONE -> BigDecimal.valueOf(800.0);
-                    case QUARTZ_COMPOSITE -> BigDecimal.valueOf(600.0);
-                    case COMPACT -> BigDecimal.valueOf(500.0);
-                });
-    }
-
-    /**
-     * Oblicza koszt cięcia segmentu.
-     */
-    private BigDecimal calculateCuttingCost(CountertopSegmentResponse segment, CountertopRequest config) {
+    private BigDecimal calculateCuttingCost(
+            CountertopSegmentResponse segment,
+            CountertopRequest config,
+            BigDecimal basePricePerMeter) {
         boolean thickCut = config.getThicknessMm() > CUTTING_THICKNESS_THRESHOLD_MM;
-
         int perimeterMm = 2 * (segment.getLengthMm() + segment.getDepthMm());
         double perimeterMeters = perimeterMm / 1000.0;
-
-        BigDecimal cuttingPricePerMeter = getCuttingPricePerMeter(config.getMaterialType(), thickCut);
+        BigDecimal cuttingPricePerMeter = thickCut
+                ? basePricePerMeter.multiply(BigDecimal.valueOf(1.5))
+                : basePricePerMeter;
 
         return BigDecimal.valueOf(perimeterMeters)
                 .multiply(cuttingPricePerMeter)
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Pobiera cenę cięcia za metr (placeholder).
-     * TODO: Integracja z PriceCatalogFacade.
-     */
-    private BigDecimal getCuttingPricePerMeter(CountertopMaterialType materialType, boolean thickCut) {
-        BigDecimal basePrice = getCatalogPriceOrDefault(
-                KitchenPriceCatalogKeys.countertopCuttingPerMeter(materialType),
-                switch (materialType) {
-                    case LAMINATE -> BigDecimal.valueOf(2.0);
-                    case SOLID_WOOD -> BigDecimal.valueOf(5.0);
-                    case STONE -> BigDecimal.valueOf(20.0);
-                    case QUARTZ_COMPOSITE -> BigDecimal.valueOf(15.0);
-                    case COMPACT -> BigDecimal.valueOf(10.0);
-                });
-
-        // Dla grubych płyt - 50% więcej
-        return thickCut ? basePrice.multiply(BigDecimal.valueOf(1.5)) : basePrice;
-    }
-
-    private BigDecimal getCatalogPriceOrDefault(String entryName, BigDecimal fallbackPrice) {
+    private CatalogPriceResult resolveNamedPrice(String entryName) {
         if (priceCatalogFacade == null) {
-            return fallbackPrice;
+            return CatalogPriceResult.missing(entryName);
         }
 
         PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
         if (price == null || !price.hasPrice()) {
-            return fallbackPrice;
+            return CatalogPriceResult.missing(entryName);
         }
 
-        return price.getPrice();
+        return CatalogPriceResult.configured(price.getPrice());
+    }
+
+    private List<String> missingEntries(CatalogPriceResult... results) {
+        return java.util.Arrays.stream(results)
+                .map(CatalogPriceResult::missingEntry)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
     }
 }

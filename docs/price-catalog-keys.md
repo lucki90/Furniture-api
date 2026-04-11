@@ -38,6 +38,7 @@ W module `kitchen` występują dwa mechanizmy lookupu cen:
 - `countertop.cutting.stone.m`
 - `countertop.cutting.quartz_composite.m`
 - `countertop.cutting.compact.m`
+- `countertop.edging.m`
 
 ### Plinth
 
@@ -85,4 +86,6 @@ Semantyka:
 - Jeśli jednostka się zmienia, tworzymy nowy klucz zamiast zmieniać znaczenie starego.
 - Nazwy kluczy backendowych powinny być budowane przez wspólną klasę stałych, a nie przez rozproszone stringi.
 - Typowane klucze `BoardPriceKey` również budujemy przez wspólne helpery, żeby nie duplikować reguł tworzenia lookupów.
+- Brak ceny katalogowej w module `kitchen` oznacza koszt `0`, a nie fallback do przykładowej stawki.
+- Response pricingowy powinien wtedy wystawić metadata, np. `pricingComplete=false` i listę `missingPriceEntries`, żeby frontend mógł to obsłużyć.
 - Przy dodaniu nowego klucza aktualizujemy ten dokument i `docs/CHANGELOG.md`.

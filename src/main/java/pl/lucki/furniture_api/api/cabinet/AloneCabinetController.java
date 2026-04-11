@@ -28,16 +28,33 @@ public class AloneCabinetController {
 
     @PostMapping(value = "/calculate", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CabinetResponse> calculate(@Valid @RequestBody CabinetRequest request) {
-        log.info("Cabinet calculation requested|request={}", request);
+        log.info("Cabinet calculation requested|summary={}", summarizeRequest(request));
         CabinetResponse response = facade.calculate(request);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping(value = "/calculate-many", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CabinetResponse> calculateMany(@Valid @RequestBody List<CabinetRequest> requests) {
-        log.info("Batch cabinet calculation requested|count={}", requests.size());
+        log.info("Batch cabinet calculation requested|count={}|types={}", requests.size(),
+                requests.stream()
+                        .map(request -> request.getKitchenCabinetType() != null
+                                ? request.getKitchenCabinetType().name()
+                                : String.valueOf(request.getCabinetType()))
+                        .distinct()
+                        .toList());
         CabinetResponse response = facade.calculate(requests);
         return ResponseEntity.ok(response);
     }
 
+    private String summarizeRequest(CabinetRequest request) {
+        int segmentCount = request.getSegments() == null ? 0 : request.getSegments().size();
+        return "type=" + request.getCabinetType()
+                + ", kitchenType=" + request.getKitchenCabinetType()
+                + ", width=" + request.getWidth()
+                + ", height=" + request.getHeight()
+                + ", depth=" + request.getDepth()
+                + ", shelves=" + request.getShelfQuantity()
+                + ", segments=" + segmentCount
+                + ", frontType=" + request.getFrontType();
+    }
 }
