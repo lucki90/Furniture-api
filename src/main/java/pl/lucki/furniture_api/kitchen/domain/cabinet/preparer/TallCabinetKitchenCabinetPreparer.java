@@ -134,6 +134,12 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
         if (segmentType == SegmentTypeEnum.OVEN || segmentType == SegmentTypeEnum.MICROWAVE) {
             segment.setShelfQuantity(0);
         }
+
+        // TODO: Ustalic na code review, czy FRIDGE_BUILT_IN powinien byc w ogole akceptowany w TALL_CABINET.
+        // Jesli tak, segment powinien pozostac bez polek i byc obslugiwany podobnie do BASE_FRIDGE z sekcjami gornymi.
+        if (segmentType == SegmentTypeEnum.FRIDGE_BUILT_IN) {
+            segment.setShelfQuantity(0);
+        }
     }
 
     private void prepareDrawerSegment(SegmentRequest segment) {

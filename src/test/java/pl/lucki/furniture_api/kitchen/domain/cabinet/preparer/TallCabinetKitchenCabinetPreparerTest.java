@@ -453,6 +453,51 @@ class TallCabinetKitchenCabinetPreparerTest {
     }
 
     @Nested
+    @DisplayName("Appliance segment preparation")
+    class ApplianceSegmentPreparationTests {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"OVEN", "MICROWAVE"})
+        @DisplayName("Should set OPEN front type and zero shelves for appliance segment")
+        void shouldSetDefaultsForApplianceSegment(String segmentTypeName) {
+            SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
+            CabinetRequest request = createInputRequestWithSegments(List.of(
+                    SegmentRequest.builder()
+                            .segmentType(segmentType)
+                            .height(700)
+                            .frontType(null)
+                            .shelfQuantity(3)
+                            .build()
+            ));
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getSegments().get(0))
+                    .extracting(SegmentRequest::getFrontType, SegmentRequest::getShelfQuantity)
+                    .containsExactly(FrontTypeEnum.OPEN, 0);
+        }
+
+        @Test
+        @DisplayName("Should defensively clear shelves for fridge built in segment")
+        void shouldDefensivelyClearShelvesForFridgeBuiltInSegment() {
+            CabinetRequest request = createInputRequestWithSegments(List.of(
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.FRIDGE_BUILT_IN)
+                            .height(2000)
+                            .frontType(null)
+                            .shelfQuantity(2)
+                            .build()
+            ));
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getSegments().get(0))
+                    .extracting(SegmentRequest::getFrontType, SegmentRequest::getShelfQuantity)
+                    .containsExactly(FrontTypeEnum.FRIDGE_TWO_DOORS, 0);
+        }
+    }
+
+    @Nested
     @DisplayName("Material configuration")
     class MaterialConfigTests {
 

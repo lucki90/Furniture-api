@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +59,15 @@ class TallCabinetKitchenCabinetValidatorTest {
                                 .build()
                 ))
                 .build();
+    }
+
+    private KitchenServiceValidationException assertValidationFailure(CabinetRequest request) {
+        KitchenServiceValidationException exception =
+                assertThrows(KitchenServiceValidationException.class, () -> validator.validate(request, errors));
+
+        assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+        assertThat(exception.getLogMessage()).contains("Kitchen validation failed");
+        return exception;
     }
 
     @Nested
@@ -682,6 +692,161 @@ class TallCabinetKitchenCabinetValidatorTest {
             );
 
             assertThat(errors).anyMatch(e -> e.contains("shelf quantity must be between 0 and 6"));
+        }
+    }
+
+    @Nested
+    @DisplayName("Appliance segment validation")
+    class ApplianceSegmentValidationTests {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"OVEN", "MICROWAVE"})
+        @DisplayName("Should pass validation for appliance slot with OPEN front and no shelves")
+        void shouldPassValidationForValidApplianceSlot(String segmentTypeName) {
+            SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
+            CabinetRequest request = createValidRequest();
+            request.setSegments(List.of(
+                    SegmentRequest.builder()
+                            .segmentType(segmentType)
+                            .height(600)
+                            .frontType(FrontTypeEnum.OPEN)
+                            .shelfQuantity(0)
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1400)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .shelfQuantity(2)
+                            .build()
+            ));
+
+            validator.validate(request, errors);
+
+            assertThat(errors).isEmpty();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"OVEN", "MICROWAVE"})
+        @DisplayName("Should fail validation when appliance slot has shelves")
+        void shouldFailValidationWhenApplianceSlotHasShelves(String segmentTypeName) {
+            SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
+            CabinetRequest request = createValidRequest();
+            request.setSegments(List.of(
+                    SegmentRequest.builder()
+                            .segmentType(segmentType)
+                            .height(600)
+                            .frontType(FrontTypeEnum.OPEN)
+                            .shelfQuantity(1)
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1400)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
+            ));
+
+            KitchenServiceValidationException exception = assertValidationFailure(request);
+
+            assertThat(exception.getLogMessage()).contains("shelf quantity must be 0 for appliance slot");
+            assertThat(errors).anyMatch(error -> error.contains("shelf quantity must be 0 for appliance slot"));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"OVEN", "MICROWAVE"})
+        @DisplayName("Should fail validation when appliance slot has invalid front type")
+        void shouldFailValidationWhenApplianceSlotHasInvalidFrontType(String segmentTypeName) {
+            SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
+            CabinetRequest request = createValidRequest();
+            request.setSegments(List.of(
+                    SegmentRequest.builder()
+                            .segmentType(segmentType)
+                            .height(600)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .shelfQuantity(0)
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1400)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
+            ));
+
+            KitchenServiceValidationException exception = assertValidationFailure(request);
+
+            assertThat(exception.getLogMessage()).contains("invalid front type");
+            assertThat(errors).anyMatch(error -> error.contains("invalid front type"));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"OVEN", "MICROWAVE"})
+        @DisplayName("Should fail validation when appliance slot has drawer configuration")
+        void shouldFailValidationWhenApplianceSlotHasDrawerConfiguration(String segmentTypeName) {
+            SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
+            CabinetRequest request = createValidRequest();
+            request.setSegments(List.of(
+                    SegmentRequest.builder()
+                            .segmentType(segmentType)
+                            .height(600)
+                            .frontType(FrontTypeEnum.OPEN)
+                            .shelfQuantity(0)
+                            .drawerRequest(DrawerRequest.builder()
+                                    .drawerQuantity(1)
+                                    .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                                    .build())
+                            .build(),
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .height(1400)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .build()
+            ));
+
+            KitchenServiceValidationException exception = assertValidationFailure(request);
+
+            assertThat(exception.getLogMessage()).contains("drawer configuration is not allowed");
+            assertThat(errors).anyMatch(error -> error.contains("drawer configuration is not allowed"));
+        }
+    }
+
+    @Nested
+    @DisplayName("Fridge built in segment validation")
+    class FridgeBuiltInSegmentValidationTests {
+
+        @Test
+        @DisplayName("Should pass validation for fridge built in segment with fridge fronts")
+        void shouldPassValidationForFridgeBuiltInSegmentWithSupportedFrontType() {
+            CabinetRequest request = createValidRequest();
+            request.setSegments(List.of(
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.FRIDGE_BUILT_IN)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.FRIDGE_TWO_DOORS)
+                            .shelfQuantity(0)
+                            .build()
+            ));
+
+            validator.validate(request, errors);
+
+            assertThat(errors).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Should fail validation when fridge built in segment has unsupported front type")
+        void shouldFailValidationWhenFridgeBuiltInSegmentHasUnsupportedFrontType() {
+            CabinetRequest request = createValidRequest();
+            request.setSegments(List.of(
+                    SegmentRequest.builder()
+                            .segmentType(SegmentTypeEnum.FRIDGE_BUILT_IN)
+                            .height(2000)
+                            .frontType(FrontTypeEnum.OPEN)
+                            .shelfQuantity(0)
+                            .build()
+            ));
+
+            KitchenServiceValidationException exception = assertValidationFailure(request);
+
+            assertThat(exception.getLogMessage()).contains("invalid front type");
+            assertThat(errors).anyMatch(error -> error.contains("invalid front type"));
         }
     }
 

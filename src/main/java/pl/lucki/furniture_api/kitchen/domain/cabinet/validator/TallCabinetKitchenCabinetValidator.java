@@ -62,6 +62,8 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String MSG_SEGMENT_DRAWER_MODEL_NULL = "Segment %d (DRAWER): drawer model must be specified|drawerModel=null";
     private static final String MSG_SEGMENT_DRAWER_QUANTITY = "Segment %d: drawer quantity must be between %d and %d|drawerQuantity=%d";
     private static final String MSG_SEGMENT_SHELF_QUANTITY = "Segment %d: shelf quantity must be between 0 and %d|shelfQuantity=%d";
+    private static final String MSG_SEGMENT_APPLIANCE_SHELVES = "Segment %d (%s): shelf quantity must be 0 for appliance slot|shelfQuantity=%d";
+    private static final String MSG_SEGMENT_DRAWER_NOT_ALLOWED = "Segment %d (%s): drawer configuration is not allowed|drawerRequest=present";
     private static final String MSG_SEGMENT_INVALID_FRONT_TYPE = "Segment %d (%s): invalid front type %s";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
     private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
@@ -128,6 +130,9 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
             case DRAWER -> validateDrawerSegment(segment, segmentNumber, errors);
             case DOOR -> validateDoorSegment(segment, segmentNumber, errors);
             case OPEN_SHELF -> validateOpenShelfSegment(segment, segmentNumber, errors);
+            case OVEN, MICROWAVE -> validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
+                    errors);
+            case FRIDGE_BUILT_IN -> validateFridgeBuiltInSegment(segment, segmentNumber, errors);
         }
     }
 
@@ -186,6 +191,34 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         if (frontType != null && frontType != FrontTypeEnum.OPEN) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE,
                     segmentNumber, "OPEN_SHELF", frontType));
+        }
+    }
+
+    private void validateApplianceSegment(SegmentRequest segment, int segmentNumber, String segmentLabel,
+            FrontTypeEnum expectedFrontType, List<String> errors) {
+        Integer shelfQuantity = segment.getShelfQuantity();
+        if (shelfQuantity != null && shelfQuantity != 0) {
+            errors.add(String.format(MSG_SEGMENT_APPLIANCE_SHELVES, segmentNumber, segmentLabel, shelfQuantity));
+        }
+
+        if (segment.getDrawerRequest() != null) {
+            errors.add(String.format(MSG_SEGMENT_DRAWER_NOT_ALLOWED, segmentNumber, segmentLabel));
+        }
+
+        FrontTypeEnum frontType = segment.getFrontType();
+        if (expectedFrontType != null && frontType != null && frontType != expectedFrontType) {
+            errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE, segmentNumber, segmentLabel, frontType));
+        }
+    }
+
+    private void validateFridgeBuiltInSegment(SegmentRequest segment, int segmentNumber, List<String> errors) {
+        // TODO: Ustalic na code review, czy TALL_CABINET powinien w ogole dopuszczac FRIDGE_BUILT_IN.
+        // Na razie walidujemy ten segment defensywnie, bo wspoldzielony model segmentow i strategie frontow go wspieraja.
+        validateApplianceSegment(segment, segmentNumber, "FRIDGE_BUILT_IN", null, errors);
+
+        FrontTypeEnum frontType = segment.getFrontType();
+        if (frontType != null && frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.FRIDGE_TWO_DOORS) {
+            errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE, segmentNumber, "FRIDGE_BUILT_IN", frontType));
         }
     }
 

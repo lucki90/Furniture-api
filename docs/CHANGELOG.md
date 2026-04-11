@@ -27,3 +27,8 @@
 ### Price key standardization
 - Dodano centralną klasę `KitchenPriceCatalogKeys` dla kluczy nazwanych i helperów `BoardPriceKey`.
 - Ujednolicono budowanie lookupu płytowego dla `FillerPanelCalculationService`.
+
+### Tall cabinet
+- Domknięto walidację `TALL_CABINET` dla segmentów `OVEN`, `MICROWAVE` i `FRIDGE_BUILT_IN`, aby nie przechodziły nieprawidłowe fronty, półki i konfiguracje szuflad.
+- Dodano testy regresyjne dla prepare/validate w obszarze `TALL_CABINET`.
+- Zostawiono jawne `TODO` przy semantyce `FRIDGE_BUILT_IN` w `TALL_CABINET`, bo wymaga decyzji domenowej na code review.
