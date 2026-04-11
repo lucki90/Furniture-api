@@ -137,11 +137,14 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
 
         MaterialRequest material = cabinetRequest.getMaterialRequest();
         if (material == null) {
-            throw new BoardServiceException("ex.validation.failed",
+            throw new BoardServiceException(
+                    "ex.cabinet.materialRequest.required",
                     "MaterialRequest is required for front calculation");
         }
         if (material.getFrontMaterial() == null) {
-            throw new BoardServiceException("ex.validation.failed", "Front material is required");
+            throw new BoardServiceException(
+                    "ex.material.frontMaterial.required",
+                    "Front material is required for front calculation");
         }
 
         String veneerColor = veneerQuantity == 0 ? null : material.getFrontVeneerColor();

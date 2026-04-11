@@ -87,7 +87,7 @@ class DrawerFrontAndBoardsStrategyChooserTest {
     }
 
     @Nested
-    class CalcFronts_NullValidation {
+    class CalcFrontsNullValidation {
 
         @Test
         void calcFronts_withNullContext_shouldThrowNPE() {
@@ -107,8 +107,10 @@ class DrawerFrontAndBoardsStrategyChooserTest {
                     () -> strategyChooser.calcFronts(context));
 
             // Assert
-            assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
-            assertThat(exception.getLogMessage()).isEqualTo("DrawerRequest is required for DRAWER front type");
+            assertThat(exception.getCode()).isEqualTo("ex.drawer.request.required");
+            assertThat(exception.getLogMessage())
+                    .contains("DrawerRequest is required for DRAWER front type")
+                    .contains("cabinetType: null");
         }
 
         @Test
@@ -121,13 +123,13 @@ class DrawerFrontAndBoardsStrategyChooserTest {
                     () -> strategyChooser.calcFronts(context));
 
             // Assert
-            assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
-            assertThat(exception.getLogMessage()).isEqualTo("DrawerModel is required in DrawerRequest");
+            assertThat(exception.getCode()).isEqualTo("ex.drawer.model.required");
+            assertThat(exception.getLogMessage()).contains("DrawerModel is required in DrawerRequest");
         }
     }
 
     @Nested
-    class CalcFronts_DelegationToCalculator {
+    class CalcFrontsDelegationToCalculator {
 
         @ParameterizedTest
         @EnumSource(DrawerModelEnum.class)
@@ -190,7 +192,7 @@ class DrawerFrontAndBoardsStrategyChooserTest {
     }
 
     @Nested
-    class CalcFronts_ComponentGeneration {
+    class CalcFrontsComponentGeneration {
 
         @ParameterizedTest
         @EnumSource(DrawerModelEnum.class)
@@ -225,7 +227,7 @@ class DrawerFrontAndBoardsStrategyChooserTest {
     }
 
     @Nested
-    class CalcFronts_ResultListReference {
+    class CalcFrontsResultListReference {
 
         @Test
         void calcFronts_shouldReturnSameListAsContext() {
@@ -250,7 +252,7 @@ class DrawerFrontAndBoardsStrategyChooserTest {
 
         MaterialRequest materialRequest = createMaterialRequest();
         CabinetRequest cabinetRequest = CabinetRequest.builder()
-                .drawerRequest(null)  // No drawer request
+                .drawerRequest(null)
                 .materialRequest(materialRequest)
                 .height(720)
                 .width(600)
@@ -273,7 +275,7 @@ class DrawerFrontAndBoardsStrategyChooserTest {
         PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
 
         DrawerRequest drawerRequest = DrawerRequest.builder()
-                .drawerModel(null)  // Null drawer model
+                .drawerModel(null)
                 .drawerQuantity(1)
                 .build();
 
@@ -353,4 +355,4 @@ class DrawerFrontAndBoardsStrategyChooserTest {
                 .frontColor("WHITE")
                 .build();
     }
-}
+    }

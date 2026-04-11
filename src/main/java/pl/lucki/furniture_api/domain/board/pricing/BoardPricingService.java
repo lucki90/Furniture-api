@@ -45,6 +45,8 @@ public class BoardPricingService {
         for (BoardDto board : boardSet) {
             assignPriceToBoard(board, priceCatalogFacade, cache);
         }
+
+        log.debug("Przypisano ceny do {} płyt. Unikalnych kluczy cenowych: {}.", boardSet.size(), cache.size());
     }
 
     private void assignPriceToBoard(BoardDto board, PriceCatalogFacade priceCatalogFacade,

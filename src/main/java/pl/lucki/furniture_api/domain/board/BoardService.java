@@ -76,22 +76,26 @@ public class BoardService {
 
             // Calculate structural boards (sides, wreaths, shelves, HDF)
             structureCalculator.calculateStructure(context);
+            log.debug("Obliczono {} płyt struktury dla szafki {}.", boards.size(), cabinetRequest.getCabinetType());
 
             // Calculate front boards (doors, drawers)
             calculateFront(context);
+            log.debug("Obliczono łącznie {} płyt (z frontami) dla szafki {}.", boards.size(),
+                    cabinetRequest.getCabinetType());
 
             // Merge duplicates and assign prices
             Set<BoardDto> merged = mergeService.mergeToSet(boards);
             pricingService.assignPrices(merged, priceCatalogFacade);
 
-            log.info("Wygenerowano {} płyt.", merged.size());
+            log.info("Wygenerowano {} płyt dla szafki {}.", merged.size(), cabinetRequest.getCabinetType());
             return Set.copyOf(merged);
-        } catch (BoardServiceException e) {
-            throw e;
         } catch (RuntimeException e) {
-            String msg = "Błąd podczas generowania płyt";
+            if (e instanceof BoardServiceException) {
+                throw e;
+            }
+            String msg = "Błąd podczas generowania płyt dla szafki: " + cabinetRequest.getCabinetType();
             log.error("{}", msg, e);
-            throw new BoardServiceException("ex.validation.failed", msg, e);
+            throw new BoardServiceException("ex.board.calculation.error", msg, e);
         }
     }
 

@@ -54,6 +54,8 @@ public class CabinetStructureCalculator {
         CabinetRequest cabinetRequest = context.cabinetRequest();
         validateMaterialRequest(cabinetRequest);
 
+        log.info("Obliczam strukturę szafki typu {}.", cabinetRequest.getCabinetType());
+
         sideCalculator.calculate(context);
         wreathCalculator.calculate(context);
 
@@ -80,11 +82,16 @@ public class CabinetStructureCalculator {
     private void validateMaterialRequest(CabinetRequest cabinetRequest) {
         MaterialRequest m = cabinetRequest.getMaterialRequest();
         if (m == null) {
-            throw new BoardServiceException("ex.validation.failed",
-                    "MaterialRequest is required for structure calculation");
+            throw new BoardServiceException(
+                    "ex.cabinet.materialRequest.required",
+                    "MaterialRequest is required for structure calculation, cabinetType: "
+                            + cabinetRequest.getCabinetType());
         }
         if (m.getBoxMaterial() == null) {
-            throw new BoardServiceException("ex.validation.failed", "Box material is required");
+            throw new BoardServiceException(
+                    "ex.material.boxMaterial.required",
+                    "Box material is required for structure calculation, cabinetType: "
+                            + cabinetRequest.getCabinetType());
         }
     }
 }

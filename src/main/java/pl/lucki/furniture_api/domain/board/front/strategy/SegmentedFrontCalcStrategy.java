@@ -2,9 +2,9 @@ package pl.lucki.furniture_api.domain.board.front.strategy;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_NAME;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
@@ -18,6 +18,7 @@ import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcInterface
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 
 /**
  * Front calculation strategy for segmented cabinets (e.g., tall cabinet/słupek).
@@ -32,6 +33,7 @@ import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
  * Each segment's front height is calculated based on the segment height,
  * not the full cabinet height.
  */
+@Slf4j
 public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
 
     @Override
@@ -39,16 +41,13 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
         Objects.requireNonNull(context, "BoardCalculationContext cannot be null");
 
         CabinetRequest cabinetRequest = context.cabinetRequest();
-        List<SegmentRequest> segments = cabinetRequest.getSegments();
+        List<SegmentRequest> sortedSegments = SegmentCalculator.sortedSegments(cabinetRequest);
 
-        if (segments == null || segments.isEmpty()) {
+        if (sortedSegments.isEmpty()) {
             return context.resultBoardList();
         }
 
-        // Sort segments by orderIndex (top to bottom)
-        List<SegmentRequest> sortedSegments = segments.stream()
-                .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
-                .toList();
+        log.debug("Obliczam fronty dla {} segmentów.", sortedSegments.size());
 
         // Calculate fronts for each segment
         for (SegmentRequest segment : sortedSegments) {
@@ -85,18 +84,28 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
     private void calculateDrawerSegmentFront(BoardCalculationContext context, SegmentRequest segment) {
         DrawerRequest drawerRequest = segment.getDrawerRequest();
         if (drawerRequest == null) {
-            throw new BoardServiceException("ex.validation.failed", "DrawerRequest is required for DRAWER segment");
+            throw new BoardServiceException(
+                    "ex.drawer.request.required",
+                    "DrawerRequest is required for DRAWER segment, orderIndex: " + segment.getOrderIndex());
         }
 
         DrawerModelEnum drawerModel = drawerRequest.getDrawerModel();
         if (drawerModel == null) {
-            throw new BoardServiceException("ex.validation.failed", "DrawerModel is required for DRAWER segment");
+            throw new BoardServiceException(
+                    "ex.drawer.model.required",
+                    "DrawerModel is required for DRAWER segment, orderIndex: " + segment.getOrderIndex());
         }
 
         DrawerCalcFactory drawerCalcFactory = context.drawerCalcFactory();
         if (drawerCalcFactory == null) {
-            throw new BoardServiceException("ex.validation.failed", "DrawerCalcFactory is required for DRAWER segment");
+            throw new BoardServiceException(
+                    "ex.board.calculation.error",
+                    "DrawerCalcFactory is required in context for DRAWER segment, orderIndex: "
+                            + segment.getOrderIndex());
         }
+
+        log.debug("Obliczam szuflady dla segmentu DRAWER (orderIndex={}, model={}).",
+                segment.getOrderIndex(), drawerModel);
 
         // Create a temporary cabinet request with segment-specific height and drawer config
         CabinetRequest segmentCabinetRequest = createSegmentCabinetRequest(
@@ -126,7 +135,10 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
         MaterialRequest material = cabinetRequest.getMaterialRequest();
 
         if (material == null || material.getFrontMaterial() == null) {
-            throw new BoardServiceException("ex.validation.failed", "MaterialRequest with front material is required");
+            throw new BoardServiceException(
+                    "ex.cabinet.materialRequest.required",
+                    "MaterialRequest with front material is required for DOOR segment, orderIndex: "
+                            + segment.getOrderIndex());
         }
 
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;

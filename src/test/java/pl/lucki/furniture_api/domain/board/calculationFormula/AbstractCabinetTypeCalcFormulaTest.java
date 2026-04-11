@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.board.calculationFormula;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -305,8 +306,8 @@ class AbstractCabinetTypeCalcFormulaTest {
             BoardServiceException exception = assertThrows(BoardServiceException.class,
                     () -> formula.callGetDrawerQuantityOrThrow(request));
 
-            assertEquals("ex.validation.failed", exception.getCode());
-            assertEquals("DrawerRequest is required for drawer calculations", exception.getLogMessage());
+            assertEquals("ex.drawer.request.required", exception.getCode());
+            assertThat(exception.getLogMessage()).contains("DrawerRequest is required for drawer calculations, cabinetType");
         }
     }
 

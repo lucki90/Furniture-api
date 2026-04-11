@@ -11,13 +11,8 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
 
     @Override
     public int sideDepth(CabinetRequest request) {
-        int externalDepth = request.getDepth();
-        int frontThickness = request.getMaterialRequest().getFrontBoardThickness();
-        boolean needBacks = request.isNeedBacks();
-
-        int boardDepth = externalDepth - frontThickness - frontShift() - veneerThickness();
-
-        if (needBacks && !(request.isHangingOnRail() || request.isBackInGroove())) {
+        int boardDepth = boardBaseDepth(request);
+        if (request.isNeedBacks() && !(request.isHangingOnRail() || request.isBackInGroove())) {
             return boardDepth - hdfThickness();
         }
         return boardDepth;
@@ -25,19 +20,25 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
 
     @Override
     public int wreathDepth(CabinetRequest request) {
-        int externalDepth = request.getDepth();
-        int frontThickness = request.getMaterialRequest().getFrontBoardThickness();
-        boolean needBacks = request.isNeedBacks();
-
-        int boardDepth = externalDepth - frontThickness - frontShift() - veneerThickness();
-
-        if (needBacks) {
+        int boardDepth = boardBaseDepth(request);
+        if (request.isNeedBacks()) {
             if (request.isBackInGroove() || request.isHangingOnRail()) {
                 return boardDepth - hdfGrooveDistance();
             }
             return boardDepth - hdfThickness();
         }
         return boardDepth;
+    }
+
+    /**
+     * Base depth for Standard-type boards (sides and wreaths): external depth minus front thickness,
+     * front shift and veneer thickness. Shared between {@link #sideDepth} and {@link #wreathDepth}.
+     */
+    private int boardBaseDepth(CabinetRequest request) {
+        return request.getDepth()
+                - request.getMaterialRequest().getFrontBoardThickness()
+                - frontShift()
+                - veneerThickness();
     }
 
     @Override

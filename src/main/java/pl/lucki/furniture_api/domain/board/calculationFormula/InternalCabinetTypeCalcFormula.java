@@ -12,12 +12,8 @@ public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
 
     @Override
     public int sideDepth(CabinetRequest request) {
-        int externalDepth = request.getDepth();
-        boolean needBacks = request.isNeedBacks();
-
-        int boardDepth = externalDepth - veneerThickness();
-
-        if (needBacks && !(request.isHangingOnRail() || request.isBackInGroove())) {
+        int boardDepth = boardBaseDepth(request);
+        if (request.isNeedBacks() && !(request.isHangingOnRail() || request.isBackInGroove())) {
             return boardDepth - hdfThickness();
         }
         return boardDepth;
@@ -25,18 +21,23 @@ public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
 
     @Override
     public int wreathDepth(CabinetRequest request) {
-        int externalDepth = request.getDepth();
-        boolean needBacks = request.isNeedBacks();
-
-        int boardDepth = externalDepth - veneerThickness();
-
-        if (needBacks) {
+        int boardDepth = boardBaseDepth(request);
+        if (request.isNeedBacks()) {
             if (request.isBackInGroove() || request.isHangingOnRail()) {
                 return boardDepth - hdfGrooveDistance();
             }
             return boardDepth - hdfThickness();
         }
         return boardDepth;
+    }
+
+    /**
+     * Base depth for Internal-type boards (sides and wreaths): external depth minus veneer thickness only.
+     * Internal cabinets are built into a niche — no front thickness or front shift is subtracted.
+     * Shared between {@link #sideDepth} and {@link #wreathDepth}.
+     */
+    private int boardBaseDepth(CabinetRequest request) {
+        return request.getDepth() - veneerThickness();
     }
 
     @Override

@@ -51,19 +51,26 @@ public interface FrontCalcInterface {
         Objects.requireNonNull(resultBoardList, "resultBoardList cannot be null");
 
         if (height <= 0) {
-            throw new BoardServiceException("ex.validation.failed", "Front height must be positive, was: " + height);
+            throw new BoardServiceException(
+                    "ex.front.calculation.error",
+                    "Front height must be positive, was: " + height + ", boardName: " + boardName);
         }
         if (width <= 0) {
-            throw new BoardServiceException("ex.validation.failed", "Front width must be positive, was: " + width);
+            throw new BoardServiceException(
+                    "ex.front.calculation.error",
+                    "Front width must be positive, was: " + width + ", boardName: " + boardName);
         }
 
         MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
         if (materialRequest == null) {
-            throw new BoardServiceException("ex.validation.failed",
-                    "MaterialRequest is required for front calculation");
+            throw new BoardServiceException(
+                    "ex.cabinet.materialRequest.required",
+                    "MaterialRequest is required for front calculation, boardName: " + boardName);
         }
         if (materialRequest.getFrontMaterial() == null) {
-            throw new BoardServiceException("ex.validation.failed", "Front material is required");
+            throw new BoardServiceException(
+                    "ex.material.frontMaterial.required",
+                    "Front material is required, boardName: " + boardName);
         }
 
         boolean varnishedFront = cabinetRequest.isVarnishedFront();

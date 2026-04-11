@@ -223,8 +223,10 @@ public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcF
     protected int getDrawerQuantityOrThrow(CabinetRequest request) {
         DrawerRequest drawerRequest = request.getDrawerRequest();
         if (drawerRequest == null) {
-            throw new BoardServiceException("ex.validation.failed",
-                    "DrawerRequest is required for drawer calculations");
+            throw new BoardServiceException(
+                    "ex.drawer.request.required",
+                    "DrawerRequest is required for drawer calculations, cabinetType: "
+                            + request.getCabinetType());
         }
         return drawerRequest.getDrawerQuantity();
     }

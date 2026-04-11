@@ -3,9 +3,11 @@ package pl.lucki.furniture_api.domain.board.structure;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SEGMENT_DIVIDER_NAME;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_NAME;
 
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
@@ -30,6 +32,7 @@ import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogS
  * <p>
  * Note: Drawer boards and fronts are calculated separately by SegmentedFrontCalcStrategy.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class SegmentCalculator implements StructurePartCalculator {
@@ -42,16 +45,13 @@ public class SegmentCalculator implements StructurePartCalculator {
     @Override
     public void calculate(BoardCalculationContext context) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
-        List<SegmentRequest> segments = cabinetRequest.getSegments();
+        List<SegmentRequest> sortedSegments = sortedSegments(cabinetRequest);
 
-        if (segments == null || segments.isEmpty()) {
+        if (sortedSegments.isEmpty()) {
             return; // Not a segmented cabinet
         }
 
-        // Sort segments by orderIndex (top to bottom)
-        List<SegmentRequest> sortedSegments = segments.stream()
-                .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
-                .toList();
+        log.debug("Obliczam strukturę dla {} segmentów.", sortedSegments.size());
 
         // Add horizontal dividers between segments (not after the last one)
         for (int i = 0; i < sortedSegments.size() - 1; i++) {
@@ -64,6 +64,23 @@ public class SegmentCalculator implements StructurePartCalculator {
         }
     }
 
+    /**
+     * Returns segments sorted by orderIndex (ascending = top to bottom). Used also by
+     * {@link pl.lucki.furniture_api.domain.board.front.strategy.SegmentedFrontCalcStrategy}.
+     *
+     * @param cabinetRequest the cabinet request
+     * @return immutable sorted list; empty if no segments defined
+     */
+    public static List<SegmentRequest> sortedSegments(CabinetRequest cabinetRequest) {
+        List<SegmentRequest> segments = cabinetRequest.getSegments();
+        if (segments == null || segments.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return segments.stream()
+                .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
+                .toList();
+    }
+
     private void processSegment(BoardCalculationContext context, SegmentRequest segment) {
         SegmentTypeEnum segmentType = segment.getSegmentType();
 
@@ -71,6 +88,7 @@ public class SegmentCalculator implements StructurePartCalculator {
             // Add shelves for door and open shelf segments
             Integer shelfQuantity = segment.getShelfQuantity();
             if (shelfQuantity != null && shelfQuantity > 0) {
+                log.debug("Dodaję {} półek dla segmentu typu {}.", shelfQuantity, segmentType);
                 addSegmentShelves(context, shelfQuantity);
                 addShelfSupports(context, shelfQuantity);
             }
