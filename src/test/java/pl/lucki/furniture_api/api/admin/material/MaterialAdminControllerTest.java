@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -34,6 +35,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.api.admin.material.dto.request.BoardVariantCreateRequest;
@@ -41,6 +43,8 @@ import pl.lucki.furniture_api.api.admin.material.dto.request.BoardVariantUpdateR
 import pl.lucki.furniture_api.api.admin.material.dto.request.BulkPriceUpdateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.ComponentVariantCreateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.JobVariantCreateRequest;
+import pl.lucki.furniture_api.api.prices.UserComponentPriceService;
+import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentVariantEntity;
@@ -82,6 +86,8 @@ class MaterialAdminControllerTest {
     private PriceCatalogService priceCatalogService;
     @Mock
     private PriceHistoryService priceHistoryService;
+    @Mock
+    private UserComponentPriceService userComponentPriceService;
 
     @InjectMocks
     private MaterialAdminController controller;
@@ -497,6 +503,46 @@ class MaterialAdminControllerTest {
                     .andExpect(status().isNoContent());
 
             verify(componentVariantRepository).save(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("Component CSV import")
+    class ComponentCsvImportTests {
+
+        @Test
+        @DisplayName("GET /admin/materials/components/template returns CSV template")
+        void returnsComponentTemplate() throws Exception {
+            when(userComponentPriceService.getCsvTemplate()).thenReturn("componentCode;modelCode;pricePerUnit\n".getBytes());
+
+            mockMvc.perform(get("/admin/materials/components/template"))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        @DisplayName("POST /admin/materials/components/import delegates to admin upsert mode")
+        void importsComponentCsvInAdminMode() throws Exception {
+            CsvImportResultResponse result = CsvImportResultResponse.builder()
+                    .added(1)
+                    .updated(0)
+                    .errors(List.of())
+                    .build();
+            MockMultipartFile file = new MockMultipartFile(
+                    "file",
+                    "components.csv",
+                    "text/csv",
+                    "componentCode;modelCode;pricePerUnit\nHINGE;GTV_NEW;8.50\n".getBytes());
+
+            when(userComponentPriceService.importCsv(any(), eq(true))).thenReturn(result);
+
+            mockMvc.perform(multipart("/admin/materials/components/import").file(file))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.added").value(1))
+                    .andExpect(jsonPath("$.updated").value(0))
+                    .andExpect(jsonPath("$.errors").isArray())
+                    .andExpect(jsonPath("$.errors").isEmpty());
+
+            verify(userComponentPriceService).importCsv(any(), eq(true));
         }
     }
 

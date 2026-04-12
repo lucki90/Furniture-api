@@ -718,6 +718,67 @@ class UserPriceControllerTest {
 
     // ── helpers (component) ───────────────────────────────────────────────────
 
+    @Nested
+    @DisplayName("GET /prices/components/template")
+    class GetComponentCsvTemplateTests {
+
+        @Test
+        @DisplayName("returns attachment response for component template")
+        void returnsComponentTemplate() throws Exception {
+            when(componentPriceService.getCsvTemplate()).thenReturn("componentCode;modelCode;pricePerUnit\n".getBytes());
+
+            mockMvc.perform(get("/prices/components/template"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(
+                            HttpHeaders.CONTENT_DISPOSITION,
+                            containsString("component_prices_template.csv")))
+                    .andExpect(content().contentTypeCompatibleWith("text/csv"));
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /prices/components/import")
+    class ImportComponentCsvTests {
+
+        @Test
+        @DisplayName("returns import summary from component service")
+        void returnsImportSummary() throws Exception {
+            CsvImportResultResponse importResult = CsvImportResultResponse.builder()
+                    .added(0)
+                    .updated(2)
+                    .errors(List.of())
+                    .build();
+            when(componentPriceService.importCsv(any())).thenReturn(importResult);
+
+            MockMultipartFile file = new MockMultipartFile(
+                    "file",
+                    "components.csv",
+                    "text/csv",
+                    "componentCode;modelCode;pricePerUnit\nHINGE;GTV_STANDARD;4.00\n".getBytes());
+
+            mockMvc.perform(multipart("/prices/components/import").file(file))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.added").value(0))
+                    .andExpect(jsonPath("$.updated").value(2))
+                    .andExpect(jsonPath("$.errors").isArray())
+                    .andExpect(jsonPath("$.errors").isEmpty());
+        }
+
+        @Test
+        @DisplayName("delegates component import to service")
+        void delegatesComponentImportToService() throws Exception {
+            when(componentPriceService.importCsv(any())).thenReturn(
+                    CsvImportResultResponse.builder().added(0).updated(0).errors(List.of()).build());
+
+            MockMultipartFile file = new MockMultipartFile("file", "components.csv", "text/csv", "x".getBytes());
+
+            mockMvc.perform(multipart("/prices/components/import").file(file))
+                    .andExpect(status().isOk());
+
+            verify(componentPriceService).importCsv(any());
+        }
+    }
+
     private ComponentPriceResponse sampleComponentResponse() {
         return ComponentPriceResponse.builder()
                 .id(1L)

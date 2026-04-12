@@ -247,6 +247,21 @@ class GasLiftCalculatorTest {
                 assertThat(ex.getLogMessage()).contains(String.valueOf(width));
             }
 
+            @Test
+            void shouldIncludeContextWhenWidthValidationFails() {
+                // arrange
+                String context = "cabinetType=UPPER, cabinetWidth=800, frontHeight=300";
+
+                // act
+                GasLiftValidationException ex = assertThrows(GasLiftValidationException.class,
+                        () -> gasLiftCalculator.calcGTV(40, 300, context));
+
+                // assert
+                assertThat(ex.getCode()).isEqualTo("ex.validation.gas.lift.width.out.of.range");
+                assertThat(ex.getLogMessage()).contains("context=" + context);
+                assertThat(ex.getArguments()).containsEntry("context", context);
+            }
+
             @ParameterizedTest
             @ValueSource(ints = {0, -1, -100, 40})
             void shouldThrowWhenHeightTooSmall(int height) {
@@ -280,6 +295,25 @@ class GasLiftCalculatorTest {
                         .contains("There is no lift that fits your configuration")
                         .contains(String.valueOf(frontWidth))
                         .contains(String.valueOf(frontHeight));
+            }
+
+            @Test
+            void shouldIncludeContextWhenNoLiftFits() {
+                // arrange
+                String context = "cabinetType=UPPER, kitchenType=KITCHEN, cabinetWidth=1200";
+                mockGasLiftEmpty(1300, 300);
+
+                // act
+                GasLiftValidationException exception = assertThrows(GasLiftValidationException.class,
+                        () -> gasLiftCalculator.calcGTV(1300, 300, context));
+
+                // assert
+                assertThat(exception.getCode()).isEqualTo("ex.validation.gas.lift.not.found");
+                assertThat(exception.getLogMessage()).contains("context=" + context);
+                assertThat(exception.getArguments())
+                        .containsEntry("actualWidth", "1300")
+                        .containsEntry("actualHeight", "300")
+                        .containsEntry("context", context);
             }
         }
 

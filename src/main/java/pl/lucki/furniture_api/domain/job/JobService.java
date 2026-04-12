@@ -45,6 +45,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 public class JobService {
 
     private static final int SIDES_COUNT = 2;
+    private static final String GROOVE_DETAIL_SIDES = "sides=2";
+    private static final String GROOVE_DETAIL_KIND = "kind=back_panel_groove";
 
     private final OptimalCuttingCalculator optimalCuttingCalculator;
     private final SheetConfigProvider sheetConfigProvider;
@@ -115,22 +117,20 @@ public class JobService {
     }
 
     List<JobDto> generateGrooveMillingJobs(CabinetRequest cabinetRequest) {
-        // TODO [GROOVE_FOR_HDF]: Implementacja uproszczona — wymaga poprawy.
-        // Aktualnie: ilość = sideHeight × 2 (dwa boki) / 1000 → metry bieżące (zaokrąglone w górę).
-        // Brakuje:
-        //   - pozycja nutu od krawędzi boku (zazwyczaj 5 mm od dołu)
-        //   - szerokość nutu (np. 5 mm / 10 mm — zależna od grubości HDF)
-        //   - głębokość nutu (zazwyczaj 4 mm)
-        //   - informacja, KTÓRY bok ma nut (dolne: oba boki, górne: oba boki)
-        //   - ewentualny nut boczny dla głębokiej szafki
-        // Docelowo: przekazywać te dane do wiersza Excela jako kolumnę "Uwagi",
-        //           np. "Nut 5×5mm na boku 720mm, 5mm od dołu".
         List<JobDto> jobs = new ArrayList<>();
         if (cabinetRequest.isHangingOnRail() || cabinetRequest.isBackInGroove()) {
             CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType()
                     .createCalculator(cabinetRequest.getDimensionSettings() != null
                             ? cabinetRequest.getDimensionSettings()
                             : pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings.defaults());
+            int sideHeightMm = boardCalculator.sideHeight(cabinetRequest);
+            double grooveLengthMeters = calculateGrooveLengthMeters(sideHeightMm);
+            if (grooveLengthMeters <= 0) {
+                log.debug("Skipping groove milling because computed groove length is not positive|summary={}",
+                        summarizeRequest(cabinetRequest));
+                return jobs;
+            }
+
             String jobCode = JobCategoryEnum.MILLING.name();
             String variantCode = MillingTypeEnum.GROOVE_FOR_HDF.name();
             jobs.add(
@@ -138,16 +138,31 @@ public class JobService {
                             .category(jobCode)
                             .type(variantCode)
                             .translationKey(getJobTranslationKey(jobCode, variantCode))
-                            .quantity(BigDecimal.valueOf(boardCalculator.sideHeight(cabinetRequest))
-                                    .multiply(BigDecimal.valueOf(SIDES_COUNT))
-                                    .divide(BigDecimal.valueOf(sheetConfigProvider.getMmInMeter()), 0,
-                                            RoundingMode.CEILING)
-                                    .doubleValue())
-                            // .additionalInfo(...) // Docelowo można wskazać, której szafki dotyczy
+                            .quantity(grooveLengthMeters)
+                            .additionalInfo(buildGrooveAdditionalInfo(sideHeightMm))
                             .build());
-            log.debug("Added groove milling for HDF|summary={}", summarizeRequest(cabinetRequest));
+            log.debug("Added groove milling for HDF|summary={}|sideHeightMm={}|grooveLengthMeters={}",
+                    summarizeRequest(cabinetRequest), sideHeightMm, grooveLengthMeters);
         }
         return jobs;
+    }
+
+    private double calculateGrooveLengthMeters(int sideHeightMm) {
+        if (sideHeightMm <= 0) {
+            return 0.0;
+        }
+        return BigDecimal.valueOf(sideHeightMm)
+                .multiply(BigDecimal.valueOf(SIDES_COUNT))
+                .divide(BigDecimal.valueOf(sheetConfigProvider.getMmInMeter()), 0, RoundingMode.CEILING)
+                .doubleValue();
+    }
+
+    private List<String> buildGrooveAdditionalInfo(int sideHeightMm) {
+        return List.of(
+                GROOVE_DETAIL_KIND,
+                GROOVE_DETAIL_SIDES,
+                "sideHeightMm=" + sideHeightMm
+        );
     }
 
     private List<JobDto> generateVeneerJobs(Set<BoardDto> boardSet) {

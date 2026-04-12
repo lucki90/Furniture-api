@@ -10,7 +10,7 @@ Audyt obejmuje named entries wymagane przez moduł `kitchen` po wprowadzeniu kon
 
 - Backend kalkulacyjny `kitchen` jest gotowy na brak ceny i zwraca `0 + metadata`.
 - Aby ograniczyć liczbę takich przypadków na świeżej bazie, dodano seed wpisów katalogowych w migracji:
-  `src/main/resources/database/changelog/29-kitchen-price-catalog-seed.sql`
+  `src/main/resources/database/changelog/09-insert-data.sql`
 - Dodano też test regresyjny:
   `KitchenPriceCatalogSeedCompletenessTest`
 

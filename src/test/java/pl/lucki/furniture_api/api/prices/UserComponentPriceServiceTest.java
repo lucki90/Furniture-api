@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,13 +22,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 import pl.lucki.furniture_api.api.prices.dto.request.UpdateComponentPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.ComponentPriceResponse;
+import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.repository.component.ComponentRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.component.ComponentVariantRepository;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
 
@@ -36,6 +41,8 @@ class UserComponentPriceServiceTest {
 
     @Mock
     private ComponentVariantRepository componentVariantRepository;
+    @Mock
+    private ComponentRepository componentRepository;
     @Mock
     private PriceCatalogService priceCatalogService;
 
@@ -225,6 +232,117 @@ class UserComponentPriceServiceTest {
             service.update(1L, UpdateComponentPriceRequest.builder().pricePerUnit(newPrice).build());
 
             verify(priceCatalogService).updatePrice(100L, newPrice);
+        }
+    }
+
+    @Nested
+    @DisplayName("CSV import")
+    class CsvImport {
+
+        @Test
+        @DisplayName("returns CSV template with expected header")
+        void returnsCsvTemplate() {
+            // act
+            byte[] result = service.getCsvTemplate();
+
+            // assert
+            assertThat(new String(result, StandardCharsets.UTF_8))
+                    .startsWith("componentCode;modelCode;pricePerUnit");
+        }
+
+        @Test
+        @DisplayName("updates existing variant in update-only mode")
+        void updatesExistingVariant() {
+            // arrange
+            MockMultipartFile file = new MockMultipartFile(
+                    "file",
+                    "components.csv",
+                    "text/csv",
+                    "componentCode;modelCode;pricePerUnit\nHINGE;GTV_STANDARD_QUIET;8.50\n"
+                            .getBytes(StandardCharsets.UTF_8));
+
+            when(componentRepository.findByCode("HINGE")).thenReturn(Optional.of(component));
+            when(componentVariantRepository.findByComponentCodeAndModelCode("HINGE", "GTV_STANDARD_QUIET"))
+                    .thenReturn(Optional.of(variant));
+            when(priceCatalogService.updatePrice(100L, new BigDecimal("8.50"))).thenReturn(priceEntry);
+
+            // act
+            CsvImportResultResponse result = service.importCsv(file);
+
+            // assert
+            assertThat(result).extracting(
+                    CsvImportResultResponse::getAdded,
+                    CsvImportResultResponse::getUpdated)
+                    .containsExactly(0, 1);
+            assertThat(result.getErrors()).isEmpty();
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("8.50"));
+        }
+
+        @Test
+        @DisplayName("returns error when variant is missing in update-only mode")
+        void returnsErrorWhenVariantMissing() {
+            // arrange
+            MockMultipartFile file = new MockMultipartFile(
+                    "file",
+                    "components.csv",
+                    "text/csv",
+                    "componentCode;modelCode;pricePerUnit\nHINGE;GTV_NEW;8.50\n"
+                            .getBytes(StandardCharsets.UTF_8));
+
+            when(componentRepository.findByCode("HINGE")).thenReturn(Optional.of(component));
+            when(componentVariantRepository.findByComponentCodeAndModelCode("HINGE", "GTV_NEW"))
+                    .thenReturn(Optional.empty());
+
+            // act
+            CsvImportResultResponse result = service.importCsv(file);
+
+            // assert
+            assertThat(result).extracting(
+                    CsvImportResultResponse::getAdded,
+                    CsvImportResultResponse::getUpdated)
+                    .containsExactly(0, 0);
+            assertThat(result.getErrors())
+                    .singleElement()
+                    .extracting(
+                            CsvImportResultResponse.CsvLineError::getLineNumber,
+                            CsvImportResultResponse.CsvLineError::getMessage)
+                    .containsExactly(2, "Component variant not found for update: HINGE / GTV_NEW");
+        }
+
+        @Test
+        @DisplayName("creates missing variant in admin upsert mode")
+        void createsMissingVariantInAdminMode() {
+            // arrange
+            MockMultipartFile file = new MockMultipartFile(
+                    "file",
+                    "components.csv",
+                    "text/csv",
+                    "componentCode;modelCode;pricePerUnit\nHINGE;GTV_NEW;8.50\n"
+                            .getBytes(StandardCharsets.UTF_8));
+            PriceEntryEntity savedPriceEntry = PriceEntryEntity.builder()
+                    .id(201L)
+                    .name("HINGE GTV_NEW")
+                    .unit("szt")
+                    .currentPrice(new BigDecimal("8.50"))
+                    .build();
+
+            when(componentRepository.findByCode("HINGE")).thenReturn(Optional.of(component));
+            when(componentVariantRepository.findByComponentCodeAndModelCode("HINGE", "GTV_NEW"))
+                    .thenReturn(Optional.empty());
+            when(priceCatalogService.save(any())).thenReturn(savedPriceEntry);
+            when(componentVariantRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+            // act
+            CsvImportResultResponse result = service.importCsv(file, true);
+
+            // assert
+            assertThat(result).extracting(
+                    CsvImportResultResponse::getAdded,
+                    CsvImportResultResponse::getUpdated)
+                    .containsExactly(1, 0);
+            assertThat(result.getErrors()).isEmpty();
+            verify(priceCatalogService).save(any(PriceEntryEntity.class));
+            verify(componentVariantRepository).save(any(ComponentVariantEntity.class));
         }
     }
 }

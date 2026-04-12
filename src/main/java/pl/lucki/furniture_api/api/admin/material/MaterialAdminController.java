@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import pl.lucki.furniture_api.api.admin.material.dto.request.BoardVariantCreateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.BoardVariantUpdateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.BulkPriceUpdateRequest;
@@ -37,9 +38,12 @@ import pl.lucki.furniture_api.api.admin.material.dto.response.ComponentVariantAd
 import pl.lucki.furniture_api.api.admin.material.dto.response.JobOptionResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.JobVariantAdminResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.MaterialOptionResponse;
+import pl.lucki.furniture_api.api.prices.UserComponentPriceService;
+import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
+import pl.lucki.furniture_api.infrastructure.exception.FileValidationException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.job.JobEntity;
@@ -71,6 +75,7 @@ public class MaterialAdminController {
     private static final String JOB_VARIANT_NOT_FOUND_MSG = "Job variant not found: ";
     private static final String BOARD_VARIANT_NOT_FOUND_MSG = "Board variant not found: ";
     private static final String COMPONENT_VARIANT_NOT_FOUND_MSG = "Component variant not found: ";
+    private static final long MAX_FILE_SIZE_BYTES = 10L * 1024 * 1024; // 10 MB
     private final BoardVariantRepository boardVariantRepository;
     private final ComponentVariantRepository componentVariantRepository;
     private final JobVariantRepository jobVariantRepository;
@@ -79,6 +84,7 @@ public class MaterialAdminController {
     private final JobRepository jobRepository;
     private final PriceCatalogService priceCatalogService;
     private final PriceHistoryService priceHistoryService;
+    private final UserComponentPriceService userComponentPriceService;
 
     // ============ MATERIALS ============
 
@@ -405,6 +411,33 @@ public class MaterialAdminController {
 
         PriceEntryDto priceDto = priceCatalogService.getById(saved.getPriceEntryId());
         return ResponseEntity.ok(toComponentVariantResponse(saved, Map.of(saved.getPriceEntryId(), priceDto)));
+    }
+
+    @GetMapping("/components/template")
+    public ResponseEntity<byte[]> getComponentCsvTemplate() {
+        log.info("Admin component CSV template download requested");
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"component_prices_template.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                .body(userComponentPriceService.getCsvTemplate());
+    }
+
+    @PostMapping(value = "/components/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CsvImportResultResponse> importComponentCsv(
+            @RequestParam("file") MultipartFile file) {
+        log.info("Admin component CSV import requested|fileName={}|fileSize={}bytes",
+                file.getOriginalFilename(), file.getSize());
+
+        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+            throw new FileValidationException(
+                    "ex.file.size.exceeds.limit",
+                    "Admin component CSV import rejected: file too large, bytes=" + file.getSize(),
+                    Map.of(
+                            "actualSize", String.valueOf(file.getSize()),
+                            "maxSize", String.valueOf(MAX_FILE_SIZE_BYTES)));
+        }
+
+        return ResponseEntity.ok(userComponentPriceService.importCsv(file, true));
     }
 
     @DeleteMapping("/component-variants/{id}")

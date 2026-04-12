@@ -32,17 +32,28 @@ public class GasLiftCalculator {
      * @throws GasLiftValidationException if dimensions are out of range or no lift fits
      */
     public LiftComponent calcGTV(int sideWithHinges, int frontHeight) {
-        validateDimensions(sideWithHinges, frontHeight);
+        return calcGTV(sideWithHinges, frontHeight, null);
+    }
+
+    /**
+     * Calculates gas lift component with optional context used in validation/log messages.
+     *
+     * @param sideWithHinges width of the front panel in mm
+     * @param frontHeight    height of the front panel in mm
+     * @param context        optional cabinet/front context for diagnostics
+     * @return LiftComponent with calculated quantity and force
+     */
+    public LiftComponent calcGTV(int sideWithHinges, int frontHeight, String context) {
+        validateDimensions(sideWithHinges, frontHeight, context);
 
         GasLiftResult result = domainConfigService.findGasLift("GTV", sideWithHinges, frontHeight)
                 .orElseThrow(() -> new GasLiftValidationException(
                         "ex.validation.gas.lift.not.found",
-                        String.format("There is no lift that fits your configuration: width=%d, height=%d",
+                        String.format("There is no lift that fits your configuration: width=%d, height=%d%s",
                                 sideWithHinges,
-                                frontHeight),
-                        Map.of(
-                                "actualWidth", String.valueOf(sideWithHinges),
-                                "actualHeight", String.valueOf(frontHeight))));
+                                frontHeight,
+                                formatContextSuffix(context)),
+                        buildArguments(sideWithHinges, frontHeight, context)));
 
         String forceLabel = result.forceNewtons() + "N";
         String modelCode = LIFT_TYPE_GTV + "_" + forceLabel;
@@ -56,24 +67,46 @@ public class GasLiftCalculator {
                 .build();
     }
 
-    // TODO przesylac info ktorej szafki dotyczy blad
-    private void validateDimensions(int width, int height) {
+    private void validateDimensions(int width, int height, String context) {
         if (width < MIN_DIMENSION) {
             throw new GasLiftValidationException(
                     "ex.validation.gas.lift.width.out.of.range",
-                    "Front width is too short or too long: " + width,
-                    Map.of(
-                            "actualWidth", String.valueOf(width),
-                            "minimumWidth", String.valueOf(MIN_DIMENSION)));
+                    "Front width is too short or too long: " + width + formatContextSuffix(context),
+                    buildDimensionArguments("actualWidth", width, "minimumWidth", MIN_DIMENSION, context));
         }
         if (height < MIN_DIMENSION) {
             throw new GasLiftValidationException(
                     "ex.validation.gas.lift.height.out.of.range",
-                    "Front height is too short or too long: " + height,
-                    Map.of(
-                            "actualHeight", String.valueOf(height),
-                            "minimumHeight", String.valueOf(MIN_DIMENSION)));
+                    "Front height is too short or too long: " + height + formatContextSuffix(context),
+                    buildDimensionArguments("actualHeight", height, "minimumHeight", MIN_DIMENSION, context));
         }
+    }
+
+    private Map<String, String> buildArguments(int width, int height, String context) {
+        return context == null || context.isBlank()
+                ? Map.of(
+                        "actualWidth", String.valueOf(width),
+                        "actualHeight", String.valueOf(height))
+                : Map.of(
+                        "actualWidth", String.valueOf(width),
+                        "actualHeight", String.valueOf(height),
+                        "context", context);
+    }
+
+    private Map<String, String> buildDimensionArguments(String actualKey, int actualValue,
+            String minimumKey, int minimumValue, String context) {
+        return context == null || context.isBlank()
+                ? Map.of(
+                        actualKey, String.valueOf(actualValue),
+                        minimumKey, String.valueOf(minimumValue))
+                : Map.of(
+                        actualKey, String.valueOf(actualValue),
+                        minimumKey, String.valueOf(minimumValue),
+                        "context", context);
+    }
+
+    private String formatContextSuffix(String context) {
+        return context == null || context.isBlank() ? "" : ", context=" + context;
     }
 
     private String getTranslationKey(String modelCode) {

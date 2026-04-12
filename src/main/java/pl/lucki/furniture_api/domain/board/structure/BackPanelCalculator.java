@@ -37,9 +37,9 @@ public class BackPanelCalculator implements StructurePartCalculator {
             return;
         }
 
-        // TODO: verify that changing back panel from HDF to CHIPBOARD (via defaultBackMaterial in UserSettings)
-        //  works correctly across all cabinet types and formulas. Currently material is hardcoded to BOARD_HDF.
-        //  When implementing: read material from cabinetRequest.getMaterialRequest().getBackMaterial() and map to MaterialCode.
+        // Back panels are currently modeled explicitly as HDF boards. If the project later introduces a dedicated
+        // back-material field in MaterialRequest/UserSettings, this calculator can be extended together with formulas
+        // and regression tests.
 
         // HDF panel for wall A (all cabinets with backs)
         context.addBoard(BoardDto.builder()

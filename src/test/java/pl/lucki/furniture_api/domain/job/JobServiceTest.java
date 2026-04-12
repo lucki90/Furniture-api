@@ -170,6 +170,9 @@ class JobServiceTest {
         assertThat(job.getCategory()).isEqualTo(JobCategoryEnum.MILLING.name());
         assertThat(job.getType()).isEqualTo(MillingTypeEnum.GROOVE_FOR_HDF.name());
         assertThat(job.getQuantity()).isGreaterThan(0.0);
+        assertThat(job.getAdditionalInfo())
+                .contains("kind=back_panel_groove", "sides=2")
+                .anySatisfy(info -> assertThat(info).startsWith("sideHeightMm="));
     }
 
     @Test

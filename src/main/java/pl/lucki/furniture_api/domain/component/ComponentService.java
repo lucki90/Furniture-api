@@ -107,8 +107,20 @@ public class ComponentService {
             boardSet.stream()
                     .filter(board -> board.getBoardName().equals(BoardNameEnum.FRONT_NAME.name()))
                     .forEach(boardDto -> componentList.add(
-                            gasLiftCalculator.calcGTV(boardDto.getSideY(), boardDto.getSideX())));
+                            gasLiftCalculator.calcGTV(
+                                    boardDto.getSideY(),
+                                    boardDto.getSideX(),
+                                    buildGasLiftContext(cabinetRequest, boardDto))));
         }
+    }
+
+    private String buildGasLiftContext(CabinetRequest cabinetRequest, BoardDto boardDto) {
+        return "cabinetType=" + cabinetRequest.getCabinetType()
+                + ", kitchenType=" + cabinetRequest.getKitchenCabinetType()
+                + ", cabinetWidth=" + cabinetRequest.getWidth()
+                + ", cabinetHeight=" + cabinetRequest.getHeight()
+                + ", frontWidth=" + boardDto.getSideY()
+                + ", frontHeight=" + boardDto.getSideX();
     }
 
     private void calculateHangers(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {

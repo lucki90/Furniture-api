@@ -1,6 +1,28 @@
 # Changelog
 
+## 2026-04-12
+
+### Components CSV import
+- Dodano endpointy CSV dla komponentow po stronie usera (`/prices/components/template`, `/prices/components/import`) oraz admina (`/admin/materials/components/template`, `/admin/materials/components/import`).
+- Import userowy dziala w trybie update-only, a import adminowy potrafi tworzyc brakujace warianty komponentow wraz z wpisami cenowymi.
+
+### Gas lift diagnostics
+- Rozszerzono `GasLiftCalculator` o dodatkowy kontekst diagnostyczny przekazywany w `logMessage` i `arguments` wyjatku.
+- `ComponentService` przekazuje do kalkulatora kontekst szafki/frontu, co ulatwia debugowanie blednych konfiguracji podnosnikow gazowych.
+
+### Tests and technical audit
+- Dodano testy regresyjne dla nowego kontekstu bledow `GasLiftCalculator` oraz dla importu CSV komponentow w serwisie i kontrolerach.
+- Zaktualizowano `docs/technical-todo-audit.md`, usuwajac juz zrealizowane techniczne `TODO`.
+
 ## 2026-04-11
+
+### Development seed cleanup
+- Skonsolidowano seed wpisów katalogu cen `kitchen` do głównego skryptu [09-insert-data.sql], zamiast utrzymywać osobny późny changelog tylko dla danych startowych.
+- Uproszczono historię Liquibase pod model pracy na czystej bazie developerskiej.
+
+### Technical hardening
+- Dodano testy regresyjne dla `BackPanelCalculator`, które blokują obecne zachowanie paneli HDF dla szafek standardowych i narożnych.
+- Uporządkowano generowanie `GROOVE_FOR_HDF` w `JobService` i dodano do joba techniczne `additionalInfo`, przydatne do diagnostyki i eksportów.
 
 ### Pricing contract consistency
 - Ujednolicono userowe endpointy katalogu cen (`/prices/boards`, `/prices/components`, `/prices/jobs`) przez dodanie pola `priceConfigured`.
@@ -9,7 +31,7 @@
 
 ### Kitchen seed completeness
 - Dodano `KitchenPriceCatalogRequirements` jako centralną listę wymaganych named entries dla `kitchen`.
-- Dodano migrację `29-kitchen-price-catalog-seed.sql` z bazowymi wpisami katalogu cen dla `kitchen`.
+- Dodano bazowe wpisy katalogu cen dla `kitchen` bezpośrednio do głównego seeda `09-insert-data.sql`.
 - Dodano test `KitchenPriceCatalogSeedCompletenessTest`, który pilnuje kompletności changelogów Liquibase względem wymaganych kluczy.
 - Dodano dokument `docs/kitchen-price-catalog-audit.md` z podsumowaniem audytu seedów.
 
