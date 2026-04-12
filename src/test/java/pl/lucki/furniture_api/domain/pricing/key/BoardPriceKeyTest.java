@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.domain.pricing.key;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -39,10 +41,12 @@ class BoardPriceKeyTest {
         @Test
         @DisplayName("Should throw when material is blank")
         void shouldThrowWhenMaterialIsBlank() {
-            assertThatThrownBy(() -> new BoardPriceKey("   ", 16, "WHITE", false))
-                    .isInstanceOf(BaseValidationException.class)
-                    .extracting("code")
-                    .isEqualTo("ex.validation.board.price.key.material.blank");
+            BaseValidationException exception = assertThrows(
+                    BaseValidationException.class,
+                    () -> new BoardPriceKey("   ", 16, "WHITE", false));
+
+            assertEquals("ex.validation.board.price.key.material.blank", exception.getCode());
+            assertEquals("material cannot be blank", exception.getLogMessage());
         }
 
         @Test
@@ -56,28 +60,34 @@ class BoardPriceKeyTest {
         @Test
         @DisplayName("Should throw when color is blank")
         void shouldThrowWhenColorIsBlank() {
-            assertThatThrownBy(() -> new BoardPriceKey("CHIPBOARD", 16, "   ", false))
-                    .isInstanceOf(BaseValidationException.class)
-                    .extracting("code")
-                    .isEqualTo("ex.validation.board.price.key.color.blank");
+            BaseValidationException exception = assertThrows(
+                    BaseValidationException.class,
+                    () -> new BoardPriceKey("CHIPBOARD", 16, "   ", false));
+
+            assertEquals("ex.validation.board.price.key.color.blank", exception.getCode());
+            assertEquals("color cannot be blank", exception.getLogMessage());
         }
 
         @Test
         @DisplayName("Should throw when thickness is zero")
         void shouldThrowWhenThicknessIsZero() {
-            assertThatThrownBy(() -> new BoardPriceKey("CHIPBOARD", 0, "WHITE", false))
-                    .isInstanceOf(BaseValidationException.class)
-                    .extracting("code")
-                    .isEqualTo("ex.validation.board.price.key.thickness.positive");
+            BaseValidationException exception = assertThrows(
+                    BaseValidationException.class,
+                    () -> new BoardPriceKey("CHIPBOARD", 0, "WHITE", false));
+
+            assertEquals("ex.validation.board.price.key.thickness.positive", exception.getCode());
+            assertEquals("thickness must be positive", exception.getLogMessage());
         }
 
         @Test
         @DisplayName("Should throw when thickness is negative")
         void shouldThrowWhenThicknessIsNegative() {
-            assertThatThrownBy(() -> new BoardPriceKey("CHIPBOARD", -1, "WHITE", false))
-                    .isInstanceOf(BaseValidationException.class)
-                    .extracting("code")
-                    .isEqualTo("ex.validation.board.price.key.thickness.positive");
+            BaseValidationException exception = assertThrows(
+                    BaseValidationException.class,
+                    () -> new BoardPriceKey("CHIPBOARD", -1, "WHITE", false));
+
+            assertEquals("ex.validation.board.price.key.thickness.positive", exception.getCode());
+            assertEquals("thickness must be positive", exception.getLogMessage());
         }
     }
 

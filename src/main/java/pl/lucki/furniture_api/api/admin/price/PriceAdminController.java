@@ -33,6 +33,7 @@ import pl.lucki.furniture_api.api.admin.price.dto.response.ScrapingResultRespons
 import pl.lucki.furniture_api.api.prices.UserBoardPriceService;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
+import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.history.PriceHistoryEntity;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
@@ -52,6 +53,7 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.scraping.PriceScrap
 public class PriceAdminController {
 
     private static final String PRICE_ENTRY_NOT_FOUND_MSG = "Price entry not found: ";
+    private static final String EX_PRICE_ENTRY_NOT_FOUND_CODE = "ex.price.entry.not.found";
     private final PriceCatalogService priceCatalogService;
     private final PriceScrapingFacade scrapingFacade;
     private final PriceHistoryService historyService;
@@ -90,7 +92,9 @@ public class PriceAdminController {
         log.info("Getting price entry|id={}", id);
 
         PriceEntryEntity entity = priceCatalogService.findEntity(id)
-                .orElseThrow(() -> new PriceCatalogService.PriceEntryNotFoundException(PRICE_ENTRY_NOT_FOUND_MSG + id));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        EX_PRICE_ENTRY_NOT_FOUND_CODE,
+                        PRICE_ENTRY_NOT_FOUND_MSG + id));
 
         return ResponseEntity.ok(toAdminResponse(entity));
     }
@@ -143,7 +147,9 @@ public class PriceAdminController {
         log.info("Updating price entry|id={}", id);
 
         PriceEntryEntity entity = priceCatalogService.findEntity(id)
-                .orElseThrow(() -> new PriceCatalogService.PriceEntryNotFoundException(PRICE_ENTRY_NOT_FOUND_MSG + id));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        EX_PRICE_ENTRY_NOT_FOUND_CODE,
+                        PRICE_ENTRY_NOT_FOUND_MSG + id));
 
         boolean priceChanged = false;
 
@@ -196,7 +202,9 @@ public class PriceAdminController {
         log.info("Deleting price entry (soft)|id={}", id);
 
         PriceEntryEntity entity = priceCatalogService.findEntity(id)
-                .orElseThrow(() -> new PriceCatalogService.PriceEntryNotFoundException(PRICE_ENTRY_NOT_FOUND_MSG + id));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        EX_PRICE_ENTRY_NOT_FOUND_CODE,
+                        PRICE_ENTRY_NOT_FOUND_MSG + id));
 
         entity.setIsActive(false);
         priceCatalogService.save(entity);
@@ -248,7 +256,9 @@ public class PriceAdminController {
         log.info("Scraping single price|id={}", id);
 
         PriceEntryEntity entity = priceCatalogService.findEntity(id)
-                .orElseThrow(() -> new PriceCatalogService.PriceEntryNotFoundException(PRICE_ENTRY_NOT_FOUND_MSG + id));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        EX_PRICE_ENTRY_NOT_FOUND_CODE,
+                        PRICE_ENTRY_NOT_FOUND_MSG + id));
 
         ScrapingResultResponse result = scrapeSinglePrice(entity);
 
@@ -319,7 +329,9 @@ public class PriceAdminController {
         log.info("Getting price history|id={}|from={}|to={}", id, from, to);
 
         PriceEntryEntity entity = priceCatalogService.findEntity(id)
-                .orElseThrow(() -> new PriceCatalogService.PriceEntryNotFoundException(PRICE_ENTRY_NOT_FOUND_MSG + id));
+                .orElseThrow(() -> new BaseNotFoundException(
+                        EX_PRICE_ENTRY_NOT_FOUND_CODE,
+                        PRICE_ENTRY_NOT_FOUND_MSG + id));
 
         List<PriceHistoryEntity> historyEntities = historyService.getHistoryInDateRange(id, from, to);
 

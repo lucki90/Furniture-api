@@ -1,6 +1,5 @@
 package pl.lucki.furniture_api.api.admin.material;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -28,7 +27,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -46,6 +44,7 @@ import pl.lucki.furniture_api.api.admin.material.dto.request.JobVariantCreateReq
 import pl.lucki.furniture_api.api.prices.UserComponentPriceService;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
+import pl.lucki.furniture_api.infrastructure.exception.GeneralRestExceptionHandler;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.job.JobEntity;
@@ -67,7 +66,6 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistor
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("MaterialAdminController")
-@AutoConfigureMockMvc(addFilters = false)
 class MaterialAdminControllerTest {
 
     @Mock
@@ -99,6 +97,7 @@ class MaterialAdminControllerTest {
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
+                .setControllerAdvice(new GeneralRestExceptionHandler())
                 .build();
         objectMapper = new ObjectMapper();
     }
@@ -301,11 +300,12 @@ class MaterialAdminControllerTest {
 
         @Test
         @DisplayName("Nieistniejący wariant — rzuca wyjątek")
-        void notFound_throwsException() {
+        void notFound_returns404() throws Exception {
             when(boardVariantRepository.findById(999L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> mockMvc.perform(get("/admin/materials/board-variants/999")))
-                    .hasCauseInstanceOf(RuntimeException.class);
+            mockMvc.perform(get("/admin/materials/board-variants/999"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("ex.board.variant.not.found"));
         }
     }
 
@@ -343,7 +343,7 @@ class MaterialAdminControllerTest {
 
         @Test
         @DisplayName("Nieistniejący materialId — rzuca wyjątek")
-        void unknownMaterial_throwsException() {
+        void unknownMaterial_returns404() throws Exception {
             BoardVariantCreateRequest request = BoardVariantCreateRequest.builder()
                     .materialId(999L)
                     .thicknessMm(18)
@@ -353,11 +353,11 @@ class MaterialAdminControllerTest {
 
             when(materialRepository.findById(999L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() ->
-                    mockMvc.perform(post("/admin/materials/board-variants")
+            mockMvc.perform(post("/admin/materials/board-variants")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request))))
-                    .hasCauseInstanceOf(RuntimeException.class);
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("ex.material.not.found"));
         }
     }
 
@@ -513,7 +513,8 @@ class MaterialAdminControllerTest {
         @Test
         @DisplayName("GET /admin/materials/components/template returns CSV template")
         void returnsComponentTemplate() throws Exception {
-            when(userComponentPriceService.getCsvTemplate()).thenReturn("componentCode;modelCode;pricePerUnit\n".getBytes());
+            when(userComponentPriceService.getCsvTemplate()).thenReturn(
+                    "componentCode;modelCode;pricePerUnit\n".getBytes());
 
             mockMvc.perform(get("/admin/materials/components/template"))
                     .andExpect(status().isOk());

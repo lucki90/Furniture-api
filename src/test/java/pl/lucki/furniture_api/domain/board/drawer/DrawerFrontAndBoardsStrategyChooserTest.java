@@ -355,4 +355,4 @@ class DrawerFrontAndBoardsStrategyChooserTest {
                 .frontColor("WHITE")
                 .build();
     }
-    }
+}

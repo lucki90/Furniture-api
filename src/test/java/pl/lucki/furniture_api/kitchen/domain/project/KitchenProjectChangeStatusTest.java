@@ -1,7 +1,8 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -142,8 +143,12 @@ class KitchenProjectChangeStatusTest {
         void draftToCompleted_throws() {
             KitchenProjectEntity project = createProjectWithStatus(ProjectStatusEnum.DRAFT);
 
-            assertThatThrownBy(() -> project.changeStatus(ProjectStatusEnum.COMPLETED))
-                    .isInstanceOf(IllegalStatusTransitionException.class);
+            IllegalStatusTransitionException exception = assertThrows(
+                    IllegalStatusTransitionException.class,
+                    () -> project.changeStatus(ProjectStatusEnum.COMPLETED));
+
+            assertEquals("ex.project.status.transition.invalid", exception.getCode());
+            assertThat(exception.getLogMessage()).contains("DRAFT -> COMPLETED");
 
             // Status nie powinien się zmienić
             assertThat(project.getStatus()).isEqualTo(ProjectStatusEnum.DRAFT);
@@ -154,8 +159,12 @@ class KitchenProjectChangeStatusTest {
         void completedToDraft_throws() {
             KitchenProjectEntity project = createProjectWithStatus(ProjectStatusEnum.COMPLETED);
 
-            assertThatThrownBy(() -> project.changeStatus(ProjectStatusEnum.DRAFT))
-                    .isInstanceOf(IllegalStatusTransitionException.class);
+            IllegalStatusTransitionException exception = assertThrows(
+                    IllegalStatusTransitionException.class,
+                    () -> project.changeStatus(ProjectStatusEnum.DRAFT));
+
+            assertEquals("ex.project.status.transition.invalid", exception.getCode());
+            assertThat(exception.getLogMessage()).contains("COMPLETED -> DRAFT");
         }
 
         @Test
@@ -163,8 +172,12 @@ class KitchenProjectChangeStatusTest {
         void inProductionToDraft_throws() {
             KitchenProjectEntity project = createProjectWithStatus(ProjectStatusEnum.IN_PRODUCTION);
 
-            assertThatThrownBy(() -> project.changeStatus(ProjectStatusEnum.DRAFT))
-                    .isInstanceOf(IllegalStatusTransitionException.class);
+            IllegalStatusTransitionException exception = assertThrows(
+                    IllegalStatusTransitionException.class,
+                    () -> project.changeStatus(ProjectStatusEnum.DRAFT));
+
+            assertEquals("ex.project.status.transition.invalid", exception.getCode());
+            assertThat(exception.getLogMessage()).contains("IN_PRODUCTION -> DRAFT");
         }
     }
 

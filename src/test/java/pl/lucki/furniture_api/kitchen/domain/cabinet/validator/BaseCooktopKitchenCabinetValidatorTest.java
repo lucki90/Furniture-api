@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +24,16 @@ class BaseCooktopKitchenCabinetValidatorTest {
     @BeforeEach
     void setUp() {
         validator = new BaseCooktopKitchenCabinetValidator();
+    }
+
+    private KitchenServiceValidationException assertValidationFailure(CabinetRequest request) {
+        KitchenServiceValidationException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                KitchenServiceValidationException.class,
+                () -> validator.validate(request, new ArrayList<>()));
+
+        assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+        assertThat(exception.getLogMessage()).contains("Kitchen validation failed");
+        return exception;
     }
 
     private CabinetRequest buildRequest(int width, int height, int depth) {
@@ -54,8 +64,9 @@ class BaseCooktopKitchenCabinetValidatorTest {
         @Test
         @DisplayName("Should throw exception when request is null")
         void shouldThrowWhenRequestIsNull() {
-            assertThatThrownBy(() -> validator.validate(null, new ArrayList<>()))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(null);
+
+            assertThat(exception.getLogMessage()).contains("request=null");
         }
     }
 
@@ -75,8 +86,9 @@ class BaseCooktopKitchenCabinetValidatorTest {
         @ValueSource(ints = {300, 400, 449, 901, 1000})
         @DisplayName("Should reject widths outside 450–900mm range")
         void shouldRejectWidthsOutOfRange(int width) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(width, 720, 560), new ArrayList<>()))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(buildRequest(width, 720, 560));
+
+            assertThat(exception.getLogMessage()).contains("Width must be between 450 and 900 mm");
         }
 
     }
@@ -97,8 +109,9 @@ class BaseCooktopKitchenCabinetValidatorTest {
         @ValueSource(ints = {100, 599, 901, 1200})
         @DisplayName("Should reject heights outside 600–900mm range")
         void shouldRejectHeightsOutOfRange(int height) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(600, height, 560), new ArrayList<>()))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(buildRequest(600, height, 560));
+
+            assertThat(exception.getLogMessage()).contains("Height must be in the range 600");
         }
     }
 
@@ -118,8 +131,9 @@ class BaseCooktopKitchenCabinetValidatorTest {
         @ValueSource(ints = {100, 399, 701, 800})
         @DisplayName("Should reject depths outside 400–700mm range")
         void shouldRejectDepthsOutOfRange(int depth) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(600, 720, depth), new ArrayList<>()))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(buildRequest(600, 720, depth));
+
+            assertThat(exception.getLogMessage()).contains("Depth must be between 400 and 700 mm");
         }
     }
 
@@ -139,8 +153,10 @@ class BaseCooktopKitchenCabinetValidatorTest {
         @ValueSource(ints = {0, 1, 4, 5})
         @DisplayName("Should reject invalid drawer quantities for DRAWERS front type")
         void shouldRejectInvalidDrawerQuantity(int qty) {
-            assertThatThrownBy(() -> validator.validate(buildDrawerRequest(600, 720, 560, qty), new ArrayList<>()))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(
+                    buildDrawerRequest(600, 720, 560, qty));
+
+            assertThat(exception.getLogMessage()).containsIgnoringCase("drawer quantity");
         }
 
         @Test

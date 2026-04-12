@@ -307,7 +307,8 @@ class AbstractCabinetTypeCalcFormulaTest {
                     () -> formula.callGetDrawerQuantityOrThrow(request));
 
             assertEquals("ex.drawer.request.required", exception.getCode());
-            assertThat(exception.getLogMessage()).contains("DrawerRequest is required for drawer calculations, cabinetType");
+            assertThat(exception.getLogMessage()).contains(
+                    "DrawerRequest is required for drawer calculations, cabinetType");
         }
     }
 

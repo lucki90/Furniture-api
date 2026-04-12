@@ -123,9 +123,9 @@ class UserJobPriceServiceTest {
 
             assertThat(result).hasSize(1);
             assertThat(result.get(0)).extracting(
-                    JobPriceResponse::getPricePerUnit,
-                    JobPriceResponse::getUnit,
-                    JobPriceResponse::isPriceConfigured)
+                            JobPriceResponse::getPricePerUnit,
+                            JobPriceResponse::getUnit,
+                            JobPriceResponse::isPriceConfigured)
                     .containsExactly(null, "m", false);
         }
 

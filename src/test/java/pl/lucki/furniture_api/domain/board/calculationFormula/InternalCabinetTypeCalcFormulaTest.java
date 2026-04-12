@@ -326,7 +326,6 @@ class InternalCabinetTypeCalcFormulaTest {
         }
 
         @Test
-            //TODO przyjrzec sie temu testowi czy nie powinien zwracac wartosci 18 !
         void drawerXEqualsFrontHeight_comparedToStandard_shouldBeSmallerByTwoBoardThicknesses() {
             // Arrange
             CabinetRequest request = createRequestWithDrawers(2);
@@ -336,8 +335,8 @@ class InternalCabinetTypeCalcFormulaTest {
             int internalHeight = formula.drawerXEqualsFrontHeight(request, 0);
             int standardHeight = standardFormula.drawerXEqualsFrontHeight(request, 0);
 
-            // Assert - Internal is smaller by boardThickness (18) per drawer
-            // With 2 drawers: difference = 36/2 = 18 per drawer
+            // Assert - Internal subtracts extra board thicknesses and clearances before dividing by drawer count.
+            // For this fixture the resulting per-drawer difference is 17 mm.
             assertEquals(17, standardHeight - internalHeight);
         }
 

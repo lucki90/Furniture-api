@@ -25,7 +25,6 @@ import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
-import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;

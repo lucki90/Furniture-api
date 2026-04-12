@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -259,6 +258,7 @@ class ProjectPricingServiceTest {
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
                     () -> service.getBreakdown(1L, 1L));
 
+            assertEquals("ex.project.not.found", exception.getCode());
             assertTrue(exception.getLogMessage().contains("Project not found or access denied"));
         }
 
@@ -271,8 +271,12 @@ class ProjectPricingServiceTest {
                     .discountPct(BigDecimal.ZERO)
                     .build();
 
-            assertThatThrownBy(() -> service.updatePricingSettings(999L, request, 1L))
-                    .isInstanceOf(KitchenLayoutException.class);
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> service.updatePricingSettings(999L, request, 1L));
+
+            assertEquals("ex.project.not.found", exception.getCode());
+            assertTrue(exception.getLogMessage().contains("Project not found or access denied"));
         }
     }
 

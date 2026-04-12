@@ -1,7 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +26,16 @@ class BaseOneDoorKitchenCabinetValidatorTest {
         validator = new BaseOneDoorKitchenCabinetValidator();
     }
 
+    private KitchenServiceValidationException assertValidationFailure(CabinetRequest request, List<String> errors) {
+        KitchenServiceValidationException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                KitchenServiceValidationException.class,
+                () -> validator.validate(request, errors));
+
+        assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
+        assertThat(exception.getLogMessage()).contains("Kitchen validation failed");
+        return exception;
+    }
+
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
                 .width(400)      // valid: 200-600
@@ -46,8 +56,9 @@ class BaseOneDoorKitchenCabinetValidatorTest {
         void shouldThrowWhenRequestIsNull() {
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(null, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(null, errors);
+
+            assertThat(exception.getLogMessage()).contains("request=null");
         }
     }
 
@@ -75,8 +86,9 @@ class BaseOneDoorKitchenCabinetValidatorTest {
             request.setWidth(width);
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(request, errors);
+
+            assertThat(exception.getLogMessage()).contains("Width must be between 200 and 600 mm");
         }
     }
 
@@ -104,8 +116,9 @@ class BaseOneDoorKitchenCabinetValidatorTest {
             request.setHeight(height);
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(request, errors);
+
+            assertThat(exception.getLogMessage()).contains("Height must be in the range 680-760 mm");
         }
     }
 
@@ -133,8 +146,9 @@ class BaseOneDoorKitchenCabinetValidatorTest {
             request.setDepth(depth);
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(request, errors);
+
+            assertThat(exception.getLogMessage()).contains("Depth must be between 500 and 560 mm");
         }
     }
 
@@ -162,8 +176,9 @@ class BaseOneDoorKitchenCabinetValidatorTest {
             request.setShelfQuantity(shelfQuantity);
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(request, errors);
+
+            assertThat(exception.getLogMessage()).contains("Shelf quantity must be between 0 and 4");
         }
     }
 
@@ -193,8 +208,9 @@ class BaseOneDoorKitchenCabinetValidatorTest {
             request.setMaterialRequest(null);
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(request, errors);
+
+            assertThat(exception.getLogMessage()).contains("Varnished front requires specifying front material");
         }
 
         @Test
@@ -207,8 +223,9 @@ class BaseOneDoorKitchenCabinetValidatorTest {
                     .build());
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(request, errors);
+
+            assertThat(exception.getLogMessage()).contains("Varnished front requires specifying front material");
         }
 
         @Test
@@ -221,8 +238,9 @@ class BaseOneDoorKitchenCabinetValidatorTest {
                     .build());
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(request, errors);
+
+            assertThat(exception.getLogMessage()).contains("Varnished front must use MDF material");
         }
 
         @Test
@@ -257,10 +275,13 @@ class BaseOneDoorKitchenCabinetValidatorTest {
                     .build();
             List<String> errors = new ArrayList<>();
 
-            assertThatThrownBy(() -> validator.validate(request, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(request, errors);
 
-            // Errors should be collected (though exception thrown after all validations)
+            assertThat(exception.getLogMessage())
+                    .contains("Height must be in the range 680-760 mm")
+                    .contains("Width must be between 200 and 600 mm")
+                    .contains("Depth must be between 500 and 560 mm")
+                    .contains("Shelf quantity must be between 0 and 4");
         }
     }
 

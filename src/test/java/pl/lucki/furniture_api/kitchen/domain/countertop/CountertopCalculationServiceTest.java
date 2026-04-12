@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.Mockito;
+import org.springframework.test.util.ReflectionTestUtils;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -22,8 +24,6 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
-import org.mockito.Mockito;
-import org.springframework.test.util.ReflectionTestUtils;
 
 @DisplayName("CountertopCalculationService Tests")
 class CountertopCalculationServiceTest {
@@ -336,8 +336,7 @@ class CountertopCalculationServiceTest {
                     Arguments.of(100, 600, 50, 650),
                     // Scenariusz 3: szafka od posX=200 → startX=max(0, 200-80)=120 → powiększa o 80
                     Arguments.of(200, 600, 80, 680),
-                    // Scenariusz 4: szafka od 150mm, wysunięcie 100mm → startX=max(0, 150-100)=50 → powiększa o 100 (do 900mm total)
-                    //TODO - dlaczego 900? bo 150+600=750 + 100 overhang = 850, ale totalRequestedLength to 150+600+100=850, więc expectedTotalLength powinno być 850
+                    // Scenariusz 4: startX=max(0, 150-100)=50, a koniec blatu to 150+800=950, więc totalLength=900
                     Arguments.of(150, 800, 100, 900)
             );
         }
@@ -484,3 +483,4 @@ class CountertopCalculationServiceTest {
         }
     }
 }
+

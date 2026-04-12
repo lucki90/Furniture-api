@@ -3,9 +3,9 @@ package pl.lucki.furniture_api.api.prices;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -127,9 +127,9 @@ class UserComponentPriceServiceTest {
 
             assertThat(result).hasSize(1);
             assertThat(result.get(0)).extracting(
-                    ComponentPriceResponse::getPricePerUnit,
-                    ComponentPriceResponse::getUnit,
-                    ComponentPriceResponse::isPriceConfigured)
+                            ComponentPriceResponse::getPricePerUnit,
+                            ComponentPriceResponse::getUnit,
+                            ComponentPriceResponse::isPriceConfigured)
                     .containsExactly(null, null, false);
         }
 
@@ -271,8 +271,8 @@ class UserComponentPriceServiceTest {
 
             // assert
             assertThat(result).extracting(
-                    CsvImportResultResponse::getAdded,
-                    CsvImportResultResponse::getUpdated)
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
                     .containsExactly(0, 1);
             assertThat(result.getErrors()).isEmpty();
             verify(priceCatalogService).updatePrice(100L, new BigDecimal("8.50"));
@@ -298,8 +298,8 @@ class UserComponentPriceServiceTest {
 
             // assert
             assertThat(result).extracting(
-                    CsvImportResultResponse::getAdded,
-                    CsvImportResultResponse::getUpdated)
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
                     .containsExactly(0, 0);
             assertThat(result.getErrors())
                     .singleElement()
@@ -337,8 +337,8 @@ class UserComponentPriceServiceTest {
 
             // assert
             assertThat(result).extracting(
-                    CsvImportResultResponse::getAdded,
-                    CsvImportResultResponse::getUpdated)
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
                     .containsExactly(1, 0);
             assertThat(result.getErrors()).isEmpty();
             verify(priceCatalogService).save(any(PriceEntryEntity.class));

@@ -103,7 +103,8 @@ class BoardMergeServiceTest {
 
             assertThat(result)
                     .singleElement()
-                    .extracting(BoardDto::getQuantity, BoardDto::getTranslationKey, board -> board.getPriceEntry().getName())
+                    .extracting(BoardDto::getQuantity, BoardDto::getTranslationKey,
+                            board -> board.getPriceEntry().getName())
                     .containsExactly(5, "board.first", "Price A");
         }
 

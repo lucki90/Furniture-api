@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.domain.pricing.key;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -43,10 +45,12 @@ class JobPriceKeyTest {
         @Test
         @DisplayName("Should throw when type is blank")
         void shouldThrowWhenTypeIsBlank() {
-            assertThatThrownBy(() -> new JobPriceKey(JobCategoryEnum.BOARD_CUTTING, "   "))
-                    .isInstanceOf(BaseValidationException.class)
-                    .extracting("code")
-                    .isEqualTo("ex.validation.job.price.key.type.blank");
+            BaseValidationException exception = assertThrows(
+                    BaseValidationException.class,
+                    () -> new JobPriceKey(JobCategoryEnum.BOARD_CUTTING, "   "));
+
+            assertEquals("ex.validation.job.price.key.type.blank", exception.getCode());
+            assertEquals("type cannot be blank", exception.getLogMessage());
         }
     }
 

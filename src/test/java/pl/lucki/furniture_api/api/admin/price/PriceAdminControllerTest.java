@@ -1,6 +1,5 @@
 package pl.lucki.furniture_api.api.admin.price;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -26,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -38,6 +36,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.api.admin.price.dto.request.PriceEntryCreateRequest;
 import pl.lucki.furniture_api.api.admin.price.dto.request.PriceEntryUpdateRequest;
 import pl.lucki.furniture_api.api.prices.UserBoardPriceService;
+import pl.lucki.furniture_api.infrastructure.exception.GeneralRestExceptionHandler;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.history.PriceHistoryEntity;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogService;
@@ -45,7 +44,6 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistor
 import pl.lucki.furniture_api.infrastructure.service.pricing.scraping.PriceScrapingFacade;
 
 @ExtendWith(MockitoExtension.class)
-@AutoConfigureMockMvc(addFilters = false)
 class PriceAdminControllerTest {
 
     @Mock
@@ -69,6 +67,7 @@ class PriceAdminControllerTest {
                 boardPriceService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
+                .setControllerAdvice(new GeneralRestExceptionHandler())
                 .build();
         objectMapper = new ObjectMapper();
     }
@@ -148,12 +147,13 @@ class PriceAdminControllerTest {
         }
 
         @Test
-        @DisplayName("Should throw exception when price not found")
-        void shouldThrowExceptionWhenNotFound() {
+        @DisplayName("Should return 404 when price not found")
+        void shouldReturn404WhenNotFound() throws Exception {
             when(priceCatalogService.findEntity(999L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> mockMvc.perform(get("/admin/prices/999")))
-                    .hasCauseInstanceOf(PriceCatalogService.PriceEntryNotFoundException.class);
+            mockMvc.perform(get("/admin/prices/999"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("ex.price.entry.not.found"));
         }
     }
 

@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.infrastructure.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -71,12 +70,17 @@ class CurrentUserProviderTest {
     @Test
     @DisplayName("getCurrentUserId() throws when principal is not AuthenticatedUser")
     void shouldThrowWhenWrongPrincipalType() {
+        // arrange
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 "string-principal", null, List.of());
         SecurityContextHolder.getContext().setAuthentication(auth);
 
-        assertThatThrownBy(provider::getCurrentUserId)
-                .isInstanceOf(AuthenticationException.class);
+        // act
+        AuthenticationException exception = assertThrows(AuthenticationException.class, provider::getCurrentUserId);
+
+        // assert
+        assertEquals("ex.auth.not.authenticated", exception.getCode());
+        assertEquals("No authenticated user in SecurityContext", exception.getLogMessage());
     }
 
     private void setAuthentication(Long userId, String email, String role) {

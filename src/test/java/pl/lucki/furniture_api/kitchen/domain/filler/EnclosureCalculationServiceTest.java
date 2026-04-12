@@ -627,9 +627,9 @@ class EnclosureCalculationServiceTest {
             assertThat(enc.getMaterialCost()).isEqualByComparingTo(BigDecimal.ZERO);
             assertThat(enc.getCuttingCost()).isEqualByComparingTo(BigDecimal.ZERO);
             assertThat(enc).extracting(
-                    EnclosureResponse::isMaterialPriceConfigured,
-                    EnclosureResponse::isCuttingPriceConfigured,
-                    EnclosureResponse::isPricingComplete)
+                            EnclosureResponse::isMaterialPriceConfigured,
+                            EnclosureResponse::isCuttingPriceConfigured,
+                            EnclosureResponse::isPricingComplete)
                     .containsExactly(false, false, false);
             assertThat(enc.getMissingPriceEntries()).contains("enclosure.board.m2", "enclosure.cutting.m");
         }

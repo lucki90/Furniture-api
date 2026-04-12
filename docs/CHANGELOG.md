@@ -150,3 +150,15 @@
 - G³ówny changelog Liquibase przeszed³ z includeAll na jawne include, aby ustabilizowaæ kolejnoœæ migracji.
 - Usuniêto rêczne COMMIT; z changelogów SQL, ¿eby pozostawiæ kontrolê transakcji po stronie Liquibase.
 - Uporz¹dkowano komentarze w changelogach, m.in. przy seedzie HDF 3mm WHITE i migracji pricingowej projektu.
+
+### Test contract cleanup
+- Testy MaterialAdminController i PriceAdminController sprawdzaj¹ teraz kontrakt HTTP b³êdów przez GeneralRestExceptionHandler, zamiast oczekiwaæ surowych wyj¹tków z MockMvc.perform(...).
+- PriceAdminController zwraca teraz BaseNotFoundException dla brakuj¹cych wpisów cenowych, dziêki czemu API ma spójne 404 z kodem b³êdu.
+- UserPriceControllerTest zosta³ spiêty ze wspólnym handlerem b³êdów, aby walidacja by³a testowana bli¿ej realnego kontraktu API.
+- Testy BoardPriceKey, ComponentPriceKey i JobPriceKey asertuj¹ ju¿ code i logMessage zamiast polegaæ na poœrednich asercjach po message.
+- Usuniêto niepewny TODO z InternalCabinetTypeCalcFormulaTest i doprecyzowano uzasadnienie oczekiwanej ró¿nicy 17 mm.
+### Test contract sync for infrastructure and kitchen
+- `AuthServiceTest` i `CurrentUserProviderTest` asertuja juz `code` oraz `logMessage` zamiast `message` dla wyjatkow security.
+- `KitchenProjectChangeStatusTest` i `ProjectPricingServiceTest` zostaly dosynchronizowane z aktualnym kontraktem bledow projektu.
+- `BaseOneDoorKitchenCabinetValidatorTest`, `BaseCooktopKitchenCabinetValidatorTest` i null-scenariusz w `TallCabinetKitchenCabinetValidatorTest` pilnuja teraz takze kodu `ex.validation.failed` oraz tresci walidacji.
+- Usunieto mylacy komentarz `TODO` z `CountertopCalculationServiceTest` i zastapiono go opisem zgodnym z obecna logika dlugosci blatu.

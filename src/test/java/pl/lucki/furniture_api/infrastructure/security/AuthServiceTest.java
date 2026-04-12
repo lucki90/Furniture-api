@@ -1,7 +1,8 @@
 package pl.lucki.furniture_api.infrastructure.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -89,12 +90,17 @@ class AuthServiceTest {
         @Test
         @DisplayName("should throw on duplicate email")
         void shouldThrowOnDuplicateEmail() {
+            // arrange
             RegisterRequest request = new RegisterRequest("user@test.com", "Password123!", null, null);
             when(userRepository.existsByEmail("user@test.com")).thenReturn(true);
 
-            assertThatThrownBy(() -> authService.register(request))
-                    .isInstanceOf(ResourceConflictException.class)
-                    .hasMessageContaining("ex.auth.duplicate.email");
+            // act
+            ResourceConflictException exception = assertThrows(ResourceConflictException.class,
+                    () -> authService.register(request));
+
+            // assert
+            assertEquals("ex.auth.duplicate.email", exception.getCode());
+            assertEquals("Registration failed: email already exists", exception.getLogMessage());
         }
     }
 
@@ -122,48 +128,68 @@ class AuthServiceTest {
         @Test
         @DisplayName("should throw on wrong email")
         void shouldThrowOnWrongEmail() {
+            // arrange
             LoginRequest request = new LoginRequest("nonexistent@test.com", "pass");
             when(userRepository.findByEmail("nonexistent@test.com")).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> authService.login(request))
-                    .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("ex.auth.invalid.credentials");
+            // act
+            AuthenticationException exception = assertThrows(AuthenticationException.class,
+                    () -> authService.login(request));
+
+            // assert
+            assertEquals("ex.auth.invalid.credentials", exception.getCode());
+            assertEquals("Login failed: user not found", exception.getLogMessage());
         }
 
         @Test
         @DisplayName("should throw on wrong password")
         void shouldThrowOnWrongPassword() {
+            // arrange
             LoginRequest request = new LoginRequest("user@test.com", "wrongPassword");
             when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
             when(passwordEncoder.matches("wrongPassword", "$2a$10$encodedPassword")).thenReturn(false);
 
-            assertThatThrownBy(() -> authService.login(request))
-                    .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("ex.auth.invalid.credentials");
+            // act
+            AuthenticationException exception = assertThrows(AuthenticationException.class,
+                    () -> authService.login(request));
+
+            // assert
+            assertEquals("ex.auth.invalid.credentials", exception.getCode());
+            assertEquals("Login failed: password mismatch", exception.getLogMessage());
         }
 
         @Test
         @DisplayName("should throw on inactive account")
         void shouldThrowOnInactiveAccount() {
+            // arrange
             existingUser.setIsActive(false);
             LoginRequest request = new LoginRequest("user@test.com", "pass");
             when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
 
-            assertThatThrownBy(() -> authService.login(request))
-                    .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("ex.auth.account.deactivated");
+            // act
+            AuthenticationException exception = assertThrows(AuthenticationException.class,
+                    () -> authService.login(request));
+
+            // assert
+            assertEquals("ex.auth.account.deactivated", exception.getCode());
+            assertEquals("Login blocked: account is inactive", exception.getLogMessage());
         }
 
         @Test
         @DisplayName("should block SYSTEM user from logging in")
         void shouldBlockSystemUser() {
+            // arrange
             existingUser.setRole("SYSTEM");
             LoginRequest request = new LoginRequest("user@test.com", "pass");
             when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(existingUser));
 
-            assertThatThrownBy(() -> authService.login(request))
-                    .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("ex.auth.invalid.credentials");
+            // act
+            AuthenticationException exception = assertThrows(AuthenticationException.class,
+                    () -> authService.login(request));
+
+            // assert
+            assertEquals("ex.auth.invalid.credentials", exception.getCode());
+            assertEquals("Login blocked: SYSTEM role cannot use this endpoint", exception.getLogMessage());
         }
     }
 
@@ -190,22 +216,32 @@ class AuthServiceTest {
         @Test
         @DisplayName("should throw on invalid refresh token")
         void shouldThrowOnInvalidToken() {
+            // arrange
             when(jwtService.isTokenValid("invalid")).thenReturn(false);
 
-            assertThatThrownBy(() -> authService.refresh("invalid"))
-                    .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("ex.auth.invalid.refresh.token");
+            // act
+            AuthenticationException exception = assertThrows(AuthenticationException.class,
+                    () -> authService.refresh("invalid"));
+
+            // assert
+            assertEquals("ex.auth.invalid.refresh.token", exception.getCode());
+            assertEquals("Refresh failed: invalid or non-refresh token", exception.getLogMessage());
         }
 
         @Test
         @DisplayName("should throw when token is not a refresh token")
         void shouldThrowOnAccessTokenUsedAsRefresh() {
+            // arrange
             when(jwtService.isTokenValid("access-token")).thenReturn(true);
             when(jwtService.isRefreshToken("access-token")).thenReturn(false);
 
-            assertThatThrownBy(() -> authService.refresh("access-token"))
-                    .isInstanceOf(AuthenticationException.class)
-                    .hasMessageContaining("ex.auth.invalid.refresh.token");
+            // act
+            AuthenticationException exception = assertThrows(AuthenticationException.class,
+                    () -> authService.refresh("access-token"));
+
+            // assert
+            assertEquals("ex.auth.invalid.refresh.token", exception.getCode());
+            assertEquals("Refresh failed: invalid or non-refresh token", exception.getLogMessage());
         }
     }
 }

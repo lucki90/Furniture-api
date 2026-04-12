@@ -27,7 +27,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
@@ -41,6 +40,7 @@ import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.ComponentPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
+import pl.lucki.furniture_api.infrastructure.exception.GeneralRestExceptionHandler;
 
 /**
  * Unit tests for UserPriceController. Uses standalone MockMvc to test routing, HTTP status codes, serialization and
@@ -48,7 +48,6 @@ import pl.lucki.furniture_api.api.prices.dto.response.JobPriceResponse;
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserPriceController")
-@AutoConfigureMockMvc(addFilters = false)
 class UserPriceControllerTest {
 
     @Mock
@@ -65,7 +64,9 @@ class UserPriceControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new GeneralRestExceptionHandler())
+                .build();
         objectMapper = new ObjectMapper();
     }
 
@@ -725,7 +726,8 @@ class UserPriceControllerTest {
         @Test
         @DisplayName("returns attachment response for component template")
         void returnsComponentTemplate() throws Exception {
-            when(componentPriceService.getCsvTemplate()).thenReturn("componentCode;modelCode;pricePerUnit\n".getBytes());
+            when(componentPriceService.getCsvTemplate()).thenReturn(
+                    "componentCode;modelCode;pricePerUnit\n".getBytes());
 
             mockMvc.perform(get("/prices/components/template"))
                     .andExpect(status().isOk())

@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -77,8 +76,9 @@ class TallCabinetKitchenCabinetValidatorTest {
         @Test
         @DisplayName("Should throw exception when request is null")
         void shouldThrowExceptionWhenRequestIsNull() {
-            assertThatThrownBy(() -> validator.validate(null, errors))
-                    .isInstanceOf(KitchenServiceValidationException.class);
+            KitchenServiceValidationException exception = assertValidationFailure(null);
+
+            assertThat(exception.getLogMessage()).contains("request=null");
         }
 
         @Test

@@ -2,6 +2,8 @@ package pl.lucki.furniture_api.domain.pricing.key;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -43,10 +45,12 @@ class ComponentPriceKeyTest {
         @Test
         @DisplayName("Should throw when model is blank")
         void shouldThrowWhenModelIsBlank() {
-            assertThatThrownBy(() -> new ComponentPriceKey(ComponentCategoryEnum.HINGE, "   "))
-                    .isInstanceOf(BaseValidationException.class)
-                    .extracting("code")
-                    .isEqualTo("ex.validation.component.price.key.model.blank");
+            BaseValidationException exception = assertThrows(
+                    BaseValidationException.class,
+                    () -> new ComponentPriceKey(ComponentCategoryEnum.HINGE, "   "));
+
+            assertEquals("ex.validation.component.price.key.model.blank", exception.getCode());
+            assertEquals("model cannot be blank", exception.getLogMessage());
         }
     }
 
@@ -123,19 +127,23 @@ class ComponentPriceKeyTest {
         @Test
         @DisplayName("Should throw when category is blank")
         void shouldThrowWhenCategoryIsBlank() {
-            assertThatThrownBy(() -> ComponentPriceKey.fromStrings("   ", "BLUM_STANDARD_QUIET"))
-                    .isInstanceOf(BaseValidationException.class)
-                    .extracting("code")
-                    .isEqualTo("ex.validation.component.price.key.category.blank");
+            BaseValidationException exception = assertThrows(
+                    BaseValidationException.class,
+                    () -> ComponentPriceKey.fromStrings("   ", "BLUM_STANDARD_QUIET"));
+
+            assertEquals("ex.validation.component.price.key.category.blank", exception.getCode());
+            assertEquals("category cannot be blank", exception.getLogMessage());
         }
 
         @Test
         @DisplayName("Should throw when category is invalid")
         void shouldThrowWhenCategoryIsInvalid() {
-            assertThatThrownBy(() -> ComponentPriceKey.fromStrings("UNKNOWN", "BLUM_STANDARD_QUIET"))
-                    .isInstanceOf(BaseValidationException.class)
-                    .extracting("code")
-                    .isEqualTo("ex.validation.component.price.key.category.invalid");
+            BaseValidationException exception = assertThrows(
+                    BaseValidationException.class,
+                    () -> ComponentPriceKey.fromStrings("UNKNOWN", "BLUM_STANDARD_QUIET"));
+
+            assertEquals("ex.validation.component.price.key.category.invalid", exception.getCode());
+            assertEquals("Unknown component category for price key: UNKNOWN", exception.getLogMessage());
         }
     }
 
