@@ -1,10 +1,10 @@
-# Furniture API
+﻿# Furniture API
 
 Backend aplikacji do projektowania i wyceny zabudów meblowych, ze szczególnym naciskiem na moduł kuchenny.
 
 ## Dokumentacja projektu
 
-- [HELP.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/HELP.md) - bazowe informacje techniczne projektu Spring Boot
+- [HELP.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/HELP.md) - szybki start i podstawowe informacje techniczne
 - [docs/error-contract-v1.1.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/docs/error-contract-v1.1.md) - kontrakt błędów API
 - [docs/pricing-api-contract.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/docs/pricing-api-contract.md) - kontrakt odpowiedzi pricingowych i wycen
 - [docs/price-catalog-keys.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/docs/price-catalog-keys.md) - nazewnictwo wpisów katalogu cen

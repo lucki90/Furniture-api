@@ -162,3 +162,9 @@
 - `KitchenProjectChangeStatusTest` i `ProjectPricingServiceTest` zostaly dosynchronizowane z aktualnym kontraktem bledow projektu.
 - `BaseOneDoorKitchenCabinetValidatorTest`, `BaseCooktopKitchenCabinetValidatorTest` i null-scenariusz w `TallCabinetKitchenCabinetValidatorTest` pilnuja teraz takze kodu `ex.validation.failed` oraz tresci walidacji.
 - Usunieto mylacy komentarz `TODO` z `CountertopCalculationServiceTest` i zastapiono go opisem zgodnym z obecna logika dlugosci blatu.
+### Repository metadata and tooling cleanup
+- Naprawiono logike `MVNW_REPOURL` w `mvnw.cmd`, aby Windowsowy wrapper poprawnie rozroznial sciezki Apache Maven i mvnd.
+- Usunieto zbyt szeroka regule `.txt` z `.gitignore`, zeby repo nie ukrywalo swiadomie dodawanych plikow tekstowych.
+- `pom.xml` uzywa teraz czytelniejszej nazwy `maven.compiler.plugin.version` zamiast mylacego `maven.version`.
+- `CLAUDE.md` wskazuje teraz `AGENTS.md` jako jedyne zrodlo prawdy dla zasad projektu.
+- `HELP.md` i `README.md` zostaly uproszczone i przepisane do czytelnej, aktualnej formy projektowej.

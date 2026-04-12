@@ -17,7 +17,7 @@
         <java.version>17</java.version>
         <modelmapper.version>3.2.0</modelmapper.version>
         <lombok.version>1.18.30</lombok.version>
-        <maven.version>3.8.1</maven.version>
+        <maven.compiler.plugin.version>3.8.1</maven.compiler.plugin.version>
         <jsoup.version>1.18.2</jsoup.version>
     </properties>
     <dependencies>
@@ -149,7 +149,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>${maven.version}</version>
+                <version>${maven.compiler.plugin.version}</version>
                 <configuration>
                     <source>${java.version}</source>
                     <target>${java.version}</target>

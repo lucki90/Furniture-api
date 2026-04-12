@@ -1,29 +1,37 @@
-# Read Me First
-The following was discovered as part of building this project:
+﻿# HELP.md
 
-* The original package name 'pl.lucki.furniture-api' is invalid and this project uses 'pl.lucki.furniture_api' instead.
+## Quick Start
 
-# Getting Started
+Projekt to backend Spring Boot 3 dla aplikacji do projektowania i wyceny mebli, z rozbudowanym modułem `kitchen`.
 
-### Reference Documentation
-For further reference, please consider the following sections:
+### Wymagania
+- Java 17
+- PostgreSQL
+- Maven Wrapper (`mvnw`, `mvnw.cmd`)
 
-* [Official Apache Maven documentation](https://maven.apache.org/guides/index.html)
-* [Spring Boot Maven Plugin Reference Guide](https://docs.spring.io/spring-boot/3.3.5/maven-plugin)
-* [Create an OCI image](https://docs.spring.io/spring-boot/3.3.5/maven-plugin/build-image.html)
-* [Spring Web](https://docs.spring.io/spring-boot/3.3.5/reference/web/servlet.html)
+### Uruchomienie
+Na Windows:
+```powershell
+./mvnw.cmd spring-boot:run
+```
 
-### Guides
-The following guides illustrate how to use some features concretely:
+Na Unix/macOS:
+```bash
+./mvnw spring-boot:run
+```
 
-* [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/)
-* [Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content/)
-* [Building REST services with Spring](https://spring.io/guides/tutorials/rest/)
+### Testy
+```powershell
+./mvnw test
+```
 
-### Maven Parent overrides
+### Dokumentacja repo
+- [README.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/README.md) - punkt startowy projektu
+- [AGENTS.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/AGENTS.md) - zasady pracy z testami i kontraktem wyjątków
+- [docs/engineering-guidelines.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/docs/engineering-guidelines.md) - dobre praktyki dla programistów i agentów
+- [docs/CHANGELOG.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/docs/CHANGELOG.md) - historia istotnych zmian
 
-Due to Maven's design, elements are inherited from the parent POM to the project POM.
-While most of the inheritance is fine, it also inherits unwanted elements like `<license>` and `<developers>` from the parent.
-To prevent this, the project POM contains empty overrides for these elements.
-If you manually switch to a different parent and actually want the inheritance, you need to remove those overrides.
-
+### Uwagi
+- Aplikacja jest nadal w fazie developmentu.
+- Seedy Liquibase są utrzymywane pod model pracy na czystej bazie.
+- Przy zmianach backendowych aktualizujemy odpowiedni plik `.md`, żeby decyzje były widoczne w repo.
