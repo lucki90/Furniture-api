@@ -2,6 +2,15 @@
 
 ## 2026-04-12
 
+### Document and job hardening
+- `JobService` przestal maskowac nieoczekiwane bledy pricingu prac jako pusty `PriceEntryDto`; bledny klucz pricingowy albo awaria katalogu cen konczy sie teraz jawnym `JobServiceException`.
+- `JobService#getAllJobs(...)` nie splaszcza juz wszystkich problemow do `ex.validation.failed`; istniejace `JobServiceException` sa propagowane, a pozostale runtime exceptions sa opakowywane jako `ex.job.generation.failed`.
+- Dodano jawny blad `ex.job.groove.cabinet.type.required`, gdy generowanie frezu pod HDF wymaga `cabinetType`, ale request go nie zawiera.
+- `OptimalCuttingCalculator` waliduje komplet metadanych displayowych dla cuttingu i odpadu; brak `color` albo `material` konczy sie kontrolowanym `JobServiceException`, zamiast poznego `NullPointerException`.
+- `ExcelDocService` waliduje juz `requestData` i `ExcelRowRequest`, dzieki czemu eksport Excela nie konczy sie technicznym NPE bez kontekstu.
+- `OfferPdfService` dostal jawny guard na `OfferContext`, zeby blad pustego wejscia byl jednoznaczny.
+- Dodano testy regresyjne dla nowych scenariuszy bledow w `JobService`, `OptimalCuttingCalculator` i `ExcelDocService`.
+
 ### Board domain hardening
 - Ujednolicono `equals/hashCode` i `compareTo` w `BoardDto`, dzieki czemu merge plyt nie gubi juz wpisow rozniacych sie tylko metadanymi pricingu.
 - Dodano walidacje zgodnosci `drawerFrontDetails` z `drawerQuantity` w `CabinetRequestValidator` oraz defensywnie w `DrawerXFrontsStrategy`.

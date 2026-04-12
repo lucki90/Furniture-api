@@ -720,4 +720,52 @@ class OptimalCuttingCalculatorTest {
             assertThat(settings.sheetSizeMode()).isEqualTo(WasteSheetSizeMode.FULL);
         }
     }
+
+    @Nested
+    class MetadataValidationTests {
+
+        @Test
+        void shouldThrowWhenBoardColorMissingForCuttingMetadata() {
+            // given
+            BoardDto board = BoardDto.builder()
+                    .sideX(500)
+                    .sideY(600)
+                    .quantity(1)
+                    .boardThickness(18)
+                    .material("CHIPBOARD")
+                    .build();
+
+            // when
+            JobServiceException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                    JobServiceException.class,
+                    () -> calculator.calculate(Set.of(board))
+            );
+
+            // then
+            assertThat(exception.getCode()).isEqualTo("ex.calculation.job.board.metadata.missing");
+            assertThat(exception.getLogMessage()).contains("color");
+        }
+
+        @Test
+        void shouldThrowWhenBoardMaterialMissingForWasteMetadata() {
+            // given
+            BoardDto board = BoardDto.builder()
+                    .sideX(500)
+                    .sideY(600)
+                    .quantity(1)
+                    .boardThickness(18)
+                    .color("WHITE")
+                    .build();
+
+            // when
+            JobServiceException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                    JobServiceException.class,
+                    () -> calculator.calculate(Set.of(board))
+            );
+
+            // then
+            assertThat(exception.getCode()).isEqualTo("ex.calculation.job.board.metadata.missing");
+            assertThat(exception.getLogMessage()).contains("material");
+        }
+    }
 }

@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
@@ -138,6 +139,7 @@ public class OfferPdfService {
     // ═════════════════════════════════════════════════════════════════════════
 
     public byte[] generate(OfferContext ctx) {
+        Objects.requireNonNull(ctx, "offer context cannot be null");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Document doc = new Document(PageSize.A4, 40, 40, 36, 36);
         try {

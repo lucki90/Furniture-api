@@ -310,9 +310,19 @@ record CuttingDisplayInfo(int thicknessMm, String color, String material) {
     List<String> toTranslationKeys() {
         return List.of(
                 thicknessMm + MM_SUFFIX,
-                COLOR_PREFIX + color.toUpperCase(),
-                MATERIAL_PREFIX + material.toUpperCase()
+                COLOR_PREFIX + requireValue(color, "color").toUpperCase(),
+                MATERIAL_PREFIX + requireValue(material, "material").toUpperCase()
         );
+    }
+
+    private static String requireValue(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new JobServiceException(
+                    "ex.calculation.job.board.metadata.missing",
+                    "Board " + fieldName + " is required to build cutting display metadata."
+            );
+        }
+        return value;
     }
 }
 
@@ -326,13 +336,23 @@ record WasteDisplayInfo(int thicknessMm, String color, String material) {
     private static final String MATERIAL_PREFIX = "MATERIAL.";
 
     String toModelKey() {
-        return MATERIAL_PREFIX + material.toUpperCase();
+        return MATERIAL_PREFIX + requireValue(material, "material").toUpperCase();
     }
 
     List<String> toTranslationKeys() {
         return List.of(
                 thicknessMm + MM_SUFFIX,
-                COLOR_PREFIX + color.toUpperCase()
+                COLOR_PREFIX + requireValue(color, "color").toUpperCase()
         );
+    }
+
+    private static String requireValue(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new JobServiceException(
+                    "ex.calculation.job.board.metadata.missing",
+                    "Board " + fieldName + " is required to build waste display metadata."
+            );
+        }
+        return value;
     }
 }

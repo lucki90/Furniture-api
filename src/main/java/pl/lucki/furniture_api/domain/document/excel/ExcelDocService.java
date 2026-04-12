@@ -4,6 +4,7 @@ import com.alibaba.excel.EasyExcelFactory;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.document.dto.ExcelRowRequest;
 
@@ -62,6 +63,7 @@ public class ExcelDocService {
      * @return .xlsx file as byte array
      */
     public byte[] generateExcel(List<ExcelRowRequest> requestData, String lang) {
+        Objects.requireNonNull(requestData, "requestData cannot be null");
         List<ExcelRow> excelRows = mapToExcelRows(requestData);
 
         boolean isEnglish = "en".equalsIgnoreCase(lang);
@@ -97,6 +99,7 @@ public class ExcelDocService {
     }
 
     private ExcelRow mapToExcelRow(ExcelRowRequest request) {
+        Objects.requireNonNull(request, "excel row request cannot be null");
         return ExcelRow.builder()
                 .lp(request.getLp())
                 .quantity(request.getQuantity())

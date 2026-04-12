@@ -75,23 +75,19 @@ public class JobService {
 
         try {
             log.info("Starting job generation for cabinet|summary={}", summarizeRequest(cabinetRequest));
-            // cięcie płyt
             jobList.addAll(generateCuttingJobs(boardSet, componentSet, cuttingSettings));
-            // frezowanie wpustów pod HDF
             jobList.addAll(generateGrooveMillingJobs(cabinetRequest));
-            // frezy pod zawiasy
             jobList.addAll(generateHingeMillingJobs(componentSet));
-            // oklejanie krawędzi
             jobList.addAll(generateVeneerJobs(boardSet));
 
-            // konwersja do setu i sumowanie ilości (z zachowaniem kolejności dzięki TreeSet)
             Set<JobDto> jobSet = sumDuplicatesAndCastToSet(jobList);
-            // dodanie cen do pracy
             assignPriceInfoToJobs(jobSet, priceCatalogFacade);
             log.info("Generated {} jobs.", jobSet.size());
             return jobSet;
-        } catch (Exception e) {
-            throw handleException("Failed to generate jobs.", e);
+        } catch (JobServiceException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw handleUnexpectedGenerationFailure(cabinetRequest, e);
         }
     }
 
@@ -119,6 +115,14 @@ public class JobService {
     List<JobDto> generateGrooveMillingJobs(CabinetRequest cabinetRequest) {
         List<JobDto> jobs = new ArrayList<>();
         if (cabinetRequest.isHangingOnRail() || cabinetRequest.isBackInGroove()) {
+            if (cabinetRequest.getCabinetType() == null) {
+                throw new JobServiceException(
+                        "ex.job.groove.cabinet.type.required",
+                        "Cabinet type is required to generate groove milling jobs for cabinet: "
+                                + summarizeRequest(cabinetRequest)
+                );
+            }
+
             CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType()
                     .createCalculator(cabinetRequest.getDimensionSettings() != null
                             ? cabinetRequest.getDimensionSettings()
@@ -168,7 +172,6 @@ public class JobService {
     private List<JobDto> generateVeneerJobs(Set<BoardDto> boardSet) {
         List<JobDto> jobs = new ArrayList<>();
 
-        // Sum total veneer length across all boards (in mm)
         long totalVeneerLengthMm = boardSet.stream()
                 .mapToLong(b -> (long) b.getQuantity() * ((long) b.getVeneerX() * b.getSideX()
                         + (long) b.getVeneerY() * b.getSideY()))
@@ -194,8 +197,7 @@ public class JobService {
             CuttingSettings cuttingSettings) {
         CuttingCalculationResult result = optimalCuttingCalculator.calculate(boardSet, cuttingSettings);
         componentSet.addAll(result.wasteComponents());
-        List<CuttingDto> cuttings = result.cuttingJobs();
-        return new ArrayList<>(cuttings);
+        return new ArrayList<>(result.cuttingJobs());
     }
 
     /**
@@ -210,31 +212,33 @@ public class JobService {
      * is a TreeSet to preserve ordering.
      */
     public Set<JobDto> sumDuplicates(Set<JobDto> newJobs, Set<JobDto> existingJobs) {
+        Objects.requireNonNull(newJobs, "newJobs cannot be null");
+        Objects.requireNonNull(existingJobs, "existingJobs cannot be null");
+
         List<JobDto> all = new ArrayList<>(existingJobs.size() + newJobs.size());
         all.addAll(existingJobs);
         all.addAll(newJobs);
-        Set<JobDto> merged = mergeDuplicates(all); // TreeSet
+        Set<JobDto> merged = mergeDuplicates(all);
         existingJobs.clear();
         existingJobs.addAll(merged);
         return existingJobs;
     }
 
-    // O(n) agregacja ilości + finalne uporządkowanie przez TreeSet (O(n log n))
     private Set<JobDto> mergeDuplicates(Collection<JobDto> jobs) {
         Map<JobDto, JobDto> map = new HashMap<>();
-        for (JobDto j : jobs) {
-            if (j == null) {
+        for (JobDto job : jobs) {
+            if (job == null) {
                 log.warn("Skipping null job in mergeDuplicates");
                 continue;
             }
-            JobDto acc = map.get(j);
+            JobDto acc = map.get(job);
             if (acc == null) {
-                map.put(j, j.copy());
+                map.put(job, job.copy());
             } else {
-                acc.setQuantity(acc.getQuantity() + j.getQuantity());
+                acc.setQuantity(acc.getQuantity() + job.getQuantity());
             }
         }
-        return new TreeSet<>(map.values()); // zachowuje pożądany porządek (compareTo w JobDto)
+        return new TreeSet<>(map.values());
     }
 
     /**
@@ -248,39 +252,55 @@ public class JobService {
             return;
         }
 
-        // Cache to avoid repeated lookups - stores PriceEntryDto (never null, use empty())
         Map<JobPriceKey, PriceEntryDto> cache = new HashMap<>(Math.max(16, jobSet.size()));
 
         for (JobDto jobDto : jobSet) {
-            try {
-                JobPriceKey priceKey = JobPriceKey.from(jobDto);
-                PriceEntryDto priceEntry = cache.computeIfAbsent(
-                        priceKey, k -> priceCatalogFacade.getPrice(k).orElse(PriceEntryDto.empty())
+            JobPriceKey priceKey = createPriceKey(jobDto);
+            PriceEntryDto priceEntry = resolvePriceEntry(priceCatalogFacade, cache, priceKey, jobDto);
+
+            jobDto.setPriceEntry(priceEntry);
+            jobDto.setTotalPrice(BigDecimal.ZERO);
+
+            if (priceEntry.hasPrice()) {
+                jobDto.setTotalPrice(
+                        priceEntry.getPrice()
+                                .multiply(BigDecimal.valueOf(jobDto.getQuantity()))
+                                .setScale(2, RoundingMode.HALF_UP)
                 );
-
-                jobDto.setPriceEntry(priceEntry);
-
-                if (priceEntry.hasPrice()) {
-                    jobDto.setTotalPrice(
-                            priceEntry.getPrice()
-                                    .multiply(BigDecimal.valueOf(jobDto.getQuantity()))
-                                    .setScale(2, RoundingMode.HALF_UP)
-                    );
-                }
-            } catch (Exception e) {
-                log.warn("Błąd przypisywania ceny do pracy '{}': {}", jobDto.getType(), e.getMessage());
-                // Ensure priceEntry is never null for frontend compatibility
-                if (jobDto.getPriceEntry() == null) {
-                    jobDto.setPriceEntry(PriceEntryDto.empty());
-                }
             }
         }
         log.debug("Assigned prices to jobs.");
     }
 
-    private JobServiceException handleException(String message, Exception e) {
-        log.error("{}: {}", message, e.getMessage(), e);
-        return new JobServiceException("ex.validation.failed", message, e);
+    private JobPriceKey createPriceKey(JobDto jobDto) {
+        try {
+            return JobPriceKey.from(jobDto);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new JobServiceException(
+                    "ex.job.price.invalid.key",
+                    "Cannot build job price key for job: " + summarizeJob(jobDto),
+                    e
+            );
+        }
+    }
+
+    private PriceEntryDto resolvePriceEntry(PriceCatalogFacade priceCatalogFacade, Map<JobPriceKey, PriceEntryDto> cache,
+            JobPriceKey priceKey, JobDto jobDto) {
+        try {
+            return cache.computeIfAbsent(priceKey, key -> priceCatalogFacade.getPrice(key).orElse(PriceEntryDto.empty()));
+        } catch (RuntimeException e) {
+            throw new JobServiceException(
+                    "ex.job.price.lookup.failed",
+                    "Failed to resolve price for job: " + summarizeJob(jobDto),
+                    e
+            );
+        }
+    }
+
+    private JobServiceException handleUnexpectedGenerationFailure(CabinetRequest cabinetRequest, RuntimeException e) {
+        String logMessage = "Failed to generate jobs for cabinet: " + summarizeRequest(cabinetRequest);
+        log.error(logMessage, e);
+        return new JobServiceException("ex.job.generation.failed", logMessage, e);
     }
 
     private String summarizeRequest(CabinetRequest cabinetRequest) {
@@ -293,6 +313,12 @@ public class JobService {
                 + ", shelves=" + cabinetRequest.getShelfQuantity()
                 + ", segments=" + segmentCount
                 + ", frontType=" + cabinetRequest.getFrontType();
+    }
+
+    private String summarizeJob(JobDto jobDto) {
+        return "category=" + jobDto.getCategory()
+                + ", type=" + jobDto.getType()
+                + ", quantity=" + jobDto.getQuantity();
     }
 
     /**
