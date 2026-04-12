@@ -5,6 +5,33 @@
   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
 
-  <includeAll path="database/changelog"/>
+  <include file="database/changelog/01-create-translation.sql"/>
+  <include file="database/changelog/02-create-price-entry.sql"/>
+  <include file="database/changelog/03-create-user.sql"/>
+  <include file="database/changelog/04-create-material.sql"/>
+  <include file="database/changelog/05-create-component.sql"/>
+  <include file="database/changelog/06-create-job.sql"/>
+  <include file="database/changelog/07-create-user-price-override.sql"/>
+  <include file="database/changelog/08-create-config-tables.sql"/>
+  <include file="database/changelog/09-insert-data.sql"/>
+  <include file="database/changelog/10-insert-translations.sql"/>
+  <include file="database/changelog/11-add-hdf-white-variant.sql"/>
+  <include file="database/changelog/12-create-kitchen-project.sql"/>
+  <include file="database/changelog/13-insert-error-translations.sql"/>
+  <include file="database/changelog/14-add-price-entry-description.sql"/>
+  <include file="database/changelog/15-add-validation-error-codes.sql"/>
+  <include file="database/changelog/16-project-settings-upper-cabinets.sql"/>
+  <include file="database/changelog/17-user-settings.sql"/>
+  <include file="database/changelog/18-corner-mechanisms.sql"/>
+  <include file="database/changelog/19-veneer-edging.sql"/>
+  <include file="database/changelog/20-drainer-system.sql"/>
+  <include file="database/changelog/21-waste-grain-settings.sql"/>
+  <include file="database/changelog/22-dictionary-translations.sql"/>
+  <include file="database/changelog/23-pricing-extensions.sql"/>
+  <include file="database/changelog/24-client-company-fields.sql"/>
+  <include file="database/changelog/25-board-name-translations.sql"/>
+  <include file="database/changelog/26-company-logo.sql"/>
+  <include file="database/changelog/27-material-defaults.sql"/>
+  <include file="database/changelog/28-board-domain-error-codes.sql"/>
 
 </databaseChangeLog>

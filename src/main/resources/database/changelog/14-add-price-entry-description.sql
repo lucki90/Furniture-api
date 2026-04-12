@@ -13,4 +13,4 @@ ALTER TABLE price_entry
 -- Indeks dla wyszukiwania po nazwie
 CREATE INDEX idx_price_entry_name ON price_entry (name);
 
-COMMIT;
+

@@ -23,16 +23,16 @@ VALUES ('ex.validation.board.side.x.positive', 'PL', 'Wymiar X płyty musi być 
        ('ex.validation.board.veneer.y.range', 'PL', 'Liczba oklein Y musi być w zakresie 0–{{maxVeneer}}'),
        ('ex.validation.board.veneer.y.range', 'EN', 'veneerY must be between 0 and {{maxVeneer}}'),
        ('ex.validation.board.dimensions.positive', 'PL', 'Wymiary płyty muszą być dodatnie'),
-       ('ex.validation.board.dimensions.positive', 'EN', 'Board dimensions must be positive')
-ON CONFLICT (translation_key, lang) DO NOTHING;
+       ('ex.validation.board.dimensions.positive', 'EN',
+        'Board dimensions must be positive') ON CONFLICT (translation_key, lang) DO NOTHING;
 
 -- 2. Walidacja klucza cenowego płyty (BoardPriceKey)
 INSERT INTO translation (translation_key, lang, value)
 VALUES ('ex.validation.board.price.key.material.blank', 'PL', 'Materiał płyty nie może być pusty'),
        ('ex.validation.board.price.key.material.blank', 'EN', 'Board material cannot be blank'),
        ('ex.validation.board.price.key.thickness.positive', 'PL', 'Grubość w kluczu cenowym musi być dodatnia'),
-       ('ex.validation.board.price.key.thickness.positive', 'EN', 'Board price key thickness must be positive')
-ON CONFLICT (translation_key, lang) DO NOTHING;
+       ('ex.validation.board.price.key.thickness.positive', 'EN',
+        'Board price key thickness must be positive') ON CONFLICT (translation_key, lang) DO NOTHING;
 
 -- 3. Wymagane obiekty żądań (DrawerFrontAndBoardsStrategyChooser, SegmentedFrontCalcStrategy,
 --    AbstractCabinetTypeCalcFormula, FrontCalcInterface, AbstractFrontCalcStrategy)
@@ -40,8 +40,8 @@ INSERT INTO translation (translation_key, lang, value)
 VALUES ('ex.drawer.request.required', 'PL', 'Konfiguracja szuflady jest wymagana'),
        ('ex.drawer.request.required', 'EN', 'Drawer request is required'),
        ('ex.material.frontMaterial.required', 'PL', 'Materiał frontu jest wymagany'),
-       ('ex.material.frontMaterial.required', 'EN', 'Front material is required')
-ON CONFLICT (translation_key, lang) DO NOTHING;
+       ('ex.material.frontMaterial.required', 'EN',
+        'Front material is required') ON CONFLICT (translation_key, lang) DO NOTHING;
 
 -- 4. Błędy obliczeń szuflad (AbstractDrawerCalc)
 INSERT INTO translation (translation_key, lang, value)
@@ -60,8 +60,8 @@ VALUES ('ex.validation.drawer.slide.length.map.empty', 'PL', 'Mapa długości pr
        ('ex.calculation.drawer.back.height.too.small', 'EN',
         'Not enough space for drawer back (minimum {{minimumHeight}} mm, was {{actualHeight}} mm)'),
        ('ex.calculation.drawer.value.not.found', 'PL', 'Nie znaleziono wartości dla klucza {{requestedKey}}'),
-       ('ex.calculation.drawer.value.not.found', 'EN', 'No value found for key {{requestedKey}}')
-ON CONFLICT (translation_key, lang) DO NOTHING;
+       ('ex.calculation.drawer.value.not.found', 'EN',
+        'No value found for key {{requestedKey}}') ON CONFLICT (translation_key, lang) DO NOTHING;
 
-COMMIT;
+
 

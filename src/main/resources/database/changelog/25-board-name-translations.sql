@@ -43,4 +43,4 @@ VALUES ('MATERIAL.MDF_LAMINATED', 'PL', 'MDF laminowany'),
        ('MATERIAL.ACRYLIC', 'PL', 'Akryl'),
        ('MATERIAL.ACRYLIC', 'EN', 'Acrylic') ON CONFLICT (translation_key, lang) DO NOTHING;
 
-COMMIT;
+

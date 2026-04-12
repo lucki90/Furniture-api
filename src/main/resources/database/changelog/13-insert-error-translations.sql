@@ -116,4 +116,4 @@ VALUES ('ex.cabinet.exceeds.wall.width', 'PL', 'Szafka przekracza szerokość ś
        ('ex.user.role.invalid', 'PL', 'Rola uzytkownika jest nieprawidlowa'),
        ('ex.user.role.invalid', 'EN', 'User role is invalid');
 
-COMMIT;
+

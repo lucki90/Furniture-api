@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:8
 
 -- ============================================
@@ -90,4 +90,4 @@ CREATE TABLE sheet_config
 
 CREATE INDEX idx_sheet_config_key ON sheet_config (config_key);
 
-COMMIT;
+

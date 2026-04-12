@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:3
 
 -- ============================================
@@ -36,4 +36,4 @@ VALUES (2, 'admin@furniture.local',
 -- Bez tego nowo rejestrowani użytkownicy dostaną id=1 (konflikt z istniejącymi)
 SELECT setval('app_user_id_seq', (SELECT MAX(id) FROM app_user));
 
-COMMIT;
+

@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:7
 
 -- ============================================
@@ -23,4 +23,4 @@ CREATE INDEX idx_user_price_override_user ON user_price_override (user_id);
 CREATE INDEX idx_user_price_override_price ON user_price_override (price_entry_id);
 CREATE INDEX idx_user_price_override_active ON user_price_override (is_active);
 
-COMMIT;
+

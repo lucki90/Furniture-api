@@ -161,4 +161,4 @@ VALUES ('ex.layout.wall.required', 'PL', 'Ściana układu jest wymagana'),
        ('ex.project.upperFillerHeight.max', 'PL', 'Wysokość blendy górnej może wynosić maksymalnie {{max}} mm'),
        ('ex.project.upperFillerHeight.max', 'EN', 'Upper filler height must be at most {{max}} mm');
 
-COMMIT;
+

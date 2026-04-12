@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:5
 
 -- ============================================
@@ -42,4 +42,4 @@ CREATE INDEX idx_component_variant_lookup ON component_variant (component_id, mo
 CREATE INDEX idx_component_variant_price ON component_variant (price_entry_id);
 CREATE INDEX idx_component_variant_active ON component_variant (is_active);
 
-COMMIT;
+

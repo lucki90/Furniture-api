@@ -98,8 +98,6 @@
 
   <!-- Hibernate -->
   <logger name="org.hibernate" level="WARN"/>
-  <logger name="org.hibernate.SQL" level="DEBUG"/>
-  <logger name="org.hibernate.type.descriptor.sql" level="TRACE"/>
 
   <!-- Liquibase -->
   <logger name="liquibase" level="INFO"/>

@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:2
 
 -- ============================================
@@ -33,4 +33,4 @@ CREATE TABLE price_history
 CREATE INDEX idx_price_history_entry ON price_history (price_entry_id);
 CREATE INDEX idx_price_history_date ON price_history (recorded_at);
 
-COMMIT;
+

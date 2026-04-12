@@ -32,4 +32,4 @@ INSERT INTO translation (translation_key, lang, value)
 VALUES ('BOARD_VARIANT.HDF_3_WHITE', 'PL', 'Płyta HDF 3mm biała'),
        ('BOARD_VARIANT.HDF_3_WHITE', 'EN', 'HDF Board 3mm white');
 
-COMMIT;
+

@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:10
 
 -- ============================================
@@ -418,4 +418,4 @@ VALUES ('ex.invalid.shelf.quantity', 'PL', 'Nieprawidłowa liczba półek'),
        ('ex.width.too.large', 'PL', 'Szerokość jest za duża. Wprowadź mniejszą wartość.'),
        ('ex.width.too.large', 'EN', 'Width is too large. Enter a smaller value.');
 
-COMMIT;
+

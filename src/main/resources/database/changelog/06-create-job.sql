@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:6
 
 -- ============================================
@@ -46,4 +46,4 @@ CREATE INDEX idx_job_variant_material ON job_variant (material_id);
 CREATE INDEX idx_job_variant_price ON job_variant (price_entry_id);
 CREATE INDEX idx_job_variant_active ON job_variant (is_active);
 
-COMMIT;
+

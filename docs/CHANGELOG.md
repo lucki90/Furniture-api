@@ -144,3 +144,9 @@
 - `KitchenProjectResponse` rozszerzono o szczegó³y i koszty elementów dodatkowych, aby wynik single-wall nie by³ ubo¿szy od multi-wall.
 - Niedozwolona zmiana statusu projektu ma teraz dedykowany kod `ex.project.status.transition.invalid` wraz z t³umaczeniami `PL/EN`.
 - `ProjectPricingService` i `UserSettingsService` rozszerzono o jawne overloady z `userId`, ¿eby ograniczyæ ukryty kontekst u¿ytkownika w warstwie domenowej.
+
+### Resource configuration cleanup
+- Ujednolicono konfiguracjê logowania Hibernate: pplication.properties steruje loggerem org.hibernate.type.descriptor.sql, a logback-spring.xml nie nadpisuje ju¿ poziomów SQL/bind globalnie.
+- G³ówny changelog Liquibase przeszed³ z includeAll na jawne include, aby ustabilizowaæ kolejnoœæ migracji.
+- Usuniêto rêczne COMMIT; z changelogów SQL, ¿eby pozostawiæ kontrolê transakcji po stronie Liquibase.
+- Uporz¹dkowano komentarze w changelogach, m.in. przy seedzie HDF 3mm WHITE i migracji pricingowej projektu.

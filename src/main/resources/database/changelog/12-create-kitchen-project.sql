@@ -122,4 +122,4 @@ VALUES ('WALL_TYPE.MAIN', 'PL', 'Ściana główna'),
        ('WALL_TYPE.ISLAND', 'PL', 'Wyspa kuchenna'),
        ('WALL_TYPE.ISLAND', 'EN', 'Kitchen island');
 
-COMMIT;
+

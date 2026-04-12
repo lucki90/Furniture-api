@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:4
 
 -- ============================================
@@ -67,4 +67,4 @@ CREATE INDEX idx_board_variant_active ON board_variant (is_active);
 -- Okleina (VENEER) przeniesiona do component_variant (05-create-component.sql)
 -- Model codes: WHITE_18, BLACK_18, RED_18, WHITE_16, BLACK_16, RED_16
 
-COMMIT;
+

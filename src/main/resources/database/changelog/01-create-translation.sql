@@ -19,4 +19,4 @@ CREATE TABLE translation
 CREATE INDEX idx_translation_key ON translation (translation_key);
 CREATE INDEX idx_translation_lang ON translation (lang);
 
-COMMIT;
+

@@ -1,4 +1,4 @@
---liquibase formatted sql
+﻿--liquibase formatted sql
 --changeset furniture:26
 
 -- ============================================
@@ -12,4 +12,4 @@ ALTER TABLE user_settings
     ADD COLUMN company_logo BYTEA DEFAULT NULL,
     ADD COLUMN company_logo_content_type VARCHAR(50) DEFAULT NULL;
 
-COMMIT;
+
