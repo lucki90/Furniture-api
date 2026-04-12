@@ -49,6 +49,7 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
     private List<BoardDto> addDefinedHeightsDrawers(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList,
             int frontWidth, Optional<PriceEntryDto> frontPrice) {
         List<BoardDto> fronts = new ArrayList<>();
+        validateDefinedDrawerHeights(cabinetRequest);
 
         cabinetRequest.getDrawerRequest().getDrawerFrontDetails()
                 .forEach(height -> fronts.add(
@@ -85,6 +86,20 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
         return cabinetRequest.getDrawerRequest() != null
                 && cabinetRequest.getDrawerRequest().getDrawerFrontDetails() != null
                 && !cabinetRequest.getDrawerRequest().getDrawerFrontDetails().isEmpty();
+    }
+
+    private void validateDefinedDrawerHeights(CabinetRequest cabinetRequest) {
+        int drawerQuantity = cabinetRequest.getDrawerRequest().getDrawerQuantity();
+        int definedFronts = cabinetRequest.getDrawerRequest().getDrawerFrontDetails().size();
+
+        if (drawerQuantity != definedFronts) {
+            throw new BoardServiceException(
+                    "ex.validation.failed",
+                    String.format(
+                            "Drawer front details count must match drawer quantity (quantity=%d, details=%d)",
+                            drawerQuantity,
+                            definedFronts));
+        }
     }
 
     /**

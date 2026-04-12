@@ -16,29 +16,12 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcInterface;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 
 /**
- * Calculator for the shallow lower drawer (szuflada niska) in a BASE_OVEN cabinet.
- *
- * <p>When {@code ovenLowerSectionType == LOW_DRAWER}, adds:</p>
- * <ul>
- *   <li>Internal drawer boards via the configured drawer system ({@link AbstractDrawerCalc#calcBoardsForSingleDrawer}):
- *       <ul>
- *         <li>Antaro/Tandembox: BASE_DRAWER_NAME (dno 16mm), BACK_DRAWER_NAME (tył 16mm)</li>
- *         <li>Sevroll Ball Slide: additionally FRONT_SUPPORTER_DRAWER_NAME and SIDE_DRAWER_NAME (×2, 18mm)</li>
- *       </ul>
- *   </li>
- *   <li><b>OVEN_TRAY_FRONT</b> — front szuflady szybowej (front board, front material),
- *       obliczany przez {@link FrontCalcInterface#addFrontToList} — poprawnie obsługuje lakierowany/okleinowany:
- *       veneerX=veneerY=2 (okleinowany) lub 0 (lakierowany), veneerColor=null gdy lakierowany.</li>
- *   <li>Slide component (prowadnica) matching the selected drawer system and depth.</li>
- * </ul>
- *
- * <p>Board dimensions and thicknesses are determined by the drawer system strategy,
- * ensuring they match the same drawer system used for regular drawers
- * (correct offsets and thicknesses per system: 16mm Antaro, 18mm Sevroll etc.).</p>
+ * Calculator for the shallow lower drawer in a BASE_OVEN cabinet.
  */
 @Slf4j
 @Component
@@ -49,57 +32,47 @@ public class OvenTrayCalculator implements StructurePartCalculator {
 
     @Override
     public void calculate(BoardCalculationContext context) {
-        CabinetRequest req = context.cabinetRequest();
+        CabinetRequest request = context.cabinetRequest();
 
-        if (req.getOvenLowerSectionType() != OvenLowerSectionTypeEnum.LOW_DRAWER) {
+        if (request.getOvenLowerSectionType() != OvenLowerSectionTypeEnum.LOW_DRAWER) {
             return;
         }
 
-        // Must be OvenCabinetCalcFormula
         if (!(context.boardCalculator() instanceof OvenCabinetCalcFormula ovenFormula)) {
             return;
         }
 
         CabinetTypeCalcFormulaInterface formula = context.boardCalculator();
+        int frontWidth = formula.singleFrontWidth(request, 2);
+        int frontHeight = ovenFormula.frontHeight(request, 2);
 
-        // Determine front dimensions
-        int frontW = formula.singleFrontWidth(req, 2);
-        int frontH = ovenFormula.frontHeight(req, 2);
-
-        // Internal boards + slide component via drawer system strategy
-        DrawerRequest drawerRequest = req.getDrawerRequest();
-        if (drawerRequest != null && drawerRequest.getDrawerModel() != null) {
-            try {
-                DrawerCalcInterface calc = drawerCalcFactory.createCalculator(drawerRequest.getDrawerModel());
-                if (calc instanceof AbstractDrawerCalc drawerCalc) {
-                    // Internal boards: correct thicknesses and offsets per system
-                    drawerCalc.calcBoardsForSingleDrawer(context, frontH);
-
-                    // Slide component (prowadnica) based on internal depth
-                    int internalDepth = formula.internalDepth(req);
-                    int slideLength = drawerCalc.drawerSlideLength(internalDepth);
-                    drawerCalc.addComponent(context, slideLength);
-                    log.debug("OvenTrayCalculator: dodano szufladę niską {} frontH={}mm prowadnica={}mm",
-                            drawerRequest.getDrawerModel(), frontH, slideLength);
-                } else {
-                    log.warn(
-                            "OvenTrayCalculator: kalkulator szuflady nie jest AbstractDrawerCalc — pomijam płyty i prowadnicę");
-                }
-            } catch (Exception e) {
-                log.warn("OvenTrayCalculator: błąd kalkulacji szuflady niskiej: {}", e.getMessage());
-            }
-        } else {
-            log.debug("OvenTrayCalculator: brak drawerModel — pomijam płyty i prowadnicę szuflady");
+        DrawerRequest drawerRequest = request.getDrawerRequest();
+        if (drawerRequest == null || drawerRequest.getDrawerModel() == null) {
+            throw new BoardServiceException(
+                    "ex.validation.failed",
+                    "DrawerRequest with drawerModel is required for BASE_OVEN LOW_DRAWER calculation");
         }
 
-        // OVEN_TRAY_FRONT — front szuflady szybowej.
-        // Używamy FrontCalcInterface.addFrontToList() — analogicznie jak DrawerXFrontsStrategy —
-        // aby poprawnie obsłużyć: lakierowany (varnished=true → veneer=0, veneerColor=null),
-        // okleinowany (veneerX=veneerY=2), grubość i kolor materiału frontowego.
-        if (frontH > 0 && frontW > 0) {
+        DrawerCalcInterface drawerCalcInterface = drawerCalcFactory.createCalculator(drawerRequest.getDrawerModel());
+        if (!(drawerCalcInterface instanceof AbstractDrawerCalc drawerCalc)) {
+            throw new BoardServiceException(
+                    "ex.calculation.drawer.unsupported",
+                    "Drawer calculator must extend AbstractDrawerCalc for BASE_OVEN LOW_DRAWER: "
+                            + drawerRequest.getDrawerModel());
+        }
+
+        drawerCalc.calcBoardsForSingleDrawer(context, frontHeight);
+
+        int internalDepth = formula.internalDepth(request);
+        int slideLength = drawerCalc.drawerSlideLength(internalDepth);
+        drawerCalc.addComponent(context, slideLength);
+        log.debug("OvenTrayCalculator: added low drawer {} frontH={}mm slide={}mm",
+                drawerRequest.getDrawerModel(), frontHeight, slideLength);
+
+        if (frontHeight > 0 && frontWidth > 0) {
             List<BoardDto> tempList = new ArrayList<>();
-            FrontCalcInterface frontCalc = ctx -> List.of(); // stub — potrzebujemy tylko addFrontToList()
-            frontCalc.addFrontToList(OVEN_TRAY_FRONT, req, tempList, frontH, frontW, null);
+            FrontCalcInterface frontCalc = ctx -> List.of();
+            frontCalc.addFrontToList(OVEN_TRAY_FRONT, request, tempList, frontHeight, frontWidth, null);
             context.addAllBoards(tempList);
         }
     }

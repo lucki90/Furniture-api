@@ -16,22 +16,14 @@ import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
 /**
- * Service responsible for assigning price information to boards. Handles price lookups from the catalog and calculates
- * total prices based on board dimensions.
+ * Service responsible for assigning price information to boards.
  */
 @Slf4j
 @Service
 public class BoardPricingService {
 
-    private static final BigDecimal MILLION = BigDecimal.valueOf(1_000_000); // mm^2 -> m^2
+    private static final BigDecimal MILLION = BigDecimal.valueOf(1_000_000);
 
-    /**
-     * Assigns price information to all boards in the set. Uses caching to optimize repeated price lookups for identical
-     * board types.
-     *
-     * @param boardSet           the set of boards to price
-     * @param priceCatalogFacade the facade for price lookups
-     */
     public void assignPrices(Set<BoardDto> boardSet, PriceCatalogFacade priceCatalogFacade) {
         Objects.requireNonNull(boardSet, "boardSet cannot be null");
         Objects.requireNonNull(priceCatalogFacade, "priceCatalogFacade cannot be null");
@@ -41,41 +33,34 @@ public class BoardPricingService {
         }
 
         Map<BoardPriceKey, PriceEntryDto> cache = new HashMap<>(Math.max(16, boardSet.size()));
-
         for (BoardDto board : boardSet) {
             assignPriceToBoard(board, priceCatalogFacade, cache);
         }
 
-        log.debug("Przypisano ceny do {} płyt. Unikalnych kluczy cenowych: {}.", boardSet.size(), cache.size());
+        log.debug("Assigned prices to {} boards. Unique price keys: {}.", boardSet.size(), cache.size());
     }
 
-    private void assignPriceToBoard(BoardDto board, PriceCatalogFacade priceCatalogFacade,
+    private void assignPriceToBoard(
+            BoardDto board,
+            PriceCatalogFacade priceCatalogFacade,
             Map<BoardPriceKey, PriceEntryDto> cache) {
         try {
             BoardPriceKey priceKey = BoardPriceKey.from(board);
 
             PriceEntryDto priceEntry = cache.computeIfAbsent(
-                    priceKey, key -> priceCatalogFacade.getPrice(key).orElse(PriceEntryDto.empty())
-            );
+                    priceKey,
+                    key -> priceCatalogFacade.getPrice(key).orElse(PriceEntryDto.empty()));
 
             board.setPriceEntry(priceEntry);
 
             if (priceEntry.hasPrice()) {
-                BigDecimal totalPrice = calculateTotalPrice(board, priceEntry);
-                board.setTotalPrice(totalPrice);
+                board.setTotalPrice(calculateTotalPrice(board, priceEntry));
             }
         } catch (IllegalArgumentException | NoSuchElementException ex) {
-            // Expected exceptions when price key cannot be created or price not found
-            log.warn("Nie udało się przypisać ceny do płyty '{}': {}", board.getBoardName(), ex.getMessage());
+            log.warn("Failed to assign price to board '{}': {}", board.getBoardName(), ex.getMessage());
             ensurePriceEntryNotNull(board);
         } catch (NullPointerException ex) {
-            // Missing required data in board
-            log.warn("Brakujące dane w płycie '{}': {}", board.getBoardName(), ex.getMessage());
-            ensurePriceEntryNotNull(board);
-        } catch (RuntimeException ex) {
-            // Unexpected error - log with full stack trace but don't fail the whole operation
-            log.error("Nieoczekiwany błąd przy przypisywaniu ceny do płyty '{}': {}",
-                    board.getBoardName(), ex.getMessage(), ex);
+            log.warn("Missing board pricing data for '{}': {}", board.getBoardName(), ex.getMessage());
             ensurePriceEntryNotNull(board);
         }
     }

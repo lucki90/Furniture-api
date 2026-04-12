@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 /**
  * Unit tests for BoardMergeService — mergowanie i sumowanie duplikatów płyt.
@@ -36,6 +37,13 @@ class BoardMergeServiceTest {
                 .sideX(sideX)
                 .sideY(sideY)
                 .quantity(qty)
+                .build();
+    }
+
+    private PriceEntryDto priceEntry(String name) {
+        return PriceEntryDto.builder()
+                .id(1L)
+                .name(name)
                 .build();
     }
 
@@ -78,6 +86,25 @@ class BoardMergeServiceTest {
             Set<BoardDto> result = service.mergeToSet(List.of(b1, b2));
             assertThat(result).hasSize(1);
             assertThat(result.iterator().next().getQuantity()).isEqualTo(5);
+        }
+
+        @Test
+        @DisplayName("Plyty rozniace sie tylko metadanymi pricingu nadal sa traktowane jako duplikaty")
+        void boardsDifferingOnlyByPricingMetadata_shouldStillMerge() {
+            BoardDto first = board("CHIPBOARD", 500, 700, 3);
+            first.setTranslationKey("board.first");
+            first.setPriceEntry(priceEntry("Price A"));
+
+            BoardDto second = board("CHIPBOARD", 500, 700, 2);
+            second.setTranslationKey("board.second");
+            second.setPriceEntry(priceEntry("Price B"));
+
+            Set<BoardDto> result = service.mergeToSet(List.of(first, second));
+
+            assertThat(result)
+                    .singleElement()
+                    .extracting(BoardDto::getQuantity, BoardDto::getTranslationKey, board -> board.getPriceEntry().getName())
+                    .containsExactly(5, "board.first", "Price A");
         }
 
         @Test

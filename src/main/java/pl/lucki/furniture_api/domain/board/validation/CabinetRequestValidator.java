@@ -139,7 +139,23 @@ public class CabinetRequestValidator {
             errors.add(String.format("Drawer quantity cannot exceed %d (was %d)", MAX_DRAWER_QUANTITY, drawerQuantity));
         }
 
+        validateDrawerFrontDetailCount(drawerRequest, errors);
         validateDrawerFrontDetails(drawerRequest.getDrawerFrontDetails(), errors);
+    }
+
+    private void validateDrawerFrontDetailCount(DrawerRequest drawerRequest, List<String> errors) {
+        List<DrawerFrontDetail> frontDetails = drawerRequest.getDrawerFrontDetails();
+        if (frontDetails == null || frontDetails.isEmpty()) {
+            return;
+        }
+
+        int drawerQuantity = drawerRequest.getDrawerQuantity();
+        if (drawerQuantity != frontDetails.size()) {
+            errors.add(String.format(
+                    "Drawer front details count must match drawer quantity (quantity=%d, details=%d)",
+                    drawerQuantity,
+                    frontDetails.size()));
+        }
     }
 
     private void validateDrawerFrontDetails(List<DrawerFrontDetail> frontDetails, List<String> errors) {

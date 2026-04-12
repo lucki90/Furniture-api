@@ -1,6 +1,8 @@
 package pl.lucki.furniture_api.domain.board.pricing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -161,6 +164,22 @@ class BoardPricingServiceTest {
 
             assertThat(b.getPriceEntry()).isNotNull();
             assertThat(b.getPriceEntry().hasPrice()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Nieprawidlowe wymiary plyty nie sa maskowane jako brak ceny")
+        void invalidBoardDimensions_shouldThrowBoardServiceException() {
+            BoardDto board = board("CHIPBOARD", "WHITE", 0, 700, 1);
+            Set<BoardDto> boards = new TreeSet<>(Set.of(board));
+
+            when(priceCatalogFacade.getPrice((BoardPriceKey) any()))
+                    .thenReturn(Optional.of(priceEntry(80.0)));
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> service.assignPrices(boards, priceCatalogFacade));
+
+            assertEquals("ex.validation.board.dimensions.positive", exception.getCode());
+            assertEquals("Board dimensions must be positive: sideX=0, sideY=700", exception.getLogMessage());
         }
 
         @Test

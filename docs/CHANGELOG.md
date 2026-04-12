@@ -2,6 +2,13 @@
 
 ## 2026-04-12
 
+### Board domain hardening
+- Ujednolicono `equals/hashCode` i `compareTo` w `BoardDto`, dzieki czemu merge plyt nie gubi juz wpisow rozniacych sie tylko metadanymi pricingu.
+- Dodano walidacje zgodnosci `drawerFrontDetails` z `drawerQuantity` w `CabinetRequestValidator` oraz defensywnie w `DrawerXFrontsStrategy`.
+- `OvenTrayCalculator` przestal zwracac czesciowe wyniki dla `LOW_DRAWER`: brak `drawerModel` albo blad kalkulatora szuflady konczy sie teraz jawnym wyjatkiem.
+- `BoardPricingService` przestal maskowac nieoczekiwane bledy runtime jako brak ceny, wiec nieprawidlowe wymiary i podobne regresje sa widoczne od razu.
+- Dodano testy regresyjne dla merge, walidacji szuflad, pricingu plyt oraz `OvenTrayCalculator`.
+
 ### Components CSV import
 - Dodano endpointy CSV dla komponentow po stronie usera (`/prices/components/template`, `/prices/components/import`) oraz admina (`/admin/materials/components/template`, `/admin/materials/components/import`).
 - Import userowy dziala w trybie update-only, a import adminowy potrafi tworzyc brakujace warianty komponentow wraz z wpisami cenowymi.

@@ -344,6 +344,26 @@ class CabinetRequestValidatorTest {
             assertEquals("Validation failed: Drawer quantity cannot exceed 10 (was 11)", exception.getLogMessage());
         }
 
+        @Test
+        @DisplayName("Should fail when drawerFrontDetails count does not match drawerQuantity")
+        void shouldFailWhenDrawerFrontDetailsCountDoesNotMatchQuantity() {
+            CabinetRequest req = validRequest();
+            req.setDrawerRequest(DrawerRequest.builder()
+                    .drawerQuantity(3)
+                    .drawerFrontDetails(List.of(
+                            DrawerFrontDetail.builder().height(120).build(),
+                            DrawerFrontDetail.builder().height(140).build()))
+                    .build());
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals(
+                    "Validation failed: Drawer front details count must match drawer quantity (quantity=3, details=2)",
+                    exception.getLogMessage());
+        }
+
         @ParameterizedTest
         @CsvSource({
                 "50,  Drawer front height at index 0 must be at least 100 mm (was 50)",

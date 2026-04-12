@@ -23,7 +23,7 @@ import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
  * </ul>
  */
 @Data
-@EqualsAndHashCode
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Builder(toBuilder = true)
 public class BoardDto implements Comparable<BoardDto> {
 
@@ -48,15 +48,25 @@ public class BoardDto implements Comparable<BoardDto> {
     @Builder.Default
     private int quantity = 0;
 
+    @EqualsAndHashCode.Include
     private int sideX;
+    @EqualsAndHashCode.Include
     private int sideY;
+    @EqualsAndHashCode.Include
     private int boardThickness;
+    @EqualsAndHashCode.Include
     private int veneerX;
+    @EqualsAndHashCode.Include
     private int veneerY;
+    @EqualsAndHashCode.Include
     private String boardName;
+    @EqualsAndHashCode.Include
     private String color;
+    @EqualsAndHashCode.Include
     private String veneerColor;
+    @EqualsAndHashCode.Include
     private String material;
+    @EqualsAndHashCode.Include
     private boolean varnished;
     private PriceEntryDto priceEntry;
     private String translationKey;
