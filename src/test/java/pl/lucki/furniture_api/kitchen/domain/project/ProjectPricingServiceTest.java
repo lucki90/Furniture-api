@@ -26,7 +26,6 @@ import pl.lucki.furniture_api.domain.document.pdf.OfferPdfService;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
-import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -44,9 +43,6 @@ class ProjectPricingServiceTest {
 
     @Mock
     private OfferPdfService offerPdfService;
-
-    @Mock
-    private CurrentUserProvider currentUserProvider;
 
     @InjectMocks
     private ProjectPricingService service;
@@ -73,7 +69,6 @@ class ProjectPricingServiceTest {
                 .defaultDiscountPct(BigDecimal.ZERO)
                 .build();
 
-        when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
         when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(1L, 1L)).thenReturn(Optional.of(project));
         when(userSettingsService.getSettingsEntity(anyLong())).thenReturn(settings);
     }
@@ -85,7 +80,7 @@ class ProjectPricingServiceTest {
         @Test
         @DisplayName("zero markup + zero discount → finalPrice = sum of net costs")
         void zeroMarkupZeroDiscount() {
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             assertThat(result.getBoardsNet()).isEqualByComparingTo("1000.00");
             assertThat(result.getComponentsNet()).isEqualByComparingTo("200.00");
@@ -101,7 +96,7 @@ class ProjectPricingServiceTest {
         void materialMarkup30Percent() {
             settings.setMarkupMaterialsPct(new BigDecimal("30"));
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             assertThat(result.getBoardsMarkupAmount()).isEqualByComparingTo("300.00");
             assertThat(result.getBoardsTotal()).isEqualByComparingTo("1300.00");
@@ -115,7 +110,7 @@ class ProjectPricingServiceTest {
             settings.setMarkupMaterialsPct(new BigDecimal("30"));
             project.setDiscountPct(new BigDecimal("10"));
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             // subtotal = 1000×1.30 + 200 + 100 = 1600
             // discount = 1600 × 10% = 160
@@ -133,7 +128,7 @@ class ProjectPricingServiceTest {
             project.setDiscountPct(new BigDecimal("10"));
             project.setManualPriceOverride(new BigDecimal("9999.00"));
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             assertThat(result.getAfterDiscount()).isEqualByComparingTo("1440.00");
             assertThat(result.getManualPriceOverride()).isEqualByComparingTo("9999.00");
@@ -145,7 +140,7 @@ class ProjectPricingServiceTest {
         void nullOverrideUsesCalculated() {
             project.setManualPriceOverride(null);
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             assertThat(result.getManualPriceOverride()).isNull();
             assertThat(result.getFinalPrice()).isEqualByComparingTo(result.getAfterDiscount());
@@ -158,7 +153,7 @@ class ProjectPricingServiceTest {
             project.setTotalComponentsCost(null);
             project.setTotalJobsCost(null);
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             assertThat(result.getBoardsNet()).isEqualByComparingTo("0");
             assertThat(result.getSubtotal()).isEqualByComparingTo("0");
@@ -172,7 +167,7 @@ class ProjectPricingServiceTest {
             settings.setMarkupComponentsPct(new BigDecimal("20"));  // 200  → +40
             settings.setMarkupJobsPct(new BigDecimal("50"));        // 100  → +50
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             assertThat(result.getBoardsMarkupAmount()).isEqualByComparingTo("100.00");
             assertThat(result.getComponentsMarkupAmount()).isEqualByComparingTo("40.00");
@@ -194,7 +189,7 @@ class ProjectPricingServiceTest {
             when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(1L, 1L)).thenReturn(Optional.of(project));
             when(userSettingsService.getSettingsEntity(anyLong())).thenReturn(settingsWithNulls);
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             assertThat(result.getBoardsMarkupAmount()).isEqualByComparingTo("0.00");
             assertThat(result.getComponentsMarkupAmount()).isEqualByComparingTo("0.00");
@@ -209,7 +204,7 @@ class ProjectPricingServiceTest {
             project.setTotalComponentsCost(BigDecimal.ZERO);
             project.setTotalJobsCost(BigDecimal.ZERO);
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             // 1000 × 33.33 / 100 = 333.30 (nie 333.3 — scale=2)
             assertThat(result.getBoardsMarkupAmount()).isEqualByComparingTo("333.30");
@@ -220,7 +215,7 @@ class ProjectPricingServiceTest {
         void zeroValueOverride_finalPriceIsZeroNotAfterDiscount() {
             project.setManualPriceOverride(BigDecimal.ZERO);
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             // override = 0.00 != null, więc używamy go zamiast afterDiscount
             assertThat(result.getFinalPrice()).isEqualByComparingTo("0.00");
@@ -232,7 +227,7 @@ class ProjectPricingServiceTest {
         void offerNotesReturnedInBreakdown() {
             project.setOfferNotes("Klient VIP — 30 dni płatności");
 
-            PricingBreakdownResponse result = service.getBreakdown(1L);
+            PricingBreakdownResponse result = service.getBreakdown(1L, 1L);
 
             assertThat(result.getOfferNotes()).isEqualTo("Klient VIP — 30 dni płatności");
         }
@@ -249,7 +244,7 @@ class ProjectPricingServiceTest {
             when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(999L, 1L)).thenReturn(Optional.empty());
 
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> service.getBreakdown(999L));
+                    () -> service.getBreakdown(999L, 1L));
 
             assertEquals("ex.project.not.found", exception.getCode());
             assertTrue(exception.getLogMessage().contains("Project not found or access denied"));
@@ -261,7 +256,8 @@ class ProjectPricingServiceTest {
             project.setIsActive(false);
             when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(1L, 1L)).thenReturn(Optional.empty());
 
-            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class, () -> service.getBreakdown(1L));
+            KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
+                    () -> service.getBreakdown(1L, 1L));
 
             assertTrue(exception.getLogMessage().contains("Project not found or access denied"));
         }
@@ -275,7 +271,7 @@ class ProjectPricingServiceTest {
                     .discountPct(BigDecimal.ZERO)
                     .build();
 
-            assertThatThrownBy(() -> service.updatePricingSettings(999L, request))
+            assertThatThrownBy(() -> service.updatePricingSettings(999L, request, 1L))
                     .isInstanceOf(KitchenLayoutException.class);
         }
     }
@@ -295,7 +291,7 @@ class ProjectPricingServiceTest {
                     .offerNotes("Uwagi testowe")
                     .build();
 
-            service.updatePricingSettings(1L, request);
+            service.updatePricingSettings(1L, request, 1L);
 
             assertThat(project.getDiscountPct()).isEqualByComparingTo("15");
             assertThat(project.getManualPriceOverride()).isEqualByComparingTo("500.00");
@@ -314,7 +310,7 @@ class ProjectPricingServiceTest {
                     .manualPriceOverride(null)
                     .build();
 
-            PricingBreakdownResponse result = service.updatePricingSettings(1L, request);
+            PricingBreakdownResponse result = service.updatePricingSettings(1L, request, 1L);
 
             assertThat(project.getManualPriceOverride()).isNull();
             assertThat(result.getManualPriceOverride()).isNull();

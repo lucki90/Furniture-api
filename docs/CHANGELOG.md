@@ -137,3 +137,10 @@
 - `KitchenController` przekazuje jawnie `currentUserId` do endpointów pricing/PDF, zamiast polegaæ wy³¹cznie na ukrytym kontekœcie w serwisie.
 - Generowanie PDF korzysta z jednego wywo³ania serwisu zwracaj¹cego nazwê projektu i bajty dokumentu, bez dodatkowego odczytu nazwy po stronie kontrolera.
 - Zaktualizowano testy kontrolerów pricingu i settingsów, aby pilnowa³y wspólnego handlera b³êdów i przekazywania `userId`.
+
+### Kitchen domain consistency
+- `KitchenServiceValidationException` przechowuje teraz listê szczegó³owych b³êdów walidacji, a `GeneralRestExceptionHandler` mapuje je do osobnych pozycji `errors[]`.
+- Single-wall `KitchenProjectService.calculateProject(...)` korzysta teraz z tego samego rdzenia kalkulacji œciany co multi-wall i uwzglêdnia blat, cokó³, blendy, obudowy oraz blendê górn¹.
+- `KitchenProjectResponse` rozszerzono o szczegó³y i koszty elementów dodatkowych, aby wynik single-wall nie by³ ubo¿szy od multi-wall.
+- Niedozwolona zmiana statusu projektu ma teraz dedykowany kod `ex.project.status.transition.invalid` wraz z t³umaczeniami `PL/EN`.
+- `ProjectPricingService` i `UserSettingsService` rozszerzono o jawne overloady z `userId`, ¿eby ograniczyæ ukryty kontekst u¿ytkownika w warstwie domenowej.

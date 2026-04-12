@@ -172,7 +172,7 @@ class ProjectStateMachineTest {
                     () -> ProjectStateMachine.assertTransitionAllowed(ProjectStatusEnum.DRAFT,
                             ProjectStatusEnum.COMPLETED));
 
-            assertEquals("ex.validation.failed", exception.getCode());
+            assertEquals("ex.project.status.transition.invalid", exception.getCode());
             assertEquals("Niedozwolone przejście statusu: DRAFT -> COMPLETED", exception.getLogMessage());
         }
 

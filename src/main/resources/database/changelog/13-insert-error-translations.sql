@@ -99,6 +99,8 @@ VALUES ('ex.cabinet.exceeds.wall.width', 'PL', 'Szafka przekracza szerokość ś
        ('ex.cabinet.position.invalid', 'EN', 'Invalid cabinet position'),
        ('ex.project.access.denied', 'PL', 'Nie jesteś właścicielem tego projektu'),
        ('ex.project.access.denied', 'EN', 'You do not own this project'),
+       ('ex.project.status.transition.invalid', 'PL', 'Zmiana statusu projektu jest niedozwolona'),
+       ('ex.project.status.transition.invalid', 'EN', 'Project status transition is not allowed'),
        ('ex.dimension.too.small', 'PL', 'Wymiar jest za mały'),
        ('ex.dimension.too.small', 'EN', 'Dimension is too small'),
        ('ex.dimension.too.large', 'PL', 'Wymiar jest za duży'),

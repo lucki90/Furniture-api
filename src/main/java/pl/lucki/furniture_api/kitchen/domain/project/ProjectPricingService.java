@@ -17,7 +17,6 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenP
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenWallEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
-import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
@@ -42,16 +41,11 @@ public class ProjectPricingService {
     private final KitchenProjectRepository projectRepository;
     private final UserSettingsService userSettingsService;
     private final OfferPdfService offerPdfService;
-    private final CurrentUserProvider currentUserProvider;
 
     /**
      * Returns full pricing breakdown for a project. Loads project costs from DB, reads markup settings from user
      * settings, calculates breakdown.
      */
-    public PricingBreakdownResponse getBreakdown(Long projectId) {
-        return getBreakdown(projectId, currentUserProvider.getCurrentUserId());
-    }
-
     public PricingBreakdownResponse getBreakdown(Long projectId, Long userId) {
         KitchenProjectEntity project = loadProject(projectId, userId);
         UserSettingsEntity settings = userSettingsService.getSettingsEntity(userId);
@@ -107,11 +101,6 @@ public class ProjectPricingService {
      * Updates project-level pricing settings: discount, manual override, offer notes. Returns updated breakdown.
      */
     @Transactional
-    public PricingBreakdownResponse updatePricingSettings(Long projectId, UpdateProjectPricingRequest request) {
-        return updatePricingSettings(projectId, request, currentUserProvider.getCurrentUserId());
-    }
-
-    @Transactional
     public PricingBreakdownResponse updatePricingSettings(
             Long projectId,
             UpdateProjectPricingRequest request,
@@ -137,10 +126,6 @@ public class ProjectPricingService {
      * @param projectId project to generate offer for
      * @return raw PDF bytes
      */
-    public byte[] generateOfferPdf(Long projectId, OfferOptionsRequest options) {
-        return generateOfferPdfDocument(projectId, currentUserProvider.getCurrentUserId(), options).pdfBytes();
-    }
-
     public ProjectOfferPdfDocument generateOfferPdfDocument(Long projectId, Long userId, OfferOptionsRequest options) {
         OfferOptionsRequest opts = options != null ? options : OfferOptionsRequest.builder().build();
 
@@ -212,17 +197,6 @@ public class ProjectPricingService {
             return "FULL";
         }
         return "BASE";
-    }
-
-    /**
-     * Returns the project name for use in the PDF filename. Public so KitchenController can call it.
-     */
-    public String getProjectName(Long projectId) {
-        return getProjectName(projectId, currentUserProvider.getCurrentUserId());
-    }
-
-    public String getProjectName(Long projectId, Long userId) {
-        return loadProject(projectId, userId).getName();
     }
 
     public record ProjectOfferPdfDocument(String projectName, byte[] pdfBytes) {

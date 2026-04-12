@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 
 /**
  * Odpowiedź z kalkulacji całego projektu kuchni. Zawiera layout szafek oraz podsumowanie kosztów.
@@ -16,64 +17,28 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class KitchenProjectResponse {
 
-    // ============ Layout ============
-
-    /**
-     * Wymiary ściany.
-     */
     private WallSummary wall;
-
-    /**
-     * Lista szafek z pozycjami i kosztami.
-     */
     private List<CabinetSummary> cabinets;
+    private CountertopResponse countertop;
+    private PlinthResponse plinth;
+    private List<FillerPanelResponse> fillerPanels;
+    private List<EnclosureResponse> enclosures;
+    private UpperFillerResponse upperFiller;
 
-    // ============ Podsumowanie layoutu ============
-
-    /**
-     * Użyta szerokość na ścianie (suma szerokości szafek dolnych).
-     */
     private int usedWidthBottom;
-
-    /**
-     * Pozostała szerokość na ścianie (dla szafek dolnych).
-     */
     private int remainingWidthBottom;
-
-    /**
-     * Użyta szerokość dla szafek górnych.
-     */
     private int usedWidthTop;
-
-    /**
-     * Pozostała szerokość dla szafek górnych.
-     */
     private int remainingWidthTop;
-
-    /**
-     * Czy wszystkie szafki mieszczą się na ścianie.
-     */
     private boolean fits;
 
-    // ============ Podsumowanie kosztów ============
-
-    /**
-     * Suma kosztów wszystkich desek.
-     */
     private BigDecimal totalBoardCost;
-
-    /**
-     * Suma kosztów wszystkich komponentów.
-     */
     private BigDecimal totalComponentCost;
-
-    /**
-     * Suma kosztów wszystkich prac.
-     */
     private BigDecimal totalJobCost;
-
-    /**
-     * Całkowity koszt projektu.
-     */
+    private BigDecimal totalWasteCost;
+    private BigDecimal totalCountertopCost;
+    private BigDecimal totalPlinthCost;
+    private BigDecimal totalFillerPanelsCost;
+    private BigDecimal totalEnclosuresCost;
+    private BigDecimal totalUpperFillerCost;
     private BigDecimal totalProjectCost;
 }

@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
+import java.util.Map;
 import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 /**
@@ -8,8 +9,11 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 public class IllegalStatusTransitionException extends BaseValidationException {
 
     public IllegalStatusTransitionException(ProjectStatusEnum from, ProjectStatusEnum to) {
-        super("ex.validation.failed", String.format(
-                "Niedozwolone przejście statusu: %s -> %s", from.name(), to.name()
-        ));
+        super(
+                "ex.project.status.transition.invalid",
+                String.format("Niedozwolone przejście statusu: %s -> %s", from.name(), to.name()),
+                Map.of(
+                        "from", from.name(),
+                        "to", to.name()));
     }
 }

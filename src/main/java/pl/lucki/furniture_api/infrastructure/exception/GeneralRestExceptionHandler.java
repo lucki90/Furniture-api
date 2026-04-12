@@ -26,6 +26,7 @@ import pl.lucki.furniture_api.infrastructure.exception.mapper.BeanValidationErro
 import pl.lucki.furniture_api.infrastructure.exception.mapper.JsonReadErrorMapper;
 import pl.lucki.furniture_api.infrastructure.exception.mapper.ValidationMessageCodeMapper;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationException;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
  * Globalny handler wyjątków dla API REST. Obsługuje wszystkie typy wyjątków i zwraca ustandaryzowane odpowiedzi
@@ -93,6 +94,13 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     public ResponseEntity<Object> handleValidationException(BaseValidationException ex, WebRequest request) {
         if (ex instanceof DimensionValidationException dimensionValidationException) {
             return buildValidationErrorResponse(ex, List.of(dimensionValidationException.toFieldError()), request);
+        }
+        if (ex instanceof KitchenServiceValidationException kitchenValidationException
+                && !kitchenValidationException.getErrors().isEmpty()) {
+            List<FieldErrorDetail> errors = kitchenValidationException.getErrors().stream()
+                    .map(raw -> toFieldErrorDetail(raw, ex.getArguments()))
+                    .toList();
+            return buildValidationErrorResponse(ex, errors, request);
         }
 
         String message = ex.getCode();

@@ -30,7 +30,12 @@ public class UserSettingsService {
      */
     @Transactional
     public UserSettingsResponse getSettings() {
-        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        return getSettings(currentUserProvider.getCurrentUserId());
+    }
+
+    @Transactional
+    public UserSettingsResponse getSettings(Long userId) {
+        UserSettingsEntity entity = findOrCreateSettings(userId);
         return toResponse(entity);
     }
 
@@ -83,6 +88,11 @@ public class UserSettingsService {
     @Transactional
     public UserSettingsResponse updateSettings(UpdateUserSettingsRequest request) {
         Long userId = currentUserProvider.getCurrentUserId();
+        return updateSettings(request, userId);
+    }
+
+    @Transactional
+    public UserSettingsResponse updateSettings(UpdateUserSettingsRequest request, Long userId) {
         log.info("Updating user settings for userId={}: plinth={}mm, countertop={}mm, filler={}mm, distFromWall={}mm",
                 userId,
                 request.getDefaultPlinthHeightMm(),
@@ -90,7 +100,7 @@ public class UserSettingsService {
                 request.getDefaultUpperFillerHeightMm(),
                 request.getDefaultDistanceFromWallMm());
 
-        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        UserSettingsEntity entity = findOrCreateSettings(userId);
         entity.setDefaultPlinthHeightMm(request.getDefaultPlinthHeightMm());
         entity.setDefaultCountertopThicknessMm(request.getDefaultCountertopThicknessMm());
         entity.setDefaultUpperFillerHeightMm(request.getDefaultUpperFillerHeightMm());
@@ -164,6 +174,11 @@ public class UserSettingsService {
      */
     @Transactional
     public void uploadLogo(byte[] bytes, String contentType) {
+        uploadLogo(bytes, contentType, currentUserProvider.getCurrentUserId());
+    }
+
+    @Transactional
+    public void uploadLogo(byte[] bytes, String contentType, Long userId) {
         if (!"image/png".equals(contentType) && !"image/jpeg".equals(contentType)) {
             throw new FileValidationException(
                     "ex.file.type.not.allowed",
@@ -178,12 +193,11 @@ public class UserSettingsService {
                             "actualSize", String.valueOf(bytes.length),
                             "maxSize", String.valueOf(MAX_LOGO_SIZE_BYTES)));
         }
-        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        UserSettingsEntity entity = findOrCreateSettings(userId);
         entity.setCompanyLogo(bytes);
         entity.setCompanyLogoContentType(contentType);
         userSettingsRepository.save(entity);
-        log.info("Logo uploaded for userId={} ({} bytes, {})", currentUserProvider.getCurrentUserId(), bytes.length,
-                contentType);
+        log.info("Logo uploaded for userId={} ({} bytes, {})", userId, bytes.length, contentType);
     }
 
     /**
@@ -191,11 +205,16 @@ public class UserSettingsService {
      */
     @Transactional
     public void deleteLogo() {
-        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        deleteLogo(currentUserProvider.getCurrentUserId());
+    }
+
+    @Transactional
+    public void deleteLogo(Long userId) {
+        UserSettingsEntity entity = findOrCreateSettings(userId);
         entity.setCompanyLogo(null);
         entity.setCompanyLogoContentType(null);
         userSettingsRepository.save(entity);
-        log.info("Logo deleted for userId={}", currentUserProvider.getCurrentUserId());
+        log.info("Logo deleted for userId={}", userId);
     }
 
     /**
@@ -203,7 +222,12 @@ public class UserSettingsService {
      */
     @Transactional(readOnly = true)
     public LogoData getLogoData() {
-        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        return getLogoData(currentUserProvider.getCurrentUserId());
+    }
+
+    @Transactional(readOnly = true)
+    public LogoData getLogoData(Long userId) {
+        UserSettingsEntity entity = findOrCreateSettings(userId);
         if (entity.getCompanyLogo() == null || entity.getCompanyLogo().length == 0) {
             return null;
         }

@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.domain.validation.DimensionValidationException;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 class GeneralRestExceptionHandlerTest {
 
@@ -68,6 +69,15 @@ class GeneralRestExceptionHandlerTest {
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errors[0].code").value("ex.dimension.too.small"))
                     .andExpect(jsonPath("$.errors[0].arguments.min").value(100));
+        }
+
+        @Test
+        void shouldReturnDetailedKitchenValidationErrors() throws Exception {
+            // arrange / act / assert
+            mockMvc.perform(get("/test/exceptions/kitchen-validation"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.cabinets.overlap"))
+                    .andExpect(jsonPath("$.errors[1].code").value("ex.cabinet.position.invalid"));
         }
     }
 
@@ -191,6 +201,12 @@ class GeneralRestExceptionHandlerTest {
         @GetMapping("/test/exceptions/dimension-validation")
         void dimensionValidation() {
             throw new DimensionValidationException(ErrorCode.DIMENSION_TOO_SMALL, Map.of("min", String.valueOf(100)));
+        }
+
+        @GetMapping("/test/exceptions/kitchen-validation")
+        void kitchenValidation() {
+            throw new KitchenServiceValidationException(
+                    java.util.List.of("ex.cabinets.overlap", "ex.cabinet.position.invalid"));
         }
 
         @GetMapping("/test/exceptions/not-found-code")
