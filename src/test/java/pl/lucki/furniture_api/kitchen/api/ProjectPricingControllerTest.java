@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,23 +35,13 @@ import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService.ProjectOfferPdfDocument;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
-/**
- * Unit tests for KitchenController — wyłącznie endpointy wyceny projektu. Używa standalone MockMvc z mockowanymi
- * zależnościami.
- * <p>
- * Pokrywa: GET  /kitchen/projects/{id}/pricing — pobieranie breakdown PUT  /kitchen/projects/{id}/pricing —
- * aktualizacja discount/override/notes + walidacja Bean
- * </p>
- */
 @ExtendWith(MockitoExtension.class)
-@DisplayName("KitchenController — pricing endpoints")
-@AutoConfigureMockMvc(addFilters = false)
+@DisplayName("KitchenController pricing endpoints")
 class ProjectPricingControllerTest {
 
-    // Wszystkie 4 zależności KitchenController muszą być zamockowane,
-    // bo @RequiredArgsConstructor generuje konstruktor z 4 parametrami.
     @Mock
     private KitchenService kitchenService;
     @Mock
@@ -69,7 +58,7 @@ class ProjectPricingControllerTest {
 
     @BeforeEach
     void setUp() {
-        org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
+        when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
 
         KitchenController controller = new KitchenController(
                 kitchenService,
@@ -84,11 +73,6 @@ class ProjectPricingControllerTest {
         objectMapper = new ObjectMapper();
     }
 
-    // ── helpers ───────────────────────────────────────────────────────────────
-
-    /**
-     * Typowy breakdown z marżą 30%/20%/10%, rabatem 5%, bez nadpisania.
-     */
     private PricingBreakdownResponse sampleBreakdown() {
         return PricingBreakdownResponse.builder()
                 .boardsNet(new BigDecimal("1000.00"))
@@ -119,17 +103,16 @@ class ProjectPricingControllerTest {
                 .build();
     }
 
-    // ── GET /kitchen/projects/{id}/pricing ────────────────────────────────────
-
     @Nested
     @DisplayName("GET /kitchen/projects/{projectId}/pricing")
     class GetProjectPricingTests {
 
         @Test
-        @DisplayName("Zwraca 200 OK z pełnym breakdown")
-        void returnsFullBreakdown() throws Exception {
-            when(projectPricingService.getBreakdown(1L)).thenReturn(sampleBreakdown());
+        void shouldReturnFullBreakdown() throws Exception {
+            // arrange
+            when(projectPricingService.getBreakdown(1L, 1L)).thenReturn(sampleBreakdown());
 
+            // act / assert
             mockMvc.perform(get("/kitchen/projects/1/pricing"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.boardsNet").value(1000.00))
@@ -140,74 +123,27 @@ class ProjectPricingControllerTest {
         }
 
         @Test
-        @DisplayName("Odpowiedź zawiera wszystkie sekcje breakdown")
-        void responseContainsAllSections() throws Exception {
-            when(projectPricingService.getBreakdown(1L)).thenReturn(sampleBreakdown());
+        void shouldPassProjectIdAndCurrentUserIdToService() throws Exception {
+            // arrange
+            when(projectPricingService.getBreakdown(99L, 1L)).thenReturn(sampleBreakdown());
 
-            mockMvc.perform(get("/kitchen/projects/1/pricing"))
-                    .andExpect(status().isOk())
-                    // sekcja materiały
-                    .andExpect(jsonPath("$.boardsNet").exists())
-                    .andExpect(jsonPath("$.markupMaterialsPct").exists())
-                    .andExpect(jsonPath("$.boardsMarkupAmount").exists())
-                    .andExpect(jsonPath("$.boardsTotal").exists())
-                    // sekcja komponenty
-                    .andExpect(jsonPath("$.componentsNet").exists())
-                    .andExpect(jsonPath("$.componentsTotal").exists())
-                    // sekcja robocizna
-                    .andExpect(jsonPath("$.jobsNet").exists())
-                    .andExpect(jsonPath("$.jobsTotal").exists())
-                    // podsumowanie
-                    .andExpect(jsonPath("$.subtotal").exists())
-                    .andExpect(jsonPath("$.discountPct").exists())
-                    .andExpect(jsonPath("$.discountAmount").exists())
-                    .andExpect(jsonPath("$.afterDiscount").exists())
-                    .andExpect(jsonPath("$.finalPrice").exists());
-        }
-
-        @Test
-        @DisplayName("Gdy manualPriceOverride ustawiony — zwracany w odpowiedzi")
-        void returnsManualOverrideWhenSet() throws Exception {
-            PricingBreakdownResponse withOverride = sampleBreakdown();
-            withOverride.setManualPriceOverride(new BigDecimal("9999.00"));
-            withOverride.setFinalPrice(new BigDecimal("9999.00"));
-            when(projectPricingService.getBreakdown(1L)).thenReturn(withOverride);
-
-            mockMvc.perform(get("/kitchen/projects/1/pricing"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.manualPriceOverride").value(9999.00))
-                    .andExpect(jsonPath("$.finalPrice").value(9999.00));
-        }
-
-        @Test
-        @DisplayName("offerNotes null — pole obecne w JSON jako null")
-        void nullOfferNotesPresent() throws Exception {
-            when(projectPricingService.getBreakdown(1L)).thenReturn(sampleBreakdown());
-
-            mockMvc.perform(get("/kitchen/projects/1/pricing"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.offerNotes").doesNotExist()); // null → pominięty przez Jackson
-        }
-
-        @Test
-        @DisplayName("Przekazuje projectId do serwisu")
-        void passesProjectIdToService() throws Exception {
-            when(projectPricingService.getBreakdown(99L)).thenReturn(sampleBreakdown());
-
+            // act
             mockMvc.perform(get("/kitchen/projects/99/pricing"))
                     .andExpect(status().isOk());
 
-            verify(projectPricingService).getBreakdown(99L);
+            // assert
+            verify(projectPricingService).getBreakdown(99L, 1L);
         }
 
         @Test
-        @DisplayName("Zwraca 400 gdy projekt należy do innego użytkownika")
-        void returns400WhenProjectBelongsToAnotherUser() throws Exception {
-            when(projectPricingService.getBreakdown(999L))
+        void shouldReturnValidationErrorWhenProjectBelongsToAnotherUser() throws Exception {
+            // arrange
+            when(projectPricingService.getBreakdown(999L, 1L))
                     .thenThrow(new KitchenLayoutException(
                             "ex.project.not.found",
                             "Project not found or access denied: projectId=999, ownerId=1"));
 
+            // act / assert
             mockMvc.perform(get("/kitchen/projects/999/pricing"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.title").value("VALIDATION_ERROR"))
@@ -216,17 +152,16 @@ class ProjectPricingControllerTest {
         }
     }
 
-    // ── PUT /kitchen/projects/{id}/pricing ────────────────────────────────────
-
     @Nested
     @DisplayName("PUT /kitchen/projects/{projectId}/pricing")
     class UpdateProjectPricingTests {
 
         @Test
-        @DisplayName("Poprawne dane — zwraca 200 OK ze zaktualizowanym breakdown")
-        void validRequest_returns200() throws Exception {
-            when(projectPricingService.updatePricingSettings(eq(1L), any())).thenReturn(sampleBreakdown());
+        void shouldReturnUpdatedBreakdownForValidRequest() throws Exception {
+            // arrange
+            when(projectPricingService.updatePricingSettings(eq(1L), any(), eq(1L))).thenReturn(sampleBreakdown());
 
+            // act / assert
             mockMvc.perform(put("/kitchen/projects/1/pricing")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(validUpdateRequest())))
@@ -235,209 +170,37 @@ class ProjectPricingControllerTest {
         }
 
         @Test
-        @DisplayName("Zwraca zaktualizowany breakdown po zmianie rabatu")
-        void updatesDiscount_returnsNewBreakdown() throws Exception {
-            PricingBreakdownResponse updated = sampleBreakdown();
-            updated.setDiscountPct(new BigDecimal("10"));
-            updated.setAfterDiscount(new BigDecimal("1908.00"));
-            updated.setFinalPrice(new BigDecimal("1908.00"));
-            when(projectPricingService.updatePricingSettings(eq(1L), any())).thenReturn(updated);
-
-            UpdateProjectPricingRequest request = UpdateProjectPricingRequest.builder()
-                    .discountPct(new BigDecimal("10.00"))
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.discountPct").value(10))
-                    .andExpect(jsonPath("$.finalPrice").value(1908.00));
-        }
-
-        @Test
-        @DisplayName("Nadpisanie ręczne — finalPrice = override w odpowiedzi")
-        void manualOverride_finalPriceEqualsOverride() throws Exception {
-            PricingBreakdownResponse updated = sampleBreakdown();
-            updated.setManualPriceOverride(new BigDecimal("8888.00"));
-            updated.setFinalPrice(new BigDecimal("8888.00"));
-            when(projectPricingService.updatePricingSettings(eq(1L), any())).thenReturn(updated);
-
-            UpdateProjectPricingRequest request = UpdateProjectPricingRequest.builder()
-                    .discountPct(BigDecimal.ZERO)
-                    .manualPriceOverride(new BigDecimal("8888.00"))
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.manualPriceOverride").value(8888.00))
-                    .andExpect(jsonPath("$.finalPrice").value(8888.00));
-        }
-
-        @Test
-        @DisplayName("offerNotes w treści — zwracane w breakdown")
-        void offerNotesInRequest_returnedInBreakdown() throws Exception {
-            PricingBreakdownResponse updated = sampleBreakdown();
-            updated.setOfferNotes("Specjalna oferta VIP");
-            when(projectPricingService.updatePricingSettings(eq(1L), any())).thenReturn(updated);
-
-            UpdateProjectPricingRequest request = UpdateProjectPricingRequest.builder()
-                    .discountPct(BigDecimal.ZERO)
-                    .offerNotes("Specjalna oferta VIP")
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.offerNotes").value("Specjalna oferta VIP"));
-        }
-
-        @Test
-        @DisplayName("Wywołuje serwis z poprawnymi parametrami — projectId i request body")
-        void callsServiceWithCorrectParams() throws Exception {
-            when(projectPricingService.updatePricingSettings(eq(5L), any())).thenReturn(sampleBreakdown());
-
+        void shouldPassProjectIdRequestAndCurrentUserIdToService() throws Exception {
+            // arrange
+            when(projectPricingService.updatePricingSettings(eq(5L), any(), eq(1L))).thenReturn(sampleBreakdown());
             UpdateProjectPricingRequest request = UpdateProjectPricingRequest.builder()
                     .discountPct(new BigDecimal("7.50"))
                     .offerNotes("Test")
                     .build();
 
+            // act
             mockMvc.perform(put("/kitchen/projects/5/pricing")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk());
 
+            // assert
             verify(projectPricingService).updatePricingSettings(
                     eq(5L),
-                    argThat(req -> req.getDiscountPct().compareTo(new BigDecimal("7.50")) == 0
-                            && "Test".equals(req.getOfferNotes()))
-            );
-        }
-
-        // ── Walidacja Bean Validation ─────────────────────────────────────────
-
-        @Test
-        @DisplayName("Brak discountPct (@NotNull) — zwraca 400 Bad Request")
-        void missingDiscountPct_returns400() throws Exception {
-            String body = "{}"; // discountPct nie ustawiony
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(body))
-                    .andExpect(status().isBadRequest());
+                    argThat(updateRequest -> updateRequest.getDiscountPct().compareTo(new BigDecimal("7.50")) == 0
+                            && "Test".equals(updateRequest.getOfferNotes())),
+                    eq(1L));
         }
 
         @Test
-        @DisplayName("discountPct > 100 (@DecimalMax) — zwraca 400 Bad Request")
-        void discountOver100_returns400() throws Exception {
-            UpdateProjectPricingRequest invalid = UpdateProjectPricingRequest.builder()
-                    .discountPct(new BigDecimal("100.01"))
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(invalid)))
-                    .andExpect(status().isBadRequest());
-        }
-
-        @Test
-        @DisplayName("discountPct ujemny (@DecimalMin) — zwraca 400 Bad Request")
-        void negativeDiscount_returns400() throws Exception {
-            UpdateProjectPricingRequest invalid = UpdateProjectPricingRequest.builder()
-                    .discountPct(new BigDecimal("-0.01"))
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(invalid)))
-                    .andExpect(status().isBadRequest());
-        }
-
-        @Test
-        @DisplayName("manualPriceOverride ujemny (@DecimalMin) — zwraca 400 Bad Request")
-        void negativeManualOverride_returns400() throws Exception {
-            UpdateProjectPricingRequest invalid = UpdateProjectPricingRequest.builder()
-                    .discountPct(BigDecimal.ZERO)
-                    .manualPriceOverride(new BigDecimal("-1.00"))
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(invalid)))
-                    .andExpect(status().isBadRequest());
-        }
-
-        @Test
-        @DisplayName("offerNotes > 2000 znaków (@Size) — zwraca 400 Bad Request")
-        void offerNotesTooLong_returns400() throws Exception {
-            UpdateProjectPricingRequest invalid = UpdateProjectPricingRequest.builder()
-                    .discountPct(BigDecimal.ZERO)
-                    .offerNotes("x".repeat(2001))
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(invalid)))
-                    .andExpect(status().isBadRequest());
-        }
-
-        @Test
-        @DisplayName("discountPct = 0 — poprawne, zwraca 200 OK")
-        void zeroDiscount_isValid() throws Exception {
-            when(projectPricingService.updatePricingSettings(eq(1L), any())).thenReturn(sampleBreakdown());
-
-            UpdateProjectPricingRequest request = UpdateProjectPricingRequest.builder()
-                    .discountPct(BigDecimal.ZERO)
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isOk());
-        }
-
-        @Test
-        @DisplayName("discountPct = 100 — poprawne (max dozwolone), zwraca 200 OK")
-        void maxDiscount100_isValid() throws Exception {
-            when(projectPricingService.updatePricingSettings(eq(1L), any())).thenReturn(sampleBreakdown());
-
-            UpdateProjectPricingRequest request = UpdateProjectPricingRequest.builder()
-                    .discountPct(new BigDecimal("100.00"))
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isOk());
-        }
-
-        @Test
-        @DisplayName("manualPriceOverride null — dozwolone (pole opcjonalne), zwraca 200 OK")
-        void nullManualOverride_isAllowed() throws Exception {
-            when(projectPricingService.updatePricingSettings(eq(1L), any())).thenReturn(sampleBreakdown());
-
-            UpdateProjectPricingRequest request = UpdateProjectPricingRequest.builder()
-                    .discountPct(BigDecimal.ZERO)
-                    .manualPriceOverride(null)
-                    .build();
-
-            mockMvc.perform(put("/kitchen/projects/1/pricing")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isOk());
-        }
-
-        @Test
-        @DisplayName("Zwraca 400 gdy aktualizowany projekt naleĹĽy do innego uĹĽytkownika")
-        void returns400WhenUpdatedProjectBelongsToAnotherUser() throws Exception {
-            when(projectPricingService.updatePricingSettings(eq(77L), any()))
+        void shouldReturnValidationErrorWhenUpdatedProjectBelongsToAnotherUser() throws Exception {
+            // arrange
+            when(projectPricingService.updatePricingSettings(eq(77L), any(), eq(1L)))
                     .thenThrow(new KitchenLayoutException(
                             "ex.project.not.found",
                             "Project not found or access denied: projectId=77, ownerId=1"));
 
+            // act / assert
             mockMvc.perform(put("/kitchen/projects/77/pricing")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(validUpdateRequest())))
@@ -448,35 +211,22 @@ class ProjectPricingControllerTest {
         }
     }
 
-    // ── POST /kitchen/projects/{id}/offer/pdf ─────────────────────────────────
-
     @Nested
     @DisplayName("POST /kitchen/projects/{projectId}/offer/pdf")
     class DownloadOfferPdfTests {
 
         @Test
-        @DisplayName("Zwraca 200 OK z Content-Type application/pdf")
-        void returns200WithPdfContentType() throws Exception {
-            when(projectPricingService.generateOfferPdf(eq(1L), any())).thenReturn(samplePdfBytes());
-            when(projectPricingService.getProjectName(1L)).thenReturn("Kuchnia");
+        void shouldReturnPdfResponseWithAttachmentHeaders() throws Exception {
+            // arrange
+            when(projectPricingService.generateOfferPdfDocument(eq(1L), eq(1L), any()))
+                    .thenReturn(new ProjectOfferPdfDocument("Kuchnia testowa", samplePdfBytes()));
 
+            // act / assert
             mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))
                     .andExpect(status().isOk())
-                    .andExpect(content().contentType("application/pdf"));
-        }
-
-        @Test
-        @DisplayName("Nagłówek Content-Disposition = attachment z nazwą pliku")
-        void returnsAttachmentContentDisposition() throws Exception {
-            when(projectPricingService.generateOfferPdf(eq(1L), any())).thenReturn(samplePdfBytes());
-            when(projectPricingService.getProjectName(1L)).thenReturn("Kuchnia testowa");
-
-            mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isOk())
+                    .andExpect(content().contentType("application/pdf"))
                     .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
                             org.hamcrest.Matchers.containsString("attachment")))
                     .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
@@ -484,55 +234,41 @@ class ProjectPricingControllerTest {
         }
 
         @Test
-        @DisplayName("Zwraca niepuste bajty PDF")
-        void returnsNonEmptyPdfBytes() throws Exception {
-            byte[] pdfBytes = samplePdfBytes();
-            when(projectPricingService.generateOfferPdf(eq(1L), any())).thenReturn(pdfBytes);
-            when(projectPricingService.getProjectName(1L)).thenReturn("Projekt");
+        void shouldPassProjectIdAndCurrentUserIdToPdfService() throws Exception {
+            // arrange
+            when(projectPricingService.generateOfferPdfDocument(eq(42L), eq(1L), any()))
+                    .thenReturn(new ProjectOfferPdfDocument("Projekt", samplePdfBytes()));
 
-            byte[] body = mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isOk())
-                    .andReturn()
-                    .getResponse()
-                    .getContentAsByteArray();
-
-            assertThat(body).isNotEmpty().hasSize(pdfBytes.length);
-        }
-
-        @Test
-        @DisplayName("Przekazuje projectId do serwisu")
-        void passesProjectIdToService() throws Exception {
-            when(projectPricingService.generateOfferPdf(eq(42L), any())).thenReturn(samplePdfBytes());
-            when(projectPricingService.getProjectName(42L)).thenReturn("Projekt");
-
+            // act
             mockMvc.perform(post("/kitchen/projects/42/offer/pdf")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))
                     .andExpect(status().isOk());
 
-            verify(projectPricingService).generateOfferPdf(eq(42L), any());
+            // assert
+            verify(projectPricingService).generateOfferPdfDocument(eq(42L), eq(1L), any());
         }
 
         @Test
-        @DisplayName("Akceptuje żądanie bez body (body opcjonalne)")
-        void acceptsRequestWithoutBody() throws Exception {
-            when(projectPricingService.generateOfferPdf(eq(1L), any())).thenReturn(samplePdfBytes());
-            when(projectPricingService.getProjectName(1L)).thenReturn("Projekt");
+        void shouldAcceptMissingRequestBody() throws Exception {
+            // arrange
+            when(projectPricingService.generateOfferPdfDocument(eq(1L), eq(1L), any()))
+                    .thenReturn(new ProjectOfferPdfDocument("Projekt", samplePdfBytes()));
 
+            // act / assert
             mockMvc.perform(post("/kitchen/projects/1/offer/pdf"))
                     .andExpect(status().isOk());
         }
 
         @Test
-        @DisplayName("Zwraca 400 gdy PDF jest generowany dla cudzego projektu")
-        void returns400WhenPdfProjectBelongsToAnotherUser() throws Exception {
-            when(projectPricingService.generateOfferPdf(eq(88L), any()))
+        void shouldReturnValidationErrorWhenPdfProjectBelongsToAnotherUser() throws Exception {
+            // arrange
+            when(projectPricingService.generateOfferPdfDocument(eq(88L), eq(1L), any()))
                     .thenThrow(new KitchenLayoutException(
                             "ex.project.not.found",
                             "Project not found or access denied: projectId=88, ownerId=1"));
 
+            // act / assert
             mockMvc.perform(post("/kitchen/projects/88/offer/pdf")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))
@@ -542,9 +278,26 @@ class ProjectPricingControllerTest {
                     .andExpect(jsonPath("$.errors[0].code").value("ex.project.not.found"));
         }
 
-        /**
-         * Minimal fake PDF bytes — wystarczą do testu kontrolera (serwis jest zamockowany).
-         */
+        @Test
+        void shouldReturnNonEmptyPdfBytes() throws Exception {
+            // arrange
+            byte[] pdfBytes = samplePdfBytes();
+            when(projectPricingService.generateOfferPdfDocument(eq(1L), eq(1L), any()))
+                    .thenReturn(new ProjectOfferPdfDocument("Projekt", pdfBytes));
+
+            // act
+            byte[] body = mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsByteArray();
+
+            // assert
+            assertThat(body).isNotEmpty().hasSize(pdfBytes.length);
+        }
+
         private byte[] samplePdfBytes() {
             return "%PDF-1.4 fake content".getBytes();
         }

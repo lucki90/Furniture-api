@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -19,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import pl.lucki.furniture_api.infrastructure.exception.FileValidationException;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateUserSettingsRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.SettingsOptionsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
@@ -90,18 +90,13 @@ public class UserSettingsController {
     @PostMapping("/logo")
     public ResponseEntity<Void> uploadLogo(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
-            return ResponseEntity.badRequest().build();
+            throw new FileValidationException(
+                    "ex.file.empty",
+                    "Logo upload rejected: empty file",
+                    java.util.Map.of("field", "file"));
         }
-        try {
-            userSettingsService.uploadLogo(file.getBytes(), file.getContentType());
-            return ResponseEntity.ok().build();
-        } catch (IllegalArgumentException e) {
-            log.warn("Logo upload rejected: {}", e.getMessage());
-            return ResponseEntity.badRequest().build();
-        } catch (Exception e) {
-            log.error("Logo upload failed", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        userSettingsService.uploadLogo(readFileBytes(file), file.getContentType());
+        return ResponseEntity.ok().build();
     }
 
     /**
@@ -126,5 +121,16 @@ public class UserSettingsController {
     public ResponseEntity<Void> deleteLogo() {
         userSettingsService.deleteLogo();
         return ResponseEntity.ok().build();
+    }
+
+    private byte[] readFileBytes(MultipartFile file) {
+        try {
+            return file.getBytes();
+        } catch (java.io.IOException e) {
+            throw new FileValidationException(
+                    "ex.file.read.failed",
+                    "Failed to read uploaded logo bytes",
+                    e);
+        }
     }
 }

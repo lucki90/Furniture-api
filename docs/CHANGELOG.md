@@ -130,3 +130,10 @@
 ### Logging hygiene
 - Ograniczono logowanie peÅ‚nych requestÃ³w w `AloneCabinetController`, `UserPriceController`, `BoardService` i `JobService`.
 - ZastÄ…piono peÅ‚ne DTO krÃ³tkimi podsumowaniami operacyjnymi, Å¼eby zachowaÄ‡ diagnostykÄ™ bez nadmiernego payloadu w logach.
+
+### Kitchen API consistency
+- Ujednolicono kontrakt b³êdów dla `POST /settings/logo`: endpoint korzysta teraz ze wspólnego `GeneralRestExceptionHandler` i zwraca standardowe `ApiErrorResponse`.
+- Dodano kody t³umaczeñ `ex.file.empty` i `ex.file.read.failed` do skryptu translacji b³êdów.
+- `KitchenController` przekazuje jawnie `currentUserId` do endpointów pricing/PDF, zamiast polegaæ wy³¹cznie na ukrytym kontekœcie w serwisie.
+- Generowanie PDF korzysta z jednego wywo³ania serwisu zwracaj¹cego nazwê projektu i bajty dokumentu, bez dodatkowego odczytu nazwy po stronie kontrolera.
+- Zaktualizowano testy kontrolerów pricingu i settingsów, aby pilnowa³y wspólnego handlera b³êdów i przekazywania `userId`.

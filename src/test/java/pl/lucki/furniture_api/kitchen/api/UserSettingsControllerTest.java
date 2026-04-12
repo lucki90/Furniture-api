@@ -20,6 +20,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import pl.lucki.furniture_api.infrastructure.exception.GeneralRestExceptionHandler;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateUserSettingsRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -70,7 +71,9 @@ class UserSettingsControllerTest {
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
-        mockMvc = MockMvcBuilders.standaloneSetup(userSettingsController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(userSettingsController)
+                .setControllerAdvice(new GeneralRestExceptionHandler())
+                .build();
 
         defaultResponse = UserSettingsResponse.builder()
                 .defaultPlinthHeightMm(100)

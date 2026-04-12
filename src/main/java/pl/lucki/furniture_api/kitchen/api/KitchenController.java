@@ -229,7 +229,10 @@ public class KitchenController {
     public ResponseEntity<PricingBreakdownResponse> getProjectPricing(
             @PathVariable Long projectId) {
 
-        return ResponseEntity.ok(projectPricingService.getBreakdown(projectId));
+        Long userId = currentUserProvider.getCurrentUserId();
+        log.debug("Fetching pricing for project {} and user {}", projectId, userId);
+
+        return ResponseEntity.ok(projectPricingService.getBreakdown(projectId, userId));
     }
 
     /**
@@ -246,11 +249,15 @@ public class KitchenController {
             @PathVariable Long projectId,
             @RequestBody(required = false) OfferOptionsRequest options) {
 
-        byte[] pdfBytes = projectPricingService.generateOfferPdf(projectId, options);
+        Long userId = currentUserProvider.getCurrentUserId();
+        log.info("Generating offer PDF for project {} and user {}", projectId, userId);
+
+        ProjectPricingService.ProjectOfferPdfDocument pdfDocument =
+                projectPricingService.generateOfferPdfDocument(projectId, userId, options);
         String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
         // Build filename from project name (sanitized) + date
-        String rawName = projectPricingService.getProjectName(projectId);
+        String rawName = pdfDocument.projectName();
         String safeName = Normalizer.normalize(rawName, Normalizer.Form.NFD)
                 .replaceAll("\\p{InCombiningDiacriticalMarks}", "")
                 .replaceAll("[^A-Za-z0-9_\\- ]", "")
@@ -264,7 +271,7 @@ public class KitchenController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .contentType(MediaType.APPLICATION_PDF)
-                .body(new ByteArrayResource(pdfBytes));
+                .body(new ByteArrayResource(pdfDocument.pdfBytes()));
     }
 
     /**
@@ -279,7 +286,10 @@ public class KitchenController {
             @PathVariable Long projectId,
             @Valid @RequestBody UpdateProjectPricingRequest request) {
 
-        return ResponseEntity.ok(projectPricingService.updatePricingSettings(projectId, request));
+        Long userId = currentUserProvider.getCurrentUserId();
+        log.info("Updating pricing for project {} and user {}", projectId, userId);
+
+        return ResponseEntity.ok(projectPricingService.updatePricingSettings(projectId, request, userId));
     }
 
     /**

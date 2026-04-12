@@ -49,7 +49,10 @@ public class ProjectPricingService {
      * settings, calculates breakdown.
      */
     public PricingBreakdownResponse getBreakdown(Long projectId) {
-        Long userId = currentUserProvider.getCurrentUserId();
+        return getBreakdown(projectId, currentUserProvider.getCurrentUserId());
+    }
+
+    public PricingBreakdownResponse getBreakdown(Long projectId, Long userId) {
         KitchenProjectEntity project = loadProject(projectId, userId);
         UserSettingsEntity settings = userSettingsService.getSettingsEntity(userId);
 
@@ -105,7 +108,14 @@ public class ProjectPricingService {
      */
     @Transactional
     public PricingBreakdownResponse updatePricingSettings(Long projectId, UpdateProjectPricingRequest request) {
-        Long userId = currentUserProvider.getCurrentUserId();
+        return updatePricingSettings(projectId, request, currentUserProvider.getCurrentUserId());
+    }
+
+    @Transactional
+    public PricingBreakdownResponse updatePricingSettings(
+            Long projectId,
+            UpdateProjectPricingRequest request,
+            Long userId) {
         KitchenProjectEntity project = loadProject(projectId, userId);
 
         project.setDiscountPct(request.getDiscountPct());
@@ -117,7 +127,7 @@ public class ProjectPricingService {
                 projectId, request.getDiscountPct(), request.getManualPriceOverride(),
                 request.getOfferNotes() != null ? "set" : "null");
 
-        return getBreakdown(projectId);
+        return getBreakdown(projectId, userId);
     }
 
     /**
@@ -128,8 +138,11 @@ public class ProjectPricingService {
      * @return raw PDF bytes
      */
     public byte[] generateOfferPdf(Long projectId, OfferOptionsRequest options) {
+        return generateOfferPdfDocument(projectId, currentUserProvider.getCurrentUserId(), options).pdfBytes();
+    }
+
+    public ProjectOfferPdfDocument generateOfferPdfDocument(Long projectId, Long userId, OfferOptionsRequest options) {
         OfferOptionsRequest opts = options != null ? options : OfferOptionsRequest.builder().build();
-        Long userId = currentUserProvider.getCurrentUserId();
 
         // Load project with walls+cabinets for the cabinet list
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(projectId, userId)
@@ -137,7 +150,7 @@ public class ProjectPricingService {
                         "ex.project.not.found",
                         "Project not found or access denied: projectId=" + projectId + ", ownerId=" + userId));
 
-        PricingBreakdownResponse breakdown = getBreakdown(projectId);
+        PricingBreakdownResponse breakdown = getBreakdown(projectId, userId);
         UserSettingsEntity settings = userSettingsService.getSettingsEntity(userId);
 
         // Build cabinet list for the offer
@@ -165,7 +178,7 @@ public class ProjectPricingService {
 
         log.info("Generating offer PDF for project {}|name={}|cabinets={}|finalPrice={}|showCostDetails={}",
                 projectId, project.getName(), cabinetItems.size(), breakdown.getFinalPrice(), opts.isShowCostDetails());
-        return offerPdfService.generate(ctx);
+        return new ProjectOfferPdfDocument(project.getName(), offerPdfService.generate(ctx));
     }
 
     private List<OfferCabinetItem> buildCabinetItems(KitchenProjectEntity project) {
@@ -205,7 +218,15 @@ public class ProjectPricingService {
      * Returns the project name for use in the PDF filename. Public so KitchenController can call it.
      */
     public String getProjectName(Long projectId) {
-        return loadProject(projectId, currentUserProvider.getCurrentUserId()).getName();
+        return getProjectName(projectId, currentUserProvider.getCurrentUserId());
+    }
+
+    public String getProjectName(Long projectId, Long userId) {
+        return loadProject(projectId, userId).getName();
+    }
+
+    public record ProjectOfferPdfDocument(String projectName, byte[] pdfBytes) {
+
     }
 
     // ── private helpers ───────────────────────────────────────────────────────

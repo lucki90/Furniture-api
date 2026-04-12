@@ -43,7 +43,11 @@ VALUES ('ex.auth.duplicate.email', 'PL', 'Email jest już zajęty'),
        ('ex.file.type.not.allowed', 'PL', 'Typ pliku jest niedozwolony'),
        ('ex.file.type.not.allowed', 'EN', 'File type is not allowed'),
        ('ex.file.size.exceeds.limit', 'PL', 'Rozmiar pliku przekracza dozwolony limit'),
-       ('ex.file.size.exceeds.limit', 'EN', 'File size exceeds allowed limit');
+       ('ex.file.size.exceeds.limit', 'EN', 'File size exceeds allowed limit'),
+       ('ex.file.empty', 'PL', 'Plik jest pusty'),
+       ('ex.file.empty', 'EN', 'File is empty'),
+       ('ex.file.read.failed', 'PL', 'Nie udalo sie odczytac pliku'),
+       ('ex.file.read.failed', 'EN', 'Failed to read file');
 
 -- 3. Zasoby nie znalezione
 INSERT INTO translation (translation_key, lang, value)
