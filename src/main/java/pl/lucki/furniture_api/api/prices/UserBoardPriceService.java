@@ -320,6 +320,7 @@ public class UserBoardPriceService {
                 .varnished(entity.isVarnished())
                 .materialActive(entity.getMaterial().isActive())
                 .pricePerM2(price != null ? price.getPrice() : null)
+                .priceConfigured(price != null && price.hasPrice())
                 .source(isOwn ? "OWN" : "GLOBAL")
                 .priceEntryId(entity.getPriceEntryId())
                 .updatedAt(entity.getUpdatedAt())

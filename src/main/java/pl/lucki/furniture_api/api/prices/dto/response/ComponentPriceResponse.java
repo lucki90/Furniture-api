@@ -28,6 +28,7 @@ public class ComponentPriceResponse {
     private String additionalInfo;
     private String unit;
     private BigDecimal pricePerUnit;
+    private boolean priceConfigured;
     private boolean componentActive;
     private boolean variantActive;
     private Long priceEntryId;

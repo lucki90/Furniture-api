@@ -90,6 +90,7 @@ public class UserComponentPriceService {
                 .additionalInfo(entity.getAdditionalInfo())
                 .unit(unit)
                 .pricePerUnit(priceValue)
+                .priceConfigured(price != null && price.hasPrice())
                 .componentActive(Boolean.TRUE.equals(entity.getComponent().getIsActive()))
                 .variantActive(Boolean.TRUE.equals(entity.getIsActive()))
                 .priceEntryId(entity.getPriceEntryId())

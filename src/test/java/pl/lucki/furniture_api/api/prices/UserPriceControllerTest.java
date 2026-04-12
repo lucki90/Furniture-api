@@ -82,6 +82,7 @@ class UserPriceControllerTest {
                 .colorHex("#FFFFFF")
                 .varnished(false)
                 .pricePerM2(new BigDecimal("45.00"))
+                .priceConfigured(true)
                 .source("OWN")
                 .build();
     }
@@ -116,6 +117,7 @@ class UserPriceControllerTest {
                     .andExpect(jsonPath("$[0].materialCode").value("CHIPBOARD"))
                     .andExpect(jsonPath("$[0].thicknessMm").value(18))
                     .andExpect(jsonPath("$[0].pricePerM2").value(45.00))
+                    .andExpect(jsonPath("$[0].priceConfigured").value(true))
                     .andExpect(jsonPath("$[0].source").value("OWN"));
         }
 
@@ -522,7 +524,8 @@ class UserPriceControllerTest {
                     .andExpect(jsonPath("$[0].id").value(1))
                     .andExpect(jsonPath("$[0].componentCode").value("HINGE"))
                     .andExpect(jsonPath("$[0].modelCode").value("GTV_STANDARD"))
-                    .andExpect(jsonPath("$[0].pricePerUnit").value(2.50));
+                    .andExpect(jsonPath("$[0].pricePerUnit").value(2.50))
+                    .andExpect(jsonPath("$[0].priceConfigured").value(true));
         }
 
         @Test
@@ -620,7 +623,8 @@ class UserPriceControllerTest {
                     .andExpect(jsonPath("$[0].id").value(1))
                     .andExpect(jsonPath("$[0].jobCode").value("BOARD_CUTTING"))
                     .andExpect(jsonPath("$[0].variantCode").value("NORMAL_LESS_THAN_20"))
-                    .andExpect(jsonPath("$[0].pricePerUnit").value(12.50));
+                    .andExpect(jsonPath("$[0].pricePerUnit").value(12.50))
+                    .andExpect(jsonPath("$[0].priceConfigured").value(true));
         }
 
         @Test
@@ -724,6 +728,7 @@ class UserPriceControllerTest {
                 .modelCode("GTV_STANDARD")
                 .unit("pcs")
                 .pricePerUnit(new BigDecimal("2.50"))
+                .priceConfigured(true)
                 .componentActive(true)
                 .variantActive(true)
                 .priceEntryId(100L)
@@ -741,6 +746,7 @@ class UserPriceControllerTest {
                 .unit("m")
                 .thicknessThresholdMm(20)
                 .pricePerUnit(new BigDecimal("12.50"))
+                .priceConfigured(true)
                 .jobActive(true)
                 .variantActive(true)
                 .priceEntryId(100L)

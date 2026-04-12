@@ -93,6 +93,7 @@ class UserComponentPriceServiceTest {
             assertThat(r.getModelCode()).isEqualTo("GTV_STANDARD_QUIET");
             assertThat(r.getUnit()).isEqualTo("pcs");
             assertThat(r.getPricePerUnit()).isEqualByComparingTo("2.50");
+            assertThat(r.isPriceConfigured()).isTrue();
             assertThat(r.isComponentActive()).isTrue();
             assertThat(r.isVariantActive()).isTrue();
             assertThat(r.getPriceEntryId()).isEqualTo(100L);
@@ -118,8 +119,11 @@ class UserComponentPriceServiceTest {
             List<ComponentPriceResponse> result = service.listAll();
 
             assertThat(result).hasSize(1);
-            assertThat(result.get(0).getPricePerUnit()).isNull();
-            assertThat(result.get(0).getUnit()).isNull();
+            assertThat(result.get(0)).extracting(
+                    ComponentPriceResponse::getPricePerUnit,
+                    ComponentPriceResponse::getUnit,
+                    ComponentPriceResponse::isPriceConfigured)
+                    .containsExactly(null, null, false);
         }
 
         @Test
@@ -188,6 +192,7 @@ class UserComponentPriceServiceTest {
                     UpdateComponentPriceRequest.builder().pricePerUnit(newPrice).build());
 
             assertThat(result.getPricePerUnit()).isEqualByComparingTo("3.00");
+            assertThat(result.isPriceConfigured()).isTrue();
             assertThat(result.getComponentCode()).isEqualTo("HINGE");
             assertThat(result.getModelCode()).isEqualTo("GTV_STANDARD_QUIET");
             verify(priceCatalogService).updatePrice(100L, newPrice);

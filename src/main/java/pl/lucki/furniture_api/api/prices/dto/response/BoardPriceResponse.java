@@ -32,6 +32,7 @@ public class BoardPriceResponse {
     private boolean varnished;
     private boolean materialActive;
     private BigDecimal pricePerM2;
+    private boolean priceConfigured;
 
     /**
      * Price source: OWN (user's own price), GLOBAL (system/admin price).

@@ -2,6 +2,23 @@
 
 ## 2026-04-11
 
+### Pricing contract consistency
+- Ujednolicono userowe endpointy katalogu cen (`/prices/boards`, `/prices/components`, `/prices/jobs`) przez dodanie pola `priceConfigured`.
+- Dla response katalogowych brak ceny pozostaje `null`, ale jest już jawnie oznaczony jako niekompletna konfiguracja zamiast „cichej” niespójności.
+- Dodano dokument `docs/pricing-api-contract.md`, który opisuje różnicę między `0` w kalkulacjach a `null` w katalogu cen.
+
+### Kitchen seed completeness
+- Dodano `KitchenPriceCatalogRequirements` jako centralną listę wymaganych named entries dla `kitchen`.
+- Dodano migrację `29-kitchen-price-catalog-seed.sql` z bazowymi wpisami katalogu cen dla `kitchen`.
+- Dodano test `KitchenPriceCatalogSeedCompletenessTest`, który pilnuje kompletności changelogów Liquibase względem wymaganych kluczy.
+- Dodano dokument `docs/kitchen-price-catalog-audit.md` z podsumowaniem audytu seedów.
+
+### Build hygiene
+- Usunięto transitive dependency `commons-logging` z `opencsv`, żeby zniknął warning o konflikcie z `spring-jcl` podczas testów Maven.
+
+### Technical debt visibility
+- Dodano `docs/technical-todo-audit.md` z przeglądem technicznych `TODO/FIXME`, bez tematów wymagających doprecyzowania logiki biznesowej.
+
 ### Pricing contract hardening
 - Usunięto placeholderowe fallbacki liczbowego pricingu w module `kitchen`: brak ceny katalogowej daje koszt `0`, a nie sztuczną stawkę domyślną.
 - Rozszerzono response/DTO pricingowe o metadata sygnalizujące brak konfiguracji cen, w tym `pricingComplete` oraz `missingPriceEntries`.

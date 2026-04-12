@@ -120,6 +120,7 @@ class UserBoardPriceServiceTest {
             assertThat(result.get(0).getMaterialCode()).isEqualTo("CHIPBOARD");
             assertThat(result.get(0).getPricePerM2()).isEqualByComparingTo("45.00");
             assertThat(result.get(0).getColorHex()).isEqualTo("#F5F5F0");
+            assertThat(result.get(0).isPriceConfigured()).isTrue();
             assertThat(result.get(0).getSource()).isEqualTo("OWN");
         }
 
@@ -132,6 +133,7 @@ class UserBoardPriceServiceTest {
             List<BoardPriceResponse> result = service.listForUser();
 
             assertThat(result.get(0).getPricePerM2()).isNull();
+            assertThat(result.get(0).isPriceConfigured()).isFalse();
         }
 
         @Test
@@ -184,6 +186,7 @@ class UserBoardPriceServiceTest {
             verify(boardVariantRepository).save(any(BoardVariantEntity.class));
             assertThat(result.getMaterialCode()).isEqualTo("CHIPBOARD");
             assertThat(result.getPricePerM2()).isEqualByComparingTo("45.00");
+            assertThat(result.isPriceConfigured()).isTrue();
         }
 
         @Test

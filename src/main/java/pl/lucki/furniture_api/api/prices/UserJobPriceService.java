@@ -89,6 +89,7 @@ public class UserJobPriceService {
                 .unit(unit)
                 .thicknessThresholdMm(entity.getThicknessThresholdMm())
                 .pricePerUnit(priceValue)
+                .priceConfigured(price != null && price.hasPrice())
                 .jobActive(Boolean.TRUE.equals(entity.getJob().getIsActive()))
                 .variantActive(Boolean.TRUE.equals(entity.getIsActive()))
                 .priceEntryId(entity.getPriceEntryId())

@@ -96,6 +96,7 @@ class UserJobPriceServiceTest {
             assertThat(r.getUnit()).isEqualTo("m");
             assertThat(r.getThicknessThresholdMm()).isEqualTo(20);
             assertThat(r.getPricePerUnit()).isEqualByComparingTo("12.50");
+            assertThat(r.isPriceConfigured()).isTrue();
             assertThat(r.isJobActive()).isTrue();
             assertThat(r.isVariantActive()).isTrue();
             assertThat(r.getPriceEntryId()).isEqualTo(100L);
@@ -121,9 +122,11 @@ class UserJobPriceServiceTest {
             List<JobPriceResponse> result = service.listAll();
 
             assertThat(result).hasSize(1);
-            assertThat(result.get(0).getPricePerUnit()).isNull();
-            // unit falls back to entity value when price entry is missing
-            assertThat(result.get(0).getUnit()).isEqualTo("m");
+            assertThat(result.get(0)).extracting(
+                    JobPriceResponse::getPricePerUnit,
+                    JobPriceResponse::getUnit,
+                    JobPriceResponse::isPriceConfigured)
+                    .containsExactly(null, "m", false);
         }
 
         @Test
@@ -205,6 +208,7 @@ class UserJobPriceServiceTest {
                     UpdateComponentPriceRequest.builder().pricePerUnit(newPrice).build());
 
             assertThat(result.getPricePerUnit()).isEqualByComparingTo("15.00");
+            assertThat(result.isPriceConfigured()).isTrue();
             assertThat(result.getJobCode()).isEqualTo("BOARD_CUTTING");
             assertThat(result.getVariantCode()).isEqualTo("NORMAL_LESS_THAN_20");
             verify(priceCatalogService).updatePrice(100L, newPrice);

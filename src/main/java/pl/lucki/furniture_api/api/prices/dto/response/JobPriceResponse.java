@@ -31,6 +31,7 @@ public class JobPriceResponse {
      */
     private Integer thicknessThresholdMm;
     private BigDecimal pricePerUnit;
+    private boolean priceConfigured;
     private boolean jobActive;
     private boolean variantActive;
     private Long priceEntryId;
