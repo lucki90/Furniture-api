@@ -106,6 +106,8 @@ VALUES ('ex.cabinet.exceeds.wall.width', 'PL', 'Szafka przekracza szerokość ś
        ('ex.dimension.width.exceeds.max', 'PL', 'Szerokość przekracza maksymalną dozwoloną wartość'),
        ('ex.dimension.width.exceeds.max', 'EN', 'Width exceeds maximum allowed value'),
        ('ex.dimension.depth.exceeds.max', 'PL', 'Głębokość przekracza maksymalną dozwoloną wartość'),
-       ('ex.dimension.depth.exceeds.max', 'EN', 'Depth exceeds maximum allowed value');
+       ('ex.dimension.depth.exceeds.max', 'EN', 'Depth exceeds maximum allowed value'),
+       ('ex.user.role.invalid', 'PL', 'Rola uzytkownika jest nieprawidlowa'),
+       ('ex.user.role.invalid', 'EN', 'User role is invalid');
 
 COMMIT;

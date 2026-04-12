@@ -16,7 +16,7 @@ public class AppUserDto {
 
     private Long id;
     private String email;
-    private String role;
+    private AppUserRole role;
     private boolean active;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

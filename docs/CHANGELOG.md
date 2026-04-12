@@ -19,6 +19,13 @@
 - `ComponentPriceKey.fromStrings()` ma teraz jawny, case-insensitive kontrakt bez mylacego pseudo-fallbacku; nieznana kategoria konczy sie kontrolowanym `BaseValidationException`.
 - Dodano testy regresyjne dla nowego kontraktu `MaterialService` oraz walidacji kluczy cenowych.
 
+### User and validation cleanup
+- `DimensionValidator` odrzuca juz zerowe i ujemne wymiary plyt; niepoprawny wymiar nie moze przejsc ani przez `validateBoardDimensions(...)`, ani przez `canFitOnSheet(...)`.
+- `DimensionValidationException` korzysta bezposrednio z `arguments` odziedziczonych po `BaseValidationException`, zamiast duplikowac to samo pole lokalnie.
+- Dodano `AppUserRole` jako prosty typ domenowy dla rol uzytkownika i podmieniono `AppUserDto.role` z `String` na enum.
+- Dodano testy regresyjne dla walidacji wymiarow plyt, kontraktu `DimensionValidationException` oraz parsowania `AppUserRole`.
+- Dodano brakujace tlumaczenia `PL/EN` dla kodu bledu `ex.user.role.invalid` w skrypcie seedujacym tlumaczenia.
+
 ### Board domain hardening
 - Ujednolicono `equals/hashCode` i `compareTo` w `BoardDto`, dzieki czemu merge plyt nie gubi juz wpisow rozniacych sie tylko metadanymi pricingu.
 - Dodano walidacje zgodnosci `drawerFrontDetails` z `drawerQuantity` w `CabinetRequestValidator` oraz defensywnie w `DrawerXFrontsStrategy`.

@@ -14,7 +14,6 @@ import pl.lucki.furniture_api.infrastructure.exception.FieldErrorDetail;
 public class DimensionValidationException extends BaseValidationException {
 
     private final ErrorCode errorCode;
-    private final transient Map<String, String> arguments;
 
     public DimensionValidationException(ErrorCode errorCode) {
         this(errorCode, "Dimension validation failed", Map.of());
@@ -29,9 +28,8 @@ public class DimensionValidationException extends BaseValidationException {
     }
 
     public DimensionValidationException(ErrorCode errorCode, String logMessage, Map<String, String> arguments) {
-        super(errorCode.getCode(), logMessage);
+        super(errorCode.getCode(), logMessage, arguments);
         this.errorCode = errorCode;
-        this.arguments = Map.copyOf(arguments != null ? arguments : Map.of());
     }
 
     /**
@@ -41,7 +39,7 @@ public class DimensionValidationException extends BaseValidationException {
         return FieldErrorDetail.builder()
                 .code(errorCode.getCode())
                 .message(ErrorMessageCatalog.resolve(errorCode.getCode()))
-                .arguments(arguments.isEmpty() ? null : arguments)
+                .arguments(getArguments().isEmpty() ? null : getArguments())
                 .build();
     }
 
@@ -53,7 +51,7 @@ public class DimensionValidationException extends BaseValidationException {
                 .field(field)
                 .code(errorCode.getCode())
                 .message(ErrorMessageCatalog.resolve(errorCode.getCode()))
-                .arguments(arguments.isEmpty() ? null : arguments)
+                .arguments(getArguments().isEmpty() ? null : getArguments())
                 .build();
     }
 }

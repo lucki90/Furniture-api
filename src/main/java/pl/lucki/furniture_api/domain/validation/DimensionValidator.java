@@ -48,6 +48,7 @@ public class DimensionValidator {
      * @throws DimensionValidationException if dimensions exceed sheet size
      */
     public void validateBoardDimensions(int width, int height) {
+        validatePositiveBoardDimensions(width, height);
         int maxLength = sheetConfigProvider.getMaxSheetLength();
         int maxWidth = sheetConfigProvider.getMaxSheetWidth();
 
@@ -98,6 +99,9 @@ public class DimensionValidator {
      * @return true if dimensions fit on available sheet
      */
     public boolean canFitOnSheet(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            return false;
+        }
         int maxLength = sheetConfigProvider.getMaxSheetLength();
         int maxWidth = sheetConfigProvider.getMaxSheetWidth();
 
@@ -140,6 +144,21 @@ public class DimensionValidator {
             throw new DimensionValidationException(
                     ErrorCode.DIMENSION_TOO_SMALL,
                     String.format("Depth (%d mm) is below minimum (%d mm)", depth, MIN_DEPTH)
+            );
+        }
+    }
+
+    private void validatePositiveBoardDimensions(int width, int height) {
+        if (width <= 0) {
+            throw new DimensionValidationException(
+                    ErrorCode.DIMENSION_TOO_SMALL,
+                    String.format("Width (%d mm) is below minimum (1 mm)", width)
+            );
+        }
+        if (height <= 0) {
+            throw new DimensionValidationException(
+                    ErrorCode.DIMENSION_TOO_SMALL,
+                    String.format("Height (%d mm) is below minimum (1 mm)", height)
             );
         }
     }
