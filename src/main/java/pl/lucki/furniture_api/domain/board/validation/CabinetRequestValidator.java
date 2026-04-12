@@ -12,6 +12,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
+import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 
@@ -23,10 +24,9 @@ import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 @Component
 public class CabinetRequestValidator {
 
-    private static final int MIN_DIMENSION = 100;
-    private static final int MAX_DIMENSION = 3000;
-    private static final int MAX_SHELF_QUANTITY = 20;
-    private static final int MAX_DRAWER_QUANTITY = 10;
+    private static final int MIN_DIMENSION = CabinetConstraints.HEIGHT_MIN;
+    private static final int MAX_SHELF_QUANTITY = CabinetConstraints.SHELF_QUANTITY_MAX;
+    private static final int MAX_DRAWER_QUANTITY = CabinetConstraints.DRAWER_QUANTITY_MAX;
 
     /**
      * Validates the cabinet request and throws an exception if validation fails.
@@ -83,17 +83,18 @@ public class CabinetRequestValidator {
     }
 
     private void validateDimensions(CabinetRequest request, List<String> errors) {
-        validateDimension("Width", request.getWidth(), errors);
-        validateDimension("Height", request.getHeight(), errors);
-        validateDimension("Depth", request.getDepth(), errors);
+        validateDimension("Width", request.getWidth(), CabinetConstraints.WIDTH_MIN, CabinetConstraints.WIDTH_MAX, errors);
+        validateDimension("Height", request.getHeight(), CabinetConstraints.HEIGHT_MIN, CabinetConstraints.HEIGHT_MAX,
+                errors);
+        validateDimension("Depth", request.getDepth(), CabinetConstraints.DEPTH_MIN, CabinetConstraints.DEPTH_MAX, errors);
     }
 
-    private void validateDimension(String name, int value, List<String> errors) {
-        if (value < MIN_DIMENSION) {
-            errors.add(String.format("%s must be at least %d mm (was %d)", name, MIN_DIMENSION, value));
+    private void validateDimension(String name, int value, int minValue, int maxValue, List<String> errors) {
+        if (value < minValue) {
+            errors.add(String.format("%s must be at least %d mm (was %d)", name, minValue, value));
         }
-        if (value > MAX_DIMENSION) {
-            errors.add(String.format("%s must be at most %d mm (was %d)", name, MAX_DIMENSION, value));
+        if (value > maxValue) {
+            errors.add(String.format("%s must be at most %d mm (was %d)", name, maxValue, value));
         }
     }
 
@@ -174,9 +175,9 @@ public class CabinetRequestValidator {
                 errors.add(String.format("Drawer front height at index %d must be at least %d mm (was %d)",
                         i, MIN_DIMENSION, height));
             }
-            if (height > MAX_DIMENSION) {
+            if (height > CabinetConstraints.HEIGHT_MAX) {
                 errors.add(String.format("Drawer front height at index %d must be at most %d mm (was %d)",
-                        i, MAX_DIMENSION, height));
+                        i, CabinetConstraints.HEIGHT_MAX, height));
             }
         }
     }

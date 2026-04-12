@@ -30,6 +30,7 @@ import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 @Slf4j
@@ -48,19 +49,28 @@ public class AloneStandingCabinetService {
     private final UserSettingsService userSettingsService;
 
     public CabinetResponse calculate(CabinetRequest cabinetRequest) {
+        Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
         cabinetRequestValidator.validate(cabinetRequest);
+
         List<ComponentDto> componentList = new ArrayList<>();
         List<JobDto> jobList = new ArrayList<>();
         Set<BoardDto> boardSet = boardService.getAllBoards(cabinetRequest, componentList, priceCatalogFacade);
-        Set<ComponentDto> componentSet = componentService.getAllComponents(cabinetRequest, boardSet, componentList,
+        Set<ComponentDto> componentSet = componentService.getAllComponents(
+                cabinetRequest,
+                boardSet,
+                componentList,
                 priceCatalogFacade);
-        Set<JobDto> jobSet = jobService.getAllJobs(cabinetRequest, jobList, boardSet, componentSet,
-                priceCatalogFacade, buildCuttingSettings());
+        Set<JobDto> jobSet = jobService.getAllJobs(
+                cabinetRequest,
+                jobList,
+                boardSet,
+                componentSet,
+                priceCatalogFacade,
+                buildCuttingSettings());
 
-        // Zliczenie kosztów — odpad (SheetWasteDto) wydzielony z kosztów komponentów
         BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
         BigDecimal wasteTotalCost = sumTotalPrices(componentSet.stream()
-                .filter(c -> c instanceof SheetWasteDto)
+                .filter(SheetWasteDto.class::isInstance)
                 .map(ComponentDto::getTotalPrice));
         BigDecimal componentTotalCost = sumTotalPrices(componentSet.stream()
                 .filter(c -> !(c instanceof SheetWasteDto))
@@ -80,19 +90,19 @@ public class AloneStandingCabinetService {
     }
 
     public CabinetResponse calculate(List<CabinetRequest> cabinetRequests) {
+        Objects.requireNonNull(cabinetRequests, "cabinetRequests cannot be null");
+
         List<CabinetResponse> responseList = new ArrayList<>();
         for (CabinetRequest cabinetRequest : cabinetRequests) {
             responseList.add(calculate(cabinetRequest));
         }
 
-        // Krok 1: scalenie płyt ze wszystkich szafek
         Set<BoardDto> boardResult = new TreeSet<>();
         for (CabinetResponse cabinetResponse : responseList) {
             boardResult = boardMergeService.sumDuplicates(cabinetResponse.getBoards(), boardResult);
         }
         boardPricingService.assignPrices(boardResult, priceCatalogFacade);
 
-        // Krok 2: scalenie komponentów BEZ odpadów (SheetWasteDto) — odpad zostanie przeliczony globalnie
         Set<ComponentDto> componentResult = new TreeSet<>();
         for (CabinetResponse cabinetResponse : responseList) {
             Set<ComponentDto> withoutWaste = cabinetResponse.getComponents().stream()
@@ -102,7 +112,6 @@ public class AloneStandingCabinetService {
         }
         componentService.assignPriceInfoToComponents(componentResult, priceCatalogFacade);
 
-        // Krok 3: scalenie jobów BEZ cięć (CuttingDto) — cięcia zostaną przeliczone globalnie
         Set<JobDto> jobResult = new TreeSet<>();
         for (CabinetResponse cabinetResponse : responseList) {
             Set<JobDto> withoutCutting = cabinetResponse.getJobs().stream()
@@ -111,20 +120,15 @@ public class AloneStandingCabinetService {
             jobResult = jobService.sumDuplicates(withoutCutting, jobResult);
         }
 
-        // Krok 4: przeliczenie odpadu i cięć RAZ na połączonym zestawie płyt
-        // — bin-packing jest bardziej efektywny przy większej liczbie płyt, więc wynik jest dokładniejszy
-        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult,
-                buildCuttingSettings());
+        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult, buildCuttingSettings());
         componentResult.addAll(cuttingResult.wasteComponents());
-        componentService.assignPriceInfoToComponents(
-                new TreeSet<>(cuttingResult.wasteComponents()), priceCatalogFacade);
+        componentService.assignPriceInfoToComponents(new TreeSet<>(cuttingResult.wasteComponents()), priceCatalogFacade);
         jobResult.addAll(cuttingResult.cuttingJobs());
-        jobService.assignPriceInfoToJobs(
-                new TreeSet<>(cuttingResult.cuttingJobs()), priceCatalogFacade);
+        jobService.assignPriceInfoToJobs(new TreeSet<>(cuttingResult.cuttingJobs()), priceCatalogFacade);
 
         BigDecimal boardTotalCost = sumTotalPrices(boardResult.stream().map(BoardDto::getTotalPrice));
         BigDecimal wasteTotalCost = sumTotalPrices(componentResult.stream()
-                .filter(c -> c instanceof SheetWasteDto)
+                .filter(SheetWasteDto.class::isInstance)
                 .map(ComponentDto::getTotalPrice));
         BigDecimal componentTotalCost = sumTotalPrices(componentResult.stream()
                 .filter(c -> !(c instanceof SheetWasteDto))
@@ -150,23 +154,37 @@ public class AloneStandingCabinetService {
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Reads current user's waste/grain settings and returns a {@link CuttingSettings} object. Falls back to application
-     * defaults if the settings service is unavailable.
-     */
     private CuttingSettings buildCuttingSettings() {
+        UserSettingsResponse settings = loadUserSettingsOrDefault();
+        return CuttingSettings.of(
+                Boolean.TRUE.equals(settings.getWasteChipboardEnabled()),
+                Boolean.TRUE.equals(settings.getWasteHdfEnabled()),
+                Boolean.TRUE.equals(settings.getWasteMdfEnabled()),
+                Boolean.TRUE.equals(settings.getGrainContinuityEnabled()),
+                WasteSheetSizeMode.fromString(settings.getDefaultSheetSizeMode()));
+    }
+
+    private UserSettingsResponse loadUserSettingsOrDefault() {
         try {
-            var s = userSettingsService.getSettings();
-            return CuttingSettings.of(
-                    Boolean.TRUE.equals(s.getWasteChipboardEnabled()),
-                    Boolean.TRUE.equals(s.getWasteHdfEnabled()),
-                    Boolean.TRUE.equals(s.getWasteMdfEnabled()),
-                    Boolean.TRUE.equals(s.getGrainContinuityEnabled()),
-                    WasteSheetSizeMode.fromString(s.getDefaultSheetSizeMode())
-            );
-        } catch (Exception e) {
-            log.warn("Could not load user settings for cutting — using defaults: {}", e.getMessage());
-            return CuttingSettings.DEFAULT;
+            UserSettingsResponse settings = userSettingsService.getSettings();
+            if (settings == null) {
+                log.warn("Could not load user settings for cutting because settings are null - using defaults");
+                return defaultUserSettings();
+            }
+            return settings;
+        } catch (RuntimeException e) {
+            log.warn("Could not load user settings for cutting - using defaults: {}", e.getMessage());
+            return defaultUserSettings();
         }
+    }
+
+    private UserSettingsResponse defaultUserSettings() {
+        return UserSettingsResponse.builder()
+                .wasteChipboardEnabled(CuttingSettings.DEFAULT.wasteFilter().chipboardEnabled())
+                .wasteHdfEnabled(CuttingSettings.DEFAULT.wasteFilter().hdfEnabled())
+                .wasteMdfEnabled(CuttingSettings.DEFAULT.wasteFilter().mdfEnabled())
+                .grainContinuityEnabled(CuttingSettings.DEFAULT.grainContinuityEnabled())
+                .defaultSheetSizeMode(CuttingSettings.DEFAULT.sheetSizeMode().name())
+                .build();
     }
 }

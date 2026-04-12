@@ -128,7 +128,7 @@ class CabinetRequestValidatorTest {
     class DimensionTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {100, 500, 1000, 2000, 3000})
+        @ValueSource(ints = {100, 500, 1000, 2000, 2600})
         @DisplayName("Should pass for valid heights")
         void shouldPassForValidHeights(int height) {
             CabinetRequest req = validRequest();
@@ -156,13 +156,13 @@ class CabinetRequestValidatorTest {
         @DisplayName("Should fail when height exceeds maximum")
         void shouldFailWhenHeightExceedsMax() {
             CabinetRequest req = validRequest();
-            req.setHeight(3001);
+            req.setHeight(2601);
 
             BoardServiceException exception = assertThrows(BoardServiceException.class,
                     () -> validator.validate(req));
 
             assertEquals("ex.validation.failed", exception.getCode());
-            assertEquals("Validation failed: Height must be at most 3000 mm (was 3001)", exception.getLogMessage());
+            assertEquals("Validation failed: Height must be at most 2600 mm (was 2601)", exception.getLogMessage());
         }
 
         @Test
@@ -182,13 +182,13 @@ class CabinetRequestValidatorTest {
         @DisplayName("Should fail when depth is too large")
         void shouldFailWhenDepthTooLarge() {
             CabinetRequest req = validRequest();
-            req.setDepth(3001);
+            req.setDepth(801);
 
             BoardServiceException exception = assertThrows(BoardServiceException.class,
                     () -> validator.validate(req));
 
             assertEquals("ex.validation.failed", exception.getCode());
-            assertEquals("Validation failed: Depth must be at most 3000 mm (was 3001)", exception.getLogMessage());
+            assertEquals("Validation failed: Depth must be at most 800 mm (was 801)", exception.getLogMessage());
         }
     }
 
@@ -367,7 +367,7 @@ class CabinetRequestValidatorTest {
         @ParameterizedTest
         @CsvSource({
                 "50,  Drawer front height at index 0 must be at least 100 mm (was 50)",
-                "3001, Drawer front height at index 0 must be at most 3000 mm (was 3001)"
+                "2601, Drawer front height at index 0 must be at most 2600 mm (was 2601)"
         })
         @DisplayName("Should fail when drawerFrontDetail height is invalid")
         void shouldFailWhenDrawerFrontDetailHeightInvalid(int height, String expectedSuffix) {

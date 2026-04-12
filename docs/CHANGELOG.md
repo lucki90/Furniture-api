@@ -9,6 +9,12 @@
 - `BoardPricingService` przestal maskowac nieoczekiwane bledy runtime jako brak ceny, wiec nieprawidlowe wymiary i podobne regresje sa widoczne od razu.
 - Dodano testy regresyjne dla merge, walidacji szuflad, pricingu plyt oraz `OvenTrayCalculator`.
 
+### Cabinet domain cleanup
+- Zsynchronizowano walidacje wymiarow szafek z `CabinetConstraints`, zeby domena i kontrakt DTO stosowaly te same limity szerokosci, wysokosci i glebokosci.
+- `AloneStandingCabinetService` przestal maskowac wszystkie wyjatki przy ladowaniu ustawien ciecia; fallback dotyczy teraz tylko realnego braku ustawien lub bledu serwisu ustawien.
+- Dodano test niepustej agregacji wielu szafek, ktory pilnuje zastapienia lokalnych `SheetWasteDto` i `CuttingDto` globalnym wynikiem cuttingu.
+- Usunieto nieuzywana klase `GeneralAloneCabinetException`.
+
 ### Components CSV import
 - Dodano endpointy CSV dla komponentow po stronie usera (`/prices/components/template`, `/prices/components/import`) oraz admina (`/admin/materials/components/template`, `/admin/materials/components/import`).
 - Import userowy dziala w trybie update-only, a import adminowy potrafi tworzyc brakujace warianty komponentow wraz z wpisami cenowymi.

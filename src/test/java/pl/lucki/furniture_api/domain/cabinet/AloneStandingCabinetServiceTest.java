@@ -1,6 +1,8 @@
 package pl.lucki.furniture_api.domain.cabinet;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -31,6 +33,7 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.domain.job.JobService;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;
@@ -39,10 +42,6 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 
-/**
- * Unit tests for AloneStandingCabinetService — agregacja kosztów szafek, separacja odpadu blachy, fallback ustawień
- * cięcia.
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AloneStandingCabinetService")
 class AloneStandingCabinetServiceTest {
@@ -67,11 +66,11 @@ class AloneStandingCabinetServiceTest {
     @InjectMocks
     private AloneStandingCabinetService service;
 
-    // ─── helpers ─────────────────────────────────────────────────────────────
-
     private CabinetRequest basicRequest() {
         return CabinetRequest.builder()
-                .width(600).height(720).depth(560)
+                .width(600)
+                .height(720)
+                .depth(560)
                 .materialRequest(TestMaterialRequestFactory.defaults())
                 .build();
     }
@@ -82,132 +81,122 @@ class AloneStandingCabinetServiceTest {
                 .wasteHdfEnabled(false)
                 .wasteMdfEnabled(false)
                 .grainContinuityEnabled(false)
+                .defaultSheetSizeMode("FULL")
                 .build();
     }
 
-    private BoardDto boardWithPrice(BigDecimal totalPrice) {
-        BoardDto b = BoardDto.builder()
+    private BoardDto boardWithPrice(String boardName, int sideX, int sideY, BigDecimal totalPrice) {
+        BoardDto board = BoardDto.builder()
                 .material("CHIPBOARD")
                 .color("WHITE")
                 .boardThickness(18)
-                .sideX(500)
-                .sideY(700)
+                .boardName(boardName)
+                .sideX(sideX)
+                .sideY(sideY)
                 .quantity(1)
                 .build();
-        b.setTotalPrice(totalPrice);
-        return b;
+        board.setTotalPrice(totalPrice);
+        return board;
     }
 
-    private StandardComponentDto componentWithPrice(BigDecimal totalPrice) {
-        StandardComponentDto c = StandardComponentDto.builder()
+    private StandardComponentDto componentWithPrice(String model, BigDecimal totalPrice) {
+        StandardComponentDto component = StandardComponentDto.builder()
                 .category("HINGE")
-                .model("model-HINGE")
+                .model(model)
                 .build();
-        c.setTotalPrice(totalPrice);
-        return c;
+        component.setTotalPrice(totalPrice);
+        return component;
     }
 
-    private SheetWasteDto wasteWithPrice(BigDecimal totalPrice) {
-        SheetWasteDto w = SheetWasteDto.builder()
+    private SheetWasteDto wasteWithPrice(String model, BigDecimal totalPrice) {
+        SheetWasteDto waste = SheetWasteDto.builder()
                 .category("WASTE")
-                .model("CHIPBOARD_WASTE")
+                .model(model)
                 .build();
-        w.setTotalPrice(totalPrice);
-        return w;
+        waste.setTotalPrice(totalPrice);
+        return waste;
     }
 
-    private MillingDto jobWithPrice(BigDecimal totalPrice) {
-        MillingDto j = MillingDto.builder()
+    private MillingDto jobWithPrice(String type, BigDecimal totalPrice) {
+        MillingDto job = MillingDto.builder()
                 .category("JOB")
-                .type("MILLING")
+                .type(type)
                 .build();
-        j.setTotalPrice(totalPrice);
-        return j;
+        job.setTotalPrice(totalPrice);
+        return job;
     }
 
-    // ── calculate(single) ────────────────────────────────────────────────────
+    private CuttingDto cuttingJobWithPrice(String type, BigDecimal totalPrice) {
+        CuttingDto cuttingJob = CuttingDto.builder()
+                .category("JOB")
+                .type(type)
+                .material("CHIPBOARD")
+                .color("WHITE")
+                .thickness(18)
+                .build();
+        cuttingJob.setTotalPrice(totalPrice);
+        return cuttingJob;
+    }
+
+    private Set<BoardDto> mergeBoards(Set<BoardDto> newBoards, Set<BoardDto> existingBoards) {
+        Set<BoardDto> merged = new TreeSet<>(existingBoards);
+        merged.addAll(newBoards);
+        return merged;
+    }
+
+    private Set<ComponentDto> mergeComponents(Set<ComponentDto> newComponents, Set<ComponentDto> existingComponents) {
+        Set<ComponentDto> merged = new TreeSet<>(existingComponents);
+        merged.addAll(newComponents);
+        return merged;
+    }
+
+    private Set<JobDto> mergeJobs(Set<JobDto> newJobs, Set<JobDto> existingJobs) {
+        Set<JobDto> merged = new TreeSet<>(existingJobs);
+        merged.addAll(newJobs);
+        return merged;
+    }
 
     @Nested
-    @DisplayName("calculate(CabinetRequest) — pojedyncza szafka")
+    @DisplayName("calculate(CabinetRequest)")
     class SingleCalculateTests {
 
         @BeforeEach
         void setUpSingleMocks() {
-            BoardDto board = boardWithPrice(new BigDecimal("100.00"));
-            Set<BoardDto> boardSet = new TreeSet<>(Set.of(board));
+            Set<BoardDto> boards = new TreeSet<>(Set.of(boardWithPrice("BOARD", 500, 700, new BigDecimal("100.00"))));
+            Set<ComponentDto> components = new TreeSet<>();
+            components.add(componentWithPrice("HINGE_A", new BigDecimal("30.00")));
+            components.add(wasteWithPrice("LOCAL_WASTE", new BigDecimal("10.00")));
+            Set<JobDto> jobs = new TreeSet<>(Set.of(jobWithPrice("MILLING_A", new BigDecimal("20.00"))));
 
-            StandardComponentDto component = componentWithPrice(new BigDecimal("30.00"));
-            SheetWasteDto waste = wasteWithPrice(new BigDecimal("10.00"));
-            Set<ComponentDto> componentSet = new TreeSet<>();
-            componentSet.add(component);
-            componentSet.add(waste);
-
-            MillingDto job = jobWithPrice(new BigDecimal("20.00"));
-            Set<JobDto> jobSet = new TreeSet<>(Set.of(job));
-
-            when(boardService.getAllBoards(any(), any(), any())).thenReturn(boardSet);
-            when(componentService.getAllComponents(any(), any(), any(), any())).thenReturn(componentSet);
-            when(jobService.getAllJobs(any(), any(), any(), any(), any(), any())).thenReturn(jobSet);
+            when(boardService.getAllBoards(any(), any(), any())).thenReturn(boards);
+            when(componentService.getAllComponents(any(), any(), any(), any())).thenReturn(components);
+            when(jobService.getAllJobs(any(), any(), any(), any(), any(), any())).thenReturn(jobs);
             when(userSettingsService.getSettings()).thenReturn(defaultUserSettings());
         }
 
         @Test
-        @DisplayName("boardTotalCost = suma totalPrice wszystkich płyt")
-        void boardTotalCost_equalsSumOfBoardPrices() {
+        @DisplayName("Should calculate totals for a single cabinet")
+        void shouldCalculateTotalsForSingleCabinet() {
             CabinetResponse result = service.calculate(basicRequest());
+
             assertThat(result.getBoardTotalCost()).isEqualByComparingTo("100.00");
-        }
-
-        @Test
-        @DisplayName("componentTotalCost = suma komponentów (bez SheetWasteDto)")
-        void componentTotalCost_excludesSheetWaste() {
-            CabinetResponse result = service.calculate(basicRequest());
             assertThat(result.getComponentTotalCost()).isEqualByComparingTo("30.00");
-        }
-
-        @Test
-        @DisplayName("wasteTotalCost = suma SheetWasteDto (odpad arkusza)")
-        void wasteTotalCost_containsOnlySheetWaste() {
-            CabinetResponse result = service.calculate(basicRequest());
             assertThat(result.getWasteTotalCost()).isEqualByComparingTo("10.00");
-        }
-
-        @Test
-        @DisplayName("jobTotalCost = suma wszystkich jobów")
-        void jobTotalCost_equalsSumOfJobPrices() {
-            CabinetResponse result = service.calculate(basicRequest());
             assertThat(result.getJobTotalCost()).isEqualByComparingTo("20.00");
-        }
-
-        @Test
-        @DisplayName("summaryCosts = boardTotal + componentTotal + wasteTotal + jobTotal")
-        void summaryCosts_isSumOfAllCosts() {
-            // 100 + 30 + 10 + 20 = 160.00
-            CabinetResponse result = service.calculate(basicRequest());
             assertThat(result.getSummaryCosts()).isEqualByComparingTo("160.00");
         }
 
         @Test
-        @DisplayName("Walidator jest wywoływany na początku")
-        void validatorIsCalled() {
+        @DisplayName("Should validate request before calculation")
+        void shouldValidateRequestBeforeCalculation() {
             service.calculate(basicRequest());
-            verify(cabinetRequestValidator).validate(any(CabinetRequest.class));
-        }
 
-        @Test
-        @DisplayName("SheetWasteDto jest w zbiorze komponentów odpowiedzi")
-        void sheetWasteAppearsInComponentsSet() {
-            CabinetResponse result = service.calculate(basicRequest());
-            boolean hasWaste = result.getComponents().stream()
-                    .anyMatch(SheetWasteDto.class::isInstance);
-            assertThat(hasWaste).isTrue();
+            verify(cabinetRequestValidator).validate(any(CabinetRequest.class));
         }
     }
 
-    // ── calculate(List) — pusta lista ───────────────────────────────────────
-
     @Nested
-    @DisplayName("calculate(List<CabinetRequest>) — lista szafek")
+    @DisplayName("calculate(List<CabinetRequest>)")
     @MockitoSettings(strictness = Strictness.LENIENT)
     class ListCalculateTests {
 
@@ -215,14 +204,17 @@ class AloneStandingCabinetServiceTest {
         void setUpListMocks() {
             when(userSettingsService.getSettings()).thenReturn(defaultUserSettings());
             when(optimalCuttingCalculator.calculate(any(), any())).thenReturn(CuttingCalculationResult.empty());
-            when(boardMergeService.sumDuplicates(any(), any())).thenAnswer(inv -> inv.getArgument(1));
-            when(componentService.sumDuplicates(any(), any())).thenAnswer(inv -> inv.getArgument(1));
-            when(jobService.sumDuplicates(any(), any())).thenAnswer(inv -> inv.getArgument(1));
+            when(boardMergeService.sumDuplicates(any(), any())).thenAnswer(invocation ->
+                    mergeBoards(invocation.getArgument(0), invocation.getArgument(1)));
+            when(componentService.sumDuplicates(any(), any())).thenAnswer(invocation ->
+                    mergeComponents(invocation.getArgument(0), invocation.getArgument(1)));
+            when(jobService.sumDuplicates(any(), any())).thenAnswer(invocation ->
+                    mergeJobs(invocation.getArgument(0), invocation.getArgument(1)));
         }
 
         @Test
-        @DisplayName("Pusta lista — wszystkie koszty = 0.00")
-        void emptyList_allCostsZero() {
+        @DisplayName("Should return zero totals for empty list")
+        void shouldReturnZeroTotalsForEmptyList() {
             CabinetResponse result = service.calculate(List.of());
 
             assertThat(result.getBoardTotalCost()).isEqualByComparingTo(BigDecimal.ZERO);
@@ -233,53 +225,96 @@ class AloneStandingCabinetServiceTest {
         }
 
         @Test
-        @DisplayName("Pusta lista — globalny kalkulator cięcia wywoływany z pustym zestawem płyt")
-        void emptyList_globalCuttingCalculatorCalled() {
-            service.calculate(List.of());
-            verify(optimalCuttingCalculator).calculate(any(), any());
-        }
+        @DisplayName("Should replace local waste and cutting with global cutting result")
+        void shouldReplaceLocalWasteAndCuttingWithGlobalCuttingResult() {
+            BoardDto firstBoard = boardWithPrice("BOARD_A", 500, 700, new BigDecimal("100.00"));
+            BoardDto secondBoard = boardWithPrice("BOARD_B", 600, 800, new BigDecimal("150.00"));
 
-        @Test
-        @DisplayName("Pusta lista — assignPrices wywoływane (z pustym zestawem)")
-        void emptyList_assignPricesCalled() {
-            service.calculate(List.of());
-            verify(boardPricingService).assignPrices(any(), any());
+            StandardComponentDto firstComponent = componentWithPrice("HINGE_A", new BigDecimal("30.00"));
+            StandardComponentDto secondComponent = componentWithPrice("HINGE_B", new BigDecimal("40.00"));
+            SheetWasteDto firstWaste = wasteWithPrice("LOCAL_WASTE_A", new BigDecimal("10.00"));
+            SheetWasteDto secondWaste = wasteWithPrice("LOCAL_WASTE_B", new BigDecimal("12.00"));
+
+            MillingDto firstJob = jobWithPrice("MILLING_A", new BigDecimal("20.00"));
+            MillingDto secondJob = jobWithPrice("MILLING_B", new BigDecimal("25.00"));
+            CuttingDto firstCutting = cuttingJobWithPrice("LOCAL_CUTTING_A", new BigDecimal("8.00"));
+            CuttingDto secondCutting = cuttingJobWithPrice("LOCAL_CUTTING_B", new BigDecimal("9.00"));
+
+            SheetWasteDto globalWaste = wasteWithPrice("GLOBAL_WASTE", new BigDecimal("5.00"));
+            CuttingDto globalCutting = cuttingJobWithPrice("GLOBAL_CUTTING", new BigDecimal("7.00"));
+
+            when(boardService.getAllBoards(any(), any(), any()))
+                    .thenReturn(new TreeSet<>(Set.of(firstBoard)), new TreeSet<>(Set.of(secondBoard)));
+            when(componentService.getAllComponents(any(), any(), any(), any()))
+                    .thenReturn(new TreeSet<>(Set.of(firstComponent, firstWaste)),
+                            new TreeSet<>(Set.of(secondComponent, secondWaste)));
+            when(jobService.getAllJobs(any(), any(), any(), any(), any(), any()))
+                    .thenReturn(new TreeSet<>(Set.of(firstJob, firstCutting)),
+                            new TreeSet<>(Set.of(secondJob, secondCutting)));
+            when(optimalCuttingCalculator.calculate(any(), any()))
+                    .thenReturn(new CuttingCalculationResult(List.of(globalCutting), List.of(globalWaste)));
+
+            CabinetResponse result = service.calculate(List.of(basicRequest(), basicRequest()));
+
+            assertThat(result.getBoardTotalCost()).isEqualByComparingTo("250.00");
+            assertThat(result.getComponentTotalCost()).isEqualByComparingTo("70.00");
+            assertThat(result.getWasteTotalCost()).isEqualByComparingTo("5.00");
+            assertThat(result.getJobTotalCost()).isEqualByComparingTo("52.00");
+            assertThat(result.getSummaryCosts()).isEqualByComparingTo("377.00");
+            assertThat(result.getComponents())
+                    .extracting(ComponentDto::getModel)
+                    .contains("HINGE_A", "HINGE_B", "GLOBAL_WASTE")
+                    .doesNotContain("LOCAL_WASTE_A", "LOCAL_WASTE_B");
+            assertThat(result.getJobs())
+                    .extracting(JobDto::getType)
+                    .contains("MILLING_A", "MILLING_B", "GLOBAL_CUTTING")
+                    .doesNotContain("LOCAL_CUTTING_A", "LOCAL_CUTTING_B");
         }
     }
 
-    // ── buildCuttingSettings — fallback ─────────────────────────────────────
-
     @Nested
-    @DisplayName("buildCuttingSettings() — fallback przy braku ustawień użytkownika")
+    @DisplayName("buildCuttingSettings fallback")
     @MockitoSettings(strictness = Strictness.LENIENT)
     class CuttingSettingsFallbackTests {
 
         @BeforeEach
         void setUpFallbackMocks() {
-            // Wszystkie dependency na calculate(single) muszą być skonfigurowane
             when(boardService.getAllBoards(any(), any(), any())).thenReturn(new TreeSet<>());
             when(componentService.getAllComponents(any(), any(), any(), any())).thenReturn(new TreeSet<>());
             when(jobService.getAllJobs(any(), any(), any(), any(), any(), any())).thenReturn(new TreeSet<>());
         }
 
         @Test
-        @DisplayName("UserSettingsService rzuca wyjątek — używa CuttingSettings.DEFAULT bez propagacji wyjątku")
-        void settingsException_fallsBackToDefault_noExceptionPropagated() {
+        @DisplayName("Should fall back to defaults when settings service throws")
+        void shouldFallBackToDefaultsWhenSettingsServiceThrows() {
             when(userSettingsService.getSettings()).thenThrow(new RuntimeException("DB unavailable"));
 
-            // Nie powinno rzucić wyjątku — fallback do DEFAULT
-            org.assertj.core.api.Assertions.assertThatNoException()
-                    .isThrownBy(() -> service.calculate(basicRequest()));
+            assertThatNoException().isThrownBy(() -> service.calculate(basicRequest()));
         }
 
         @Test
-        @DisplayName("Normalne działanie — UserSettingsService wywoływany")
-        void normalOperation_userSettingsServiceCalled() {
-            when(userSettingsService.getSettings()).thenReturn(defaultUserSettings());
+        @DisplayName("Should fall back to defaults when settings response is null")
+        void shouldFallBackToDefaultsWhenSettingsResponseIsNull() {
+            when(userSettingsService.getSettings()).thenReturn(null);
 
-            service.calculate(basicRequest());
+            assertThatNoException().isThrownBy(() -> service.calculate(basicRequest()));
+        }
+    }
 
-            verify(userSettingsService).getSettings();
+    @Nested
+    @DisplayName("Null input validation")
+    class NullInputValidationTests {
+
+        @Test
+        @DisplayName("Should throw for null cabinet request")
+        void shouldThrowForNullCabinetRequest() {
+            assertThatNullPointerException().isThrownBy(() -> service.calculate((CabinetRequest) null));
+        }
+
+        @Test
+        @DisplayName("Should throw for null cabinet request list")
+        void shouldThrowForNullCabinetRequestList() {
+            assertThatNullPointerException().isThrownBy(() -> service.calculate((List<CabinetRequest>) null));
         }
     }
 }
