@@ -15,8 +15,7 @@ public interface PriceHistoryRepository extends JpaRepository<PriceHistoryEntity
     @Query("SELECT h FROM PriceHistoryEntity h WHERE h.priceEntryId = :priceEntryId ORDER BY h.recordedAt DESC")
     List<PriceHistoryEntity> findByPriceEntryId(@Param("priceEntryId") Long priceEntryId);
 
-    @Query("SELECT h FROM PriceHistoryEntity h WHERE h.priceEntryId = :priceEntryId ORDER BY h.recordedAt DESC LIMIT 1")
-    Optional<PriceHistoryEntity> findLatestByPriceEntryId(@Param("priceEntryId") Long priceEntryId);
+    Optional<PriceHistoryEntity> findFirstByPriceEntryIdOrderByRecordedAtDesc(Long priceEntryId);
 
     /**
      * Pobiera historię cen dla danej pozycji w określonym zakresie dat. Wyniki posortowane chronologicznie (od

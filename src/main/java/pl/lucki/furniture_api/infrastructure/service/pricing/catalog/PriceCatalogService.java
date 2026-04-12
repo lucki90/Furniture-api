@@ -127,7 +127,9 @@ public class PriceCatalogService {
      */
     public Page<PriceEntryEntity> findAllPaged(String name, boolean activeOnly, Pageable pageable) {
         if (name != null && !name.isBlank()) {
-            return priceEntryRepository.searchByName(name, pageable);
+            return activeOnly
+                    ? priceEntryRepository.searchActiveByName(name, pageable)
+                    : priceEntryRepository.searchByName(name, pageable);
         }
         if (activeOnly) {
             return priceEntryRepository.findAllActivePaged(pageable);

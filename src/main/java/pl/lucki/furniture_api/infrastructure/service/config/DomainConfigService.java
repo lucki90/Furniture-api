@@ -77,6 +77,7 @@ public class DomainConfigService {
 
         return matrix.stream()
                 .filter(e -> width <= e.maxWidthMm() && height <= e.maxHeightMm())
+                .filter(GasLiftMatrixEntry::isAvailable)
                 .filter(e -> e.quantity() != null && e.forceNewtons() != null)
                 .findFirst()
                 .map(e -> new GasLiftResult(e.quantity(), e.forceNewtons()));

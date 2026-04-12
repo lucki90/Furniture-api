@@ -14,6 +14,12 @@
 - Dodano testy regresyjne dla nowego kontekstu bledow `GasLiftCalculator` oraz dla importu CSV komponentow w serwisie i kontrolerach.
 - Zaktualizowano `docs/technical-todo-audit.md`, usuwajac juz zrealizowane techniczne `TODO`.
 
+### Infrastructure cleanup
+- `DomainConfigService` ignoruje juz niedostepne wpisy `gas_lift_matrix`, wiec kalkulator nie dobiera wylaczonych podnosnikow.
+- `PriceHistoryRepository` porzucono nieprzenosny `LIMIT 1` w JPQL na rzecz bezpiecznej metody wyliczanej przez Spring Data.
+- `PriceCatalogService` respektuje teraz `activeOnly` takze przy wyszukiwaniu po nazwie.
+- Poprawiono kolejnosc pol w logowaniu bledow kalkulacyjnych w `GeneralRestExceptionHandler`.
+
 ## 2026-04-11
 
 ### Development seed cleanup

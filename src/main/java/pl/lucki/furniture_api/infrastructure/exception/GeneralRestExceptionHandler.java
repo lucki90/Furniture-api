@@ -353,7 +353,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             List<FieldErrorDetail> errors,
             WebRequest request) {
 
-        log.error(VALIDATION_LOG_PATTERN, ex.getMessage(), ex.getErrorId(), errors, HttpStatus.INTERNAL_SERVER_ERROR,
+        log.error(VALIDATION_LOG_PATTERN, ex.getErrorId(), ex.getMessage(), errors, HttpStatus.INTERNAL_SERVER_ERROR,
                 ex);
 
         String normalizedCode = ErrorCodeNormalizer.normalize(ex.getCode());

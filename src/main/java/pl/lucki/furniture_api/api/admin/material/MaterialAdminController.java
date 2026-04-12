@@ -312,11 +312,6 @@ public class MaterialAdminController {
     }
 
     // ============ COMPONENT VARIANTS ============
-    // TODO: Dodać import komponentów przez CSV (POST /admin/materials/components/import).
-    //       Format: componentCode;model;pricePerUnit — upsert po (componentCode + model).
-    //       Implementacja analogiczna do UserBoardPriceService.importCsv().
-    //       Roboty (JOB VARIANTS) celowo pomijane w imporcie CSV — ceny robót zmieniamy
-    //       wyłącznie ręcznie przez panel admina; logika wyceny jest zakodowana w aplikacji.
 
     @GetMapping("/component-variants")
     public ResponseEntity<Page<ComponentVariantAdminResponse>> listComponentVariants(

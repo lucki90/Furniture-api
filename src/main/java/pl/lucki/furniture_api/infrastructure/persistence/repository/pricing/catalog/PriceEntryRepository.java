@@ -43,6 +43,16 @@ public interface PriceEntryRepository extends JpaRepository<PriceEntryEntity, Lo
     Page<PriceEntryEntity> searchByName(@Param("name") String name, Pageable pageable);
 
     /**
+     * Searches active price entries by name (case-insensitive).
+     */
+    @Query("""
+            SELECT p FROM PriceEntryEntity p
+            WHERE p.isActive = true
+              AND LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))
+            """)
+    Page<PriceEntryEntity> searchActiveByName(@Param("name") String name, Pageable pageable);
+
+    /**
      * Finds a single active price entry by exact name ignoring case.
      */
     java.util.Optional<PriceEntryEntity> findFirstByNameIgnoreCaseAndIsActiveTrue(String name);

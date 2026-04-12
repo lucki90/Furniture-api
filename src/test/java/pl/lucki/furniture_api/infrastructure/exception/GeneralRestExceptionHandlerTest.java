@@ -108,6 +108,23 @@ class GeneralRestExceptionHandlerTest {
                     .isEqualTo(Level.WARN);
         }
 
+        @Test
+        void shouldLogCalculationErrorWithCorrectErrorMessageField() throws Exception {
+            // arrange / act
+            mockMvc.perform(get("/test/exceptions/calculation"))
+                    .andExpect(status().isInternalServerError());
+
+            // assert
+            ILoggingEvent matchingEvent = logAppender.list.stream()
+                    .filter(event -> event.getFormattedMessage().contains("Calculation failed"))
+                    .findFirst()
+                    .orElseThrow();
+
+            org.assertj.core.api.Assertions.assertThat(matchingEvent.getFormattedMessage())
+                    .contains("errorMessage=ex.calculation.error")
+                    .doesNotContain("errorId=ex.calculation.error");
+        }
+
         @ParameterizedTest
         @MethodSource("loggingCases")
         void shouldUseExpectedLogLevelForStatus(

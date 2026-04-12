@@ -70,7 +70,7 @@ public class PriceHistoryService {
      * Gets the latest recorded price for an entry.
      */
     public Optional<PriceHistoryEntity> getLatest(Long priceEntryId) {
-        return priceHistoryRepository.findLatestByPriceEntryId(priceEntryId);
+        return priceHistoryRepository.findFirstByPriceEntryIdOrderByRecordedAtDesc(priceEntryId);
     }
 
     /**
