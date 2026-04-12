@@ -27,11 +27,16 @@ import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.feet.FeetComponent;
 import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
+import pl.lucki.furniture_api.domain.component.gasLift.LiftComponent;
+import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.component.drainer.DrainerSystemComponent;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -135,6 +140,28 @@ class ComponentServiceTest {
 
             // then
             assertThat(result).isEmpty();
+        }
+
+        @Test
+        void shouldNotMutateInputComponentList() {
+            // given
+            CabinetRequest request = CabinetRequest.builder()
+                    .isHanging(true)
+                    .openingType(OpeningModelEnum.NONE)
+                    .frontType(FrontTypeEnum.OPEN)
+                    .build();
+            Set<BoardDto> boardSet = new HashSet<>();
+            List<ComponentDto> componentList = new ArrayList<>();
+
+            // when
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, boardSet, componentList, priceCatalogFacade);
+
+            // then
+            assertThat(componentList).isEmpty();
+            assertThat(result)
+                    .singleElement()
+                    .isInstanceOf(HangerComponent.class);
         }
     }
 
@@ -592,6 +619,53 @@ class ComponentServiceTest {
             assertThat(result.getPriceEntry()).isNotNull();
             assertThat(result.getPriceEntry().getPrice()).isNull();
         }
+
+        @Test
+        void shouldPreserveExistingWastePriceWhenCatalogHasNoComponentPrice() {
+            // given
+            SheetWasteDto waste = SheetWasteDto.builder()
+                    .category(ComponentCategoryEnum.SHEET_WASTE.name())
+                    .model("CHIPBOARD_WHITE_18")
+                    .quantity(2.5)
+                    .priceEntry(PriceEntryDto.builder()
+                            .price(new BigDecimal("40.00"))
+                            .unit("m2")
+                            .build())
+                    .build();
+            Set<ComponentDto> componentSet = new TreeSet<>();
+            componentSet.add(waste);
+
+            when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class)))
+                    .thenReturn(Optional.empty());
+
+            // when
+            componentService.assignPriceInfoToComponents(componentSet, priceCatalogFacade);
+
+            // then
+            ComponentDto result = componentSet.iterator().next();
+            assertThat(result.getPriceEntry().getPrice()).isEqualByComparingTo("40.00");
+            assertThat(result.getTotalPrice()).isEqualByComparingTo("100.00");
+        }
+
+        @Test
+        void shouldPropagateUnexpectedPricingRuntimeExceptions() {
+            // given
+            HingeComponent hinge = HingeComponent.builder()
+                    .category(ComponentCategoryEnum.HINGE.name())
+                    .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
+                    .quantity(2)
+                    .build();
+            Set<ComponentDto> componentSet = new TreeSet<>();
+            componentSet.add(hinge);
+
+            when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class)))
+                    .thenThrow(new RuntimeException("catalog failure"));
+
+            // when/then
+            assertThatThrownBy(() -> componentService.assignPriceInfoToComponents(componentSet, priceCatalogFacade))
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessageContaining("catalog failure");
+        }
     }
 
     @Nested
@@ -654,6 +728,78 @@ class ComponentServiceTest {
                     .findFirst();
             assertThat(hingeOpt).isPresent();
             assertThat(hingeOpt.get().getModel()).isEqualTo(HINGE_MODEL_BLUM_STANDARD_QUIET);
+        }
+
+        @Test
+        void shouldAddBifoldHingesForInnerBifoldFront() {
+            // given
+            CabinetRequest request = CabinetRequest.builder()
+                    .frontType(FrontTypeEnum.ONE_DOOR)
+                    .openingType(OpeningModelEnum.NONE)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .frontMaterial("CHIPBOARD")
+                            .build())
+                    .build();
+            BoardDto bifoldInnerFront = BoardDto.builder()
+                    .boardName(BoardNameEnum.BIFOLD_INNER_FRONT.name())
+                    .sideX(700)
+                    .sideY(250)
+                    .quantity(1)
+                    .build();
+            Set<BoardDto> boardSet = Set.of(bifoldInnerFront);
+
+            // when
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, boardSet, new ArrayList<>(), priceCatalogFacade);
+
+            // then
+            assertThat(result)
+                    .singleElement()
+                    .extracting(ComponentDto::getModel, ComponentDto::getQuantity)
+                    .containsExactly("BLUM_BIFOLD_170", 2.0);
+        }
+    }
+
+    @Nested
+    class GasLiftCalculation {
+
+        @Test
+        void shouldAddGasLiftForUpwardsFront() {
+            // given
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .openingType(OpeningModelEnum.NONE)
+                    .width(600)
+                    .height(720)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .frontMaterial("CHIPBOARD")
+                            .build())
+                    .build();
+            BoardDto frontBoard = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(400)
+                    .sideY(600)
+                    .quantity(1)
+                    .build();
+            LiftComponent lift = LiftComponent.builder()
+                    .category(ComponentCategoryEnum.LIFT.name())
+                    .model("GTV_80N")
+                    .quantity(2)
+                    .force("80N")
+                    .build();
+
+            when(gasLiftCalculator.calcGTV(anyInt(), anyInt(), anyString())).thenReturn(lift);
+            when(hingeCalculator.hingeQuantityCalc(anyInt(), anyInt(), anyInt(), anyString())).thenReturn(2);
+
+            // when
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            // then
+            assertThat(result.stream().anyMatch(LiftComponent.class::isInstance)).isTrue();
         }
     }
 
@@ -780,6 +926,65 @@ class ComponentServiceTest {
             assertThat(result.stream()
                     .filter(c -> ComponentCategoryEnum.OPENING.name().equals(c.getCategory()))
                     .findAny()).isEmpty();
+        }
+
+        @Test
+        void shouldCalculateMilledOpeningLengthFromFrontWidthForStandardDoor() {
+            // given
+            CabinetRequest request = CabinetRequest.builder()
+                    .frontType(FrontTypeEnum.ONE_DOOR)
+                    .openingType(OpeningModelEnum.MILLED)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .frontMaterial("CHIPBOARD")
+                            .build())
+                    .build();
+            BoardDto frontBoard = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(500)
+                    .sideY(700)
+                    .quantity(2)
+                    .build();
+
+            when(hingeCalculator.hingeQuantityCalc(anyInt(), anyInt(), anyInt(), anyString()))
+                    .thenReturn(2);
+
+            // when
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            // then
+            ComponentDto opening = result.stream()
+                    .filter(component -> ComponentCategoryEnum.OPENING.name().equals(component.getCategory()))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(opening.getQuantity()).isEqualTo(1.40);
+        }
+    }
+
+    @Nested
+    class DrainerCalculation {
+
+        @Test
+        void shouldAddDrainerSystemForDrainerCabinet() {
+            // given
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.DRAINER)
+                    .frontType(FrontTypeEnum.OPEN)
+                    .openingType(OpeningModelEnum.NONE)
+                    .width(800)
+                    .build();
+
+            // when
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, Set.of(), new ArrayList<>(), priceCatalogFacade);
+
+            // then
+            assertThat(result)
+                    .singleElement()
+                    .isInstanceOf(DrainerSystemComponent.class)
+                    .extracting(ComponentDto::getModel)
+                    .isEqualTo("DRAINER_SYSTEM_800");
         }
     }
 }

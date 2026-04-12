@@ -15,6 +15,12 @@
 - Dodano test niepustej agregacji wielu szafek, ktory pilnuje zastapienia lokalnych `SheetWasteDto` i `CuttingDto` globalnym wynikiem cuttingu.
 - Usunieto nieuzywana klase `GeneralAloneCabinetException`.
 
+### Component domain hardening
+- `ComponentService` nie mutuje juz przekazanej listy roboczej `componentList`; komponenty sa liczone na wewnetrznej kopii i zwracane jako set wynikowy.
+- Pricing komponentow przestal maskowac wszystkie runtime exceptions; nieoczekiwane bledy z katalogu sa teraz widoczne zamiast zamieniane na pusty `PriceEntryDto`.
+- Usunieto krucha logike aliasu kategorii dla `SHEET_WASTE` i zachowano istniejace ceny komponentow wyliczonych w innych warstwach, np. ceny odpadu z cuttingu.
+- Dodano testy regresyjne dla gas lift, bifold hinges, opening `MILLED`, `DRAINER_SYSTEM`, niemutowania `componentList` oraz zachowania pricingu `SheetWasteDto`.
+
 ### Components CSV import
 - Dodano endpointy CSV dla komponentow po stronie usera (`/prices/components/template`, `/prices/components/import`) oraz admina (`/admin/materials/components/template`, `/admin/materials/components/import`).
 - Import userowy dziala w trybie update-only, a import adminowy potrafi tworzyc brakujace warianty komponentow wraz z wpisami cenowymi.
