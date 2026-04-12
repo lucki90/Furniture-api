@@ -24,6 +24,11 @@ public record BoardPriceKey(
                     "material cannot be blank");
         }
         Objects.requireNonNull(color, "color cannot be null");
+        if (color.isBlank()) {
+            throw new BaseValidationException(
+                    "ex.validation.board.price.key.color.blank",
+                    "color cannot be blank");
+        }
         if (thickness <= 0) {
             throw new BaseValidationException(
                     "ex.validation.board.price.key.thickness.positive",

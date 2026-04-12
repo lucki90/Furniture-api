@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 @DisplayName("JobPriceKey Tests")
 class JobPriceKeyTest {
@@ -37,6 +38,15 @@ class JobPriceKeyTest {
             assertThatThrownBy(() -> new JobPriceKey(JobCategoryEnum.BOARD_CUTTING, null))
                     .isInstanceOf(NullPointerException.class)
                     .hasMessageContaining("type cannot be null");
+        }
+
+        @Test
+        @DisplayName("Should throw when type is blank")
+        void shouldThrowWhenTypeIsBlank() {
+            assertThatThrownBy(() -> new JobPriceKey(JobCategoryEnum.BOARD_CUTTING, "   "))
+                    .isInstanceOf(BaseValidationException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.job.price.key.type.blank");
         }
     }
 

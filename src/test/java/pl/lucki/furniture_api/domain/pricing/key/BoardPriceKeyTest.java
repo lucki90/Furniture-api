@@ -54,6 +54,15 @@ class BoardPriceKeyTest {
         }
 
         @Test
+        @DisplayName("Should throw when color is blank")
+        void shouldThrowWhenColorIsBlank() {
+            assertThatThrownBy(() -> new BoardPriceKey("CHIPBOARD", 16, "   ", false))
+                    .isInstanceOf(BaseValidationException.class)
+                    .extracting("code")
+                    .isEqualTo("ex.validation.board.price.key.color.blank");
+        }
+
+        @Test
         @DisplayName("Should throw when thickness is zero")
         void shouldThrowWhenThicknessIsZero() {
             assertThatThrownBy(() -> new BoardPriceKey("CHIPBOARD", 0, "WHITE", false))

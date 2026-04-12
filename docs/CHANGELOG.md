@@ -11,6 +11,14 @@
 - `OfferPdfService` dostal jawny guard na `OfferContext`, zeby blad pustego wejscia byl jednoznaczny.
 - Dodano testy regresyjne dla nowych scenariuszy bledow w `JobService`, `OptimalCuttingCalculator` i `ExcelDocService`.
 
+### Material and pricing key consistency
+- `MaterialService` nie podstawia juz sztucznej gestosci `0.7`; brak materialu albo brak `densityKgDm3` jest teraz jawnym bledem konfiguracji `ex.material.density.not.configured`.
+- `MaterialService#getAllMaterials()` zwraca stabilnie posortowana liste po `code`, zamiast kolejnosci zaleznej od `ConcurrentHashMap`.
+- Poprawiono literowke w `MaterialCode.BOARD_SOFTWOOD`, ktora zawierala zbedne apostrofy.
+- Ujednolicono walidacje key-ow pricingowych: `BoardPriceKey`, `ComponentPriceKey` i `JobPriceKey` odrzucaja puste stringi dla wymaganych pol.
+- `ComponentPriceKey.fromStrings()` ma teraz jawny, case-insensitive kontrakt bez mylacego pseudo-fallbacku; nieznana kategoria konczy sie kontrolowanym `BaseValidationException`.
+- Dodano testy regresyjne dla nowego kontraktu `MaterialService` oraz walidacji kluczy cenowych.
+
 ### Board domain hardening
 - Ujednolicono `equals/hashCode` i `compareTo` w `BoardDto`, dzieki czemu merge plyt nie gubi juz wpisow rozniacych sie tylko metadanymi pricingu.
 - Dodano walidacje zgodnosci `drawerFrontDetails` z `drawerQuantity` w `CabinetRequestValidator` oraz defensywnie w `DrawerXFrontsStrategy`.

@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.domain.pricing.key;
 import java.util.Objects;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 /**
  * Type-safe key for component prices. Category format: component category name (e.g., "HINGE", "DRAWER", "VENEER")
@@ -16,6 +17,11 @@ public record ComponentPriceKey(
     public ComponentPriceKey {
         Objects.requireNonNull(category, "category cannot be null");
         Objects.requireNonNull(model, "model cannot be null");
+        if (model.isBlank()) {
+            throw new BaseValidationException(
+                    "ex.validation.component.price.key.model.blank",
+                    "model cannot be blank");
+        }
     }
 
     public String toCategory() {
@@ -39,16 +45,23 @@ public record ComponentPriceKey(
     }
 
     /**
-     * Creates a ComponentPriceKey from string values. Handles cases where category might not be a valid enum value.
+     * Creates a ComponentPriceKey from string values using case-insensitive enum lookup.
      */
     public static ComponentPriceKey fromStrings(String category, String model) {
         Objects.requireNonNull(category, "category cannot be null");
         Objects.requireNonNull(model, "model cannot be null");
+        if (category.isBlank()) {
+            throw new BaseValidationException(
+                    "ex.validation.component.price.key.category.blank",
+                    "category cannot be blank");
+        }
         try {
-            return new ComponentPriceKey(ComponentCategoryEnum.valueOf(category.toUpperCase()), model);
+            return new ComponentPriceKey(ComponentCategoryEnum.valueOf(category.trim().toUpperCase()), model);
         } catch (IllegalArgumentException e) {
-            // Category is not a valid enum, use a fallback (OTHER or first available)
-            return new ComponentPriceKey(ComponentCategoryEnum.valueOf(category), model);
+            throw new BaseValidationException(
+                    "ex.validation.component.price.key.category.invalid",
+                    "Unknown component category for price key: " + category,
+                    e);
         }
     }
 }

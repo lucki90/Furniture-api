@@ -15,6 +15,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVa
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.MaterialEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.BoardVariantRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.MaterialRepository;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 /**
  * Service for accessing material data (materials, board variants). Veneer is now a component (see ComponentService).
@@ -25,7 +26,6 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.material.Mat
 @RequiredArgsConstructor
 public class MaterialService {
 
-    private static final BigDecimal DEFAULT_DENSITY = BigDecimal.valueOf(0.7);
     private static final Long SYSTEM_USER_ID = 1L;
 
     private final MaterialRepository materialRepository;
@@ -44,24 +44,34 @@ public class MaterialService {
 
     /**
      * Returns the density for a given material code. Density is a physical property of the material, stored in the
-     * material table (not board_variant). Falls back to default density (0.7) if not found.
+     * material table (not board_variant). Missing density is treated as configuration error.
      */
     public BigDecimal getBoardVariantDensity(String materialCode) {
         MaterialDto material = materialCache.get(materialCode);
         if (material == null) {
-            log.warn("Material not found for code={}|using default density={}", materialCode, DEFAULT_DENSITY);
-            return DEFAULT_DENSITY;
+            throw new BaseValidationException(
+                    "ex.material.density.not.configured",
+                    "Material density is not configured because material was not found for code=" + materialCode
+            );
         }
 
         BigDecimal density = material.getDensityKgDm3();
-        return density != null ? density : DEFAULT_DENSITY;
+        if (density == null) {
+            throw new BaseValidationException(
+                    "ex.material.density.not.configured",
+                    "Material density is not configured for code=" + materialCode
+            );
+        }
+        return density;
     }
 
     /**
      * Returns all active materials.
      */
     public List<MaterialDto> getAllMaterials() {
-        return List.copyOf(materialCache.values());
+        return materialCache.values().stream()
+                .sorted((left, right) -> left.getCode().compareToIgnoreCase(right.getCode()))
+                .toList();
     }
 
     /**

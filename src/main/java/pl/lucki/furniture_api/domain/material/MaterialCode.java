@@ -10,7 +10,7 @@ public class MaterialCode {
     public static final String BOARD_HDF = "HDF";
     public static final String BOARD_PLYWOOD = "PLYWOOD";
     public static final String BOARD_CARPENTER_BOARD = "CARPENTER_BOARD";
-    public static final String BOARD_SOFTWOOD = "'SOFTWOOD'";
+    public static final String BOARD_SOFTWOOD = "SOFTWOOD";
     public static final String BOARD_HARDWOOD = "HARDWOOD";
     public static final String BOARD_FIBERBOARD = "FIBERBOARD";
     public static final String BOARD_PLASTIC = "PLASTIC";

@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.domain.pricing.key;
 import java.util.Objects;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 /**
  * Type-safe key for job prices. Category format: job category name (e.g., "BOARD_CUTTING", "MILLING") Variant format:
@@ -16,6 +17,11 @@ public record JobPriceKey(
     public JobPriceKey {
         Objects.requireNonNull(category, "category cannot be null");
         Objects.requireNonNull(type, "type cannot be null");
+        if (type.isBlank()) {
+            throw new BaseValidationException(
+                    "ex.validation.job.price.key.type.blank",
+                    "type cannot be blank");
+        }
     }
 
     public String toCategory() {
