@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-04-12
+## v0.13.0 â€” 2026-04-12
 
 ### Document and job hardening
 - `JobService` przestal maskowac nieoczekiwane bledy pricingu prac jako pusty `PriceEntryDto`; bledny klucz pricingowy albo awaria katalogu cen konczy sie teraz jawnym `JobServiceException`.
@@ -63,7 +63,7 @@
 - `PriceCatalogService` respektuje teraz `activeOnly` takze przy wyszukiwaniu po nazwie.
 - Poprawiono kolejnosc pol w logowaniu bledow kalkulacyjnych w `GeneralRestExceptionHandler`.
 
-## 2026-04-11
+## v0.12.0 â€” 2026-04-11
 
 ### Development seed cleanup
 - Skonsolidowano seed wpisÃ³w katalogu cen `kitchen` do gÅ‚Ã³wnego skryptu [09-insert-data.sql], zamiast utrzymywaÄ‡ osobny pÃ³Åºny changelog tylko dla danych startowych.
@@ -132,31 +132,31 @@
 - ZastÄ…piono peÅ‚ne DTO krÃ³tkimi podsumowaniami operacyjnymi, Å¼eby zachowaÄ‡ diagnostykÄ™ bez nadmiernego payloadu w logach.
 
 ### Kitchen API consistency
-- Ujednolicono kontrakt b³êdów dla `POST /settings/logo`: endpoint korzysta teraz ze wspólnego `GeneralRestExceptionHandler` i zwraca standardowe `ApiErrorResponse`.
-- Dodano kody t³umaczeñ `ex.file.empty` i `ex.file.read.failed` do skryptu translacji b³êdów.
-- `KitchenController` przekazuje jawnie `currentUserId` do endpointów pricing/PDF, zamiast polegaæ wy³¹cznie na ukrytym kontekœcie w serwisie.
-- Generowanie PDF korzysta z jednego wywo³ania serwisu zwracaj¹cego nazwê projektu i bajty dokumentu, bez dodatkowego odczytu nazwy po stronie kontrolera.
-- Zaktualizowano testy kontrolerów pricingu i settingsów, aby pilnowa³y wspólnego handlera b³êdów i przekazywania `userId`.
+- Ujednolicono kontrakt bï¿½ï¿½dï¿½w dla `POST /settings/logo`: endpoint korzysta teraz ze wspï¿½lnego `GeneralRestExceptionHandler` i zwraca standardowe `ApiErrorResponse`.
+- Dodano kody tï¿½umaczeï¿½ `ex.file.empty` i `ex.file.read.failed` do skryptu translacji bï¿½ï¿½dï¿½w.
+- `KitchenController` przekazuje jawnie `currentUserId` do endpointï¿½w pricing/PDF, zamiast polegaï¿½ wyï¿½ï¿½cznie na ukrytym kontekï¿½cie w serwisie.
+- Generowanie PDF korzysta z jednego wywoï¿½ania serwisu zwracajï¿½cego nazwï¿½ projektu i bajty dokumentu, bez dodatkowego odczytu nazwy po stronie kontrolera.
+- Zaktualizowano testy kontrolerï¿½w pricingu i settingsï¿½w, aby pilnowaï¿½y wspï¿½lnego handlera bï¿½ï¿½dï¿½w i przekazywania `userId`.
 
 ### Kitchen domain consistency
-- `KitchenServiceValidationException` przechowuje teraz listê szczegó³owych b³êdów walidacji, a `GeneralRestExceptionHandler` mapuje je do osobnych pozycji `errors[]`.
-- Single-wall `KitchenProjectService.calculateProject(...)` korzysta teraz z tego samego rdzenia kalkulacji œciany co multi-wall i uwzglêdnia blat, cokó³, blendy, obudowy oraz blendê górn¹.
-- `KitchenProjectResponse` rozszerzono o szczegó³y i koszty elementów dodatkowych, aby wynik single-wall nie by³ ubo¿szy od multi-wall.
-- Niedozwolona zmiana statusu projektu ma teraz dedykowany kod `ex.project.status.transition.invalid` wraz z t³umaczeniami `PL/EN`.
-- `ProjectPricingService` i `UserSettingsService` rozszerzono o jawne overloady z `userId`, ¿eby ograniczyæ ukryty kontekst u¿ytkownika w warstwie domenowej.
+- `KitchenServiceValidationException` przechowuje teraz listï¿½ szczegï¿½owych bï¿½ï¿½dï¿½w walidacji, a `GeneralRestExceptionHandler` mapuje je do osobnych pozycji `errors[]`.
+- Single-wall `KitchenProjectService.calculateProject(...)` korzysta teraz z tego samego rdzenia kalkulacji ï¿½ciany co multi-wall i uwzglï¿½dnia blat, cokï¿½, blendy, obudowy oraz blendï¿½ gï¿½rnï¿½.
+- `KitchenProjectResponse` rozszerzono o szczegï¿½y i koszty elementï¿½w dodatkowych, aby wynik single-wall nie byï¿½ uboï¿½szy od multi-wall.
+- Niedozwolona zmiana statusu projektu ma teraz dedykowany kod `ex.project.status.transition.invalid` wraz z tï¿½umaczeniami `PL/EN`.
+- `ProjectPricingService` i `UserSettingsService` rozszerzono o jawne overloady z `userId`, ï¿½eby ograniczyï¿½ ukryty kontekst uï¿½ytkownika w warstwie domenowej.
 
 ### Resource configuration cleanup
-- Ujednolicono konfiguracjê logowania Hibernate: pplication.properties steruje loggerem org.hibernate.type.descriptor.sql, a logback-spring.xml nie nadpisuje ju¿ poziomów SQL/bind globalnie.
-- G³ówny changelog Liquibase przeszed³ z includeAll na jawne include, aby ustabilizowaæ kolejnoœæ migracji.
-- Usuniêto rêczne COMMIT; z changelogów SQL, ¿eby pozostawiæ kontrolê transakcji po stronie Liquibase.
-- Uporz¹dkowano komentarze w changelogach, m.in. przy seedzie HDF 3mm WHITE i migracji pricingowej projektu.
+- Ujednolicono konfiguracjï¿½ logowania Hibernate: pplication.properties steruje loggerem org.hibernate.type.descriptor.sql, a logback-spring.xml nie nadpisuje juï¿½ poziomï¿½w SQL/bind globalnie.
+- Gï¿½ï¿½wny changelog Liquibase przeszedï¿½ z includeAll na jawne include, aby ustabilizowaï¿½ kolejnoï¿½ï¿½ migracji.
+- Usuniï¿½to rï¿½czne COMMIT; z changelogï¿½w SQL, ï¿½eby pozostawiï¿½ kontrolï¿½ transakcji po stronie Liquibase.
+- Uporzï¿½dkowano komentarze w changelogach, m.in. przy seedzie HDF 3mm WHITE i migracji pricingowej projektu.
 
 ### Test contract cleanup
-- Testy MaterialAdminController i PriceAdminController sprawdzaj¹ teraz kontrakt HTTP b³êdów przez GeneralRestExceptionHandler, zamiast oczekiwaæ surowych wyj¹tków z MockMvc.perform(...).
-- PriceAdminController zwraca teraz BaseNotFoundException dla brakuj¹cych wpisów cenowych, dziêki czemu API ma spójne 404 z kodem b³êdu.
-- UserPriceControllerTest zosta³ spiêty ze wspólnym handlerem b³êdów, aby walidacja by³a testowana bli¿ej realnego kontraktu API.
-- Testy BoardPriceKey, ComponentPriceKey i JobPriceKey asertuj¹ ju¿ code i logMessage zamiast polegaæ na poœrednich asercjach po message.
-- Usuniêto niepewny TODO z InternalCabinetTypeCalcFormulaTest i doprecyzowano uzasadnienie oczekiwanej ró¿nicy 17 mm.
+- Testy MaterialAdminController i PriceAdminController sprawdzajï¿½ teraz kontrakt HTTP bï¿½ï¿½dï¿½w przez GeneralRestExceptionHandler, zamiast oczekiwaï¿½ surowych wyjï¿½tkï¿½w z MockMvc.perform(...).
+- PriceAdminController zwraca teraz BaseNotFoundException dla brakujï¿½cych wpisï¿½w cenowych, dziï¿½ki czemu API ma spï¿½jne 404 z kodem bï¿½ï¿½du.
+- UserPriceControllerTest zostaï¿½ spiï¿½ty ze wspï¿½lnym handlerem bï¿½ï¿½dï¿½w, aby walidacja byï¿½a testowana bliï¿½ej realnego kontraktu API.
+- Testy BoardPriceKey, ComponentPriceKey i JobPriceKey asertujï¿½ juï¿½ code i logMessage zamiast polegaï¿½ na poï¿½rednich asercjach po message.
+- Usuniï¿½to niepewny TODO z InternalCabinetTypeCalcFormulaTest i doprecyzowano uzasadnienie oczekiwanej rï¿½nicy 17 mm.
 ### Test contract sync for infrastructure and kitchen
 - `AuthServiceTest` i `CurrentUserProviderTest` asertuja juz `code` oraz `logMessage` zamiast `message` dla wyjatkow security.
 - `KitchenProjectChangeStatusTest` i `ProjectPricingServiceTest` zostaly dosynchronizowane z aktualnym kontraktem bledow projektu.

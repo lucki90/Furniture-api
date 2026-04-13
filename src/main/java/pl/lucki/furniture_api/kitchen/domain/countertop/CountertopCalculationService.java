@@ -19,8 +19,8 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
-import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
@@ -460,16 +460,7 @@ public class CountertopCalculationService {
     }
 
     private CatalogPriceResult resolveNamedPrice(String entryName) {
-        if (priceCatalogFacade == null) {
-            return CatalogPriceResult.missing(entryName);
-        }
-
-        PriceEntryDto price = priceCatalogFacade.getPriceByName(entryName).orElse(null);
-        if (price == null || !price.hasPrice()) {
-            return CatalogPriceResult.missing(entryName);
-        }
-
-        return CatalogPriceResult.configured(price.getPrice());
+        return KitchenPriceResolver.resolveNamedPrice(entryName, priceCatalogFacade);
     }
 
     private List<String> missingEntries(CatalogPriceResult... results) {

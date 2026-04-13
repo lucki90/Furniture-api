@@ -361,14 +361,24 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
             List<FieldErrorDetail> errors,
             WebRequest request) {
 
-        log.error(VALIDATION_LOG_PATTERN, ex.getErrorId(), ex.getMessage(), errors, HttpStatus.INTERNAL_SERVER_ERROR,
-                ex);
+        // User-input errors (invalid dimensions, incompatible config) → 422
+        // Internal server errors (missing catalog data, programming errors) → 500
+        HttpStatus status = ex.isUserInputError()
+                ? HttpStatus.UNPROCESSABLE_ENTITY
+                : HttpStatus.INTERNAL_SERVER_ERROR;
+
+        if (status.is5xxServerError()) {
+            log.error(VALIDATION_LOG_PATTERN, ex.getErrorId(), ex.getMessage(), errors, status, ex);
+        } else {
+            log.warn(VALIDATION_LOG_PATTERN, ex.getErrorId(), ex.getMessage(), errors, status);
+        }
 
         String normalizedCode = ErrorCodeNormalizer.normalize(ex.getCode());
+        String title = ex.isUserInputError() ? "VALIDATION_ERROR" : "CALCULATION_ERROR";
         ApiErrorResponse response = ApiErrorResponse.builder()
-                .title("CALCULATION_ERROR")
+                .title(title)
                 .errorId(ex.getErrorId())
-                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .status(status.value())
                 .path(getRequestPath(request))
                 .code(normalizedCode)
                 .message(ErrorMessageCatalog.resolve(normalizedCode))
@@ -376,7 +386,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .errors(errors)
                 .build();
 
-        return handleExceptionInternal(ex, response, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+        return handleExceptionInternal(ex, response, new HttpHeaders(), status, request);
     }
 
     private FieldErrorDetail toFieldErrorDetail(String raw, Map<String, String> fallbackArguments) {

@@ -34,7 +34,7 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
         ApiErrorResponse errorResponse = securityErrorResponseWriter.build(
                 request,
                 HttpStatus.UNAUTHORIZED,
-                "UNAUTHORIZED",
+                "AUTHENTICATION_ERROR",
                 ErrorCode.AUTHENTICATION_REQUIRED.getCode());
 
         log.warn(LOG_ERROR_PATTERN, errorResponse.getErrorId(), authException.getMessage(), HttpStatus.UNAUTHORIZED);

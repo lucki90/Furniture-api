@@ -18,20 +18,17 @@
   <include file="database/changelog/11-add-hdf-white-variant.sql"/>
   <include file="database/changelog/12-create-kitchen-project.sql"/>
   <include file="database/changelog/13-insert-error-translations.sql"/>
-  <include file="database/changelog/14-add-price-entry-description.sql"/>
   <include file="database/changelog/15-add-validation-error-codes.sql"/>
   <include file="database/changelog/16-project-settings-upper-cabinets.sql"/>
   <include file="database/changelog/17-user-settings.sql"/>
   <include file="database/changelog/18-corner-mechanisms.sql"/>
   <include file="database/changelog/19-veneer-edging.sql"/>
   <include file="database/changelog/20-drainer-system.sql"/>
-  <include file="database/changelog/21-waste-grain-settings.sql"/>
   <include file="database/changelog/22-dictionary-translations.sql"/>
   <include file="database/changelog/23-pricing-extensions.sql"/>
-  <include file="database/changelog/24-client-company-fields.sql"/>
   <include file="database/changelog/25-board-name-translations.sql"/>
-  <include file="database/changelog/26-company-logo.sql"/>
-  <include file="database/changelog/27-material-defaults.sql"/>
   <include file="database/changelog/28-board-domain-error-codes.sql"/>
+  <include file="database/changelog/29-kitchen-named-prices.sql"/>
+  <include file="database/changelog/30-error-argument-labels.sql"/>
 
 </databaseChangeLog>

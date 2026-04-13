@@ -74,13 +74,13 @@ class SecurityErrorHandlingTest {
                         "/secured/test",
                         null,
                         401,
-                        "UNAUTHORIZED",
+                        "AUTHENTICATION_ERROR",
                         "ex.authentication.required"),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "/secured/test",
                         authorizationHeader("Bearer invalid-token"),
                         401,
-                        "UNAUTHORIZED",
+                        "AUTHENTICATION_ERROR",
                         "ex.authentication.required"),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "/admin/test",

@@ -12,4 +12,9 @@ public class DrawerCalculationException extends BaseCalculationException {
     public DrawerCalculationException(String code, String logMessage, Map<String, String> arguments) {
         super(code, logMessage, arguments);
     }
+
+    /** Use when the failure is caused by user-provided input (returns HTTP 422). */
+    public DrawerCalculationException(String code, String logMessage, Map<String, String> arguments, boolean userInputError) {
+        super(code, logMessage, arguments, userInputError);
+    }
 }

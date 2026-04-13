@@ -18,6 +18,7 @@ public final class ErrorMessageCatalog {
     private static final String DEFAULT_SERVER_MESSAGE = "Unexpected server error.";
 
     private static final Map<String, String> MESSAGES = Map.ofEntries(
+            // --- validation (generic) ---
             Map.entry("ex.validation.failed", DEFAULT_VALIDATION_MESSAGE),
             Map.entry("ex.validation.error", DEFAULT_VALIDATION_MESSAGE),
             Map.entry("ex.field.required", "This field is required."),
@@ -26,35 +27,117 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.field.max", "Value exceeds maximum allowed."),
             Map.entry("ex.field.size", "Field size is out of allowed range."),
             Map.entry("ex.field.email.invalid", "Email format is invalid."),
+            // --- not found ---
             Map.entry("ex.resource.not.found", DEFAULT_NOT_FOUND_MESSAGE),
             Map.entry("ex.translation.not.found", "Translation key was not found."),
+            // --- authentication ---
             Map.entry("ex.auth.duplicate.email", "Email is already in use."),
             Map.entry("ex.auth.invalid.credentials", "Invalid email or password."),
             Map.entry("ex.auth.account.deactivated", "Account is inactive."),
             Map.entry("ex.auth.invalid.refresh.token", "Invalid token."),
             Map.entry("ex.auth.user.not.found", "User not found."),
+            Map.entry("ex.auth.not.authenticated", "Authentication is required."),
+            Map.entry("ex.auth.board.variant.access.denied", "Access denied."),
+            // --- access ---
+            Map.entry("ex.access.denied", "You do not have permission to perform this action."),
+            Map.entry("ex.project.access.denied", "You do not have access to this project."),
+            // --- JSON ---
             Map.entry("ex.json.malformed", "Malformed JSON request."),
             Map.entry("ex.json.invalid.value", "JSON contains invalid value."),
             Map.entry("ex.json.unexpected.char", "JSON contains an unexpected character."),
             Map.entry("ex.json.incomplete", "JSON is incomplete."),
             Map.entry("ex.json.missing.field", "JSON is missing a required field."),
             Map.entry("ex.json.invalid.format", "JSON has invalid format."),
-            Map.entry("ex.calculation.error", "Calculation failed."),
-            Map.entry("ex.calculation.failed", "Calculation failed."),
-            Map.entry("ex.calculation.drawer.slide.depth.too.small", "Drawer slide depth is too small."),
-            Map.entry("ex.calculation.drawer.slide.length.not.found",
-                    "No drawer slide length is available for given depth."),
-            Map.entry("ex.calculation.drawer.back.height.too.small", "Drawer back height is too small."),
-            Map.entry("ex.calculation.drawer.value.not.found", "Required drawer configuration value was not found."),
+            // --- general HTTP ---
+            Map.entry("ex.bad.request", "Invalid request."),
+            Map.entry("ex.illegal.argument", "Invalid request argument."),
+            Map.entry("ex.internal.error", DEFAULT_SERVER_MESSAGE),
+            // --- files ---
             Map.entry("ex.file.type.not.allowed", "File content type is invalid."),
             Map.entry("ex.file.size.exceeds.limit", "File size exceeds allowed limit."),
+            // --- calculation (generic) ---
+            Map.entry("ex.calculation.error", "Calculation failed."),
+            Map.entry("ex.calculation.failed", "Calculation failed."),
+            Map.entry("ex.calculation.job.board.metadata.missing", "Board metadata is missing for job calculation."),
+            Map.entry("ex.calculation.job.rectangle.too.large", "Board dimension exceeds maximum allowed size."),
+            // --- calculation (drawers) ---
+            Map.entry("ex.calculation.drawer.slide.depth.too.small",
+                    "Drawer slide depth is too small. Increase cabinet depth or choose a different drawer system."),
+            Map.entry("ex.calculation.drawer.slide.length.not.found",
+                    "No drawer slide length available for given depth."),
+            Map.entry("ex.calculation.drawer.back.height.too.small",
+                    "Drawer back height is too small. Increase cabinet height."),
+            Map.entry("ex.calculation.drawer.value.not.found", "Required drawer configuration value was not found."),
+            Map.entry("ex.calculation.drawer.unsupported", "Unsupported drawer type."),
+            // --- calculation (domain-specific) ---
+            Map.entry("ex.board.calculation.error", "Board calculation failed."),
+            Map.entry("ex.hinge.calculation.error", "Hinge calculation failed."),
+            Map.entry("ex.lift.calculation.error", "Gas lift calculation failed."),
+            Map.entry("ex.drawer.calculation.error", "Drawer calculation failed."),
+            Map.entry("ex.front.calculation.error", "Front calculation failed."),
+            Map.entry("ex.price.calculation.error", "Price calculation failed."),
+            Map.entry("ex.job.price.lookup.failed", "Job price lookup failed."),
+            // --- pricing ---
+            Map.entry("ex.price.not.available", "Price is not available."),
+            Map.entry("ex.price.entry.missing", "Price entry is missing from catalog."),
+            Map.entry("ex.price.extraction.failed", "Failed to extract price."),
+            Map.entry("ex.price.scraping.failed", "Price scraping failed."),
+            // --- wall validation ---
+            Map.entry("ex.wall.type.required", "Wall type is required."),
+            Map.entry("ex.wall.width.min", "Wall width is below minimum allowed."),
+            Map.entry("ex.wall.width.max", "Wall width exceeds maximum allowed."),
+            Map.entry("ex.wall.height.min", "Wall height is below minimum allowed."),
+            Map.entry("ex.wall.height.max", "Wall height exceeds maximum allowed."),
+            Map.entry("ex.layout.wall.required", "Wall configuration is required."),
+            // --- cabinet validation ---
+            Map.entry("ex.cabinet.type.required", "Cabinet type is required."),
+            Map.entry("ex.cabinet.width.min", "Cabinet width is below minimum allowed."),
+            Map.entry("ex.cabinet.width.max", "Cabinet width exceeds maximum allowed."),
+            Map.entry("ex.cabinet.height.min", "Cabinet height is below minimum allowed."),
+            Map.entry("ex.cabinet.height.max", "Cabinet height exceeds maximum allowed."),
+            Map.entry("ex.cabinet.depth.min", "Cabinet depth is below minimum allowed."),
+            Map.entry("ex.cabinet.depth.max", "Cabinet depth exceeds maximum allowed."),
+            Map.entry("ex.cabinet.exceeds.wall.width", "Cabinet width exceeds available wall width."),
+            Map.entry("ex.cabinet.exceeds.wall.height", "Cabinet height exceeds wall height."),
+            Map.entry("ex.cabinets.overlap", "Cabinets overlap each other."),
+            Map.entry("ex.cabinet.position.invalid", "Cabinet position is invalid."),
+            Map.entry("ex.cabinet.id.required", "Cabinet ID is required."),
+            // --- drawer validation ---
+            Map.entry("ex.drawer.model.required", "Drawer model is required."),
+            Map.entry("ex.drawer.quantity.min", "Drawer quantity is below minimum allowed."),
+            Map.entry("ex.drawer.quantity.max", "Drawer quantity exceeds maximum allowed."),
+            Map.entry("ex.drawer.request.required", "Drawer configuration is required."),
+            // --- cascade segment validation ---
+            Map.entry("ex.cascade.segment.depth.min", "Cascade segment depth is below minimum allowed."),
+            Map.entry("ex.cascade.segment.depth.max", "Cascade segment depth exceeds maximum allowed."),
+            Map.entry("ex.cascade.segment.height.min", "Cascade segment height is below minimum allowed."),
+            Map.entry("ex.cascade.segment.height.max", "Cascade segment height exceeds maximum allowed."),
+            // --- segment validation ---
+            Map.entry("ex.segment.height.min", "Segment height is below minimum allowed."),
+            Map.entry("ex.segment.height.max", "Segment height exceeds maximum allowed."),
+            Map.entry("ex.segment.type.required", "Segment type is required."),
+            // --- corner validation ---
+            Map.entry("ex.corner.mechanism.required", "Corner cabinet mechanism is required."),
+            // --- dimension validation ---
+            Map.entry("ex.dimension.too.small", "Dimension is below minimum allowed."),
+            Map.entry("ex.dimension.too.large", "Dimension exceeds maximum allowed."),
+            Map.entry("ex.dimension.exceeds.sheet", "Dimension exceeds maximum board sheet size."),
+            Map.entry("ex.dimension.height.exceeds.max", "Height exceeds maximum allowed."),
+            Map.entry("ex.dimension.width.exceeds.max", "Width exceeds maximum allowed."),
+            Map.entry("ex.dimension.depth.exceeds.max", "Depth exceeds maximum allowed."),
+            // --- workspace ---
+            Map.entry("ex.workspace.gap.too.small", "Workspace gap is below the minimum allowed value."),
+            // --- gas lift / hinge ---
             Map.entry("ex.validation.gas.lift.width.out.of.range", "Gas lift width is out of allowed range."),
             Map.entry("ex.validation.gas.lift.height.out.of.range", "Gas lift height is out of allowed range."),
             Map.entry("ex.validation.gas.lift.not.found", "No gas lift matches the provided dimensions."),
             Map.entry("ex.validation.hinge.not.found", "No hinge configuration matches provided dimensions/weight."),
-            Map.entry("ex.workspace.gap.too.small", "Workspace gap is below the minimum allowed value."),
-            Map.entry("ex.internal.error", DEFAULT_SERVER_MESSAGE),
-            Map.entry("ex.illegal.argument", "Invalid request argument.")
+            // --- project ---
+            Map.entry("ex.project.status.transition.invalid", "Invalid project status transition."),
+            // --- user ---
+            Map.entry("ex.user.role.invalid", "User role is invalid."),
+            // --- material ---
+            Map.entry("ex.material.density.not.configured", "Material density is not configured.")
     );
 
     public static String resolve(String code) {

@@ -1,8 +1,9 @@
-﻿# CLAUDE.md
+# CLAUDE.md
 
-Ten plik celowo nie powiela lokalnych zasad projektu.
+Zasady projektu, architektura i wzorce testów znajdziesz w głównym pliku projektu:
 
-Aktualne wytyczne dla agentów i pracy z testami znajdują się w:
-- [AGENTS.md](/D:/IT/JAVA/Aplikacje/furniture-application/furniture-api/AGENTS.md)
+- [CLAUDE.md (główny)](/D:/IT/JAVA/Aplikacje/furniture-application/CLAUDE.md)
 
-Jeśli zmieniamy reguły projektu, aktualizujemy `AGENTS.md` jako źródło prawdy.
+Obowiązują te same reguły co w projekcie nadrzędnym. Komendy:
+- Testy: `cd furniture-api && mvn test` (NIE mvnw)
+- Build frontendu: `cd furniture-front/furniture-front && npx ng build --configuration=development`

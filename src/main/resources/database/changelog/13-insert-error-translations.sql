@@ -89,12 +89,12 @@ VALUES ('ex.calculation.error', 'PL', 'Błąd obliczeń'),
 
 -- 5. Błędy domenowe projektu i wymiarów
 INSERT INTO translation (translation_key, lang, value)
-VALUES ('ex.cabinet.exceeds.wall.width', 'PL', 'Szafka przekracza szerokość ściany'),
-       ('ex.cabinet.exceeds.wall.width', 'EN', 'Cabinet exceeds wall width'),
-       ('ex.cabinet.exceeds.wall.height', 'PL', 'Szafka przekracza wysokość ściany'),
-       ('ex.cabinet.exceeds.wall.height', 'EN', 'Cabinet exceeds wall height'),
-       ('ex.cabinets.overlap', 'PL', 'Szafki nachodzą na siebie'),
-       ('ex.cabinets.overlap', 'EN', 'Cabinets overlap on the wall'),
+VALUES ('ex.cabinet.exceeds.wall.width', 'PL', 'Szafka {{cabinetId}}: {{actual}}mm przekracza dostępną szerokość ściany (max {{max}}mm)'),
+       ('ex.cabinet.exceeds.wall.width', 'EN', 'Cabinet {{cabinetId}}: {{actual}}mm exceeds available wall width (max {{max}}mm)'),
+       ('ex.cabinet.exceeds.wall.height', 'PL', 'Szafka {{cabinetId}}: {{actual}}mm przekracza dostępną wysokość ściany (max {{max}}mm)'),
+       ('ex.cabinet.exceeds.wall.height', 'EN', 'Cabinet {{cabinetId}}: {{actual}}mm exceeds available wall height (max {{max}}mm)'),
+       ('ex.cabinets.overlap', 'PL', 'Szafki {{cabinetId1}} i {{cabinetId2}} nachodzą na siebie'),
+       ('ex.cabinets.overlap', 'EN', 'Cabinets {{cabinetId1}} and {{cabinetId2}} overlap on the wall'),
        ('ex.cabinet.position.invalid', 'PL', 'Nieprawidłowa pozycja szafki'),
        ('ex.cabinet.position.invalid', 'EN', 'Invalid cabinet position'),
        ('ex.project.access.denied', 'PL', 'Nie jesteś właścicielem tego projektu'),
