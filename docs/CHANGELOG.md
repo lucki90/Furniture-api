@@ -168,3 +168,12 @@
 - `pom.xml` uzywa teraz czytelniejszej nazwy `maven.compiler.plugin.version` zamiast mylacego `maven.version`.
 - `CLAUDE.md` wskazuje teraz `AGENTS.md` jako jedyne zrodlo prawdy dla zasad projektu.
 - `HELP.md` i `README.md` zostaly uproszczone i przepisane do czytelnej, aktualnej formy projektowej.
+### Cutting aggregation verification
+- Dodano regresyjny test w `OptimalCuttingCalculatorTest`, ktory potwierdza scenariusz, w ktorym po doliczeniu kolejnej plyty globalny odpad maleje, bo element dalej miesci sie na tym samym arkuszu.
+### Project-level cutting aggregation for kitchen calculate-all
+- `KitchenProjectService.calculateMultiWall(...)` usuwa teraz lokalne `SHEET_WASTE` i lokalne cutting jobs z poziomu pojedynczych szafek oraz liczy odpad i ciecia globalnie dla calego projektu.
+- `MultiWallCalculateResponse` udostepnia globalne `globalWasteComponents` i `globalCuttingJobs`, a `totalWasteCost` oraz czesc kosztu pracy wynikaja z jednej projektowej agregacji cuttingu.
+- Dodano regresyjny test w `KitchenProjectServiceTest`, ktory pilnuje, ze multi-wall nie duplikuje odpadu per szafka i przenosi go na poziom calego projektu.
+### Cutting reproduction for duplicated BASE_ONE_DOOR cabinets
+- Dodano test w `OptimalCuttingCalculatorTest`, ktory odtwarza rzeczywisty zestaw plyt dla dwoch identycznych szafek `BASE_ONE_DOOR` i potwierdza globalny wynik odpadu `3.06 m2`.
+- Test pokazuje, ze po poprawce projektowej odpad nie jest juz duplikowany na poziomie szafek: dla tego scenariusza algorytm wybiera jeden arkusz `2070x2800`, a nie dwie lokalne pozycje odpadu.

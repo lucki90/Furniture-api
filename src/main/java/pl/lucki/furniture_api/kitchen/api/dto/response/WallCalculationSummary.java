@@ -108,7 +108,8 @@ public class WallCalculationSummary {
     private BigDecimal componentCost;
 
     /**
-     * Koszt odpadu z cięcia płyt dla tej ściany.
+     * Koszt odpadu z cięcia płyt dla tej ściany. W kalkulacji wielościennej projekt może liczyć odpad globalnie,
+     * wtedy pole pozostaje równe zero.
      */
     private BigDecimal wasteCost;
 

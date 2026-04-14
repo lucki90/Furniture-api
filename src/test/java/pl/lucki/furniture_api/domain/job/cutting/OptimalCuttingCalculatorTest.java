@@ -265,6 +265,73 @@ class OptimalCuttingCalculatorTest {
         }
 
         @Test
+        void shouldReduceWasteWhenAdditionalBoardFitsOnSameSheet() {
+            // arrange
+            BoardDto firstBoard = BoardDto.builder()
+                    .sideX(700).sideY(700).quantity(1)
+                    .boardThickness(18).color("WHITE").material("CHIPBOARD")
+                    .build();
+            BoardDto secondBoard = BoardDto.builder()
+                    .sideX(300).sideY(700).quantity(1)
+                    .boardThickness(18).color("WHITE").material("CHIPBOARD")
+                    .build();
+
+            // act
+            CuttingCalculationResult singleBoardResult = calculator.calculate(Set.of(firstBoard), CuttingSettings.ALL_ENABLED);
+            CuttingCalculationResult combinedBoardsResult = calculator.calculate(
+                    Set.of(firstBoard, secondBoard),
+                    CuttingSettings.ALL_ENABLED);
+
+            // assert
+            assertThat(singleBoardResult.wasteComponents()).singleElement()
+                    .extracting(SheetWasteDto::getQuantity)
+                    .isEqualTo(0.96d);
+            assertThat(combinedBoardsResult.wasteComponents()).singleElement()
+                    .extracting(SheetWasteDto::getQuantity)
+                    .isEqualTo(0.75d);
+            assertThat(combinedBoardsResult.wasteComponents().get(0).getQuantity())
+                    .isLessThan(singleBoardResult.wasteComponents().get(0).getQuantity());
+            assertThat(singleBoardResult.cuttingJobs()).hasSize(1);
+            assertThat(combinedBoardsResult.cuttingJobs()).hasSize(1);
+        }
+
+        @Test
+        void shouldReproduceObservedWasteForTwoIdenticalBaseOneDoorCabinets() {
+            // arrange
+            Set<BoardDto> singleCabinetBoards = createBaseOneDoorCabinetBoards();
+            Set<BoardDto> twoCabinetsBoards = new HashSet<>();
+            singleCabinetBoards.forEach(board -> {
+                BoardDto doubledBoard = board.copy();
+                doubledBoard.setQuantity(board.getQuantity() * 2);
+                twoCabinetsBoards.add(doubledBoard);
+            });
+
+            // act
+            CuttingCalculationResult singleCabinetResult = calculator.calculate(singleCabinetBoards, CuttingSettings.ALL_ENABLED);
+            CuttingCalculationResult twoCabinetsResult = calculator.calculate(twoCabinetsBoards, CuttingSettings.ALL_ENABLED);
+            List<Sheet> twoCabinetsSheets = calculator.packRectangles(
+                    twoCabinetsBoards.stream()
+                            .flatMap(board -> java.util.Collections.nCopies(board.getQuantity(), board).stream())
+                            .toList());
+            twoCabinetsSheets.forEach(Sheet::optimizeSheetSize);
+
+            // assert
+            assertThat(singleCabinetResult.wasteComponents())
+                    .singleElement()
+                    .extracting(SheetWasteDto::getQuantity)
+                    .isEqualTo(1.53d);
+            assertThat(twoCabinetsResult.wasteComponents())
+                    .singleElement()
+                    .extracting(SheetWasteDto::getQuantity)
+                    .isEqualTo(3.06d);
+            assertThat(twoCabinetsResult.cuttingJobs()).hasSize(1);
+            assertThat(twoCabinetsSheets).hasSize(1);
+            assertThat(twoCabinetsSheets.get(0))
+                    .extracting(Sheet::getWidth, Sheet::getHeight)
+                    .containsExactly(2070, 2800);
+        }
+
+        @Test
         void shouldCalculateCuttingLengthInMeters() {
             // given
             BoardDto board = BoardDto.builder()
@@ -279,6 +346,71 @@ class OptimalCuttingCalculatorTest {
             // Cutting length should be positive and represent meters (rounded up)
             assertThat(result.cuttingJobs().get(0).getQuantity()).isPositive();
         }
+    }
+
+    private Set<BoardDto> createBaseOneDoorCabinetBoards() {
+        Set<BoardDto> boards = new HashSet<>();
+        boards.add(BoardDto.builder()
+                .boardName("FRONT_NAME")
+                .sideX(712)
+                .sideY(394)
+                .quantity(1)
+                .boardThickness(18)
+                .veneerX(2)
+                .veneerY(2)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        boards.add(BoardDto.builder()
+                .boardName("SHELF_NAME")
+                .sideX(474)
+                .sideY(363)
+                .quantity(1)
+                .boardThickness(18)
+                .veneerX(0)
+                .veneerY(1)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        boards.add(BoardDto.builder()
+                .boardName("SIDE_NAME")
+                .sideX(718)
+                .sideY(476)
+                .quantity(2)
+                .boardThickness(18)
+                .veneerX(1)
+                .veneerY(2)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        boards.add(BoardDto.builder()
+                .boardName("TOP_WREATH_NAME")
+                .sideX(80)
+                .sideY(364)
+                .quantity(2)
+                .boardThickness(18)
+                .veneerX(0)
+                .veneerY(2)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        boards.add(BoardDto.builder()
+                .boardName("WREATH_NAME")
+                .sideX(476)
+                .sideY(364)
+                .quantity(1)
+                .boardThickness(18)
+                .veneerX(0)
+                .veneerY(1)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        return boards;
     }
 
     @Nested

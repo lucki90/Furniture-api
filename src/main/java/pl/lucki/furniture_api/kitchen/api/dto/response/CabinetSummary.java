@@ -83,7 +83,8 @@ public class CabinetSummary {
      */
     private BigDecimal componentCost;
     /**
-     * Koszt odpadu z cięcia płyt (wydzielony z komponentów).
+     * Koszt odpadu z cięcia płyt (wydzielony z komponentów). W kalkulacji wielościennej może zostać wyzerowany,
+     * jeśli odpad jest agregowany globalnie dla całego projektu.
      */
     private BigDecimal wasteCost;
     private BigDecimal jobCost;

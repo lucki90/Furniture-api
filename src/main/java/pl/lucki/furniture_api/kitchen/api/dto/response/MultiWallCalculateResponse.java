@@ -2,10 +2,13 @@ package pl.lucki.furniture_api.kitchen.api.dto.response;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.job.model.JobDto;
 
 /**
  * Odpowiedź z kalkulacji projektu kuchni z wieloma ścianami. Zawiera szczegóły per ściana oraz zagregowane
@@ -53,14 +56,25 @@ public class MultiWallCalculateResponse {
 
     /**
      * Suma kosztów odpadu z cięcia płyt. Odpad jest już wliczony w totalProjectCost, ale wydzielony tu dla prezentacji
-     * UI (checkbox "wlicz koszt odpadu z cięcia").
+     * UI. Dla kalkulacji wielościennych odpad liczony jest globalnie dla całego projektu.
      */
     private BigDecimal totalWasteCost;
+
+    /**
+     * Globalne pozycje odpadu z cięcia płyt dla całego projektu. Nie są duplikowane na poziomie pojedynczych szafek
+     * ani ścian.
+     */
+    private Set<ComponentDto> globalWasteComponents;
 
     /**
      * Suma kosztów wszystkich prac.
      */
     private BigDecimal totalJobCost;
+
+    /**
+     * Globalne pozycje cięcia płyt dla całego projektu. Nie są duplikowane na poziomie pojedynczych szafek ani ścian.
+     */
+    private Set<JobDto> globalCuttingJobs;
 
     /**
      * Suma kosztów wszystkich obudów bocznych. Wliczona w totalProjectCost (przez wallTotalCost z każdej ściany).

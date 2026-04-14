@@ -3,8 +3,23 @@ package pl.lucki.furniture_api.kitchen.domain.project;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.job.JobService;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingSettings;
+import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
+import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
+import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
+import pl.lucki.furniture_api.domain.job.model.JobDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
@@ -53,6 +68,10 @@ public class KitchenProjectService {
     private final EnclosureCalculationService enclosureService;
     private final UpperFillerCalculationService upperFillerService;
     private final UserSettingsService userSettingsService;
+    private final BoardMergeService boardMergeService;
+    private final OptimalCuttingCalculator optimalCuttingCalculator;
+    private final JobService jobService;
+    private final PriceCatalogFacade priceCatalogFacade;
 
     public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
         log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
@@ -85,9 +104,9 @@ public class KitchenProjectService {
     }
 
     /**
-     * TODO [odpad per-szafka]:
-     * Odpad i ciecia sa tutaj obliczane osobno dla kazdej szafki. Wspolny bin-packing dla calej sciany dalby
-     * dokladniejsze wyniki i mniejszy odpad.
+     * W pojedynczej kalkulacji szafki koszty odpadu i ciecia pochodza z lokalnego wyniku kitchenService.
+     * Dla kalkulacji wielosciennej sa one pozniej usuwane z poziomu szafki i agregowane globalnie
+     * dla calego projektu.
      */
     private CabinetSummary calculateSingleCabinet(
             ProjectCabinetRequest cabinetRequest,
@@ -202,7 +221,7 @@ public class KitchenProjectService {
         boolean allFit = true;
 
         for (ProjectWallRequest wallRequest : request.getWalls()) {
-            WallCalculationSummary wallSummary = calculateSingleWall(wallRequest);
+            WallCalculationSummary wallSummary = calculateSingleWall(wallRequest, true);
             wallSummaries.add(wallSummary);
 
             totalBoardCost = totalBoardCost.add(nullSafe(wallSummary.getBoardCost()));
@@ -218,6 +237,15 @@ public class KitchenProjectService {
             }
         }
 
+        ProjectCuttingAggregation projectCutting = calculateProjectCutting(wallSummaries);
+        BigDecimal globalWasteCost = sumTotalPrices(projectCutting.wasteComponents().stream()
+                .map(ComponentDto::getTotalPrice));
+        BigDecimal globalCuttingCost = sumTotalPrices(projectCutting.cuttingJobs().stream()
+                .map(JobDto::getTotalPrice));
+        totalWasteCost = globalWasteCost;
+        totalJobCost = totalJobCost.add(globalCuttingCost);
+        totalProjectCost = totalProjectCost.add(globalWasteCost).add(globalCuttingCost);
+
         log.info("Multi-wall calculation completed: {} walls, {} cabinets, total cost: {}, all fit: {}",
                 wallSummaries.size(), totalCabinetCount, totalProjectCost, allFit);
 
@@ -229,14 +257,16 @@ public class KitchenProjectService {
                 .totalBoardCost(totalBoardCost)
                 .totalComponentCost(totalComponentCost)
                 .totalWasteCost(totalWasteCost)
+                .globalWasteComponents(projectCutting.wasteComponents())
                 .totalJobCost(totalJobCost)
+                .globalCuttingJobs(projectCutting.cuttingJobs())
                 .totalEnclosureCost(totalEnclosureCost)
                 .totalUpperFillerCost(totalUpperFillerCost)
                 .totalProjectCost(totalProjectCost)
                 .build();
     }
 
-    private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest) {
+    private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest, boolean projectLevelCuttingAggregation) {
         log.debug("Calculating wall {} with {} cabinets",
                 wallRequest.getWallType(),
                 wallRequest.getCabinets() != null ? wallRequest.getCabinets().size() : 0);
@@ -255,7 +285,8 @@ public class KitchenProjectService {
         UserDimensionSettings dimSettings = userSettingsService.getDimensionSettings();
         List<CabinetSummary> cabinetSummaries = new ArrayList<>();
         for (ProjectCabinetRequest cabinetRequest : cabinets) {
-            cabinetSummaries.add(calculateSingleCabinet(cabinetRequest, dimSettings));
+            CabinetSummary summary = calculateSingleCabinet(cabinetRequest, dimSettings);
+            cabinetSummaries.add(projectLevelCuttingAggregation ? sanitizeForProjectAggregation(summary) : summary);
         }
 
         WallCalculationSummary summary = calculateWallSummary(
@@ -268,6 +299,38 @@ public class KitchenProjectService {
                 wallRequest.getFillerPanels());
         summary.setWallType(wallRequest.getWallType());
         return summary;
+    }
+
+    private CabinetSummary sanitizeForProjectAggregation(CabinetSummary summary) {
+        Set<ComponentDto> componentsWithoutWaste = summary.getComponents().stream()
+                .filter(c -> !(c instanceof SheetWasteDto))
+                .collect(java.util.stream.Collectors.toCollection(TreeSet::new));
+        Set<JobDto> jobsWithoutCutting = summary.getJobs().stream()
+                .filter(j -> !(j instanceof CuttingDto))
+                .collect(java.util.stream.Collectors.toCollection(TreeSet::new));
+
+        BigDecimal sanitizedJobCost = sumTotalPrices(jobsWithoutCutting.stream().map(JobDto::getTotalPrice));
+        BigDecimal totalCost = nullSafe(summary.getBoardCost())
+                .add(nullSafe(summary.getComponentCost()))
+                .add(sanitizedJobCost);
+
+        return CabinetSummary.builder()
+                .cabinetId(summary.getCabinetId())
+                .kitchenCabinetType(summary.getKitchenCabinetType())
+                .positionX(summary.getPositionX())
+                .positionY(summary.getPositionY())
+                .width(summary.getWidth())
+                .height(summary.getHeight())
+                .depth(summary.getDepth())
+                .boards(summary.getBoards())
+                .components(componentsWithoutWaste)
+                .jobs(jobsWithoutCutting)
+                .boardCost(summary.getBoardCost())
+                .componentCost(summary.getComponentCost())
+                .wasteCost(BigDecimal.ZERO)
+                .jobCost(sanitizedJobCost)
+                .totalCost(totalCost)
+                .build();
     }
 
     private WallCalculationSummary calculateWallSummary(
@@ -364,7 +427,51 @@ public class KitchenProjectService {
         return cabinet.getPositionY() < 500;
     }
 
+    private ProjectCuttingAggregation calculateProjectCutting(List<WallCalculationSummary> wallSummaries) {
+        Set<BoardDto> mergedBoards = new TreeSet<>();
+
+        for (WallCalculationSummary wallSummary : wallSummaries) {
+            for (CabinetSummary cabinet : wallSummary.getCabinets()) {
+                mergedBoards = boardMergeService.sumDuplicates(cabinet.getBoards(), mergedBoards);
+            }
+        }
+
+        if (mergedBoards.isEmpty()) {
+            return new ProjectCuttingAggregation(new TreeSet<>(), new TreeSet<>());
+        }
+
+        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(mergedBoards, buildCuttingSettings());
+        Set<JobDto> cuttingJobs = new TreeSet<>(cuttingResult.cuttingJobs());
+        jobService.assignPriceInfoToJobs(cuttingJobs, priceCatalogFacade);
+
+        return new ProjectCuttingAggregation(
+                new TreeSet<>(cuttingResult.wasteComponents()),
+                cuttingJobs);
+    }
+
+    private CuttingSettings buildCuttingSettings() {
+        UserSettingsResponse settings = userSettingsService.getSettings();
+        if (settings == null) {
+            return CuttingSettings.DEFAULT;
+        }
+        return CuttingSettings.of(
+                Boolean.TRUE.equals(settings.getWasteChipboardEnabled()),
+                Boolean.TRUE.equals(settings.getWasteHdfEnabled()),
+                Boolean.TRUE.equals(settings.getWasteMdfEnabled()),
+                Boolean.TRUE.equals(settings.getGrainContinuityEnabled()),
+                WasteSheetSizeMode.fromString(settings.getDefaultSheetSizeMode()));
+    }
+
+    private BigDecimal sumTotalPrices(java.util.stream.Stream<BigDecimal> prices) {
+        return prices
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     private BigDecimal nullSafe(BigDecimal value) {
         return value != null ? value : BigDecimal.ZERO;
+    }
+
+    private record ProjectCuttingAggregation(Set<ComponentDto> wasteComponents, Set<JobDto> cuttingJobs) {
     }
 }

@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,14 +20,27 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
+import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.job.JobService;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
+import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
+import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
+import pl.lucki.furniture_api.domain.job.milling.MillingDto;
+import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
@@ -58,6 +74,14 @@ class KitchenProjectServiceTest {
     private UpperFillerCalculationService upperFillerService;
     @Mock
     private UserSettingsService userSettingsService;
+    @Mock
+    private BoardMergeService boardMergeService;
+    @Mock
+    private OptimalCuttingCalculator optimalCuttingCalculator;
+    @Mock
+    private JobService jobService;
+    @Mock
+    private PriceCatalogFacade priceCatalogFacade;
 
     @InjectMocks
     private KitchenProjectService service;
@@ -80,9 +104,15 @@ class KitchenProjectServiceTest {
                 .build();
 
         doNothing().when(placementValidator).validate(any(), anyList());
+        doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
         when(userSettingsService.getDimensionSettings()).thenReturn(UserDimensionSettings.defaults());
         when(userSettingsService.getSettings()).thenReturn(UserSettingsResponse.builder()
                 .defaultUpperFillerHeightMm(100)
+                .wasteChipboardEnabled(true)
+                .wasteHdfEnabled(true)
+                .wasteMdfEnabled(true)
+                .grainContinuityEnabled(false)
+                .defaultSheetSizeMode("FULL")
                 .build());
         when(kitchenService.calculate(any())).thenReturn(CabinetResponse.builder()
                 .boardTotalCost(new BigDecimal("100.00"))
@@ -110,6 +140,14 @@ class KitchenProjectServiceTest {
                 .enabled(true)
                 .totalCost(new BigDecimal("12.00"))
                 .build());
+        when(boardMergeService.sumDuplicates(anySet(), anySet())).thenAnswer(invocation -> {
+            Set<BoardDto> source = invocation.getArgument(0);
+            Set<BoardDto> existing = invocation.getArgument(1);
+            Set<BoardDto> target = new TreeSet<>();
+            target.addAll(existing);
+            target.addAll(source);
+            return target;
+        });
     }
 
     @Test
@@ -147,5 +185,177 @@ class KitchenProjectServiceTest {
         assertThat(result.getFillerPanels()).hasSize(1);
         assertThat(result.getEnclosures()).hasSize(1);
         assertThat(result.getUpperFiller()).isNotNull();
+    }
+
+    @Test
+    void shouldAggregateWasteAndCuttingGloballyForWholeProjectInMultiWallCalculation() {
+        // arrange
+        MultiWallCalculateRequest multiWallRequest = MultiWallCalculateRequest.builder()
+                .walls(List.of(createWallRequest("cabinet-1", "cabinet-2")))
+                .build();
+
+        when(kitchenService.calculate(any())).thenReturn(
+                createCabinetResponse("LEFT"),
+                createCabinetResponse("RIGHT"));
+        when(optimalCuttingCalculator.calculate(anySet(), any())).thenReturn(new CuttingCalculationResult(
+                List.of(CuttingDto.builder()
+                        .category("BOARD_CUTTING")
+                        .type("NORMAL_LESS_THAN_20")
+                        .quantity(8)
+                        .material("CHIPBOARD")
+                        .color("WHITE")
+                        .thickness(18)
+                        .build()),
+                List.of(SheetWasteDto.builder()
+                        .category("SHEET_WASTE")
+                        .model("MATERIAL.CHIPBOARD")
+                        .additionalInfo(List.of("18 mm", "COLOR.WHITE"))
+                        .quantity(1.04)
+                        .totalPrice(new BigDecimal("50.00"))
+                        .build())));
+        doAnswer(invocation -> {
+            Set<?> jobs = invocation.getArgument(0);
+            jobs.stream()
+                    .filter(CuttingDto.class::isInstance)
+                    .map(CuttingDto.class::cast)
+                    .forEach(job -> job.setTotalPrice(new BigDecimal("21.00")));
+            return null;
+        }).when(jobService).assignPriceInfoToJobs(anySet(), any());
+
+        // act
+        MultiWallCalculateResponse result = service.calculateMultiWall(multiWallRequest);
+
+        // assert
+        assertThat(result)
+                .extracting(
+                        MultiWallCalculateResponse::getTotalBoardCost,
+                        MultiWallCalculateResponse::getTotalComponentCost,
+                        MultiWallCalculateResponse::getTotalWasteCost,
+                        MultiWallCalculateResponse::getTotalJobCost,
+                        MultiWallCalculateResponse::getTotalProjectCost)
+                .containsExactly(
+                        new BigDecimal("200.00"),
+                        new BigDecimal("100.00"),
+                        new BigDecimal("50.00"),
+                        new BigDecimal("61.00"),
+                        new BigDecimal("406.00"));
+
+        assertThat(result.getGlobalWasteComponents())
+                .singleElement()
+                .extracting(component -> component.getCategory(), component -> component.getTotalPrice())
+                .containsExactly("SHEET_WASTE", new BigDecimal("50.00"));
+        assertThat(result.getGlobalCuttingJobs())
+                .singleElement()
+                .extracting(job -> job.getCategory(), job -> job.getTotalPrice())
+                .containsExactly("BOARD_CUTTING", new BigDecimal("21.00"));
+        assertThat(result.getWalls())
+                .singleElement()
+                .satisfies(wall -> {
+                    assertThat(wall)
+                            .extracting(
+                                    wallSummary -> wallSummary.getWasteCost(),
+                                    wallSummary -> wallSummary.getJobCost(),
+                                    wallSummary -> wallSummary.getWallTotalCost())
+                            .containsExactly(
+                                    BigDecimal.ZERO,
+                                    new BigDecimal("40.00"),
+                                    new BigDecimal("356.00"));
+                    assertThat(wall.getCabinets()).hasSize(2);
+                    assertThat(wall.getCabinets())
+                            .allSatisfy(cabinet -> {
+                                assertThat(cabinet)
+                                        .extracting(
+                                                summary -> summary.getWasteCost(),
+                                                summary -> summary.getJobCost(),
+                                                summary -> summary.getTotalCost())
+                                        .containsExactly(
+                                                BigDecimal.ZERO,
+                                                new BigDecimal("20.00"),
+                                                new BigDecimal("170.00"));
+                                assertThat(cabinet.getComponents())
+                                        .noneMatch(SheetWasteDto.class::isInstance);
+                                assertThat(cabinet.getJobs())
+                                        .noneMatch(CuttingDto.class::isInstance);
+                            });
+                });
+    }
+
+    private CabinetResponse createCabinetResponse(String boardName) {
+        return CabinetResponse.builder()
+                .boardTotalCost(new BigDecimal("100.00"))
+                .componentTotalCost(new BigDecimal("50.00"))
+                .wasteTotalCost(new BigDecimal("10.00"))
+                .jobTotalCost(new BigDecimal("25.00"))
+                .summaryCosts(new BigDecimal("185.00"))
+                .boards(new TreeSet<>(Set.of(BoardDto.builder()
+                        .boardName(boardName)
+                        .sideX(720)
+                        .sideY(500)
+                        .boardThickness(18)
+                        .veneerX(0)
+                        .veneerY(0)
+                        .color("WHITE")
+                        .veneerColor("WHITE")
+                        .material("CHIPBOARD")
+                        .quantity(1)
+                        .build())))
+                .components(new TreeSet<>(Set.of(
+                        HingeComponent.builder()
+                                .category("HINGE")
+                                .model("BLUM_STANDARD_QUIET")
+                                .quantity(2)
+                                .totalPrice(new BigDecimal("50.00"))
+                                .build(),
+                        SheetWasteDto.builder()
+                                .category("SHEET_WASTE")
+                                .model("MATERIAL.CHIPBOARD")
+                                .additionalInfo(List.of("18 mm", "COLOR.WHITE"))
+                                .quantity(1.53)
+                                .totalPrice(new BigDecimal("10.00"))
+                                .build())))
+                .jobs(new TreeSet<>(Set.of(
+                        MillingDto.builder()
+                                .category("MILLING")
+                                .type("HINGE_MILLING")
+                                .quantity(10)
+                                .totalPrice(new BigDecimal("20.00"))
+                                .build(),
+                        CuttingDto.builder()
+                                .category("BOARD_CUTTING")
+                                .type("NORMAL_LESS_THAN_20")
+                                .quantity(7)
+                                .material("CHIPBOARD")
+                                .color("WHITE")
+                                .thickness(18)
+                                .totalPrice(new BigDecimal("5.00"))
+                                .build())))
+                .build();
+    }
+
+    private ProjectWallRequest createWallRequest(String firstCabinetId, String secondCabinetId) {
+        return ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.MAIN)
+                .widthMm(3600)
+                .heightMm(2600)
+                .cabinets(List.of(
+                        ProjectCabinetRequest.builder()
+                                .cabinetId(firstCabinetId)
+                                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                                .positionX(0)
+                                .positionY(0)
+                                .width(400)
+                                .height(720)
+                                .depth(500)
+                                .build(),
+                        ProjectCabinetRequest.builder()
+                                .cabinetId(secondCabinetId)
+                                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                                .positionX(400)
+                                .positionY(0)
+                                .width(400)
+                                .height(720)
+                                .depth(500)
+                                .build()))
+                .build();
     }
 }
