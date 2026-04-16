@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -31,6 +32,7 @@ import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
@@ -82,6 +84,10 @@ class KitchenProjectServiceTest {
     private JobService jobService;
     @Mock
     private PriceCatalogFacade priceCatalogFacade;
+    @Mock
+    private WallConnectionValidator wallConnectionValidator;
+    @Mock
+    private CornerCountertopCalculationService cornerCountertopService;
 
     @InjectMocks
     private KitchenProjectService service;
@@ -103,8 +109,9 @@ class KitchenProjectServiceTest {
                         .build()))
                 .build();
 
-        doNothing().when(placementValidator).validate(any(), anyList());
-        doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
+        // lenient: validate() used by calculateProject (single-wall), validateForWall() by calculateMultiWall
+        lenient().doNothing().when(placementValidator).validate(any(), anyList());
+        lenient().doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
         when(userSettingsService.getDimensionSettings()).thenReturn(UserDimensionSettings.defaults());
         when(userSettingsService.getSettings()).thenReturn(UserSettingsResponse.builder()
                 .defaultUpperFillerHeightMm(100)
@@ -140,7 +147,8 @@ class KitchenProjectServiceTest {
                 .enabled(true)
                 .totalCost(new BigDecimal("12.00"))
                 .build());
-        when(boardMergeService.sumDuplicates(anySet(), anySet())).thenAnswer(invocation -> {
+        // lenient: only needed by calculateMultiWall, not calculateProject
+        lenient().when(boardMergeService.sumDuplicates(anySet(), anySet())).thenAnswer(invocation -> {
             Set<BoardDto> source = invocation.getArgument(0);
             Set<BoardDto> existing = invocation.getArgument(1);
             Set<BoardDto> target = new TreeSet<>();
@@ -238,7 +246,9 @@ class KitchenProjectServiceTest {
                         new BigDecimal("100.00"),
                         new BigDecimal("50.00"),
                         new BigDecimal("61.00"),
-                        new BigDecimal("406.00"));
+                        // wallTotalCost(457) + globalWaste(50) + globalCutting(21)
+                        // wallTotalCost = cabinets(340) + countertop(40) + plinth(20) + fillerPanels(15) + enclosures(30) + upperFiller(12)
+                        new BigDecimal("528.00"));
 
         assertThat(result.getGlobalWasteComponents())
                 .singleElement()
@@ -259,7 +269,8 @@ class KitchenProjectServiceTest {
                             .containsExactly(
                                     BigDecimal.ZERO,
                                     new BigDecimal("40.00"),
-                                    new BigDecimal("356.00"));
+                                    // cabinets(340) + countertop(40) + plinth(20) + fillerPanels(15) + enclosures(30) + upperFiller(12)
+                                    new BigDecimal("457.00"));
                     assertThat(wall.getCabinets()).hasSize(2);
                     assertThat(wall.getCabinets())
                             .allSatisfy(cabinet -> {

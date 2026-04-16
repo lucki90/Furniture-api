@@ -1,5 +1,71 @@
 # Changelog
 
+## v0.14.1 — 2026-04-15
+
+### Poprawki bugów po fazie 13 (testy manualne)
+
+#### Bug 1 — Łuk drzwi przeniesiony do rzutu z góry
+- Łuk otwarcia drzwi usunięty z widoku frontalnego (`kitchen-layout`) → przeniesiony do **rzutu z góry** (`kitchen-floor-plan`)
+- Architektura: `buildFloorPlanArc()` — private method z formułami SVG dla każdego typu ściany (MAIN, LEFT, RIGHT)
+  - MAIN: `M cx+r,frontY A r 0 0 0 cx,frontY-r L cx,frontY Z` (sweepFlag=0, LEFT hinge); sweepFlag=1 dla RIGHT
+  - LEFT: drzwi otwierają się w prawo; RIGHT: drzwi otwierają się w lewo
+  - `wallType` dodane do `CabinetOnFloorPlan` — potrzebne do wyboru formuły łuku
+- Detekcja kolizji AABB: `rectsOverlap()` (inline, bez importów) — `hasCollision=true` gdy bounding box łuku ∩ sąsiednia szafka
+- Toggle "🚪 Otwarcie drzwi" przeniesiony do toolbar pod SVG rzutu z góry
+- `showDoorArcs = signal(false)` — lokalne w `KitchenFloorPlanComponent` (niezależne od elevation view)
+- `door-arc.utils.ts` zachowany (nadal używany jako architektura referencyjna), importy z elevation view usunięte
+
+#### Bug 2 — Blat narożny obliczany gdy jeden z blatów wyłączony
+- `CornerCountertopCalculationService`: zmiana `!aEnabled && !bEnabled` → `!aEnabled || !bEnabled`
+- Semantyka: narożnik wymaga blatu na **OBU** ścianach — jeśli choćby jedna ma wyłączony blat, narożnik jest pomijany
+- Zaktualizowano 4 testy: 2 w `Dimensions`, 1 w `Thickness`, 1 w `MaterialType`
+- Dodano nową klasę `OneWallDisabled` (3 testy) — jawne pokrycie scenariuszy jednostronnego wyłączenia
+
+#### Bug 3/5 — Prostokąt blatu narożnego po zewnętrznej stronie ściany
+- `kitchen-floor-plan.component.ts → buildCornerViz()`: naprawiono koordynaty x (były odwrócone)
+  - Strona LEWA: `x = cornerX` (było `cornerX - depthPx`) → prostokąt wewnątrz kuchni, po prawej stronie lewej ściany
+  - Strona PRAWA: `x = cornerX - depthPx` (było `cornerX`) → prostokąt wewnątrz kuchni, po lewej stronie prawej ściany
+  - Linia miter skorygowana tak samo: wskazuje przez wnętrze kuchni (a nie na zewnątrz)
+
+**Wynik: 2712 testów Java PASS (+2 nowe) | Build Angular SUCCESS**
+
+---
+
+## v0.14.0 — 2026-04-14
+
+### Faza 13 — Połączenia ścian, blat narożny, promień otwarcia drzwi
+
+#### 13.0 — Model połączeń ścian
+- `WallConnectionType` — enum L_CORNER_LEFT / L_CORNER_RIGHT
+- `WallConnectionRequest` — DTO z walidacją (wallIndexA, wallIndexB, connectionType, cornerJointType)
+- `WallConnectionValidator` — walidacja: zakres indeksów, kompatybilność typów ścian, duplikaty, self-loop
+- `MultiWallCalculateRequest` rozszerzony o `connections: List<WallConnectionRequest>` (nullable → backward compat)
+- `MultiWallCalculateResponse` rozszerzony o `cornerCountertops: List<CornerCountertopResponse>`
+- Testy: `WallConnectionValidatorTest` 18 testów (7 @Nested klas)
+
+#### 13.1 — Blat narożny (45° miter joint)
+- `CornerCountertopCalculationService` — @Service, brak @Autowired deps, czysto testowalny
+  - geometria: `cornerWidthMm = depthB`, `cornerDepthMm = depthA` (wymiary prostopadłe do danej ściany)
+  - koszt: `area [m²] × cena materiału`; jointCost = ZERO; components = [COUNTERTOP_JOIN_BOLT qty=2]
+  - NULL PriceCatalogFacade → pricingComplete=false, cost=ZERO; disabled countertop → fallback 600mm
+- `CornerCountertopResponse` — pełny DTO z kosztami, wymiarami, komponentami, pricingComplete
+- `KitchenProjectService.calculateMultiWall()` — iteruje connections, agreguje narożne blatyny do totalProjectCost
+- Frontend: BOM sekcja 7 (blat narożny + śruby), floor-plan SVG (kwadrat + linia miter 45°), pricing warnings
+- Testy: `CornerCountertopCalculationServiceTest` 24 testy (9 @Nested klas)
+
+#### 13.2 — Promień otwarcia drzwi (czysto frontendowy)
+- `door-arc.utils.ts` — pure functions: `calculateDoorArc`, `detectArcCollisions`, `rectsOverlap`
+  - arc = sektor 90°: `M sx,sy A r,r 0 0 sf ex,ey L cx,cy Z`; centrum = dolny narożnik zawiasów; r = szerokość frontu
+  - kolizja AABB: arcBoundingBox ∩ prostokąt szafki ≠ ∅ (touching = nie jest kolizją)
+- `kitchen-layout.component.ts` — `showDoorArcs = signal(false)`, `doorArcData = computed(...)` (lazy)
+- Template — `@if (showDoorArcs())` + `@for` + `<path class="door-arc arc-clear|arc-collision">`
+- CSS — `.arc-clear` (zielony), `.arc-collision` (czerwony); toggle checkbox w toolbar
+- Zero zmian w backendzie
+
+**Wynik: 2710 testów Java PASS (+42 nowe) | Build Angular SUCCESS**
+
+---
+
 ## v0.13.0 — 2026-04-12
 
 ### Document and job hardening

@@ -88,8 +88,25 @@ public class MultiWallCalculateResponse {
 
     /**
      * Całkowity koszt projektu (wszystkie ściany, z odpadem, z obudowami, z blendą górną). Równanie: totalBoardCost +
-     * totalComponentCost + totalWasteCost + totalJobCost + totalEnclosureCost + totalUpperFillerCost ≈
-     * totalProjectCost.
+     * totalComponentCost + totalWasteCost + totalJobCost + totalEnclosureCost + totalUpperFillerCost +
+     * totalCornerCountertopCost ≈ totalProjectCost.
      */
     private BigDecimal totalProjectCost;
+
+    // ============ Corner countertops (Faza 13.1) ============
+
+    /**
+     * Narożne segmenty blatu łączące dwie ściany (kuchnie L-kształtne).
+     * Null lub pusta lista = brak połączeń między ścianami.
+     *
+     * <p>TODO 13.1: Wypełniane przez CornerCountertopCalculationService po obliczeniu wszystkich ścian.
+     * Aktualnie (13.0) zawsze null — pole dodane jako placeholder dla przyszłej implementacji.</p>
+     */
+    private List<CornerCountertopResponse> cornerCountertops;
+
+    /**
+     * Suma kosztów narożnych segmentów blatu.
+     * TODO 13.1: Wliczać do totalProjectCost po implementacji CornerCountertopCalculationService.
+     */
+    private BigDecimal totalCornerCountertopCost;
 }

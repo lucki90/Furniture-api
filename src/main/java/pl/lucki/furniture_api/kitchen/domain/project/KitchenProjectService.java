@@ -48,8 +48,11 @@ import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationServic
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
+import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 
 /**
  * Serwis do kalkulacji calego projektu kuchni. Orchestruje walidacje placementu, kalkulacje poszczegolnych szafek,
@@ -72,6 +75,8 @@ public class KitchenProjectService {
     private final OptimalCuttingCalculator optimalCuttingCalculator;
     private final JobService jobService;
     private final PriceCatalogFacade priceCatalogFacade;
+    private final WallConnectionValidator wallConnectionValidator;
+    private final CornerCountertopCalculationService cornerCountertopService;
 
     public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
         log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
@@ -207,7 +212,15 @@ public class KitchenProjectService {
     }
 
     public MultiWallCalculateResponse calculateMultiWall(MultiWallCalculateRequest request) {
-        log.info("Starting multi-wall kitchen calculation for {} walls", request.getWalls().size());
+        log.info("Starting multi-wall kitchen calculation for {} walls, {} connections",
+                request.getWalls().size(),
+                request.getConnections() != null ? request.getConnections().size() : 0);
+
+        // Waliduj połączenia ścian (13.0) — indeksy, typy, duplikaty
+        List<WallConnectionRequest> connections = request.getConnections();
+        if (connections != null && !connections.isEmpty()) {
+            wallConnectionValidator.validate(connections, request.getWalls());
+        }
 
         List<WallCalculationSummary> wallSummaries = new ArrayList<>();
         BigDecimal totalBoardCost = BigDecimal.ZERO;
@@ -246,8 +259,17 @@ public class KitchenProjectService {
         totalJobCost = totalJobCost.add(globalCuttingCost);
         totalProjectCost = totalProjectCost.add(globalWasteCost).add(globalCuttingCost);
 
-        log.info("Multi-wall calculation completed: {} walls, {} cabinets, total cost: {}, all fit: {}",
-                wallSummaries.size(), totalCabinetCount, totalProjectCost, allFit);
+        // 13.1: narożne segmenty blatu dla każdego połączenia ścian
+        List<CornerCountertopResponse> cornerCountertops = calculateCornerCountertops(
+                connections, wallSummaries);
+        BigDecimal totalCornerCountertopCost = cornerCountertops.stream()
+                .map(CornerCountertopResponse::getTotalCost)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        totalProjectCost = totalProjectCost.add(totalCornerCountertopCost);
+
+        log.info("Multi-wall calculation completed: {} walls, {} cabinets, {} corner countertops, total cost: {}, all fit: {}",
+                wallSummaries.size(), totalCabinetCount, cornerCountertops.size(), totalProjectCost, allFit);
 
         return MultiWallCalculateResponse.builder()
                 .walls(wallSummaries)
@@ -263,6 +285,8 @@ public class KitchenProjectService {
                 .totalEnclosureCost(totalEnclosureCost)
                 .totalUpperFillerCost(totalUpperFillerCost)
                 .totalProjectCost(totalProjectCost)
+                .cornerCountertops(cornerCountertops.isEmpty() ? null : cornerCountertops)
+                .totalCornerCountertopCost(totalCornerCountertopCost)
                 .build();
     }
 
@@ -470,6 +494,36 @@ public class KitchenProjectService {
 
     private BigDecimal nullSafe(BigDecimal value) {
         return value != null ? value : BigDecimal.ZERO;
+    }
+
+    /**
+     * Oblicza narożne segmenty blatu dla wszystkich połączeń ścian. Wywoływane po zakończeniu
+     * kalkulacji wszystkich ścian, gdy dostępne są już wyniki blatów per ściana.
+     *
+     * <p>Jeśli lista połączeń jest null lub pusta, zwraca pustą listę (brak narożników).</p>
+     */
+    private List<CornerCountertopResponse> calculateCornerCountertops(
+            List<WallConnectionRequest> connections,
+            List<WallCalculationSummary> wallSummaries) {
+
+        if (connections == null || connections.isEmpty()) {
+            return List.of();
+        }
+
+        List<CornerCountertopResponse> result = new ArrayList<>();
+        for (WallConnectionRequest connection : connections) {
+            int aIdx = connection.getWallIndexA();
+            int bIdx = connection.getWallIndexB();
+            WallCalculationSummary wallA = wallSummaries.get(aIdx);
+            WallCalculationSummary wallB = wallSummaries.get(bIdx);
+
+            CornerCountertopResponse corner = cornerCountertopService.calculateCornerCountertop(
+                    wallA, wallB, connection, aIdx, bIdx);
+            result.add(corner);
+
+            log.debug("Corner countertop [{}-{}]: cost={}", aIdx, bIdx, corner.getTotalCost());
+        }
+        return result;
     }
 
     private record ProjectCuttingAggregation(Set<ComponentDto> wasteComponents, Set<JobDto> cuttingJobs) {
