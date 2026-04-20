@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
@@ -21,23 +20,25 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobService;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;
+import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
-import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
@@ -45,8 +46,10 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
@@ -252,20 +255,20 @@ class KitchenProjectServiceTest {
 
         assertThat(result.getGlobalWasteComponents())
                 .singleElement()
-                .extracting(component -> component.getCategory(), component -> component.getTotalPrice())
+                .extracting(ComponentDto::getCategory, ComponentDto::getTotalPrice)
                 .containsExactly("SHEET_WASTE", new BigDecimal("50.00"));
         assertThat(result.getGlobalCuttingJobs())
                 .singleElement()
-                .extracting(job -> job.getCategory(), job -> job.getTotalPrice())
+                .extracting(JobDto::getCategory, JobDto::getTotalPrice)
                 .containsExactly("BOARD_CUTTING", new BigDecimal("21.00"));
         assertThat(result.getWalls())
                 .singleElement()
                 .satisfies(wall -> {
                     assertThat(wall)
                             .extracting(
-                                    wallSummary -> wallSummary.getWasteCost(),
-                                    wallSummary -> wallSummary.getJobCost(),
-                                    wallSummary -> wallSummary.getWallTotalCost())
+                                    WallCalculationSummary::getWasteCost,
+                                    WallCalculationSummary::getJobCost,
+                                    WallCalculationSummary::getWallTotalCost)
                             .containsExactly(
                                     BigDecimal.ZERO,
                                     new BigDecimal("40.00"),
@@ -276,9 +279,9 @@ class KitchenProjectServiceTest {
                             .allSatisfy(cabinet -> {
                                 assertThat(cabinet)
                                         .extracting(
-                                                summary -> summary.getWasteCost(),
-                                                summary -> summary.getJobCost(),
-                                                summary -> summary.getTotalCost())
+                                                CabinetSummary::getWasteCost,
+                                                CabinetSummary::getJobCost,
+                                                CabinetSummary::getTotalCost)
                                         .containsExactly(
                                                 BigDecimal.ZERO,
                                                 new BigDecimal("20.00"),

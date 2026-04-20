@@ -3,7 +3,9 @@ package pl.lucki.furniture_api.kitchen.domain.project;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -199,18 +201,14 @@ public class ProjectPricingService {
         return "BASE";
     }
 
-    public record ProjectOfferPdfDocument(String projectName, byte[] pdfBytes) {
-
-    }
-
-    // ── private helpers ───────────────────────────────────────────────────────
-
     private KitchenProjectEntity loadProject(Long projectId, Long ownerId) {
         return projectRepository.findByIdAndOwnerIdAndIsActiveTrue(projectId, ownerId)
                 .orElseThrow(() -> new KitchenLayoutException(
                         "ex.project.not.found",
                         "Project not found or access denied: projectId=" + projectId + ", ownerId=" + ownerId));
     }
+
+    // ── private helpers ───────────────────────────────────────────────────────
 
     /**
      * Oblicza kwotę narzutu: value * pct / 100, zaokrągloną do 2 miejsc po przecinku.
@@ -225,5 +223,33 @@ public class ProjectPricingService {
 
     private BigDecimal nullSafe(BigDecimal value) {
         return value != null ? value : BigDecimal.ZERO;
+    }
+
+    public record ProjectOfferPdfDocument(String projectName, byte[] pdfBytes) {
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof ProjectOfferPdfDocument other)) {
+                return false;
+            }
+            return Objects.equals(projectName, other.projectName)
+                    && Arrays.equals(pdfBytes, other.pdfBytes);
+        }
+
+        @Override
+        public int hashCode() {
+            int result = Objects.hash(projectName);
+            result = 31 * result + Arrays.hashCode(pdfBytes);
+            return result;
+        }
+
+        @Override
+        public String toString() {
+            return "ProjectOfferPdfDocument[projectName=" + projectName
+                    + ", pdfBytesLength=" + (pdfBytes == null ? 0 : pdfBytes.length) + "]";
+        }
     }
 }

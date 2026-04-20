@@ -19,6 +19,18 @@ class SinkCalcFormulaTest {
 
     // ==================== SINK FORMULA (extends Standard) ====================
 
+    private CabinetRequest createRequest(int height, int width, int depth) {
+        return CabinetRequest.builder()
+                .height(height)
+                .width(width)
+                .depth(depth)
+                .needBacks(false)
+                .materialRequest(TestMaterialRequestFactory.defaults())
+                .build();
+    }
+
+    // ==================== SINK + BOTTOM ON FLOOR (extends BottomWreathOnFloor) ====================
+
     @Nested
     class SinkCabinetCalcFormulaTests {
 
@@ -138,7 +150,7 @@ class SinkCalcFormulaTest {
         }
     }
 
-    // ==================== SINK + BOTTOM ON FLOOR (extends BottomWreathOnFloor) ====================
+    // ==================== HELPER METHODS ====================
 
     @Nested
     class SinkBottomWreathOnFloorCalcFormulaTests {
@@ -214,17 +226,5 @@ class SinkCalcFormulaTest {
 
             assertEquals(parent.wreathWidth(request), formula.wreathWidth(request));
         }
-    }
-
-    // ==================== HELPER METHODS ====================
-
-    private CabinetRequest createRequest(int height, int width, int depth) {
-        return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
-                .needBacks(false)
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
     }
 }

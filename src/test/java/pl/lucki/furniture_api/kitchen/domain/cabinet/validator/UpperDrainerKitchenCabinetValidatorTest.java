@@ -33,6 +33,10 @@ class UpperDrainerKitchenCabinetValidatorTest {
                 .build();
     }
 
+    private ArrayList<String> emptyErrors() {
+        return new ArrayList<>();
+    }
+
     @Nested
     @DisplayName("Null request validation")
     class NullRequestTests {
@@ -40,7 +44,8 @@ class UpperDrainerKitchenCabinetValidatorTest {
         @Test
         @DisplayName("Should throw exception when request is null")
         void shouldThrowWhenRequestIsNull() {
-            assertThatThrownBy(() -> validator.validate(null, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(null, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -53,7 +58,9 @@ class UpperDrainerKitchenCabinetValidatorTest {
         @ValueSource(ints = {400, 500, 600, 800, 900})
         @DisplayName("Should accept widths from the allowed set: 400, 500, 600, 800, 900mm")
         void shouldAcceptValidWidths(int width) {
-            assertThatCode(() -> validator.validate(buildRequest(width, 500, 300), new ArrayList<>()))
+            CabinetRequest request = buildRequest(width, 500, 300);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -61,7 +68,9 @@ class UpperDrainerKitchenCabinetValidatorTest {
         @ValueSource(ints = {300, 350, 399, 401, 450, 550, 650, 700, 750, 799, 801, 850, 901, 1000})
         @DisplayName("Should reject widths not in the allowed set (including 700mm which is specifically excluded)")
         void shouldRejectWidthsNotInAllowedSet(int width) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(width, 500, 300), new ArrayList<>()))
+            CabinetRequest request = buildRequest(width, 500, 300);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -74,7 +83,9 @@ class UpperDrainerKitchenCabinetValidatorTest {
         @ValueSource(ints = {300, 500, 720, 900})
         @DisplayName("Should accept heights in range 300–900mm")
         void shouldAcceptValidHeights(int height) {
-            assertThatCode(() -> validator.validate(buildRequest(600, height, 300), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, height, 300);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -82,7 +93,9 @@ class UpperDrainerKitchenCabinetValidatorTest {
         @ValueSource(ints = {100, 299, 901, 1000})
         @DisplayName("Should reject heights outside 300–900mm range")
         void shouldRejectHeightsOutOfRange(int height) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(600, height, 300), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, height, 300);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -95,7 +108,9 @@ class UpperDrainerKitchenCabinetValidatorTest {
         @ValueSource(ints = {280, 300, 320})
         @DisplayName("Should accept depths in range 280–320mm")
         void shouldAcceptValidDepths(int depth) {
-            assertThatCode(() -> validator.validate(buildRequest(600, 500, depth), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, 500, depth);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -103,7 +118,9 @@ class UpperDrainerKitchenCabinetValidatorTest {
         @ValueSource(ints = {100, 279, 321, 400})
         @DisplayName("Should reject depths outside 280–320mm range")
         void shouldRejectDepthsOutOfRange(int depth) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(600, 500, depth), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, 500, depth);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -115,21 +132,27 @@ class UpperDrainerKitchenCabinetValidatorTest {
         @Test
         @DisplayName("Should accept minimal valid drainer cabinet (400mm wide, 300mm high, 280mm deep)")
         void shouldAcceptMinimalDrainerCabinet() {
-            assertThatCode(() -> validator.validate(buildRequest(400, 300, 280), new ArrayList<>()))
+            CabinetRequest request = buildRequest(400, 300, 280);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
         @Test
         @DisplayName("Should accept maximal valid drainer cabinet (900mm wide, 900mm high, 320mm deep)")
         void shouldAcceptMaximalDrainerCabinet() {
-            assertThatCode(() -> validator.validate(buildRequest(900, 900, 320), new ArrayList<>()))
+            CabinetRequest request = buildRequest(900, 900, 320);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
         @Test
         @DisplayName("Should accept typical 600mm drainer cabinet with standard dimensions")
         void shouldAcceptTypicalDrainerCabinet() {
-            assertThatCode(() -> validator.validate(buildRequest(600, 720, 300), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, 720, 300);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
     }

@@ -11,11 +11,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.material.dto.BoardVariantDto;
 import pl.lucki.furniture_api.domain.material.dto.MaterialDto;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.MaterialEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.BoardVariantRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.material.MaterialRepository;
-import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 /**
  * Service for accessing material data (materials, board variants). Veneer is now a component (see ComponentService).

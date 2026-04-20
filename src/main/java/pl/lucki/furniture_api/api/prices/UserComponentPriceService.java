@@ -37,6 +37,18 @@ public class UserComponentPriceService {
     private final ComponentRepository componentRepository;
     private final PriceCatalogService priceCatalogService;
 
+    private static boolean isHeaderLine(String line) {
+        return line.equalsIgnoreCase(CSV_HEADER);
+    }
+
+    private static CsvImportResultResponse.CsvLineError error(int lineNumber, String line, String message) {
+        return CsvImportResultResponse.CsvLineError.builder()
+                .lineNumber(lineNumber)
+                .line(line)
+                .message(message)
+                .build();
+    }
+
     /**
      * Returns all component variants visible to the user, sorted by category → component code → model code.
      */
@@ -88,7 +100,7 @@ public class UserComponentPriceService {
      */
     @Transactional
     public CsvImportResultResponse importCsv(MultipartFile file) {
-        return importCsv(file, false);
+        return importCsvInternal(file, false);
     }
 
     /**
@@ -99,73 +111,20 @@ public class UserComponentPriceService {
      */
     @Transactional
     public CsvImportResultResponse importCsv(MultipartFile file, boolean createMissingVariants) {
+        return importCsvInternal(file, createMissingVariants);
+    }
+
+    private CsvImportResultResponse importCsvInternal(MultipartFile file, boolean createMissingVariants) {
         List<CsvImportResultResponse.CsvLineError> errors = new ArrayList<>();
-        int added = 0;
-        int updated = 0;
+        ImportStats stats = new ImportStats();
 
         try {
             String content = new String(file.getBytes(), StandardCharsets.UTF_8);
             String[] lines = content.split("\r?\n");
 
             for (int i = 0; i < lines.length; i++) {
-                String line = lines[i].trim();
-                if (line.isEmpty() || isHeaderLine(line)) {
-                    continue;
-                }
-
                 int lineNumber = i + 1;
-                try {
-                    String[] parts = line.split(";", -1);
-                    if (parts.length != 3) {
-                        errors.add(error(lineNumber, line, "Oczekiwano 3 kolumn, znaleziono: " + parts.length));
-                        continue;
-                    }
-
-                    String componentCode = parts[0].trim();
-                    String modelCode = parts[1].trim();
-                    BigDecimal price = new BigDecimal(parts[2].trim().replace(",", "."));
-
-                    if (componentCode.isEmpty() || modelCode.isEmpty()) {
-                        errors.add(error(lineNumber, line, "componentCode i modelCode są wymagane"));
-                        continue;
-                    }
-                    if (price.compareTo(BigDecimal.ZERO) <= 0) {
-                        errors.add(error(lineNumber, line, "Cena musi być większa od 0"));
-                        continue;
-                    }
-
-                    ComponentEntity component = componentRepository.findByCode(componentCode).orElse(null);
-                    if (component == null) {
-                        errors.add(error(lineNumber, line, "Nieznany componentCode: " + componentCode));
-                        continue;
-                    }
-
-                    Optional<ComponentVariantEntity> existing = componentVariantRepository
-                            .findByComponentCodeAndModelCode(componentCode, modelCode);
-
-                    if (existing.isPresent()) {
-                        priceCatalogService.updatePrice(existing.get().getPriceEntryId(), price);
-                        updated++;
-                    } else if (createMissingVariants) {
-                        PriceEntryEntity savedPrice = priceCatalogService.save(buildPriceEntry(componentCode, modelCode, price));
-
-                        ComponentVariantEntity entity = new ComponentVariantEntity();
-                        entity.setComponent(component);
-                        entity.setModelCode(modelCode);
-                        entity.setPriceEntryId(savedPrice.getId());
-                        entity.setIsActive(true);
-                        componentVariantRepository.save(entity);
-                        added++;
-                    } else {
-                        errors.add(error(lineNumber, line,
-                                "Component variant not found for update: " + componentCode + " / " + modelCode));
-                    }
-                } catch (NumberFormatException exception) {
-                    errors.add(error(lineNumber, line, "Błąd parsowania liczby: " + exception.getMessage()));
-                } catch (Exception exception) {
-                    log.warn("Component CSV import error at line {}|error={}", lineNumber, exception.getMessage());
-                    errors.add(error(lineNumber, line, exception.getMessage()));
-                }
+                processCsvLine(lines[i], lineNumber, createMissingVariants, errors, stats);
             }
         } catch (Exception exception) {
             log.error("Component CSV import failed", exception);
@@ -173,13 +132,95 @@ public class UserComponentPriceService {
         }
 
         log.info("CSV component price import complete|mode={}|added={}|updated={}|errors={}",
-                createMissingVariants ? "admin-upsert" : "update-only", added, updated, errors.size());
+                createMissingVariants ? "admin-upsert" : "update-only", stats.added, stats.updated, errors.size());
 
         return CsvImportResultResponse.builder()
-                .added(added)
-                .updated(updated)
+                .added(stats.added)
+                .updated(stats.updated)
                 .errors(errors)
                 .build();
+    }
+
+    private void processCsvLine(String rawLine, int lineNumber, boolean createMissingVariants,
+            List<CsvImportResultResponse.CsvLineError> errors, ImportStats stats) {
+        String line = rawLine.trim();
+        if (line.isEmpty() || isHeaderLine(line)) {
+            return;
+        }
+
+        try {
+            CsvRow row = parseCsvRow(line, lineNumber);
+            ComponentEntity component = findComponent(row.componentCode(), line, lineNumber, errors);
+            if (component == null) {
+                return;
+            }
+            upsertVariant(row, component, createMissingVariants, line, lineNumber, errors, stats);
+        } catch (NumberFormatException exception) {
+            errors.add(error(lineNumber, line, "Błąd parsowania liczby: " + exception.getMessage()));
+        } catch (IllegalArgumentException exception) {
+            errors.add(error(lineNumber, line, exception.getMessage()));
+        } catch (Exception exception) {
+            log.warn("Component CSV import error at line {}|error={}", lineNumber, exception.getMessage());
+            errors.add(error(lineNumber, line, exception.getMessage()));
+        }
+    }
+
+    private CsvRow parseCsvRow(String line, int lineNumber) {
+        String[] parts = line.split(";", -1);
+        if (parts.length != 3) {
+            throw new IllegalArgumentException("Oczekiwano 3 kolumn, znaleziono: " + parts.length);
+        }
+
+        String componentCode = parts[0].trim();
+        String modelCode = parts[1].trim();
+        BigDecimal price = new BigDecimal(parts[2].trim().replace(",", "."));
+
+        if (componentCode.isEmpty() || modelCode.isEmpty()) {
+            throw new IllegalArgumentException("componentCode i modelCode są wymagane");
+        }
+        if (price.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Cena musi być większa od 0");
+        }
+
+        return new CsvRow(componentCode, modelCode, price, lineNumber);
+    }
+
+    private ComponentEntity findComponent(String componentCode, String line, int lineNumber,
+            List<CsvImportResultResponse.CsvLineError> errors) {
+        ComponentEntity component = componentRepository.findByCode(componentCode).orElse(null);
+        if (component == null) {
+            errors.add(error(lineNumber, line, "Nieznany componentCode: " + componentCode));
+        }
+        return component;
+    }
+
+    private void upsertVariant(CsvRow row, ComponentEntity component, boolean createMissingVariants,
+            String line, int lineNumber, List<CsvImportResultResponse.CsvLineError> errors, ImportStats stats) {
+        Optional<ComponentVariantEntity> existing = componentVariantRepository
+                .findByComponentCodeAndModelCode(row.componentCode(), row.modelCode());
+
+        if (existing.isPresent()) {
+            priceCatalogService.updatePrice(existing.get().getPriceEntryId(), row.price());
+            stats.updated++;
+            return;
+        }
+
+        if (!createMissingVariants) {
+            errors.add(error(lineNumber, line,
+                    "Component variant not found for update: " + row.componentCode() + " / " + row.modelCode()));
+            return;
+        }
+
+        PriceEntryEntity savedPrice = priceCatalogService
+                .save(buildPriceEntry(row.componentCode(), row.modelCode(), row.price()));
+
+        ComponentVariantEntity entity = new ComponentVariantEntity();
+        entity.setComponent(component);
+        entity.setModelCode(row.modelCode());
+        entity.setPriceEntryId(savedPrice.getId());
+        entity.setIsActive(true);
+        componentVariantRepository.save(entity);
+        stats.added++;
     }
 
     private PriceEntryEntity buildPriceEntry(String componentCode, String modelCode, BigDecimal price) {
@@ -213,15 +254,13 @@ public class UserComponentPriceService {
                 .build();
     }
 
-    private static boolean isHeaderLine(String line) {
-        return line.equalsIgnoreCase(CSV_HEADER);
+    private record CsvRow(String componentCode, String modelCode, BigDecimal price, int lineNumber) {
+
     }
 
-    private static CsvImportResultResponse.CsvLineError error(int lineNumber, String line, String message) {
-        return CsvImportResultResponse.CsvLineError.builder()
-                .lineNumber(lineNumber)
-                .line(line)
-                .message(message)
-                .build();
+    private static class ImportStats {
+
+        private int added;
+        private int updated;
     }
 }

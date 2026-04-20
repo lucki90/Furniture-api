@@ -41,6 +41,59 @@ class GeneralRestExceptionHandlerTest {
         logger.addAppender(logAppender);
     }
 
+    @RestController
+    static class ThrowingController {
+
+        @GetMapping("/test/exceptions/validation-text")
+        void validationText() {
+            throw new BaseValidationException("must be greater than or equal to 10",
+                    "must be greater than or equal to 10");
+        }
+
+        @GetMapping("/test/exceptions/validation-codes")
+        void validationCodes() {
+            throw new BaseValidationException("ex.wall.height.min; ex.wall.width.max", "validation codes payload");
+        }
+
+        @GetMapping("/test/exceptions/dimension-validation")
+        void dimensionValidation() {
+            throw new DimensionValidationException(ErrorCode.DIMENSION_TOO_SMALL, Map.of("min", String.valueOf(100)));
+        }
+
+        @GetMapping("/test/exceptions/kitchen-validation")
+        void kitchenValidation() {
+            throw new KitchenServiceValidationException(
+                    java.util.List.of("ex.cabinets.overlap", "ex.cabinet.position.invalid"));
+        }
+
+        @GetMapping("/test/exceptions/not-found-code")
+        void notFoundCode() {
+            throw new BaseNotFoundException("ex.project.not.found", "Project with id 1 not found");
+        }
+
+        @GetMapping("/test/exceptions/not-found-text")
+        void notFoundText() {
+            throw new BaseNotFoundException("ex.resource.not.found", "Project with id 1 not found");
+        }
+
+        @GetMapping("/test/exceptions/calculation")
+        void calculation() {
+            throw new BaseCalculationException("ex.calculation.error", "Calculation failed");
+        }
+
+        @GetMapping("/test/exceptions/unhandled")
+        void unhandled() {
+            throw new IllegalStateException("unexpected.failure");
+        }
+
+        @GetMapping("/test/exceptions/auth-detailed")
+        void authDetailed() {
+            throw new AuthenticationException(
+                    "ex.auth.invalid.credentials",
+                    "Login failed: password mismatch");
+        }
+    }
+
     @Nested
     class ValidationHandling {
 
@@ -101,6 +154,28 @@ class GeneralRestExceptionHandlerTest {
     @Nested
     class LoggingLevels {
 
+        private static Stream<org.junit.jupiter.params.provider.Arguments> loggingCases() {
+            return Stream.of(
+                    org.junit.jupiter.params.provider.Arguments.of(
+                            "/test/exceptions/not-found-text",
+                            404,
+                            "404 NOT_FOUND",
+                            Level.WARN,
+                            false),
+                    org.junit.jupiter.params.provider.Arguments.of(
+                            "/test/exceptions/calculation",
+                            500,
+                            "500 INTERNAL_SERVER_ERROR",
+                            Level.ERROR,
+                            true),
+                    org.junit.jupiter.params.provider.Arguments.of(
+                            "/test/exceptions/unhandled",
+                            500,
+                            "500 INTERNAL_SERVER_ERROR",
+                            Level.ERROR,
+                            true));
+        }
+
         @Test
         void shouldLogAuthenticationLogMessageAndReturnCode() throws Exception {
             // arrange / act
@@ -159,81 +234,6 @@ class GeneralRestExceptionHandlerTest {
 
             org.assertj.core.api.Assertions.assertThat(matchingEvent.getThrowableProxy() != null)
                     .isEqualTo(shouldContainThrowable);
-        }
-
-        private static Stream<org.junit.jupiter.params.provider.Arguments> loggingCases() {
-            return Stream.of(
-                    org.junit.jupiter.params.provider.Arguments.of(
-                            "/test/exceptions/not-found-text",
-                            404,
-                            "404 NOT_FOUND",
-                            Level.WARN,
-                            false),
-                    org.junit.jupiter.params.provider.Arguments.of(
-                            "/test/exceptions/calculation",
-                            500,
-                            "500 INTERNAL_SERVER_ERROR",
-                            Level.ERROR,
-                            true),
-                    org.junit.jupiter.params.provider.Arguments.of(
-                            "/test/exceptions/unhandled",
-                            500,
-                            "500 INTERNAL_SERVER_ERROR",
-                            Level.ERROR,
-                            true));
-        }
-    }
-
-    @RestController
-    static class ThrowingController {
-
-        @GetMapping("/test/exceptions/validation-text")
-        void validationText() {
-            throw new BaseValidationException("must be greater than or equal to 10",
-                    "must be greater than or equal to 10");
-        }
-
-        @GetMapping("/test/exceptions/validation-codes")
-        void validationCodes() {
-            throw new BaseValidationException("ex.wall.height.min; ex.wall.width.max", "validation codes payload");
-        }
-
-        @GetMapping("/test/exceptions/dimension-validation")
-        void dimensionValidation() {
-            throw new DimensionValidationException(ErrorCode.DIMENSION_TOO_SMALL, Map.of("min", String.valueOf(100)));
-        }
-
-        @GetMapping("/test/exceptions/kitchen-validation")
-        void kitchenValidation() {
-            throw new KitchenServiceValidationException(
-                    java.util.List.of("ex.cabinets.overlap", "ex.cabinet.position.invalid"));
-        }
-
-        @GetMapping("/test/exceptions/not-found-code")
-        void notFoundCode() {
-            throw new BaseNotFoundException("ex.project.not.found", "Project with id 1 not found");
-        }
-
-        @GetMapping("/test/exceptions/not-found-text")
-        void notFoundText() {
-            throw new BaseNotFoundException("ex.resource.not.found", "Project with id 1 not found");
-        }
-
-        @GetMapping("/test/exceptions/calculation")
-        void calculation() {
-            throw new BaseCalculationException("ex.calculation.error", "Calculation failed");
-        }
-
-        @GetMapping("/test/exceptions/unhandled")
-        void unhandled() {
-            throw new IllegalStateException("unexpected.failure");
-        }
-
-        @GetMapping("/test/exceptions/auth-detailed")
-        void authDetailed() {
-            throw new AuthenticationException(
-                    "ex.auth.invalid.credentials",
-                    "Login failed: password mismatch");
         }
     }
 }

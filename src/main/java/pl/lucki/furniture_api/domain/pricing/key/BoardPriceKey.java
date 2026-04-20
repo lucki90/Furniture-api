@@ -37,14 +37,6 @@ public record BoardPriceKey(
         }
     }
 
-    public String toCategory() {
-        return material + "_" + thickness;
-    }
-
-    public String toVariantKey() {
-        return color + "_" + varnished;
-    }
-
     public static BoardPriceKey from(BoardDto board) {
         Objects.requireNonNull(board, "board cannot be null");
         return new BoardPriceKey(
@@ -53,5 +45,13 @@ public record BoardPriceKey(
                 board.getColor(),
                 board.isVarnished()
         );
+    }
+
+    public String toCategory() {
+        return material + "_" + thickness;
+    }
+
+    public String toVariantKey() {
+        return color + "_" + varnished;
     }
 }

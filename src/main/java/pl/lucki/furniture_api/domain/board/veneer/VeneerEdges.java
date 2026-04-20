@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
  * Represents the complete set of edges on a single board that are veneered.
  *
  * <p>Instances are immutable. Use the factory methods {@link #of(VeneerEdge...)},
- * {@link #none()}, or {@link #all()} to create them.</p>
+ * {@link #empty()}, or {@link #allEdges()} to create them.</p>
  */
 public record VeneerEdges(Set<VeneerEdge> edges) {
 
@@ -25,16 +25,23 @@ public record VeneerEdges(Set<VeneerEdge> edges) {
     public static final VeneerEdges ALL = new VeneerEdges(EnumSet.allOf(VeneerEdge.class));
 
     /**
+     * Compact record canonical constructor — wraps the set in an unmodifiable view.
+     */
+    public VeneerEdges {
+        edges = Collections.unmodifiableSet(edges);
+    }
+
+    /**
      * Creates a VeneerEdges with no edges veneered.
      */
-    public static VeneerEdges none() {
+    public static VeneerEdges empty() {
         return NONE;
     }
 
     /**
      * Creates a VeneerEdges with all four edges veneered.
      */
-    public static VeneerEdges all() {
+    public static VeneerEdges allEdges() {
         return ALL;
     }
 
@@ -76,12 +83,5 @@ public record VeneerEdges(Set<VeneerEdge> edges) {
         return edges.stream()
                 .map(VeneerEdge::toPolishLabel)
                 .collect(Collectors.joining(", "));
-    }
-
-    /**
-     * Compact record canonical constructor — wraps the set in an unmodifiable view.
-     */
-    public VeneerEdges {
-        edges = Collections.unmodifiableSet(edges);
     }
 }

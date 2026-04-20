@@ -27,9 +27,10 @@ class BaseCooktopKitchenCabinetValidatorTest {
     }
 
     private KitchenServiceValidationException assertValidationFailure(CabinetRequest request) {
+        ArrayList<String> existingCabinets = new ArrayList<>();
         KitchenServiceValidationException exception = org.junit.jupiter.api.Assertions.assertThrows(
                 KitchenServiceValidationException.class,
-                () -> validator.validate(request, new ArrayList<>()));
+                () -> validator.validate(request, existingCabinets));
 
         assertThat(exception.getCode()).isEqualTo("ex.validation.failed");
         assertThat(exception.getLogMessage()).contains("Kitchen validation failed");

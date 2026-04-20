@@ -41,13 +41,6 @@ public class PriceEntryDto {
     }
 
     /**
-     * Checks if this DTO has valid price data.
-     */
-    public boolean hasPrice() {
-        return price != null;
-    }
-
-    /**
      * Creates a DTO from entity.
      */
     public static PriceEntryDto fromEntity(PriceEntryEntity entity) {
@@ -65,6 +58,13 @@ public class PriceEntryDto {
                 .urlSelector(entity.getUrlSelector())
                 .isActive(entity.getIsActive())
                 .build();
+    }
+
+    /**
+     * Checks if this DTO has valid price data.
+     */
+    public boolean hasPrice() {
+        return price != null;
     }
 
     /**

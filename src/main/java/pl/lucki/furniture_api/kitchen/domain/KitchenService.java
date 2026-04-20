@@ -33,24 +33,6 @@ public class KitchenService {
     private final KitchenLayoutCalculator kitchenLayoutCalculator;
     private final DimensionValidator dimensionValidator;
 
-    public CabinetResponse calculate(CabinetRequest cabinetRequest) {
-        validate(cabinetRequest);
-        validateDimensions(cabinetRequest);
-
-        CabinetRequest validatedRequest = prepareRequest(cabinetRequest);
-
-        // UPPER_CASCADE z segmentami: oblicz każdy segment jako osobną wiszącą szafkę i scal wyniki.
-        // AloneCabinetFacade.calculate(List) już implementuje merge boardów, komponentów i jobów.
-        if (validatedRequest.getKitchenCabinetType() == KitchenCabinetTypeEnum.UPPER_CASCADE
-                && validatedRequest.getCascadeSegments() != null
-                && !validatedRequest.getCascadeSegments().isEmpty()) {
-            List<CabinetRequest> segmentRequests = buildCascadeSegmentRequests(validatedRequest);
-            return aloneCabinetFacade.calculate(segmentRequests);
-        }
-
-        return aloneCabinetFacade.calculate(validatedRequest);
-    }
-
     /**
      * Buduje listę sub-requestów dla kaskady — jeden CabinetRequest per segment. Każdy segment traktowany jest jak
      * osobna wisząca szafka (własna H, D, frontType, shelf).
@@ -103,6 +85,24 @@ public class KitchenService {
         }
     }
 
+    public CabinetResponse calculate(CabinetRequest cabinetRequest) {
+        validate(cabinetRequest);
+        validateDimensions(cabinetRequest);
+
+        CabinetRequest validatedRequest = prepareRequest(cabinetRequest);
+
+        // UPPER_CASCADE z segmentami: oblicz każdy segment jako osobną wiszącą szafkę i scal wyniki.
+        // AloneCabinetFacade.calculate(List) już implementuje merge boardów, komponentów i jobów.
+        if (validatedRequest.getKitchenCabinetType() == KitchenCabinetTypeEnum.UPPER_CASCADE
+                && validatedRequest.getCascadeSegments() != null
+                && !validatedRequest.getCascadeSegments().isEmpty()) {
+            List<CabinetRequest> segmentRequests = buildCascadeSegmentRequests(validatedRequest);
+            return aloneCabinetFacade.calculate(segmentRequests);
+        }
+
+        return aloneCabinetFacade.calculate(validatedRequest);
+    }
+
     /**
      * Validates cabinet dimensions against physical constraints (max sheet size, etc.).
      */
@@ -114,7 +114,7 @@ public class KitchenService {
         );
     }
 
-    /// kitchen wall
+    // kitchen wall
     public KitchenLayoutResponse calculateLayout(KitchenLayoutRequest request
     ) {
         KitchenLayout layout =

@@ -16,21 +16,24 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
 @RequiredArgsConstructor
 public class CabinetDictionaryService {
 
+    private static final String ONE_DOOR = "ONE_DOOR";
+    private static final String TWO_DOORS = "TWO_DOORS";
+
     private final TranslationService translationService;
 
     public AllDictionariesResponse buildAll(String lang) {
         String normalizedLang = normalizeLang(lang);
         return AllDictionariesResponse.builder()
                 .cooktopTypes(items("COOKTOP_TYPE", normalizedLang, "INDUCTION", "GAS"))
-                .cooktopFrontTypes(items("COOKTOP_FRONT_TYPE", normalizedLang, "DRAWERS", "TWO_DOORS", "ONE_DOOR"))
-                .sinkFrontTypes(items("SINK_FRONT_TYPE", normalizedLang, "ONE_DOOR", "TWO_DOORS", "DRAWER"))
-                .hoodFrontTypes(items("HOOD_FRONT_TYPE", normalizedLang, "FLAP", "TWO_DOORS", "OPEN"))
+                .cooktopFrontTypes(items("COOKTOP_FRONT_TYPE", normalizedLang, "DRAWERS", TWO_DOORS, ONE_DOOR))
+                .sinkFrontTypes(items("SINK_FRONT_TYPE", normalizedLang, ONE_DOOR, TWO_DOORS, "DRAWER"))
+                .hoodFrontTypes(items("HOOD_FRONT_TYPE", normalizedLang, "FLAP", TWO_DOORS, "OPEN"))
                 .ovenHeightTypes(items("OVEN_HEIGHT_TYPE", normalizedLang, "STANDARD", "COMPACT"))
                 .ovenLowerSectionTypes(
                         items("OVEN_LOWER_SECTION_TYPE", normalizedLang, "LOW_DRAWER", "HINGED_DOOR", "NONE"))
-                .fridgeSectionTypes(items("FRIDGE_SECTION_TYPE", normalizedLang, "ONE_DOOR", "TWO_DOORS"))
+                .fridgeSectionTypes(items("FRIDGE_SECTION_TYPE", normalizedLang, ONE_DOOR, TWO_DOORS))
                 .fridgeFreestandingTypes(
-                        items("FRIDGE_FREESTANDING_TYPE", normalizedLang, "SINGLE_DOOR", "TWO_DOORS", "SIDE_BY_SIDE"))
+                        items("FRIDGE_FREESTANDING_TYPE", normalizedLang, "SINGLE_DOOR", TWO_DOORS, "SIDE_BY_SIDE"))
                 .drawerModels(items("DRAWER_MODEL", normalizedLang, "ANTARO_TANDEMBOX", "SEVROLL_BALL"))
                 .openingTypes(items("OPENING_MODEL", normalizedLang, "HANDLE", "CLICK", "MILLED", "NONE"))
                 .countertopMaterials(items("COUNTERTOP_MATERIAL", normalizedLang, "LAMINATE", "SOLID_WOOD", "STONE",

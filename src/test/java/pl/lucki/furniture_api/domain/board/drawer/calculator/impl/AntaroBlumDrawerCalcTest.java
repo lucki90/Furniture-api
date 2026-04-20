@@ -77,6 +77,57 @@ class AntaroBlumDrawerCalcTest {
         calculator = new AntaroBlumDrawerCalc(domainConfigService);
     }
 
+    private BoardCalculationContext createTestContext(int internalDepth, int internalWidth, int frontHeight) {
+        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
+        when(boardCalculator.internalDepth(any())).thenReturn(internalDepth);
+        when(boardCalculator.internalWidth(any())).thenReturn(internalWidth);
+        when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(internalWidth - 4);
+        when(boardCalculator.antaroTandemboxDrawerThickness()).thenReturn(16);
+
+        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+        when(priceFacade.getPrice(any(BoardPriceKey.class)))
+                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
+        when(priceFacade.getPrice(any(ComponentPriceKey.class)))
+                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
+
+        List<DrawerFrontDetail> frontDetails = List.of(
+                DrawerFrontDetail.builder().height(frontHeight).name("Front1").build()
+        );
+
+        DrawerRequest drawerRequest = DrawerRequest.builder()
+                .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
+                .drawerQuantity(1)
+                .drawerFrontDetails(frontDetails)
+                .build();
+
+        MaterialRequest materialRequest = MaterialRequest.builder()
+                .boxMaterial("CHIPBOARD")
+                .boxBoardThickness(18)
+                .boxColor("WHITE")
+                .boxVeneerColor("oak")
+                .frontMaterial("MDF")
+                .frontBoardThickness(18)
+                .frontColor("WHITE")
+                .build();
+
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .drawerRequest(drawerRequest)
+                .materialRequest(materialRequest)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .build();
+
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceFacade)
+                .boardCalculator(boardCalculator)
+                .componentCatalogService(mock(ComponentCatalogService.class))
+                .build();
+    }
+
     @Nested
     class Constructor {
 
@@ -300,56 +351,5 @@ class AntaroBlumDrawerCalcTest {
                         "Antaro drawer board " + board.getBoardName() + " should use 16mm thickness");
             }
         }
-    }
-
-    private BoardCalculationContext createTestContext(int internalDepth, int internalWidth, int frontHeight) {
-        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
-        when(boardCalculator.internalDepth(any())).thenReturn(internalDepth);
-        when(boardCalculator.internalWidth(any())).thenReturn(internalWidth);
-        when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(internalWidth - 4);
-        when(boardCalculator.antaroTandemboxDrawerThickness()).thenReturn(16);
-
-        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
-        when(priceFacade.getPrice(any(BoardPriceKey.class)))
-                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
-        when(priceFacade.getPrice(any(ComponentPriceKey.class)))
-                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
-
-        List<DrawerFrontDetail> frontDetails = List.of(
-                DrawerFrontDetail.builder().height(frontHeight).name("Front1").build()
-        );
-
-        DrawerRequest drawerRequest = DrawerRequest.builder()
-                .drawerModel(DrawerModelEnum.ANTARO_TANDEMBOX)
-                .drawerQuantity(1)
-                .drawerFrontDetails(frontDetails)
-                .build();
-
-        MaterialRequest materialRequest = MaterialRequest.builder()
-                .boxMaterial("CHIPBOARD")
-                .boxBoardThickness(18)
-                .boxColor("WHITE")
-                .boxVeneerColor("oak")
-                .frontMaterial("MDF")
-                .frontBoardThickness(18)
-                .frontColor("WHITE")
-                .build();
-
-        CabinetRequest cabinetRequest = CabinetRequest.builder()
-                .drawerRequest(drawerRequest)
-                .materialRequest(materialRequest)
-                .height(720)
-                .width(600)
-                .depth(560)
-                .build();
-
-        return BoardCalculationContext.builder()
-                .cabinetRequest(cabinetRequest)
-                .resultBoardList(new ArrayList<>())
-                .componentList(new ArrayList<>())
-                .priceCatalogFacade(priceFacade)
-                .boardCalculator(boardCalculator)
-                .componentCatalogService(mock(ComponentCatalogService.class))
-                .build();
     }
 }

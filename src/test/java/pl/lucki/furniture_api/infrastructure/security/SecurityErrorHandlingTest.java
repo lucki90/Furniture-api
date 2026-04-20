@@ -37,37 +37,6 @@ class SecurityErrorHandlingTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Nested
-    class ResponseContract {
-
-        @ParameterizedTest
-        @MethodSource("pl.lucki.furniture_api.infrastructure.security.SecurityErrorHandlingTest#securityErrorCases")
-        void shouldReturnContractErrorResponseForSecurityFailures(
-                String endpoint,
-                RequestPostProcessor requestPostProcessor,
-                int expectedStatus,
-                String expectedTitle,
-                String expectedCode) throws Exception {
-            // arrange
-            MockHttpServletRequestBuilder requestBuilder = get(endpoint);
-            if (requestPostProcessor != null) {
-                requestBuilder.with(requestPostProcessor);
-            }
-
-            // act / assert
-            mockMvc.perform(requestBuilder)
-                    .andExpect(status().is(expectedStatus))
-                    .andExpect(jsonPath("$.title").value(expectedTitle))
-                    .andExpect(jsonPath("$.status").value(expectedStatus))
-                    .andExpect(jsonPath("$.path").value(endpoint))
-                    .andExpect(jsonPath("$.code").value(expectedCode))
-                    .andExpect(jsonPath("$.errorId").isString())
-                    .andExpect(jsonPath("$.timestamp").isString())
-                    .andExpect(jsonPath("$.errors").doesNotExist())
-                    .andExpect(jsonPath("$.arguments").doesNotExist());
-        }
-    }
-
     static Stream<org.junit.jupiter.params.provider.Arguments> securityErrorCases() {
         return Stream.of(
                 org.junit.jupiter.params.provider.Arguments.of(
@@ -141,6 +110,37 @@ class SecurityErrorHandlingTest {
         @GetMapping("/admin/test")
         String adminEndpoint() {
             return "ok";
+        }
+    }
+
+    @Nested
+    class ResponseContract {
+
+        @ParameterizedTest
+        @MethodSource("pl.lucki.furniture_api.infrastructure.security.SecurityErrorHandlingTest#securityErrorCases")
+        void shouldReturnContractErrorResponseForSecurityFailures(
+                String endpoint,
+                RequestPostProcessor requestPostProcessor,
+                int expectedStatus,
+                String expectedTitle,
+                String expectedCode) throws Exception {
+            // arrange
+            MockHttpServletRequestBuilder requestBuilder = get(endpoint);
+            if (requestPostProcessor != null) {
+                requestBuilder.with(requestPostProcessor);
+            }
+
+            // act / assert
+            mockMvc.perform(requestBuilder)
+                    .andExpect(status().is(expectedStatus))
+                    .andExpect(jsonPath("$.title").value(expectedTitle))
+                    .andExpect(jsonPath("$.status").value(expectedStatus))
+                    .andExpect(jsonPath("$.path").value(endpoint))
+                    .andExpect(jsonPath("$.code").value(expectedCode))
+                    .andExpect(jsonPath("$.errorId").isString())
+                    .andExpect(jsonPath("$.timestamp").isString())
+                    .andExpect(jsonPath("$.errors").doesNotExist())
+                    .andExpect(jsonPath("$.arguments").doesNotExist());
         }
     }
 }

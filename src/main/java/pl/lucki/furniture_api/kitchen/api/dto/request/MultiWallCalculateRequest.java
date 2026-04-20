@@ -23,8 +23,8 @@ public class MultiWallCalculateRequest {
     private List<ProjectWallRequest> walls;
 
     /**
-     * Opcjonalna lista połączeń między ścianami (narożniki).
-     * Gdy null lub pusta — ściany traktowane niezależnie (brak łączenia blatów).
+     * Opcjonalna lista połączeń między ścianami (narożniki). Gdy null lub pusta — ściany traktowane niezależnie (brak
+     * łączenia blatów).
      *
      * <p>Każde połączenie opisuje parę ścian tworzących narożnik L.
      * Backend waliduje indeksy, typy ścian i duplikaty.</p>

@@ -36,6 +36,10 @@ class UpperOneDoorKitchenCabinetValidatorTest {
                 .build();
     }
 
+    private ArrayList<String> emptyErrors() {
+        return new ArrayList<>();
+    }
+
     @Nested
     @DisplayName("Valid request")
     class ValidRequestTests {
@@ -43,7 +47,9 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         @Test
         @DisplayName("Should pass for valid request")
         void shouldPassForValidRequest() {
-            assertThatCode(() -> validator.validate(createValidRequest(), new ArrayList<>()))
+            CabinetRequest request = createValidRequest();
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
     }
@@ -58,7 +64,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldPassForValidHeights(int height) {
             CabinetRequest req = createValidRequest();
             req.setHeight(height);
-            assertThatCode(() -> validator.validate(req, new ArrayList<>())).doesNotThrowAnyException();
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
         }
 
         @Test
@@ -66,7 +73,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldFailForHeightBelowMin() {
             CabinetRequest req = createValidRequest();
             req.setHeight(299);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
@@ -75,7 +83,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldFailForHeightAboveMax() {
             CabinetRequest req = createValidRequest();
             req.setHeight(901);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -90,7 +99,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldPassForValidWidths(int width) {
             CabinetRequest req = createValidRequest();
             req.setWidth(width);
-            assertThatCode(() -> validator.validate(req, new ArrayList<>())).doesNotThrowAnyException();
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
         }
 
         @Test
@@ -98,7 +108,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldFailForWidthBelowMin() {
             CabinetRequest req = createValidRequest();
             req.setWidth(199);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
@@ -107,7 +118,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldFailForWidthAboveMax() {
             CabinetRequest req = createValidRequest();
             req.setWidth(601);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -122,7 +134,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldPassForValidDepths(int depth) {
             CabinetRequest req = createValidRequest();
             req.setDepth(depth);
-            assertThatCode(() -> validator.validate(req, new ArrayList<>())).doesNotThrowAnyException();
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
         }
 
         @Test
@@ -130,7 +143,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldFailForDepthBelowMin() {
             CabinetRequest req = createValidRequest();
             req.setDepth(249);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
@@ -139,7 +153,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldFailForDepthAboveMax() {
             CabinetRequest req = createValidRequest();
             req.setDepth(401);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -154,7 +169,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldPassForValidShelfQty(int qty) {
             CabinetRequest req = createValidRequest();
             req.setShelfQuantity(qty);
-            assertThatCode(() -> validator.validate(req, new ArrayList<>())).doesNotThrowAnyException();
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
         }
 
         @Test
@@ -162,7 +178,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         void shouldFailForShelfQtyAboveMax() {
             CabinetRequest req = createValidRequest();
             req.setShelfQuantity(5);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -177,7 +194,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
             CabinetRequest req = createValidRequest();
             req.setVarnishedFront(true);
             req.getMaterialRequest().setFrontMaterial(MaterialCode.BOARD_MDF);
-            assertThatCode(() -> validator.validate(req, new ArrayList<>())).doesNotThrowAnyException();
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
         }
 
         @Test
@@ -186,7 +204,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
             CabinetRequest req = createValidRequest();
             req.setVarnishedFront(true);
             req.getMaterialRequest().setFrontMaterial(MaterialCode.BOARD_CHIPBOARD);
-            assertThatThrownBy(() -> validator.validate(req, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }

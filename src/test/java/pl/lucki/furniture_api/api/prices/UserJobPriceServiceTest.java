@@ -219,10 +219,12 @@ class UserJobPriceServiceTest {
         void throwsWhenNotFound() {
             when(jobVariantRepository.findById(anyLong())).thenReturn(Optional.empty());
 
+            UpdateComponentPriceRequest request = UpdateComponentPriceRequest.builder()
+                    .pricePerUnit(new BigDecimal("5.00"))
+                    .build();
+
             BaseNotFoundException exception = assertThrows(BaseNotFoundException.class,
-                    () -> service.update(99L,
-                            UpdateComponentPriceRequest.builder()
-                                    .pricePerUnit(new BigDecimal("5.00")).build()));
+                    () -> service.update(99L, request));
 
             assertEquals("ex.job.variant.not.found", exception.getCode());
             assertEquals("Job variant not found: 99", exception.getLogMessage());

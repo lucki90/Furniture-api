@@ -53,7 +53,7 @@ public class PlacementValidator {
                 cabinets.size(), wallType, widthMm, heightMm);
 
         for (ProjectCabinetRequest cabinet : cabinets) {
-            validateCabinetBoundsGeneric(widthMm, heightMm, cabinet, wallType.name());
+            validateCabinetBoundsGeneric(widthMm, heightMm, cabinet);
         }
 
         validateNoOverlaps(cabinets);
@@ -66,7 +66,7 @@ public class PlacementValidator {
      * Sprawdza czy szafka mieści się w granicach ściany (generic version).
      */
     private void validateCabinetBoundsGeneric(int wallWidth, int wallHeight,
-            ProjectCabinetRequest cabinet, String wallName) {
+            ProjectCabinetRequest cabinet) {
         int cabinetEndX = cabinet.getPositionX() + cabinet.getWidth();
         int cabinetTopY = cabinet.getPositionY() + cabinet.getHeight();
 

@@ -72,6 +72,9 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.history.PriceHistor
 @LogExecutionTime(thresholdMs = 100)
 public class MaterialAdminController {
 
+    private static final String EX_BOARD_VARIANT_NOT_FOUND = "ex.board.variant.not.found";
+    private static final String EX_COMPONENT_VARIANT_NOT_FOUND = "ex.component.variant.not.found";
+    private static final String EX_JOB_VARIANT_NOT_FOUND = "ex.job.variant.not.found";
     private static final String JOB_VARIANT_NOT_FOUND_MSG = "Job variant not found: ";
     private static final String BOARD_VARIANT_NOT_FOUND_MSG = "Board variant not found: ";
     private static final String COMPONENT_VARIANT_NOT_FOUND_MSG = "Component variant not found: ";
@@ -217,7 +220,7 @@ public class MaterialAdminController {
     public ResponseEntity<BoardVariantAdminResponse> getBoardVariant(@PathVariable Long id) {
         BoardVariantEntity entity = boardVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.board.variant.not.found",
+                        EX_BOARD_VARIANT_NOT_FOUND,
                         BOARD_VARIANT_NOT_FOUND_MSG + id));
 
         PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
@@ -262,7 +265,7 @@ public class MaterialAdminController {
 
         BoardVariantEntity entity = boardVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.board.variant.not.found",
+                        EX_BOARD_VARIANT_NOT_FOUND,
                         BOARD_VARIANT_NOT_FOUND_MSG + id));
 
         if (request.getThicknessMm() != null) {
@@ -301,7 +304,7 @@ public class MaterialAdminController {
     public ResponseEntity<Void> deleteBoardVariant(@PathVariable Long id) {
         BoardVariantEntity entity = boardVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.board.variant.not.found",
+                        EX_BOARD_VARIANT_NOT_FOUND,
                         BOARD_VARIANT_NOT_FOUND_MSG + id));
 
         entity.setActive(false);
@@ -341,7 +344,7 @@ public class MaterialAdminController {
     public ResponseEntity<ComponentVariantAdminResponse> getComponentVariant(@PathVariable Long id) {
         ComponentVariantEntity entity = componentVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.component.variant.not.found",
+                        EX_COMPONENT_VARIANT_NOT_FOUND,
                         COMPONENT_VARIANT_NOT_FOUND_MSG + id));
 
         PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
@@ -382,7 +385,7 @@ public class MaterialAdminController {
 
         ComponentVariantEntity entity = componentVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.component.variant.not.found",
+                        EX_COMPONENT_VARIANT_NOT_FOUND,
                         COMPONENT_VARIANT_NOT_FOUND_MSG + id));
 
         if (request.getModelCode() != null) {
@@ -439,7 +442,7 @@ public class MaterialAdminController {
     public ResponseEntity<Void> deleteComponentVariant(@PathVariable Long id) {
         ComponentVariantEntity entity = componentVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.component.variant.not.found",
+                        EX_COMPONENT_VARIANT_NOT_FOUND,
                         COMPONENT_VARIANT_NOT_FOUND_MSG + id));
 
         entity.setIsActive(false);
@@ -479,7 +482,7 @@ public class MaterialAdminController {
     public ResponseEntity<JobVariantAdminResponse> getJobVariant(@PathVariable Long id) {
         JobVariantEntity entity = jobVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.job.variant.not.found",
+                        EX_JOB_VARIANT_NOT_FOUND,
                         JOB_VARIANT_NOT_FOUND_MSG + id));
 
         PriceEntryDto priceDto = priceCatalogService.getById(entity.getPriceEntryId());
@@ -520,7 +523,7 @@ public class MaterialAdminController {
 
         JobVariantEntity entity = jobVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.job.variant.not.found",
+                        EX_JOB_VARIANT_NOT_FOUND,
                         JOB_VARIANT_NOT_FOUND_MSG + id));
 
         // Job variants: only price can be updated (other fields are tightly coupled to calculation logic)
@@ -539,7 +542,7 @@ public class MaterialAdminController {
     public ResponseEntity<Void> deleteJobVariant(@PathVariable Long id) {
         JobVariantEntity entity = jobVariantRepository.findById(id)
                 .orElseThrow(() -> new BaseNotFoundException(
-                        "ex.job.variant.not.found",
+                        EX_JOB_VARIANT_NOT_FOUND,
                         JOB_VARIANT_NOT_FOUND_MSG + id));
 
         entity.setIsActive(false);

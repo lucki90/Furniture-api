@@ -23,15 +23,6 @@ class HingeCalculatorTest {
 
     private static final String CHIPBOARD = "CHIPBOARD";
     private static final String MDF = "MDF";
-
-    @Mock
-    private DomainConfigService domainConfigService;
-
-    @Mock
-    private BoardWeightCalculator boardWeightCalculator;
-
-    private HingeCalculator hingeCalculator;
-
     /**
      * Standard hinge thresholds matching production data from 15-insert-config.sql: (900mm, 6kg, 2 hinges), (1500mm,
      * 12kg, 3 hinges), (2000mm, 17kg, 4 hinges), (2500mm, 22kg, 5 hinges)
@@ -42,6 +33,11 @@ class HingeCalculatorTest {
             new HingeThresholdDto(2000, new BigDecimal("17.00"), 4),
             new HingeThresholdDto(2500, new BigDecimal("22.00"), 5)
     );
+    @Mock
+    private DomainConfigService domainConfigService;
+    @Mock
+    private BoardWeightCalculator boardWeightCalculator;
+    private HingeCalculator hingeCalculator;
 
     @BeforeEach
     void setUp() {

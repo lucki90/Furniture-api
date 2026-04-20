@@ -32,22 +32,6 @@ public class BaseDishwasherKitchenCabinetValidator implements KitchenCabinetVali
     private static final String MSG_WIDTH = "Dishwasher width must be 450 or 600mm|width=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
 
-    @Override
-    public void validate(CabinetRequest request, List<String> errors) {
-        if (request == null) {
-            errors.add(REQ_NULL);
-            throw new KitchenServiceValidationException(errors);
-        }
-
-        validateHeight(request, errors);
-        validateWidth(request, errors);
-        validateDepth(request, errors);
-
-        if (!errors.isEmpty()) {
-            throw new KitchenServiceValidationException(errors);
-        }
-    }
-
     private static void validateHeight(CabinetRequest request, List<String> errors) {
         int height = request.getHeight();
         if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
@@ -66,6 +50,22 @@ public class BaseDishwasherKitchenCabinetValidator implements KitchenCabinetVali
         int depth = request.getDepth();
         if (depth < DEPTH_MIN || depth > DEPTH_MAX) {
             errors.add(String.format(MSG_DEPTH, DEPTH_MIN, DEPTH_MAX, depth));
+        }
+    }
+
+    @Override
+    public void validate(CabinetRequest request, List<String> errors) {
+        if (request == null) {
+            errors.add(REQ_NULL);
+            throw new KitchenServiceValidationException(errors);
+        }
+
+        validateHeight(request, errors);
+        validateWidth(request, errors);
+        validateDepth(request, errors);
+
+        if (!errors.isEmpty()) {
+            throw new KitchenServiceValidationException(errors);
         }
     }
 }

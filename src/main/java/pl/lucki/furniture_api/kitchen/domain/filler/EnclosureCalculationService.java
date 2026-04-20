@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureBoardDto;
@@ -16,15 +16,23 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
+import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 
 @Slf4j
 @Service
 public class EnclosureCalculationService {
 
-    @Autowired(required = false)
+    private static final int BOARD_THICKNESS_MM = 18;
     private PriceCatalogFacade priceCatalogFacade;
 
-    private static final int BOARD_THICKNESS_MM = 18;
+    public EnclosureCalculationService() {
+        this(null);
+    }
+
+    @Autowired
+    public EnclosureCalculationService(@Nullable PriceCatalogFacade priceCatalogFacade) {
+        this.priceCatalogFacade = priceCatalogFacade;
+    }
 
     public List<EnclosureResponse> calculateEnclosures(
             List<ProjectCabinetRequest> cabinets,

@@ -5,6 +5,7 @@ import java.util.Map;
 /**
  * Wyjątek dla błędów walidacji plików (rozmiar, typ MIME, itp.).
  */
+@SuppressWarnings("java:S110") // S110: exception hierarchy intentionally deep
 public class FileValidationException extends BaseValidationException {
 
     public FileValidationException(String code, String logMessage) {

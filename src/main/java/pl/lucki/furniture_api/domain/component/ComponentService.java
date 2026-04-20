@@ -1,7 +1,5 @@
 package pl.lucki.furniture_api.domain.component;
 
-import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.ONE_DOOR;
-import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.TWO_DOORS;
 import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.UPWARDS;
 
 import java.math.BigDecimal;
@@ -58,13 +56,24 @@ public class ComponentService {
     private static final String HINGE_MODEL_BLUM_BIFOLD_170 = "BLUM_BIFOLD_170";
     private static final int BIFOLD_HINGE_QTY = 2;
     private static final String HANGER_MODEL_BLUM_STANDARD = "BLUM_STANDARD";
-
+    private static final String COMPONENT_LIST_NOT_NULL = "componentList cannot be null";
+    private static final String COMPONENT_SET_NOT_NULL = "componentSet cannot be null";
     private final HingeCalculator hingeCalculator;
     private final GasLiftCalculator gasLiftCalculator;
     private final ComponentCatalogService componentCatalogService;
 
-    private static final String COMPONENT_LIST_NOT_NULL = "componentList cannot be null";
-    private static final String COMPONENT_SET_NOT_NULL = "componentSet cannot be null";
+    private static BigDecimal getFrontMillingLengthMeters(CabinetRequest cabinetRequest, BoardDto boardDto) {
+        long millimeters = (long) (UPWARDS.equals(cabinetRequest.getFrontType())
+                ? boardDto.getSideX()
+                : boardDto.getSideY()) * boardDto.getQuantity();
+        return BigDecimal.valueOf(millimeters)
+                .divide(BigDecimal.valueOf(MM_IN_METER), LENGTH_SCALE, ROUND_UP);
+    }
+
+    private static BigDecimal millimetersToMeters(long lengthMm) {
+        return BigDecimal.valueOf(lengthMm)
+                .divide(BigDecimal.valueOf(MM_IN_METER), LENGTH_SCALE, ROUND_HALF_UP);
+    }
 
     public Set<ComponentDto> getAllComponents(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
             List<ComponentDto> componentList, PriceCatalogFacade priceCatalogFacade) {
@@ -178,6 +187,7 @@ public class ComponentService {
             case CLICK -> addClickOpening(boardSet, componentList);
             case MILLED -> addMilledOpening(cabinetRequest, boardSet, componentList);
             default -> {
+                // No additional opening component for unsupported/default opening types — intentional
             }
         }
     }
@@ -224,14 +234,6 @@ public class ComponentService {
                 .sum();
     }
 
-    private static BigDecimal getFrontMillingLengthMeters(CabinetRequest cabinetRequest, BoardDto boardDto) {
-        long millimeters = (long) (UPWARDS.equals(cabinetRequest.getFrontType())
-                ? boardDto.getSideX()
-                : boardDto.getSideY()) * boardDto.getQuantity();
-        return BigDecimal.valueOf(millimeters)
-                .divide(BigDecimal.valueOf(MM_IN_METER), LENGTH_SCALE, ROUND_UP);
-    }
-
     private void calculateHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
             List<ComponentDto> componentList) {
         if (CabinetTypeEnum.DISHWASHER.equals(cabinetRequest.getCabinetType())) {
@@ -256,15 +258,18 @@ public class ComponentService {
     }
 
     private HingeComponent buildHingeComponent(CabinetRequest cabinetRequest, BoardDto boardDto, boolean upwards) {
+        int hingeQuantityPerFront = hingeCalculator.hingeQuantityCalc(
+                upwards ? boardDto.getSideY() : boardDto.getSideX(),
+                upwards ? boardDto.getSideX() : boardDto.getSideY(),
+                cabinetRequest.getMaterialRequest().getFrontBoardThickness(),
+                cabinetRequest.getMaterialRequest().getFrontMaterial());
+        int totalHingeQuantity = Math.multiplyExact(boardDto.getQuantity(), hingeQuantityPerFront);
+
         return HingeComponent.builder()
                 .category(ComponentCategoryEnum.HINGE.name())
                 .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
                 .translationKey(getTranslationKey(ComponentCategoryEnum.HINGE.name(), HINGE_MODEL_BLUM_STANDARD_QUIET))
-                .quantity(boardDto.getQuantity() * hingeCalculator.hingeQuantityCalc(
-                        upwards ? boardDto.getSideY() : boardDto.getSideX(),
-                        upwards ? boardDto.getSideX() : boardDto.getSideY(),
-                        cabinetRequest.getMaterialRequest().getFrontBoardThickness(),
-                        cabinetRequest.getMaterialRequest().getFrontMaterial()))
+                .quantity(totalHingeQuantity)
                 .build();
     }
 
@@ -395,11 +400,6 @@ public class ComponentService {
                 .translationKey(getTranslationKey(ComponentCategoryEnum.VENEER.name(), modelCode))
                 .quantity(meters.doubleValue())
                 .build());
-    }
-
-    private static BigDecimal millimetersToMeters(long lengthMm) {
-        return BigDecimal.valueOf(lengthMm)
-                .divide(BigDecimal.valueOf(MM_IN_METER), LENGTH_SCALE, ROUND_HALF_UP);
     }
 
     private String getTranslationKey(String componentCode, String modelCode) {

@@ -62,10 +62,11 @@ public class BaseOvenKitchenCabinetValidator implements KitchenCabinetValidator 
         }
 
         // Verify lower section is tall enough
-        int T = request.getMaterialRequest() != null ? request.getMaterialRequest().getBoxBoardThickness() : 18;
+        int boardThickness =
+                request.getMaterialRequest() != null ? request.getMaterialRequest().getBoxBoardThickness() : 18;
         int ovenSlot = OvenCabinetCalcFormula.ovenSlotHeight(request);
         int apronH = request.isOvenApronEnabled() ? request.getOvenApronHeightMm() : 0;
-        int lowerSection = height - (2 * T) - T - ovenSlot - apronH;
+        int lowerSection = height - (2 * boardThickness) - boardThickness - ovenSlot - apronH;
         if (errors.isEmpty() && lowerSection < LOWER_SECTION_MIN) {
             errors.add(String.format(
                     "Szafka za niska dla wybranego typu piekarnika. Sekcja dolna: %dmm (minimum %dmm). "

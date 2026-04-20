@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.user;
 
 import java.util.Map;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,8 +22,11 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 @Slf4j
 public class UserSettingsService {
 
+    /**
+     * Max allowed logo size in bytes (500 KB).
+     */
+    private static final int MAX_LOGO_SIZE_BYTES = 512_000;
     private final CurrentUserProvider currentUserProvider;
-
     private final UserSettingsRepository userSettingsRepository;
 
     /**
@@ -30,7 +34,8 @@ public class UserSettingsService {
      */
     @Transactional
     public UserSettingsResponse getSettings() {
-        return getSettings(currentUserProvider.getCurrentUserId());
+        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        return toResponse(entity);
     }
 
     @Transactional
@@ -45,7 +50,8 @@ public class UserSettingsService {
      */
     @Transactional
     public UserDimensionSettings getDimensionSettings() {
-        return getDimensionSettings(currentUserProvider.getCurrentUserId());
+        UserSettingsEntity entity = findOrCreateSettings(currentUserProvider.getCurrentUserId());
+        return toDimensionSettings(entity);
     }
 
     /**
@@ -54,23 +60,7 @@ public class UserSettingsService {
     @Transactional
     public UserDimensionSettings getDimensionSettings(Long userId) {
         UserSettingsEntity entity = findOrCreateSettings(userId);
-        return UserDimensionSettings.builder()
-                .hdfThicknessMm(entity.getHdfThicknessMm())
-                .hdfGrooveDistanceMm(entity.getHdfGrooveDistanceMm())
-                .hdfGrooveDepthMm(entity.getHdfGrooveDepthMm())
-                .hdfBorderDistanceMm(entity.getHdfBorderDistanceMm())
-                .frontShiftMm(entity.getFrontShiftMm())
-                .extendedFrontMm(entity.getExtendedFrontMm())
-                .veneerMm(entity.getVeneerMm())
-                .spaceBetweenSideAndFrontMm(entity.getSpaceBetweenSideAndFrontMm())
-                .spaceBetweenWreathAndFrontMm(entity.getSpaceBetweenWreathAndFrontMm())
-                .verticallySpaceBetweenTwoFrontsMm(entity.getVerticallySpaceBetweenTwoFrontsMm())
-                .horizontallySpaceBetweenTwoFrontsMm(entity.getHorizontallySpaceBetweenTwoFrontsMm())
-                .shelfCutoutWidthMm(entity.getShelfCutoutWidthMm())
-                .shelfCutoutDepthMm(entity.getShelfCutoutDepthMm())
-                .antaroTandemboxDrawerThicknessMm(entity.getAntaroTandemboxDrawerThicknessMm())
-                .ballSlideSevrollDrawerThicknessMm(entity.getBallSlideSevrollDrawerThicknessMm())
-                .build();
+        return toDimensionSettings(entity);
     }
 
     /**
@@ -88,11 +78,17 @@ public class UserSettingsService {
     @Transactional
     public UserSettingsResponse updateSettings(UpdateUserSettingsRequest request) {
         Long userId = currentUserProvider.getCurrentUserId();
-        return updateSettings(request, userId);
+        return updateSettingsInternal(request, userId);
     }
 
     @Transactional
     public UserSettingsResponse updateSettings(UpdateUserSettingsRequest request, Long userId) {
+        return updateSettingsInternal(request, userId);
+    }
+
+    // ── Logo firmy ────────────────────────────────────────────────────────────
+
+    private UserSettingsResponse updateSettingsInternal(UpdateUserSettingsRequest request, Long userId) {
         log.info("Updating user settings for userId={}: plinth={}mm, countertop={}mm, filler={}mm, distFromWall={}mm",
                 userId,
                 request.getDefaultPlinthHeightMm(),
@@ -158,13 +154,6 @@ public class UserSettingsService {
         return toResponse(saved);
     }
 
-    // ── Logo firmy ────────────────────────────────────────────────────────────
-
-    /**
-     * Max allowed logo size in bytes (500 KB).
-     */
-    private static final int MAX_LOGO_SIZE_BYTES = 512_000;
-
     /**
      * Saves a logo for the current user.
      *
@@ -174,11 +163,15 @@ public class UserSettingsService {
      */
     @Transactional
     public void uploadLogo(byte[] bytes, String contentType) {
-        uploadLogo(bytes, contentType, currentUserProvider.getCurrentUserId());
+        uploadLogoInternal(bytes, contentType, currentUserProvider.getCurrentUserId());
     }
 
     @Transactional
     public void uploadLogo(byte[] bytes, String contentType, Long userId) {
+        uploadLogoInternal(bytes, contentType, userId);
+    }
+
+    private void uploadLogoInternal(byte[] bytes, String contentType, Long userId) {
         if (!"image/png".equals(contentType) && !"image/jpeg".equals(contentType)) {
             throw new FileValidationException(
                     "ex.file.type.not.allowed",
@@ -205,11 +198,15 @@ public class UserSettingsService {
      */
     @Transactional
     public void deleteLogo() {
-        deleteLogo(currentUserProvider.getCurrentUserId());
+        deleteLogoInternal(currentUserProvider.getCurrentUserId());
     }
 
     @Transactional
     public void deleteLogo(Long userId) {
+        deleteLogoInternal(userId);
+    }
+
+    private void deleteLogoInternal(Long userId) {
         UserSettingsEntity entity = findOrCreateSettings(userId);
         entity.setCompanyLogo(null);
         entity.setCompanyLogoContentType(null);
@@ -222,26 +219,21 @@ public class UserSettingsService {
      */
     @Transactional(readOnly = true)
     public LogoData getLogoData() {
-        return getLogoData(currentUserProvider.getCurrentUserId());
+        return getLogoDataInternal(currentUserProvider.getCurrentUserId());
     }
 
     @Transactional(readOnly = true)
     public LogoData getLogoData(Long userId) {
+        return getLogoDataInternal(userId);
+    }
+
+    private LogoData getLogoDataInternal(Long userId) {
         UserSettingsEntity entity = findOrCreateSettings(userId);
         if (entity.getCompanyLogo() == null || entity.getCompanyLogo().length == 0) {
             return null;
         }
         return new LogoData(entity.getCompanyLogo(), entity.getCompanyLogoContentType());
     }
-
-    /**
-     * Holds logo bytes with its MIME content type.
-     */
-    public record LogoData(byte[] bytes, String contentType) {
-
-    }
-
-    // ── private helpers ──────────────────────────────────────────────────────
 
     private UserSettingsEntity findOrCreateSettings(Long userId) {
         return userSettingsRepository.findByUserId(userId)
@@ -255,6 +247,28 @@ public class UserSettingsService {
                             .build();
                     return userSettingsRepository.save(defaults);
                 });
+    }
+
+    // ── private helpers ──────────────────────────────────────────────────────
+
+    private UserDimensionSettings toDimensionSettings(UserSettingsEntity entity) {
+        return UserDimensionSettings.builder()
+                .hdfThicknessMm(entity.getHdfThicknessMm())
+                .hdfGrooveDistanceMm(entity.getHdfGrooveDistanceMm())
+                .hdfGrooveDepthMm(entity.getHdfGrooveDepthMm())
+                .hdfBorderDistanceMm(entity.getHdfBorderDistanceMm())
+                .frontShiftMm(entity.getFrontShiftMm())
+                .extendedFrontMm(entity.getExtendedFrontMm())
+                .veneerMm(entity.getVeneerMm())
+                .spaceBetweenSideAndFrontMm(entity.getSpaceBetweenSideAndFrontMm())
+                .spaceBetweenWreathAndFrontMm(entity.getSpaceBetweenWreathAndFrontMm())
+                .verticallySpaceBetweenTwoFrontsMm(entity.getVerticallySpaceBetweenTwoFrontsMm())
+                .horizontallySpaceBetweenTwoFrontsMm(entity.getHorizontallySpaceBetweenTwoFrontsMm())
+                .shelfCutoutWidthMm(entity.getShelfCutoutWidthMm())
+                .shelfCutoutDepthMm(entity.getShelfCutoutDepthMm())
+                .antaroTandemboxDrawerThicknessMm(entity.getAntaroTandemboxDrawerThicknessMm())
+                .ballSlideSevrollDrawerThicknessMm(entity.getBallSlideSevrollDrawerThicknessMm())
+                .build();
     }
 
     private UserSettingsResponse toResponse(UserSettingsEntity entity) {
@@ -312,5 +326,36 @@ public class UserSettingsService {
                 .companyEmail(entity.getCompanyEmail())
                 .offerValidityDays(entity.getOfferValidityDays())
                 .build();
+    }
+
+    /**
+     * Holds logo bytes with its MIME content type.
+     */
+    public record LogoData(byte[] bytes, String contentType) {
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof LogoData other)) {
+                return false;
+            }
+            return java.util.Arrays.equals(bytes, other.bytes)
+                    && Objects.equals(contentType, other.contentType);
+        }
+
+        @Override
+        public int hashCode() {
+            int result = java.util.Arrays.hashCode(bytes);
+            result = 31 * result + Objects.hashCode(contentType);
+            return result;
+        }
+
+        @Override
+        public String toString() {
+            return "LogoData[bytesLength=" + (bytes == null ? 0 : bytes.length)
+                    + ", contentType=" + contentType + "]";
+        }
     }
 }

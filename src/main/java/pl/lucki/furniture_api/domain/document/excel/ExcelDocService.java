@@ -72,7 +72,7 @@ public class ExcelDocService {
 
         // EasyExcel expects List<List<String>> — each inner list is one column header (single-row header)
         List<List<String>> customHead = headers.stream()
-                .map(h -> List.of(h))
+                .map(List::of)
                 .toList();
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();

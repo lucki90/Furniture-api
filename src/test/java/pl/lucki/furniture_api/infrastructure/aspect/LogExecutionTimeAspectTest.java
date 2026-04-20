@@ -37,6 +37,88 @@ class LogExecutionTimeAspectTest {
         aspectLogger.setLevel(previousLevel);
     }
 
+    private <T> T createProxy(T target) {
+        return createProxy(target, 5000L);
+    }
+
+    private <T> T createProxy(T target, long defaultSlowExecutionThresholdMs) {
+        LogExecutionTimeAspect aspect = new LogExecutionTimeAspect();
+        ReflectionTestUtils.setField(aspect, "defaultSlowExecutionThresholdMs", defaultSlowExecutionThresholdMs);
+
+        AspectJProxyFactory proxyFactory = new AspectJProxyFactory(target);
+        proxyFactory.addAspect(aspect);
+        return proxyFactory.getProxy();
+    }
+
+    private String findStartMessage() {
+        return logAppender.list.stream()
+                .map(ILoggingEvent::getFormattedMessage)
+                .filter(message -> message.startsWith("START|"))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private String findStatusOkMessage() {
+        return logAppender.list.stream()
+                .map(ILoggingEvent::getFormattedMessage)
+                .filter(message -> message.contains("status=OK"))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private String findEndMessage() {
+        return logAppender.list.stream()
+                .map(ILoggingEvent::getFormattedMessage)
+                .filter(message -> message.startsWith("END|"))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    static class MethodLevelService {
+
+        @LogExecutionTime(logArgs = true)
+        void login(String username, @LogMasked String password) {
+            if (username == null || password == null) {
+                throw new IllegalArgumentException("Credentials cannot be null");
+            }
+        }
+
+        @LogExecutionTime(logArgs = true)
+        int sum(int[] values) {
+            return values[0] + values[1];
+        }
+
+        @LogExecutionTime(slowThresholdMs = 0)
+        void slowMethod() {
+            spinWaitForAtLeastOneMillisecond();
+        }
+
+        @LogExecutionTime
+        void defaultSlowMethod() {
+            spinWaitForAtLeastOneMillisecond();
+        }
+
+        @LogExecutionTime(logResult = true)
+        String longResult() {
+            return "x".repeat(250);
+        }
+
+        private void spinWaitForAtLeastOneMillisecond() {
+            long start = System.nanoTime();
+            while (System.nanoTime() - start < 1_500_000L) {
+                Thread.onSpinWait();
+            }
+        }
+    }
+
+    @LogExecutionTime
+    static class ClassLevelService {
+
+        String fetch() {
+            return "ok";
+        }
+    }
+
     @Nested
     class MethodLevelLogging {
 
@@ -141,88 +223,6 @@ class LogExecutionTimeAspectTest {
             assertThat(findStatusOkMessage())
                     .contains("class=ClassLevelService")
                     .contains("method=fetch");
-        }
-    }
-
-    private <T> T createProxy(T target) {
-        return createProxy(target, 5000L);
-    }
-
-    private <T> T createProxy(T target, long defaultSlowExecutionThresholdMs) {
-        LogExecutionTimeAspect aspect = new LogExecutionTimeAspect();
-        ReflectionTestUtils.setField(aspect, "defaultSlowExecutionThresholdMs", defaultSlowExecutionThresholdMs);
-
-        AspectJProxyFactory proxyFactory = new AspectJProxyFactory(target);
-        proxyFactory.addAspect(aspect);
-        return proxyFactory.getProxy();
-    }
-
-    private String findStartMessage() {
-        return logAppender.list.stream()
-                .map(ILoggingEvent::getFormattedMessage)
-                .filter(message -> message.startsWith("START|"))
-                .findFirst()
-                .orElseThrow();
-    }
-
-    private String findStatusOkMessage() {
-        return logAppender.list.stream()
-                .map(ILoggingEvent::getFormattedMessage)
-                .filter(message -> message.contains("status=OK"))
-                .findFirst()
-                .orElseThrow();
-    }
-
-    private String findEndMessage() {
-        return logAppender.list.stream()
-                .map(ILoggingEvent::getFormattedMessage)
-                .filter(message -> message.startsWith("END|"))
-                .findFirst()
-                .orElseThrow();
-    }
-
-    static class MethodLevelService {
-
-        @LogExecutionTime(logArgs = true)
-        void login(String username, @LogMasked String password) {
-            if (username == null || password == null) {
-                throw new IllegalArgumentException("Credentials cannot be null");
-            }
-        }
-
-        @LogExecutionTime(logArgs = true)
-        int sum(int[] values) {
-            return values[0] + values[1];
-        }
-
-        @LogExecutionTime(slowThresholdMs = 0)
-        void slowMethod() {
-            spinWaitForAtLeastOneMillisecond();
-        }
-
-        @LogExecutionTime
-        void defaultSlowMethod() {
-            spinWaitForAtLeastOneMillisecond();
-        }
-
-        @LogExecutionTime(logResult = true)
-        String longResult() {
-            return "x".repeat(250);
-        }
-
-        private void spinWaitForAtLeastOneMillisecond() {
-            long start = System.nanoTime();
-            while (System.nanoTime() - start < 1_500_000L) {
-                Thread.onSpinWait();
-            }
-        }
-    }
-
-    @LogExecutionTime
-    static class ClassLevelService {
-
-        String fetch() {
-            return "ok";
         }
     }
 }

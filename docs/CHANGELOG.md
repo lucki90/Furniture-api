@@ -243,3 +243,5 @@
 ### Cutting reproduction for duplicated BASE_ONE_DOOR cabinets
 - Dodano test w `OptimalCuttingCalculatorTest`, ktory odtwarza rzeczywisty zestaw plyt dla dwoch identycznych szafek `BASE_ONE_DOOR` i potwierdza globalny wynik odpadu `3.06 m2`.
 - Test pokazuje, ze po poprawce projektowej odpad nie jest juz duplikowany na poziomie szafek: dla tego scenariusza algorytm wybiera jeden arkusz `2070x2800`, a nie dwie lokalne pozycje odpadu.
+### Exception nullability contract
+- `GeneralRestExceptionHandler` dopasowuje teraz lokalnie sygnatury `handleMethodArgumentNotValid(...)` i `handleHttpMessageNotReadable(...)` do kontraktu Springa przez `@Nullable` na typie zwracanym, co usuwa ostrzezenie Sonar `java:S2638` bez wprowadzania `@NonNullApi` na poziomie pakietu.

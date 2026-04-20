@@ -1,18 +1,17 @@
 package pl.lucki.furniture_api.kitchen.domain.pricing;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+import static pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver.resolveNamedPrice;
+
+import java.math.BigDecimal;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-
-import java.math.BigDecimal;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
-import static pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver.resolveNamedPrice;
 
 @ExtendWith(MockitoExtension.class)
 class KitchenPriceResolverTest {

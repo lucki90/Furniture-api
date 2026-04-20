@@ -27,20 +27,15 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 @DisplayName("UserSettingsService Tests")
 class UserSettingsServiceTest {
 
+    private static final Long USER_ID = 1L;
     @Mock
     private UserSettingsRepository userSettingsRepository;
-
     @Mock
     private CurrentUserProvider currentUserProvider;
-
     @InjectMocks
     private UserSettingsService userSettingsService;
-
     @Captor
     private ArgumentCaptor<UserSettingsEntity> entityCaptor;
-
-    private static final Long USER_ID = 1L;
-
     private UserSettingsEntity existingEntity;
 
     @BeforeEach

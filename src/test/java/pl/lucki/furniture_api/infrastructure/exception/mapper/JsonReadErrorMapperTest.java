@@ -14,6 +14,20 @@ import org.springframework.lang.NonNull;
 
 class JsonReadErrorMapperTest {
 
+    private HttpInputMessage emptyInputMessage() {
+        return new HttpInputMessage() {
+            @Override
+            public @NonNull InputStream getBody() {
+                return new ByteArrayInputStream(new byte[0]);
+            }
+
+            @Override
+            public @NonNull HttpHeaders getHeaders() {
+                return HttpHeaders.EMPTY;
+            }
+        };
+    }
+
     @Nested
     class ExtractJsonErrorCode {
 
@@ -55,20 +69,6 @@ class JsonReadErrorMapperTest {
             // assert
             assertThat(actualField).isEqualTo(expectedField);
         }
-    }
-
-    private HttpInputMessage emptyInputMessage() {
-        return new HttpInputMessage() {
-            @Override
-            public @NonNull InputStream getBody() {
-                return new ByteArrayInputStream(new byte[0]);
-            }
-
-            @Override
-            public @NonNull HttpHeaders getHeaders() {
-                return HttpHeaders.EMPTY;
-            }
-        };
     }
 }
 

@@ -171,8 +171,9 @@ class ComponentServiceTest {
         @Test
         void shouldThrowExceptionWhenBoardSetIsNull() {
             // when/then
+            List<ComponentDto> emptyList = new ArrayList<>();
             assertThatThrownBy(() ->
-                    componentService.calculateVeneerLength(null, new ArrayList<>()))
+                    componentService.calculateVeneerLength(null, emptyList))
                     .isInstanceOf(NullPointerException.class)
                     .hasMessageContaining("boardSet cannot be null");
         }
@@ -180,8 +181,9 @@ class ComponentServiceTest {
         @Test
         void shouldThrowExceptionWhenComponentListIsNull() {
             // when/then
+            Set<BoardDto> emptySet = new HashSet<>();
             assertThatThrownBy(() ->
-                    componentService.calculateVeneerLength(new HashSet<>(), null))
+                    componentService.calculateVeneerLength(emptySet, null))
                     .isInstanceOf(NullPointerException.class)
                     .hasMessageContaining("componentList cannot be null");
         }
@@ -455,8 +457,9 @@ class ComponentServiceTest {
         @Test
         void shouldThrowExceptionWhenNewComponentsIsNull() {
             // when/then
+            TreeSet<ComponentDto> emptySet = new TreeSet<>();
             assertThatThrownBy(() ->
-                    componentService.sumDuplicates(null, new TreeSet<>()))
+                    componentService.sumDuplicates(null, emptySet))
                     .isInstanceOf(NullPointerException.class)
                     .hasMessageContaining("newComponents cannot be null");
         }
@@ -464,8 +467,9 @@ class ComponentServiceTest {
         @Test
         void shouldThrowExceptionWhenExistingComponentsIsNull() {
             // when/then
+            List<ComponentDto> emptyList = new ArrayList<>();
             assertThatThrownBy(() ->
-                    componentService.sumDuplicates(new ArrayList<>(), null))
+                    componentService.sumDuplicates(emptyList, null))
                     .isInstanceOf(NullPointerException.class)
                     .hasMessageContaining("existingComponents cannot be null");
         }
@@ -512,8 +516,9 @@ class ComponentServiceTest {
         @Test
         void shouldThrowExceptionWhenPriceCatalogFacadeIsNull() {
             // when/then
+            TreeSet<ComponentDto> emptySet = new TreeSet<>();
             assertThatThrownBy(() ->
-                    componentService.assignPriceInfoToComponents(new TreeSet<>(), null))
+                    componentService.assignPriceInfoToComponents(emptySet, null))
                     .isInstanceOf(NullPointerException.class)
                     .hasMessageContaining("priceCatalogFacade cannot be null");
         }

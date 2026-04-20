@@ -39,11 +39,11 @@ import pl.lucki.furniture_api.domain.document.excel.ExcelDocService;
 @AutoConfigureMockMvc(addFilters = false)
 class PrintDocControllerTest {
 
+    private static final byte[] FAKE_EXCEL_BYTES = new byte[]{0x50, 0x4B, 0x03, 0x04}; // PK ZIP header (xlsx)
     @Mock
     private ExcelDocService docService;
     @InjectMocks
     private PrintDocController controller;
-
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
 
@@ -68,8 +68,6 @@ class PrintDocControllerTest {
                 .remarks("")
                 .build();
     }
-
-    private static final byte[] FAKE_EXCEL_BYTES = new byte[]{0x50, 0x4B, 0x03, 0x04}; // PK ZIP header (xlsx)
 
     // ── POST /download/excel ──────────────────────────────────────────────────
 

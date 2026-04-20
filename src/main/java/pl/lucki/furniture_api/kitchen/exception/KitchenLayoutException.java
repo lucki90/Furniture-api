@@ -6,7 +6,10 @@ import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 /**
  * Wyjątek rzucany gdy szafki nie mieszczą się na ścianie kuchennej.
  */
+@SuppressWarnings("java:S110") // S110: exception hierarchy intentionally deep
 public class KitchenLayoutException extends BaseValidationException {
+
+    private static final String CABINET_ID = "cabinetId";
 
     public KitchenLayoutException(String code, String logMessage) {
         super(code, logMessage);
@@ -22,7 +25,7 @@ public class KitchenLayoutException extends BaseValidationException {
                 String.format("Cabinet '%s' exceeds wall width: cabinet ends at %dmm but wall length is %dmm",
                         cabinetId, cabinetEndX, wallLength),
                 Map.of(
-                        "cabinetId", cabinetId,
+                        CABINET_ID, cabinetId,
                         "actual", String.valueOf(cabinetEndX),
                         "max", String.valueOf(wallLength)));
     }
@@ -33,7 +36,7 @@ public class KitchenLayoutException extends BaseValidationException {
                 String.format("Cabinet '%s' exceeds wall height: cabinet top at %dmm but wall height is %dmm",
                         cabinetId, cabinetTopY, wallHeight),
                 Map.of(
-                        "cabinetId", cabinetId,
+                        CABINET_ID, cabinetId,
                         "actual", String.valueOf(cabinetTopY),
                         "max", String.valueOf(wallHeight)));
     }
@@ -52,7 +55,7 @@ public class KitchenLayoutException extends BaseValidationException {
                 "ex.cabinet.position.invalid",
                 String.format("Invalid position for cabinet '%s': %s", cabinetId, reason),
                 Map.of(
-                        "cabinetId", cabinetId,
+                        CABINET_ID, cabinetId,
                         "reason", reason));
     }
 }

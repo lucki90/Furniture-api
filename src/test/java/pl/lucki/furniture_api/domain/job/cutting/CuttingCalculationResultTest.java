@@ -9,6 +9,30 @@ import org.junit.jupiter.api.Test;
 
 class CuttingCalculationResultTest {
 
+    private CuttingDto createCuttingDto() {
+        return createCuttingDto("WHITE", "CHIPBOARD", 18);
+    }
+
+    private CuttingDto createCuttingDto(String color, String material, int thickness) {
+        return CuttingDto.builder()
+                .category("BOARD_CUTTING")
+                .type("NORMAL_LESS_THAN_20")
+                .quantity(5.0)
+                .thickness(thickness)
+                .color(color)
+                .material(material)
+                .build();
+    }
+
+    private SheetWasteDto createWasteDto() {
+        return SheetWasteDto.builder()
+                .category("SHEET_WASTE")
+                .model("MATERIAL.CHIPBOARD")
+                .quantity(1.5)
+                .totalPrice(BigDecimal.valueOf(15.0))
+                .build();
+    }
+
     @Nested
     class RecordBasics {
 
@@ -160,29 +184,5 @@ class CuttingCalculationResultTest {
             // then
             assertThat(result.wasteComponents()).containsExactly(waste1, waste2);
         }
-    }
-
-    private CuttingDto createCuttingDto() {
-        return createCuttingDto("WHITE", "CHIPBOARD", 18);
-    }
-
-    private CuttingDto createCuttingDto(String color, String material, int thickness) {
-        return CuttingDto.builder()
-                .category("BOARD_CUTTING")
-                .type("NORMAL_LESS_THAN_20")
-                .quantity(5.0)
-                .thickness(thickness)
-                .color(color)
-                .material(material)
-                .build();
-    }
-
-    private SheetWasteDto createWasteDto() {
-        return SheetWasteDto.builder()
-                .category("SHEET_WASTE")
-                .model("MATERIAL.CHIPBOARD")
-                .quantity(1.5)
-                .totalPrice(BigDecimal.valueOf(15.0))
-                .build();
     }
 }

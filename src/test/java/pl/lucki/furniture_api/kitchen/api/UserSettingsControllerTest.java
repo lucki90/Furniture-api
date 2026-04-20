@@ -30,17 +30,13 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 @AutoConfigureMockMvc(addFilters = false)
 class UserSettingsControllerTest {
 
+    private static final String BASE_URL = "/settings";
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
-
     @Mock
     private UserSettingsService userSettingsService;
-
     @InjectMocks
     private UserSettingsController userSettingsController;
-
-    private static final String BASE_URL = "/settings";
-
     private UserSettingsResponse defaultResponse;
 
     /**

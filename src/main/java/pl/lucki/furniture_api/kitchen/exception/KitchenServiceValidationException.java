@@ -6,6 +6,7 @@ import lombok.Getter;
 import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 
 @Getter
+@SuppressWarnings("java:S110") // S110: exception hierarchy intentionally deep
 public class KitchenServiceValidationException extends BaseValidationException {
 
     private final transient List<String> errors;

@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet.preparer;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -97,7 +96,7 @@ public class BaseFridgeKitchenCabinetPreparer implements KitchenCabinetPreparer 
         List<SegmentRequest> upperSections = (incomingSegments == null) ? null :
                 incomingSegments.stream()
                         .filter(s -> s.getSegmentType() != SegmentTypeEnum.FRIDGE_BUILT_IN)
-                        .collect(Collectors.toList());
+                        .toList();
         if (upperSections != null && !upperSections.isEmpty()) {
             // Szafka z sekcjami nad lodówką — segmenty są sekcjami górnymi.
             // Dołącz FRIDGE_BUILT_IN na końcu (najniższy segment).

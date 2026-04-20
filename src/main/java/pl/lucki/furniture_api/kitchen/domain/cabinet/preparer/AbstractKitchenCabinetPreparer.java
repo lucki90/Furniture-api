@@ -113,6 +113,7 @@ public abstract class AbstractKitchenCabinetPreparer implements KitchenCabinetPr
      * Drawer request to place into the cabinet request. Called before {@link #additionalPreparations}, so the original
      * request value ({@code req.getDrawerRequest()}) is still accessible at this point. Default: zero-drawer request.
      */
+    @SuppressWarnings("java:S1172")
     protected DrawerRequest buildDrawerRequest(CabinetRequest req) {
         return DrawerRequest.builder()
                 .drawerQuantity(0)

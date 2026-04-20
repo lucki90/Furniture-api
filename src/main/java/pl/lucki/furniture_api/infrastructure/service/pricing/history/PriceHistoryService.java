@@ -20,11 +20,10 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.pricing.hist
 @RequiredArgsConstructor
 public class PriceHistoryService {
 
-    private final PriceHistoryRepository priceHistoryRepository;
-
     public static final String SOURCE_MANUAL = "MANUAL";
     public static final String SOURCE_SCRAPING = "SCRAPING";
     public static final String SOURCE_IMPORT = "IMPORT";
+    private final PriceHistoryRepository priceHistoryRepository;
 
     /**
      * Records a price change in history.

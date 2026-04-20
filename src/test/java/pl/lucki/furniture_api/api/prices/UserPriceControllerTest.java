@@ -102,6 +102,45 @@ class UserPriceControllerTest {
 
     // ── GET /prices/boards ────────────────────────────────────────────────────
 
+    private ComponentPriceResponse sampleComponentResponse() {
+        return ComponentPriceResponse.builder()
+                .id(1L)
+                .componentId(10L)
+                .componentCode("HINGE")
+                .componentName("COMPONENT.HINGE")
+                .category("HINGE")
+                .modelCode("GTV_STANDARD")
+                .unit("pcs")
+                .pricePerUnit(new BigDecimal("2.50"))
+                .priceConfigured(true)
+                .componentActive(true)
+                .variantActive(true)
+                .priceEntryId(100L)
+                .build();
+    }
+
+    // ── POST /prices/boards ───────────────────────────────────────────────────
+
+    private JobPriceResponse sampleJobResponse() {
+        return JobPriceResponse.builder()
+                .id(1L)
+                .jobId(10L)
+                .jobCode("BOARD_CUTTING")
+                .jobName("JOB.BOARD_CUTTING")
+                .jobCategory("CUTTING")
+                .variantCode("NORMAL_LESS_THAN_20")
+                .unit("m")
+                .thicknessThresholdMm(20)
+                .pricePerUnit(new BigDecimal("12.50"))
+                .priceConfigured(true)
+                .jobActive(true)
+                .variantActive(true)
+                .priceEntryId(100L)
+                .build();
+    }
+
+    // ── PUT /prices/boards/{id} ───────────────────────────────────────────────
+
     @Nested
     @DisplayName("GET /prices/boards")
     class ListBoardPricesTests {
@@ -150,7 +189,7 @@ class UserPriceControllerTest {
         }
     }
 
-    // ── POST /prices/boards ───────────────────────────────────────────────────
+    // ── GET /prices/boards/template ───────────────────────────────────────────
 
     @Nested
     @DisplayName("POST /prices/boards")
@@ -268,7 +307,7 @@ class UserPriceControllerTest {
         }
     }
 
-    // ── PUT /prices/boards/{id} ───────────────────────────────────────────────
+    // ── POST /prices/boards/import ────────────────────────────────────────────
 
     @Nested
     @DisplayName("PUT /prices/boards/{id}")
@@ -364,7 +403,7 @@ class UserPriceControllerTest {
         }
     }
 
-    // ── GET /prices/boards/template ───────────────────────────────────────────
+    // ── GET /prices/components ────────────────────────────────────────────────
 
     @Nested
     @DisplayName("GET /prices/boards/template")
@@ -416,7 +455,7 @@ class UserPriceControllerTest {
         }
     }
 
-    // ── POST /prices/boards/import ────────────────────────────────────────────
+    // ── PUT /prices/components/{id} ───────────────────────────────────────────
 
     @Nested
     @DisplayName("POST /prices/boards/import")
@@ -508,7 +547,7 @@ class UserPriceControllerTest {
         }
     }
 
-    // ── GET /prices/components ────────────────────────────────────────────────
+    // ── GET /prices/jobs ──────────────────────────────────────────────────────
 
     @Nested
     @DisplayName("GET /prices/components")
@@ -541,7 +580,7 @@ class UserPriceControllerTest {
         }
     }
 
-    // ── PUT /prices/components/{id} ───────────────────────────────────────────
+    // ── PUT /prices/jobs/{id} ─────────────────────────────────────────────────
 
     @Nested
     @DisplayName("PUT /prices/components/{id}")
@@ -607,7 +646,7 @@ class UserPriceControllerTest {
         }
     }
 
-    // ── GET /prices/jobs ──────────────────────────────────────────────────────
+    // ── helpers (component) ───────────────────────────────────────────────────
 
     @Nested
     @DisplayName("GET /prices/jobs")
@@ -650,8 +689,6 @@ class UserPriceControllerTest {
                     .andExpect(jsonPath("$").isEmpty());
         }
     }
-
-    // ── PUT /prices/jobs/{id} ─────────────────────────────────────────────────
 
     @Nested
     @DisplayName("PUT /prices/jobs/{id}")
@@ -717,8 +754,6 @@ class UserPriceControllerTest {
         }
     }
 
-    // ── helpers (component) ───────────────────────────────────────────────────
-
     @Nested
     @DisplayName("GET /prices/components/template")
     class GetComponentCsvTemplateTests {
@@ -779,40 +814,5 @@ class UserPriceControllerTest {
 
             verify(componentPriceService).importCsv(any());
         }
-    }
-
-    private ComponentPriceResponse sampleComponentResponse() {
-        return ComponentPriceResponse.builder()
-                .id(1L)
-                .componentId(10L)
-                .componentCode("HINGE")
-                .componentName("COMPONENT.HINGE")
-                .category("HINGE")
-                .modelCode("GTV_STANDARD")
-                .unit("pcs")
-                .pricePerUnit(new BigDecimal("2.50"))
-                .priceConfigured(true)
-                .componentActive(true)
-                .variantActive(true)
-                .priceEntryId(100L)
-                .build();
-    }
-
-    private JobPriceResponse sampleJobResponse() {
-        return JobPriceResponse.builder()
-                .id(1L)
-                .jobId(10L)
-                .jobCode("BOARD_CUTTING")
-                .jobName("JOB.BOARD_CUTTING")
-                .jobCategory("CUTTING")
-                .variantCode("NORMAL_LESS_THAN_20")
-                .unit("m")
-                .thicknessThresholdMm(20)
-                .pricePerUnit(new BigDecimal("12.50"))
-                .priceConfigured(true)
-                .jobActive(true)
-                .variantActive(true)
-                .priceEntryId(100L)
-                .build();
     }
 }

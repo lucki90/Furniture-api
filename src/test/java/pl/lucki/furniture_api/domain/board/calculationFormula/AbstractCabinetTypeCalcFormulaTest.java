@@ -27,6 +27,133 @@ class AbstractCabinetTypeCalcFormulaTest {
         formula = new TestableCabinetTypeCalcFormula();
     }
 
+    private CabinetRequest createRequest(int height, int width, int depth, int thickness,
+            boolean needBacks, boolean backInGroove, boolean hangingOnRail) {
+        return CabinetRequest.builder()
+                .height(height)
+                .width(width)
+                .depth(depth)
+                .needBacks(needBacks)
+                .isBackInGroove(backInGroove)
+                .isHangingOnRail(hangingOnRail)
+                .materialRequest(MaterialRequest.builder()
+                        .boxMaterial("CHIPBOARD")
+                        .boxBoardThickness(thickness)
+                        .boxColor("WHITE")
+                        .frontMaterial("MDF")
+                        .frontBoardThickness(18)
+                        .frontColor("WHITE")
+                        .build())
+                .build();
+    }
+
+    private CabinetRequest createRequestWithDrawers(int drawerQuantity) {
+        return CabinetRequest.builder()
+                .height(720)
+                .width(600)
+                .depth(560)
+                .drawerRequest(DrawerRequest.builder()
+                        .drawerQuantity(drawerQuantity)
+                        .build())
+                .materialRequest(MaterialRequest.builder()
+                        .boxMaterial("CHIPBOARD")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .frontMaterial("MDF")
+                        .frontBoardThickness(18)
+                        .frontColor("WHITE")
+                        .build())
+                .build();
+    }
+
+    /**
+     * Concrete implementation for testing abstract class methods.
+     */
+    private static class TestableCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula {
+
+        @Override
+        public int sideDepth(CabinetRequest request) {
+            return 0; // Not tested here
+        }
+
+        @Override
+        public int wreathDepth(CabinetRequest request) {
+            return 0; // Not tested here
+        }
+
+        @Override
+        public int shelfDepth(CabinetRequest request) {
+            return 0; // Not tested here
+        }
+
+        @Override
+        public int frontHeight(CabinetRequest request, int veneersNumber) {
+            return 0; // Not tested here
+        }
+
+        @Override
+        public int singleFrontWidth(CabinetRequest request, int veneersNumber) {
+            return 0; // Not tested here
+        }
+
+        @Override
+        public int doubleFrontWidth(CabinetRequest request, int veneersNumber) {
+            return 0; // Not tested here
+        }
+
+        @Override
+        public int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity) {
+            return 0; // Not tested here
+        }
+
+        // Expose protected methods for testing
+        int callVeneerAdjustment(int veneersNumber) {
+            return veneerAdjustment(veneersNumber);
+        }
+
+        int callSpaceBetweenSideAndFront() {
+            return spaceBetweenSideAndFront();
+        }
+
+        int callVerticallySpaceBetweenTwoFronts() {
+            return verticallySpaceBetweenTwoFronts();
+        }
+
+        int callSpaceBetweenWreathAndFront() {
+            return spaceBetweenWreathAndFront();
+        }
+
+        int callHorizontallySpaceBetweenTwoFronts() {
+            return horizontallySpaceBetweenTwoFronts();
+        }
+
+        @Override
+        public int frontHeight(int externalHeight, int boardThickness, int veneerQuantity, boolean isHanging,
+                boolean isFrontExtended) {
+            return 0;
+        }
+
+        int callShelfCutoutDepth() {
+            return shelfCutoutDepth();
+        }
+
+        int callFrontShift() {
+            return frontShift();
+        }
+
+        int callVeneerThickness() {
+            return veneerThickness();
+        }
+
+        int callHdfThickness() {
+            return hdfThickness();
+        }
+
+        int callGetDrawerQuantityOrThrow(CabinetRequest request) {
+            return getDrawerQuantityOrThrow(request);
+        }
+    }
+
     @Nested
     class InternalWidth {
 
@@ -194,6 +321,8 @@ class AbstractCabinetTypeCalcFormulaTest {
         }
     }
 
+    // ==================== HELPER METHODS ====================
+
     @Nested
     class BackHdfDimensions {
 
@@ -309,135 +438,6 @@ class AbstractCabinetTypeCalcFormulaTest {
             assertEquals("ex.drawer.request.required", exception.getCode());
             assertThat(exception.getLogMessage()).contains(
                     "DrawerRequest is required for drawer calculations, cabinetType");
-        }
-    }
-
-    // ==================== HELPER METHODS ====================
-
-    private CabinetRequest createRequest(int height, int width, int depth, int thickness,
-            boolean needBacks, boolean backInGroove, boolean hangingOnRail) {
-        return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
-                .needBacks(needBacks)
-                .isBackInGroove(backInGroove)
-                .isHangingOnRail(hangingOnRail)
-                .materialRequest(MaterialRequest.builder()
-                        .boxMaterial("CHIPBOARD")
-                        .boxBoardThickness(thickness)
-                        .boxColor("WHITE")
-                        .frontMaterial("MDF")
-                        .frontBoardThickness(18)
-                        .frontColor("WHITE")
-                        .build())
-                .build();
-    }
-
-    private CabinetRequest createRequestWithDrawers(int drawerQuantity) {
-        return CabinetRequest.builder()
-                .height(720)
-                .width(600)
-                .depth(560)
-                .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(drawerQuantity)
-                        .build())
-                .materialRequest(MaterialRequest.builder()
-                        .boxMaterial("CHIPBOARD")
-                        .boxBoardThickness(18)
-                        .boxColor("WHITE")
-                        .frontMaterial("MDF")
-                        .frontBoardThickness(18)
-                        .frontColor("WHITE")
-                        .build())
-                .build();
-    }
-
-    /**
-     * Concrete implementation for testing abstract class methods.
-     */
-    private static class TestableCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula {
-
-        @Override
-        public int sideDepth(CabinetRequest request) {
-            return 0; // Not tested here
-        }
-
-        @Override
-        public int wreathDepth(CabinetRequest request) {
-            return 0; // Not tested here
-        }
-
-        @Override
-        public int shelfDepth(CabinetRequest request) {
-            return 0; // Not tested here
-        }
-
-        @Override
-        public int frontHeight(CabinetRequest request, int veneersNumber) {
-            return 0; // Not tested here
-        }
-
-        @Override
-        public int singleFrontWidth(CabinetRequest request, int veneersNumber) {
-            return 0; // Not tested here
-        }
-
-        @Override
-        public int doubleFrontWidth(CabinetRequest request, int veneersNumber) {
-            return 0; // Not tested here
-        }
-
-        @Override
-        public int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity) {
-            return 0; // Not tested here
-        }
-
-        // Expose protected methods for testing
-        int callVeneerAdjustment(int veneersNumber) {
-            return veneerAdjustment(veneersNumber);
-        }
-
-        int callSpaceBetweenSideAndFront() {
-            return spaceBetweenSideAndFront();
-        }
-
-        int callVerticallySpaceBetweenTwoFronts() {
-            return verticallySpaceBetweenTwoFronts();
-        }
-
-        int callSpaceBetweenWreathAndFront() {
-            return spaceBetweenWreathAndFront();
-        }
-
-        int callHorizontallySpaceBetweenTwoFronts() {
-            return horizontallySpaceBetweenTwoFronts();
-        }
-
-        @Override
-        public int frontHeight(int externalHeight, int boardThickness, int veneerQuantity, boolean isHanging,
-                boolean isFrontExtended) {
-            return 0;
-        }
-
-        int callShelfCutoutDepth() {
-            return shelfCutoutDepth();
-        }
-
-        int callFrontShift() {
-            return frontShift();
-        }
-
-        int callVeneerThickness() {
-            return veneerThickness();
-        }
-
-        int callHdfThickness() {
-            return hdfThickness();
-        }
-
-        int callGetDrawerQuantityOrThrow(CabinetRequest request) {
-            return getDrawerQuantityOrThrow(request);
         }
     }
 }

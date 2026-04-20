@@ -22,6 +22,12 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
  */
 public class DrawerXFrontsStrategy implements FrontCalcInterface {
 
+    private static boolean isFrontHeightsDefined(CabinetRequest cabinetRequest) {
+        return cabinetRequest.getDrawerRequest() != null
+                && cabinetRequest.getDrawerRequest().getDrawerFrontDetails() != null
+                && !cabinetRequest.getDrawerRequest().getDrawerFrontDetails().isEmpty();
+    }
+
     @Override
     public List<BoardDto> calcFronts(BoardCalculationContext context) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
@@ -80,12 +86,6 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
                         frontWidth,
                         frontPrice.orElse(null)))
                 .toList();
-    }
-
-    private static boolean isFrontHeightsDefined(CabinetRequest cabinetRequest) {
-        return cabinetRequest.getDrawerRequest() != null
-                && cabinetRequest.getDrawerRequest().getDrawerFrontDetails() != null
-                && !cabinetRequest.getDrawerRequest().getDrawerFrontDetails().isEmpty();
     }
 
     private void validateDefinedDrawerHeights(CabinetRequest cabinetRequest) {

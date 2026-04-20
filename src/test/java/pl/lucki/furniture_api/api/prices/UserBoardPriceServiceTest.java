@@ -287,9 +287,11 @@ class UserBoardPriceServiceTest {
         void throwsOnMissingVariant() {
             when(boardVariantRepository.findById(99L)).thenReturn(Optional.empty());
 
+            UpdateBoardPriceRequest request = UpdateBoardPriceRequest.builder()
+                    .pricePerM2(BigDecimal.ONE).build();
+
             BaseNotFoundException exception = assertThrows(BaseNotFoundException.class,
-                    () -> service.update(99L, UpdateBoardPriceRequest.builder()
-                            .pricePerM2(BigDecimal.ONE).build()));
+                    () -> service.update(99L, request));
 
             assertEquals("ex.board.variant.not.found", exception.getCode());
             assertEquals("Board variant not found: 99", exception.getLogMessage());
@@ -312,8 +314,11 @@ class UserBoardPriceServiceTest {
 
             when(boardVariantRepository.findById(5L)).thenReturn(Optional.of(foreignVariant));
 
-            assertThatThrownBy(() -> service.update(5L, UpdateBoardPriceRequest.builder()
-                    .pricePerM2(BigDecimal.ONE).build()))
+            UpdateBoardPriceRequest request = UpdateBoardPriceRequest.builder()
+                    .pricePerM2(BigDecimal.ONE)
+                    .build();
+
+            assertThatThrownBy(() -> service.update(5L, request))
                     .isInstanceOf(AuthenticationException.class)
                     .extracting("code")
                     .isEqualTo("ex.auth.board.variant.access.denied");

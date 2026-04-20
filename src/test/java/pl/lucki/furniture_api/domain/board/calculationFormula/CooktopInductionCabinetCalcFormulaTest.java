@@ -50,6 +50,14 @@ class CooktopInductionCabinetCalcFormulaTest {
     @DisplayName("backHeightHDF — HDF panel height reduced by 100mm")
     class BackHeightHdfTests {
 
+        static Stream<Arguments> cabinetHeightParameters() {
+            return Stream.of(
+                    Arguments.of(720, 600, 560),
+                    Arguments.of(600, 600, 560),
+                    Arguments.of(900, 800, 560)
+            );
+        }
+
         @ParameterizedTest
         @MethodSource("cabinetHeightParameters")
         @DisplayName("should return standardHDF - 100mm for various cabinet heights")
@@ -58,14 +66,6 @@ class CooktopInductionCabinetCalcFormulaTest {
             int expected =
                     standard.backHeightHDF(request) - CooktopInductionCabinetCalcFormula.VENTILATION_REDUCTION_MM;
             assertEquals(expected, formula.backHeightHDF(request));
-        }
-
-        static Stream<Arguments> cabinetHeightParameters() {
-            return Stream.of(
-                    Arguments.of(720, 600, 560),
-                    Arguments.of(600, 600, 560),
-                    Arguments.of(900, 800, 560)
-            );
         }
 
         @Test

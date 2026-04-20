@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.calculationFormula;
+package pl.lucki.furniture_api.domain.board.calculationFormula; 
 
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -32,9 +32,9 @@ public class InternalCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
     }
 
     /**
-     * Base depth for Internal-type boards (sides and wreaths): external depth minus veneer thickness only.
-     * Internal cabinets are built into a niche — no front thickness or front shift is subtracted.
-     * Shared between {@link #sideDepth} and {@link #wreathDepth}.
+     * Base depth for Internal-type boards (sides and wreaths): external depth minus veneer thickness only. Internal
+     * cabinets are built into a niche — no front thickness or front shift is subtracted. Shared between
+     * {@link #sideDepth} and {@link #wreathDepth}.
      */
     private int boardBaseDepth(CabinetRequest request) {
         return request.getDepth() - veneerThickness();

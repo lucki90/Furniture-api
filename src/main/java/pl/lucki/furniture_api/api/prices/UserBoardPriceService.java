@@ -58,6 +58,29 @@ public class UserBoardPriceService {
     private final CurrentUserProvider currentUserProvider;
 
     /**
+     * Checks if a CSV line is a header (either 7-column or 9-column format).
+     */
+    private static boolean isHeaderLine(String line) {
+        return line.equalsIgnoreCase(CSV_HEADER) || line.equalsIgnoreCase(CSV_HEADER_WITH_TRANSLATIONS);
+    }
+
+    private static String trimOrNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static CsvImportResultResponse.CsvLineError error(int lineNumber, String line, String message) {
+        return CsvImportResultResponse.CsvLineError.builder()
+                .lineNumber(lineNumber)
+                .line(line)
+                .message(message)
+                .build();
+    }
+
+    /**
      * Returns all board variants visible to the current user: own + system/global.
      */
     public List<BoardPriceResponse> listForUser() {
@@ -165,121 +188,125 @@ public class UserBoardPriceService {
     @Transactional
     public CsvImportResultResponse importCsv(MultipartFile file) {
         List<CsvImportResultResponse.CsvLineError> errors = new ArrayList<>();
-        int added = 0;
-        int updated = 0;
+        ImportStats stats = new ImportStats();
 
         try {
             String content = new String(file.getBytes(), StandardCharsets.UTF_8);
             String[] lines = content.split("\r?\n");
-
             for (int i = 0; i < lines.length; i++) {
-                String line = lines[i].trim();
-                if (line.isEmpty() || isHeaderLine(line)) {
-                    continue;
-                }
-
-                int lineNumber = i + 1;
-                try {
-                    String[] parts = line.split(";", -1);
-                    if (parts.length != CSV_COLUMNS && parts.length != CSV_COLUMNS_WITH_TRANSLATIONS) {
-                        errors.add(error(lineNumber, line,
-                                "Oczekiwano " + CSV_COLUMNS + " lub " + CSV_COLUMNS_WITH_TRANSLATIONS
-                                        + " kolumn, znaleziono: " + parts.length));
-                        continue;
-                    }
-
-                    String materialCode = parts[0].trim();
-                    int thicknessMm = Integer.parseInt(parts[1].trim());
-                    String colorCode = parts[2].trim();
-                    String colorName = parts[3].trim().isEmpty() ? null : parts[3].trim();
-                    String colorHex = parts[4].trim().isEmpty() ? null : parts[4].trim();
-                    boolean varnished = Boolean.parseBoolean(parts[5].trim());
-                    BigDecimal price = new BigDecimal(parts[6].trim().replace(",", "."));
-
-                    // Optional translation columns (9-column admin format)
-                    String namePL = parts.length > 7 ? trimOrNull(parts[7]) : null;
-                    String nameEN = parts.length > 8 ? trimOrNull(parts[8]) : null;
-
-                    if (materialCode.isEmpty() || colorCode.isEmpty()) {
-                        errors.add(error(lineNumber, line, "materialCode i colorCode są wymagane"));
-                        continue;
-                    }
-                    if (price.compareTo(BigDecimal.ZERO) <= 0) {
-                        errors.add(error(lineNumber, line, "Cena musi być większa od 0"));
-                        continue;
-                    }
-
-                    MaterialEntity material = materialRepository.findByCode(materialCode).orElse(null);
-                    if (material == null) {
-                        errors.add(error(lineNumber, line, "Nieznany materialCode: " + materialCode));
-                        continue;
-                    }
-
-                    // Upsert translations if provided (admin flow)
-                    String translationKey = upsertTranslationsIfProvided(colorCode, namePL, nameEN);
-
-                    Optional<BoardVariantEntity> existing = boardVariantRepository
-                            .findByMaterialCodeAndParams(materialCode, thicknessMm, colorCode,
-                                    varnished, currentUserProvider.getCurrentUserId());
-
-                    if (existing.isPresent()) {
-                        BoardVariantEntity bv = existing.get();
-                        priceCatalogService.updatePrice(bv.getPriceEntryId(), price);
-                        if (colorName != null) {
-                            bv.setColorName(colorName);
-                        }
-                        if (colorHex != null) {
-                            bv.setColorHex(colorHex);
-                        }
-                        if (translationKey != null) {
-                            bv.setTranslationKey(translationKey);
-                        }
-                        boardVariantRepository.save(bv);
-                        updated++;
-                    } else {
-                        AppUserEntity currentUser = loadCurrentUser();
-                        PriceEntryEntity savedPrice = priceCatalogService.save(
-                                buildPriceEntry(materialCode, thicknessMm, colorCode, price));
-
-                        BoardVariantEntity bv = BoardVariantEntity.builder()
-                                .material(material)
-                                .thicknessMm(thicknessMm)
-                                .colorCode(colorCode)
-                                .colorName(colorName)
-                                .colorHex(colorHex)
-                                .varnished(varnished)
-                                .priceEntryId(savedPrice.getId())
-                                .translationKey(translationKey)
-                                .active(true)
-                                .createdBy(currentUser)
-                                .build();
-                        boardVariantRepository.save(bv);
-                        added++;
-                    }
-
-                } catch (NumberFormatException e) {
-                    errors.add(error(lineNumber, line, "Błąd parsowania liczby: " + e.getMessage()));
-                } catch (Exception e) {
-                    log.warn("CSV import error at line {}|error={}", lineNumber, e.getMessage());
-                    errors.add(error(lineNumber, line, e.getMessage()));
-                }
+                processCsvLine(lines[i], i + 1, errors, stats);
             }
-
         } catch (Exception e) {
             log.error("CSV import failed", e);
             errors.add(error(0, "", "Błąd odczytu pliku: " + e.getMessage()));
         }
 
         log.info("CSV board price import complete|added={}|updated={}|errors={}",
-                added, updated, errors.size());
+                stats.added, stats.updated, errors.size());
         return CsvImportResultResponse.builder()
-                .added(added)
-                .updated(updated)
+                .added(stats.added)
+                .updated(stats.updated)
                 .errors(errors)
                 .build();
     }
 
+    private void processCsvLine(String rawLine, int lineNumber,
+            List<CsvImportResultResponse.CsvLineError> errors, ImportStats stats) {
+        String line = rawLine.trim();
+        if (line.isEmpty() || isHeaderLine(line)) {
+            return;
+        }
+        try {
+            BoardCsvRow row = parseBoardCsvRow(line, lineNumber, errors);
+            if (row == null) {
+                return;
+            }
+            MaterialEntity material = materialRepository.findByCode(row.materialCode()).orElse(null);
+            if (material == null) {
+                errors.add(error(lineNumber, line, "Nieznany materialCode: " + row.materialCode()));
+                return;
+            }
+            String translationKey = upsertTranslationsIfProvided(row.colorCode(), row.namePL(), row.nameEN());
+            upsertBoardVariant(row, material, translationKey, stats);
+        } catch (NumberFormatException e) {
+            errors.add(error(lineNumber, line, "Błąd parsowania liczby: " + e.getMessage()));
+        } catch (Exception e) {
+            log.warn("CSV import error at line {}|error={}", lineNumber, e.getMessage());
+            errors.add(error(lineNumber, line, e.getMessage()));
+        }
+    }
+
+    private BoardCsvRow parseBoardCsvRow(String line, int lineNumber,
+            List<CsvImportResultResponse.CsvLineError> errors) {
+        String[] parts = line.split(";", -1);
+        if (parts.length != CSV_COLUMNS && parts.length != CSV_COLUMNS_WITH_TRANSLATIONS) {
+            errors.add(error(lineNumber, line,
+                    "Oczekiwano " + CSV_COLUMNS + " lub " + CSV_COLUMNS_WITH_TRANSLATIONS
+                            + " kolumn, znaleziono: " + parts.length));
+            return null;
+        }
+        String materialCode = parts[0].trim();
+        int thicknessMm = Integer.parseInt(parts[1].trim());
+        String colorCode = parts[2].trim();
+        String colorName = parts[3].trim().isEmpty() ? null : parts[3].trim();
+        String colorHex = parts[4].trim().isEmpty() ? null : parts[4].trim();
+        boolean varnished = Boolean.parseBoolean(parts[5].trim());
+        BigDecimal price = new BigDecimal(parts[6].trim().replace(",", "."));
+        String namePL = parts.length > 7 ? trimOrNull(parts[7]) : null;
+        String nameEN = parts.length > 8 ? trimOrNull(parts[8]) : null;
+        if (materialCode.isEmpty() || colorCode.isEmpty()) {
+            errors.add(error(lineNumber, line, "materialCode i colorCode są wymagane"));
+            return null;
+        }
+        if (price.compareTo(BigDecimal.ZERO) <= 0) {
+            errors.add(error(lineNumber, line, "Cena musi być większa od 0"));
+            return null;
+        }
+        return new BoardCsvRow(materialCode, thicknessMm, colorCode, colorName, colorHex,
+                varnished, price, namePL, nameEN);
+    }
+
     // ── private helpers ──────────────────────────────────────────────────────
+
+    private void upsertBoardVariant(BoardCsvRow row, MaterialEntity material,
+            String translationKey, ImportStats stats) {
+        Optional<BoardVariantEntity> existing = boardVariantRepository
+                .findByMaterialCodeAndParams(row.materialCode(), row.thicknessMm(), row.colorCode(),
+                        row.varnished(), currentUserProvider.getCurrentUserId());
+        if (existing.isPresent()) {
+            BoardVariantEntity bv = existing.get();
+            priceCatalogService.updatePrice(bv.getPriceEntryId(), row.price());
+            if (row.colorName() != null) {
+                bv.setColorName(row.colorName());
+            }
+            if (row.colorHex() != null) {
+                bv.setColorHex(row.colorHex());
+            }
+            if (translationKey != null) {
+                bv.setTranslationKey(translationKey);
+            }
+            boardVariantRepository.save(bv);
+            stats.updated++;
+        } else {
+            AppUserEntity currentUser = loadCurrentUser();
+            PriceEntryEntity savedPrice = priceCatalogService.save(
+                    buildPriceEntry(row.materialCode(), row.thicknessMm(), row.colorCode(), row.price()));
+            BoardVariantEntity bv = BoardVariantEntity.builder()
+                    .material(material)
+                    .thicknessMm(row.thicknessMm())
+                    .colorCode(row.colorCode())
+                    .colorName(row.colorName())
+                    .colorHex(row.colorHex())
+                    .varnished(row.varnished())
+                    .priceEntryId(savedPrice.getId())
+                    .translationKey(translationKey)
+                    .active(true)
+                    .createdBy(currentUser)
+                    .build();
+            boardVariantRepository.save(bv);
+            stats.added++;
+        }
+    }
 
     private AppUserEntity loadCurrentUser() {
         return appUserRepository.findById(currentUserProvider.getCurrentUserId())
@@ -343,21 +370,6 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Checks if a CSV line is a header (either 7-column or 9-column format).
-     */
-    private static boolean isHeaderLine(String line) {
-        return line.equalsIgnoreCase(CSV_HEADER) || line.equalsIgnoreCase(CSV_HEADER_WITH_TRANSLATIONS);
-    }
-
-    private static String trimOrNull(String value) {
-        if (value == null) {
-            return null;
-        }
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? null : trimmed;
-    }
-
-    /**
      * Upserts translation entries for a color code if namePL or nameEN are provided. Auto-generates translation key as
      * "COLOR.{colorCode}".
      *
@@ -380,11 +392,15 @@ public class UserBoardPriceService {
         return translationKey;
     }
 
-    private static CsvImportResultResponse.CsvLineError error(int lineNumber, String line, String message) {
-        return CsvImportResultResponse.CsvLineError.builder()
-                .lineNumber(lineNumber)
-                .line(line)
-                .message(message)
-                .build();
+    private record BoardCsvRow(String materialCode, int thicknessMm, String colorCode,
+                               String colorName, String colorHex, boolean varnished, BigDecimal price,
+                               String namePL, String nameEN) {
+
+    }
+
+    private static class ImportStats {
+
+        private int added;
+        private int updated;
     }
 }

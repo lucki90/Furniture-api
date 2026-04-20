@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
@@ -27,9 +28,9 @@ import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
  * Kalkuluje narożny segment blatu łączący dwie ściany (kuchnia L-kształtna lub U-kształtna).
  *
  * <p>Narożnik to prostokątny fragment blatu w miejscu styku ściany A (poziomej:
- * MAIN/CORNER_LEFT/CORNER_RIGHT) i ściany B (pionowej: LEFT/RIGHT). Wymiary narożnika:
- * {@code depthA × depthB}, np. 600×600mm. W przypadku MITER_JOINT blat jest przecinany
- * pod kątem 45°, co daje dwa trójkąty trafiające do obu ścian.</p>
+ * MAIN/CORNER_LEFT/CORNER_RIGHT) i ściany B (pionowej: LEFT/RIGHT). Wymiary narożnika: {@code depthA × depthB}, np.
+ * 600×600mm. W przypadku MITER_JOINT blat jest przecinany pod kątem 45°, co daje dwa trójkąty trafiające do obu
+ * ścian.</p>
  *
  * <pre>
  *   depthA × depthB (np. 600×600mm)
@@ -49,15 +50,23 @@ import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 @Service
 public class CornerCountertopCalculationService {
 
-    @Autowired(required = false)
     private PriceCatalogFacade priceCatalogFacade;
+
+    public CornerCountertopCalculationService() {
+        this(null);
+    }
+
+    @Autowired
+    public CornerCountertopCalculationService(@Nullable PriceCatalogFacade priceCatalogFacade) {
+        this.priceCatalogFacade = priceCatalogFacade;
+    }
 
     /**
      * Oblicza narożny segment blatu dla podanego połączenia ścian.
      *
      * <p>Jeśli obie ściany mają wyłączony blat, zwraca odpowiedź z zerowym kosztem
-     * (narożnik nie jest potrzebny). Jeśli przynajmniej jedna ściana ma włączony blat,
-     * oblicza koszt materiału na podstawie wymiarów (depthA × depthB) i ceny katalogowej.</p>
+     * (narożnik nie jest potrzebny). Jeśli przynajmniej jedna ściana ma włączony blat, oblicza koszt materiału na
+     * podstawie wymiarów (depthA × depthB) i ceny katalogowej.</p>
      *
      * @param wallA      wynik kalkulacji ściany A (poziomej: MAIN/CORNER_LEFT/CORNER_RIGHT)
      * @param wallB      wynik kalkulacji ściany B (pionowej: LEFT/RIGHT)
@@ -82,7 +91,8 @@ public class CornerCountertopCalculationService {
 
         // Narożnik wymaga blatu na OBIE ściany — jeśli choć jedna ma wyłączony blat, pomijamy narożnik.
         if (!aEnabled || !bEnabled) {
-            log.debug("Corner countertop skipped: at least one wall has countertop disabled (wallA={} enabled={}, wallB={} enabled={})",
+            log.debug(
+                    "Corner countertop skipped: at least one wall has countertop disabled (wallA={} enabled={}, wallB={} enabled={})",
                     wallAIndex, aEnabled, wallBIndex, bEnabled);
             return disabledResponse(wallAIndex, wallBIndex, jointType);
         }
@@ -155,8 +165,7 @@ public class CornerCountertopCalculationService {
     }
 
     /**
-     * Zwraca głębokość blatu danej ściany. Gdy blat jest wyłączony lub brak danych,
-     * stosuje domyślną głębokość 600mm.
+     * Zwraca głębokość blatu danej ściany. Gdy blat jest wyłączony lub brak danych, stosuje domyślną głębokość 600mm.
      */
     private int resolveDepth(CountertopResponse countertop) {
         if (countertop != null && countertop.isEnabled() && countertop.getDepthMm() > 0) {
@@ -202,8 +211,8 @@ public class CornerCountertopCalculationService {
     }
 
     /**
-     * Tworzy komponent śrub łączeniowych dla złącza miter. W obecnym modelu śruby
-     * nie mają osobnej ceny w katalogu — ilość jest wykazana w BOM, koszt = 0.
+     * Tworzy komponent śrub łączeniowych dla złącza miter. W obecnym modelu śruby nie mają osobnej ceny w katalogu —
+     * ilość jest wykazana w BOM, koszt = 0.
      */
     private List<ComponentDto> buildJoinBolts() {
         StandardComponentDto joinBolts = StandardComponentDto.builder()

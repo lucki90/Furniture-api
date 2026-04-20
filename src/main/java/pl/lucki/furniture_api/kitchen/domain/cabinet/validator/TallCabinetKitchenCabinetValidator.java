@@ -68,6 +68,27 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
     private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
 
+    private static void validateDepth(CabinetRequest request, List<String> errors) {
+        int depth = request.getDepth();
+        if (depth < DEPTH_MIN || depth > DEPTH_MAX) {
+            errors.add(String.format(MSG_DEPTH, DEPTH_MIN, DEPTH_MAX, depth));
+        }
+    }
+
+    private static void validateWidth(CabinetRequest request, List<String> errors) {
+        int width = request.getWidth();
+        if (width < WIDTH_MIN || width > WIDTH_MAX) {
+            errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
+        }
+    }
+
+    private static void validateHeight(CabinetRequest request, List<String> errors) {
+        int height = request.getHeight();
+        if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
+            errors.add(String.format(MSG_HEIGHT, HEIGHT_MIN, HEIGHT_MAX, height));
+        }
+    }
+
     @Override
     public void validate(CabinetRequest request, List<String> errors) {
         if (request == null) {
@@ -130,8 +151,9 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
             case DRAWER -> validateDrawerSegment(segment, segmentNumber, errors);
             case DOOR -> validateDoorSegment(segment, segmentNumber, errors);
             case OPEN_SHELF -> validateOpenShelfSegment(segment, segmentNumber, errors);
-            case OVEN, MICROWAVE -> validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
-                    errors);
+            case OVEN, MICROWAVE ->
+                    validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
+                            errors);
             case FRIDGE_BUILT_IN -> validateFridgeBuiltInSegment(segment, segmentNumber, errors);
         }
     }
@@ -229,27 +251,6 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
             } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
                 errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
             }
-        }
-    }
-
-    private static void validateDepth(CabinetRequest request, List<String> errors) {
-        int depth = request.getDepth();
-        if (depth < DEPTH_MIN || depth > DEPTH_MAX) {
-            errors.add(String.format(MSG_DEPTH, DEPTH_MIN, DEPTH_MAX, depth));
-        }
-    }
-
-    private static void validateWidth(CabinetRequest request, List<String> errors) {
-        int width = request.getWidth();
-        if (width < WIDTH_MIN || width > WIDTH_MAX) {
-            errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
-        }
-    }
-
-    private static void validateHeight(CabinetRequest request, List<String> errors) {
-        int height = request.getHeight();
-        if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
-            errors.add(String.format(MSG_HEIGHT, HEIGHT_MIN, HEIGHT_MAX, height));
         }
     }
 }

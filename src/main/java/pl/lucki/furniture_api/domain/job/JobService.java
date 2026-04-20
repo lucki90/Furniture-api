@@ -19,7 +19,6 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFor
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
-import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingSettings;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.edgebanding.EdgeBandingDto;
@@ -173,12 +172,12 @@ public class JobService {
         List<JobDto> jobs = new ArrayList<>();
 
         long totalVeneerLengthMm = boardSet.stream()
-                .mapToLong(b -> (long) b.getQuantity() * ((long) b.getVeneerX() * b.getSideX()
+                .mapToLong(b -> b.getQuantity() * ((long) b.getVeneerX() * b.getSideX()
                         + (long) b.getVeneerY() * b.getSideY()))
                 .sum();
 
         if (totalVeneerLengthMm > 0) {
-            double lengthMeters = Math.ceil((double) totalVeneerLengthMm / 1000.0);
+            double lengthMeters = Math.ceil(totalVeneerLengthMm / 1000.0);
             String jobCode = JobCategoryEnum.EDGE_BANDING.name();
             String variantCode = EdgeBandingTypeEnum.EDGE_BANDING.name();
             jobs.add(
@@ -284,10 +283,12 @@ public class JobService {
         }
     }
 
-    private PriceEntryDto resolvePriceEntry(PriceCatalogFacade priceCatalogFacade, Map<JobPriceKey, PriceEntryDto> cache,
+    private PriceEntryDto resolvePriceEntry(PriceCatalogFacade priceCatalogFacade,
+            Map<JobPriceKey, PriceEntryDto> cache,
             JobPriceKey priceKey, JobDto jobDto) {
         try {
-            return cache.computeIfAbsent(priceKey, key -> priceCatalogFacade.getPrice(key).orElse(PriceEntryDto.empty()));
+            return cache.computeIfAbsent(priceKey,
+                    key -> priceCatalogFacade.getPrice(key).orElse(PriceEntryDto.empty()));
         } catch (RuntimeException e) {
             throw new JobServiceException(
                     "ex.job.price.lookup.failed",

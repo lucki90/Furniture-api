@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.calculationFormula;
+package pl.lucki.furniture_api.domain.board.calculationFormula; 
 
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 

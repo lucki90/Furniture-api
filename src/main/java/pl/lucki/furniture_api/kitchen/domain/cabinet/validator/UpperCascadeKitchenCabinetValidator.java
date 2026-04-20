@@ -39,34 +39,6 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
     private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
 
-    @Override
-    public void validate(CabinetRequest request, List<String> errors) {
-        if (request == null) {
-            errors.add(REQ_NULL);
-            throw new KitchenServiceValidationException(errors);
-        }
-
-        validateHeight(request, errors);
-        validateWidth(request, errors);
-        validateDepth(request, errors);
-        validateShelfs(request, errors);
-        validateVarnishedFront(request, errors);
-
-        if (!errors.isEmpty()) {
-            throw new KitchenServiceValidationException(errors);
-        }
-    }
-
-    private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
-        if (request.isVarnishedFront()) {
-            if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
-                errors.add(MSG_FRONT_MATERIAL_NULL);
-            } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
-                errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
-            }
-        }
-    }
-
     private static void validateShelfs(CabinetRequest request, List<String> errors) {
         int shelfQuantity = request.getShelfQuantity();
         if (shelfQuantity < SHELF_Q_MIN || shelfQuantity > SHELF_Q_MAX) {
@@ -92,6 +64,34 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
         int height = request.getHeight();
         if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
             errors.add(String.format(MSG_HEIGHT, HEIGHT_MIN, HEIGHT_MAX, height));
+        }
+    }
+
+    @Override
+    public void validate(CabinetRequest request, List<String> errors) {
+        if (request == null) {
+            errors.add(REQ_NULL);
+            throw new KitchenServiceValidationException(errors);
+        }
+
+        validateHeight(request, errors);
+        validateWidth(request, errors);
+        validateDepth(request, errors);
+        validateShelfs(request, errors);
+        validateVarnishedFront(request, errors);
+
+        if (!errors.isEmpty()) {
+            throw new KitchenServiceValidationException(errors);
+        }
+    }
+
+    private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
+        if (request.isVarnishedFront()) {
+            if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
+                errors.add(MSG_FRONT_MATERIAL_NULL);
+            } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
+                errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
+            }
         }
     }
 }

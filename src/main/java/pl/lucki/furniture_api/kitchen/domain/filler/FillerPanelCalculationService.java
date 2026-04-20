@@ -7,17 +7,18 @@ import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.api.dto.request.FillerPanelRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
+import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -30,8 +31,16 @@ public class FillerPanelCalculationService {
     public static final int MIN_WIDTH_MM = 20;
     public static final int MAX_WIDTH_MM = 300;
 
-    @Autowired(required = false)
     private PriceCatalogFacade priceCatalogFacade;
+
+    public FillerPanelCalculationService() {
+        this(null);
+    }
+
+    @Autowired
+    public FillerPanelCalculationService(@Nullable PriceCatalogFacade priceCatalogFacade) {
+        this.priceCatalogFacade = priceCatalogFacade;
+    }
 
     public FillerPanelResponse calculateFillerPanel(FillerPanelRequest request) {
         validateRequest(request);

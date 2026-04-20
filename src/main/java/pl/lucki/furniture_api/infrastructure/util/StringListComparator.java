@@ -8,11 +8,6 @@ public class StringListComparator implements Comparator<List<String>> {
     private static final Comparator<String> STRING_COMPARATOR =
             Comparator.nullsFirst(Comparator.naturalOrder());
 
-    @Override
-    public int compare(List<String> a, List<String> b) {
-        return compareStringList(a, b);
-    }
-
     public static int compareStringList(List<String> strings1, List<String> strings2) {
         if (strings1 == null && strings2 == null) {
             return 0;
@@ -32,5 +27,10 @@ public class StringListComparator implements Comparator<List<String>> {
             }
         }
         return Integer.compare(strings1.size(), strings2.size());
+    }
+
+    @Override
+    public int compare(List<String> a, List<String> b) {
+        return compareStringList(a, b);
     }
 }

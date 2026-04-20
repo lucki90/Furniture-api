@@ -47,6 +47,10 @@ class BaseFridgeKitchenCabinetValidatorTest {
                 .build();
     }
 
+    private ArrayList<String> emptyErrors() {
+        return new ArrayList<>();
+    }
+
     @Nested
     @DisplayName("Null request validation")
     class NullRequestTests {
@@ -54,7 +58,8 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @Test
         @DisplayName("Should throw KitchenServiceValidationException when request is null")
         void shouldThrowWhenRequestIsNull() {
-            assertThatThrownBy(() -> validator.validate(null, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(null, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -67,7 +72,9 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @ValueSource(ints = {450, 600, 700, 800, 900})
         @DisplayName("Should pass for valid widths (450-900mm)")
         void shouldPassForValidWidths(int width) {
-            assertThatCode(() -> validator.validate(buildRequest(width, 2000, 560), new ArrayList<>()))
+            CabinetRequest request = buildRequest(width, 2000, 560);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -75,7 +82,9 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @ValueSource(ints = {449, 901})
         @DisplayName("Should fail for out-of-range widths")
         void shouldFailForOutOfRangeWidths(int width) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(width, 2000, 560), new ArrayList<>()))
+            CabinetRequest request = buildRequest(width, 2000, 560);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -88,7 +97,9 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @ValueSource(ints = {1600, 1800, 2000, 2200, 2600})
         @DisplayName("Should pass for valid heights (1600-2600mm)")
         void shouldPassForValidHeights(int height) {
-            assertThatCode(() -> validator.validate(buildRequest(600, height, 560), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, height, 560);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -96,7 +107,9 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @ValueSource(ints = {1599, 2601})
         @DisplayName("Should fail for out-of-range heights")
         void shouldFailForOutOfRangeHeights(int height) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(600, height, 560), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, height, 560);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -109,7 +122,9 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @ValueSource(ints = {450, 560, 600, 650, 700})
         @DisplayName("Should pass for valid depths (450-700mm)")
         void shouldPassForValidDepths(int depth) {
-            assertThatCode(() -> validator.validate(buildRequest(600, 2000, depth), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, 2000, depth);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -117,7 +132,9 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @ValueSource(ints = {449, 701})
         @DisplayName("Should fail for out-of-range depths")
         void shouldFailForOutOfRangeDepths(int depth) {
-            assertThatThrownBy(() -> validator.validate(buildRequest(600, 2000, depth), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, 2000, depth);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
@@ -130,7 +147,9 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @DisplayName("Should pass for ONE_DOOR without lower front validation")
         void shouldPassForOneDoorWithoutLowerFront() {
             // ONE_DOOR: lowerFrontHeightMm is irrelevant — should not be validated
-            assertThatCode(() -> validator.validate(buildRequest(600, 2000, 560), new ArrayList<>()))
+            CabinetRequest request = buildRequest(600, 2000, 560);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -143,7 +162,8 @@ class BaseFridgeKitchenCabinetValidatorTest {
                     .lowerFrontHeightMm(0) // irrelevant for ONE_DOOR
                     .materialRequest(MaterialRequest.builder().build())
                     .build();
-            assertThatCode(() -> validator.validate(request, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
     }
@@ -156,8 +176,9 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @ValueSource(ints = {500, 600, 713, 800, 900})
         @DisplayName("Should pass for valid lower front heights (500-900mm) with TWO_DOORS")
         void shouldPassForValidLowerFrontHeights(int lowerFrontH) {
-            assertThatCode(() -> validator.validate(
-                    buildTwoDoorsRequest(600, 2200, 560, lowerFrontH), new ArrayList<>()))
+            CabinetRequest request = buildTwoDoorsRequest(600, 2200, 560, lowerFrontH);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -165,24 +186,27 @@ class BaseFridgeKitchenCabinetValidatorTest {
         @ValueSource(ints = {499, 901})
         @DisplayName("Should fail for out-of-range lower front heights with TWO_DOORS")
         void shouldFailForOutOfRangeLowerFrontHeights(int lowerFrontH) {
-            assertThatThrownBy(() -> validator.validate(
-                    buildTwoDoorsRequest(600, 2200, 560, lowerFrontH), new ArrayList<>()))
+            CabinetRequest request = buildTwoDoorsRequest(600, 2200, 560, lowerFrontH);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
         @DisplayName("Should pass for typical two-door fridge setup (height=2000, lowerFront=713)")
         void shouldPassForTypicalTwoDoorsFridge() {
-            assertThatCode(() -> validator.validate(
-                    buildTwoDoorsRequest(600, 2000, 560, 713), new ArrayList<>()))
+            CabinetRequest request = buildTwoDoorsRequest(600, 2000, 560, 713);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
         @Test
         @DisplayName("Should pass for tall fridge with max lower front (height=2600, lowerFront=900)")
         void shouldPassForTallFridgeMaxLowerFront() {
-            assertThatCode(() -> validator.validate(
-                    buildTwoDoorsRequest(600, 2600, 560, 900), new ArrayList<>()))
+            CabinetRequest request = buildTwoDoorsRequest(600, 2600, 560, 900);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
 
@@ -196,7 +220,8 @@ class BaseFridgeKitchenCabinetValidatorTest {
                     .lowerFrontHeightMm(0)
                     .materialRequest(MaterialRequest.builder().build())
                     .build();
-            assertThatCode(() -> validator.validate(request, new ArrayList<>()))
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
         }
     }

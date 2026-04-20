@@ -61,8 +61,8 @@ public class MultiWallCalculateResponse {
     private BigDecimal totalWasteCost;
 
     /**
-     * Globalne pozycje odpadu z cięcia płyt dla całego projektu. Nie są duplikowane na poziomie pojedynczych szafek
-     * ani ścian.
+     * Globalne pozycje odpadu z cięcia płyt dla całego projektu. Nie są duplikowane na poziomie pojedynczych szafek ani
+     * ścian.
      */
     private Set<ComponentDto> globalWasteComponents;
 
@@ -96,8 +96,8 @@ public class MultiWallCalculateResponse {
     // ============ Corner countertops (Faza 13.1) ============
 
     /**
-     * Narożne segmenty blatu łączące dwie ściany (kuchnie L-kształtne).
-     * Null lub pusta lista = brak połączeń między ścianami.
+     * Narożne segmenty blatu łączące dwie ściany (kuchnie L-kształtne). Null lub pusta lista = brak połączeń między
+     * ścianami.
      *
      * <p>TODO 13.1: Wypełniane przez CornerCountertopCalculationService po obliczeniu wszystkich ścian.
      * Aktualnie (13.0) zawsze null — pole dodane jako placeholder dla przyszłej implementacji.</p>

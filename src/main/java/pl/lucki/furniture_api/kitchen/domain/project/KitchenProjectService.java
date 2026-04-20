@@ -8,6 +8,9 @@ import java.util.Set;
 import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
@@ -20,9 +23,6 @@ import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import org.springframework.stereotype.Service;
-import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.FillerPanelRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
@@ -31,7 +31,9 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
@@ -42,17 +44,15 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
-import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
-import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
-import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 
 /**
  * Serwis do kalkulacji calego projektu kuchni. Orchestruje walidacje placementu, kalkulacje poszczegolnych szafek,
@@ -109,9 +109,8 @@ public class KitchenProjectService {
     }
 
     /**
-     * W pojedynczej kalkulacji szafki koszty odpadu i ciecia pochodza z lokalnego wyniku kitchenService.
-     * Dla kalkulacji wielosciennej sa one pozniej usuwane z poziomu szafki i agregowane globalnie
-     * dla calego projektu.
+     * W pojedynczej kalkulacji szafki koszty odpadu i ciecia pochodza z lokalnego wyniku kitchenService. Dla kalkulacji
+     * wielosciennej sa one pozniej usuwane z poziomu szafki i agregowane globalnie dla calego projektu.
      */
     private CabinetSummary calculateSingleCabinet(
             ProjectCabinetRequest cabinetRequest,
@@ -268,7 +267,8 @@ public class KitchenProjectService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         totalProjectCost = totalProjectCost.add(totalCornerCountertopCost);
 
-        log.info("Multi-wall calculation completed: {} walls, {} cabinets, {} corner countertops, total cost: {}, all fit: {}",
+        log.info(
+                "Multi-wall calculation completed: {} walls, {} cabinets, {} corner countertops, total cost: {}, all fit: {}",
                 wallSummaries.size(), totalCabinetCount, cornerCountertops.size(), totalProjectCost, allFit);
 
         return MultiWallCalculateResponse.builder()
@@ -290,7 +290,8 @@ public class KitchenProjectService {
                 .build();
     }
 
-    private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest, boolean projectLevelCuttingAggregation) {
+    private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest,
+            boolean projectLevelCuttingAggregation) {
         log.debug("Calculating wall {} with {} cabinets",
                 wallRequest.getWallType(),
                 wallRequest.getCabinets() != null ? wallRequest.getCabinets().size() : 0);
@@ -366,7 +367,8 @@ public class KitchenProjectService {
             PlinthRequest plinthRequest,
             List<FillerPanelRequest> fillerPanels) {
 
-        CountertopResponse countertopResponse = countertopService.calculateCountertop(cabinets, countertopRequest, wallWidthMm);
+        CountertopResponse countertopResponse = countertopService.calculateCountertop(cabinets, countertopRequest,
+                wallWidthMm);
         PlinthResponse plinthResponse = plinthService.calculatePlinth(cabinets, plinthRequest);
         List<FillerPanelResponse> fillerPanelResponses = fillerPanelService.calculateFillerPanels(fillerPanels);
 
@@ -376,7 +378,8 @@ public class KitchenProjectService {
         int upperFillerHeightMm = settings.getDefaultUpperFillerHeightMm() != null
                 ? settings.getDefaultUpperFillerHeightMm()
                 : 0;
-        UpperFillerResponse upperFillerResponse = upperFillerService.calculateUpperFiller(cabinets, upperFillerHeightMm);
+        UpperFillerResponse upperFillerResponse = upperFillerService.calculateUpperFiller(cabinets,
+                upperFillerHeightMm);
 
         int usedWidthBottom = 0;
         int usedWidthTop = 0;
@@ -399,7 +402,8 @@ public class KitchenProjectService {
             cabinetsCost = cabinetsCost.add(nullSafe(cabinet.getTotalCost()));
         }
 
-        BigDecimal countertopCost = countertopResponse.isEnabled() ? nullSafe(countertopResponse.getTotalCost()) : BigDecimal.ZERO;
+        BigDecimal countertopCost =
+                countertopResponse.isEnabled() ? nullSafe(countertopResponse.getTotalCost()) : BigDecimal.ZERO;
         BigDecimal plinthCost = plinthResponse.isEnabled() ? nullSafe(plinthResponse.getTotalCost()) : BigDecimal.ZERO;
         BigDecimal fillerPanelsCost = fillerPanelResponses.stream()
                 .map(FillerPanelResponse::getTotalCost)
@@ -464,7 +468,8 @@ public class KitchenProjectService {
             return new ProjectCuttingAggregation(new TreeSet<>(), new TreeSet<>());
         }
 
-        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(mergedBoards, buildCuttingSettings());
+        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(mergedBoards,
+                buildCuttingSettings());
         Set<JobDto> cuttingJobs = new TreeSet<>(cuttingResult.cuttingJobs());
         jobService.assignPriceInfoToJobs(cuttingJobs, priceCatalogFacade);
 
@@ -497,8 +502,8 @@ public class KitchenProjectService {
     }
 
     /**
-     * Oblicza narożne segmenty blatu dla wszystkich połączeń ścian. Wywoływane po zakończeniu
-     * kalkulacji wszystkich ścian, gdy dostępne są już wyniki blatów per ściana.
+     * Oblicza narożne segmenty blatu dla wszystkich połączeń ścian. Wywoływane po zakończeniu kalkulacji wszystkich
+     * ścian, gdy dostępne są już wyniki blatów per ściana.
      *
      * <p>Jeśli lista połączeń jest null lub pusta, zwraca pustą listę (brak narożników).</p>
      */
@@ -527,5 +532,6 @@ public class KitchenProjectService {
     }
 
     private record ProjectCuttingAggregation(Set<ComponentDto> wasteComponents, Set<JobDto> cuttingJobs) {
+
     }
 }

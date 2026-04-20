@@ -34,7 +34,9 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 @Slf4j
 public class KitchenProjectManagementService {
 
-    private static final String PROJECT_NOT_FOUND_MSG = "Project not found: ";
+    private static final String EX_PROJECT_NOT_FOUND = "ex.project.not.found";
+    private static final String PROJECT_ACCESS_DENIED_PREFIX = "Project not found or access denied: projectId=";
+    private static final String OWNER_ID_SEPARATOR = ", ownerId=";
     private final KitchenProjectRepository projectRepository;
     private final AppUserRepository userRepository;
     private final KitchenProjectService calculationService;
@@ -75,7 +77,7 @@ public class KitchenProjectManagementService {
         BigDecimal totalJobsCost = BigDecimal.ZERO;
 
         for (ProjectWallRequest wallRequest : request.getWalls()) {
-            KitchenWallEntity wall = createWallWithCabinets(wallRequest, project);
+            KitchenWallEntity wall = createWallWithCabinets(wallRequest);
             project.addWall(wall);
 
             // Sum costs from all cabinets on this wall
@@ -120,8 +122,8 @@ public class KitchenProjectManagementService {
         log.debug("Fetching project {} for user {}", projectId, ownerId);
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(projectId, ownerId)
                 .orElseThrow(() -> new KitchenLayoutException(
-                        "ex.project.not.found",
-                        "Project not found or access denied: projectId=" + projectId + ", ownerId=" + ownerId));
+                        EX_PROJECT_NOT_FOUND,
+                        PROJECT_ACCESS_DENIED_PREFIX + projectId + OWNER_ID_SEPARATOR + ownerId));
         return mapToDetailResponse(project);
     }
 
@@ -133,10 +135,11 @@ public class KitchenProjectManagementService {
             Long ownerId) {
         log.info("Updating kitchen project {} for user {}", projectId, ownerId);
 
-        KitchenProjectEntity project = projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(projectId, ownerId)
+        KitchenProjectEntity project = projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(projectId,
+                        ownerId)
                 .orElseThrow(() -> new KitchenLayoutException(
-                        "ex.project.not.found",
-                        "Project not found or access denied: projectId=" + projectId + ", ownerId=" + ownerId));
+                        EX_PROJECT_NOT_FOUND,
+                        PROJECT_ACCESS_DENIED_PREFIX + projectId + OWNER_ID_SEPARATOR + ownerId));
 
         // Validate all walls
         validateAllWalls(request.getWalls());
@@ -172,7 +175,7 @@ public class KitchenProjectManagementService {
         BigDecimal totalJobsCost = BigDecimal.ZERO;
 
         for (ProjectWallRequest wallRequest : request.getWalls()) {
-            KitchenWallEntity wall = createWallWithCabinets(wallRequest, project);
+            KitchenWallEntity wall = createWallWithCabinets(wallRequest);
             project.addWall(wall);
 
             for (KitchenCabinetPlacementEntity cabinet : wall.getCabinetPlacements()) {
@@ -203,8 +206,8 @@ public class KitchenProjectManagementService {
 
         KitchenProjectEntity project = projectRepository.findByIdAndOwnerIdAndIsActiveTrue(projectId, ownerId)
                 .orElseThrow(() -> new KitchenLayoutException(
-                        "ex.project.not.found",
-                        "Project not found or access denied: projectId=" + projectId + ", ownerId=" + ownerId));
+                        EX_PROJECT_NOT_FOUND,
+                        PROJECT_ACCESS_DENIED_PREFIX + projectId + OWNER_ID_SEPARATOR + ownerId));
 
         project.setIsActive(false);
         project.setStatus(ProjectStatusEnum.CANCELLED);
@@ -220,10 +223,11 @@ public class KitchenProjectManagementService {
     public KitchenProjectDetailResponse changeProjectStatus(Long projectId, ProjectStatusEnum newStatus, Long ownerId) {
         log.info("Changing status of project {} to {} for user {}", projectId, newStatus, ownerId);
 
-        KitchenProjectEntity project = projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(projectId, ownerId)
+        KitchenProjectEntity project = projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(projectId,
+                        ownerId)
                 .orElseThrow(() -> new KitchenLayoutException(
-                        "ex.project.not.found",
-                        "Project not found or access denied: projectId=" + projectId + ", ownerId=" + ownerId));
+                        EX_PROJECT_NOT_FOUND,
+                        PROJECT_ACCESS_DENIED_PREFIX + projectId + OWNER_ID_SEPARATOR + ownerId));
 
         // Delegate to domain method (validates transition + sets timestamp)
         project.changeStatus(newStatus);
@@ -250,7 +254,7 @@ public class KitchenProjectManagementService {
         }
     }
 
-    private KitchenWallEntity createWallWithCabinets(ProjectWallRequest wallRequest, KitchenProjectEntity project) {
+    private KitchenWallEntity createWallWithCabinets(ProjectWallRequest wallRequest) {
         KitchenWallEntity wall = KitchenWallEntity.builder()
                 .wallType(wallRequest.getWallType())
                 .widthMm(wallRequest.getWidthMm())
@@ -414,99 +418,142 @@ public class KitchenProjectManagementService {
                 .totalCost(entity.getTotalCost())
                 .displayOrder(entity.getDisplayOrder());
 
-        if (entity.getConfigurationJson() != null) {
-            try {
-                ProjectCabinetRequest config = objectMapper.readValue(
-                        entity.getConfigurationJson(), ProjectCabinetRequest.class);
-
-                builder.cabinetId(config.getCabinetId());
-                builder.shelfQuantity(config.getShelfQuantity());
-                builder.bottomWreathOnFloor(config.isBottomWreathOnFloor());
-                builder.varnishedFront(config.isVarnishedFront());
-                builder.liftUp(config.isLiftUp());
-                builder.frontExtended(config.isFrontExtended());
-                builder.distanceFromWallMm(config.getDistanceFromWallMm());
-                builder.leftEnclosure(config.getLeftEnclosure());
-                builder.rightEnclosure(config.getRightEnclosure());
-
-                // Drawer configuration
-                if (config.getDrawerRequest() != null) {
-                    builder.drawerQuantity(config.getDrawerRequest().getDrawerQuantity());
-                    builder.drawerModel(config.getDrawerRequest().getDrawerModel() != null
-                            ? config.getDrawerRequest().getDrawerModel().name() : null);
-                }
-
-                // Corner cabinet configuration
-                if (config.getCornerRequest() != null) {
-                    var corner = config.getCornerRequest();
-                    builder.cornerWidthA(corner.getWidthA());
-                    builder.cornerWidthB(corner.getWidthB());
-                    builder.cornerMechanism(corner.getMechanism() != null ? corner.getMechanism().name() : null);
-                    builder.cornerShelfQuantity(corner.getShelfQuantity());
-                    builder.isUpperCorner(corner.isUpperCabinet());
-                    builder.cornerOpeningType(corner.getCornerOpeningType() != null
-                            ? corner.getCornerOpeningType().name() : null);
-                    builder.cornerFrontUchylnyWidthMm(corner.getFrontUchylnyWidthMm());
-                    builder.magicCornerFrontOnHinges(corner.isMagicCornerFrontOnHinges());
-                }
-
-                // Tall cabinet segments
-                if (config.getSegments() != null && !config.getSegments().isEmpty()) {
-                    builder.segments(config.getSegments());
-                }
-
-                // Cascade segments
-                if (config.getCascadeSegments() != null && !config.getCascadeSegments().isEmpty()) {
-                    builder.cascadeSegments(config.getCascadeSegments());
-                }
-
-                // Sink (BASE_SINK)
-                if (config.getSinkFrontType() != null) {
-                    builder.sinkFrontType(config.getSinkFrontType().name());
-                }
-                builder.sinkApronEnabled(config.isSinkApronEnabled());
-                builder.sinkApronHeightMm(config.getSinkApronHeightMm());
-
-                // Cooktop (BASE_COOKTOP)
-                if (config.getCooktopType() != null) {
-                    builder.cooktopType(config.getCooktopType().name());
-                }
-                if (config.getCooktopFrontType() != null) {
-                    builder.cooktopFrontType(config.getCooktopFrontType().name());
-                }
-
-                // Hood (UPPER_HOOD)
-                if (config.getHoodFrontType() != null) {
-                    builder.hoodFrontType(config.getHoodFrontType().name());
-                }
-                builder.hoodScreenEnabled(config.isHoodScreenEnabled());
-                builder.hoodScreenHeightMm(config.getHoodScreenHeightMm());
-
-                // Oven (BASE_OVEN)
-                if (config.getOvenHeightType() != null) {
-                    builder.ovenHeightType(config.getOvenHeightType().name());
-                }
-                if (config.getOvenLowerSectionType() != null) {
-                    builder.ovenLowerSectionType(config.getOvenLowerSectionType().name());
-                }
-                builder.ovenApronEnabled(config.isOvenApronEnabled());
-                builder.ovenApronHeightMm(config.getOvenApronHeightMm());
-
-                // Fridge (BASE_FRIDGE / BASE_FRIDGE_FREESTANDING)
-                if (config.getFridgeSectionType() != null) {
-                    builder.fridgeSectionType(config.getFridgeSectionType().name());
-                }
-                builder.lowerFrontHeightMm(config.getLowerFrontHeightMm());
-                if (config.getFridgeFreestandingType() != null) {
-                    builder.fridgeFreestandingType(config.getFridgeFreestandingType().name());
-                }
-
-            } catch (JsonProcessingException e) {
-                log.warn("Failed to deserialize cabinet config for entity {}", entity.getId(), e);
-            }
-        }
+        applySerializedConfiguration(builder, entity);
 
         return builder.build();
+    }
+
+    private void applySerializedConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            KitchenCabinetPlacementEntity entity) {
+        if (entity.getConfigurationJson() == null) {
+            return;
+        }
+        try {
+            ProjectCabinetRequest config = objectMapper.readValue(entity.getConfigurationJson(),
+                    ProjectCabinetRequest.class);
+            applyCommonConfiguration(builder, config);
+            applyDrawerConfiguration(builder, config);
+            applyCornerConfiguration(builder, config);
+            applySegmentsConfiguration(builder, config);
+            applySinkConfiguration(builder, config);
+            applyCooktopConfiguration(builder, config);
+            applyHoodConfiguration(builder, config);
+            applyOvenConfiguration(builder, config);
+            applyFridgeConfiguration(builder, config);
+        } catch (JsonProcessingException e) {
+            log.warn("Failed to deserialize cabinet config for entity {}", entity.getId(), e);
+        }
+    }
+
+    private void applyCommonConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        builder.cabinetId(config.getCabinetId());
+        builder.shelfQuantity(config.getShelfQuantity());
+        builder.bottomWreathOnFloor(config.isBottomWreathOnFloor());
+        builder.varnishedFront(config.isVarnishedFront());
+        builder.liftUp(config.isLiftUp());
+        builder.frontExtended(config.isFrontExtended());
+        builder.distanceFromWallMm(config.getDistanceFromWallMm());
+        builder.leftEnclosure(config.getLeftEnclosure());
+        builder.rightEnclosure(config.getRightEnclosure());
+    }
+
+    private void applyDrawerConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getDrawerRequest() == null) {
+            return;
+        }
+        builder.drawerQuantity(config.getDrawerRequest().getDrawerQuantity());
+        builder.drawerModel(config.getDrawerRequest().getDrawerModel() != null
+                ? config.getDrawerRequest().getDrawerModel().name()
+                : null);
+    }
+
+    private void applyCornerConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getCornerRequest() == null) {
+            return;
+        }
+        var corner = config.getCornerRequest();
+        builder.cornerWidthA(corner.getWidthA());
+        builder.cornerWidthB(corner.getWidthB());
+        builder.cornerMechanism(corner.getMechanism() != null ? corner.getMechanism().name() : null);
+        builder.cornerShelfQuantity(corner.getShelfQuantity());
+        builder.isUpperCorner(corner.isUpperCabinet());
+        builder.cornerOpeningType(corner.getCornerOpeningType() != null ? corner.getCornerOpeningType().name() : null);
+        builder.cornerFrontUchylnyWidthMm(corner.getFrontUchylnyWidthMm());
+        builder.magicCornerFrontOnHinges(corner.isMagicCornerFrontOnHinges());
+    }
+
+    private void applySegmentsConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getSegments() != null && !config.getSegments().isEmpty()) {
+            builder.segments(config.getSegments());
+        }
+        if (config.getCascadeSegments() != null && !config.getCascadeSegments().isEmpty()) {
+            builder.cascadeSegments(config.getCascadeSegments());
+        }
+    }
+
+    private void applySinkConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getSinkFrontType() != null) {
+            builder.sinkFrontType(config.getSinkFrontType().name());
+        }
+        builder.sinkApronEnabled(config.isSinkApronEnabled());
+        builder.sinkApronHeightMm(config.getSinkApronHeightMm());
+    }
+
+    private void applyCooktopConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getCooktopType() != null) {
+            builder.cooktopType(config.getCooktopType().name());
+        }
+        if (config.getCooktopFrontType() != null) {
+            builder.cooktopFrontType(config.getCooktopFrontType().name());
+        }
+    }
+
+    private void applyHoodConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getHoodFrontType() != null) {
+            builder.hoodFrontType(config.getHoodFrontType().name());
+        }
+        builder.hoodScreenEnabled(config.isHoodScreenEnabled());
+        builder.hoodScreenHeightMm(config.getHoodScreenHeightMm());
+    }
+
+    private void applyOvenConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getOvenHeightType() != null) {
+            builder.ovenHeightType(config.getOvenHeightType().name());
+        }
+        if (config.getOvenLowerSectionType() != null) {
+            builder.ovenLowerSectionType(config.getOvenLowerSectionType().name());
+        }
+        builder.ovenApronEnabled(config.isOvenApronEnabled());
+        builder.ovenApronHeightMm(config.getOvenApronHeightMm());
+    }
+
+    private void applyFridgeConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getFridgeSectionType() != null) {
+            builder.fridgeSectionType(config.getFridgeSectionType().name());
+        }
+        builder.lowerFrontHeightMm(config.getLowerFrontHeightMm());
+        if (config.getFridgeFreestandingType() != null) {
+            builder.fridgeFreestandingType(config.getFridgeFreestandingType().name());
+        }
     }
 
     private BigDecimal nullSafe(BigDecimal value) {

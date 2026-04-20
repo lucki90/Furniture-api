@@ -37,15 +37,12 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService.LogoData;
 @DisplayName("UserSettingsController logo endpoints")
 class UserSettingsControllerLogoTest {
 
+    private static final byte[] VALID_PNG_BYTES = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47};
     @Mock
     private UserSettingsService userSettingsService;
-
     @InjectMocks
     private UserSettingsController controller;
-
     private MockMvc mockMvc;
-
-    private static final byte[] VALID_PNG_BYTES = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47};
 
     @BeforeEach
     void setUp() {

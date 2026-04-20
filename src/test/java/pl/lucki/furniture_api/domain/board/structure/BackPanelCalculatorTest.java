@@ -38,6 +38,18 @@ class BackPanelCalculatorTest {
         calculator = new BackPanelCalculator();
     }
 
+    private BoardCalculationContext context(CabinetRequest cabinetRequest) {
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceCatalogFacade)
+                .boardCalculator(boardCalculator)
+                .drawerCalcFactory(null)
+                .componentCatalogService(componentCatalogService)
+                .build();
+    }
+
     @Nested
     @DisplayName("calculate()")
     class CalculateTests {
@@ -132,17 +144,5 @@ class BackPanelCalculatorTest {
             // assert
             assertThat(context.resultBoardList()).isEmpty();
         }
-    }
-
-    private BoardCalculationContext context(CabinetRequest cabinetRequest) {
-        return BoardCalculationContext.builder()
-                .cabinetRequest(cabinetRequest)
-                .resultBoardList(new ArrayList<>())
-                .componentList(new ArrayList<>())
-                .priceCatalogFacade(priceCatalogFacade)
-                .boardCalculator(boardCalculator)
-                .drawerCalcFactory(null)
-                .componentCatalogService(componentCatalogService)
-                .build();
     }
 }

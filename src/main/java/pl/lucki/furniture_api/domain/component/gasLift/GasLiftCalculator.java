@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.component.gasLift;
+package pl.lucki.furniture_api.domain.component.gasLift; 
 
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +19,8 @@ public class GasLiftCalculator {
 
     private static final int MIN_DIMENSION = 50;
     private static final String LIFT_TYPE_GTV = "GTV";
+    private static final String ACTUAL_WIDTH = "actualWidth";
+    private static final String ACTUAL_HEIGHT = "actualHeight";
 
     private final DomainConfigService domainConfigService;
     private final ComponentCatalogService componentCatalogService;
@@ -72,24 +74,24 @@ public class GasLiftCalculator {
             throw new GasLiftValidationException(
                     "ex.validation.gas.lift.width.out.of.range",
                     "Front width is too short or too long: " + width + formatContextSuffix(context),
-                    buildDimensionArguments("actualWidth", width, "minimumWidth", MIN_DIMENSION, context));
+                    buildDimensionArguments(ACTUAL_WIDTH, width, "minimumWidth", MIN_DIMENSION, context));
         }
         if (height < MIN_DIMENSION) {
             throw new GasLiftValidationException(
                     "ex.validation.gas.lift.height.out.of.range",
                     "Front height is too short or too long: " + height + formatContextSuffix(context),
-                    buildDimensionArguments("actualHeight", height, "minimumHeight", MIN_DIMENSION, context));
+                    buildDimensionArguments(ACTUAL_HEIGHT, height, "minimumHeight", MIN_DIMENSION, context));
         }
     }
 
     private Map<String, String> buildArguments(int width, int height, String context) {
         return context == null || context.isBlank()
                 ? Map.of(
-                        "actualWidth", String.valueOf(width),
-                        "actualHeight", String.valueOf(height))
+                ACTUAL_WIDTH, String.valueOf(width),
+                ACTUAL_HEIGHT, String.valueOf(height))
                 : Map.of(
-                        "actualWidth", String.valueOf(width),
-                        "actualHeight", String.valueOf(height),
+                        ACTUAL_WIDTH, String.valueOf(width),
+                        ACTUAL_HEIGHT, String.valueOf(height),
                         "context", context);
     }
 
@@ -97,8 +99,8 @@ public class GasLiftCalculator {
             String minimumKey, int minimumValue, String context) {
         return context == null || context.isBlank()
                 ? Map.of(
-                        actualKey, String.valueOf(actualValue),
-                        minimumKey, String.valueOf(minimumValue))
+                actualKey, String.valueOf(actualValue),
+                minimumKey, String.valueOf(minimumValue))
                 : Map.of(
                         actualKey, String.valueOf(actualValue),
                         minimumKey, String.valueOf(minimumValue),

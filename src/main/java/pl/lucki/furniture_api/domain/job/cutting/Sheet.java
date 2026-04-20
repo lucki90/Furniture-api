@@ -16,16 +16,14 @@ import lombok.Setter;
 @Setter
 public class Sheet {
 
-    private int width;
-    private int height;
-    private List<RectanglePlacement> placedRectangles;
-
-    // Shelf-based state for fast placement
-    private List<ShelfSlot> shelves;
-
     // Configuration from database
     private final int[][] availableSheetSizes;
     private final double cuttingLengthFactor;
+    private int width;
+    private int height;
+    private List<RectanglePlacement> placedRectangles;
+    // Shelf-based state for fast placement
+    private List<ShelfSlot> shelves;
 
     /**
      * Creates a new sheet with given dimensions and configuration.
@@ -45,6 +43,40 @@ public class Sheet {
      */
     public static Sheet create(int width, int height, int[][] availableSheetSizes, double cuttingLengthFactor) {
         return new Sheet(width, height, new ArrayList<>(), availableSheetSizes, cuttingLengthFactor);
+    }
+
+    private static void addInterval(Map<Integer, List<IntInterval>> map, int key, int a, int b) {
+        int start = Math.min(a, b);
+        int end = Math.max(a, b);
+        if (start == end) {
+            return;
+        }
+        map.computeIfAbsent(key, k -> new ArrayList<>()).add(new IntInterval(start, end));
+    }
+
+    private static int unionLength(Map<Integer, List<IntInterval>> map) {
+        int sum = 0;
+        for (List<IntInterval> list : map.values()) {
+            list.sort(Comparator.comparingInt(IntInterval::start));
+            int curStart = -1;
+            int curEnd = -1;
+            for (IntInterval in : list) {
+                if (curEnd < 0) {
+                    curStart = in.start();
+                    curEnd = in.end();
+                } else if (in.start() <= curEnd) {
+                    curEnd = Math.max(curEnd, in.end());
+                } else {
+                    sum += (curEnd - curStart);
+                    curStart = in.start();
+                    curEnd = in.end();
+                }
+            }
+            if (curEnd >= 0) {
+                sum += (curEnd - curStart);
+            }
+        }
+        return sum;
     }
 
     /**
@@ -126,20 +158,6 @@ public class Sheet {
     }
 
     /**
-     * Simple shelf tracking for fast placement.
-     *
-     * @param y         Y position of shelf
-     * @param height    height of shelf (tallest item)
-     * @param usedWidth how much width is used
-     */
-    private record ShelfSlot(int y, int height, int usedWidth) {
-
-        ShelfSlot withAddedWidth(int additionalWidth) {
-            return new ShelfSlot(y, height, usedWidth + additionalWidth);
-        }
-    }
-
-    /**
      * Fast cutting length calculation. Uses simplified estimation: sum of all rectangle perimeters multiplied by
      * factor. The factor accounts for shared edges between rectangles. This is faster than exact interval merging and
      * accurate enough for pricing.
@@ -183,47 +201,6 @@ public class Sheet {
         }
 
         return unionLength(vertical) + unionLength(horizontal);
-    }
-
-    private static void addInterval(Map<Integer, List<IntInterval>> map, int key, int a, int b) {
-        int start = Math.min(a, b);
-        int end = Math.max(a, b);
-        if (start == end) {
-            return;
-        }
-        map.computeIfAbsent(key, k -> new ArrayList<>()).add(new IntInterval(start, end));
-    }
-
-    private static int unionLength(Map<Integer, List<IntInterval>> map) {
-        int sum = 0;
-        for (List<IntInterval> list : map.values()) {
-            list.sort(Comparator.comparingInt(IntInterval::start));
-            int curStart = -1;
-            int curEnd = -1;
-            for (IntInterval in : list) {
-                if (curEnd < 0) {
-                    curStart = in.start();
-                    curEnd = in.end();
-                } else if (in.start() <= curEnd) {
-                    curEnd = Math.max(curEnd, in.end());
-                } else {
-                    sum += (curEnd - curStart);
-                    curStart = in.start();
-                    curEnd = in.end();
-                }
-            }
-            if (curEnd >= 0) {
-                sum += (curEnd - curStart);
-            }
-        }
-        return sum;
-    }
-
-    /**
-     * Represents an interval with start and end points for cutting calculations.
-     */
-    private record IntInterval(int start, int end) {
-
     }
 
     public int calculateWasteArea() {
@@ -297,5 +274,26 @@ public class Sheet {
             }
         }
         return max;
+    }
+
+    /**
+     * Simple shelf tracking for fast placement.
+     *
+     * @param y         Y position of shelf
+     * @param height    height of shelf (tallest item)
+     * @param usedWidth how much width is used
+     */
+    private record ShelfSlot(int y, int height, int usedWidth) {
+
+        ShelfSlot withAddedWidth(int additionalWidth) {
+            return new ShelfSlot(y, height, usedWidth + additionalWidth);
+        }
+    }
+
+    /**
+     * Represents an interval with start and end points for cutting calculations.
+     */
+    private record IntInterval(int start, int end) {
+
     }
 }

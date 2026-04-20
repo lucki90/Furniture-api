@@ -23,15 +23,14 @@ public class BaseIdException extends RuntimeException {
         this.logMessage = normalizeLogMessage(code, logMessage);
     }
 
-
-    public String getOriginalMessage() {
-        return super.getMessage();
-    }
-
     private static String normalizeLogMessage(String code, String logMessage) {
         if (logMessage == null || logMessage.isBlank()) {
             return code;
         }
         return logMessage;
+    }
+
+    public String getOriginalMessage() {
+        return super.getMessage();
     }
 }

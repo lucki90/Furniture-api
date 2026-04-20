@@ -57,28 +57,21 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 @AutoConfigureMockMvc(addFilters = false)
 class KitchenProjectControllerTest {
 
-    private MockMvc mockMvc;
-    private ObjectMapper objectMapper;
-
-    @Mock
-    private KitchenService kitchenService;
-
-    @Mock
-    private KitchenProjectService kitchenProjectService;
-
-    @Mock
-    private KitchenProjectManagementService projectManagementService;
-
-    @Mock
-    private ProjectPricingService projectPricingService;
-
-    @Mock
-    private CurrentUserProvider currentUserProvider;
-
     private static final String BASE_URL = "/kitchen/projects";
     private static final Long USER_ID = 1L;
     private static final Long PROJECT_ID = 100L;
-
+    private MockMvc mockMvc;
+    private ObjectMapper objectMapper;
+    @Mock
+    private KitchenService kitchenService;
+    @Mock
+    private KitchenProjectService kitchenProjectService;
+    @Mock
+    private KitchenProjectManagementService projectManagementService;
+    @Mock
+    private ProjectPricingService projectPricingService;
+    @Mock
+    private CurrentUserProvider currentUserProvider;
     // Test data
     private CreateKitchenProjectRequest validCreateRequest;
     private KitchenProjectDetailResponse detailResponse;
@@ -106,6 +99,119 @@ class KitchenProjectControllerTest {
         validCreateRequest = createValidProjectRequest();
         detailResponse = createDetailResponse();
         listResponse = createListResponse();
+    }
+
+    private CreateKitchenProjectRequest createValidProjectRequest() {
+        return CreateKitchenProjectRequest.builder()
+                .name("Test Kitchen")
+                .description("Test kitchen project")
+                .walls(List.of(createValidWallRequest()))
+                .build();
+    }
+
+    private ProjectWallRequest createValidWallRequest() {
+        return ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.MAIN)
+                .widthMm(3000)
+                .heightMm(2400)
+                .cabinets(List.of(createValidCabinetRequest()))
+                .build();
+    }
+
+    private ProjectCabinetRequest createValidCabinetRequest() {
+        return ProjectCabinetRequest.builder()
+                .cabinetId("cab1")
+                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .openingType(OpeningModelEnum.HANDLE)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .positionX(0)
+                .positionY(0)
+                .shelfQuantity(1)
+                .varnishedFront(false)
+                .materialRequest(createMaterialRequest())
+                .build();
+    }
+
+    private MaterialRequest createMaterialRequest() {
+        return MaterialRequest.builder()
+                .boxMaterial("CHIPBOARD")
+                .boxBoardThickness(18)
+                .boxColor("WHITE")
+                .boxVeneerColor("WHITE")
+                .frontMaterial("MDF")
+                .frontBoardThickness(18)
+                .frontColor("WHITE")
+                .frontVeneerColor(null)
+                .build();
+    }
+
+    private KitchenProjectDetailResponse createDetailResponse() {
+        CabinetPlacementResponse cabinet = CabinetPlacementResponse.builder()
+                .id(1L)
+                .cabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .positionX(0)
+                .positionY(0)
+                .widthMm(600)
+                .heightMm(720)
+                .depthMm(560)
+                .boxMaterialCode("CHIPBOARD")
+                .boxThicknessMm(18)
+                .boxColorCode("WHITE")
+                .frontMaterialCode("MDF")
+                .frontThicknessMm(18)
+                .frontColorCode("WHITE")
+                .boardsCost(BigDecimal.valueOf(400))
+                .componentsCost(BigDecimal.valueOf(200))
+                .jobsCost(BigDecimal.valueOf(150))
+                .totalCost(BigDecimal.valueOf(750))
+                .displayOrder(0)
+                .build();
+
+        WallDetailResponse wall = WallDetailResponse.builder()
+                .id(1L)
+                .wallType(WallTypeEnum.MAIN)
+                .widthMm(3000)
+                .heightMm(2400)
+                .wallCost(BigDecimal.valueOf(1500))
+                .cabinets(List.of(cabinet))
+                .cabinetCount(1)
+                .usedWidthMm(600)
+                .remainingWidthMm(2400)
+                .build();
+
+        return KitchenProjectDetailResponse.builder()
+                .id(PROJECT_ID)
+                .name("Test Kitchen")
+                .description("Test kitchen project")
+                .status(ProjectStatusEnum.DRAFT)
+                .version(1)
+                .totalCost(BigDecimal.valueOf(1500))
+                .totalBoardsCost(BigDecimal.valueOf(800))
+                .totalComponentsCost(BigDecimal.valueOf(400))
+                .totalJobsCost(BigDecimal.valueOf(300))
+                .walls(List.of(wall))
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+    }
+
+    // ============ Helper methods ============
+
+    private KitchenProjectListResponse createListResponse() {
+        return KitchenProjectListResponse.builder()
+                .id(PROJECT_ID)
+                .name("Test Kitchen")
+                .description("Test kitchen project")
+                .status(ProjectStatusEnum.DRAFT)
+                .totalCost(BigDecimal.valueOf(1500))
+                .wallCount(1)
+                .cabinetCount(2)
+                .version(1)
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
     }
 
     @Nested
@@ -278,118 +384,5 @@ class KitchenProjectControllerTest {
                             .header("X-User-Id", USER_ID))
                     .andExpect(status().isNoContent());
         }
-    }
-
-    // ============ Helper methods ============
-
-    private CreateKitchenProjectRequest createValidProjectRequest() {
-        return CreateKitchenProjectRequest.builder()
-                .name("Test Kitchen")
-                .description("Test kitchen project")
-                .walls(List.of(createValidWallRequest()))
-                .build();
-    }
-
-    private ProjectWallRequest createValidWallRequest() {
-        return ProjectWallRequest.builder()
-                .wallType(WallTypeEnum.MAIN)
-                .widthMm(3000)
-                .heightMm(2400)
-                .cabinets(List.of(createValidCabinetRequest()))
-                .build();
-    }
-
-    private ProjectCabinetRequest createValidCabinetRequest() {
-        return ProjectCabinetRequest.builder()
-                .cabinetId("cab1")
-                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
-                .openingType(OpeningModelEnum.HANDLE)
-                .height(720)
-                .width(600)
-                .depth(560)
-                .positionX(0)
-                .positionY(0)
-                .shelfQuantity(1)
-                .varnishedFront(false)
-                .materialRequest(createMaterialRequest())
-                .build();
-    }
-
-    private MaterialRequest createMaterialRequest() {
-        return MaterialRequest.builder()
-                .boxMaterial("CHIPBOARD")
-                .boxBoardThickness(18)
-                .boxColor("WHITE")
-                .boxVeneerColor("WHITE")
-                .frontMaterial("MDF")
-                .frontBoardThickness(18)
-                .frontColor("WHITE")
-                .frontVeneerColor(null)
-                .build();
-    }
-
-    private KitchenProjectDetailResponse createDetailResponse() {
-        CabinetPlacementResponse cabinet = CabinetPlacementResponse.builder()
-                .id(1L)
-                .cabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
-                .positionX(0)
-                .positionY(0)
-                .widthMm(600)
-                .heightMm(720)
-                .depthMm(560)
-                .boxMaterialCode("CHIPBOARD")
-                .boxThicknessMm(18)
-                .boxColorCode("WHITE")
-                .frontMaterialCode("MDF")
-                .frontThicknessMm(18)
-                .frontColorCode("WHITE")
-                .boardsCost(BigDecimal.valueOf(400))
-                .componentsCost(BigDecimal.valueOf(200))
-                .jobsCost(BigDecimal.valueOf(150))
-                .totalCost(BigDecimal.valueOf(750))
-                .displayOrder(0)
-                .build();
-
-        WallDetailResponse wall = WallDetailResponse.builder()
-                .id(1L)
-                .wallType(WallTypeEnum.MAIN)
-                .widthMm(3000)
-                .heightMm(2400)
-                .wallCost(BigDecimal.valueOf(1500))
-                .cabinets(List.of(cabinet))
-                .cabinetCount(1)
-                .usedWidthMm(600)
-                .remainingWidthMm(2400)
-                .build();
-
-        return KitchenProjectDetailResponse.builder()
-                .id(PROJECT_ID)
-                .name("Test Kitchen")
-                .description("Test kitchen project")
-                .status(ProjectStatusEnum.DRAFT)
-                .version(1)
-                .totalCost(BigDecimal.valueOf(1500))
-                .totalBoardsCost(BigDecimal.valueOf(800))
-                .totalComponentsCost(BigDecimal.valueOf(400))
-                .totalJobsCost(BigDecimal.valueOf(300))
-                .walls(List.of(wall))
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
-    }
-
-    private KitchenProjectListResponse createListResponse() {
-        return KitchenProjectListResponse.builder()
-                .id(PROJECT_ID)
-                .name("Test Kitchen")
-                .description("Test kitchen project")
-                .status(ProjectStatusEnum.DRAFT)
-                .totalCost(BigDecimal.valueOf(1500))
-                .wallCount(1)
-                .cabinetCount(2)
-                .version(1)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
     }
 }

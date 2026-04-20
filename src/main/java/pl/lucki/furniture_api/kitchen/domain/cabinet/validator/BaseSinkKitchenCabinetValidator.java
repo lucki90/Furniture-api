@@ -44,24 +44,6 @@ public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator 
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
     private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
 
-    @Override
-    public void validate(CabinetRequest request, List<String> errors) {
-        if (request == null) {
-            errors.add(REQ_NULL);
-            throw new KitchenServiceValidationException(errors);
-        }
-
-        validateHeight(request, errors);
-        validateWidth(request, errors);
-        validateDepth(request, errors);
-        validateApronHeight(request, errors);
-        validateVarnishedFront(request, errors);
-
-        if (!errors.isEmpty()) {
-            throw new KitchenServiceValidationException(errors);
-        }
-    }
-
     private static void validateHeight(CabinetRequest request, List<String> errors) {
         int height = request.getHeight();
         if (height < HEIGHT_MIN || height > HEIGHT_MAX) {
@@ -89,6 +71,24 @@ public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator 
             if (apronH < APRON_HEIGHT_MIN || apronH > APRON_HEIGHT_MAX) {
                 errors.add(String.format(MSG_APRON_HEIGHT, APRON_HEIGHT_MIN, APRON_HEIGHT_MAX, apronH));
             }
+        }
+    }
+
+    @Override
+    public void validate(CabinetRequest request, List<String> errors) {
+        if (request == null) {
+            errors.add(REQ_NULL);
+            throw new KitchenServiceValidationException(errors);
+        }
+
+        validateHeight(request, errors);
+        validateWidth(request, errors);
+        validateDepth(request, errors);
+        validateApronHeight(request, errors);
+        validateVarnishedFront(request, errors);
+
+        if (!errors.isEmpty()) {
+            throw new KitchenServiceValidationException(errors);
         }
     }
 

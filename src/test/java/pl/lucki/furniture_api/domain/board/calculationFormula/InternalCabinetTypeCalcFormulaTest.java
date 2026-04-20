@@ -26,6 +26,31 @@ class InternalCabinetTypeCalcFormulaTest {
         formula = new InternalCabinetTypeCalcFormula();
     }
 
+    private CabinetRequest createRequest(int width,
+            boolean needBacks, boolean backInGroove, boolean hangingOnRail) {
+        return CabinetRequest.builder()
+                .height(720)
+                .width(width)
+                .depth(560)
+                .needBacks(needBacks)
+                .isBackInGroove(backInGroove)
+                .isHangingOnRail(hangingOnRail)
+                .materialRequest(TestMaterialRequestFactory.defaults())
+                .build();
+    }
+
+    private CabinetRequest createRequestWithDrawers(int drawerQuantity) {
+        return CabinetRequest.builder()
+                .height(720)
+                .width(600)
+                .depth(560)
+                .drawerRequest(DrawerRequest.builder()
+                        .drawerQuantity(drawerQuantity)
+                        .build())
+                .materialRequest(TestMaterialRequestFactory.defaults())
+                .build();
+    }
+
     @Nested
     class SideDepth {
 
@@ -278,6 +303,8 @@ class InternalCabinetTypeCalcFormulaTest {
         }
     }
 
+    // ==================== HELPER METHODS ====================
+
     @Nested
     class DrawerXEqualsFrontHeight {
 
@@ -413,32 +440,5 @@ class InternalCabinetTypeCalcFormulaTest {
             // Assert - wreathWidth - SHELF_CUTOUT_WIDTH = 564 - 1 = 563
             assertEquals(563, result);
         }
-    }
-
-    // ==================== HELPER METHODS ====================
-
-    private CabinetRequest createRequest(int width,
-            boolean needBacks, boolean backInGroove, boolean hangingOnRail) {
-        return CabinetRequest.builder()
-                .height(720)
-                .width(width)
-                .depth(560)
-                .needBacks(needBacks)
-                .isBackInGroove(backInGroove)
-                .isHangingOnRail(hangingOnRail)
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
-    }
-
-    private CabinetRequest createRequestWithDrawers(int drawerQuantity) {
-        return CabinetRequest.builder()
-                .height(720)
-                .width(600)
-                .depth(560)
-                .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(drawerQuantity)
-                        .build())
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
     }
 }

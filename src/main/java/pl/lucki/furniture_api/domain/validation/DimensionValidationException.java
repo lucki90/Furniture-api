@@ -11,6 +11,7 @@ import pl.lucki.furniture_api.infrastructure.exception.FieldErrorDetail;
  * Wyjątek rzucany gdy walidacja wymiarów nie powiedzie się. Zawiera kod błędu i opcjonalne argumenty dla i18n.
  */
 @Getter
+@SuppressWarnings("java:S110") // S110: exception hierarchy intentionally deep
 public class DimensionValidationException extends BaseValidationException {
 
     private final ErrorCode errorCode;

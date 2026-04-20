@@ -116,13 +116,14 @@ class JobServiceTest {
         void shouldThrowWhenPriceLookupFails() {
             // arrange
             JobDto job = millingJob(MILLING_CATEGORY, HINGE_MILLING_TYPE, 1);
+            Set<JobDto> jobs = Set.of(job);
 
             when(priceCatalogFacade.getPrice(any(JobPriceKey.class))).thenThrow(new RuntimeException("DB error"));
 
             // act
             JobServiceException exception = assertThrows(
                     JobServiceException.class,
-                    () -> jobService.assignPriceInfoToJobs(Set.of(job), priceCatalogFacade)
+                    () -> jobService.assignPriceInfoToJobs(jobs, priceCatalogFacade)
             );
 
             // assert
@@ -134,11 +135,12 @@ class JobServiceTest {
         void shouldThrowWhenPriceKeyCannotBeBuilt() {
             // arrange
             JobDto job = millingJob("UNKNOWN_CATEGORY", HINGE_MILLING_TYPE, 1);
+            Set<JobDto> jobs = Set.of(job);
 
             // act
             JobServiceException exception = assertThrows(
                     JobServiceException.class,
-                    () -> jobService.assignPriceInfoToJobs(Set.of(job), priceCatalogFacade)
+                    () -> jobService.assignPriceInfoToJobs(jobs, priceCatalogFacade)
             );
 
             // assert
@@ -156,6 +158,9 @@ class JobServiceTest {
             // arrange
             CabinetRequest cabinetRequest = CabinetRequest.builder().build();
             JobServiceException expected = new JobServiceException("ex.custom.job.failure", "Expected failure");
+            List<JobDto> jobs = new ArrayList<>();
+            Set<BoardDto> boards = Set.of();
+            Set<ComponentDto> components = new TreeSet<>();
 
             when(optimalCuttingCalculator.calculate(any(), any())).thenThrow(expected);
 
@@ -164,9 +169,9 @@ class JobServiceTest {
                     JobServiceException.class,
                     () -> jobService.getAllJobs(
                             cabinetRequest,
-                            new ArrayList<>(),
-                            Set.<BoardDto>of(),
-                            new TreeSet<>(),
+                            jobs,
+                            boards,
+                            components,
                             priceCatalogFacade
                     )
             );
@@ -180,6 +185,9 @@ class JobServiceTest {
         void shouldWrapUnexpectedGenerationFailure() {
             // arrange
             CabinetRequest cabinetRequest = CabinetRequest.builder().build();
+            List<JobDto> jobs = new ArrayList<>();
+            Set<BoardDto> boards = Set.of();
+            Set<ComponentDto> components = new TreeSet<>();
 
             when(optimalCuttingCalculator.calculate(any(), any())).thenThrow(new IllegalStateException("Broken state"));
 
@@ -188,9 +196,9 @@ class JobServiceTest {
                     JobServiceException.class,
                     () -> jobService.getAllJobs(
                             cabinetRequest,
-                            new ArrayList<>(),
-                            Set.<BoardDto>of(),
-                            new TreeSet<>(),
+                            jobs,
+                            boards,
+                            components,
                             priceCatalogFacade
                     )
             );

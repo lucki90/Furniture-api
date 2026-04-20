@@ -7,21 +7,29 @@ import java.util.Comparator;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
+import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 
 @Slf4j
 @Service
 public class UpperFillerCalculationService {
 
-    @Autowired(required = false)
+    public static final int MAX_SEGMENT_LENGTH_MM = 2800;
     private PriceCatalogFacade priceCatalogFacade;
 
-    public static final int MAX_SEGMENT_LENGTH_MM = 2800;
+    public UpperFillerCalculationService() {
+        this(null);
+    }
+
+    @Autowired
+    public UpperFillerCalculationService(@Nullable PriceCatalogFacade priceCatalogFacade) {
+        this.priceCatalogFacade = priceCatalogFacade;
+    }
 
     public UpperFillerResponse calculateUpperFiller(
             List<ProjectCabinetRequest> cabinets,

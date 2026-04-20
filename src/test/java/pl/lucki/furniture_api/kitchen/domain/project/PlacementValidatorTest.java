@@ -84,10 +84,11 @@ class PlacementValidatorTest {
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cabinet = createCabinet("cab1", 2500, 0, 600, 720);
             // Cabinet ends at 2500 + 600 = 3100mm, wall is 3000mm
+            List<ProjectCabinetRequest> cabinets = List.of(cabinet);
 
             // when/then
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, List.of(cabinet)));
+                    () -> validator.validate(wall, cabinets));
 
             assertEquals("ex.cabinet.exceeds.wall.width", exception.getCode());
             assertThat(exception.getLogMessage()).contains("cab1").contains("exceeds wall width");
@@ -100,10 +101,11 @@ class PlacementValidatorTest {
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cabinet = createCabinet("cab1", 0, 1800, 600, 720);
             // Cabinet top at 1800 + 720 = 2520mm, wall is 2400mm
+            List<ProjectCabinetRequest> cabinets = List.of(cabinet);
 
             // when/then
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, List.of(cabinet)));
+                    () -> validator.validate(wall, cabinets));
 
             assertEquals("ex.cabinet.exceeds.wall.height", exception.getCode());
             assertThat(exception.getLogMessage()).contains("cab1").contains("exceeds wall height");
@@ -120,10 +122,11 @@ class PlacementValidatorTest {
             // given
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cabinet = createCabinet("cab1", posX, posY, 600, 720);
+            List<ProjectCabinetRequest> cabinets = List.of(cabinet);
 
             // when/then
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, List.of(cabinet)));
+                    () -> validator.validate(wall, cabinets));
 
             assertEquals("ex.cabinet.position.invalid", exception.getCode());
             assertThat(exception.getLogMessage()).contains("cab1").contains("Position X");
@@ -140,10 +143,11 @@ class PlacementValidatorTest {
             // given
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cabinet = createCabinet("cab1", posX, posY, 600, 720);
+            List<ProjectCabinetRequest> cabinets = List.of(cabinet);
 
             // when/then
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, List.of(cabinet)));
+                    () -> validator.validate(wall, cabinets));
 
             assertEquals("ex.cabinet.position.invalid", exception.getCode());
             assertThat(exception.getLogMessage()).contains("cab1").contains("Position Y");
@@ -201,10 +205,11 @@ class PlacementValidatorTest {
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cab1 = createCabinet("cab1", 0, 0, 600, 720);
             ProjectCabinetRequest cab2 = createCabinet("cab2", 0, 0, 600, 720);
+            List<ProjectCabinetRequest> cabinets = Arrays.asList(cab1, cab2);
 
             // when/then
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, Arrays.asList(cab1, cab2)));
+                    () -> validator.validate(wall, cabinets));
 
             assertEquals("ex.cabinets.overlap", exception.getCode());
             assertThat(exception.getLogMessage()).contains("cab1").contains("cab2").contains("overlap");
@@ -217,10 +222,11 @@ class PlacementValidatorTest {
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cab1 = createCabinet("cab1", 0, 0, 600, 720);
             ProjectCabinetRequest cab2 = createCabinet("cab2", 300, 0, 600, 720);
+            List<ProjectCabinetRequest> cabinets = Arrays.asList(cab1, cab2);
 
             // when/then
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, Arrays.asList(cab1, cab2)));
+                    () -> validator.validate(wall, cabinets));
 
             assertEquals("ex.cabinets.overlap", exception.getCode());
             assertThat(exception.getLogMessage()).contains("overlap");
@@ -233,10 +239,11 @@ class PlacementValidatorTest {
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest large = createCabinet("large", 0, 0, 1200, 900);
             ProjectCabinetRequest small = createCabinet("small", 300, 100, 600, 500);
+            List<ProjectCabinetRequest> cabinets = Arrays.asList(large, small);
 
             // when/then
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, Arrays.asList(large, small)));
+                    () -> validator.validate(wall, cabinets));
 
             assertEquals("ex.cabinets.overlap", exception.getCode());
             assertThat(exception.getLogMessage()).contains("overlap");
@@ -371,10 +378,11 @@ class PlacementValidatorTest {
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest baseCab = createCabinet("base", 0, 0, 600, 720);
             ProjectCabinetRequest hangingCab = createCabinet("hanging", 0, 719, 600, 600);
+            List<ProjectCabinetRequest> cabinets = Arrays.asList(baseCab, hangingCab);
 
             // when/then
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, Arrays.asList(baseCab, hangingCab)));
+                    () -> validator.validate(wall, cabinets));
 
             assertEquals("ex.cabinets.overlap", exception.getCode());
             assertThat(exception.getLogMessage()).contains("overlap");
@@ -503,10 +511,11 @@ class PlacementValidatorTest {
             // given - negative X should be caught first
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cabinet = createCabinet("cab1", -100, 0, 3500, 720);
+            List<ProjectCabinetRequest> cabinets = List.of(cabinet);
 
             // when
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, List.of(cabinet)));
+                    () -> validator.validate(wall, cabinets));
 
             // then
             assertEquals("ex.cabinet.exceeds.wall.width", exception.getCode());
@@ -519,10 +528,11 @@ class PlacementValidatorTest {
             // given - negative Y should be caught first
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cabinet = createCabinet("cab1", 0, -50, 600, 3000);
+            List<ProjectCabinetRequest> cabinets = List.of(cabinet);
 
             // when
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, List.of(cabinet)));
+                    () -> validator.validate(wall, cabinets));
 
             // then
             assertEquals("ex.cabinet.exceeds.wall.height", exception.getCode());
@@ -569,10 +579,11 @@ class PlacementValidatorTest {
             KitchenWallRequest wall = createWall(3000, 2400);
             ProjectCabinetRequest cabinet = createCabinet("cab1", 2401, 0, 600, 720);
             // Cabinet ends at 2401 + 600 = 3001mm, wall is 3000mm
+            List<ProjectCabinetRequest> cabinets = List.of(cabinet);
 
             // when
             KitchenLayoutException exception = assertThrows(KitchenLayoutException.class,
-                    () -> validator.validate(wall, List.of(cabinet)));
+                    () -> validator.validate(wall, cabinets));
 
             // then
             assertEquals("ex.cabinet.exceeds.wall.width", exception.getCode());

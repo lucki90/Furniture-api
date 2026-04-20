@@ -24,14 +24,6 @@ public record JobPriceKey(
         }
     }
 
-    public String toCategory() {
-        return category.name();
-    }
-
-    public String toVariantKey() {
-        return type;
-    }
-
     public static JobPriceKey from(JobDto job) {
         Objects.requireNonNull(job, "job cannot be null");
         return new JobPriceKey(
@@ -42,5 +34,13 @@ public record JobPriceKey(
 
     public static JobPriceKey of(JobCategoryEnum category, String type) {
         return new JobPriceKey(category, type);
+    }
+
+    public String toCategory() {
+        return category.name();
+    }
+
+    public String toVariantKey() {
+        return type;
     }
 }

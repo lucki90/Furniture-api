@@ -48,6 +48,56 @@ class OvenTrayCalculatorTest {
         calculator = new OvenTrayCalculator(drawerCalcFactory);
     }
 
+    private BoardCalculationContext buildContext(DrawerRequest drawerRequest) {
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .height(720)
+                .width(600)
+                .depth(560)
+                .materialRequest(MaterialRequest.builder()
+                        .boxBoardThickness(18)
+                        .frontBoardThickness(18)
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("MDF")
+                        .frontColor("WHITE")
+                        .build())
+                .drawerRequest(drawerRequest)
+                .ovenLowerSectionType(OvenLowerSectionTypeEnum.LOW_DRAWER)
+                .build();
+
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceCatalogFacade)
+                .boardCalculator(new OvenCabinetCalcFormula())
+                .componentCatalogService(componentCatalogService)
+                .build();
+    }
+
+    private static final class FailingDrawerCalc extends AbstractDrawerCalc {
+
+        private FailingDrawerCalc() {
+            super(DrawerModelEnum.ANTARO_TANDEMBOX, slideLengths(), 200);
+        }
+
+        private static NavigableMap<Integer, Integer> slideLengths() {
+            NavigableMap<Integer, Integer> map = new TreeMap<>();
+            map.put(200, 300);
+            return map;
+        }
+
+        @Override
+        protected void doCalc(BoardCalculationContext context) {
+            // not used in this test
+        }
+
+        @Override
+        protected void doCalcBoardsForFrontHeight(BoardCalculationContext context, int frontHeight) {
+            throw new BoardServiceException("ex.calculation.drawer.test.failure",
+                    "Simulated drawer failure for oven tray");
+        }
+    }
+
     @Nested
     @DisplayName("Validation")
     class ValidationTests {
@@ -113,56 +163,6 @@ class OvenTrayCalculatorTest {
             // assert
             assertEquals("ex.calculation.drawer.test.failure", exception.getCode());
             assertEquals("Simulated drawer failure for oven tray", exception.getLogMessage());
-        }
-    }
-
-    private BoardCalculationContext buildContext(DrawerRequest drawerRequest) {
-        CabinetRequest cabinetRequest = CabinetRequest.builder()
-                .height(720)
-                .width(600)
-                .depth(560)
-                .materialRequest(MaterialRequest.builder()
-                        .boxBoardThickness(18)
-                        .frontBoardThickness(18)
-                        .boxMaterial("CHIPBOARD")
-                        .frontMaterial("MDF")
-                        .frontColor("WHITE")
-                        .build())
-                .drawerRequest(drawerRequest)
-                .ovenLowerSectionType(OvenLowerSectionTypeEnum.LOW_DRAWER)
-                .build();
-
-        return BoardCalculationContext.builder()
-                .cabinetRequest(cabinetRequest)
-                .resultBoardList(new ArrayList<>())
-                .componentList(new ArrayList<>())
-                .priceCatalogFacade(priceCatalogFacade)
-                .boardCalculator(new OvenCabinetCalcFormula())
-                .componentCatalogService(componentCatalogService)
-                .build();
-    }
-
-    private static final class FailingDrawerCalc extends AbstractDrawerCalc {
-
-        private FailingDrawerCalc() {
-            super(DrawerModelEnum.ANTARO_TANDEMBOX, slideLengths(), 200);
-        }
-
-        @Override
-        protected void doCalc(BoardCalculationContext context) {
-            // not used in this test
-        }
-
-        @Override
-        protected void doCalcBoardsForFrontHeight(BoardCalculationContext context, int frontHeight) {
-            throw new BoardServiceException("ex.calculation.drawer.test.failure",
-                    "Simulated drawer failure for oven tray");
-        }
-
-        private static NavigableMap<Integer, Integer> slideLengths() {
-            NavigableMap<Integer, Integer> map = new TreeMap<>();
-            map.put(200, 300);
-            return map;
         }
     }
 }

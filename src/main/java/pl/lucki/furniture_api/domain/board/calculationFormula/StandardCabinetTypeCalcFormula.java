@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.calculationFormula;
+package pl.lucki.furniture_api.domain.board.calculationFormula; 
 
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -31,8 +31,8 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
     }
 
     /**
-     * Base depth for Standard-type boards (sides and wreaths): external depth minus front thickness,
-     * front shift and veneer thickness. Shared between {@link #sideDepth} and {@link #wreathDepth}.
+     * Base depth for Standard-type boards (sides and wreaths): external depth minus front thickness, front shift and
+     * veneer thickness. Shared between {@link #sideDepth} and {@link #wreathDepth}.
      */
     private int boardBaseDepth(CabinetRequest request) {
         return request.getDepth()

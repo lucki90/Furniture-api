@@ -15,7 +15,6 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
 import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -34,12 +33,11 @@ import pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService;
 @RequiredArgsConstructor
 public class OptimalCuttingCalculator {
 
-    private final SheetConfigProvider sheetConfigProvider;
-    private final JobCatalogService jobCatalogService;
-
     private static final int SQ_MM_IN_SQ_METER = 1_000_000;
     private static final int PRICE_SCALE = 6;
     private static final int DISPLAY_SCALE = 2;
+    private final SheetConfigProvider sheetConfigProvider;
+    private final JobCatalogService jobCatalogService;
 
     /**
      * Calculates cutting jobs and waste components for the given board set with default settings.
@@ -97,21 +95,9 @@ public class OptimalCuttingCalculator {
         return new CuttingCalculationResult(cuttingJobs, wasteComponents);
     }
 
-    /**
-     * Calculates cutting jobs and adds waste to component set.
-     *
-     * @deprecated Use {@link #calculate(Set)} instead which returns result without side effects.
-     */
-    @Deprecated(forRemoval = true)
-    public List<CuttingDto> calculateToCuttingDto(Set<BoardDto> boardSet, Set<ComponentDto> componentSet) {
-        CuttingCalculationResult result = calculate(boardSet);
-        componentSet.addAll(result.wasteComponents());
-        return result.cuttingJobs();
-    }
-
     private CuttingDto createCuttingDto(BoardGroupingKey key, List<Sheet> usedSheets) {
         int totalCuttingLength = calculateTotalCuttingLength(usedSheets);
-        // zaokraglenie w gore do pelnego metra - tak licza hurtownie
+        // zaokrąglenie w gore do pełnego metra-tak liczą hurtownie
         double totalCuttingInMeters = BigDecimal.valueOf(totalCuttingLength)
                 .divide(BigDecimal.valueOf(sheetConfigProvider.getMmInMeter()), 0, RoundingMode.CEILING)
                 .doubleValue();
@@ -139,7 +125,7 @@ public class OptimalCuttingCalculator {
     }
 
     private SheetWasteDto createWasteDto(BoardGroupingKey key, List<BoardDto> boardDtoList, List<Sheet> usedSheets) {
-        // cena odpadu z pierwszej znalezionej plyty z ceną (jeśli jest)
+        // cena odpadu z pierwszej znalezionej płyty z ceną (jeśli jest)
         BigDecimal sheetWastePrice = boardDtoList.stream()
                 .filter(boardDto -> boardDto.getPriceEntry() != null && boardDto.getPriceEntry().hasPrice())
                 .map(boardDto -> boardDto.getPriceEntry().getPrice())
@@ -202,7 +188,7 @@ public class OptimalCuttingCalculator {
 
     /**
      * Returns true when the board's grain direction must be preserved (i.e. it should not be rotated during cutting
-     * optimisation).
+     * optimization).
      */
     private boolean isGrainSensitive(BoardDto board) {
         if (board.getBoardName() == null) {
@@ -307,14 +293,6 @@ record CuttingDisplayInfo(int thicknessMm, String color, String material) {
     private static final String COLOR_PREFIX = "COLOR.";
     private static final String MATERIAL_PREFIX = "MATERIAL.";
 
-    List<String> toTranslationKeys() {
-        return List.of(
-                thicknessMm + MM_SUFFIX,
-                COLOR_PREFIX + requireValue(color, "color").toUpperCase(),
-                MATERIAL_PREFIX + requireValue(material, "material").toUpperCase()
-        );
-    }
-
     private static String requireValue(String value, String fieldName) {
         if (value == null || value.isBlank()) {
             throw new JobServiceException(
@@ -323,6 +301,14 @@ record CuttingDisplayInfo(int thicknessMm, String color, String material) {
             );
         }
         return value;
+    }
+
+    List<String> toTranslationKeys() {
+        return List.of(
+                thicknessMm + MM_SUFFIX,
+                COLOR_PREFIX + requireValue(color, "color").toUpperCase(),
+                MATERIAL_PREFIX + requireValue(material, "material").toUpperCase()
+        );
     }
 }
 
@@ -335,6 +321,16 @@ record WasteDisplayInfo(int thicknessMm, String color, String material) {
     private static final String COLOR_PREFIX = "COLOR.";
     private static final String MATERIAL_PREFIX = "MATERIAL.";
 
+    private static String requireValue(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new JobServiceException(
+                    "ex.calculation.job.board.metadata.missing",
+                    "Board " + fieldName + " is required to build waste display metadata."
+            );
+        }
+        return value;
+    }
+
     String toModelKey() {
         return MATERIAL_PREFIX + requireValue(material, "material").toUpperCase();
     }
@@ -344,15 +340,5 @@ record WasteDisplayInfo(int thicknessMm, String color, String material) {
                 thicknessMm + MM_SUFFIX,
                 COLOR_PREFIX + requireValue(color, "color").toUpperCase()
         );
-    }
-
-    private static String requireValue(String value, String fieldName) {
-        if (value == null || value.isBlank()) {
-            throw new JobServiceException(
-                    "ex.calculation.job.board.metadata.missing",
-                    "Board " + fieldName + " is required to build waste display metadata."
-            );
-        }
-        return value;
     }
 }

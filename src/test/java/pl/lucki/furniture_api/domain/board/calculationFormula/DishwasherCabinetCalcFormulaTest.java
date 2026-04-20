@@ -29,6 +29,18 @@ class DishwasherCabinetCalcFormulaTest {
 
     // ==================== CORE DISHWASHER BEHAVIOUR ====================
 
+    private CabinetRequest createRequest(int height, int width, int depth) {
+        return CabinetRequest.builder()
+                .height(height)
+                .width(width)
+                .depth(depth)
+                .needBacks(false)
+                .materialRequest(TestMaterialRequestFactory.defaults())
+                .build();
+    }
+
+    // ==================== INHERITED FROM STANDARD (unchanged) ====================
+
     @Nested
     class CorpusSkipFlags {
 
@@ -53,7 +65,7 @@ class DishwasherCabinetCalcFormulaTest {
         }
     }
 
-    // ==================== INHERITED FROM STANDARD (unchanged) ====================
+    // ==================== HELPER METHODS ====================
 
     @Nested
     class InheritedDimensions {
@@ -85,17 +97,5 @@ class DishwasherCabinetCalcFormulaTest {
         void bottomWreathVeneerX_shouldReturn0_inheritedFromStandard() {
             assertEquals(0, formula.bottomWreathVeneerX());
         }
-    }
-
-    // ==================== HELPER METHODS ====================
-
-    private CabinetRequest createRequest(int height, int width, int depth) {
-        return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
-                .needBacks(false)
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
     }
 }

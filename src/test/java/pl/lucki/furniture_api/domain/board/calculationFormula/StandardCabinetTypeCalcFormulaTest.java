@@ -25,6 +25,44 @@ class StandardCabinetTypeCalcFormulaTest {
         formula = new StandardCabinetTypeCalcFormula();
     }
 
+    private CabinetRequest createRequest(int height, int width, int depth,
+            boolean needBacks, boolean backInGroove, boolean hangingOnRail, boolean hanging) {
+        return CabinetRequest.builder()
+                .height(height)
+                .width(width)
+                .depth(depth)
+                .needBacks(needBacks)
+                .isBackInGroove(backInGroove)
+                .isHangingOnRail(hangingOnRail)
+                .isHanging(hanging)
+                .materialRequest(TestMaterialRequestFactory.defaults())
+                .build();
+    }
+
+    private CabinetRequest createRequestWithHangingExtendedFront(int height, int width, int depth) {
+        return CabinetRequest.builder()
+                .height(height)
+                .width(width)
+                .depth(depth)
+                .isHanging(true)
+                .isFrontExtended(true)
+                .materialRequest(TestMaterialRequestFactory.defaults())
+                .build();
+    }
+
+    private CabinetRequest createRequestWithDrawers(int height, int width, int depth,
+            int drawerQuantity) {
+        return CabinetRequest.builder()
+                .height(height)
+                .width(width)
+                .depth(depth)
+                .drawerRequest(DrawerRequest.builder()
+                        .drawerQuantity(drawerQuantity)
+                        .build())
+                .materialRequest(TestMaterialRequestFactory.defaults())
+                .build();
+    }
+
     @Nested
     class SideDepth {
 
@@ -251,6 +289,8 @@ class StandardCabinetTypeCalcFormulaTest {
         }
     }
 
+    // ==================== HELPER METHODS ====================
+
     @Nested
     class DoubleFrontWidth {
 
@@ -366,45 +406,5 @@ class StandardCabinetTypeCalcFormulaTest {
             // Assert - 720 - (2 * 1) = 718
             assertEquals(718, result);
         }
-    }
-
-    // ==================== HELPER METHODS ====================
-
-    private CabinetRequest createRequest(int height, int width, int depth,
-            boolean needBacks, boolean backInGroove, boolean hangingOnRail, boolean hanging) {
-        return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
-                .needBacks(needBacks)
-                .isBackInGroove(backInGroove)
-                .isHangingOnRail(hangingOnRail)
-                .isHanging(hanging)
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
-    }
-
-    private CabinetRequest createRequestWithHangingExtendedFront(int height, int width, int depth) {
-        return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
-                .isHanging(true)
-                .isFrontExtended(true)
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
-    }
-
-    private CabinetRequest createRequestWithDrawers(int height, int width, int depth,
-            int drawerQuantity) {
-        return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
-                .drawerRequest(DrawerRequest.builder()
-                        .drawerQuantity(drawerQuantity)
-                        .build())
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
     }
 }

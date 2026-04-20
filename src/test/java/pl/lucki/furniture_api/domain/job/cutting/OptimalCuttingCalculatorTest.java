@@ -81,6 +81,71 @@ class OptimalCuttingCalculatorTest {
         return Sheet.create(width, height, AVAILABLE_SHEET_SIZES, CUTTING_LENGTH_FACTOR);
     }
 
+    private Set<BoardDto> createBaseOneDoorCabinetBoards() {
+        Set<BoardDto> boards = new HashSet<>();
+        boards.add(BoardDto.builder()
+                .boardName("FRONT_NAME")
+                .sideX(712)
+                .sideY(394)
+                .quantity(1)
+                .boardThickness(18)
+                .veneerX(2)
+                .veneerY(2)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        boards.add(BoardDto.builder()
+                .boardName("SHELF_NAME")
+                .sideX(474)
+                .sideY(363)
+                .quantity(1)
+                .boardThickness(18)
+                .veneerX(0)
+                .veneerY(1)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        boards.add(BoardDto.builder()
+                .boardName("SIDE_NAME")
+                .sideX(718)
+                .sideY(476)
+                .quantity(2)
+                .boardThickness(18)
+                .veneerX(1)
+                .veneerY(2)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        boards.add(BoardDto.builder()
+                .boardName("TOP_WREATH_NAME")
+                .sideX(80)
+                .sideY(364)
+                .quantity(2)
+                .boardThickness(18)
+                .veneerX(0)
+                .veneerY(2)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        boards.add(BoardDto.builder()
+                .boardName("WREATH_NAME")
+                .sideX(476)
+                .sideY(364)
+                .quantity(1)
+                .boardThickness(18)
+                .veneerX(0)
+                .veneerY(1)
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .build());
+        return boards;
+    }
+
     @Nested
     class CalculateMethod {
 
@@ -277,7 +342,8 @@ class OptimalCuttingCalculatorTest {
                     .build();
 
             // act
-            CuttingCalculationResult singleBoardResult = calculator.calculate(Set.of(firstBoard), CuttingSettings.ALL_ENABLED);
+            CuttingCalculationResult singleBoardResult = calculator.calculate(Set.of(firstBoard),
+                    CuttingSettings.ALL_ENABLED);
             CuttingCalculationResult combinedBoardsResult = calculator.calculate(
                     Set.of(firstBoard, secondBoard),
                     CuttingSettings.ALL_ENABLED);
@@ -307,8 +373,10 @@ class OptimalCuttingCalculatorTest {
             });
 
             // act
-            CuttingCalculationResult singleCabinetResult = calculator.calculate(singleCabinetBoards, CuttingSettings.ALL_ENABLED);
-            CuttingCalculationResult twoCabinetsResult = calculator.calculate(twoCabinetsBoards, CuttingSettings.ALL_ENABLED);
+            CuttingCalculationResult singleCabinetResult = calculator.calculate(singleCabinetBoards,
+                    CuttingSettings.ALL_ENABLED);
+            CuttingCalculationResult twoCabinetsResult = calculator.calculate(twoCabinetsBoards,
+                    CuttingSettings.ALL_ENABLED);
             List<Sheet> twoCabinetsSheets = calculator.packRectangles(
                     twoCabinetsBoards.stream()
                             .flatMap(board -> java.util.Collections.nCopies(board.getQuantity(), board).stream())
@@ -346,71 +414,6 @@ class OptimalCuttingCalculatorTest {
             // Cutting length should be positive and represent meters (rounded up)
             assertThat(result.cuttingJobs().get(0).getQuantity()).isPositive();
         }
-    }
-
-    private Set<BoardDto> createBaseOneDoorCabinetBoards() {
-        Set<BoardDto> boards = new HashSet<>();
-        boards.add(BoardDto.builder()
-                .boardName("FRONT_NAME")
-                .sideX(712)
-                .sideY(394)
-                .quantity(1)
-                .boardThickness(18)
-                .veneerX(2)
-                .veneerY(2)
-                .color("WHITE")
-                .veneerColor("WHITE")
-                .material("CHIPBOARD")
-                .build());
-        boards.add(BoardDto.builder()
-                .boardName("SHELF_NAME")
-                .sideX(474)
-                .sideY(363)
-                .quantity(1)
-                .boardThickness(18)
-                .veneerX(0)
-                .veneerY(1)
-                .color("WHITE")
-                .veneerColor("WHITE")
-                .material("CHIPBOARD")
-                .build());
-        boards.add(BoardDto.builder()
-                .boardName("SIDE_NAME")
-                .sideX(718)
-                .sideY(476)
-                .quantity(2)
-                .boardThickness(18)
-                .veneerX(1)
-                .veneerY(2)
-                .color("WHITE")
-                .veneerColor("WHITE")
-                .material("CHIPBOARD")
-                .build());
-        boards.add(BoardDto.builder()
-                .boardName("TOP_WREATH_NAME")
-                .sideX(80)
-                .sideY(364)
-                .quantity(2)
-                .boardThickness(18)
-                .veneerX(0)
-                .veneerY(2)
-                .color("WHITE")
-                .veneerColor("WHITE")
-                .material("CHIPBOARD")
-                .build());
-        boards.add(BoardDto.builder()
-                .boardName("WREATH_NAME")
-                .sideX(476)
-                .sideY(364)
-                .quantity(1)
-                .boardThickness(18)
-                .veneerX(0)
-                .veneerY(1)
-                .color("WHITE")
-                .veneerColor("WHITE")
-                .material("CHIPBOARD")
-                .build());
-        return boards;
     }
 
     @Nested
@@ -866,11 +869,12 @@ class OptimalCuttingCalculatorTest {
                     .boardThickness(18)
                     .material("CHIPBOARD")
                     .build();
+            Set<BoardDto> boards = Set.of(board);
 
             // when
             JobServiceException exception = org.junit.jupiter.api.Assertions.assertThrows(
                     JobServiceException.class,
-                    () -> calculator.calculate(Set.of(board))
+                    () -> calculator.calculate(boards)
             );
 
             // then
@@ -888,11 +892,12 @@ class OptimalCuttingCalculatorTest {
                     .boardThickness(18)
                     .color("WHITE")
                     .build();
+            Set<BoardDto> boards = Set.of(board);
 
             // when
             JobServiceException exception = org.junit.jupiter.api.Assertions.assertThrows(
                     JobServiceException.class,
-                    () -> calculator.calculate(Set.of(board))
+                    () -> calculator.calculate(boards)
             );
 
             // then

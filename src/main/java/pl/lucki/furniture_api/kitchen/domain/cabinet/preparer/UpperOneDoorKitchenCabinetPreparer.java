@@ -42,6 +42,7 @@ public class UpperOneDoorKitchenCabinetPreparer extends AbstractKitchenCabinetPr
      */
     @Override
     protected void applyFrontExtended(CabinetRequest req) {
+        // Intentionally empty: keep frontExtended value provided by request.
     }
 
     @Override

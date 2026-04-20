@@ -103,16 +103,6 @@ public class UserDimensionSettings {
     // ==================== Derived / computed ====================
 
     /**
-     * Pochodna wartość: HDF_GROOVE_17 = hdfGrooveDistance - hdfThickness. Nie jest przechowywana w DB — obliczana
-     * automatycznie. Używana przy obliczaniu szerokości tylnej ścianki montowanej w nucie.
-     */
-    public int hdfGroove17() {
-        return hdfGrooveDistanceMm - hdfThicknessMm;
-    }
-
-    // ==================== Factory ====================
-
-    /**
      * Wartości domyślne dla nowych użytkowników i backward-compatibility testów.
      */
     public static UserDimensionSettings defaults() {
@@ -133,5 +123,15 @@ public class UserDimensionSettings {
                 .antaroTandemboxDrawerThicknessMm(16)
                 .ballSlideSevrollDrawerThicknessMm(18)
                 .build();
+    }
+
+    // ==================== Factory ====================
+
+    /**
+     * Pochodna wartość: HDF_GROOVE_17 = hdfGrooveDistance - hdfThickness. Nie jest przechowywana w DB — obliczana
+     * automatycznie. Używana przy obliczaniu szerokości tylnej ścianki montowanej w nucie.
+     */
+    public int hdfGroove17() {
+        return hdfGrooveDistanceMm - hdfThicknessMm;
     }
 }

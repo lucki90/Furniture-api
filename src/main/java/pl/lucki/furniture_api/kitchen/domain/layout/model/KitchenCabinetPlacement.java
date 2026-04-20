@@ -14,7 +14,4 @@ public class KitchenCabinetPlacement {
     // gabaryty
     private int width;
     private int height;
-
-    // wynik kalkulacji czyli cabinetResponse z cabinetCalculator
-//  private CabinetCalculationResult calculationResult;
 }

@@ -12,9 +12,9 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
-import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
+import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 
 /**
  * Validates CabinetRequest before board calculations. Collects all validation errors and throws a single exception with
@@ -83,10 +83,12 @@ public class CabinetRequestValidator {
     }
 
     private void validateDimensions(CabinetRequest request, List<String> errors) {
-        validateDimension("Width", request.getWidth(), CabinetConstraints.WIDTH_MIN, CabinetConstraints.WIDTH_MAX, errors);
+        validateDimension("Width", request.getWidth(), CabinetConstraints.WIDTH_MIN, CabinetConstraints.WIDTH_MAX,
+                errors);
         validateDimension("Height", request.getHeight(), CabinetConstraints.HEIGHT_MIN, CabinetConstraints.HEIGHT_MAX,
                 errors);
-        validateDimension("Depth", request.getDepth(), CabinetConstraints.DEPTH_MIN, CabinetConstraints.DEPTH_MAX, errors);
+        validateDimension("Depth", request.getDepth(), CabinetConstraints.DEPTH_MIN, CabinetConstraints.DEPTH_MAX,
+                errors);
     }
 
     private void validateDimension(String name, int value, int minValue, int maxValue, List<String> errors) {

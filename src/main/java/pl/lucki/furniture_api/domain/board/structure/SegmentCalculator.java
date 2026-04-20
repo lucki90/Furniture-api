@@ -42,6 +42,34 @@ public class SegmentCalculator implements StructurePartCalculator {
 
     private final ComponentCatalogService componentCatalogService;
 
+    /**
+     * Returns segments sorted by orderIndex (ascending = top to bottom). Used also by
+     * {@link pl.lucki.furniture_api.domain.board.front.strategy.SegmentedFrontCalcStrategy}.
+     *
+     * @param cabinetRequest the cabinet request
+     * @return immutable sorted list; empty if no segments defined
+     */
+    public static List<SegmentRequest> sortedSegments(CabinetRequest cabinetRequest) {
+        List<SegmentRequest> segments = cabinetRequest.getSegments();
+        if (segments == null || segments.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return segments.stream()
+                .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
+                .toList();
+    }
+
+    /**
+     * Checks if a cabinet request has segments defined.
+     *
+     * @param cabinetRequest the cabinet request
+     * @return true if segments are defined and not empty
+     */
+    public static boolean hasSegments(CabinetRequest cabinetRequest) {
+        List<SegmentRequest> segments = cabinetRequest.getSegments();
+        return segments != null && !segments.isEmpty();
+    }
+
     @Override
     public void calculate(BoardCalculationContext context) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
@@ -62,23 +90,6 @@ public class SegmentCalculator implements StructurePartCalculator {
         for (SegmentRequest segment : sortedSegments) {
             processSegment(context, segment);
         }
-    }
-
-    /**
-     * Returns segments sorted by orderIndex (ascending = top to bottom). Used also by
-     * {@link pl.lucki.furniture_api.domain.board.front.strategy.SegmentedFrontCalcStrategy}.
-     *
-     * @param cabinetRequest the cabinet request
-     * @return immutable sorted list; empty if no segments defined
-     */
-    public static List<SegmentRequest> sortedSegments(CabinetRequest cabinetRequest) {
-        List<SegmentRequest> segments = cabinetRequest.getSegments();
-        if (segments == null || segments.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return segments.stream()
-                .sorted(Comparator.comparingInt(SegmentRequest::getOrderIndex))
-                .toList();
     }
 
     private void processSegment(BoardCalculationContext context, SegmentRequest segment) {
@@ -157,7 +168,7 @@ public class SegmentCalculator implements StructurePartCalculator {
         context.addComponent(ShelfSupportComponent.builder()
                 .category(ComponentCategoryEnum.SHELF_SUPPORT.name())
                 .model(SHELF_SUPPORT_MODEL_STANDARD)
-                .quantity(shelfQuantity * SHELF_SUPPORTS_PER_SHELF)
+                .quantity((double) shelfQuantity * SHELF_SUPPORTS_PER_SHELF)
                 .translationKey(getTranslationKey())
                 .build());
     }
@@ -168,16 +179,5 @@ public class SegmentCalculator implements StructurePartCalculator {
                         SHELF_SUPPORT_MODEL_STANDARD)
                 .map(ComponentCatalogService.ComponentVariantDto::translationKey)
                 .orElse(null);
-    }
-
-    /**
-     * Checks if a cabinet request has segments defined.
-     *
-     * @param cabinetRequest the cabinet request
-     * @return true if segments are defined and not empty
-     */
-    public static boolean hasSegments(CabinetRequest cabinetRequest) {
-        List<SegmentRequest> segments = cabinetRequest.getSegments();
-        return segments != null && !segments.isEmpty();
     }
 }

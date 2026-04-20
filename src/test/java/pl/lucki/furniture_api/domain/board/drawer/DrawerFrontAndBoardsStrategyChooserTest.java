@@ -86,6 +86,116 @@ class DrawerFrontAndBoardsStrategyChooserTest {
         drawerCalcFactory = new DrawerCalcFactory(domainConfigService);
     }
 
+    private BoardCalculationContext createContextWithoutDrawerRequest() {
+        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
+        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+
+        MaterialRequest materialRequest = createMaterialRequest();
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .drawerRequest(null)
+                .materialRequest(materialRequest)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .build();
+
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceFacade)
+                .boardCalculator(boardCalculator)
+                .drawerCalcFactory(drawerCalcFactory)
+                .componentCatalogService(mock(ComponentCatalogService.class))
+                .build();
+    }
+
+    private BoardCalculationContext createContextWithNullDrawerModel() {
+        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
+        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+
+        DrawerRequest drawerRequest = DrawerRequest.builder()
+                .drawerModel(null)
+                .drawerQuantity(1)
+                .build();
+
+        MaterialRequest materialRequest = createMaterialRequest();
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .drawerRequest(drawerRequest)
+                .materialRequest(materialRequest)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .build();
+
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceFacade)
+                .boardCalculator(boardCalculator)
+                .drawerCalcFactory(drawerCalcFactory)
+                .componentCatalogService(mock(ComponentCatalogService.class))
+                .build();
+    }
+
+    private BoardCalculationContext createValidContext(DrawerModelEnum drawerModel) {
+        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
+        when(boardCalculator.internalDepth(any())).thenReturn(400);
+        when(boardCalculator.internalWidth(any())).thenReturn(600);
+        when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(596);
+        when(boardCalculator.antaroTandemboxDrawerThickness()).thenReturn(16);
+        when(boardCalculator.ballSlideSevrollDrawerThickness()).thenReturn(18);
+
+        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
+        when(priceFacade.getPrice(any(BoardPriceKey.class)))
+                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
+        when(priceFacade.getPrice(any(ComponentPriceKey.class)))
+                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
+
+        List<DrawerFrontDetail> frontDetails = List.of(
+                DrawerFrontDetail.builder().height(150).name("Front1").build()
+        );
+
+        DrawerRequest drawerRequest = DrawerRequest.builder()
+                .drawerModel(drawerModel)
+                .drawerQuantity(1)
+                .drawerBaseHdf(false)
+                .drawerFrontDetails(frontDetails)
+                .build();
+
+        MaterialRequest materialRequest = createMaterialRequest();
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .drawerRequest(drawerRequest)
+                .materialRequest(materialRequest)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .build();
+
+        return BoardCalculationContext.builder()
+                .cabinetRequest(cabinetRequest)
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceFacade)
+                .boardCalculator(boardCalculator)
+                .drawerCalcFactory(drawerCalcFactory)
+                .componentCatalogService(mock(ComponentCatalogService.class))
+                .build();
+    }
+
+    private MaterialRequest createMaterialRequest() {
+        return MaterialRequest.builder()
+                .boxMaterial("CHIPBOARD")
+                .boxBoardThickness(18)
+                .boxColor("WHITE")
+                .boxVeneerColor("oak")
+                .frontMaterial("MDF")
+                .frontBoardThickness(18)
+                .frontColor("WHITE")
+                .build();
+    }
+
     @Nested
     class CalcFrontsNullValidation {
 
@@ -244,115 +354,5 @@ class DrawerFrontAndBoardsStrategyChooserTest {
                             "Should return the same list reference from context")
             );
         }
-    }
-
-    private BoardCalculationContext createContextWithoutDrawerRequest() {
-        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
-        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
-
-        MaterialRequest materialRequest = createMaterialRequest();
-        CabinetRequest cabinetRequest = CabinetRequest.builder()
-                .drawerRequest(null)
-                .materialRequest(materialRequest)
-                .height(720)
-                .width(600)
-                .depth(560)
-                .build();
-
-        return BoardCalculationContext.builder()
-                .cabinetRequest(cabinetRequest)
-                .resultBoardList(new ArrayList<>())
-                .componentList(new ArrayList<>())
-                .priceCatalogFacade(priceFacade)
-                .boardCalculator(boardCalculator)
-                .drawerCalcFactory(drawerCalcFactory)
-                .componentCatalogService(mock(ComponentCatalogService.class))
-                .build();
-    }
-
-    private BoardCalculationContext createContextWithNullDrawerModel() {
-        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
-        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
-
-        DrawerRequest drawerRequest = DrawerRequest.builder()
-                .drawerModel(null)
-                .drawerQuantity(1)
-                .build();
-
-        MaterialRequest materialRequest = createMaterialRequest();
-        CabinetRequest cabinetRequest = CabinetRequest.builder()
-                .drawerRequest(drawerRequest)
-                .materialRequest(materialRequest)
-                .height(720)
-                .width(600)
-                .depth(560)
-                .build();
-
-        return BoardCalculationContext.builder()
-                .cabinetRequest(cabinetRequest)
-                .resultBoardList(new ArrayList<>())
-                .componentList(new ArrayList<>())
-                .priceCatalogFacade(priceFacade)
-                .boardCalculator(boardCalculator)
-                .drawerCalcFactory(drawerCalcFactory)
-                .componentCatalogService(mock(ComponentCatalogService.class))
-                .build();
-    }
-
-    private BoardCalculationContext createValidContext(DrawerModelEnum drawerModel) {
-        CabinetTypeCalcFormulaInterface boardCalculator = mock(CabinetTypeCalcFormulaInterface.class);
-        when(boardCalculator.internalDepth(any())).thenReturn(400);
-        when(boardCalculator.internalWidth(any())).thenReturn(600);
-        when(boardCalculator.singleFrontWidth(any(), any(Integer.class))).thenReturn(596);
-        when(boardCalculator.antaroTandemboxDrawerThickness()).thenReturn(16);
-        when(boardCalculator.ballSlideSevrollDrawerThickness()).thenReturn(18);
-
-        PriceCatalogFacade priceFacade = mock(PriceCatalogFacade.class);
-        when(priceFacade.getPrice(any(BoardPriceKey.class)))
-                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
-        when(priceFacade.getPrice(any(ComponentPriceKey.class)))
-                .thenReturn(Optional.of(PriceEntryDto.builder().price(BigDecimal.TEN).build()));
-
-        List<DrawerFrontDetail> frontDetails = List.of(
-                DrawerFrontDetail.builder().height(150).name("Front1").build()
-        );
-
-        DrawerRequest drawerRequest = DrawerRequest.builder()
-                .drawerModel(drawerModel)
-                .drawerQuantity(1)
-                .drawerBaseHdf(false)
-                .drawerFrontDetails(frontDetails)
-                .build();
-
-        MaterialRequest materialRequest = createMaterialRequest();
-        CabinetRequest cabinetRequest = CabinetRequest.builder()
-                .drawerRequest(drawerRequest)
-                .materialRequest(materialRequest)
-                .height(720)
-                .width(600)
-                .depth(560)
-                .build();
-
-        return BoardCalculationContext.builder()
-                .cabinetRequest(cabinetRequest)
-                .resultBoardList(new ArrayList<>())
-                .componentList(new ArrayList<>())
-                .priceCatalogFacade(priceFacade)
-                .boardCalculator(boardCalculator)
-                .drawerCalcFactory(drawerCalcFactory)
-                .componentCatalogService(mock(ComponentCatalogService.class))
-                .build();
-    }
-
-    private MaterialRequest createMaterialRequest() {
-        return MaterialRequest.builder()
-                .boxMaterial("CHIPBOARD")
-                .boxBoardThickness(18)
-                .boxColor("WHITE")
-                .boxVeneerColor("oak")
-                .frontMaterial("MDF")
-                .frontBoardThickness(18)
-                .frontColor("WHITE")
-                .build();
     }
 }

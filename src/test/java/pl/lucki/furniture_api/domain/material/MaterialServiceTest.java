@@ -118,10 +118,11 @@ class MaterialServiceTest {
 
             // act
             List<MaterialDto> result = service.getAllMaterials();
+            MaterialDto other = materialDto("OTHER", BigDecimal.ONE);
 
             // assert
             assertThat(result).extracting(MaterialDto::getCode).containsExactly("CHIPBOARD", "MDF");
-            assertThatThrownBy(() -> result.add(materialDto("OTHER", BigDecimal.ONE)))
+            assertThatThrownBy(() -> result.add(other))
                     .isInstanceOf(UnsupportedOperationException.class);
         }
     }
@@ -227,6 +228,80 @@ class MaterialServiceTest {
 
             // assert
             assertThat(result).contains(systemVariant);
+        }
+
+        @Test
+        void shouldQueryOnlySystemVariantForSystemUserId() {
+            // arrange
+            when(boardVariantRepository.findByMaterialCodeAndParams("MDF", 18, "WHITE", false, 1L))
+                    .thenReturn(Optional.empty());
+
+            // act
+            service.findBoardVariant("MDF", 18, "WHITE", false, 1L);
+
+            // assert
+            verify(boardVariantRepository, never())
+                    .findByMaterialCodeAndParams(anyString(), anyInt(), anyString(), anyBoolean(), eq(2L));
+            verify(boardVariantRepository)
+                    .findByMaterialCodeAndParams("MDF", 18, "WHITE", false, 1L);
+        }
+
+        @Test
+        void shouldReturnEmptyWhenNeitherUserNorSystemVariantExists() {
+            // arrange
+            when(boardVariantRepository.findByMaterialCodeAndParams("MDF", 18, "WHITE", false, 2L))
+                    .thenReturn(Optional.empty());
+            when(boardVariantRepository.findByMaterialCodeAndParams("MDF", 18, "WHITE", false, 1L))
+                    .thenReturn(Optional.empty());
+
+            // act
+            Optional<BoardVariantEntity> result = service.findBoardVariant("MDF", 18, "WHITE", false, 2L);
+
+            // assert
+            assertThat(result).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("refreshCache")
+    class RefreshCacheTests {
+
+        @Test
+        void shouldReloadCacheUsingLatestRepositoryState() {
+            // arrange
+            MaterialEntity chipboard = materialEntity("CHIPBOARD", BigDecimal.valueOf(0.7));
+            MaterialEntity mdf = materialEntity("MDF", BigDecimal.valueOf(0.65));
+            when(materialRepository.findAllActive())
+                    .thenReturn(List.of(chipboard))
+                    .thenReturn(List.of(mdf));
+            when(mapper.toDto(chipboard)).thenReturn(materialDto("CHIPBOARD", BigDecimal.valueOf(0.7)));
+            when(mapper.toDto(mdf)).thenReturn(materialDto("MDF", BigDecimal.valueOf(0.65)));
+            service.loadCache();
+
+            // act
+            service.refreshCache();
+
+            // assert
+            assertThat(service.getMaterial("CHIPBOARD")).isEmpty();
+            assertThat(service.getMaterial("MDF")).isPresent();
+        }
+    }
+
+    @Nested
+    @DisplayName("getMaterial")
+    class GetMaterialTests {
+
+        @Test
+        void shouldReturnEmptyOptionalWhenMaterialIsMissing() {
+            // arrange
+            when(materialRepository.findAllActive()).thenReturn(List.of());
+            service.loadCache();
+
+            // act
+            Optional<MaterialDto> result = service.getMaterial("UNKNOWN");
+
+            // assert
+            assertThat(result).isEmpty();
         }
     }
 

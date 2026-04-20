@@ -9,16 +9,16 @@
 CREATE TABLE kitchen_project
 (
     id                      BIGSERIAL PRIMARY KEY,
-    name                    VARCHAR(255)   NOT NULL,
+    name                    VARCHAR(255)  NOT NULL,
     description             TEXT,
-    owner_id                BIGINT         NOT NULL REFERENCES app_user (id),
-    status                  VARCHAR(50)    NOT NULL DEFAULT 'DRAFT',
+    owner_id                BIGINT        NOT NULL REFERENCES app_user (id),
+    status                  VARCHAR(50)   NOT NULL DEFAULT 'DRAFT',
     total_cost              NUMERIC(12, 2),
     total_boards_cost       NUMERIC(12, 2),
     total_components_cost   NUMERIC(12, 2),
     total_jobs_cost         NUMERIC(12, 2),
-    version                 INTEGER        NOT NULL DEFAULT 1,
-    is_active               BOOLEAN        NOT NULL DEFAULT TRUE,
+    version                 INTEGER       NOT NULL DEFAULT 1,
+    is_active               BOOLEAN       NOT NULL DEFAULT TRUE,
     -- Workflow timestamps
     offer_sent_at           TIMESTAMP,
     accepted_at             TIMESTAMP,
@@ -27,20 +27,20 @@ CREATE TABLE kitchen_project
     completed_at            TIMESTAMP,
     cancelled_at            TIMESTAMP,
     -- Globalne ustawienia projektu
-    plinth_height_mm        INTEGER        NOT NULL DEFAULT 100,  -- Wysokość cokołu w mm
-    countertop_thickness_mm INTEGER        NOT NULL DEFAULT 38,   -- Grubość blatu roboczego w mm
-    upper_filler_height_mm  INTEGER        NOT NULL DEFAULT 100,  -- Wysokość blendy górnej w mm
+    plinth_height_mm        INTEGER       NOT NULL DEFAULT 100, -- Wysokość cokołu w mm
+    countertop_thickness_mm INTEGER       NOT NULL DEFAULT 38,  -- Grubość blatu roboczego w mm
+    upper_filler_height_mm  INTEGER       NOT NULL DEFAULT 100, -- Wysokość blendy górnej w mm
     -- Wycena projektu
-    discount_pct            DECIMAL(5, 2)  NOT NULL DEFAULT 0,    -- Rabat projektu w %
-    manual_price_override   DECIMAL(12, 2),                      -- Ręczne nadpisanie ceny całkowitej
-    offer_notes             TEXT,                                 -- Notatki do oferty / PDF
+    discount_pct            DECIMAL(5, 2) NOT NULL DEFAULT 0,   -- Rabat projektu w %
+    manual_price_override   DECIMAL(12, 2),                     -- Ręczne nadpisanie ceny całkowitej
+    offer_notes             TEXT,                               -- Notatki do oferty / PDF
     -- Dane klienta
     client_name             VARCHAR(255),
     client_phone            VARCHAR(50),
     client_email            VARCHAR(255),
     -- Metadata
-    created_at              TIMESTAMP      NOT NULL DEFAULT now(),
-    updated_at              TIMESTAMP      NOT NULL DEFAULT now()
+    created_at              TIMESTAMP     NOT NULL DEFAULT now(),
+    updated_at              TIMESTAMP     NOT NULL DEFAULT now()
 );
 
 CREATE INDEX idx_kitchen_project_owner ON kitchen_project (owner_id);
@@ -83,13 +83,13 @@ CREATE TABLE kitchen_cabinet_placement
     front_color_code       VARCHAR(50),
     configuration_json     TEXT,
     opening_type           VARCHAR(50),
-    positioning_mode       VARCHAR(30),  -- Tryb pozycjonowania: RELATIVE_TO_CEILING / RELATIVE_TO_COUNTERTOP
-    gap_from_countertop_mm INTEGER,      -- Odległość od blatu w mm (min 450)
+    positioning_mode       VARCHAR(30), -- Tryb pozycjonowania: RELATIVE_TO_CEILING / RELATIVE_TO_COUNTERTOP
+    gap_from_countertop_mm INTEGER,     -- Odległość od blatu w mm (min 450)
     boards_cost            NUMERIC(10, 2),
     components_cost        NUMERIC(10, 2),
     jobs_cost              NUMERIC(10, 2),
     total_cost             NUMERIC(10, 2),
-    display_order          INTEGER               DEFAULT 0,
+    display_order          INTEGER              DEFAULT 0,
     is_active              BOOLEAN     NOT NULL DEFAULT TRUE,
     created_at             TIMESTAMP   NOT NULL DEFAULT now(),
     updated_at             TIMESTAMP   NOT NULL DEFAULT now()

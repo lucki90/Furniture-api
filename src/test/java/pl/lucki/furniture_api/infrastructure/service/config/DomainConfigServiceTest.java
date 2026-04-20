@@ -44,6 +44,18 @@ class DomainConfigServiceTest {
         when(sheetConfigRepository.findAllActive()).thenReturn(List.of());
     }
 
+    private GasLiftMatrixEntity gasLift(String type, int maxWidth, int maxHeight,
+            int quantity, int forceNewtons, boolean available) {
+        GasLiftMatrixEntity entity = new GasLiftMatrixEntity();
+        entity.setLiftType(type);
+        entity.setMaxWidthMm(maxWidth);
+        entity.setMaxHeightMm(maxHeight);
+        entity.setQuantity(quantity);
+        entity.setForceNewtons(forceNewtons);
+        entity.setIsAvailable(available);
+        return entity;
+    }
+
     @Nested
     @DisplayName("findGasLift()")
     class FindGasLift {
@@ -84,17 +96,5 @@ class DomainConfigServiceTest {
             // assert
             assertThat(result).isEmpty();
         }
-    }
-
-    private GasLiftMatrixEntity gasLift(String type, int maxWidth, int maxHeight,
-            int quantity, int forceNewtons, boolean available) {
-        GasLiftMatrixEntity entity = new GasLiftMatrixEntity();
-        entity.setLiftType(type);
-        entity.setMaxWidthMm(maxWidth);
-        entity.setMaxHeightMm(maxHeight);
-        entity.setQuantity(quantity);
-        entity.setForceNewtons(forceNewtons);
-        entity.setIsAvailable(available);
-        return entity;
     }
 }

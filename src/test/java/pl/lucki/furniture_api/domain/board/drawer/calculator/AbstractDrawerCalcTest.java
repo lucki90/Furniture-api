@@ -59,6 +59,47 @@ class AbstractDrawerCalcTest {
         );
     }
 
+    /**
+     * Concrete implementation of AbstractDrawerCalc for testing purposes.
+     */
+    private static class TestableDrawerCalc extends AbstractDrawerCalc {
+
+        private int doCalcCallCount = 0;
+
+        protected TestableDrawerCalc(DrawerModelEnum drawerModel,
+                NavigableMap<Integer, Integer> slideLengthMap,
+                int minSlideAdjustedDepth) {
+            super(drawerModel, slideLengthMap, minSlideAdjustedDepth);
+        }
+
+        @Override
+        protected void doCalc(BoardCalculationContext context) {
+            doCalcCallCount++;
+        }
+
+        @Override
+        protected void doCalcBoardsForFrontHeight(BoardCalculationContext context, int frontHeight) {
+            // no-op for testing
+        }
+
+        int getDoCalcCallCount() {
+            return doCalcCallCount;
+        }
+
+        // Expose protected methods for testing
+        void callValidateBackHeight(int adjustedHeight) {
+            validateBackHeight(adjustedHeight, 50);
+        }
+
+        int callGetCeilingValue(NavigableMap<Integer, Integer> map, String errorMessage) {
+            return getCeilingValue(map, 150, errorMessage);
+        }
+
+        DrawerModelEnum callGetDrawerModel() {
+            return getDrawerModel();
+        }
+    }
+
     @Nested
     class ConstructorValidation {
 
@@ -303,47 +344,6 @@ class AbstractDrawerCalcTest {
 
             // Act & Assert
             assertEquals(DrawerModelEnum.ANTARO_TANDEMBOX, antaro.callGetDrawerModel());
-        }
-    }
-
-    /**
-     * Concrete implementation of AbstractDrawerCalc for testing purposes.
-     */
-    private static class TestableDrawerCalc extends AbstractDrawerCalc {
-
-        private int doCalcCallCount = 0;
-
-        protected TestableDrawerCalc(DrawerModelEnum drawerModel,
-                NavigableMap<Integer, Integer> slideLengthMap,
-                int minSlideAdjustedDepth) {
-            super(drawerModel, slideLengthMap, minSlideAdjustedDepth);
-        }
-
-        @Override
-        protected void doCalc(BoardCalculationContext context) {
-            doCalcCallCount++;
-        }
-
-        @Override
-        protected void doCalcBoardsForFrontHeight(BoardCalculationContext context, int frontHeight) {
-            // no-op for testing
-        }
-
-        int getDoCalcCallCount() {
-            return doCalcCallCount;
-        }
-
-        // Expose protected methods for testing
-        void callValidateBackHeight(int adjustedHeight) {
-            validateBackHeight(adjustedHeight, 50);
-        }
-
-        int callGetCeilingValue(NavigableMap<Integer, Integer> map, String errorMessage) {
-            return getCeilingValue(map, 150, errorMessage);
-        }
-
-        DrawerModelEnum callGetDrawerModel() {
-            return getDrawerModel();
         }
     }
 }

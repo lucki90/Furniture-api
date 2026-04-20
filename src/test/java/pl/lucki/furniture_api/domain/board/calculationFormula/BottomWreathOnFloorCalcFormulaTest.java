@@ -30,6 +30,20 @@ class BottomWreathOnFloorCalcFormulaTest {
 
     // ==================== SIDE HEIGHT ====================
 
+    private CabinetRequest createRequest(int height, int width, int depth,
+            boolean needBacks, boolean backInGroove) {
+        return CabinetRequest.builder()
+                .height(height)
+                .width(width)
+                .depth(depth)
+                .needBacks(needBacks)
+                .isBackInGroove(backInGroove)
+                .materialRequest(TestMaterialRequestFactory.defaults())
+                .build();
+    }
+
+    // ==================== SIDE VENEER Y ====================
+
     @Nested
     class SideHeight {
 
@@ -71,7 +85,7 @@ class BottomWreathOnFloorCalcFormulaTest {
         }
     }
 
-    // ==================== SIDE VENEER Y ====================
+    // ==================== BOTTOM WREATH WIDTH ====================
 
     @Nested
     class SideVeneerY {
@@ -83,7 +97,7 @@ class BottomWreathOnFloorCalcFormulaTest {
         }
     }
 
-    // ==================== BOTTOM WREATH WIDTH ====================
+    // ==================== BOTTOM WREATH VENEER X ====================
 
     @Nested
     class BottomWreathWidth {
@@ -127,7 +141,7 @@ class BottomWreathOnFloorCalcFormulaTest {
         }
     }
 
-    // ==================== BOTTOM WREATH VENEER X ====================
+    // ==================== INHERITED METHODS (unchanged from Standard) ====================
 
     @Nested
     class BottomWreathVeneerX {
@@ -139,7 +153,7 @@ class BottomWreathOnFloorCalcFormulaTest {
         }
     }
 
-    // ==================== INHERITED METHODS (unchanged from Standard) ====================
+    // ==================== HELPER METHODS ====================
 
     @Nested
     class InheritedFromStandard {
@@ -194,19 +208,5 @@ class BottomWreathOnFloorCalcFormulaTest {
 
             assertEquals(standard.internalWidth(request), formula.internalWidth(request));
         }
-    }
-
-    // ==================== HELPER METHODS ====================
-
-    private CabinetRequest createRequest(int height, int width, int depth,
-            boolean needBacks, boolean backInGroove) {
-        return CabinetRequest.builder()
-                .height(height)
-                .width(width)
-                .depth(depth)
-                .needBacks(needBacks)
-                .isBackInGroove(backInGroove)
-                .materialRequest(TestMaterialRequestFactory.defaults())
-                .build();
     }
 }

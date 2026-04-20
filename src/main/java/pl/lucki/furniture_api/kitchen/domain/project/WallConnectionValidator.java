@@ -26,9 +26,8 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 public class WallConnectionValidator {
 
     /**
-     * Kompatybilne pary (wallTypeA, wallTypeB) dla L_CORNER_LEFT:
-     * ściana A musi być pozioma (MAIN, CORNER_LEFT, CORNER_RIGHT),
-     * ściana B musi być pionowa lewa (LEFT).
+     * Kompatybilne pary (wallTypeA, wallTypeB) dla L_CORNER_LEFT: ściana A musi być pozioma (MAIN, CORNER_LEFT,
+     * CORNER_RIGHT), ściana B musi być pionowa lewa (LEFT).
      */
     private static final Set<WallTypeEnum> HORIZONTAL_WALL_TYPES = Set.of(
             WallTypeEnum.MAIN,

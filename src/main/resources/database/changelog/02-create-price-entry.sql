@@ -8,13 +8,13 @@
 CREATE TABLE price_entry
 (
     id            BIGSERIAL PRIMARY KEY,
-    name          VARCHAR(255),                              -- unikalny klucz tekstowy (np. "countertop.material.laminate.m2")
-    description   TEXT,                                     -- opis wpisu cenowego
-    unit          VARCHAR(50)    NOT NULL,                  -- jednostka (m2, m, piece)
-    currency      VARCHAR(10)    NOT NULL DEFAULT 'PLN',    -- waluta
-    current_price NUMERIC(10, 2) NOT NULL,                  -- aktualna cena
-    source_url    TEXT,                                     -- źródło ceny (URL)
-    url_selector  TEXT,                                     -- selektor dla web scrapingu
+    name          VARCHAR(255),                          -- unikalny klucz tekstowy (np. "countertop.material.laminate.m2")
+    description   TEXT,                                  -- opis wpisu cenowego
+    unit          VARCHAR(50)    NOT NULL,               -- jednostka (m2, m, piece)
+    currency      VARCHAR(10)    NOT NULL DEFAULT 'PLN', -- waluta
+    current_price NUMERIC(10, 2) NOT NULL,               -- aktualna cena
+    source_url    TEXT,                                  -- źródło ceny (URL)
+    url_selector  TEXT,                                  -- selektor dla web scrapingu
     is_active     BOOLEAN        NOT NULL DEFAULT TRUE,
     created_at    TIMESTAMP      NOT NULL DEFAULT now(),
     updated_at    TIMESTAMP      NOT NULL DEFAULT now()

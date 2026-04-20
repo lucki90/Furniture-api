@@ -44,7 +44,7 @@ public class CabinetRequest {
     private CabinetTypeEnum cabinetType;//TODO jest bez sensu w ogole ...  nikt nie robi podwójnych płyt, lepiej dac zawias wpuszczany, wiec ma to sens ale mocn odo przerobienia
     private OpeningModelEnum openingType;
 
-    /// wymiary zewnętrzne
+    // wymiary zewnętrzne
     @Min(value = CabinetConstraints.HEIGHT_MIN, message = "ex.cabinet.height.min")
     @Max(value = CabinetConstraints.HEIGHT_MAX, message = "ex.cabinet.height.max")
     private int height;
@@ -61,7 +61,7 @@ public class CabinetRequest {
     @Max(value = CabinetConstraints.SHELF_QUANTITY_MAX, message = "ex.cabinet.shelfQuantity.max")
     private int shelfQuantity;
 
-    /// fronty
+    // fronty
     private FrontTypeEnum frontType;
     private boolean varnishedFront;
     @JsonProperty("isFrontExtended")
@@ -75,11 +75,11 @@ public class CabinetRequest {
     @JsonProperty("isLiftUp")
     private boolean liftUp;
 
-    /// szuflady
+    // szuflady
     @Valid
     private DrawerRequest drawerRequest;
 
-    /// materialy
+    // materialy
     @NotNull(message = "ex.cabinet.materialRequest.required")
     @Valid
     private MaterialRequest materialRequest;

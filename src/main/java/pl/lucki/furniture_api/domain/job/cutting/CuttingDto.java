@@ -10,13 +10,13 @@ import pl.lucki.furniture_api.domain.job.model.JobDto;
 @SuperBuilder(toBuilder = true)
 public class CuttingDto extends JobDto {
 
+    private String material;
+    private String color;
+    private int thickness;
+
     @Override
     public JobDto copy() {
         return this.toBuilder().build();
     }
-
-    private String material;
-    private String color;
-    private int thickness;
 
 }

@@ -6,13 +6,13 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -37,11 +37,11 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  */
 @ControllerAdvice
 @Slf4j
-@SuppressWarnings("NullableProblems")
 public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String VALIDATION_ERROR = "VALIDATION_ERROR";
     private static final String VALIDATION_FAILED_CODE = "ex.validation.failed";
+    private static final String FIELD_ARGUMENT = "field";
     private static final String LOG_ERROR_PATTERN = "errorId={}|errorMessage={}|httpStatus={}";
     private static final String VALIDATION_LOG_PATTERN = "errorId={}|errorMessage={}|validationErrors={}|httpStatus={}";
     private static final String VALIDATION_ERRORS_SEPARATOR = ";\\s*";
@@ -145,20 +145,17 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     // ============ Obsługa walidacji @Valid (Bean Validation) ============
 
     @Override
-    @SuppressWarnings("NullableProblems")
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request) {
-
-        MethodArgumentNotValidException exception = Objects.requireNonNull(ex);
+    protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(
+            @NonNull MethodArgumentNotValidException ex,
+            @NonNull HttpHeaders headers,
+            @NonNull HttpStatusCode status,
+            @NonNull WebRequest request) {
 
         String errorId = ExceptionIdGenerator.newId();
         List<FieldErrorDetail> errors = new ArrayList<>();
 
         // Przetwarzanie błędów walidacji
-        exception.getBindingResult().getAllErrors().forEach(error -> {
+        ex.getBindingResult().getAllErrors().forEach(error -> {
             if (error instanceof FieldError fieldError) {
                 FieldErrorDetail detail = BeanValidationErrorMapper.mapFieldError(fieldError);
                 errors.add(detail);
@@ -216,31 +213,28 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     // ============ Obsługa błędów parsowania JSON ============
 
     @Override
-    @SuppressWarnings("NullableProblems")
-    protected ResponseEntity<Object> handleHttpMessageNotReadable(
-            HttpMessageNotReadableException ex,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request) {
-
-        HttpMessageNotReadableException exception = Objects.requireNonNull(ex);
+    protected @Nullable ResponseEntity<Object> handleHttpMessageNotReadable(
+            @NonNull HttpMessageNotReadableException ex,
+            @NonNull HttpHeaders headers,
+            @NonNull HttpStatusCode status,
+            @NonNull WebRequest request) {
 
         String errorId = ExceptionIdGenerator.newId();
-        String jsonErrorCode = JsonReadErrorMapper.extractJsonErrorCode(exception);
+        String jsonErrorCode = JsonReadErrorMapper.extractJsonErrorCode(ex);
         Map<String, String> arguments = new HashMap<>();
 
         // Dla brakującego pola dodaj nazwę pola do argumentów
         if ("ex.json.missing.field".equals(jsonErrorCode)) {
-            String fieldName = JsonReadErrorMapper.extractMissingFieldName(exception);
+            String fieldName = JsonReadErrorMapper.extractMissingFieldName(ex);
             if (fieldName != null) {
-                arguments.put("field", fieldName);
+                arguments.put(FIELD_ARGUMENT, fieldName);
             }
         }
 
-        log.warn(LOG_ERROR_PATTERN, errorId, exception.getMessage(), HttpStatus.BAD_REQUEST);
+        log.warn(LOG_ERROR_PATTERN, errorId, ex.getMessage(), HttpStatus.BAD_REQUEST);
 
         FieldErrorDetail detail = FieldErrorDetail.builder()
-                .field(arguments.containsKey("field") ? String.valueOf(arguments.get("field")) : null)
+                .field(arguments.containsKey(FIELD_ARGUMENT) ? String.valueOf(arguments.get(FIELD_ARGUMENT)) : null)
                 .code(jsonErrorCode)
                 .message(ErrorMessageCatalog.resolve(jsonErrorCode))
                 .arguments(arguments.isEmpty() ? null : arguments)
@@ -322,7 +316,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .path(getRequestPath(request))
                 .code(normalizedCode)
                 .message(ErrorMessageCatalog.resolve(normalizedCode))
-                .arguments(resolveTopLevelArguments(ex))
+                .arguments(nullableIfEmpty(resolveTopLevelArguments(ex)))
                 .build();
 
         return handleExceptionInternal(ex, response, new HttpHeaders(), status, request);
@@ -374,7 +368,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         }
 
         String normalizedCode = ErrorCodeNormalizer.normalize(ex.getCode());
-        String title = ex.isUserInputError() ? "VALIDATION_ERROR" : "CALCULATION_ERROR";
+        String title = ex.isUserInputError() ? VALIDATION_ERROR : "CALCULATION_ERROR";
         ApiErrorResponse response = ApiErrorResponse.builder()
                 .title(title)
                 .errorId(ex.getErrorId())
@@ -382,7 +376,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
                 .path(getRequestPath(request))
                 .code(normalizedCode)
                 .message(ErrorMessageCatalog.resolve(normalizedCode))
-                .arguments(resolveTopLevelArguments(ex))
+                .arguments(nullableIfEmpty(resolveTopLevelArguments(ex)))
                 .errors(errors)
                 .build();
 
@@ -424,24 +418,50 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     private Map<String, String> resolveTopLevelArguments(BaseIdException ex) {
         if (ex instanceof BaseValidationException validationException) {
             if (validationException.getArguments().isEmpty()) {
-                return null;
+                return Map.of();
             }
             return new HashMap<>(validationException.getArguments());
         }
         if (ex instanceof BaseCalculationException calculationException) {
             if (calculationException.getArguments().isEmpty()) {
-                return null;
+                return Map.of();
             }
             return new HashMap<>(calculationException.getArguments());
         }
-        return null;
+        return Map.of();
+    }
+
+    @Nullable
+    private Map<String, String> nullableIfEmpty(Map<String, String> arguments) {
+        return arguments.isEmpty() ? null : arguments;
     }
 
     private boolean isErrorCode(String value) {
         if (value == null || value.isBlank()) {
             return false;
         }
-        return value.matches("^ex\\.[a-z0-9]+(?:\\.[a-z0-9]+)*$");
+
+        // Format: ex.segment1.segment2... ; segment = [a-z0-9]+ (bez pustych segmentow).
+        if (!value.startsWith("ex.")) {
+            return false;
+        }
+
+        boolean previousWasDot = true;
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (ch == '.') {
+                if (previousWasDot) {
+                    return false;
+                }
+                previousWasDot = true;
+                continue;
+            }
+            if (!Character.isLowerCase(ch) && !Character.isDigit(ch)) {
+                return false;
+            }
+            previousWasDot = false;
+        }
+        return !previousWasDot;
     }
 
     @Nullable

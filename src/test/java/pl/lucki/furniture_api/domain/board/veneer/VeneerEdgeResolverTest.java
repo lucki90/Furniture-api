@@ -13,6 +13,17 @@ class VeneerEdgeResolverTest {
     private final VeneerEdgeResolver resolver = new VeneerEdgeResolver();
 
     // -----------------------------------------------------------------------
+    // Edge counts cover all 19 BoardNameEnum values
+    // -----------------------------------------------------------------------
+    @Test
+    void allBoardNameEnumValuesCovered() {
+        for (BoardNameEnum name : BoardNameEnum.values()) {
+            VeneerEdges result = resolver.resolve(name, 1, 1);
+            assertThat(result).isNotNull();
+        }
+    }
+
+    // -----------------------------------------------------------------------
     // SIDE_NAME
     // -----------------------------------------------------------------------
     @Nested
@@ -238,17 +249,6 @@ class VeneerEdgeResolverTest {
         void allEdges_polishLabelHasFourParts() {
             String label = resolver.resolve(BoardNameEnum.FRONT_NAME, 2, 2).toPolishLabel();
             assertThat(label.split(",")).hasSize(4);
-        }
-    }
-
-    // -----------------------------------------------------------------------
-    // Edge counts cover all 19 BoardNameEnum values
-    // -----------------------------------------------------------------------
-    @Test
-    void allBoardNameEnumValuesCovered() {
-        for (BoardNameEnum name : BoardNameEnum.values()) {
-            VeneerEdges result = resolver.resolve(name, 1, 1);
-            assertThat(result).isNotNull();
         }
     }
 }

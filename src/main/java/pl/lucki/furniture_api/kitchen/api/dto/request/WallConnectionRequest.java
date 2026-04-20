@@ -13,8 +13,8 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionType;
  * Opisuje połączenie dwóch ścian w narożniku kuchni.
  *
  * <p>Indeksy wallIndexA i wallIndexB wskazują na pozycje ścian w tablicy {@code walls[]}
- * w {@link MultiWallCalculateRequest}. Kolejność jest umowna — backend interpretuje
- * connectionType i samodzielnie ustala która ściana jest "główną" a która "boczną".</p>
+ * w {@link MultiWallCalculateRequest}. Kolejność jest umowna — backend interpretuje connectionType i samodzielnie
+ * ustala która ściana jest "główną" a która "boczną".</p>
  *
  * <p>Przykład: MAIN (index=0) + LEFT (index=1) → wallIndexA=0, wallIndexB=1, connectionType=L_CORNER_LEFT</p>
  */
@@ -43,8 +43,7 @@ public class WallConnectionRequest {
     private WallConnectionType connectionType;
 
     /**
-     * Typ łączenia blatów w tym narożniku.
-     * Domyślnie MITER_JOINT (skos 45°) — najbardziej estetyczne.
+     * Typ łączenia blatów w tym narożniku. Domyślnie MITER_JOINT (skos 45°) — najbardziej estetyczne.
      */
     @Builder.Default
     private CountertopJointType cornerJointType = CountertopJointType.MITER_JOINT;

@@ -306,6 +306,32 @@ class CountertopCalculationServiceTest {
     @DisplayName("Wysunięcia blatu (leftOverhangMm / rightOverhangMm)")
     class OverhangTests {
 
+        static Stream<Arguments> leftOverhangParameters() {
+            return Stream.of(
+                    // cabinetStartPosX, cabinetWidthMm, leftOverhangMm, expectedTotalLength
+                    // Scenariusz 1: szafka od posX=0 → startX=max(0, 0-50)=0 → nie powiększa
+                    Arguments.of(0, 600, 50, 600),
+                    // Scenariusz 2: szafka od posX=100 → startX=max(0, 100-50)=50 → powiększa o 50
+                    Arguments.of(100, 600, 50, 650),
+                    // Scenariusz 3: szafka od posX=200 → startX=max(0, 200-80)=120 → powiększa o 80
+                    Arguments.of(200, 600, 80, 680),
+                    // Scenariusz 4: startX=max(0, 150-100)=50, a koniec blatu to 150+800=950, więc totalLength=900
+                    Arguments.of(150, 800, 100, 900)
+            );
+        }
+
+        static Stream<Arguments> rightOverhangParameters() {
+            return Stream.of(
+                    // cabinetWidthMm, rightOverhangMm, expectedTotalLength
+                    // Scenariusz 1: normalne wysunięcie (50mm)
+                    Arguments.of(600, 50, 650),
+                    // Scenariusz 2: większe wysunięcie (80mm)
+                    Arguments.of(600, 80, 680),
+                    // Scenariusz 3: szafka szersza (800mm) + wysunięcie
+                    Arguments.of(800, 50, 850)
+            );
+        }
+
         @ParameterizedTest
         @MethodSource("leftOverhangParameters")
         @DisplayName("leftOverhangMm powiększa totalLength gdy szafka nie zaczyna od pozycji 0")
@@ -327,20 +353,6 @@ class CountertopCalculationServiceTest {
             assertThat(resp.getTotalLengthMm()).isEqualTo(expectedTotalLength);
         }
 
-        static Stream<Arguments> leftOverhangParameters() {
-            return Stream.of(
-                    // cabinetStartPosX, cabinetWidthMm, leftOverhangMm, expectedTotalLength
-                    // Scenariusz 1: szafka od posX=0 → startX=max(0, 0-50)=0 → nie powiększa
-                    Arguments.of(0, 600, 50, 600),
-                    // Scenariusz 2: szafka od posX=100 → startX=max(0, 100-50)=50 → powiększa o 50
-                    Arguments.of(100, 600, 50, 650),
-                    // Scenariusz 3: szafka od posX=200 → startX=max(0, 200-80)=120 → powiększa o 80
-                    Arguments.of(200, 600, 80, 680),
-                    // Scenariusz 4: startX=max(0, 150-100)=50, a koniec blatu to 150+800=950, więc totalLength=900
-                    Arguments.of(150, 800, 100, 900)
-            );
-        }
-
         @ParameterizedTest
         @MethodSource("rightOverhangParameters")
         @DisplayName("rightOverhangMm powiększa totalLength")
@@ -358,18 +370,6 @@ class CountertopCalculationServiceTest {
             CountertopResponse resp = service.calculateCountertop(cabs, req, totalRequestedLength);
 
             assertThat(resp.getTotalLengthMm()).isEqualTo(expectedTotalLength);
-        }
-
-        static Stream<Arguments> rightOverhangParameters() {
-            return Stream.of(
-                    // cabinetWidthMm, rightOverhangMm, expectedTotalLength
-                    // Scenariusz 1: normalne wysunięcie (50mm)
-                    Arguments.of(600, 50, 650),
-                    // Scenariusz 2: większe wysunięcie (80mm)
-                    Arguments.of(600, 80, 680),
-                    // Scenariusz 3: szafka szersza (800mm) + wysunięcie
-                    Arguments.of(800, 50, 850)
-            );
         }
     }
 

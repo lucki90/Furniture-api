@@ -31,6 +31,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.config.Sheet
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings("java:S110") // S110: exception hierarchy intentionally deep
 public class DomainConfigService {
 
     private final HingeThresholdRepository hingeThresholdRepository;

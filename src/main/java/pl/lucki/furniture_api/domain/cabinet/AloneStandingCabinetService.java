@@ -48,6 +48,13 @@ public class AloneStandingCabinetService {
     private final CabinetRequestValidator cabinetRequestValidator;
     private final UserSettingsService userSettingsService;
 
+    private static BigDecimal sumTotalPrices(Stream<BigDecimal> prices) {
+        return prices
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
     public CabinetResponse calculate(CabinetRequest cabinetRequest) {
         Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
         cabinetRequestValidator.validate(cabinetRequest);
@@ -120,9 +127,11 @@ public class AloneStandingCabinetService {
             jobResult = jobService.sumDuplicates(withoutCutting, jobResult);
         }
 
-        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult, buildCuttingSettings());
+        CuttingCalculationResult cuttingResult = optimalCuttingCalculator.calculate(boardResult,
+                buildCuttingSettings());
         componentResult.addAll(cuttingResult.wasteComponents());
-        componentService.assignPriceInfoToComponents(new TreeSet<>(cuttingResult.wasteComponents()), priceCatalogFacade);
+        componentService.assignPriceInfoToComponents(new TreeSet<>(cuttingResult.wasteComponents()),
+                priceCatalogFacade);
         jobResult.addAll(cuttingResult.cuttingJobs());
         jobService.assignPriceInfoToJobs(new TreeSet<>(cuttingResult.cuttingJobs()), priceCatalogFacade);
 
@@ -145,13 +154,6 @@ public class AloneStandingCabinetService {
                 .jobTotalCost(jobTotalCost)
                 .summaryCosts(boardTotalCost.add(componentTotalCost).add(wasteTotalCost).add(jobTotalCost))
                 .build();
-    }
-
-    private static BigDecimal sumTotalPrices(Stream<BigDecimal> prices) {
-        return prices
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .setScale(2, RoundingMode.HALF_UP);
     }
 
     private CuttingSettings buildCuttingSettings() {

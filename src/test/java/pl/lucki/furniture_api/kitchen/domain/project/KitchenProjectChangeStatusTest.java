@@ -18,6 +18,29 @@ class KitchenProjectChangeStatusTest {
                 .build();
     }
 
+    @Test
+    @DisplayName("Pełna ścieżka: DRAFT -> OFFER_SENT -> ACCEPTED -> IN_PRODUCTION -> IN_INSTALLATION -> COMPLETED")
+    void fullWorkflowPath() {
+        KitchenProjectEntity project = createProjectWithStatus(ProjectStatusEnum.DRAFT);
+
+        project.changeStatus(ProjectStatusEnum.OFFER_SENT);
+        assertThat(project.getOfferSentAt()).isNotNull();
+
+        project.changeStatus(ProjectStatusEnum.ACCEPTED);
+        assertThat(project.getAcceptedAt()).isNotNull();
+
+        project.changeStatus(ProjectStatusEnum.IN_PRODUCTION);
+        assertThat(project.getProductionStartedAt()).isNotNull();
+
+        project.changeStatus(ProjectStatusEnum.IN_INSTALLATION);
+        assertThat(project.getInstallationStartedAt()).isNotNull();
+
+        project.changeStatus(ProjectStatusEnum.COMPLETED);
+        assertThat(project.getCompletedAt()).isNotNull();
+
+        assertThat(project.getStatus()).isEqualTo(ProjectStatusEnum.COMPLETED);
+    }
+
     @Nested
     @DisplayName("changeStatus - pozytywne scenariusze")
     class PositiveScenarios {
@@ -134,6 +157,8 @@ class KitchenProjectChangeStatusTest {
         }
     }
 
+    // ============ PEŁNA ŚCIEŻKA WORKFLOW ============
+
     @Nested
     @DisplayName("changeStatus - negatywne scenariusze")
     class NegativeScenarios {
@@ -179,30 +204,5 @@ class KitchenProjectChangeStatusTest {
             assertEquals("ex.project.status.transition.invalid", exception.getCode());
             assertThat(exception.getLogMessage()).contains("IN_PRODUCTION -> DRAFT");
         }
-    }
-
-    // ============ PEŁNA ŚCIEŻKA WORKFLOW ============
-
-    @Test
-    @DisplayName("Pełna ścieżka: DRAFT -> OFFER_SENT -> ACCEPTED -> IN_PRODUCTION -> IN_INSTALLATION -> COMPLETED")
-    void fullWorkflowPath() {
-        KitchenProjectEntity project = createProjectWithStatus(ProjectStatusEnum.DRAFT);
-
-        project.changeStatus(ProjectStatusEnum.OFFER_SENT);
-        assertThat(project.getOfferSentAt()).isNotNull();
-
-        project.changeStatus(ProjectStatusEnum.ACCEPTED);
-        assertThat(project.getAcceptedAt()).isNotNull();
-
-        project.changeStatus(ProjectStatusEnum.IN_PRODUCTION);
-        assertThat(project.getProductionStartedAt()).isNotNull();
-
-        project.changeStatus(ProjectStatusEnum.IN_INSTALLATION);
-        assertThat(project.getInstallationStartedAt()).isNotNull();
-
-        project.changeStatus(ProjectStatusEnum.COMPLETED);
-        assertThat(project.getCompletedAt()).isNotNull();
-
-        assertThat(project.getStatus()).isEqualTo(ProjectStatusEnum.COMPLETED);
     }
 }

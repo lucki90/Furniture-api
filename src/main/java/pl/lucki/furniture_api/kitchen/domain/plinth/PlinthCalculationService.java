@@ -3,7 +3,6 @@ package pl.lucki.furniture_api.kitchen.domain.plinth;
 import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.CLIPS_PER_CABINET;
 import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.FEET_PER_CABINET;
 import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.MAX_SEGMENT_LENGTH_MM;
-import static pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants.SPLIT_NOTICE_MAX_LENGTH;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -12,12 +11,12 @@ import java.util.Comparator;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
@@ -25,13 +24,22 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
+import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 
 @Slf4j
 @Service
 public class PlinthCalculationService {
 
-    @Autowired(required = false)
     private PriceCatalogFacade priceCatalogFacade;
+
+    public PlinthCalculationService() {
+        this(null);
+    }
+
+    @Autowired
+    public PlinthCalculationService(@Nullable PriceCatalogFacade priceCatalogFacade) {
+        this.priceCatalogFacade = priceCatalogFacade;
+    }
 
     public PlinthResponse calculatePlinth(
             List<ProjectCabinetRequest> cabinets,
@@ -53,7 +61,6 @@ public class PlinthCalculationService {
                     .build();
         }
 
-        List<ProjectCabinetRequest> tallCabinets = findTallCabinets(cabinets);
         FeetType feetType = config.getFeetType();
         int plinthHeightMm = feetType.getPlinthHeightMm();
         int feetHeightMm = feetType.getFeetHeightMm();
@@ -68,10 +75,10 @@ public class PlinthCalculationService {
                 : CatalogPriceResult.notApplicable();
 
         List<PlinthSegmentResponse> segments = calculateSegments(
-                cabinetsWithPlinth, tallCabinets, config, plinthHeightMm, materialPrice, cuttingPrice);
+                cabinetsWithPlinth, config, plinthHeightMm, materialPrice, cuttingPrice);
 
         boolean wasSplit = segments.size() > 1;
-        String splitReason = determineSplitReason(segments, tallCabinets);
+        String splitReason = determineSplitReason(segments);
         List<ComponentDto> components = calculateComponents(cabinetsWithPlinth, segments, config);
 
         List<ProjectCabinetRequest> cabinetsForFeet = cabinetsWithPlinth.stream()
@@ -173,13 +180,6 @@ public class PlinthCalculationService {
                 .toList();
     }
 
-    private List<ProjectCabinetRequest> findTallCabinets(List<ProjectCabinetRequest> cabinets) {
-        return cabinets.stream()
-                .filter(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.TALL_CABINET)
-                .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
-                .toList();
-    }
-
     private int calculateTotalPlinthLength(List<ProjectCabinetRequest> cabinets) {
         List<int[]> ranges = findContiguousPlinthRanges(cabinets);
         return ranges.stream().mapToInt(r -> r[1] - r[0]).sum();
@@ -208,7 +208,6 @@ public class PlinthCalculationService {
 
     private List<PlinthSegmentResponse> calculateSegments(
             List<ProjectCabinetRequest> cabinetsWithPlinth,
-            List<ProjectCabinetRequest> tallCabinets,
             PlinthRequest config,
             int plinthHeightMm,
             CatalogPriceResult materialPrice,
@@ -223,56 +222,116 @@ public class PlinthCalculationService {
 
         int segmentIndex = 0;
         for (int[] range : ranges) {
-            int rangeStart = range[0];
-            int rangeEnd = range[1];
-            int rangeLength = rangeEnd - rangeStart;
-
-            final int fRangeStart = rangeStart;
-            final int fRangeEnd = rangeEnd;
-            List<ProjectCabinetRequest> rangeCabinets = cabinetsWithPlinth.stream()
-                    .filter(c -> c.getPositionX() >= fRangeStart
-                            && c.getPositionX() + c.getWidth() <= fRangeEnd)
-                    .toList();
-
-            if (rangeLength <= MAX_SEGMENT_LENGTH_MM) {
-                PlinthSegmentResponse segment = createSegment(
-                        segmentIndex++, rangeStart, rangeLength, plinthHeightMm, config,
-                        rangeCabinets.isEmpty() ? null : rangeCabinets.get(0).getCabinetId(),
-                        rangeCabinets.isEmpty() ? null
-                                : rangeCabinets.get(rangeCabinets.size() - 1).getCabinetId(),
-                        rangeCabinets.size() * CLIPS_PER_CABINET,
-                        false, null, materialPrice, cuttingPrice);
-                segments.add(segment);
-            } else {
-                List<Integer> splitPoints = findOptimalSplitPoints(rangeCabinets, rangeLength);
-                int currentStartX = rangeStart;
-
-                for (int i = 0; i <= splitPoints.size(); i++) {
-                    int segEndX = (i < splitPoints.size()) ? splitPoints.get(i) : rangeEnd;
-                    int segLength = segEndX - currentStartX;
-                    final int fStart = currentStartX;
-                    final int fEnd = segEndX;
-                    List<ProjectCabinetRequest> segCabinets = rangeCabinets.stream()
-                            .filter(c -> c.getPositionX() >= fStart
-                                    && c.getPositionX() + c.getWidth() <= fEnd)
-                            .toList();
-                    boolean requiresJoint = i > 0;
-                    String noticeKey = i < splitPoints.size() ? SPLIT_NOTICE_MAX_LENGTH : null;
-
-                    PlinthSegmentResponse seg = createSegment(
-                            segmentIndex++, currentStartX, segLength, plinthHeightMm, config,
-                            segCabinets.isEmpty() ? null : segCabinets.get(0).getCabinetId(),
-                            segCabinets.isEmpty() ? null
-                                    : segCabinets.get(segCabinets.size() - 1).getCabinetId(),
-                            segCabinets.size() * CLIPS_PER_CABINET,
-                            requiresJoint, noticeKey, materialPrice, cuttingPrice);
-                    segments.add(seg);
-                    currentStartX = segEndX;
-                }
-            }
+            segmentIndex = addSegmentsForRange(
+                    segments,
+                    segmentIndex,
+                    range,
+                    cabinetsWithPlinth,
+                    config,
+                    plinthHeightMm,
+                    materialPrice,
+                    cuttingPrice);
         }
 
         return segments;
+    }
+
+    private int addSegmentsForRange(
+            List<PlinthSegmentResponse> segments,
+            int segmentIndex,
+            int[] range,
+            List<ProjectCabinetRequest> cabinetsWithPlinth,
+            PlinthRequest config,
+            int plinthHeightMm,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice) {
+        int rangeStart = range[0];
+        int rangeEnd = range[1];
+        int rangeLength = rangeEnd - rangeStart;
+        List<ProjectCabinetRequest> rangeCabinets = filterCabinetsInRange(cabinetsWithPlinth, rangeStart, rangeEnd);
+
+        if (rangeLength <= MAX_SEGMENT_LENGTH_MM) {
+            segments.add(buildSegment(
+                    new PlinthSegmentBuildRequest(
+                            segmentIndex,
+                            rangeStart,
+                            rangeLength,
+                            plinthHeightMm,
+                            config,
+                            firstCabinetId(rangeCabinets),
+                            lastCabinetId(rangeCabinets),
+                            rangeCabinets.size() * CLIPS_PER_CABINET,
+                            false,
+                            materialPrice,
+                            cuttingPrice)));
+            return segmentIndex + 1;
+        }
+
+        return addSplitSegments(
+                segments,
+                segmentIndex,
+                rangeStart,
+                rangeEnd,
+                plinthHeightMm,
+                config,
+                rangeCabinets,
+                materialPrice,
+                cuttingPrice);
+    }
+
+    @SuppressWarnings("java:S107")
+    private int addSplitSegments(
+            List<PlinthSegmentResponse> segments,
+            int segmentIndex,
+            int rangeStart,
+            int rangeEnd,
+            int plinthHeightMm,
+            PlinthRequest config,
+            List<ProjectCabinetRequest> rangeCabinets,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice) {
+        List<Integer> splitPoints = findOptimalSplitPoints(rangeCabinets, rangeEnd - rangeStart);
+        int currentStartX = rangeStart;
+        int nextIndex = segmentIndex;
+
+        for (int i = 0; i <= splitPoints.size(); i++) {
+            int segEndX = i < splitPoints.size() ? splitPoints.get(i) : rangeEnd;
+            List<ProjectCabinetRequest> segCabinets = filterCabinetsInRange(rangeCabinets, currentStartX, segEndX);
+            segments.add(buildSegment(
+                    new PlinthSegmentBuildRequest(
+                            nextIndex++,
+                            currentStartX,
+                            segEndX - currentStartX,
+                            plinthHeightMm,
+                            config,
+                            firstCabinetId(segCabinets),
+                            lastCabinetId(segCabinets),
+                            segCabinets.size() * CLIPS_PER_CABINET,
+                            i > 0,
+                            materialPrice,
+                            cuttingPrice)));
+            currentStartX = segEndX;
+        }
+
+        return nextIndex;
+    }
+
+    private List<ProjectCabinetRequest> filterCabinetsInRange(
+            List<ProjectCabinetRequest> cabinets,
+            int startInclusive,
+            int endInclusive) {
+        return cabinets.stream()
+                .filter(c -> c.getPositionX() >= startInclusive
+                        && c.getPositionX() + c.getWidth() <= endInclusive)
+                .toList();
+    }
+
+    private String firstCabinetId(List<ProjectCabinetRequest> cabinets) {
+        return cabinets.isEmpty() ? null : cabinets.get(0).getCabinetId();
+    }
+
+    private String lastCabinetId(List<ProjectCabinetRequest> cabinets) {
+        return cabinets.isEmpty() ? null : cabinets.get(cabinets.size() - 1).getCabinetId();
     }
 
     private List<Integer> findOptimalSplitPoints(List<ProjectCabinetRequest> cabinets, int totalLength) {
@@ -287,30 +346,13 @@ public class PlinthCalculationService {
                 .sorted()
                 .toList();
 
-        int startX = cabinets.get(0).getPositionX();
-        int currentX = startX;
+        int currentX = cabinets.get(0).getPositionX();
         int remaining = totalLength;
 
         while (remaining > MAX_SEGMENT_LENGTH_MM) {
             int targetSplitX = currentX + MAX_SEGMENT_LENGTH_MM;
 
-            int bestSplitX = targetSplitX;
-            boolean foundCabinetEnd = false;
-            for (int endPoint : cabinetEndPoints) {
-                if (endPoint > currentX && endPoint <= targetSplitX) {
-                    bestSplitX = endPoint;
-                    foundCabinetEnd = true;
-                }
-            }
-
-            if (!foundCabinetEnd) {
-                for (int endPoint : cabinetEndPoints) {
-                    if (endPoint > targetSplitX) {
-                        bestSplitX = endPoint;
-                        break;
-                    }
-                }
-            }
+            int bestSplitX = chooseSplitPoint(cabinetEndPoints, currentX, targetSplitX);
 
             splitPoints.add(bestSplitX);
             remaining -= (bestSplitX - currentX);
@@ -320,32 +362,55 @@ public class PlinthCalculationService {
         return splitPoints;
     }
 
-    private PlinthSegmentResponse createSegment(
-            int index, int positionX, int lengthMm, int heightMm,
-            PlinthRequest config, String startCabinetId, String endCabinetId,
-            int clipCount, boolean requiresJoint, String noticeKey,
-            CatalogPriceResult materialPrice, CatalogPriceResult cuttingPrice) {
+    private int chooseSplitPoint(List<Integer> cabinetEndPoints, int currentX, int targetSplitX) {
+        Integer cabinetEndWithinRange = lastCabinetEndWithin(cabinetEndPoints, currentX, targetSplitX);
+        if (cabinetEndWithinRange != null) {
+            return cabinetEndWithinRange;
+        }
+        Integer firstAfterTarget = firstCabinetEndAfter(cabinetEndPoints, targetSplitX);
+        return firstAfterTarget != null ? firstAfterTarget : targetSplitX;
+    }
+
+    private Integer lastCabinetEndWithin(List<Integer> cabinetEndPoints, int currentX, int targetSplitX) {
+        Integer result = null;
+        for (int endPoint : cabinetEndPoints) {
+            if (endPoint > currentX && endPoint <= targetSplitX) {
+                result = endPoint;
+            }
+        }
+        return result;
+    }
+
+    private Integer firstCabinetEndAfter(List<Integer> cabinetEndPoints, int targetSplitX) {
+        for (int endPoint : cabinetEndPoints) {
+            if (endPoint > targetSplitX) {
+                return endPoint;
+            }
+        }
+        return null;
+    }
+
+    private PlinthSegmentResponse buildSegment(PlinthSegmentBuildRequest input) {
 
         PlinthSegmentResponse segment = PlinthSegmentResponse.builder()
-                .segmentIndex(index)
-                .lengthMm(lengthMm)
-                .heightMm(heightMm)
-                .materialType(config.getMaterialType())
-                .colorCode(config.getColorCode())
-                .positionX(positionX)
-                .setbackMm(config.getSetbackMm())
-                .requiresJoint(requiresJoint)
-                .startCabinetId(startCabinetId)
-                .endCabinetId(endCabinetId)
-                .mountingClipCount(clipCount)
+                .segmentIndex(input.index())
+                .lengthMm(input.lengthMm())
+                .heightMm(input.heightMm())
+                .materialType(input.config().getMaterialType())
+                .colorCode(input.config().getColorCode())
+                .positionX(input.positionX())
+                .setbackMm(input.config().getSetbackMm())
+                .requiresJoint(input.requiresJoint())
+                .startCabinetId(input.startCabinetId())
+                .endCabinetId(input.endCabinetId())
+                .mountingClipCount(input.clipCount())
                 .build();
 
-        calculateSegmentCosts(segment, config, materialPrice, cuttingPrice);
+        calculateSegmentCosts(segment, input.config(), input.materialPrice(), input.cuttingPrice());
         return segment;
     }
 
-    private String determineSplitReason(List<PlinthSegmentResponse> segments,
-            List<ProjectCabinetRequest> tallCabinets) {
+    private String determineSplitReason(List<PlinthSegmentResponse> segments) {
         if (segments.size() <= 1) {
             return null;
         }
@@ -421,7 +486,8 @@ public class PlinthCalculationService {
         segment.setMaterialPriceConfigured(materialPrice.configured());
 
         if (requiresCutting(config.getMaterialType())) {
-            segment.setCuttingCost(cuttingPrice.price().multiply(BigDecimal.valueOf(2)).setScale(2, RoundingMode.HALF_UP));
+            segment.setCuttingCost(
+                    cuttingPrice.price().multiply(BigDecimal.valueOf(2)).setScale(2, RoundingMode.HALF_UP));
         } else {
             segment.setCuttingCost(BigDecimal.ZERO);
         }
@@ -444,5 +510,20 @@ public class PlinthCalculationService {
                 .filter(java.util.Objects::nonNull)
                 .distinct()
                 .toList();
+    }
+
+    private record PlinthSegmentBuildRequest(
+            int index,
+            int positionX,
+            int lengthMm,
+            int heightMm,
+            PlinthRequest config,
+            String startCabinetId,
+            String endCabinetId,
+            int clipCount,
+            boolean requiresJoint,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice) {
+
     }
 }

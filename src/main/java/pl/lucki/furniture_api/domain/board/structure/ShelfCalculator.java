@@ -43,6 +43,7 @@ public class ShelfCalculator implements StructurePartCalculator {
         addShelfBoards(context, shelfQuantity);
     }
 
+    @SuppressWarnings("java:S2184") // shelf qty * supports per shelf never exceeds int range
     private void addShelfSupports(BoardCalculationContext context, int shelfQuantity) {
         context.addComponent(ShelfSupportComponent.builder()
                 .category(ComponentCategoryEnum.SHELF_SUPPORT.name())

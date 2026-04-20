@@ -24,14 +24,6 @@ public record ComponentPriceKey(
         }
     }
 
-    public String toCategory() {
-        return category.name();
-    }
-
-    public String toVariantKey() {
-        return model;
-    }
-
     public static ComponentPriceKey from(ComponentDto component) {
         Objects.requireNonNull(component, "component cannot be null");
         return new ComponentPriceKey(
@@ -63,5 +55,13 @@ public record ComponentPriceKey(
                     "Unknown component category for price key: " + category,
                     e);
         }
+    }
+
+    public String toCategory() {
+        return category.name();
+    }
+
+    public String toVariantKey() {
+        return model;
     }
 }

@@ -15,26 +15,34 @@ import java.util.Comparator;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
-import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
+import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 
 @Slf4j
 @Service
 public class CountertopCalculationService {
 
-    @Autowired(required = false)
     private PriceCatalogFacade priceCatalogFacade;
+
+    public CountertopCalculationService() {
+        this(null);
+    }
+
+    @Autowired
+    public CountertopCalculationService(@Nullable PriceCatalogFacade priceCatalogFacade) {
+        this.priceCatalogFacade = priceCatalogFacade;
+    }
 
     public CountertopResponse calculateCountertop(
             List<ProjectCabinetRequest> cabinets,
@@ -76,8 +84,15 @@ public class CountertopCalculationService {
         int depthMm = calculateDepthMm(baseCabinets, config);
 
         List<CountertopSegmentResponse> segments = calculateSegments(
-                countertopStartX, totalLengthMm, depthMm, config, tallCabinets, baseCabinets,
-                materialPrice, cuttingPrice, edgingPrice);
+                new CountertopSegmentsRequest(
+                        countertopStartX,
+                        totalLengthMm,
+                        depthMm,
+                        config,
+                        tallCabinets,
+                        materialPrice,
+                        cuttingPrice,
+                        edgingPrice));
 
         boolean wasSplit = segments.size() > 1;
         String splitReason = determineSplitReason(segments, tallCabinets);
@@ -168,19 +183,13 @@ public class CountertopCalculationService {
         return Math.max(DEFAULT_COUNTERTOP_DEPTH_MM, maxCabinetDepth);
     }
 
-    private List<CountertopSegmentResponse> calculateSegments(
-            int startX,
-            int totalLength,
-            int depthMm,
-            CountertopRequest config,
-            List<ProjectCabinetRequest> tallCabinets,
-            List<ProjectCabinetRequest> baseCabinets,
-            CatalogPriceResult materialPrice,
-            CatalogPriceResult cuttingPrice,
-            CatalogPriceResult edgingPrice) {
+    private List<CountertopSegmentResponse> calculateSegments(CountertopSegmentsRequest request) {
 
         List<CountertopSegmentResponse> segments = new ArrayList<>();
-        List<int[]> ranges = splitByTallCabinets(startX, startX + totalLength, tallCabinets);
+        List<int[]> ranges = splitByTallCabinets(
+                request.startX(),
+                request.startX() + request.totalLength(),
+                request.tallCabinets());
 
         int segmentIndex = 0;
         for (int[] range : ranges) {
@@ -188,17 +197,27 @@ public class CountertopCalculationService {
             int rangeLength = range[1] - range[0];
 
             List<CountertopSegmentResponse> rangeSegments = splitByMaxLength(
-                    segmentIndex, rangeStart, rangeLength, depthMm, config, ranges.size() > 1);
+                    segmentIndex,
+                    rangeStart,
+                    rangeLength,
+                    request.depthMm(),
+                    request.config(),
+                    ranges.size() > 1);
 
             segments.addAll(rangeSegments);
             segmentIndex += rangeSegments.size();
         }
 
-        setJointTypes(segments, config);
-        setEdgeTypes(segments, config);
+        setJointTypes(segments, request.config());
+        setEdgeTypes(segments, request.config());
 
         for (CountertopSegmentResponse segment : segments) {
-            calculateSegmentCosts(segment, config, materialPrice, cuttingPrice, edgingPrice);
+            calculateSegmentCosts(
+                    segment,
+                    request.config(),
+                    request.materialPrice(),
+                    request.cuttingPrice(),
+                    request.edgingPrice());
         }
 
         return segments;
@@ -317,13 +336,6 @@ public class CountertopCalculationService {
         }
     }
 
-    private int calculateCountertopPositionY(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config) {
-        return baseCabinets.stream()
-                .mapToInt(ProjectCabinetRequest::getHeight)
-                .max()
-                .orElse(720);
-    }
-
     private String determineSplitReason(List<CountertopSegmentResponse> segments,
             List<ProjectCabinetRequest> tallCabinets) {
         if (segments.size() <= 1) {
@@ -345,6 +357,7 @@ public class CountertopCalculationService {
         return null;
     }
 
+    @SuppressWarnings("java:S2184") // jointsCount * JOIN_BOLTS_PER_JOINT never exceeds int range
     private List<ComponentDto> calculateComponents(List<CountertopSegmentResponse> segments, CountertopRequest config) {
         List<ComponentDto> components = new ArrayList<>();
 
@@ -369,7 +382,7 @@ public class CountertopCalculationService {
             components.add(strips);
         }
 
-        double edgingLengthMeters = calculateEdgingLength(segments, config);
+        double edgingLengthMeters = calculateEdgingLength(segments);
         if (edgingLengthMeters > 0) {
             StandardComponentDto edging = StandardComponentDto.builder()
                     .category(ComponentCategoryEnum.COUNTERTOP_EDGE.name())
@@ -383,7 +396,7 @@ public class CountertopCalculationService {
         return components;
     }
 
-    private double calculateEdgingLength(List<CountertopSegmentResponse> segments, CountertopRequest config) {
+    private double calculateEdgingLength(List<CountertopSegmentResponse> segments) {
         double totalMm = 0;
 
         for (CountertopSegmentResponse segment : segments) {
@@ -469,5 +482,17 @@ public class CountertopCalculationService {
                 .filter(java.util.Objects::nonNull)
                 .distinct()
                 .toList();
+    }
+
+    private record CountertopSegmentsRequest(
+            int startX,
+            int totalLength,
+            int depthMm,
+            CountertopRequest config,
+            List<ProjectCabinetRequest> tallCabinets,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice,
+            CatalogPriceResult edgingPrice) {
+
     }
 }

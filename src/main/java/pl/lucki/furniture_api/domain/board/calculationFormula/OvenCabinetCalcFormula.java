@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.calculationFormula;
+package pl.lucki.furniture_api.domain.board.calculationFormula; 
 
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -22,8 +22,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
  * </pre>
  *
  * <p>HDF back panel height = lower section height =
- * {@code externalH - 2*T - ovenSlotH - apronH - T_separator - 2*SPACE}.
- * Simplified: {@code externalH - 2*T - ovenSlotH - apronH - T}.</p>
+ * {@code externalH - 2*T - ovenSlotH - apronH - T_separator - 2*SPACE}. Simplified:
+ * {@code externalH - 2*T - ovenSlotH - apronH - T}.</p>
  *
  * <p>Front height = lower section front height (standard formula applied only to lower section).
  * The oven slot itself has no front board — the appliance fills it.</p>
@@ -58,11 +58,11 @@ public class OvenCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
      */
     public int lowerSectionHeight(CabinetRequest request) {
         int externalH = request.getHeight();
-        int T = request.getMaterialRequest().getBoxBoardThickness();
+        int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
         int ovenSlot = ovenSlotHeight(request);
         int apronH = request.isOvenApronEnabled() ? request.getOvenApronHeightMm() : 0;
         // 2×T for top+bottom wreaths, T for separator, then ovenSlot and optional apron
-        return externalH - (2 * T) - T - ovenSlot - apronH;
+        return externalH - (2 * boardThickness) - boardThickness - ovenSlot - apronH;
     }
 
     /**
@@ -84,16 +84,5 @@ public class OvenCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
         int lower = lowerSectionHeight(request);
         int veneerAdj = veneerAdjustment(veneersNumber);
         return lower - (2 * spaceBetweenWreathAndFront()) - veneerAdj;
-    }
-
-    /**
-     * Front height variant (used by strategy layer).
-     */
-    @Override
-    public int frontHeight(int externalHeight, int boardThickness, int veneerQuantity,
-            boolean isHanging, boolean isFrontExtended) {
-        // Not used directly for oven — delegate to instance method via request
-        // Fallback: standard formula on the full height (should not happen for oven)
-        return super.frontHeight(externalHeight, boardThickness, veneerQuantity, isHanging, isFrontExtended);
     }
 }

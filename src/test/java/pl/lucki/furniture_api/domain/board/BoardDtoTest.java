@@ -1,15 +1,13 @@
 package pl.lucki.furniture_api.domain.board;
 
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
+
 /**
- * Tests for BoardDto equals/hashCode contract.
- * Critical: quantity and totalPrice are excluded from equality —
- * this is what enables correct board aggregation (merging identical boards).
+ * Tests for BoardDto equals/hashCode contract. Critical: quantity and totalPrice are excluded from equality — this is
+ * what enables correct board aggregation (merging identical boards).
  */
 class BoardDtoTest {
 
@@ -32,8 +30,7 @@ class BoardDtoTest {
         BoardDto board1 = baseBoard().quantity(1).build();
         BoardDto board2 = baseBoard().quantity(5).build();
 
-        assertThat(board1).isEqualTo(board2);
-        assertThat(board1).hasSameHashCodeAs(board2);
+        assertThat(board1).isEqualTo(board2).hasSameHashCodeAs(board2);
     }
 
     @Test
@@ -41,8 +38,7 @@ class BoardDtoTest {
         BoardDto board1 = baseBoard().totalPrice(BigDecimal.valueOf(100)).build();
         BoardDto board2 = baseBoard().totalPrice(BigDecimal.valueOf(999)).build();
 
-        assertThat(board1).isEqualTo(board2);
-        assertThat(board1).hasSameHashCodeAs(board2);
+        assertThat(board1).isEqualTo(board2).hasSameHashCodeAs(board2);
     }
 
     @Test
@@ -53,7 +49,7 @@ class BoardDtoTest {
         BoardDto board2 = baseBoard().quantity(7).totalPrice(BigDecimal.valueOf(120)).build();
 
         assertThat(board1.equals(board2)).isTrue();
-        assertThat(board1.hashCode()).isEqualTo(board2.hashCode());
+        assertThat(board1).hasSameHashCodeAs(board2);
     }
 
     @Test
@@ -107,8 +103,8 @@ class BoardDtoTest {
     @Test
     void sameBoard_shouldEqualItself() {
         BoardDto board = baseBoard().quantity(2).build();
+        BoardDto copy = board.copy();
 
-        assertThat(board).isEqualTo(board);
-        assertThat(board.hashCode()).isEqualTo(board.hashCode());
+        assertThat(board).isEqualTo(copy).hasSameHashCodeAs(copy);
     }
 }

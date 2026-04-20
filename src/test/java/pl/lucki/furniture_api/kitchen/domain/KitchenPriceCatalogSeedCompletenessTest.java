@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
@@ -27,8 +28,14 @@ class KitchenPriceCatalogSeedCompletenessTest {
                     .toLowerCase(Locale.ROOT);
         }
 
-        assertThat(KitchenPriceCatalogRequirements.requiredNamedEntries())
-                .allSatisfy(entry -> assertThat(changelogText).contains(entry.toLowerCase(Locale.ROOT)));
+        List<String> requiredEntries = KitchenPriceCatalogRequirements.requiredNamedEntries();
+
+        assertThat(requiredEntries).isNotEmpty();
+        List<String> missingEntries = requiredEntries.stream()
+                .filter(entry -> !changelogText.contains(entry.toLowerCase(Locale.ROOT)))
+                .toList();
+
+        assertThat(missingEntries).isEmpty();
     }
 
     private String readSafely(Path path) {
