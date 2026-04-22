@@ -96,6 +96,23 @@ public enum KitchenCabinetTypeEnum {
     }
 
     /**
+     * Sprawdza czy szafka jest pełnowysokową kotwicą dla szafek wiszących (UPPER nad nią).
+     *
+     * <p>Dotyczy typów w strefie FULL, które siedzą na cokole i mogą mieć nad sobą szafkę wiszącą:
+     * <ul>
+     *   <li>{@link #TALL_CABINET} — słupek od podłogi do sufitu</li>
+     *   <li>{@link #BASE_FRIDGE} — lodówka w zabudowie (pełna wysokość, FULL zone)</li>
+     * </ul>
+     * Nie obejmuje {@link #BASE_FRIDGE_FREESTANDING} — strefa BOTTOM, nie jest kotwicą.
+     * </p>
+     *
+     * <p>Spójne z frontendem: {@code isFullHeightAnchor()} w kitchen-state.model.ts.</p>
+     */
+    public boolean isFullHeightAnchor() {
+        return this == TALL_CABINET || this == BASE_FRIDGE;
+    }
+
+    /**
      * Sprawdza czy szafka wymaga cokołu (stoi na podłodze). Wolnostojące urządzenia (piekarnik wolnostojący) mają
      * własną podstawę — nie wymagają listwy cokołowej.
      */

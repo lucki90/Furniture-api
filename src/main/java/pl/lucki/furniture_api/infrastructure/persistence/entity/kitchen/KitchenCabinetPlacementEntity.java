@@ -121,6 +121,9 @@ public class KitchenCabinetPlacementEntity extends BaseEntity {
     @Column(name = "gap_from_countertop_mm")
     private Integer gapFromCountertopMm;
 
+    @Column(name = "gap_from_anchor_mm")
+    private Integer gapFromAnchorMm;
+
     // Display order within wall
     @Column(name = "display_order")
     @Builder.Default

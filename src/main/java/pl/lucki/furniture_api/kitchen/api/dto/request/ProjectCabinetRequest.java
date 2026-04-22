@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.kitchen.api.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -95,6 +96,14 @@ public class ProjectCabinetRequest {
      */
     @Min(value = 0, message = "Gap from countertop cannot be negative")
     private Integer gapFromCountertopMm;
+
+    /**
+     * Odstęp od górnej krawędzi słupka (w mm) — używany gdy szafka wisząca jest pozycjonowana względem sufitu
+     * (RELATIVE_TO_CEILING) i w zasięgu X istnieje słupek (TALL_CABINET). Wartość null = brak offsetu (0mm).
+     */
+    @Min(value = 0, message = "cabinet.gapFromAnchorMm.min")
+    @Max(value = 500, message = "cabinet.gapFromAnchorMm.max")
+    private Integer gapFromAnchorMm;
 
     // ============ Opcje konfiguracyjne ============
 

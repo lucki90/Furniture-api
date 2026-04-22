@@ -137,7 +137,17 @@ public final class ErrorMessageCatalog {
             // --- user ---
             Map.entry("ex.user.role.invalid", "User role is invalid."),
             // --- material ---
-            Map.entry("ex.material.density.not.configured", "Material density is not configured.")
+            Map.entry("ex.material.density.not.configured", "Material density is not configured."),
+            // --- upper above tall ---
+            Map.entry("ex.upper.above.tall.overlap",
+                    "Upper cabinet overlaps the tall cabinet below it. Adjust position or reduce height."),
+            Map.entry("ex.upper.above.tall.exceeds.ceiling",
+                    "Upper cabinet above tall cabinet exceeds the wall ceiling. Reduce height or gap."),
+            Map.entry("ex.upper.above.tall.gap.too.small",
+                    "Upper cabinet is too close to the tall cabinet below it. The actual gap is smaller than the required minimum."),
+            // --- cabinet anchor gap ---
+            Map.entry("cabinet.gapFromAnchorMm.min", "Gap from anchor cannot be negative."),
+            Map.entry("cabinet.gapFromAnchorMm.max", "Gap from anchor cannot exceed 500mm.")
     );
 
     public static String resolve(String code) {

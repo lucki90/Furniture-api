@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.kitchen.domain.layout;
 
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
@@ -37,6 +38,39 @@ public class CabinetPositionCalculator {
             int upperFillerHeightMm,
             int maxBaseCorpusHeightMm
     ) {
+        return calculatePositionY(cabinet, wallHeightMm, plinthHeightMm, countertopThicknessMm,
+                upperFillerHeightMm, maxBaseCorpusHeightMm, List.of());
+    }
+
+    /**
+     * Oblicza positionY dla szafki.
+     *
+     * <p>Szafki wiszące w trybie RELATIVE_TO_CEILING zawsze pozycjonowane są od sufitu:
+     * {@code wallHeight - fillerHeight - cabinetHeight}. Parametr {@code allCabinets} jest zachowany
+     * dla kompatybilności API i może być używany przez zewnętrzne walidacje.</p>
+     *
+     * <p>Pole {@code gapFromAnchorMm} NIE wpływa na obliczoną pozycję — służy wyłącznie do
+     * walidacji minimalnego odstępu od kotwicy (TALL_CABINET / BASE_FRIDGE) w
+     * {@link pl.lucki.furniture_api.kitchen.domain.project.PlacementValidator}.</p>
+     *
+     * @param cabinet               szafka do obliczenia pozycji
+     * @param wallHeightMm          wysokość ściany w mm
+     * @param plinthHeightMm        wysokość cokołu w mm
+     * @param countertopThicknessMm grubość blatu w mm
+     * @param upperFillerHeightMm   wysokość blendy górnej w mm
+     * @param maxBaseCorpusHeightMm maksymalna wysokość korpusu dolnych szafek
+     * @param allCabinets           wszystkie szafki na ścianie (zachowane dla kompatybilności / walidacji)
+     * @return obliczona pozycja Y (od podłogi) w mm
+     */
+    public int calculatePositionY(
+            ProjectCabinetRequest cabinet,
+            int wallHeightMm,
+            int plinthHeightMm,
+            int countertopThicknessMm,
+            int upperFillerHeightMm,
+            int maxBaseCorpusHeightMm,
+            List<ProjectCabinetRequest> allCabinets
+    ) {
         KitchenCabinetTypeEnum type = cabinet.getKitchenCabinetType();
 
         // Szafki dolne i słupki stoją na cokole
@@ -52,7 +86,8 @@ public class CabinetPositionCalculator {
             }
 
             if (mode == PositioningMode.RELATIVE_TO_CEILING) {
-                // top = wysokość ściany - blenda, bottom = top - wysokość szafki
+                // Szafka pozycjonowana od sufitu w dół. Słupki (TALL/BASE_FRIDGE) nie wpływają
+                // na positionY — gapFromAnchorMm służy wyłącznie do walidacji minimalnego odstępu.
                 int positionY = wallHeightMm - upperFillerHeightMm - cabinet.getHeight();
                 log.debug("Cabinet {} CEILING mode: wallHeight={} - filler={} - height={} = positionY={}",
                         cabinet.getCabinetId(), wallHeightMm, upperFillerHeightMm, cabinet.getHeight(), positionY);
@@ -69,6 +104,37 @@ public class CabinetPositionCalculator {
         }
 
         return 0;
+    }
+
+    /**
+     * Szuka pełnowysokych szafek kotwic (TALL_CABINET, BASE_FRIDGE) w danym zasięgu X i zwraca maksymalną
+     * wysokość ich wierzchołka od podłogi. Używana przez {@link pl.lucki.furniture_api.kitchen.domain.project.PlacementValidator}
+     * do walidacji odstępu gapFromAnchorMm.
+     *
+     * @param cabinets       lista szafek
+     * @param xStart         lewa krawędź szafki wiszącej (mm)
+     * @param xEnd           prawa krawędź szafki wiszącej (mm)
+     * @param plinthHeightMm wysokość cokołu (kotwica stoi na cokole, więc top = plinthH + height)
+     * @return maks. top kotwicy, lub empty gdy brak kotwicy w zasięgu X
+     */
+    OptionalInt findMaxTallTopInXRange(
+            List<ProjectCabinetRequest> cabinets,
+            int xStart,
+            int xEnd,
+            int plinthHeightMm
+    ) {
+        // Kotwica = pełnowysoka szafka w strefie FULL: TALL_CABINET lub BASE_FRIDGE.
+        // Spójne z frontendem (isFullHeightAnchor) i PlacementValidator.validateUpperAboveTallFits.
+        return cabinets.stream()
+                .filter(c -> c.getKitchenCabinetType() != null && c.getKitchenCabinetType().isFullHeightAnchor())
+                .filter(c -> {
+                    int tallXStart = c.getPositionX();
+                    int tallXEnd = c.getPositionX() + c.getWidth();
+                    // Overlap X (dotykanie się krawędziami = brak nakładania)
+                    return xStart < tallXEnd && xEnd > tallXStart;
+                })
+                .mapToInt(c -> plinthHeightMm + c.getHeight())
+                .max();
     }
 
     /**

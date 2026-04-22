@@ -54,15 +54,46 @@ class CabinetPositionCalculatorTest {
     }
 
     private ProjectCabinetRequest upperCabinet(int height, PositioningMode mode, Integer gap) {
+        return upperCabinet(height, 600, 0, mode, gap, null);
+    }
+
+    private ProjectCabinetRequest upperCabinet(int height, int width, int posX,
+            PositioningMode mode, Integer gapFromCountertop, Integer gapFromAnchor) {
         return ProjectCabinetRequest.builder()
                 .cabinetId("upper-1")
                 .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
                 .openingType(OpeningModelEnum.HANDLE)
                 .height(height)
-                .width(600)
+                .width(width)
                 .depth(320)
+                .positionX(posX)
                 .positioningMode(mode)
-                .gapFromCountertopMm(gap)
+                .gapFromCountertopMm(gapFromCountertop)
+                .gapFromAnchorMm(gapFromAnchor)
+                .build();
+    }
+
+    private ProjectCabinetRequest tallCabinetAt(String id, int height, int width, int posX) {
+        return ProjectCabinetRequest.builder()
+                .cabinetId(id)
+                .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
+                .openingType(OpeningModelEnum.HANDLE)
+                .height(height)
+                .width(width)
+                .depth(560)
+                .positionX(posX)
+                .build();
+    }
+
+    private ProjectCabinetRequest fridgeCabinetAt(String id, int height, int width, int posX) {
+        return ProjectCabinetRequest.builder()
+                .cabinetId(id)
+                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_FRIDGE)
+                .openingType(OpeningModelEnum.HANDLE)
+                .height(height)
+                .width(width)
+                .depth(560)
+                .positionX(posX)
                 .build();
     }
 
@@ -203,6 +234,139 @@ class CabinetPositionCalculatorTest {
             );
             // Upper cabinet ma height=900 ale requiresCountertop=false, więc max z dolnych = 720
             assertThat(calculator.findMaxBaseCorpusHeight(cabinets)).isEqualTo(720);
+        }
+    }
+
+    // ── calculatePositionY — UPPER (CEILING mode) + TALL/BASE_FRIDGE obecne na ścianie ──────────
+
+    @Nested
+    @DisplayName("calculatePositionY() — CEILING mode, TALL/BASE_FRIDGE nie wpływa na pozycję")
+    class UpperCeilingModeWithAnchorsTests {
+        // Uwaga: gapFromAnchorMm NIE wpływa na obliczoną pozycję — służy wyłącznie do walidacji.
+        // CEILING mode zawsze: wallH - fillerH - cabinetH.
+
+        @Test
+        @DisplayName("CEILING: wallH=2600, filler=100, upperH=400 → positionY=2100 (słupek w zasięgu X nie zmienia pozycji)")
+        void upperAboveSingleTall_usesCeilingFormula() {
+            // tallTop = 100 + 2000 = 2100; ceiling formula = 2600-100-400 = 2100 (tożsame w tym przypadku)
+            ProjectCabinetRequest tall = tallCabinetAt("tall-1", 2000, 600, 0);
+            ProjectCabinetRequest upper = upperCabinet(400, 600, 0, PositioningMode.RELATIVE_TO_CEILING, null, null);
+
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(tall));
+
+            assertThat(result).isEqualTo(2100);  // 2600 - 100 - 400 = 2100
+        }
+
+        @Test
+        @DisplayName("CEILING: 2 słupki różnych wysokości w X-range → pozycja od sufitu, nie od najwyższego słupka")
+        void upperAboveMultipleTalls_usesCeilingNotMaxTall() {
+            // tall1: top=2100; tall2: top=2300 → STARY kod dawałby 2300, NOWY: 2600-100-300=2200
+            ProjectCabinetRequest tall1 = tallCabinetAt("tall-1", 2000, 600, 0);
+            ProjectCabinetRequest tall2 = tallCabinetAt("tall-2", 2200, 600, 600);
+            ProjectCabinetRequest upper = upperCabinet(300, 1200, 0, PositioningMode.RELATIVE_TO_CEILING, null, null);
+
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(tall1, tall2));
+
+            assertThat(result).isEqualTo(2200);  // 2600 - 100 - 300 = 2200 (nie 2300!)
+        }
+
+        @Test
+        @DisplayName("CEILING: gapFromAnchorMm=20 nie wpływa na positionY (gap to tylko walidacja)")
+        void upperWithGapFromAnchor_doesNotAffectPosition() {
+            // gapFromAnchorMm=20 → wyłącznie walidacja; pozycja: 2600-100-400=2100
+            ProjectCabinetRequest tall = tallCabinetAt("tall-1", 2000, 600, 0);
+            ProjectCabinetRequest upper = upperCabinet(400, 600, 0, PositioningMode.RELATIVE_TO_CEILING, null, 20);
+
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(tall));
+
+            assertThat(result).isEqualTo(2100);  // 2600 - 100 - 400 = 2100 (nie 2120!)
+        }
+
+        @Test
+        @DisplayName("CEILING + gapFromAnchorMm=null → standardowa formuła sufitowa")
+        void upperWithNullGapFromAnchor_usesCeilingFormula() {
+            ProjectCabinetRequest tall = tallCabinetAt("tall-1", 2000, 600, 0);
+            ProjectCabinetRequest upper = upperCabinet(400, 600, 0, PositioningMode.RELATIVE_TO_CEILING, null, null);
+
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(tall));
+
+            assertThat(result).isEqualTo(2100);  // 2600 - 100 - 400
+        }
+
+        @Test
+        @DisplayName("CEILING: brak słupka w X-range → ta sama formuła sufitowa (brak kotwicy bez zmian)")
+        void upperWithoutTallUnderneath_usesCeilingFormula() {
+            ProjectCabinetRequest tall = tallCabinetAt("tall-1", 2000, 600, 1200);
+            ProjectCabinetRequest upper = upperCabinet(400, 600, 0, PositioningMode.RELATIVE_TO_CEILING, null, null);
+
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(tall));
+
+            assertThat(result).isEqualTo(2100);  // 2600 - 100 - 400
+        }
+
+        @Test
+        @DisplayName("CEILING: słupek częściowo w X-range → pozycja od sufitu (kotwica nie wpływa)")
+        void upperPartiallyOverlappingTall_usesCeilingFormula() {
+            ProjectCabinetRequest tall = tallCabinetAt("tall-1", 2000, 600, 800);
+            ProjectCabinetRequest upper = upperCabinet(400, 1200, 0, PositioningMode.RELATIVE_TO_CEILING, null, null);
+
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(tall));
+
+            assertThat(result).isEqualTo(2100);  // 2600 - 100 - 400
+        }
+
+        @Test
+        @DisplayName("RELATIVE_TO_COUNTERTOP + słupek w X-range → nie używa TALL, używa blatu")
+        void upperWithCountertopMode_ignoresTall() {
+            ProjectCabinetRequest tall = tallCabinetAt("tall-1", 2000, 600, 0);
+            ProjectCabinetRequest upper = upperCabinet(400, 600, 0, PositioningMode.RELATIVE_TO_COUNTERTOP, 500, null);
+
+            // COUNTERTOP: plinth=100 + maxBase=720 + countertop=38 + gap=500 = 1358
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(tall));
+
+            assertThat(result).isEqualTo(1358);
+        }
+
+        @Test
+        @DisplayName("findMaxTallTopInXRange — krawędzie dotykające się = brak overlapa")
+        void findMaxTallTopInXRange_touchingEdges_noOverlap() {
+            ProjectCabinetRequest tall = tallCabinetAt("tall-1", 2000, 600, 0);
+            List<ProjectCabinetRequest> talls = List.of(tall);
+
+            var result = calculator.findMaxTallTopInXRange(talls, 600, 1200, 100);
+
+            assertThat(result.isEmpty()).isTrue();
+        }
+
+        @Test
+        @DisplayName("findMaxTallTopInXRange — brak słupków → empty")
+        void findMaxTallTopInXRange_noTalls_empty() {
+            var result = calculator.findMaxTallTopInXRange(List.of(), 0, 600, 100);
+            assertThat(result.isEmpty()).isTrue();
+        }
+
+        @Test
+        @DisplayName("CEILING + BASE_FRIDGE w X-range → pozycja od sufitu (lodówka nie wpływa na positionY)")
+        void upperAboveFridge_usesCeilingFormula() {
+            ProjectCabinetRequest fridge = fridgeCabinetAt("fridge-1", 2000, 600, 0);
+            ProjectCabinetRequest upper = upperCabinet(400, 600, 0, PositioningMode.RELATIVE_TO_CEILING, null, null);
+
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(fridge));
+
+            assertThat(result).isEqualTo(2100);  // 2600 - 100 - 400
+        }
+
+        @Test
+        @DisplayName("CEILING + TALL + BASE_FRIDGE w X-range → pozycja od sufitu (nie od wyższej kotwicy)")
+        void upperAboveTallAndFridge_usesCeilingFormula() {
+            // TALL: top=2100; FRIDGE: top=2300; CEILING: 2600-100-200=2300 (tożsame, ale z innego powodu)
+            ProjectCabinetRequest tall = tallCabinetAt("tall-1", 2000, 600, 0);
+            ProjectCabinetRequest fridge = fridgeCabinetAt("fridge-1", 2200, 600, 600);
+            ProjectCabinetRequest upper = upperCabinet(200, 1200, 0, PositioningMode.RELATIVE_TO_CEILING, null, null);
+
+            int result = calculator.calculatePositionY(upper, 2600, 100, 38, 100, 720, List.of(tall, fridge));
+
+            assertThat(result).isEqualTo(2300);  // 2600 - 100 - 200 = 2300
         }
     }
 

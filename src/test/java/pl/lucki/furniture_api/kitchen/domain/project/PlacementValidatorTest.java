@@ -16,7 +16,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 @DisplayName("PlacementValidator Tests")
 class PlacementValidatorTest {
@@ -732,6 +735,190 @@ class PlacementValidatorTest {
             // then
             assertEquals("ex.cabinet.exceeds.wall.height", exception.getCode());
             assertThat(exception.getLogMessage()).contains("exceeds wall height");
+        }
+    }
+
+    // ── validateUpperAboveTallFits ────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("validateUpperAboveTallFits() — szafka wisząca nad słupkiem")
+    class UpperAboveTallFitsTests {
+
+        private ProjectCabinetRequest createTall(String id, int posX, int posY, int width, int height) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(560)
+                    .build();
+        }
+
+        private ProjectCabinetRequest createFridge(String id, int posX, int posY, int width, int height) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_FRIDGE)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(560)
+                    .build();
+        }
+
+        private ProjectCabinetRequest createUpper(String id, int posX, int posY, int width, int height,
+                Integer gapFromAnchorMm) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
+                    .positioningMode(PositioningMode.RELATIVE_TO_CEILING)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(320)
+                    .gapFromAnchorMm(gapFromAnchorMm)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("UPPER nad TALL z gapFromAnchorMm — prawidłowe wymiary → brak wyjątku")
+        void upperAboveTallWithinSpace_passes() {
+            // tall: posY=100, height=2000 → top=2100; upper: posY=2100, height=400, wallH=2600
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTall("tall-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2100, 600, 400, 0);
+
+            assertThatCode(() -> validator.validate(wall, List.of(tall, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("UPPER wchodzi w słupek → ex.upper.above.tall.overlap")
+        void upperAboveTallOverlap_throws() {
+            // tall: top=2100; upper: posY=2050 < 2100 → overlap
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTall("tall-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2050, 600, 400, 0);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(tall, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.tall.overlap");
+        }
+
+        @Test
+        @DisplayName("UPPER nad TALL z dużym gapem → przekracza sufit → ex.upper.above.tall.exceeds.ceiling")
+        void upperAboveTallWithHugeGap_triggerExceeds() {
+            // tall: top=2100; upper: posY=2100, height=600, wallH=2600 → top=2700 > 2600
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTall("tall-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2100, 600, 600, 0);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(tall, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.tall.exceeds.ceiling");
+        }
+
+        @Test
+        @DisplayName("UPPER z gapFromAnchorMm=null → brak jawnej konfiguracji, ale kolizja nadal wykrywana (gap=0)")
+        void upperWithNullGapFromAnchor_stillDetectsCollision() {
+            // null → brak jawnej konfiguracji "nad słupkiem", ale walidacja kolizji geometrycznej jest aktywna
+            // gap defaultuje do 0 → expectedMinY = tallTop(2100) + 0 = 2100; upper.positionY(2050) < 2100 → błąd
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTall("tall-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = ProjectCabinetRequest.builder()
+                    .cabinetId("upper-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
+                    .positioningMode(PositioningMode.RELATIVE_TO_CEILING)
+                    .positionX(0).positionY(2050).width(600).height(400).depth(320)
+                    .gapFromAnchorMm(null)  // null → gap=0, walidacja geometryczna aktywna
+                    .build();
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(tall, upper)));
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.tall.overlap");
+        }
+
+        @Test
+        @DisplayName("Brak słupków → validateUpperAboveTallFits jest no-op")
+        void noTalls_noValidation() {
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2000, 600, 400, 0);
+
+            assertThatCode(() -> validator.validate(wall, List.of(upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("UPPER obok słupka (inny X-range) → brak walidacji")
+        void upperBesideTall_differentXRange_noError() {
+            // TALL: X=0-600; UPPER: X=600-1200 → brak X-overlap → brak walidacji
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTall("tall-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpper("upper-1", 600, 1700, 600, 400, 0);
+
+            assertThatCode(() -> validator.validate(wall, List.of(tall, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("BASE_FRIDGE jako kotwica: UPPER nad lodówką w zabudowie — brak kolizji")
+        void upperAboveFridgeWithinSpace_passes() {
+            // fridge: posY=100, height=2000 → top=2100; upper: posY=2100, height=400 → top=2500 < wallH=2600
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest fridge = createFridge("fridge-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2100, 600, 400, 0);
+
+            assertThatCode(() -> validator.validate(wall, List.of(fridge, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("BASE_FRIDGE jako kotwica: UPPER wchodzi w lodówkę → ex.upper.above.tall.overlap")
+        void upperAboveFridgeOverlap_throws() {
+            // fridge: top=2100; upper: posY=2050 < 2100 → kolizja
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest fridge = createFridge("fridge-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2050, 600, 400, 0);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(fridge, upper)));
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.tall.overlap");
+        }
+
+        @Test
+        @DisplayName("gapFromAnchorMm=500 ale rzeczywisty odstęp=300 → ex.upper.above.tall.gap.too.small")
+        void upperAboveTall_gapTooSmall_throws() {
+            // Scenariusz: TALL 1700mm, UPPER 400mm, wallH=2600, plinthH=100, fillerH=100
+            // CEILING formula: positionY = 2600 - 100 - 400 = 2100
+            // tallTop = positionY(100) + height(1700) = 1800
+            // actualGap = 2100 - 1800 = 300 < gapFromAnchorMm(500) → błąd
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTall("tall-1", 0, 100, 600, 1700);  // top=1800
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2100, 600, 400, 500);  // actualGap=300
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(tall, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.tall.gap.too.small");
+            assertThat(ex.getLogMessage()).contains("upper-1").contains("tall-1");
+            assertThat(ex.getLogMessage()).contains("300").contains("500");
+        }
+
+        @Test
+        @DisplayName("gapFromAnchorMm=300 i rzeczywisty odstęp=300 → brak wyjątku (gap == required)")
+        void upperAboveTall_gapExact_passes() {
+            // tallTop=1800; upper: positionY=2100; actualGap=300 == gapFromAnchorMm=300 → OK
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTall("tall-1", 0, 100, 600, 1700);  // top=1800
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2100, 600, 400, 300);  // actualGap=300 == required
+
+            assertThatCode(() -> validator.validate(wall, List.of(tall, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("gapFromAnchorMm=null + szafka nad słupkiem → nie sprawdza minimalnego odstępu (tylko kolizja)")
+        void upperAboveTall_nullGap_skipsGapCheck() {
+            // tallTop=1800; upper: positionY=2100; gapFromAnchorMm=null → tylko kolizja sprawdzana (OK bo 2100 > 1800)
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTall("tall-1", 0, 100, 600, 1700);  // top=1800
+            ProjectCabinetRequest upper = createUpper("upper-1", 0, 2100, 600, 400, null);  // null gap
+
+            assertThatCode(() -> validator.validate(wall, List.of(tall, upper)))
+                    .doesNotThrowAnyException();
         }
     }
 }

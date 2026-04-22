@@ -29,6 +29,10 @@ public class PlacementValidator {
         log.debug("Validating placement for {} cabinets on wall {}x{}mm",
                 cabinets.size(), wall.getLength(), wall.getHeight());
 
+        // Najpierw walidacja kontekstowa (UPPER nad TALL) — daje bardziej precyzyjny błąd
+        // niż generalne "przekracza granicę ściany"
+        validateUpperAboveTallFits(cabinets, wall.getHeight());
+
         for (ProjectCabinetRequest cabinet : cabinets) {
             validateCabinetBounds(wall, cabinet);
         }
@@ -51,6 +55,8 @@ public class PlacementValidator {
             List<ProjectCabinetRequest> cabinets) {
         log.debug("Validating placement for {} cabinets on {} wall {}x{}mm",
                 cabinets.size(), wallType, widthMm, heightMm);
+
+        validateUpperAboveTallFits(cabinets, heightMm);
 
         for (ProjectCabinetRequest cabinet : cabinets) {
             validateCabinetBoundsGeneric(widthMm, heightMm, cabinet);
@@ -175,6 +181,117 @@ public class PlacementValidator {
                                 "minimumGap", String.valueOf(CabinetConstraints.MIN_WORKSPACE_GAP_MM),
                                 "actualGap", String.valueOf(gap))
                 );
+            }
+        }
+    }
+
+    /**
+     * Waliduje czy szafka wisząca nad słupkiem mieści się w dostępnej przestrzeni.
+     *
+     * <p>Gdy szafka wisząca (UPPER_*) ma kotwicę (TALL_CABINET lub BASE_FRIDGE) w tym samym zasięgu X,
+     * wykonuje dwa niezależne sprawdzenia:
+     * <ol>
+     *   <li><b>Kolizja geometryczna</b> (zawsze): {@code positionY >= tallTop} —
+     *       szafka nie wchodzi fizycznie w kotwicę. Błąd: {@code ex.upper.above.tall.overlap}.</li>
+     *   <li><b>Minimalny odstęp</b> (tylko gdy {@code gapFromAnchorMm != null}):
+     *       {@code positionY - tallTop >= gapFromAnchorMm} — szafka zachowuje wymagany odstęp.
+     *       Błąd: {@code ex.upper.above.tall.gap.too.small}.</li>
+     *   <li><b>Granica sufitu</b>: {@code positionY + height <= wallHeight}.
+     *       Błąd: {@code ex.upper.above.tall.exceeds.ceiling}.</li>
+     * </ol>
+     *
+     * <p>Semantyka {@code gapFromAnchorMm}: pole służy wyłącznie do walidacji minimalnego odstępu.
+     * Pozycja szafki wiszącej obliczana jest zawsze od sufitu
+     * ({@code wallH - fillerH - cabinetH}), niezależnie od wartości tego pola.</p>
+     */
+    void validateUpperAboveTallFits(List<ProjectCabinetRequest> cabinets, int wallHeightMm) {
+        // Kotwica = pełnowysoka szafka (FULL zone): TALL_CABINET lub BASE_FRIDGE.
+        // Spójne z CabinetPositionCalculator.findMaxTallTopInXRange i frontendem (isFullHeightAnchor).
+        List<ProjectCabinetRequest> talls = cabinets.stream()
+                .filter(c -> c.getKitchenCabinetType() != null && c.getKitchenCabinetType().isFullHeightAnchor())
+                .toList();
+
+        if (talls.isEmpty()) {
+            return;
+        }
+
+        for (ProjectCabinetRequest upper : cabinets) {
+            if (upper.getKitchenCabinetType() == null || !upper.getKitchenCabinetType().isUpperCabinet()) {
+                continue;
+            }
+
+            int upperXStart = upper.getPositionX();
+            int upperXEnd = upper.getPositionX() + upper.getWidth();
+
+            for (ProjectCabinetRequest tall : talls) {
+                int tallXStart = tall.getPositionX();
+                int tallXEnd = tall.getPositionX() + tall.getWidth();
+                boolean overlapsX = upperXStart < tallXEnd && upperXEnd > tallXStart;
+                if (!overlapsX) {
+                    continue;
+                }
+
+                // tall.positionY uwzględnia cokół (frontend builder wysyła plinthHeightMm dla TALL/BASE_FRIDGE).
+                int tallTop = tall.getPositionY() + tall.getHeight();
+
+                // 1. Walidacja geometryczna — szafka wisząca nachodzi na kotwicę (zawsze)
+                if (upper.getPositionY() < tallTop) {
+                    throw new KitchenServiceValidationException(
+                            "ex.upper.above.tall.overlap",
+                            String.format(
+                                    "Szafka wisząca '%s' (positionY=%d) nachodzi na kotwicę '%s' (top=%d).",
+                                    upper.getCabinetId(), upper.getPositionY(),
+                                    tall.getCabinetId(), tallTop
+                            ),
+                            Map.of(
+                                    "upperCabinetId", upper.getCabinetId(),
+                                    "tallCabinetId", tall.getCabinetId(),
+                                    "tallTop", String.valueOf(tallTop),
+                                    "upperPositionY", String.valueOf(upper.getPositionY())
+                            )
+                    );
+                }
+
+                // 2. Walidacja minimalnego odstępu — tylko gdy gapFromAnchorMm jest jawnie ustawione
+                if (upper.getGapFromAnchorMm() != null) {
+                    int actualGap = upper.getPositionY() - tallTop;
+                    int requiredGap = upper.getGapFromAnchorMm();
+                    if (actualGap < requiredGap) {
+                        throw new KitchenServiceValidationException(
+                                "ex.upper.above.tall.gap.too.small",
+                                String.format(
+                                        "Szafka wisząca '%s' jest za blisko kotwicy '%s': odstęp=%dmm, wymagany=%dmm.",
+                                        upper.getCabinetId(), tall.getCabinetId(), actualGap, requiredGap
+                                ),
+                                Map.of(
+                                        "upperCabinetId", upper.getCabinetId(),
+                                        "tallCabinetId", tall.getCabinetId(),
+                                        "actualGap", String.valueOf(actualGap),
+                                        "requiredGap", String.valueOf(requiredGap),
+                                        "tallTop", String.valueOf(tallTop),
+                                        "upperPositionY", String.valueOf(upper.getPositionY())
+                                )
+                        );
+                    }
+                }
+
+                // 3. Walidacja sufitu — szafka wisząca powyżej ściany
+                if (upper.getPositionY() + upper.getHeight() > wallHeightMm) {
+                    throw new KitchenServiceValidationException(
+                            "ex.upper.above.tall.exceeds.ceiling",
+                            String.format(
+                                    "Szafka wisząca '%s' nad kotwicą '%s' wykracza poza sufit (top=%d > wallHeight=%d).",
+                                    upper.getCabinetId(), tall.getCabinetId(),
+                                    upper.getPositionY() + upper.getHeight(), wallHeightMm
+                            ),
+                            Map.of(
+                                    "upperCabinetId", upper.getCabinetId(),
+                                    "tallCabinetId", tall.getCabinetId(),
+                                    "upperTop", String.valueOf(upper.getPositionY() + upper.getHeight()),
+                                    "wallHeightMm", String.valueOf(wallHeightMm)
+                            )
+                    );
+                }
             }
         }
     }
