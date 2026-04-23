@@ -1,5 +1,83 @@
 # Changelog
 
+## v0.15.2 — 2026-04-23
+
+### blockUpperAbove rozszerzony na wszystkie szafki dolne i słupki
+
+#### Rozszerzenie zakresu `blockUpperAbove`
+- Checkbox "Brak szafki wiszącej powyżej" dostępny teraz dla WSZYSTKICH typów BOTTOM i FULL zone
+  (nie tylko TALL_CABINET i BASE_FRIDGE)
+- Dotyczy: BASE_ONE_DOOR, BASE_TWO_DOOR, BASE_WITH_DRAWERS, BASE_SINK, BASE_COOKTOP, BASE_DISHWASHER,
+  BASE_DISHWASHER_FREESTANDING, BASE_OVEN, BASE_OVEN_FREESTANDING, BASE_FRIDGE_FREESTANDING, CORNER_CABINET
+
+#### Zmiany implementacyjne
+- Frontend preparery (9 plików): dodano `v.blockUpperAbove = true`
+- Anchor pre-scan (`project-wall-cabinets.builder.ts`, `kitchen-geometry.service.ts`, `floor-plan-layout.builder.ts`):
+  BOTTOM cabs z `blockUpperAbove=true` dodawane do anchors (tallTop ≈ 820mm << ceilingY — geometry check
+  nigdy nie zadziała, tylko explicit block wymusza repositioning)
+- Backend `PlacementValidator.validateUpperAboveTallFits()` rozbity na 2 niezależne fazy:
+  - Faza 1: `blockedCabinets` (wszystkie non-UPPER z `blockUpperAbove=true`) → `ex.upper.above.blocked`
+  - Faza 2: `fullHeightAnchors` (TALL/BASE_FRIDGE) → geometria overlap/gap/ceiling (bez zmian)
+
+#### Testy
+- `PlacementValidatorTest.BlockUpperAboveTests`: +2 (`baseCabinet_throws`, `baseCabinet_noXOverlap_passes`)
+- `project-wall-cabinets.builder.spec.ts`: +2 (`BASE_ONE_DOOR blockUpperAbove` scenarios)
+
+**Wynik: 2745 testów Java PASS | Build Angular SUCCESS | 159/164 Angular PASS (5 pre-existing)**
+
+---
+
+## v0.15.1 — 2026-04-22
+
+### Faza 13.3b — blockUpperAbove: blokada szafek wiszących powyżej
+
+#### Nowe pole `blockUpperAbove`
+- `blockUpperAbove: boolean` (default false) na TALL_CABINET i BASE_FRIDGE
+- Gdy `true`: UPPER jest wymuszona obok elementu nawet jeśli geometrycznie by się zmieściła powyżej
+- Backend: `KitchenCabinetPlacementEntity.blockUpperAbove`, `ProjectCabinetRequest.blockUpperAbove`, `CabinetPlacementResponse.blockUpperAbove`
+- Walidacja backendu: `ex.upper.above.blocked` (check #0 w `PlacementValidator.validateUpperAboveTallFits`)
+- Algorytm frontend: jeden warunek w `skipPastConflictingAnchors()`: `|| anchor.blockUpperAbove`
+- DB changeset 32: `kitchen_cabinet_placement.block_upper_above BOOLEAN DEFAULT FALSE NOT NULL`
+- UI: checkbox "Brak szafki wiszącej powyżej" widoczny dla TALL_CABINET i BASE_FRIDGE
+- Preparery: `TallCabinetPreparer` + `BaseFridgeCabinetPreparer` → `v.blockUpperAbove = true`
+- Full data flow: form → KitchenCabinet → ProjectCabinetRequest → entity → response → form
+
+**Wynik: 2738 testów Java PASS | Build Angular SUCCESS**
+
+---
+
+## v0.15.0 — 2026-04-22
+
+### Faza 13.3 — Szafki wiszące nad słupkami (pełna implementacja)
+
+#### `gapFromAnchorMm` — walidacja minimalnego odstępu
+- Nowe pole `gapFromAnchorMm` (0–500mm, nullable) na szafkach wiszących (UPPER_*) — wyłącznie walidacyjne
+- `PlacementValidator.validateUpperAboveTallFits()` — 3 scenariusze błędów:
+  - `ex.upper.above.tall.overlap` — UPPER nachodzi geometrycznie na kotwicę (TALL/BASE_FRIDGE)
+  - `ex.upper.above.tall.gap.too.small` — odstęp mniejszy niż wymagany `gapFromAnchorMm`
+  - `ex.upper.above.tall.exceeds.ceiling` — UPPER wykracza ponad blendę górną
+- CEILING mode zawsze: `positionY = wallH - filler - cabinetH` — brak auto-detect kotwicy
+- DB changeset 31: `kitchen_cabinet_placement.gap_from_anchor_mm`
+- Testy: 19 nowych (razem 2731 PASS po 13.3 core)
+
+#### Auto-repositioning UPPER obok TALL (frontend)
+- `skipPastConflictingAnchors()` — algorytm przesuwający UPPER obok kotwicy gdy `ceilingY < tallTop`
+- Implementacja w 3 plikach: `project-wall-cabinets.builder.ts`, `kitchen-geometry.service.ts`, `floor-plan-layout.builder.ts`
+- Body-based overlap check: `[candidateX + leftBodyOffset, ...]` zamiast kursorowego — eliminacja fałszywych konfliktów przy lewej obudowie
+- Warunek: CEILING mode + `tallTop > ceilingY` (strict — równość = mieści się)
+- Kotwice (isFullHeightAnchor): TALL_CABINET + BASE_FRIDGE
+
+#### Bugfixy i label
+- FULL zone NIE przesuwa `currentXTop` → UPPER X niezależny od TALL X (floor plan + geometry + builder)
+- `buildCountertopsForWall()`: tylko `currentXBottom` (usunięto `currentXTop`) — blaty nie rozjeżdżają się z szafkami
+- `FloorPlanCabinetsSettings` — nowy interface, `plinthHeightMm + upperFillerHeightMm` do `buildCabinetsForWall()`
+- Label pola: "Odstęp od słupka" → "Min. odległość od słupka" (semantyka walidacyjna, nie offset)
+- 10 nowych testów Angular (auto-reposition + boundary cases)
+
+**Wynik: 2738 testów Java PASS | 153/158 Angular PASS (5 pre-existing) | Build Angular SUCCESS**
+
+---
+
 ## v0.14.1 — 2026-04-15
 
 ### Poprawki bugów po fazie 13 (testy manualne)

@@ -105,6 +105,14 @@ public class ProjectCabinetRequest {
     @Max(value = 500, message = "cabinet.gapFromAnchorMm.max")
     private Integer gapFromAnchorMm;
 
+    /**
+     * Blokada szafek wiszących powyżej tego elementu.
+     * Gdy true, frontend automatycznie przesuwa szafki wiszące (UPPER) obok tego elementu,
+     * a backend odrzuca request jeśli szafka wisząca zachodzi na ten element w osi X.
+     * Dotyczy wyłącznie szafek FULL-zone: TALL_CABINET, BASE_FRIDGE.
+     */
+    private Boolean blockUpperAbove;
+
     // ============ Opcje konfiguracyjne ============
 
     @Min(value = 0, message = "Shelf quantity cannot be negative")

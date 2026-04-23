@@ -145,6 +145,8 @@ public final class ErrorMessageCatalog {
                     "Upper cabinet above tall cabinet exceeds the wall ceiling. Reduce height or gap."),
             Map.entry("ex.upper.above.tall.gap.too.small",
                     "Upper cabinet is too close to the tall cabinet below it. The actual gap is smaller than the required minimum."),
+            Map.entry("ex.upper.above.blocked",
+                    "Upper cabinet placement is blocked above this element. Move the upper cabinet beside it."),
             // --- cabinet anchor gap ---
             Map.entry("cabinet.gapFromAnchorMm.min", "Gap from anchor cannot be negative."),
             Map.entry("cabinet.gapFromAnchorMm.max", "Gap from anchor cannot exceed 500mm.")

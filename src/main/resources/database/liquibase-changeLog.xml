@@ -31,5 +31,6 @@
   <include file="database/changelog/29-kitchen-named-prices.sql"/>
   <include file="database/changelog/30-error-argument-labels.sql"/>
   <include file="database/changelog/31-gap-from-anchor.sql"/>
+  <include file="database/changelog/32-block-upper-above.sql"/>
 
 </databaseChangeLog>

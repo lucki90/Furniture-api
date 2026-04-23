@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
@@ -186,32 +187,46 @@ public class PlacementValidator {
     }
 
     /**
-     * Waliduje czy szafka wisząca nad słupkiem mieści się w dostępnej przestrzeni.
+     * Waliduje czy szafka wisząca nad inną szafką mieści się w dostępnej przestrzeni.
      *
-     * <p>Gdy szafka wisząca (UPPER_*) ma kotwicę (TALL_CABINET lub BASE_FRIDGE) w tym samym zasięgu X,
-     * wykonuje dwa niezależne sprawdzenia:
+     * <p>Dwie fazy sprawdzeń:
      * <ol>
-     *   <li><b>Kolizja geometryczna</b> (zawsze): {@code positionY >= tallTop} —
-     *       szafka nie wchodzi fizycznie w kotwicę. Błąd: {@code ex.upper.above.tall.overlap}.</li>
-     *   <li><b>Minimalny odstęp</b> (tylko gdy {@code gapFromAnchorMm != null}):
-     *       {@code positionY - tallTop >= gapFromAnchorMm} — szafka zachowuje wymagany odstęp.
-     *       Błąd: {@code ex.upper.above.tall.gap.too.small}.</li>
-     *   <li><b>Granica sufitu</b>: {@code positionY + height <= wallHeight}.
-     *       Błąd: {@code ex.upper.above.tall.exceeds.ceiling}.</li>
+     *   <li><b>Jawna blokada</b> (faza 1 — wszystkie typy szafek dolnych i słupków):
+     *       gdy jakakolwiek szafka niebędąca wisząca ma {@code blockUpperAbove=true} i pokrywa się
+     *       X z wiszącą → błąd {@code ex.upper.above.blocked}. Dotyczy zarówno TALL/FRIDGE jak i
+     *       zwykłych szafek dolnych (BASE_ONE_DOOR, BASE_SINK itd.).</li>
+     *   <li><b>Geometria</b> (faza 2 — tylko kotwice pełnowysokości: TALL_CABINET, BASE_FRIDGE):
+     *       <ul>
+     *         <li>{@code positionY >= tallTop} — szafka wisząca nie nachodzi fizycznie na kotwicę.
+     *             Błąd: {@code ex.upper.above.tall.overlap}.</li>
+     *         <li>{@code positionY - tallTop >= gapFromAnchorMm} — wymagany minimalny odstęp.
+     *             Błąd: {@code ex.upper.above.tall.gap.too.small}.</li>
+     *         <li>{@code positionY + height <= wallHeight} — granica sufitu.
+     *             Błąd: {@code ex.upper.above.tall.exceeds.ceiling}.</li>
+     *       </ul>
+     *   </li>
      * </ol>
      *
-     * <p>Semantyka {@code gapFromAnchorMm}: pole służy wyłącznie do walidacji minimalnego odstępu.
-     * Pozycja szafki wiszącej obliczana jest zawsze od sufitu
-     * ({@code wallH - fillerH - cabinetH}), niezależnie od wartości tego pola.</p>
+     * <p>Semantyka {@code gapFromAnchorMm}: wyłącznie walidacyjna — nie wpływa na obliczoną pozycję
+     * ({@code wallH - fillerH - cabinetH}).</p>
      */
     void validateUpperAboveTallFits(List<ProjectCabinetRequest> cabinets, int wallHeightMm) {
-        // Kotwica = pełnowysoka szafka (FULL zone): TALL_CABINET lub BASE_FRIDGE.
-        // Spójne z CabinetPositionCalculator.findMaxTallTopInXRange i frontendem (isFullHeightAnchor).
-        List<ProjectCabinetRequest> talls = cabinets.stream()
+        // Faza 1: blockUpperAbove — dotyczy WSZYSTKICH szafek dolnych i słupków (nie tylko FULL zone).
+        // Górny narożnik (CORNER_CABINET z cornerRequest.upperCabinet=true) to strefa TOP —
+        // NIE traktujemy go jako przeszkody nawet gdy blockUpperAbove=true.
+        List<ProjectCabinetRequest> blockedCabinets = cabinets.stream()
+                .filter(c -> c.getKitchenCabinetType() != null
+                        && !c.getKitchenCabinetType().isUpperCabinet()
+                        && !isUpperCornerCabinet(c)
+                        && Boolean.TRUE.equals(c.getBlockUpperAbove()))
+                .toList();
+
+        // Faza 2: geometria — tylko pełnowysokości (TALL_CABINET, BASE_FRIDGE)
+        List<ProjectCabinetRequest> fullHeightAnchors = cabinets.stream()
                 .filter(c -> c.getKitchenCabinetType() != null && c.getKitchenCabinetType().isFullHeightAnchor())
                 .toList();
 
-        if (talls.isEmpty()) {
+        if (blockedCabinets.isEmpty() && fullHeightAnchors.isEmpty()) {
             return;
         }
 
@@ -223,7 +238,28 @@ public class PlacementValidator {
             int upperXStart = upper.getPositionX();
             int upperXEnd = upper.getPositionX() + upper.getWidth();
 
-            for (ProjectCabinetRequest tall : talls) {
+            // 0. Jawna blokada — każdy typ szafki z blockUpperAbove=true (BOTTOM i FULL zone)
+            for (ProjectCabinetRequest blocked : blockedCabinets) {
+                boolean overlapsX = upperXStart < blocked.getPositionX() + blocked.getWidth()
+                        && upperXEnd > blocked.getPositionX();
+                if (!overlapsX) {
+                    continue;
+                }
+                throw new KitchenServiceValidationException(
+                        "ex.upper.above.blocked",
+                        String.format(
+                                "Szafka wisząca '%s' jest umieszczona nad elementem '%s', który ma zablokowane miejsce powyżej.",
+                                upper.getCabinetId(), blocked.getCabinetId()
+                        ),
+                        Map.of(
+                                "upperCabinetId", upper.getCabinetId(),
+                                "tallCabinetId", blocked.getCabinetId()
+                        )
+                );
+            }
+
+            // Sprawdzenia geometryczne — tylko dla kotwic pełnowysokości (TALL_CABINET, BASE_FRIDGE)
+            for (ProjectCabinetRequest tall : fullHeightAnchors) {
                 int tallXStart = tall.getPositionX();
                 int tallXEnd = tall.getPositionX() + tall.getWidth();
                 boolean overlapsX = upperXStart < tallXEnd && upperXEnd > tallXStart;
@@ -294,6 +330,20 @@ public class PlacementValidator {
                 }
             }
         }
+    }
+
+    /**
+     * Sprawdza czy szafka narożna jest górna (strefa TOP).
+     *
+     * <p>{@code KitchenCabinetTypeEnum.isUpperCabinet()} zwraca {@code false} dla
+     * {@code CORNER_CABINET} (nie ma dedykowanego UPPER_CORNER_CABINET typu).
+     * Górność narożnika wynika z flagi {@code cornerRequest.upperCabinet}.
+     * Górny narożnik jest strefą TOP — nie może być przeszkodą dla szafek wiszących.</p>
+     */
+    private static boolean isUpperCornerCabinet(ProjectCabinetRequest c) {
+        return c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
+                && c.getCornerRequest() != null
+                && c.getCornerRequest().isUpperCabinet();
     }
 
     /**

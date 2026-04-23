@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
@@ -919,6 +921,214 @@ class PlacementValidatorTest {
 
             assertThatCode(() -> validator.validate(wall, List.of(tall, upper)))
                     .doesNotThrowAnyException();
+        }
+    }
+
+    // ── blockUpperAbove ────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("validateUpperAboveTallFits() — blockUpperAbove")
+    class BlockUpperAboveTests {
+
+        private ProjectCabinetRequest createTallBlocked(String id, int posX, int posY, int width, int height) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(560)
+                    .blockUpperAbove(true)
+                    .build();
+        }
+
+        private ProjectCabinetRequest createFridgeBlocked(String id, int posX, int posY, int width, int height) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_FRIDGE)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(560)
+                    .blockUpperAbove(true)
+                    .build();
+        }
+
+        private ProjectCabinetRequest createUpperCeiling(String id, int posX, int posY, int width, int height) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
+                    .positioningMode(PositioningMode.RELATIVE_TO_CEILING)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(320)
+                    .build();
+        }
+
+        private ProjectCabinetRequest createUpperCountertop(String id, int posX, int posY, int width, int height) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
+                    .positioningMode(PositioningMode.RELATIVE_TO_COUNTERTOP)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(320)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("blockUpperAbove=true: UPPER geometrycznie mieści się → ex.upper.above.blocked")
+        void blockUpperAbove_upperFitsGeometrically_throws() {
+            // TALL: posY=100, height=2000 → top=2100. UPPER: posY=2100, height=400 → mieści się (top=2500 < wallH=2600)
+            // Bez blockUpperAbove: brak błędu. Z blockUpperAbove=true: always blocked.
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTallBlocked("tall-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 0, 2100, 600, 400);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(tall, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.blocked");
+        }
+
+        @Test
+        @DisplayName("blockUpperAbove=true: RELATIVE_TO_COUNTERTOP UPPER nad zablokowanym elementem → ex.upper.above.blocked")
+        void blockUpperAbove_countertopMode_throws() {
+            // Kluczowy scenariusz P1: UPPER w trybie COUNTERTOP nad zablokowanym TALL
+            // TALL: X=[0,600], blockUpperAbove=true. UPPER: X=[0,600], COUNTERTOP mode.
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTallBlocked("tall-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpperCountertop("upper-1", 0, 1400, 600, 400);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(tall, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.blocked");
+        }
+
+        @Test
+        @DisplayName("blockUpperAbove=true: BASE_FRIDGE jako kotwica → ex.upper.above.blocked")
+        void blockUpperAbove_fridgeAsAnchor_throws() {
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest fridge = createFridgeBlocked("fridge-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 0, 2100, 600, 400);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(fridge, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.blocked");
+        }
+
+        @Test
+        @DisplayName("blockUpperAbove=true: UPPER obok TALL (inny X-range) → brak błędu")
+        void blockUpperAbove_upperBesideTall_differentXRange_passes() {
+            // TALL: X=[0,600]. UPPER: X=[600,1200] → brak X-overlap → blockUpperAbove nie ma efektu
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = createTallBlocked("tall-1", 0, 100, 600, 2000);
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 600, 1700, 600, 400);
+
+            assertThatCode(() -> validator.validate(wall, List.of(tall, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("blockUpperAbove=false + UPPER geometrycznie mieści się → brak błędu (normalna szafka)")
+        void blockUpperAbove_false_upperFits_passes() {
+            // Kontrolne: blockUpperAbove=false zachowuje się jak dotychczas (walidacja geometryczna)
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = ProjectCabinetRequest.builder()
+                    .cabinetId("tall-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
+                    .positionX(0).positionY(100).width(600).height(2000).depth(560)
+                    .blockUpperAbove(false)
+                    .build();
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 0, 2100, 600, 400);
+
+            assertThatCode(() -> validator.validate(wall, List.of(tall, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("BASE_ONE_DOOR blockUpperAbove=true + X-overlap → ex.upper.above.blocked")
+        void blockUpperAbove_baseCabinet_throws() {
+            // Nowy scenariusz: zwykła szafka dolna (BASE_ONE_DOOR) z blockUpperAbove=true
+            // blokuje szafkę wiszącą geometrycznie mieszczącą się powyżej.
+            // BASE: posY=0, height=720 → tallTop=720 << ceilingY=2100. Samo geometry nie blokuje.
+            // Ale blockUpperAbove=true → ex.upper.above.blocked.
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest base = ProjectCabinetRequest.builder()
+                    .cabinetId("base-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .positionX(0).positionY(0).width(600).height(720).depth(560)
+                    .blockUpperAbove(true)
+                    .build();
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 0, 2100, 600, 400);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(base, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.blocked");
+        }
+
+        @Test
+        @DisplayName("BASE_ONE_DOOR blockUpperAbove=true + brak X-overlap → brak błędu")
+        void blockUpperAbove_baseCabinet_noXOverlap_passes() {
+            // BASE: X=[0,600]. UPPER: X=[600,1200] → touching (nie overlap) → brak blokady
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest base = ProjectCabinetRequest.builder()
+                    .cabinetId("base-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .positionX(0).positionY(0).width(600).height(720).depth(560)
+                    .blockUpperAbove(true)
+                    .build();
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 600, 2100, 600, 400);
+
+            assertThatCode(() -> validator.validate(wall, List.of(base, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Górny narożnik blockUpperAbove=true + X-overlap → brak błędu (to strefa TOP, nie przeszkoda)")
+        void blockUpperAbove_upperCorner_notTreatedAsBlocker() {
+            // Bug: CORNER_CABINET z isUpperCabinet()=false → wcześniej wpadał do blockedCabinets
+            // i rzucał ex.upper.above.blocked mimo, że jest szafką wiszącą (strefa TOP).
+            // Po poprawce: isUpperCornerCabinet() wyklucza go z blockedCabinets.
+            KitchenWallRequest wall = createWall(3000, 2600);
+            CornerCabinetRequest cornerReq = CornerCabinetRequest.builder()
+                    .widthA(700)
+                    .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                    .shelfQuantity(2)
+                    .upperCabinet(true)   // ← górny narożnik
+                    .build();
+            ProjectCabinetRequest upperCorner = ProjectCabinetRequest.builder()
+                    .cabinetId("corner-upper-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .positionX(0).positionY(2100).width(700).height(400).depth(350)
+                    .blockUpperAbove(true)
+                    .cornerRequest(cornerReq)
+                    .build();
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 0, 2100, 600, 400);
+
+            // Górny narożnik NIE jest przeszkodą — brak ex.upper.above.blocked
+            assertThatCode(() -> validator.validate(wall, List.of(upperCorner, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Dolny narożnik blockUpperAbove=true + X-overlap → ex.upper.above.blocked")
+        void blockUpperAbove_baseCorner_isBlocker() {
+            // Dolny narożnik (CORNER_CABINET z upperCabinet=false) z blockUpperAbove=true
+            // → strefa BOTTOM → jest przeszkodą jak inne dolne szafki.
+            KitchenWallRequest wall = createWall(3000, 2600);
+            CornerCabinetRequest cornerReq = CornerCabinetRequest.builder()
+                    .widthA(900)
+                    .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                    .shelfQuantity(0)
+                    .upperCabinet(false)   // ← dolny narożnik
+                    .build();
+            ProjectCabinetRequest baseCorner = ProjectCabinetRequest.builder()
+                    .cabinetId("corner-base-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .positionX(0).positionY(0).width(900).height(720).depth(560)
+                    .blockUpperAbove(true)
+                    .cornerRequest(cornerReq)
+                    .build();
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 0, 2100, 600, 400);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(baseCorner, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.blocked");
         }
     }
 }

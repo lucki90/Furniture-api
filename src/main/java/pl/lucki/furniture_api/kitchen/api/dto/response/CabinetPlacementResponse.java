@@ -32,6 +32,7 @@ public class CabinetPlacementResponse {
     private PositioningMode positioningMode;
     private Integer gapFromCountertopMm;
     private Integer gapFromAnchorMm;
+    private boolean blockUpperAbove;
 
     // Dimensions
     private int widthMm;

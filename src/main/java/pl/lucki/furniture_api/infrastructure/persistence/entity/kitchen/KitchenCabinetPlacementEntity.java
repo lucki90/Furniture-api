@@ -124,6 +124,11 @@ public class KitchenCabinetPlacementEntity extends BaseEntity {
     @Column(name = "gap_from_anchor_mm")
     private Integer gapFromAnchorMm;
 
+    /** Gdy true, żadna szafka wisząca nie może być umieszczona nad tym elementem (FULL-zone). */
+    @Column(name = "block_upper_above", nullable = false)
+    @Builder.Default
+    private Boolean blockUpperAbove = false;
+
     // Display order within wall
     @Column(name = "display_order")
     @Builder.Default
