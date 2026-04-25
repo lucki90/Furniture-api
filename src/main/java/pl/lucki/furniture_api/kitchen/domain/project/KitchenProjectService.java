@@ -77,6 +77,8 @@ public class KitchenProjectService {
     private final PriceCatalogFacade priceCatalogFacade;
     private final WallConnectionValidator wallConnectionValidator;
     private final CornerCountertopCalculationService cornerCountertopService;
+    private final IslandApplianceWarningService islandApplianceWarningService;
+    private final IslandClearanceValidator islandClearanceValidator;
 
     public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
         log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
@@ -93,8 +95,10 @@ public class KitchenProjectService {
         }
 
         WallCalculationSummary wallSummary = calculateWallSummary(
+                WallTypeEnum.MAIN,
                 request.getWall().getLength(),
                 request.getWall().getHeight(),
+                null,
                 request.getCabinets(),
                 cabinetSummaries,
                 null,
@@ -270,6 +274,7 @@ public class KitchenProjectService {
         log.info(
                 "Multi-wall calculation completed: {} walls, {} cabinets, {} corner countertops, total cost: {}, all fit: {}",
                 wallSummaries.size(), totalCabinetCount, cornerCountertops.size(), totalProjectCost, allFit);
+        List<String> islandWarnings = collectIslandWarnings(request);
 
         return MultiWallCalculateResponse.builder()
                 .walls(wallSummaries)
@@ -287,6 +292,7 @@ public class KitchenProjectService {
                 .totalProjectCost(totalProjectCost)
                 .cornerCountertops(cornerCountertops.isEmpty() ? null : cornerCountertops)
                 .totalCornerCountertopCost(totalCornerCountertopCost)
+                .islandWarnings(islandWarnings.isEmpty() ? null : islandWarnings)
                 .build();
     }
 
@@ -301,11 +307,7 @@ public class KitchenProjectService {
             cabinets = new ArrayList<>();
         }
 
-        placementValidator.validateForWall(
-                wallRequest.getWallType(),
-                wallRequest.getWidthMm(),
-                wallRequest.getHeightMm(),
-                cabinets);
+        placementValidator.validateForWall(wallRequest);
 
         UserDimensionSettings dimSettings = userSettingsService.getDimensionSettings();
         List<CabinetSummary> cabinetSummaries = new ArrayList<>();
@@ -315,8 +317,10 @@ public class KitchenProjectService {
         }
 
         WallCalculationSummary summary = calculateWallSummary(
+                wallRequest.getWallType(),
                 wallRequest.getWidthMm(),
                 wallRequest.getHeightMm(),
+                wallRequest,
                 cabinets,
                 cabinetSummaries,
                 wallRequest.getCountertop(),
@@ -358,22 +362,37 @@ public class KitchenProjectService {
                 .build();
     }
 
+    private List<String> collectIslandWarnings(MultiWallCalculateRequest request) {
+        List<String> warnings = new ArrayList<>();
+        for (ProjectWallRequest wallRequest : request.getWalls()) {
+            warnings.addAll(islandApplianceWarningService.collectWarnings(wallRequest));
+            warnings.addAll(islandClearanceValidator.collectWarnings(
+                    request.getRoomWidthMm(), request.getRoomDepthMm(), wallRequest));
+        }
+        return warnings.stream().distinct().toList();
+    }
+
     private WallCalculationSummary calculateWallSummary(
+            WallTypeEnum wallType,
             int wallWidthMm,
             int wallHeightMm,
+            ProjectWallRequest wallRequest,
             List<ProjectCabinetRequest> cabinets,
             List<CabinetSummary> cabinetSummaries,
             CountertopRequest countertopRequest,
             PlinthRequest plinthRequest,
             List<FillerPanelRequest> fillerPanels) {
 
-        CountertopResponse countertopResponse = countertopService.calculateCountertop(cabinets, countertopRequest,
-                wallWidthMm);
-        PlinthResponse plinthResponse = plinthService.calculatePlinth(cabinets, plinthRequest);
+        CountertopResponse countertopResponse = wallType == WallTypeEnum.ISLAND && wallRequest != null
+                ? countertopService.calculateIslandCountertop(wallRequest, cabinets, countertopRequest)
+                : countertopService.calculateCountertop(cabinets, countertopRequest, wallWidthMm);
+        PlinthResponse plinthResponse = wallType == WallTypeEnum.ISLAND && wallRequest != null
+                ? plinthService.calculatePlinth(wallRequest, cabinets, plinthRequest)
+                : plinthService.calculatePlinth(cabinets, plinthRequest);
         List<FillerPanelResponse> fillerPanelResponses = fillerPanelService.calculateFillerPanels(fillerPanels);
 
         UserSettingsResponse settings = userSettingsService.getSettings();
-        List<EnclosureResponse> enclosureResponses = enclosureService.calculateEnclosures(cabinets, settings);
+        List<EnclosureResponse> enclosureResponses = enclosureService.calculateEnclosures(wallRequest, cabinets, settings);
 
         int upperFillerHeightMm = settings.getDefaultUpperFillerHeightMm() != null
                 ? settings.getDefaultUpperFillerHeightMm()

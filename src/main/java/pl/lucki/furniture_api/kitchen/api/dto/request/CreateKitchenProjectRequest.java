@@ -65,4 +65,14 @@ public class CreateKitchenProjectRequest {
     @Min(value = 0, message = "ex.project.upperFillerHeight.min")
     @Max(value = 150, message = "ex.project.upperFillerHeight.max")
     private Integer upperFillerHeightMm;
+
+    // ============ Room dimensions (optional, for island clearance validation) ============
+
+    @Min(value = 1000, message = "ex.room.width.min")
+    @Max(value = 20000, message = "ex.room.width.max")
+    private Integer roomWidthMm;
+
+    @Min(value = 1000, message = "ex.room.depth.min")
+    @Max(value = 20000, message = "ex.room.depth.max")
+    private Integer roomDepthMm;
 }

@@ -26,6 +26,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.CabinetSideEnum;
 
 /**
  * Request dla pojedynczej szafki w projekcie kuchni. Zawiera wszystkie dane potrzebne do kalkulacji + pozycję
@@ -112,6 +113,22 @@ public class ProjectCabinetRequest {
      * Dotyczy wyłącznie szafek FULL-zone: TALL_CABINET, BASE_FRIDGE.
      */
     private Boolean blockUpperAbove;
+
+    /**
+     * Pusta przestrzeń (mm) wstawiona PRZED tą szafką w trakcie auto-layoutu. Frontend liczy to do
+     * positionX szafki, więc backend traktuje to jako pole metadanych — nie jest osobno walidowane
+     * (samo przesunięcie positionX ograniczone jest walidacją granic ściany / overlap). Domyślnie 0.
+     */
+    @Min(value = 0, message = "cabinet.gapBeforeMm.min")
+    @Max(value = 5000, message = "cabinet.gapBeforeMm.max")
+    private Integer gapBeforeMm;
+
+    /**
+     * Strona wyspy (FRONT / BACK) dla szafki na ścianie typu ISLAND. Pozostałe typy ścian muszą mieć
+     * null lub FRONT (walidowane w PlacementValidator.validateIslandLayout). Wartość null jest
+     * traktowana jako FRONT (kompatybilność wsteczna dla MAIN/LEFT/RIGHT/CORNER_*).
+     */
+    private CabinetSideEnum cabinetSide;
 
     // ============ Opcje konfiguracyjne ============
 

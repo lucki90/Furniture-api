@@ -23,6 +23,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
  * Kalkuluje narożny segment blatu łączący dwie ściany (kuchnia L-kształtna lub U-kształtna).
@@ -88,6 +89,10 @@ public class CornerCountertopCalculationService {
         boolean aEnabled = countertopA != null && countertopA.isEnabled();
         boolean bEnabled = countertopB != null && countertopB.isEnabled();
         CountertopJointType jointType = resolveJointType(connection);
+        if (wallA.getWallType() == WallTypeEnum.ISLAND || wallB.getWallType() == WallTypeEnum.ISLAND) {
+            log.debug("Corner countertop skipped: ISLAND wall cannot participate in corner countertop joins");
+            return disabledResponse(wallAIndex, wallBIndex, jointType);
+        }
 
         // Narożnik wymaga blatu na OBIE ściany — jeśli choć jedna ma wyłączony blat, pomijamy narożnik.
         if (!aEnabled || !bEnabled) {

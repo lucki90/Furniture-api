@@ -23,11 +23,13 @@ import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
 
 @Slf4j
 @Service
@@ -121,6 +123,10 @@ public class CountertopCalculationService {
                 .enabled(true)
                 .totalLengthMm(totalLengthMm)
                 .depthMm(depthMm)
+                .frontOverhangMm(config.getFrontOverhangMm())
+                .backOverhangMm(config.getBackOverhangMm())
+                .leftOverhangMm(config.getLeftOverhangMm())
+                .rightOverhangMm(config.getRightOverhangMm())
                 .thicknessMm(config.getThicknessMm())
                 .materialType(config.getMaterialType())
                 .colorCode(config.getColorCode())
@@ -482,6 +488,155 @@ public class CountertopCalculationService {
                 .filter(java.util.Objects::nonNull)
                 .distinct()
                 .toList();
+    }
+
+    /**
+     * Oblicza blat wyspy kuchennej z 4-stronnym overhangiem.
+     * Uwzględnia stronę adjacentToWall (peninsula) — overhang na tym boku = 0, krawędź = NONE (ukryta pod ścianą).
+     * Nie obsługuje słupków (TALL_CABINET) na wyspie — wyspa to tylko szafki dolne.
+     *
+     * @param wall ściana typu ISLAND z polami islandDepthMm i adjacentToWall
+     * @param cabinets szafki na wyspie (FRONT + BACK side); używane tylko do sprawdzenia czy wyspa jest zabudowana
+     * @param request konfiguracja blatu (overhangi, materiał, grubość itd.)
+     * @return CountertopResponse z totalLengthMm = island width + L/R overhangs, depthMm = island depth + F/B overhangs
+     */
+    public CountertopResponse calculateIslandCountertop(
+            ProjectWallRequest wall,
+            List<ProjectCabinetRequest> cabinets,
+            CountertopRequest request) {
+
+        CountertopRequest config = request != null ? request : CountertopRequest.builder().build();
+
+        if (!config.isEnabled()) {
+            return disabledCountertopResponse();
+        }
+
+        List<ProjectCabinetRequest> baseCabinets = findBaseCabinets(cabinets);
+        if (baseCabinets.isEmpty()) {
+            log.debug("No base cabinets on island, countertop disabled");
+            return disabledCountertopResponse();
+        }
+
+        IslandAdjacentSideEnum adjacent = wall.getAdjacentToWall() != null
+                ? wall.getAdjacentToWall()
+                : IslandAdjacentSideEnum.NONE;
+
+        int leftOverhang = adjacent == IslandAdjacentSideEnum.LEFT ? 0 : config.getLeftOverhangMm();
+        int rightOverhang = adjacent == IslandAdjacentSideEnum.RIGHT ? 0 : config.getRightOverhangMm();
+        int backOverhang = adjacent == IslandAdjacentSideEnum.BACK ? 0 : config.getBackOverhangMm();
+        int frontOverhang = config.getFrontOverhangMm();
+
+        int islandWidth = wall.getWidthMm();
+        int islandDepth = wall.getIslandDepthMm() != null
+                ? wall.getIslandDepthMm()
+                : DEFAULT_COUNTERTOP_DEPTH_MM;
+        int totalLength = islandWidth + leftOverhang + rightOverhang;
+        int totalDepth = islandDepth + frontOverhang + backOverhang;
+
+        CatalogPriceResult materialPrice = resolveNamedPrice(
+                KitchenPriceCatalogKeys.countertopMaterialPerM2(config.getMaterialType()));
+        CatalogPriceResult cuttingPrice = resolveNamedPrice(
+                KitchenPriceCatalogKeys.countertopCuttingPerMeter(config.getMaterialType()));
+        CatalogPriceResult edgingPrice = resolveNamedPrice(KitchenPriceCatalogKeys.COUNTERTOP_EDGING_PER_METER);
+
+        // Island: no tall cabinets, so single range split only by max length
+        List<CountertopSegmentResponse> segments = splitByMaxLength(
+                0, 0, totalLength, totalDepth, config, false);
+
+        setJointTypes(segments, config);
+        setIslandEdgeTypes(segments, config, adjacent);
+
+        for (CountertopSegmentResponse segment : segments) {
+            calculateSegmentCosts(segment, config, materialPrice, cuttingPrice, edgingPrice);
+        }
+
+        List<ComponentDto> components = calculateComponents(segments, config);
+
+        BigDecimal totalMaterialCost = segments.stream()
+                .map(CountertopSegmentResponse::getMaterialCost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalCuttingCost = segments.stream()
+                .map(CountertopSegmentResponse::getCuttingCost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalEdgingCost = segments.stream()
+                .map(CountertopSegmentResponse::getEdgingCost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalComponentsCost = components.stream()
+                .map(ComponentDto::getTotalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice, edgingPrice);
+        BigDecimal totalCost = totalMaterialCost
+                .add(totalCuttingCost)
+                .add(totalEdgingCost)
+                .add(totalComponentsCost);
+        BigDecimal islandSurfaceM2 = BigDecimal.valueOf((long) totalLength * totalDepth)
+                .divide(BigDecimal.valueOf(1_000_000L), 4, RoundingMode.HALF_UP);
+
+        boolean wasSplit = segments.size() > 1;
+        String splitReason = wasSplit ? "countertop.split.max_length" : null;
+
+        return CountertopResponse.builder()
+                .enabled(true)
+                .totalLengthMm(totalLength)
+                .depthMm(totalDepth)
+                .frontOverhangMm(frontOverhang)
+                .backOverhangMm(backOverhang)
+                .leftOverhangMm(leftOverhang)
+                .rightOverhangMm(rightOverhang)
+                .thicknessMm(config.getThicknessMm())
+                .materialType(config.getMaterialType())
+                .colorCode(config.getColorCode())
+                .islandSurfaceM2(islandSurfaceM2)
+                .segments(segments)
+                .segmentCount(segments.size())
+                .wasSplit(wasSplit)
+                .splitReason(splitReason)
+                .components(components)
+                .totalMaterialCost(totalMaterialCost)
+                .totalCuttingCost(totalCuttingCost)
+                .totalEdgingCost(totalEdgingCost)
+                .totalComponentsCost(totalComponentsCost)
+                .totalCost(totalCost)
+                .pricingComplete(missingPriceEntries.isEmpty())
+                .missingPriceEntries(missingPriceEntries)
+                .build();
+    }
+
+    private CountertopResponse disabledCountertopResponse() {
+        return CountertopResponse.builder()
+                .enabled(false)
+                .pricingComplete(true)
+                .missingPriceEntries(List.of())
+                .build();
+    }
+
+    /**
+     * Ustawia krawędzie dla segmentów blatu wyspy.
+     * - Krawędź front: zawsze widoczna (config.frontEdgeType)
+     * - Krawędź back: NONE gdy adjacent=BACK (ukryta pod ścianą), inaczej config.backEdgeType
+     * - Krawędź left: NONE na niepierwszym segmencie LUB gdy adjacent=LEFT, inaczej config.leftEdgeType
+     * - Krawędź right: NONE na nieostatnim segmencie LUB gdy adjacent=RIGHT, inaczej config.rightEdgeType
+     */
+    private void setIslandEdgeTypes(
+            List<CountertopSegmentResponse> segments,
+            CountertopRequest config,
+            IslandAdjacentSideEnum adjacent) {
+
+        for (int i = 0; i < segments.size(); i++) {
+            CountertopSegmentResponse segment = segments.get(i);
+
+            segment.setFrontEdgeType(config.getFrontEdgeType());
+            segment.setBackEdgeType(adjacent == IslandAdjacentSideEnum.BACK
+                    ? CountertopEdgeType.NONE
+                    : config.getBackEdgeType());
+            segment.setLeftEdgeType((i == 0 && adjacent != IslandAdjacentSideEnum.LEFT)
+                    ? config.getLeftEdgeType()
+                    : CountertopEdgeType.NONE);
+            segment.setRightEdgeType((i == segments.size() - 1 && adjacent != IslandAdjacentSideEnum.RIGHT)
+                    ? config.getRightEdgeType()
+                    : CountertopEdgeType.NONE);
+        }
     }
 
     private record CountertopSegmentsRequest(

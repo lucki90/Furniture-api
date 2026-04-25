@@ -3,8 +3,6 @@ package pl.lucki.furniture_api.kitchen.domain.project;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -223,7 +221,7 @@ class KitchenProjectManagementServiceTest {
         void shouldCreateProjectWithSingleWallAndCabinet() {
             // given
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
-            doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
             when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
@@ -267,7 +265,7 @@ class KitchenProjectManagementServiceTest {
                     .build();
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
-            doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
             when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
@@ -308,7 +306,7 @@ class KitchenProjectManagementServiceTest {
             // given
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doThrow(new KitchenLayoutException("ex.cabinets.overlap", "Cabinets 'cab1' and 'cab2' overlap"))
-                    .when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
+                    .when(placementValidator).validateForWall(any(ProjectWallRequest.class));
 
             // when/then
             KitchenLayoutException exception = assertThrows(
@@ -353,8 +351,9 @@ class KitchenProjectManagementServiceTest {
             assertThat(response.getWalls().get(0).getCabinets()).isEmpty();
             assertThat(response.getTotalCost()).isEqualTo(BigDecimal.ZERO);
 
-            // Validator should not be called for empty cabinet list
-            verify(placementValidator, never()).validateForWall(any(), anyInt(), anyInt(), anyList());
+            // Walidator JEST wywoływany nawet dla pustej listy szafek — wymiary ściany / wyspy
+            // muszą zostać sprawdzone już przy zapisie (no-op dla placement, ale dimensions check).
+            verify(placementValidator).validateForWall(any(ProjectWallRequest.class));
         }
     }
 
@@ -451,7 +450,7 @@ class KitchenProjectManagementServiceTest {
 
             when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
                     .thenReturn(Optional.of(existingProject));
-            doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
             when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);

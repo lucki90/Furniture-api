@@ -16,9 +16,13 @@ import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.CabinetSideEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 @DisplayName("EnclosureCalculationService Tests")
 class EnclosureCalculationServiceTest {
@@ -107,6 +111,23 @@ class EnclosureCalculationServiceTest {
 
     private EnclosureConfig enclosure(EnclosureType type, boolean support) {
         return EnclosureConfig.builder().type(type).supportPlate(support).build();
+    }
+
+    private ProjectWallRequest islandWall(
+            Boolean leftPanel,
+            Boolean rightPanel,
+            Boolean backBlenda,
+            IslandAdjacentSideEnum adjacent) {
+        return ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.ISLAND)
+                .widthMm(2400)
+                .heightMm(1500)
+                .islandDepthMm(900)
+                .leftSidePanelEnabled(leftPanel)
+                .rightSidePanelEnabled(rightPanel)
+                .backBlendaEnabled(backBlenda)
+                .adjacentToWall(adjacent)
+                .build();
     }
 
     // ── NONE / empty input ────────────────────────────────────────────────────
@@ -591,6 +612,71 @@ class EnclosureCalculationServiceTest {
             assertThat(result).hasSize(2);
             assertThat(result.stream().map(EnclosureResponse::getCabinetId).toList())
                     .containsExactlyInAnyOrder("cab1", "cab2");
+        }
+    }
+
+    @Nested
+    @DisplayName("Island wall-level enclosure panels")
+    class IslandPanelsTests {
+
+        @Test
+        @DisplayName("Island with both side panels adds left/right wall-level enclosures")
+        void islandWithSidePanels_generatesLeftAndRightPanels() {
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720, null, null, null);
+            List<EnclosureResponse> result = service.calculateEnclosures(
+                    islandWall(true, true, false, IslandAdjacentSideEnum.NONE),
+                    List.of(cabinet),
+                    defaultSettings());
+
+            assertThat(result).filteredOn(r -> r.getCabinetId().startsWith("ISLAND_")).hasSize(2);
+            assertThat(result).anySatisfy(r -> {
+                assertThat(r.getCabinetId()).isEqualTo("ISLAND_LEFT_PANEL");
+                assertThat(r.getBoards()).singleElement().satisfies(board -> {
+                    assertThat(board.getLabel()).isEqualTo("Panel boczny wyspy");
+                    assertThat(board.getWidthMm()).isEqualTo(900);
+                    assertThat(board.getHeightMm()).isEqualTo(820);
+                });
+            });
+            assertThat(result).anySatisfy(r -> assertThat(r.getCabinetId()).isEqualTo("ISLAND_RIGHT_PANEL"));
+        }
+
+        @Test
+        @DisplayName("Adjacent LEFT silently suppresses left panel even when checkbox is true")
+        void islandAdjacentLeft_suppressesLeftPanel() {
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720, null, null, null);
+            List<EnclosureResponse> result = service.calculateEnclosures(
+                    islandWall(true, true, false, IslandAdjacentSideEnum.LEFT),
+                    List.of(cabinet),
+                    defaultSettings());
+
+            assertThat(result).noneMatch(r -> "ISLAND_LEFT_PANEL".equals(r.getCabinetId()));
+            assertThat(result).anyMatch(r -> "ISLAND_RIGHT_PANEL".equals(r.getCabinetId()));
+        }
+
+        @Test
+        @DisplayName("Back blenda is generated only for one-sided island without BACK cabinets")
+        void islandBackBlenda_onlyForOneSidedIsland() {
+            ProjectCabinetRequest frontCabinet = buildCabinet("cab1", 720, null, null, null);
+            ProjectCabinetRequest backCabinet = buildCabinet("cab2", 720, null, null, null);
+            backCabinet.setCabinetSide(CabinetSideEnum.BACK);
+
+            List<EnclosureResponse> oneSided = service.calculateEnclosures(
+                    islandWall(false, false, true, IslandAdjacentSideEnum.NONE),
+                    List.of(frontCabinet),
+                    defaultSettings());
+            List<EnclosureResponse> twoSided = service.calculateEnclosures(
+                    islandWall(false, false, true, IslandAdjacentSideEnum.NONE),
+                    List.of(frontCabinet, backCabinet),
+                    defaultSettings());
+
+            assertThat(oneSided).anySatisfy(r -> {
+                assertThat(r.getCabinetId()).isEqualTo("ISLAND_BACK_BLENDA");
+                assertThat(r.getBoards()).singleElement().satisfies(board -> {
+                    assertThat(board.getLabel()).isEqualTo("Tylna blenda dekoracyjna wyspy");
+                    assertThat(board.getWidthMm()).isEqualTo(2400);
+                });
+            });
+            assertThat(twoSided).noneMatch(r -> "ISLAND_BACK_BLENDA".equals(r.getCabinetId()));
         }
     }
 

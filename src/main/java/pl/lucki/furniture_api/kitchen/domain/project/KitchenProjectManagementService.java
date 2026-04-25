@@ -69,6 +69,8 @@ public class KitchenProjectManagementService {
                 .countertopThicknessMm(
                         request.getCountertopThicknessMm() != null ? request.getCountertopThicknessMm() : 38)
                 .upperFillerHeightMm(request.getUpperFillerHeightMm() != null ? request.getUpperFillerHeightMm() : 100)
+                .roomWidthMm(request.getRoomWidthMm())
+                .roomDepthMm(request.getRoomDepthMm())
                 .build();
 
         // Calculate and add walls
@@ -165,6 +167,10 @@ public class KitchenProjectManagementService {
         if (request.getUpperFillerHeightMm() != null) {
             project.setUpperFillerHeightMm(request.getUpperFillerHeightMm());
         }
+        // Wymiary pomieszczenia są opcjonalne — null = wyczyszczenie wartości w DB.
+        // Brak nullskipu, żeby user mógł wykasować wymiary w UI i to się propagowało.
+        project.setRoomWidthMm(request.getRoomWidthMm());
+        project.setRoomDepthMm(request.getRoomDepthMm());
 
         // Clear existing walls
         project.getWalls().clear();
@@ -242,15 +248,12 @@ public class KitchenProjectManagementService {
 
     private void validateAllWalls(List<ProjectWallRequest> walls) {
         for (ProjectWallRequest wall : walls) {
-            if (wall.getCabinets() != null && !wall.getCabinets().isEmpty()) {
-                // Validate placements on this wall
-                placementValidator.validateForWall(
-                        wall.getWallType(),
-                        wall.getWidthMm(),
-                        wall.getHeightMm(),
-                        wall.getCabinets()
-                );
-            }
+            // Pełna walidacja na poziomie ściany: wymiary wyspy, cabinetSide invalid na non-ISLAND,
+            // UPPER forbidden on ISLAND, geometria szafek (overlap, wymiary).
+            // Walidacja jest wywoływana ZAWSZE — empty cabinets to no-op dla placement, ale wymiary
+            // wyspy (validateIslandLayout) muszą zostać sprawdzone już przy zapisie pustej ISLAND,
+            // żeby nie odkładać błędów wymiarów na "kiedyś, gdy ktoś doda pierwszą szafkę".
+            placementValidator.validateForWall(wall);
         }
     }
 
@@ -259,6 +262,11 @@ public class KitchenProjectManagementService {
                 .wallType(wallRequest.getWallType())
                 .widthMm(wallRequest.getWidthMm())
                 .heightMm(wallRequest.getHeightMm())
+                .islandDepthMm(wallRequest.getIslandDepthMm())
+                .adjacentToWall(wallRequest.getAdjacentToWall())
+                .leftSidePanelEnabled(Boolean.TRUE.equals(wallRequest.getLeftSidePanelEnabled()))
+                .rightSidePanelEnabled(Boolean.TRUE.equals(wallRequest.getRightSidePanelEnabled()))
+                .backBlendaEnabled(Boolean.TRUE.equals(wallRequest.getBackBlendaEnabled()))
                 .build();
 
         BigDecimal wallCost = BigDecimal.ZERO;
@@ -291,6 +299,8 @@ public class KitchenProjectManagementService {
                 .gapFromCountertopMm(request.getGapFromCountertopMm())
                 .gapFromAnchorMm(request.getGapFromAnchorMm())
                 .blockUpperAbove(Boolean.TRUE.equals(request.getBlockUpperAbove()))
+                .gapBeforeMm(request.getGapBeforeMm() != null ? request.getGapBeforeMm() : 0)
+                .cabinetSide(request.getCabinetSide() != null ? request.getCabinetSide() : CabinetSideEnum.FRONT)
                 .cabinetType(request.getKitchenCabinetType())
                 .widthMm(request.getWidth())
                 .heightMm(request.getHeight())
@@ -362,6 +372,8 @@ public class KitchenProjectManagementService {
                 .plinthHeightMm(entity.getPlinthHeightMm())
                 .countertopThicknessMm(entity.getCountertopThicknessMm())
                 .upperFillerHeightMm(entity.getUpperFillerHeightMm())
+                .roomWidthMm(entity.getRoomWidthMm())
+                .roomDepthMm(entity.getRoomDepthMm())
                 .walls(walls)
                 .offerSentAt(entity.getOfferSentAt())
                 .acceptedAt(entity.getAcceptedAt())
@@ -389,6 +401,11 @@ public class KitchenProjectManagementService {
                 .widthMm(entity.getWidthMm())
                 .heightMm(entity.getHeightMm())
                 .wallCost(entity.getWallCost())
+                .islandDepthMm(entity.getIslandDepthMm())
+                .adjacentToWall(entity.getAdjacentToWall())
+                .leftSidePanelEnabled(entity.getLeftSidePanelEnabled())
+                .rightSidePanelEnabled(entity.getRightSidePanelEnabled())
+                .backBlendaEnabled(entity.getBackBlendaEnabled())
                 .cabinets(cabinets)
                 .cabinetCount(cabinets.size())
                 .usedWidthMm(usedWidth)
@@ -406,6 +423,8 @@ public class KitchenProjectManagementService {
                 .gapFromCountertopMm(entity.getGapFromCountertopMm())
                 .gapFromAnchorMm(entity.getGapFromAnchorMm())
                 .blockUpperAbove(Boolean.TRUE.equals(entity.getBlockUpperAbove()))
+                .gapBeforeMm(entity.getGapBeforeMm() != null ? entity.getGapBeforeMm() : 0)
+                .cabinetSide(entity.getCabinetSide())
                 .widthMm(entity.getWidthMm())
                 .heightMm(entity.getHeightMm())
                 .depthMm(entity.getDepthMm())

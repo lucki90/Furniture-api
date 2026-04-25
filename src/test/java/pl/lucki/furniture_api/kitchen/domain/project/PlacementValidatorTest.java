@@ -18,6 +18,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
@@ -51,6 +52,17 @@ class PlacementValidatorTest {
                 .width(width)
                 .height(height)
                 .depth(600) // default depth
+                .build();
+    }
+
+    private ProjectWallRequest createProjectWall(WallTypeEnum wallType, int widthMm, int heightMm,
+            Integer islandDepthMm, List<ProjectCabinetRequest> cabinets) {
+        return ProjectWallRequest.builder()
+                .wallType(wallType)
+                .widthMm(widthMm)
+                .heightMm(heightMm)
+                .islandDepthMm(islandDepthMm)
+                .cabinets(cabinets)
                 .build();
     }
 
@@ -356,6 +368,112 @@ class PlacementValidatorTest {
             assertThatCode(() -> validator.validateForWall(
                     WallTypeEnum.ISLAND, 3000, 1500, cabinets))
                     .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("Island layout validation")
+    class IslandLayoutValidationTests {
+
+        @Test
+        @DisplayName("BACK cabinetSide on non-island wall should fail")
+        void cabinetSideBackOnMainWall_shouldFail() {
+            ProjectCabinetRequest cabinet = createCabinet("cab1", 0, 0, 600, 720);
+            cabinet.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+            cabinet.setCabinetSide(CabinetSideEnum.BACK);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validateForWall(createProjectWall(WallTypeEnum.MAIN, 3000, 2400, null,
+                            List.of(cabinet))));
+
+            assertThat(ex.getCode()).isEqualTo("ex.cabinetSide.invalidForWallType");
+        }
+
+        @Test
+        @DisplayName("Upper cabinet on island should fail")
+        void upperCabinetOnIsland_shouldFail() {
+            ProjectCabinetRequest upper = createCabinet("upper1", 0, 0, 600, 720);
+            upper.setKitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validateForWall(createProjectWall(WallTypeEnum.ISLAND, 2400, 1500, 900,
+                            List.of(upper))));
+
+            assertThat(ex.getCode()).isEqualTo("ex.wallType.upperNotAllowed.island");
+        }
+
+        @Test
+        @DisplayName("Two-sided island with depth below 900 should fail")
+        void twoSidedIslandTooShallow_shouldFail() {
+            ProjectCabinetRequest front = createCabinet("front1", 0, 0, 600, 720);
+            front.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+            front.setCabinetSide(CabinetSideEnum.FRONT);
+            ProjectCabinetRequest back = createCabinet("back1", 0, 0, 600, 720);
+            back.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+            back.setCabinetSide(CabinetSideEnum.BACK);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validateForWall(createProjectWall(WallTypeEnum.ISLAND, 2400, 1500, 800,
+                            List.of(front, back))));
+
+            assertThat(ex.getCode()).isEqualTo("ex.island.depth.min.twoSided");
+        }
+
+        @Test
+        @DisplayName("FRONT and BACK island cabinets may overlap in XY without collision")
+        void frontAndBackIslandCabinets_canOverlapInPlan() {
+            ProjectCabinetRequest front = createCabinet("front1", 0, 0, 600, 720);
+            front.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+            front.setCabinetSide(CabinetSideEnum.FRONT);
+            ProjectCabinetRequest back = createCabinet("back1", 0, 0, 600, 720);
+            back.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+            back.setCabinetSide(CabinetSideEnum.BACK);
+
+            // Island deep enough to fit FRONT(depth=600) + BACK(depth=600); test pilnuje
+            // tylko semantyki overlap XY między stronami, nie walidacji depth.
+            assertThatCode(() -> validator.validateForWall(createProjectWall(WallTypeEnum.ISLAND, 2400, 1500, 1200,
+                    List.of(front, back)))).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("FRONT + BACK depths exceeding island depth should fail")
+        void islandSidesDepthExceedingIslandDepth_shouldFail() {
+            // FRONT(depth=600) + BACK(depth=600) = 1200, island depth=1000 → konflikt fizyczny
+            ProjectCabinetRequest front = createCabinet("front1", 0, 0, 600, 720);
+            front.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+            front.setCabinetSide(CabinetSideEnum.FRONT);
+            ProjectCabinetRequest back = createCabinet("back1", 0, 0, 600, 720);
+            back.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+            back.setCabinetSide(CabinetSideEnum.BACK);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validateForWall(createProjectWall(WallTypeEnum.ISLAND, 2400, 900, 1000,
+                            List.of(front, back))));
+
+            assertThat(ex.getCode()).isEqualTo("ex.island.sides.depthExceedsIsland");
+        }
+
+        @Test
+        @DisplayName("Wall (non-island) with height below 1500 should fail")
+        void nonIslandWallWithLowHeight_shouldFail() {
+            ProjectCabinetRequest cabinet = createCabinet("cab1", 0, 0, 600, 720);
+            cabinet.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validateForWall(createProjectWall(WallTypeEnum.MAIN, 3000, 900, null,
+                            List.of(cabinet))));
+
+            assertThat(ex.getCode()).isEqualTo("ex.wall.height.min");
+        }
+
+        @Test
+        @DisplayName("Island wall with height 900mm should pass (no @Min(1500) regression)")
+        void islandWith900mmHeight_shouldPass() {
+            ProjectCabinetRequest cabinet = createCabinet("cab1", 0, 0, 600, 720);
+            cabinet.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR);
+
+            assertThatCode(() -> validator.validateForWall(createProjectWall(WallTypeEnum.ISLAND, 2400, 900, 900,
+                    List.of(cabinet)))).doesNotThrowAnyException();
         }
     }
 

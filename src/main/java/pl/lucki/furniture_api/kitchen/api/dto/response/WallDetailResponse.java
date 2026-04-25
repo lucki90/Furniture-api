@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
@@ -34,6 +35,13 @@ public class WallDetailResponse {
 
     // Filler panels (blendy)
     private List<FillerPanelResponse> fillerPanels;
+
+    // Island-specific fields (only when wallType == ISLAND)
+    private Integer islandDepthMm;
+    private IslandAdjacentSideEnum adjacentToWall;
+    private Boolean leftSidePanelEnabled;
+    private Boolean rightSidePanelEnabled;
+    private Boolean backBlendaEnabled;
 
     // Summary
     private int cabinetCount;

@@ -26,6 +26,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.proxy.HibernateProxy;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.BaseEntity;
+import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
@@ -70,6 +71,33 @@ public class KitchenWallEntity extends BaseEntity {
     @Column(name = "is_active", nullable = false)
     @Builder.Default
     private Boolean isActive = true;
+
+    // ============ ISLAND (Faza 13.4 — tylko gdy wallType == ISLAND) ============
+
+    /**
+     * Głębokość wyspy w mm. Null dla ścian nie-ISLAND.
+     */
+    @Column(name = "island_depth_mm")
+    private Integer islandDepthMm;
+
+    /**
+     * Strona wyspy przylegająca do ściany pomieszczenia (peninsula). Null = NONE / brak.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "adjacent_to_wall", length = 10)
+    private IslandAdjacentSideEnum adjacentToWall;
+
+    @Column(name = "left_side_panel_enabled", nullable = false)
+    @Builder.Default
+    private Boolean leftSidePanelEnabled = false;
+
+    @Column(name = "right_side_panel_enabled", nullable = false)
+    @Builder.Default
+    private Boolean rightSidePanelEnabled = false;
+
+    @Column(name = "back_blenda_enabled", nullable = false)
+    @Builder.Default
+    private Boolean backBlendaEnabled = false;
 
     @OneToMany(mappedBy = "wall", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("positionX ASC, positionY DESC")

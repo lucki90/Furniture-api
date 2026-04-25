@@ -32,5 +32,7 @@
   <include file="database/changelog/30-error-argument-labels.sql"/>
   <include file="database/changelog/31-gap-from-anchor.sql"/>
   <include file="database/changelog/32-block-upper-above.sql"/>
+  <include file="database/changelog/33-island-support.sql"/>
+  <include file="database/changelog/34-cabinet-gap-before.sql"/>
 
 </databaseChangeLog>

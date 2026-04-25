@@ -23,6 +23,7 @@ import org.hibernate.proxy.HibernateProxy;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.BaseEntity;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
+import pl.lucki.furniture_api.kitchen.domain.project.CabinetSideEnum;
 
 /**
  * Entity representing a cabinet placement on a kitchen wall. Stores position, cabinet configuration and calculated
@@ -128,6 +129,23 @@ public class KitchenCabinetPlacementEntity extends BaseEntity {
     @Column(name = "block_upper_above", nullable = false)
     @Builder.Default
     private Boolean blockUpperAbove = false;
+
+    /**
+     * Pusta przestrzeń (mm) przed tą szafką w auto-layoutie ściany. Używane głównie dla wysp,
+     * gdzie środek strony BACK chcemy zostawić wolny pod krzesła. Default 0.
+     */
+    @Column(name = "gap_before_mm", nullable = false)
+    @Builder.Default
+    private Integer gapBeforeMm = 0;
+
+    /**
+     * Strona wyspy (FRONT/BACK). Dla szafek na ścianie ISLAND — określa po której stronie stoi.
+     * Default FRONT dla kompatybilności wstecznej i dla wszystkich nie-ISLAND ścian.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cabinet_side", nullable = false, length = 10)
+    @Builder.Default
+    private CabinetSideEnum cabinetSide = CabinetSideEnum.FRONT;
 
     // Display order within wall
     @Column(name = "display_order")

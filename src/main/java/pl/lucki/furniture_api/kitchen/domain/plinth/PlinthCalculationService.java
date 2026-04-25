@@ -19,16 +19,20 @@ import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 @Slf4j
 @Service
 public class PlinthCalculationService {
+    private static final int DEFAULT_ISLAND_DEPTH_MM = 900;
 
     private PriceCatalogFacade priceCatalogFacade;
 
@@ -132,6 +136,17 @@ public class PlinthCalculationService {
                 .build();
     }
 
+    public PlinthResponse calculatePlinth(
+            ProjectWallRequest wall,
+            List<ProjectCabinetRequest> cabinets,
+            PlinthRequest request) {
+
+        if (wall != null && wall.getWallType() == WallTypeEnum.ISLAND) {
+            return calculateIslandPlinth(wall, cabinets, request);
+        }
+        return calculatePlinth(cabinets, request);
+    }
+
     private PlinthResponse calculateFeetOnlyResponse(List<ProjectCabinetRequest> cabinets, PlinthRequest config) {
         List<ProjectCabinetRequest> cabinetsNeedingFeet = findCabinetsRequiringPlinth(cabinets).stream()
                 .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
@@ -173,11 +188,154 @@ public class PlinthCalculationService {
                 .build();
     }
 
+    private PlinthResponse calculateIslandPlinth(
+            ProjectWallRequest wall,
+            List<ProjectCabinetRequest> cabinets,
+            PlinthRequest request) {
+
+        PlinthRequest config = request != null ? request : PlinthRequest.builder().build();
+        if (!config.isEnabled()) {
+            return calculateFeetOnlyResponse(cabinets, config);
+        }
+
+        List<ProjectCabinetRequest> cabinetsWithPlinth = findCabinetsRequiringPlinth(cabinets);
+        if (cabinetsWithPlinth.isEmpty()) {
+            log.debug("No cabinets requiring island plinth found, plinth disabled");
+            return PlinthResponse.builder()
+                    .enabled(false)
+                    .pricingComplete(true)
+                    .missingPriceEntries(List.of())
+                    .build();
+        }
+
+        FeetType feetType = config.getFeetType();
+        int plinthHeightMm = feetType.getPlinthHeightMm();
+        int feetHeightMm = feetType.getFeetHeightMm();
+
+        CatalogPriceResult materialPrice = resolveNamedPrice(
+                KitchenPriceCatalogKeys.plinthMaterialPerMeter(config.getMaterialType()));
+        CatalogPriceResult cuttingPrice = requiresCutting(config.getMaterialType())
+                ? resolveNamedPrice(KitchenPriceCatalogKeys.plinthCuttingPerCut(config.getMaterialType()))
+                : CatalogPriceResult.notApplicable();
+
+        IslandAdjacentSideEnum adjacentToWall = wall.getAdjacentToWall() != null
+                ? wall.getAdjacentToWall()
+                : IslandAdjacentSideEnum.NONE;
+        int islandWidthMm = wall.getWidthMm();
+        int islandDepthMm = wall.getIslandDepthMm() != null
+                ? wall.getIslandDepthMm()
+                : DEFAULT_ISLAND_DEPTH_MM;
+
+        List<PlinthSegmentResponse> segments = new ArrayList<>();
+        int segmentIndex = 0;
+        int visibleSides = 0;
+
+        segmentIndex = addIslandSideSegments(
+                segments, segmentIndex, islandWidthMm, plinthHeightMm, config, materialPrice, cuttingPrice);
+        visibleSides++;
+
+        if (adjacentToWall != IslandAdjacentSideEnum.BACK) {
+            segmentIndex = addIslandSideSegments(
+                    segments, segmentIndex, islandWidthMm, plinthHeightMm, config, materialPrice, cuttingPrice);
+            visibleSides++;
+        }
+
+        if (adjacentToWall != IslandAdjacentSideEnum.LEFT && !Boolean.TRUE.equals(wall.getLeftSidePanelEnabled())) {
+            segmentIndex = addIslandSideSegments(
+                    segments, segmentIndex, islandDepthMm, plinthHeightMm, config, materialPrice, cuttingPrice);
+            visibleSides++;
+        }
+
+        if (adjacentToWall != IslandAdjacentSideEnum.RIGHT && !Boolean.TRUE.equals(wall.getRightSidePanelEnabled())) {
+            addIslandSideSegments(
+                    segments, segmentIndex, islandDepthMm, plinthHeightMm, config, materialPrice, cuttingPrice);
+            visibleSides++;
+        }
+
+        List<ComponentDto> components = calculateIslandComponents(cabinetsWithPlinth, segments, visibleSides, config);
+        int totalFeetCount = countFeet(cabinetsWithPlinth);
+        int totalMountingClipCount = countMountingClips(cabinetsWithPlinth);
+        int totalLengthMm = segments.stream().mapToInt(PlinthSegmentResponse::getLengthMm).sum();
+
+        BigDecimal totalMaterialCost = segments.stream()
+                .map(PlinthSegmentResponse::getMaterialCost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalCuttingCost = segments.stream()
+                .map(PlinthSegmentResponse::getCuttingCost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalComponentsCost = components.stream()
+                .map(ComponentDto::getTotalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice);
+        BigDecimal totalCost = totalMaterialCost
+                .add(totalCuttingCost)
+                .add(totalComponentsCost);
+
+        return PlinthResponse.builder()
+                .enabled(true)
+                .feetType(feetType)
+                .feetHeightMm(feetHeightMm)
+                .plinthHeightMm(plinthHeightMm)
+                .totalLengthMm(totalLengthMm)
+                .materialType(config.getMaterialType())
+                .colorCode(config.getColorCode())
+                .setbackMm(config.getSetbackMm())
+                .segments(segments)
+                .segmentCount(segments.size())
+                .wasSplit(segments.size() > visibleSides)
+                .splitReason(segments.size() > visibleSides ? "plinth.split.max_length" : null)
+                .components(components)
+                .totalFeetCount(totalFeetCount)
+                .totalMountingClipCount(totalMountingClipCount)
+                .totalMaterialCost(totalMaterialCost)
+                .totalCuttingCost(totalCuttingCost)
+                .totalComponentsCost(totalComponentsCost)
+                .totalCost(totalCost)
+                .pricingComplete(missingPriceEntries.isEmpty())
+                .missingPriceEntries(missingPriceEntries)
+                .build();
+    }
+
     private List<ProjectCabinetRequest> findCabinetsRequiringPlinth(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
                 .filter(c -> c.getKitchenCabinetType().requiresPlinth())
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
                 .toList();
+    }
+
+    private int addIslandSideSegments(
+            List<PlinthSegmentResponse> segments,
+            int segmentIndex,
+            int lengthMm,
+            int plinthHeightMm,
+            PlinthRequest config,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice) {
+        int currentX = 0;
+        int remaining = lengthMm;
+        int nextIndex = segmentIndex;
+
+        while (remaining > 0) {
+            int segmentLength = Math.min(remaining, MAX_SEGMENT_LENGTH_MM);
+            segments.add(buildSegment(
+                    new PlinthSegmentBuildRequest(
+                            nextIndex++,
+                            currentX,
+                            segmentLength,
+                            plinthHeightMm,
+                            config,
+                            null,
+                            null,
+                            0,
+                            currentX > 0,
+                            materialPrice,
+                            cuttingPrice)));
+            currentX += segmentLength;
+            remaining -= segmentLength;
+        }
+
+        return nextIndex;
     }
 
     private int calculateTotalPlinthLength(List<ProjectCabinetRequest> cabinets) {
@@ -472,6 +630,67 @@ public class PlinthCalculationService {
         }
 
         return components;
+    }
+
+    private List<ComponentDto> calculateIslandComponents(
+            List<ProjectCabinetRequest> cabinetsWithPlinth,
+            List<PlinthSegmentResponse> segments,
+            int visibleSides,
+            PlinthRequest config) {
+
+        List<ComponentDto> components = new ArrayList<>();
+
+        int feetCount = countFeet(cabinetsWithPlinth);
+        if (feetCount > 0) {
+            StandardComponentDto feet = StandardComponentDto.builder()
+                    .category(ComponentCategoryEnum.FEET.name())
+                    .model(config.getFeetType().name())
+                    .translationKey("component.feet")
+                    .quantity(feetCount)
+                    .build();
+            components.add(feet);
+        }
+
+        int clipCount = countMountingClips(cabinetsWithPlinth);
+        if (clipCount > 0) {
+            StandardComponentDto clips = StandardComponentDto.builder()
+                    .category(ComponentCategoryEnum.PLINTH_CLIP.name())
+                    .model("STANDARD")
+                    .translationKey("component.plinth_clip")
+                    .quantity(clipCount)
+                    .build();
+            components.add(clips);
+        }
+
+        int jointsCount = Math.max(0, segments.size() - visibleSides);
+        if (jointsCount > 0) {
+            StandardComponentDto connectors = StandardComponentDto.builder()
+                    .category(ComponentCategoryEnum.PLINTH_CONNECTOR.name())
+                    .model(config.getMaterialType().name())
+                    .translationKey("component.plinth_connector")
+                    .quantity(jointsCount)
+                    .build();
+            components.add(connectors);
+        }
+
+        return components;
+    }
+
+    private int countFeet(List<ProjectCabinetRequest> cabinetsWithPlinth) {
+        return cabinetsWithPlinth.stream()
+                .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
+                        && !c.getKitchenCabinetType().isFreestandingAppliance())
+                .mapToInt(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
+                        ? PlinthConstants.FEET_PER_CORNER_CABINET
+                        : FEET_PER_CABINET)
+                .sum();
+    }
+
+    private int countMountingClips(List<ProjectCabinetRequest> cabinetsWithPlinth) {
+        return (int) cabinetsWithPlinth.stream()
+                .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
+                        && !c.getKitchenCabinetType().isFreestandingAppliance())
+                .count() * CLIPS_PER_CABINET;
     }
 
     private void calculateSegmentCosts(

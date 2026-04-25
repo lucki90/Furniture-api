@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
@@ -18,6 +19,17 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 @Component
 @Slf4j
 public class PlacementValidator {
+    private static final int MIN_ISLAND_WIDTH_MM = 600;
+    private static final int MAX_ISLAND_WIDTH_MM = 5000;
+    private static final int MIN_ONE_SIDED_ISLAND_DEPTH_MM = 600;
+    private static final int MIN_TWO_SIDED_ISLAND_DEPTH_MM = 900;
+    private static final int MAX_ISLAND_DEPTH_MM = 1500;
+    private static final int MIN_WALL_HEIGHT_MM = 1500;
+    private static final int MIN_ISLAND_HEIGHT_MM = 600;
+    // Górna granica wyspy jest celowo wysoka (typowa kuchnia 850–1100mm; bar/peninsula z półkami
+    // może sięgać 1500mm). Absolutny limit zapewnia bean validation {@code @Max(3500)} w
+    // {@link ProjectWallRequest#heightMm}.
+    private static final int MAX_ISLAND_HEIGHT_MM = 1500;
 
     /**
      * Waliduje rozmieszczenie szafek na ścianie.
@@ -67,6 +79,31 @@ public class PlacementValidator {
 
         log.debug("Placement validation passed for all {} cabinets on {} wall",
                 cabinets.size(), wallType);
+    }
+
+    /**
+     * Bogatsza walidacja ściany projektowej. Dla wyspy sprawdza też semantykę cabinetSide, zakaz szafek górnych
+     * oraz minimalne wymiary zależne od liczby stron zabudowy.
+     */
+    public void validateForWall(ProjectWallRequest wallRequest) {
+        List<ProjectCabinetRequest> cabinets = wallRequest.getCabinets() != null
+                ? wallRequest.getCabinets()
+                : List.of();
+
+        log.debug("Validating project wall {} {}x{}mm with {} cabinets",
+                wallRequest.getWallType(), wallRequest.getWidthMm(), wallRequest.getHeightMm(), cabinets.size());
+
+        validateWallHeightForType(wallRequest);
+        validateIslandLayout(wallRequest, cabinets);
+        validateUpperAboveTallFits(cabinets, wallRequest.getHeightMm());
+
+        for (ProjectCabinetRequest cabinet : cabinets) {
+            validateCabinetBoundsGeneric(wallRequest.getWidthMm(), wallRequest.getHeightMm(), cabinet);
+        }
+
+        validateNoOverlaps(cabinets);
+
+        log.debug("Project wall validation passed for {}", wallRequest.getWallType());
     }
 
     /**
@@ -362,6 +399,10 @@ public class PlacementValidator {
             return false;
         }
 
+        if (normalizedCabinetSide(cab1) != normalizedCabinetSide(cab2)) {
+            return false;
+        }
+
         // Prostokąt 1: (x1, y1) do (x1 + w1, y1 + h1)
         int x1Min = cab1.getPositionX();
         int x1Max = cab1.getPositionX() + cab1.getWidth();
@@ -379,5 +420,159 @@ public class PlacementValidator {
         boolean overlapY = y1Min < y2Max && y1Max > y2Min;
 
         return overlapX && overlapY;
+    }
+
+    /**
+     * Waliduje wysokość ściany w zależności od typu. Bean Validation ({@link ProjectWallRequest#heightMm})
+     * przepuszcza zakres 600–3500mm, bo wyspa ma sensowną wysokość ~850–1100mm, a ściana 1500–3500mm.
+     * Pełną walidację per typ wykonujemy tutaj.
+     */
+    private void validateWallHeightForType(ProjectWallRequest wallRequest) {
+        int height = wallRequest.getHeightMm();
+        if (wallRequest.getWallType() == WallTypeEnum.ISLAND) {
+            if (height < MIN_ISLAND_HEIGHT_MM) {
+                throw new KitchenServiceValidationException(
+                        "ex.island.height.min",
+                        "Island height is below minimum allowed: " + height,
+                        Map.of("actualHeightMm", String.valueOf(height),
+                                "minHeightMm", String.valueOf(MIN_ISLAND_HEIGHT_MM))
+                );
+            }
+            if (height > MAX_ISLAND_HEIGHT_MM) {
+                throw new KitchenServiceValidationException(
+                        "ex.island.height.max",
+                        "Island height exceeds maximum allowed: " + height,
+                        Map.of("actualHeightMm", String.valueOf(height),
+                                "maxHeightMm", String.valueOf(MAX_ISLAND_HEIGHT_MM))
+                );
+            }
+        } else {
+            if (height < MIN_WALL_HEIGHT_MM) {
+                throw new KitchenServiceValidationException(
+                        "ex.wall.height.min",
+                        "Wall height is below minimum allowed: " + height,
+                        Map.of("actualHeightMm", String.valueOf(height),
+                                "minHeightMm", String.valueOf(MIN_WALL_HEIGHT_MM))
+                );
+            }
+        }
+    }
+
+    private void validateIslandLayout(ProjectWallRequest wallRequest, List<ProjectCabinetRequest> cabinets) {
+        if (wallRequest.getWallType() != WallTypeEnum.ISLAND) {
+            for (ProjectCabinetRequest cabinet : cabinets) {
+                CabinetSideEnum side = normalizedCabinetSide(cabinet);
+                if (side != CabinetSideEnum.FRONT) {
+                    throw new KitchenServiceValidationException(
+                            "ex.cabinetSide.invalidForWallType",
+                            String.format(
+                                    "Cabinet '%s' uses cabinetSide=%s on non-island wall %s.",
+                                    cabinet.getCabinetId(), side, wallRequest.getWallType()
+                            ),
+                            Map.of(
+                                    "cabinetId", cabinet.getCabinetId(),
+                                    "cabinetSide", side.name(),
+                                    "wallType", wallRequest.getWallType().name()
+                            )
+                    );
+                }
+            }
+            return;
+        }
+
+        if (wallRequest.getWidthMm() < MIN_ISLAND_WIDTH_MM) {
+            throw new KitchenServiceValidationException(
+                    "ex.island.width.min",
+                    "Island width is below minimum allowed: " + wallRequest.getWidthMm(),
+                    Map.of("actualWidthMm", String.valueOf(wallRequest.getWidthMm()))
+            );
+        }
+        if (wallRequest.getWidthMm() > MAX_ISLAND_WIDTH_MM) {
+            throw new KitchenServiceValidationException(
+                    "ex.island.width.max",
+                    "Island width exceeds maximum allowed: " + wallRequest.getWidthMm(),
+                    Map.of("actualWidthMm", String.valueOf(wallRequest.getWidthMm()))
+            );
+        }
+
+        boolean hasBackCabinets = cabinets.stream()
+                .anyMatch(c -> normalizedCabinetSide(c) == CabinetSideEnum.BACK);
+        int islandDepthMm = wallRequest.getIslandDepthMm() != null
+                ? wallRequest.getIslandDepthMm()
+                : (hasBackCabinets ? MIN_TWO_SIDED_ISLAND_DEPTH_MM : MIN_ONE_SIDED_ISLAND_DEPTH_MM);
+
+        if (hasBackCabinets && islandDepthMm < MIN_TWO_SIDED_ISLAND_DEPTH_MM) {
+            throw new KitchenServiceValidationException(
+                    "ex.island.depth.min.twoSided",
+                    "Two-sided island depth is below minimum allowed: " + islandDepthMm,
+                    Map.of("actualDepthMm", String.valueOf(islandDepthMm))
+            );
+        }
+        if (!hasBackCabinets && islandDepthMm < MIN_ONE_SIDED_ISLAND_DEPTH_MM) {
+            throw new KitchenServiceValidationException(
+                    "ex.island.depth.min.oneSided",
+                    "One-sided island depth is below minimum allowed: " + islandDepthMm,
+                    Map.of("actualDepthMm", String.valueOf(islandDepthMm))
+            );
+        }
+        if (islandDepthMm > MAX_ISLAND_DEPTH_MM) {
+            throw new KitchenServiceValidationException(
+                    "ex.island.depth.max",
+                    "Island depth exceeds maximum allowed: " + islandDepthMm,
+                    Map.of("actualDepthMm", String.valueOf(islandDepthMm))
+            );
+        }
+
+        for (ProjectCabinetRequest cabinet : cabinets) {
+            if (cabinet.getKitchenCabinetType() != null && cabinet.getKitchenCabinetType().isUpperCabinet()) {
+                throw new KitchenServiceValidationException(
+                        "ex.wallType.upperNotAllowed.island",
+                        "Upper cabinets are not allowed on ISLAND wall type: " + cabinet.getCabinetId(),
+                        Map.of("cabinetId", cabinet.getCabinetId())
+                );
+            }
+        }
+
+        validateIslandSidesDepthFits(cabinets, islandDepthMm);
+    }
+
+    /**
+     * Sprawdza, że suma maksymalnych głębokości szafek FRONT i BACK mieści się w głębokości wyspy.
+     * W przeciwnym razie szafki front i tył nakładałyby się fizycznie wewnątrz wyspy.
+     */
+    private void validateIslandSidesDepthFits(List<ProjectCabinetRequest> cabinets, int islandDepthMm) {
+        int maxFrontDepth = cabinets.stream()
+                .filter(c -> normalizedCabinetSide(c) == CabinetSideEnum.FRONT)
+                .mapToInt(ProjectCabinetRequest::getDepth)
+                .max()
+                .orElse(0);
+        int maxBackDepth = cabinets.stream()
+                .filter(c -> normalizedCabinetSide(c) == CabinetSideEnum.BACK)
+                .mapToInt(ProjectCabinetRequest::getDepth)
+                .max()
+                .orElse(0);
+
+        if (maxFrontDepth == 0 || maxBackDepth == 0) {
+            return; // tylko jedna strona zabudowana — brak konfliktu
+        }
+
+        if (maxFrontDepth + maxBackDepth > islandDepthMm) {
+            throw new KitchenServiceValidationException(
+                    "ex.island.sides.depthExceedsIsland",
+                    String.format(
+                            "Island sides depth conflict: front=%d + back=%d > island=%d.",
+                            maxFrontDepth, maxBackDepth, islandDepthMm
+                    ),
+                    Map.of(
+                            "frontDepthMm", String.valueOf(maxFrontDepth),
+                            "backDepthMm", String.valueOf(maxBackDepth),
+                            "islandDepthMm", String.valueOf(islandDepthMm)
+                    )
+            );
+        }
+    }
+
+    private CabinetSideEnum normalizedCabinetSide(ProjectCabinetRequest cabinet) {
+        return cabinet.getCabinetSide() != null ? cabinet.getCabinetSide() : CabinetSideEnum.FRONT;
     }
 }

@@ -63,7 +63,7 @@ public class CountertopRequest {
      * Wysunięcie blatu przed front szafki (mm). Standardowo 20-40mm.
      */
     @Min(value = 0, message = "Front overhang cannot be negative")
-    @Max(value = 100, message = "Front overhang cannot exceed 100mm")
+    @Max(value = 300, message = "Front overhang cannot exceed 300mm")
     @Builder.Default
     private int frontOverhangMm = 30;
 

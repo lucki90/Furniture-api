@@ -12,6 +12,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
+import pl.lucki.furniture_api.kitchen.domain.project.CabinetSideEnum;
 
 /**
  * DTO for cabinet placement details on a wall.
@@ -33,6 +34,9 @@ public class CabinetPlacementResponse {
     private Integer gapFromCountertopMm;
     private Integer gapFromAnchorMm;
     private boolean blockUpperAbove;
+    /** Pusta przestrzeń (mm) wstawiona przed szafką w auto-layoutie (głównie wyspy, default 0). */
+    private Integer gapBeforeMm;
+    private CabinetSideEnum cabinetSide;
 
     // Dimensions
     private int widthMm;

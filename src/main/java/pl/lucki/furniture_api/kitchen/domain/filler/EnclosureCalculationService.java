@@ -11,12 +11,16 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureBoardDto;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.CabinetSideEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 @Slf4j
 @Service
@@ -61,6 +65,16 @@ public class EnclosureCalculationService {
         log.debug("Enclosure calculation complete: {} enclosure(s) generated for {} cabinet(s)",
                 result.size(), cabinets.size());
         return result;
+    }
+
+    public List<EnclosureResponse> calculateEnclosures(
+            ProjectWallRequest wall,
+            List<ProjectCabinetRequest> cabinets,
+            UserSettingsResponse globalSettings) {
+        if (wall == null || wall.getWallType() != WallTypeEnum.ISLAND) {
+            return calculateEnclosures(cabinets, globalSettings);
+        }
+        return calculateIslandEnclosures(wall, cabinets, globalSettings);
     }
 
     private int resolveDistanceFromWall(ProjectCabinetRequest cabinet, UserSettingsResponse settings) {
@@ -145,6 +159,103 @@ public class EnclosureCalculationService {
                 .materialCost(materialCost)
                 .cuttingCost(cuttingCost)
                 .totalCost(totalCost)
+                .materialPriceConfigured(materialPrice.configured())
+                .cuttingPriceConfigured(cuttingPrice.configured())
+                .pricingComplete(missingPriceEntries.isEmpty())
+                .missingPriceEntries(missingPriceEntries)
+                .build();
+    }
+
+    private List<EnclosureResponse> calculateIslandEnclosures(
+            ProjectWallRequest wall,
+            List<ProjectCabinetRequest> cabinets,
+            UserSettingsResponse settings) {
+        List<EnclosureResponse> result = new ArrayList<>(calculateEnclosures(cabinets, settings));
+        if (cabinets == null || cabinets.isEmpty()) {
+            return result;
+        }
+
+        int maxCabinetHeight = cabinets.stream()
+                .mapToInt(ProjectCabinetRequest::getHeight)
+                .max()
+                .orElse(0);
+        int plinthHeightMm = settings.getDefaultPlinthHeightMm() != null
+                ? settings.getDefaultPlinthHeightMm()
+                : 100;
+        int panelHeightMm = maxCabinetHeight + plinthHeightMm;
+        int islandDepthMm = wall.getIslandDepthMm() != null ? wall.getIslandDepthMm() : 900;
+        IslandAdjacentSideEnum adjacent = wall.getAdjacentToWall() != null
+                ? wall.getAdjacentToWall()
+                : IslandAdjacentSideEnum.NONE;
+        boolean hasBackCabinets = cabinets.stream()
+                .anyMatch(cabinet -> cabinet.getCabinetSide() == CabinetSideEnum.BACK);
+
+        CatalogPriceResult materialPrice = resolveNamedPrice(KitchenPriceCatalogKeys.ENCLOSURE_BOARD_PER_M2);
+        CatalogPriceResult cuttingPrice = resolveNamedPrice(KitchenPriceCatalogKeys.ENCLOSURE_CUTTING_PER_METER);
+
+        if (Boolean.TRUE.equals(wall.getLeftSidePanelEnabled()) && adjacent != IslandAdjacentSideEnum.LEFT) {
+            result.add(buildIslandPanelResponse(
+                    "ISLAND_LEFT_PANEL",
+                    true,
+                    EnclosureType.SIDE_PLATE_TO_FLOOR,
+                    "Panel boczny wyspy",
+                    islandDepthMm,
+                    panelHeightMm,
+                    materialPrice,
+                    cuttingPrice));
+        }
+
+        if (Boolean.TRUE.equals(wall.getRightSidePanelEnabled()) && adjacent != IslandAdjacentSideEnum.RIGHT) {
+            result.add(buildIslandPanelResponse(
+                    "ISLAND_RIGHT_PANEL",
+                    false,
+                    EnclosureType.SIDE_PLATE_TO_FLOOR,
+                    "Panel boczny wyspy",
+                    islandDepthMm,
+                    panelHeightMm,
+                    materialPrice,
+                    cuttingPrice));
+        }
+
+        if (Boolean.TRUE.equals(wall.getBackBlendaEnabled())
+                && adjacent != IslandAdjacentSideEnum.BACK
+                && !hasBackCabinets) {
+            result.add(buildIslandPanelResponse(
+                    "ISLAND_BACK_BLENDA",
+                    false,
+                    EnclosureType.PARALLEL_FILLER_STRIP,
+                    "Tylna blenda dekoracyjna wyspy",
+                    wall.getWidthMm(),
+                    panelHeightMm,
+                    materialPrice,
+                    cuttingPrice));
+        }
+
+        return result;
+    }
+
+    private EnclosureResponse buildIslandPanelResponse(
+            String cabinetId,
+            boolean leftSide,
+            EnclosureType enclosureType,
+            String label,
+            int widthMm,
+            int heightMm,
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice) {
+        EnclosureBoardDto board = createBoard(label, widthMm, heightMm, materialPrice);
+        BigDecimal materialCost = board.getMaterialCost();
+        BigDecimal cuttingCost = calculateCuttingCost(widthMm, heightMm, cuttingPrice.price());
+        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice);
+
+        return EnclosureResponse.builder()
+                .cabinetId(cabinetId)
+                .leftSide(leftSide)
+                .enclosureType(enclosureType)
+                .boards(List.of(board))
+                .materialCost(materialCost)
+                .cuttingCost(cuttingCost)
+                .totalCost(materialCost.add(cuttingCost))
                 .materialPriceConfigured(materialPrice.configured())
                 .cuttingPriceConfigured(cuttingPrice.configured())
                 .pricingComplete(missingPriceEntries.isEmpty())

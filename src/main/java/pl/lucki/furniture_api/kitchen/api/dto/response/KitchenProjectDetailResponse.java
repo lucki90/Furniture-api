@@ -42,6 +42,10 @@ public class KitchenProjectDetailResponse {
     private Integer countertopThicknessMm;
     private Integer upperFillerHeightMm;
 
+    // Room dimensions (optional — for island clearance validation)
+    private Integer roomWidthMm;
+    private Integer roomDepthMm;
+
     // Walls with cabinets
     private List<WallDetailResponse> walls;
 

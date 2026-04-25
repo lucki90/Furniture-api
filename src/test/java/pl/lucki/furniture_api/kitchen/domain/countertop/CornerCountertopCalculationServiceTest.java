@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionType;
+import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
  * Testy kalkulacji narożnego segmentu blatu ({@link CornerCountertopCalculationService}).
@@ -152,6 +153,28 @@ class CornerCountertopCalculationServiceTest {
 
             CornerCountertopResponse result = service.calculateCornerCountertop(
                     wallA, wallB, connectionLeft(0, 1), 0, 1);
+
+            assertThat(result.getTotalCost()).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(result.getCornerWidthMm()).isZero();
+            assertThat(result.getCornerDepthMm()).isZero();
+        }
+
+        @Test
+        @DisplayName("ISLAND wall in connection always disables corner countertop")
+        void islandWall_disablesCornerCountertop() {
+            WallCalculationSummary islandWall = WallCalculationSummary.builder()
+                    .wallType(WallTypeEnum.ISLAND)
+                    .countertop(CountertopResponse.builder()
+                            .enabled(true)
+                            .depthMm(900)
+                            .thicknessMm(38)
+                            .materialType(CountertopMaterialType.LAMINATE)
+                            .build())
+                    .build();
+            WallCalculationSummary mainWall = wallWithCountertop(600, 38, CountertopMaterialType.LAMINATE);
+
+            CornerCountertopResponse result = service.calculateCornerCountertop(
+                    islandWall, mainWall, connectionLeft(0, 1), 0, 1);
 
             assertThat(result.getTotalCost()).isEqualByComparingTo(BigDecimal.ZERO);
             assertThat(result.getCornerWidthMm()).isZero();

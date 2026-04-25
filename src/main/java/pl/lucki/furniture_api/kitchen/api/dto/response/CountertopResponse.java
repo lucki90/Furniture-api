@@ -18,9 +18,14 @@ public class CountertopResponse {
     private boolean enabled;
     private int totalLengthMm;
     private int depthMm;
+    private Integer frontOverhangMm;
+    private Integer backOverhangMm;
+    private Integer leftOverhangMm;
+    private Integer rightOverhangMm;
     private int thicknessMm;
     private CountertopMaterialType materialType;
     private String colorCode;
+    private BigDecimal islandSurfaceM2;
 
     /**
      * Lista segmentów blatu. Blat może być podzielony na wiele segmentów.

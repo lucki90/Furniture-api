@@ -21,9 +21,12 @@ import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 @DisplayName("CountertopCalculationService Tests")
 class CountertopCalculationServiceTest {
@@ -480,6 +483,115 @@ class CountertopCalculationServiceTest {
             CountertopResponse response = service.calculateCountertop(buildCabinets(2, 600, 560), request, 1200);
 
             assertThat(response.getTotalCuttingCost()).isEqualByComparingTo("14.40");
+        }
+    }
+
+    // ── blat wyspy (calculateIslandCountertop) ─────────────────────────────────
+
+    @Nested
+    @DisplayName("Blat wyspy (calculateIslandCountertop)")
+    class IslandCountertopTests {
+
+        private ProjectWallRequest buildIslandWall(int widthMm, int islandDepthMm, IslandAdjacentSideEnum adjacent) {
+            return ProjectWallRequest.builder()
+                    .wallType(WallTypeEnum.ISLAND)
+                    .widthMm(widthMm)
+                    .heightMm(2500)
+                    .islandDepthMm(islandDepthMm)
+                    .adjacentToWall(adjacent)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("Wyspa 2400×900 bez peninsula → blat 4-stronnie rozszerzony o overhangi")
+        void standaloneIsland_appliesAllFourOverhangs() {
+            ProjectWallRequest wall = buildIslandWall(2400, 900, IslandAdjacentSideEnum.NONE);
+            List<ProjectCabinetRequest> cabs = buildCabinets(4, 600, 560);
+            CountertopRequest req = CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(38)
+                    .frontOverhangMm(30)
+                    .backOverhangMm(30)
+                    .leftOverhangMm(20)
+                    .rightOverhangMm(20)
+                    .build();
+
+            CountertopResponse resp = service.calculateIslandCountertop(wall, cabs, req);
+
+            assertThat(resp.isEnabled()).isTrue();
+            // length = 2400 + 20 + 20 = 2440
+            assertThat(resp.getTotalLengthMm()).isEqualTo(2440);
+            // depth = 900 + 30 + 30 = 960
+            assertThat(resp.getDepthMm()).isEqualTo(960);
+        }
+
+        @Test
+        @DisplayName("Peninsula adjacent=BACK → backOverhang=0 (blat przy ścianie)")
+        void peninsulaBack_zeroBackOverhang() {
+            ProjectWallRequest wall = buildIslandWall(2400, 900, IslandAdjacentSideEnum.BACK);
+            List<ProjectCabinetRequest> cabs = buildCabinets(4, 600, 560);
+            CountertopRequest req = CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(38)
+                    .frontOverhangMm(30)
+                    .backOverhangMm(30)
+                    .build();
+
+            CountertopResponse resp = service.calculateIslandCountertop(wall, cabs, req);
+
+            // depth = 900 + 30 (front) + 0 (back, adjacent) = 930
+            assertThat(resp.getDepthMm()).isEqualTo(930);
+            // back edge hidden under wall
+            assertThat(resp.getSegments().get(0).getBackEdgeType()).isEqualTo(CountertopEdgeType.NONE);
+        }
+
+        @Test
+        @DisplayName("Peninsula adjacent=LEFT → leftOverhang=0 i leftEdge=NONE na pierwszym segmencie")
+        void peninsulaLeft_zeroLeftOverhangAndHiddenEdge() {
+            ProjectWallRequest wall = buildIslandWall(2400, 900, IslandAdjacentSideEnum.LEFT);
+            List<ProjectCabinetRequest> cabs = buildCabinets(4, 600, 560);
+            CountertopRequest req = CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(38)
+                    .leftOverhangMm(50)
+                    .rightOverhangMm(50)
+                    .leftEdgeType(CountertopEdgeType.ABS_EDGE)
+                    .rightEdgeType(CountertopEdgeType.ABS_EDGE)
+                    .build();
+
+            CountertopResponse resp = service.calculateIslandCountertop(wall, cabs, req);
+
+            // length = 2400 + 0 (left, adjacent) + 50 (right) = 2450
+            assertThat(resp.getTotalLengthMm()).isEqualTo(2450);
+            assertThat(resp.getSegments().get(0).getLeftEdgeType()).isEqualTo(CountertopEdgeType.NONE);
+            assertThat(resp.getSegments().get(resp.getSegments().size() - 1).getRightEdgeType())
+                    .isEqualTo(CountertopEdgeType.ABS_EDGE);
+        }
+
+        @Test
+        @DisplayName("Wyspa bez szafek bazowych → disabled")
+        void emptyIsland_returnsDisabled() {
+            ProjectWallRequest wall = buildIslandWall(2400, 900, IslandAdjacentSideEnum.NONE);
+            CountertopResponse resp = service.calculateIslandCountertop(wall, List.of(), defaultRequest());
+
+            assertThat(resp.isEnabled()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Wyspa > 4100mm → podział na segmenty")
+        void longIsland_splitsIntoSegments() {
+            ProjectWallRequest wall = buildIslandWall(5000, 900, IslandAdjacentSideEnum.NONE);
+            List<ProjectCabinetRequest> cabs = buildCabinets(5, 1000, 560);
+            CountertopRequest req = defaultRequest();
+
+            CountertopResponse resp = service.calculateIslandCountertop(wall, cabs, req);
+
+            // length = 5000 + 0 + 0 = 5000 > 4100 → split
+            assertThat(resp.getSegments()).hasSizeGreaterThan(1);
+            assertThat(resp.isWasSplit()).isTrue();
         }
     }
 }

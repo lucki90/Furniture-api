@@ -91,6 +91,10 @@ class KitchenProjectServiceTest {
     private WallConnectionValidator wallConnectionValidator;
     @Mock
     private CornerCountertopCalculationService cornerCountertopService;
+    @Mock
+    private IslandApplianceWarningService islandApplianceWarningService;
+    @Mock
+    private IslandClearanceValidator islandClearanceValidator;
 
     @InjectMocks
     private KitchenProjectService service;
@@ -112,8 +116,9 @@ class KitchenProjectServiceTest {
                         .build()))
                 .build();
 
-        // lenient: validate() used by calculateProject (single-wall), validateForWall() by calculateMultiWall
+        // lenient: validate() used by calculateProject (single-wall), validateForWall(...) by calculateMultiWall
         lenient().doNothing().when(placementValidator).validate(any(), anyList());
+        lenient().doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
         lenient().doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
         when(userSettingsService.getDimensionSettings()).thenReturn(UserDimensionSettings.defaults());
         when(userSettingsService.getSettings()).thenReturn(UserSettingsResponse.builder()
@@ -134,22 +139,35 @@ class KitchenProjectServiceTest {
                 .components(new TreeSet<>())
                 .jobs(new TreeSet<>())
                 .build());
-        when(countertopService.calculateCountertop(anyList(), any(), anyInt())).thenReturn(CountertopResponse.builder()
+        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt())).thenReturn(CountertopResponse.builder()
                 .enabled(true)
                 .totalCost(new BigDecimal("40.00"))
                 .build());
-        when(plinthService.calculatePlinth(anyList(), any())).thenReturn(PlinthResponse.builder()
+        lenient().when(plinthService.calculatePlinth(anyList(), any())).thenReturn(PlinthResponse.builder()
                 .enabled(true)
                 .totalCost(new BigDecimal("20.00"))
                 .build());
+        lenient().when(countertopService.calculateIslandCountertop(any(ProjectWallRequest.class), anyList(), any()))
+                .thenReturn(CountertopResponse.builder()
+                        .enabled(true)
+                        .totalCost(new BigDecimal("40.00"))
+                        .build());
+        lenient().when(plinthService.calculatePlinth(any(ProjectWallRequest.class), anyList(), any()))
+                .thenReturn(PlinthResponse.builder()
+                        .enabled(true)
+                        .totalCost(new BigDecimal("20.00"))
+                        .build());
         when(fillerPanelService.calculateFillerPanels(any())).thenReturn(List.of(
                 FillerPanelResponse.builder().totalCost(new BigDecimal("15.00")).build()));
-        when(enclosureService.calculateEnclosures(anyList(), any())).thenReturn(List.of(
-                EnclosureResponse.builder().totalCost(new BigDecimal("30.00")).build()));
+        lenient().when(enclosureService.calculateEnclosures(
+                org.mockito.ArgumentMatchers.nullable(ProjectWallRequest.class), anyList(), any())).thenReturn(List.of(
+                        EnclosureResponse.builder().totalCost(new BigDecimal("30.00")).build()));
         when(upperFillerService.calculateUpperFiller(anyList(), anyInt())).thenReturn(UpperFillerResponse.builder()
                 .enabled(true)
                 .totalCost(new BigDecimal("12.00"))
                 .build());
+        lenient().when(islandApplianceWarningService.collectWarnings(any())).thenReturn(List.of());
+        lenient().when(islandClearanceValidator.collectWarnings(any(), any(), any())).thenReturn(List.of());
         // lenient: only needed by calculateMultiWall, not calculateProject
         lenient().when(boardMergeService.sumDuplicates(anySet(), anySet())).thenAnswer(invocation -> {
             Set<BoardDto> source = invocation.getArgument(0);
@@ -292,6 +310,78 @@ class KitchenProjectServiceTest {
                                         .noneMatch(CuttingDto.class::isInstance);
                             });
                 });
+    }
+
+    @Test
+    void shouldUseIslandCountertopAndPlinthPathsForIslandWall() {
+        MultiWallCalculateRequest multiWallRequest = MultiWallCalculateRequest.builder()
+                .walls(List.of(ProjectWallRequest.builder()
+                        .wallType(WallTypeEnum.ISLAND)
+                        .widthMm(2400)
+                        .heightMm(1500)
+                        .islandDepthMm(900)
+                        .cabinets(List.of(ProjectCabinetRequest.builder()
+                                .cabinetId("island-base-1")
+                                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                                .positionX(0)
+                                .positionY(0)
+                                .width(600)
+                                .height(720)
+                                .depth(560)
+                                .build()))
+                        .build()))
+                .build();
+
+        when(countertopService.calculateIslandCountertop(any(), anyList(), any())).thenReturn(CountertopResponse.builder()
+                .enabled(true)
+                .totalCost(new BigDecimal("55.00"))
+                .build());
+        when(plinthService.calculatePlinth(any(ProjectWallRequest.class), anyList(), any())).thenReturn(PlinthResponse.builder()
+                .enabled(true)
+                .totalCost(new BigDecimal("25.00"))
+                .build());
+
+        MultiWallCalculateResponse result = service.calculateMultiWall(multiWallRequest);
+
+        assertThat(result.getWalls()).singleElement().satisfies(wall -> {
+            assertThat(wall.getCountertop().getTotalCost()).isEqualByComparingTo("55.00");
+            assertThat(wall.getPlinth().getTotalCost()).isEqualByComparingTo("25.00");
+        });
+    }
+
+    @Test
+    void shouldAggregateIslandWarningsIntoMultiWallResponse() {
+        ProjectWallRequest islandWall = ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.ISLAND)
+                .widthMm(2400)
+                .heightMm(1500)
+                .islandDepthMm(900)
+                .cabinets(List.of(ProjectCabinetRequest.builder()
+                        .cabinetId("sink")
+                        .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_SINK)
+                        .positionX(0)
+                        .positionY(0)
+                        .width(600)
+                        .height(720)
+                        .depth(560)
+                        .build()))
+                .build();
+
+        when(islandApplianceWarningService.collectWarnings(islandWall))
+                .thenReturn(List.of("warning.island.sink.plumbing"));
+        when(islandClearanceValidator.collectWarnings(4000, 3000, islandWall))
+                .thenReturn(List.of("warning.island.clearance.insufficient"));
+
+        MultiWallCalculateResponse result = service.calculateMultiWall(MultiWallCalculateRequest.builder()
+                .walls(List.of(islandWall))
+                .roomWidthMm(4000)
+                .roomDepthMm(3000)
+                .build());
+
+        assertThat(result.getIslandWarnings())
+                .containsExactly(
+                        "warning.island.sink.plumbing",
+                        "warning.island.clearance.insufficient");
     }
 
     private CabinetResponse createCabinetResponse(String boardName) {

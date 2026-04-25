@@ -20,9 +20,12 @@ import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
+import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 @DisplayName("PlinthCalculationService Tests")
 class PlinthCalculationServiceTest {
@@ -69,6 +72,16 @@ class PlinthCalculationServiceTest {
             posX += widthMm;
         }
         return cabs;
+    }
+
+    private ProjectWallRequest buildIslandWall(int widthMm, int depthMm, IslandAdjacentSideEnum adjacent) {
+        return ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.ISLAND)
+                .widthMm(widthMm)
+                .heightMm(1500)
+                .islandDepthMm(depthMm)
+                .adjacentToWall(adjacent)
+                .build();
     }
 
     // ── testy podziału cokołu ──────────────────────────────────────────────────
@@ -217,6 +230,36 @@ class PlinthCalculationServiceTest {
             assertThat(resp.getSegments()).hasSize(1);
             assertThat(resp.isWasSplit()).isFalse();
             assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(600);
+        }
+    }
+
+    @Nested
+    @DisplayName("Island plinth")
+    class IslandTests {
+
+        @Test
+        @DisplayName("Wolnostojąca wyspa ma 4 widoczne boki cokołu")
+        void standaloneIsland_hasFourVisibleSides() {
+            ProjectWallRequest wall = buildIslandWall(2400, 900, IslandAdjacentSideEnum.NONE);
+
+            PlinthResponse response = service.calculatePlinth(wall, buildCabinets(4, 600), defaultPlinthRequest());
+
+            assertThat(response.isEnabled()).isTrue();
+            assertThat(response.getSegmentCount()).isEqualTo(4);
+            assertThat(response.getTotalLengthMm()).isEqualTo(6600);
+            assertThat(response.isWasSplit()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Peninsula przy ścianie z tyłu pomija tylny bok cokołu")
+        void peninsulaBack_skipsBackSide() {
+            ProjectWallRequest wall = buildIslandWall(2400, 900, IslandAdjacentSideEnum.BACK);
+
+            PlinthResponse response = service.calculatePlinth(wall, buildCabinets(4, 600), defaultPlinthRequest());
+
+            assertThat(response.isEnabled()).isTrue();
+            assertThat(response.getSegmentCount()).isEqualTo(3);
+            assertThat(response.getTotalLengthMm()).isEqualTo(4200);
         }
     }
 
