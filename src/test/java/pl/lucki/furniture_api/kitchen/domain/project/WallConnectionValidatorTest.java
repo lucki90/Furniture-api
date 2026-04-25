@@ -216,6 +216,62 @@ class WallConnectionValidatorTest {
         }
     }
 
+    @Nested
+    @DisplayName("project-level topology rules")
+    class ProjectTopology {
+
+        @Test
+        @DisplayName("three connections in one project → exception with code ex.wall.connection.too.many")
+        void moreThanTwoConnections_throws() {
+            List<ProjectWallRequest> walls = List.of(
+                    wall(WallTypeEnum.MAIN),
+                    wall(WallTypeEnum.LEFT),
+                    wall(WallTypeEnum.RIGHT),
+                    wall(WallTypeEnum.CORNER_LEFT),
+                    wall(WallTypeEnum.LEFT));
+            List<WallConnectionRequest> conns = List.of(
+                    conn(0, 1, WallConnectionType.L_CORNER_LEFT),
+                    conn(0, 2, WallConnectionType.L_CORNER_RIGHT),
+                    conn(3, 4, WallConnectionType.L_CORNER_LEFT));
+
+            assertThatThrownBy(() -> validator.validate(conns, walls))
+                    .isInstanceOf(KitchenServiceValidationException.class)
+                    .hasMessage("ex.wall.connection.too.many")
+                    .extracting("logMessage").asString().contains("maximum of 2");
+        }
+
+        @Test
+        @DisplayName("reusing the same vertical wall in two connections → exception with code ex.wall.connection.wall.reused")
+        void reusedVerticalWall_throws() {
+            List<ProjectWallRequest> walls = List.of(
+                    wall(WallTypeEnum.MAIN),
+                    wall(WallTypeEnum.CORNER_LEFT),
+                    wall(WallTypeEnum.LEFT));
+            List<WallConnectionRequest> conns = List.of(
+                    conn(0, 2, WallConnectionType.L_CORNER_LEFT),
+                    conn(1, 2, WallConnectionType.L_CORNER_LEFT));
+
+            assertThatThrownBy(() -> validator.validate(conns, walls))
+                    .isInstanceOf(KitchenServiceValidationException.class)
+                    .hasMessage("ex.wall.connection.wall.reused")
+                    .extracting("logMessage").asString().contains("vertical wall index 2");
+        }
+
+        @Test
+        @DisplayName("horizontal wall can participate in two connections, but not more")
+        void horizontalWallCanBeUsedTwice() {
+            List<ProjectWallRequest> walls = List.of(
+                    wall(WallTypeEnum.MAIN),
+                    wall(WallTypeEnum.LEFT),
+                    wall(WallTypeEnum.RIGHT));
+            List<WallConnectionRequest> conns = List.of(
+                    conn(0, 1, WallConnectionType.L_CORNER_LEFT),
+                    conn(0, 2, WallConnectionType.L_CORNER_RIGHT));
+
+            assertThatCode(() -> validator.validate(conns, walls)).doesNotThrowAnyException();
+        }
+    }
+
     // ============ incompatible wall types ============
 
     @Nested

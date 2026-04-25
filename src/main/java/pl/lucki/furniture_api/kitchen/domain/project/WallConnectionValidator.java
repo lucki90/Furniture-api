@@ -1,7 +1,9 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -40,7 +42,11 @@ public class WallConnectionValidator {
             return;
         }
 
+        validateConnectionCount(connections);
+
         Set<String> seen = new HashSet<>();
+        Set<Integer> usedVerticalWalls = new HashSet<>();
+        Map<Integer, Integer> horizontalUsageCount = new HashMap<>();
 
         for (int i = 0; i < connections.size(); i++) {
             WallConnectionRequest conn = connections.get(i);
@@ -48,9 +54,19 @@ public class WallConnectionValidator {
             validateNotSelfLoop(conn, i);
             validateNoDuplicate(conn, seen, i);
             validateTypeCompatibility(conn, walls, i);
+            validateProjectTopology(conn, walls, usedVerticalWalls, horizontalUsageCount, i);
         }
 
         log.debug("Wall connections validated: {} connections OK", connections.size());
+    }
+
+    private void validateConnectionCount(List<WallConnectionRequest> connections) {
+        if (connections.size() > 2) {
+            throw new KitchenServiceValidationException(
+                    "ex.wall.connection.too.many",
+                    String.format("Project contains %d wall connections, but a maximum of 2 is supported",
+                            connections.size()));
+        }
     }
 
     private void validateIndices(WallConnectionRequest conn, int wallCount, int connIdx) {
@@ -110,5 +126,39 @@ public class WallConnectionValidator {
                     String.format("Connection[%d]: connectionType=%s is incompatible with wall types (%s, %s)",
                             connIdx, connType, typeA, typeB));
         }
+    }
+
+    private void validateProjectTopology(
+            WallConnectionRequest conn,
+            List<ProjectWallRequest> walls,
+            Set<Integer> usedVerticalWalls,
+            Map<Integer, Integer> horizontalUsageCount,
+            int connIdx) {
+
+        int horizontalIdx = conn.getWallIndexA();
+        int verticalIdx = conn.getWallIndexB();
+        WallTypeEnum horizontalType = walls.get(horizontalIdx).getWallType();
+        WallTypeEnum verticalType = walls.get(verticalIdx).getWallType();
+
+        if (!usedVerticalWalls.add(verticalIdx)) {
+            throw new KitchenServiceValidationException(
+                    "ex.wall.connection.wall.reused",
+                    String.format(
+                            "Connection[%d]: vertical wall index %d (%s) is already used by another connection",
+                            connIdx, verticalIdx, verticalType));
+        }
+
+        int nextHorizontalUsage = horizontalUsageCount.getOrDefault(horizontalIdx, 0) + 1;
+        // Defensive check: currently unreachable because validateConnectionCount() caps the project at 2
+        // connections, but we keep the rule here in case that global limit is relaxed in a future phase.
+        if (nextHorizontalUsage > 2) {
+            throw new KitchenServiceValidationException(
+                    "ex.wall.connection.wall.reused",
+                    String.format(
+                            "Connection[%d]: horizontal wall index %d (%s) exceeds the maximum of 2 connections",
+                            connIdx, horizontalIdx, horizontalType));
+        }
+
+        horizontalUsageCount.put(horizontalIdx, nextHorizontalUsage);
     }
 }

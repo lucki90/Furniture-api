@@ -38,7 +38,9 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
@@ -51,6 +53,7 @@ import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
@@ -382,6 +385,91 @@ class KitchenProjectServiceTest {
                 .containsExactly(
                         "warning.island.sink.plumbing",
                         "warning.island.clearance.insufficient");
+    }
+
+    @Test
+    void shouldReturnTwoCornerCountertopsAndIncludeBothCostsForUShapedProject() {
+        ProjectWallRequest mainWall = createWallRequest("main-1", "main-2");
+        ProjectWallRequest leftWall = ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.LEFT)
+                .widthMm(2200)
+                .heightMm(2600)
+                .cabinets(List.of(ProjectCabinetRequest.builder()
+                        .cabinetId("left-1")
+                        .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                        .positionX(0)
+                        .positionY(0)
+                        .width(600)
+                        .height(720)
+                        .depth(500)
+                        .build()))
+                .build();
+        ProjectWallRequest rightWall = ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.RIGHT)
+                .widthMm(2000)
+                .heightMm(2600)
+                .cabinets(List.of(ProjectCabinetRequest.builder()
+                        .cabinetId("right-1")
+                        .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                        .positionX(0)
+                        .positionY(0)
+                        .width(600)
+                        .height(720)
+                        .depth(500)
+                        .build()))
+                .build();
+
+        MultiWallCalculateRequest request = MultiWallCalculateRequest.builder()
+                .walls(List.of(mainWall, leftWall, rightWall))
+                .connections(List.of(
+                        WallConnectionRequest.builder()
+                                .wallIndexA(0)
+                                .wallIndexB(1)
+                                .connectionType(WallConnectionType.L_CORNER_LEFT)
+                                .build(),
+                        WallConnectionRequest.builder()
+                                .wallIndexA(0)
+                                .wallIndexB(2)
+                                .connectionType(WallConnectionType.L_CORNER_RIGHT)
+                                .build()))
+                .build();
+
+        when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt()))
+                .thenReturn(
+                        CornerCountertopResponse.builder()
+                                .wallAIndex(0)
+                                .wallBIndex(1)
+                                .cornerWidthMm(600)
+                                .cornerDepthMm(600)
+                                .thicknessMm(38)
+                                .jointType(CountertopJointType.MITER_JOINT)
+                                .materialCost(new BigDecimal("120.00"))
+                                .jointCost(new BigDecimal("15.00"))
+                                .totalCost(new BigDecimal("135.00"))
+                                .components(List.of())
+                                .pricingComplete(true)
+                                .missingPriceEntries(List.of())
+                                .build(),
+                        CornerCountertopResponse.builder()
+                                .wallAIndex(0)
+                                .wallBIndex(2)
+                                .cornerWidthMm(620)
+                                .cornerDepthMm(600)
+                                .thicknessMm(38)
+                                .jointType(CountertopJointType.MITER_JOINT)
+                                .materialCost(new BigDecimal("130.00"))
+                                .jointCost(new BigDecimal("20.00"))
+                                .totalCost(new BigDecimal("150.00"))
+                                .components(List.of())
+                                .pricingComplete(true)
+                                .missingPriceEntries(List.of())
+                                .build());
+
+        MultiWallCalculateResponse result = service.calculateMultiWall(request);
+
+        assertThat(result.getCornerCountertops()).hasSize(2);
+        assertThat(result.getTotalCornerCountertopCost()).isEqualByComparingTo("285.00");
+        assertThat(result.getTotalProjectCost()).isEqualByComparingTo("1236.00");
     }
 
     private CabinetResponse createCabinetResponse(String boardName) {
