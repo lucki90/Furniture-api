@@ -3,108 +3,106 @@ package pl.lucki.furniture_api.domain.board;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * Tests for BoardDto equals/hashCode contract. Critical: quantity and totalPrice are excluded from equality — this is
- * what enables correct board aggregation (merging identical boards).
- */
+@DisplayName("BoardDto")
 class BoardDtoTest {
 
-    private static BoardDto.BoardDtoBuilder baseBoard() {
+    @Test
+    @DisplayName("equals/hashCode should ignore quantity")
+    void equalsShouldIgnoreQuantity() {
+        BoardDto first = sampleBoard();
+        BoardDto second = sampleBoard().toBuilder().quantity(7).build();
+
+        assertThat(first).isEqualTo(second);
+        assertThat(first.hashCode()).isEqualTo(second.hashCode());
+    }
+
+    @Test
+    @DisplayName("equals/hashCode should ignore totalPrice")
+    void equalsShouldIgnoreTotalPrice() {
+        BoardDto first = sampleBoard();
+        BoardDto second = sampleBoard().toBuilder().totalPrice(new BigDecimal("999.99")).build();
+
+        assertThat(first).isEqualTo(second);
+        assertThat(first.hashCode()).isEqualTo(second.hashCode());
+    }
+
+    @Test
+    @DisplayName("equals/hashCode should ignore derived labels")
+    void equalsShouldIgnoreDerivedLabels() {
+        BoardDto first = sampleBoard().toBuilder()
+                .boardNameLabel("Bok")
+                .veneerEdgeLabel("przód")
+                .build();
+        BoardDto second = sampleBoard().toBuilder()
+                .boardNameLabel("Side panel")
+                .veneerEdgeLabel("front")
+                .build();
+
+        assertThat(first).isEqualTo(second);
+        assertThat(first.hashCode()).isEqualTo(second.hashCode());
+    }
+
+    @Test
+    @DisplayName("different material should not be equal")
+    void differentMaterialShouldNotBeEqual() {
+        assertThat(sampleBoard())
+                .isNotEqualTo(sampleBoard().toBuilder().material("MDF").build());
+    }
+
+    @Test
+    @DisplayName("different dimensions should not be equal")
+    void differentDimensionsShouldNotBeEqual() {
+        assertThat(sampleBoard())
+                .isNotEqualTo(sampleBoard().toBuilder().sideX(501).build())
+                .isNotEqualTo(sampleBoard().toBuilder().sideY(701).build())
+                .isNotEqualTo(sampleBoard().toBuilder().boardThickness(16).build());
+    }
+
+    @Test
+    @DisplayName("different color or veneer should not be equal")
+    void differentColorOrVeneerShouldNotBeEqual() {
+        assertThat(sampleBoard())
+                .isNotEqualTo(sampleBoard().toBuilder().color("BLACK").build())
+                .isNotEqualTo(sampleBoard().toBuilder().veneerColor("BLACK").build())
+                .isNotEqualTo(sampleBoard().toBuilder().veneerX(2).build())
+                .isNotEqualTo(sampleBoard().toBuilder().veneerY(1).build());
+    }
+
+    @Test
+    @DisplayName("different boardName should not be equal")
+    void differentBoardNameShouldNotBeEqual() {
+        assertThat(sampleBoard())
+                .isNotEqualTo(sampleBoard().toBuilder().boardName("FRONT_NAME").build());
+    }
+
+    @Test
+    @DisplayName("copy should preserve equality contract")
+    void copyShouldPreserveEqualityContract() {
+        BoardDto original = sampleBoard();
+        BoardDto copy = original.copy();
+
+        assertThat(copy).isEqualTo(original);
+        assertThat(copy.hashCode()).isEqualTo(original.hashCode());
+        assertThat(copy).isNotSameAs(original);
+    }
+
+    private BoardDto sampleBoard() {
         return BoardDto.builder()
-                .boardName("SIDE_NAME")
-                .material("CHIPBOARD")
+                .quantity(1)
+                .sideX(500)
+                .sideY(700)
                 .boardThickness(18)
-                .sideX(400)
-                .sideY(720)
                 .veneerX(1)
                 .veneerY(0)
-                .color("RAL 9016")
-                .veneerColor("White")
-                .varnished(false);
-    }
-
-    @Test
-    void boardsWithSameFieldsButDifferentQuantity_shouldBeEqual() {
-        BoardDto board1 = baseBoard().quantity(1).build();
-        BoardDto board2 = baseBoard().quantity(5).build();
-
-        assertThat(board1).isEqualTo(board2).hasSameHashCodeAs(board2);
-    }
-
-    @Test
-    void boardsWithSameFieldsButDifferentTotalPrice_shouldBeEqual() {
-        BoardDto board1 = baseBoard().totalPrice(BigDecimal.valueOf(100)).build();
-        BoardDto board2 = baseBoard().totalPrice(BigDecimal.valueOf(999)).build();
-
-        assertThat(board1).isEqualTo(board2).hasSameHashCodeAs(board2);
-    }
-
-    @Test
-    void equalsContract_excludesQuantityAndTotalPrice() {
-        // Identical boards except quantity and price can serve as Set keys,
-        // enabling deduplication and merging in aggregation services.
-        BoardDto board1 = baseBoard().quantity(3).totalPrice(BigDecimal.valueOf(50)).build();
-        BoardDto board2 = baseBoard().quantity(7).totalPrice(BigDecimal.valueOf(120)).build();
-
-        assertThat(board1.equals(board2)).isTrue();
-        assertThat(board1).hasSameHashCodeAs(board2);
-    }
-
-    @Test
-    void boardsWithDifferentMaterial_shouldNotBeEqual() {
-        BoardDto board1 = baseBoard().material("CHIPBOARD").build();
-        BoardDto board2 = baseBoard().material("MDF_LAMINATED").build();
-
-        assertThat(board1).isNotEqualTo(board2);
-    }
-
-    @Test
-    void boardsWithDifferentDimensions_shouldNotBeEqual() {
-        BoardDto board1 = baseBoard().sideX(400).sideY(720).build();
-        BoardDto board2 = baseBoard().sideX(600).sideY(720).build();
-
-        assertThat(board1).isNotEqualTo(board2);
-    }
-
-    @Test
-    void boardsWithDifferentThickness_shouldNotBeEqual() {
-        BoardDto board1 = baseBoard().boardThickness(18).build();
-        BoardDto board2 = baseBoard().boardThickness(16).build();
-
-        assertThat(board1).isNotEqualTo(board2);
-    }
-
-    @Test
-    void boardsWithDifferentColor_shouldNotBeEqual() {
-        BoardDto board1 = baseBoard().color("RAL 9016").build();
-        BoardDto board2 = baseBoard().color("RAL 7016").build();
-
-        assertThat(board1).isNotEqualTo(board2);
-    }
-
-    @Test
-    void boardsWithDifferentVeneer_shouldNotBeEqual() {
-        BoardDto board1 = baseBoard().veneerX(1).veneerY(0).build();
-        BoardDto board2 = baseBoard().veneerX(0).veneerY(1).build();
-
-        assertThat(board1).isNotEqualTo(board2);
-    }
-
-    @Test
-    void boardsWithDifferentBoardName_shouldNotBeEqual() {
-        BoardDto board1 = baseBoard().boardName("SIDE_NAME").build();
-        BoardDto board2 = baseBoard().boardName("SHELF_NAME").build();
-
-        assertThat(board1).isNotEqualTo(board2);
-    }
-
-    @Test
-    void sameBoard_shouldEqualItself() {
-        BoardDto board = baseBoard().quantity(2).build();
-        BoardDto copy = board.copy();
-
-        assertThat(board).isEqualTo(copy).hasSameHashCodeAs(copy);
+                .boardName("SIDE_NAME")
+                .color("WHITE")
+                .veneerColor("WHITE")
+                .material("CHIPBOARD")
+                .varnished(false)
+                .totalPrice(BigDecimal.ZERO)
+                .build();
     }
 }

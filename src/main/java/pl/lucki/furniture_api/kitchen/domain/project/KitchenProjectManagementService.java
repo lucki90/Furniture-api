@@ -22,7 +22,10 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetPlacementResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallDetailResponse;
+import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
 /**
@@ -42,6 +45,8 @@ public class KitchenProjectManagementService {
     private final KitchenProjectService calculationService;
     private final PlacementValidator placementValidator;
     private final ObjectMapper objectMapper;
+    private final EnclosureCalculationService enclosureCalculationService;
+    private final UserSettingsService userSettingsService;
 
     /**
      * Creates a new kitchen project with calculation.
@@ -351,8 +356,10 @@ public class KitchenProjectManagementService {
     }
 
     private KitchenProjectDetailResponse mapToDetailResponse(KitchenProjectEntity entity) {
+        UserSettingsResponse settings = userSettingsService.getSettings();
+        int defaultFillerWidthMm = defaultFillerWidthMm(settings);
         List<WallDetailResponse> walls = entity.getWalls().stream()
-                .map(this::mapToWallResponse)
+                .map(wall -> mapToWallResponse(wall, defaultFillerWidthMm))
                 .toList();
 
         return KitchenProjectDetailResponse.builder()
@@ -386,9 +393,9 @@ public class KitchenProjectManagementService {
                 .build();
     }
 
-    private WallDetailResponse mapToWallResponse(KitchenWallEntity entity) {
+    private WallDetailResponse mapToWallResponse(KitchenWallEntity entity, int defaultFillerWidthMm) {
         List<CabinetPlacementResponse> cabinets = entity.getCabinetPlacements().stream()
-                .map(this::mapToCabinetResponse)
+                .map(cabinet -> mapToCabinetResponse(cabinet, defaultFillerWidthMm))
                 .toList();
 
         int usedWidth = cabinets.stream()
@@ -413,7 +420,9 @@ public class KitchenProjectManagementService {
                 .build();
     }
 
-    private CabinetPlacementResponse mapToCabinetResponse(KitchenCabinetPlacementEntity entity) {
+    private CabinetPlacementResponse mapToCabinetResponse(
+            KitchenCabinetPlacementEntity entity,
+            int defaultFillerWidthMm) {
         CabinetPlacementResponse.CabinetPlacementResponseBuilder builder = CabinetPlacementResponse.builder()
                 .id(entity.getId())
                 .cabinetType(entity.getCabinetType())
@@ -441,21 +450,22 @@ public class KitchenProjectManagementService {
                 .totalCost(entity.getTotalCost())
                 .displayOrder(entity.getDisplayOrder());
 
-        applySerializedConfiguration(builder, entity);
+        applySerializedConfiguration(builder, entity, defaultFillerWidthMm);
 
         return builder.build();
     }
 
     private void applySerializedConfiguration(
             CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
-            KitchenCabinetPlacementEntity entity) {
+            KitchenCabinetPlacementEntity entity,
+            int defaultFillerWidthMm) {
         if (entity.getConfigurationJson() == null) {
             return;
         }
         try {
             ProjectCabinetRequest config = objectMapper.readValue(entity.getConfigurationJson(),
                     ProjectCabinetRequest.class);
-            applyCommonConfiguration(builder, config);
+            applyCommonConfiguration(builder, config, defaultFillerWidthMm);
             applyDrawerConfiguration(builder, config);
             applyCornerConfiguration(builder, config);
             applySegmentsConfiguration(builder, config);
@@ -471,7 +481,8 @@ public class KitchenProjectManagementService {
 
     private void applyCommonConfiguration(
             CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
-            ProjectCabinetRequest config) {
+            ProjectCabinetRequest config,
+            int defaultFillerWidthMm) {
         builder.cabinetId(config.getCabinetId());
         builder.shelfQuantity(config.getShelfQuantity());
         builder.bottomWreathOnFloor(config.isBottomWreathOnFloor());
@@ -481,6 +492,16 @@ public class KitchenProjectManagementService {
         builder.distanceFromWallMm(config.getDistanceFromWallMm());
         builder.leftEnclosure(config.getLeftEnclosure());
         builder.rightEnclosure(config.getRightEnclosure());
+        builder.enclosureLeftOuterWidthMm(enclosureCalculationService.calculateOuterWidthMm(
+                config.getLeftEnclosure(), defaultFillerWidthMm));
+        builder.enclosureRightOuterWidthMm(enclosureCalculationService.calculateOuterWidthMm(
+                config.getRightEnclosure(), defaultFillerWidthMm));
+    }
+
+    private int defaultFillerWidthMm(UserSettingsResponse settings) {
+        return settings != null && settings.getDefaultFillerWidthMm() != null
+                ? settings.getDefaultFillerWidthMm()
+                : 50;
     }
 
     private void applyDrawerConfiguration(

@@ -2,10 +2,12 @@ package pl.lucki.furniture_api.domain.board;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
@@ -18,10 +20,12 @@ import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
+import pl.lucki.furniture_api.domain.board.veneer.VeneerEdgeResolver;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
 
 /**
  * Main service for calculating all boards needed for a cabinet. Delegates to specialized services for structure
@@ -39,6 +43,8 @@ public class BoardService {
     private final CabinetRequestValidator validator;
     private final DrawerCalcFactory drawerCalcFactory;
     private final ComponentCatalogService componentCatalogService;
+    private final VeneerEdgeResolver veneerEdgeResolver;
+    private final TranslationService translationService;
 
     /**
      * Calculates all boards needed for a cabinet based on the request.
@@ -86,6 +92,7 @@ public class BoardService {
             // Merge duplicates and assign prices
             Set<BoardDto> merged = mergeService.mergeToSet(boards);
             pricingService.assignPrices(merged, priceCatalogFacade);
+            enrichLabels(merged);
 
             log.info("Wygenerowano {} płyt dla szafki {}.", merged.size(), cabinetRequest.getCabinetType());
             return Set.copyOf(merged);
@@ -111,6 +118,37 @@ public class BoardService {
                     .calcFronts(context);
         }
         // If frontType is null and no segments, no fronts to calculate
+    }
+
+    private void enrichLabels(Set<BoardDto> boards) {
+        String lang = currentLang();
+        boards.forEach(board -> {
+            board.setBoardNameLabel(resolveBoardNameLabel(board.getBoardName(), lang));
+            board.setVeneerEdgeLabel(veneerEdgeResolver
+                    .resolve(board.getBoardName(), board.getVeneerX(), board.getVeneerY())
+                    .toLabel(lang));
+        });
+    }
+
+    private String resolveBoardNameLabel(String boardName, String lang) {
+        if (boardName == null) {
+            return null;
+        }
+
+        String translationKey = "BOARD_NAME." + boardName;
+        String translated = translationService.translate(translationKey, lang);
+        if (!translationKey.equals(translated)) {
+            return translated;
+        }
+        return boardName;
+    }
+
+    private String currentLang() {
+        Locale locale = LocaleContextHolder.getLocale();
+        if (locale == null || locale.getLanguage() == null || locale.getLanguage().isBlank()) {
+            return "PL";
+        }
+        return locale.getLanguage().toUpperCase(Locale.ROOT);
     }
 
     private String summarizeRequest(CabinetRequest cabinetRequest) {

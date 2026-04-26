@@ -616,6 +616,45 @@ class EnclosureCalculationServiceTest {
     }
 
     @Nested
+    @DisplayName("calculateOuterWidthMm")
+    class OuterWidthTests {
+
+        @Test
+        @DisplayName("NONE returns 0")
+        void noneReturnsZero() {
+            assertThat(service.calculateOuterWidthMm(enclosure(EnclosureType.NONE, false), 50)).isZero();
+            assertThat(service.calculateOuterWidthMm(null, 50)).isZero();
+        }
+
+        @Test
+        @DisplayName("SIDE_PLATE returns board thickness 18mm")
+        void sidePlateReturnsBoardThickness() {
+            assertThat(service.calculateOuterWidthMm(enclosure(EnclosureType.SIDE_PLATE_TO_FLOOR, false), 50))
+                    .isEqualTo(18);
+            assertThat(service.calculateOuterWidthMm(enclosure(EnclosureType.SIDE_PLATE_WITH_PLINTH, false), 50))
+                    .isEqualTo(18);
+        }
+
+        @Test
+        @DisplayName("PARALLEL_FILLER_STRIP without override returns global filler width")
+        void parallelFillerWithoutOverrideReturnsGlobalWidth() {
+            assertThat(service.calculateOuterWidthMm(enclosure(EnclosureType.PARALLEL_FILLER_STRIP, false), 50))
+                    .isEqualTo(50);
+        }
+
+        @Test
+        @DisplayName("PARALLEL_FILLER_STRIP with override returns override width")
+        void parallelFillerWithOverrideReturnsOverrideWidth() {
+            EnclosureConfig config = EnclosureConfig.builder()
+                    .type(EnclosureType.PARALLEL_FILLER_STRIP)
+                    .fillerWidthOverrideMm(80)
+                    .build();
+
+            assertThat(service.calculateOuterWidthMm(config, 50)).isEqualTo(80);
+        }
+    }
+
+    @Nested
     @DisplayName("Island wall-level enclosure panels")
     class IslandPanelsTests {
 

@@ -179,6 +179,53 @@ class CountertopCalculationServiceTest {
     // ── podział na segmenty ────────────────────────────────────────────────────
 
     @Nested
+    @DisplayName("Wysokość blatu w response")
+    class ComputedHeightTests {
+
+        @Test
+        @DisplayName("Should expose max corpus height and computed countertop height for base cabinets")
+        void shouldExposeComputedCountertopHeight() {
+            CountertopResponse response = service.calculateCountertop(buildCabinets(2, 600, 560), defaultRequest(), 1200);
+
+            assertThat(response.getMaxBaseCorpusHeightMm()).isEqualTo(720);
+            assertThat(response.getComputedCountertopHeightMm()).isEqualTo(858);
+        }
+
+        @Test
+        @DisplayName("Should expose computed countertop height for island countertops too")
+        void shouldExposeComputedCountertopHeightForIsland() {
+            ProjectWallRequest wall = ProjectWallRequest.builder()
+                    .wallType(WallTypeEnum.ISLAND)
+                    .widthMm(2400)
+                    .heightMm(2500)
+                    .islandDepthMm(900)
+                    .adjacentToWall(IslandAdjacentSideEnum.NONE)
+                    .build();
+
+            CountertopResponse response = service.calculateIslandCountertop(
+                    wall,
+                    buildCabinets(2, 600, 560),
+                    defaultRequest());
+
+            assertThat(response.getMaxBaseCorpusHeightMm()).isEqualTo(720);
+            assertThat(response.getComputedCountertopHeightMm()).isEqualTo(858);
+        }
+
+        @Test
+        @DisplayName("Should respect custom plinth height instead of hardcoded 100mm")
+        void shouldRespectCustomPlinthHeight() {
+            CountertopResponse response = service.calculateCountertop(
+                    buildCabinets(2, 600, 560),
+                    defaultRequest(),
+                    1200,
+                    120);
+
+            assertThat(response.getMaxBaseCorpusHeightMm()).isEqualTo(720);
+            assertThat(response.getComputedCountertopHeightMm()).isEqualTo(878);
+        }
+    }
+
+    @Nested
     @DisplayName("Podział blatu na segmenty")
     class SegmentTests {
 

@@ -113,6 +113,8 @@ public class CabinetPlacementResponse {
     // Enclosures
     private EnclosureConfig leftEnclosure;
     private EnclosureConfig rightEnclosure;
+    private int enclosureLeftOuterWidthMm;
+    private int enclosureRightOuterWidthMm;
     private Integer distanceFromWallMm;
 
     // Costs

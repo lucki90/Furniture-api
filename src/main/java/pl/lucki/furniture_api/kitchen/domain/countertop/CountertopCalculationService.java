@@ -27,6 +27,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
+import pl.lucki.furniture_api.kitchen.domain.layout.CabinetPositionCalculator;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
@@ -35,21 +36,34 @@ import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
 @Service
 public class CountertopCalculationService {
 
-    private PriceCatalogFacade priceCatalogFacade;
+    private static final int LEGACY_DEFAULT_PLINTH_HEIGHT_MM = 100;
+    private final PriceCatalogFacade priceCatalogFacade;
+    private final CabinetPositionCalculator cabinetPositionCalculator;
 
     public CountertopCalculationService() {
-        this(null);
+        this(null, new CabinetPositionCalculator());
     }
 
     @Autowired
-    public CountertopCalculationService(@Nullable PriceCatalogFacade priceCatalogFacade) {
+    public CountertopCalculationService(
+            @Nullable PriceCatalogFacade priceCatalogFacade,
+            CabinetPositionCalculator cabinetPositionCalculator) {
         this.priceCatalogFacade = priceCatalogFacade;
+        this.cabinetPositionCalculator = cabinetPositionCalculator;
     }
 
     public CountertopResponse calculateCountertop(
             List<ProjectCabinetRequest> cabinets,
             CountertopRequest request,
             int wallWidthMm) {
+        return calculateCountertop(cabinets, request, wallWidthMm, LEGACY_DEFAULT_PLINTH_HEIGHT_MM);
+    }
+
+    public CountertopResponse calculateCountertop(
+            List<ProjectCabinetRequest> cabinets,
+            CountertopRequest request,
+            int wallWidthMm,
+            int plinthHeightMm) {
 
         CountertopRequest config = request != null ? request : CountertopRequest.builder().build();
 
@@ -84,6 +98,8 @@ public class CountertopCalculationService {
                 ? config.getManualLengthMm()
                 : countertopEndX - countertopStartX;
         int depthMm = calculateDepthMm(baseCabinets, config);
+        int maxBaseCorpusHeightMm = cabinetPositionCalculator.findMaxBaseCorpusHeight(cabinets);
+        int computedCountertopHeightMm = plinthHeightMm + maxBaseCorpusHeightMm + config.getThicknessMm();
 
         List<CountertopSegmentResponse> segments = calculateSegments(
                 new CountertopSegmentsRequest(
@@ -128,6 +144,8 @@ public class CountertopCalculationService {
                 .leftOverhangMm(config.getLeftOverhangMm())
                 .rightOverhangMm(config.getRightOverhangMm())
                 .thicknessMm(config.getThicknessMm())
+                .maxBaseCorpusHeightMm(maxBaseCorpusHeightMm)
+                .computedCountertopHeightMm(computedCountertopHeightMm)
                 .materialType(config.getMaterialType())
                 .colorCode(config.getColorCode())
                 .segments(segments)
@@ -504,6 +522,14 @@ public class CountertopCalculationService {
             ProjectWallRequest wall,
             List<ProjectCabinetRequest> cabinets,
             CountertopRequest request) {
+        return calculateIslandCountertop(wall, cabinets, request, LEGACY_DEFAULT_PLINTH_HEIGHT_MM);
+    }
+
+    public CountertopResponse calculateIslandCountertop(
+            ProjectWallRequest wall,
+            List<ProjectCabinetRequest> cabinets,
+            CountertopRequest request,
+            int plinthHeightMm) {
 
         CountertopRequest config = request != null ? request : CountertopRequest.builder().build();
 
@@ -532,6 +558,8 @@ public class CountertopCalculationService {
                 : DEFAULT_COUNTERTOP_DEPTH_MM;
         int totalLength = islandWidth + leftOverhang + rightOverhang;
         int totalDepth = islandDepth + frontOverhang + backOverhang;
+        int maxBaseCorpusHeightMm = cabinetPositionCalculator.findMaxBaseCorpusHeight(cabinets);
+        int computedCountertopHeightMm = plinthHeightMm + maxBaseCorpusHeightMm + config.getThicknessMm();
 
         CatalogPriceResult materialPrice = resolveNamedPrice(
                 KitchenPriceCatalogKeys.countertopMaterialPerM2(config.getMaterialType()));
@@ -585,6 +613,8 @@ public class CountertopCalculationService {
                 .leftOverhangMm(leftOverhang)
                 .rightOverhangMm(rightOverhang)
                 .thicknessMm(config.getThicknessMm())
+                .maxBaseCorpusHeightMm(maxBaseCorpusHeightMm)
+                .computedCountertopHeightMm(computedCountertopHeightMm)
                 .materialType(config.getMaterialType())
                 .colorCode(config.getColorCode())
                 .islandSurfaceM2(islandSurfaceM2)

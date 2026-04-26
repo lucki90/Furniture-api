@@ -57,6 +57,14 @@ public class CabinetSummary {
      * Głębokość szafki (w mm).
      */
     private int depth;
+    /**
+     * Zewnętrzna szerokość lewej obudowy (w mm). 0 gdy brak obudowy.
+     */
+    private int enclosureLeftOuterWidthMm;
+    /**
+     * Zewnętrzna szerokość prawej obudowy (w mm). 0 gdy brak obudowy.
+     */
+    private int enclosureRightOuterWidthMm;
 
     // ============ Szczegóły kalkulacji ============
 

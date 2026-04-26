@@ -70,6 +70,10 @@ public class BoardDto implements Comparable<BoardDto> {
     private boolean varnished;
     private PriceEntryDto priceEntry;
     private String translationKey;
+    @EqualsAndHashCode.Exclude
+    private String boardNameLabel;
+    @EqualsAndHashCode.Exclude
+    private String veneerEdgeLabel;
 
     @EqualsAndHashCode.Exclude
     @Builder.Default

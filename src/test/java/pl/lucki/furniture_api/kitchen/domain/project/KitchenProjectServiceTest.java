@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -54,6 +55,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
+import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureType;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
@@ -124,7 +126,9 @@ class KitchenProjectServiceTest {
         lenient().doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
         lenient().doNothing().when(placementValidator).validateForWall(any(), anyInt(), anyInt(), anyList());
         when(userSettingsService.getDimensionSettings()).thenReturn(UserDimensionSettings.defaults());
-        when(userSettingsService.getSettings()).thenReturn(UserSettingsResponse.builder()
+        lenient().when(userSettingsService.getSettings()).thenReturn(UserSettingsResponse.builder()
+                .defaultPlinthHeightMm(100)
+                .defaultFillerWidthMm(50)
                 .defaultUpperFillerHeightMm(100)
                 .wasteChipboardEnabled(true)
                 .wasteHdfEnabled(true)
@@ -132,6 +136,7 @@ class KitchenProjectServiceTest {
                 .grainContinuityEnabled(false)
                 .defaultSheetSizeMode("FULL")
                 .build());
+        lenient().when(enclosureService.calculateOuterWidthMm(any(), anyInt())).thenReturn(0);
         when(kitchenService.calculate(any())).thenReturn(CabinetResponse.builder()
                 .boardTotalCost(new BigDecimal("100.00"))
                 .componentTotalCost(new BigDecimal("50.00"))
@@ -142,7 +147,7 @@ class KitchenProjectServiceTest {
                 .components(new TreeSet<>())
                 .jobs(new TreeSet<>())
                 .build());
-        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt())).thenReturn(CountertopResponse.builder()
+        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt())).thenReturn(CountertopResponse.builder()
                 .enabled(true)
                 .totalCost(new BigDecimal("40.00"))
                 .build());
@@ -150,7 +155,7 @@ class KitchenProjectServiceTest {
                 .enabled(true)
                 .totalCost(new BigDecimal("20.00"))
                 .build());
-        lenient().when(countertopService.calculateIslandCountertop(any(ProjectWallRequest.class), anyList(), any()))
+        lenient().when(countertopService.calculateIslandCountertop(any(ProjectWallRequest.class), anyList(), any(), anyInt()))
                 .thenReturn(CountertopResponse.builder()
                         .enabled(true)
                         .totalCost(new BigDecimal("40.00"))
@@ -160,12 +165,12 @@ class KitchenProjectServiceTest {
                         .enabled(true)
                         .totalCost(new BigDecimal("20.00"))
                         .build());
-        when(fillerPanelService.calculateFillerPanels(any())).thenReturn(List.of(
+        lenient().when(fillerPanelService.calculateFillerPanels(any())).thenReturn(List.of(
                 FillerPanelResponse.builder().totalCost(new BigDecimal("15.00")).build()));
         lenient().when(enclosureService.calculateEnclosures(
                 org.mockito.ArgumentMatchers.nullable(ProjectWallRequest.class), anyList(), any())).thenReturn(List.of(
                         EnclosureResponse.builder().totalCost(new BigDecimal("30.00")).build()));
-        when(upperFillerService.calculateUpperFiller(anyList(), anyInt())).thenReturn(UpperFillerResponse.builder()
+        lenient().when(upperFillerService.calculateUpperFiller(anyList(), anyInt())).thenReturn(UpperFillerResponse.builder()
                 .enabled(true)
                 .totalCost(new BigDecimal("12.00"))
                 .build());
@@ -335,7 +340,7 @@ class KitchenProjectServiceTest {
                         .build()))
                 .build();
 
-        when(countertopService.calculateIslandCountertop(any(), anyList(), any())).thenReturn(CountertopResponse.builder()
+        when(countertopService.calculateIslandCountertop(any(), anyList(), any(), anyInt())).thenReturn(CountertopResponse.builder()
                 .enabled(true)
                 .totalCost(new BigDecimal("55.00"))
                 .build());
@@ -470,6 +475,40 @@ class KitchenProjectServiceTest {
         assertThat(result.getCornerCountertops()).hasSize(2);
         assertThat(result.getTotalCornerCountertopCost()).isEqualByComparingTo("285.00");
         assertThat(result.getTotalProjectCost()).isEqualByComparingTo("1236.00");
+    }
+
+    @Test
+    void shouldExposeEnclosureOuterWidthsInCabinetSummary() {
+        ProjectCabinetRequest cabinetRequest = ProjectCabinetRequest.builder()
+                .cabinetId("enc-1")
+                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .positionX(0)
+                .positionY(0)
+                .width(600)
+                .height(720)
+                .depth(500)
+                .leftEnclosure(pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig.builder()
+                        .type(EnclosureType.SIDE_PLATE_TO_FLOOR)
+                        .build())
+                .rightEnclosure(pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig.builder()
+                        .type(EnclosureType.PARALLEL_FILLER_STRIP)
+                        .build())
+                .build();
+
+        when(enclosureService.calculateOuterWidthMm(cabinetRequest.getLeftEnclosure(), 50)).thenReturn(18);
+        when(enclosureService.calculateOuterWidthMm(cabinetRequest.getRightEnclosure(), 50)).thenReturn(50);
+
+        CabinetSummary result = service.calculateSingleCabinetPublic(cabinetRequest);
+
+        assertThat(result.getEnclosureLeftOuterWidthMm()).isEqualTo(18);
+        assertThat(result.getEnclosureRightOuterWidthMm()).isEqualTo(50);
+    }
+
+    @Test
+    void shouldReadUserSettingsOncePerSingleWallProjectCalculation() {
+        service.calculateProject(request);
+
+        org.mockito.Mockito.verify(userSettingsService, times(1)).getSettings();
     }
 
     private CabinetResponse createCabinetResponse(String boardName) {

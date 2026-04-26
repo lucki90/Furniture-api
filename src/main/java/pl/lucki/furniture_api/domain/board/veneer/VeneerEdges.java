@@ -25,7 +25,7 @@ public record VeneerEdges(Set<VeneerEdge> edges) {
     public static final VeneerEdges ALL = new VeneerEdges(EnumSet.allOf(VeneerEdge.class));
 
     /**
-     * Compact record canonical constructor — wraps the set in an unmodifiable view.
+     * Compact record canonical constructor - wraps the set in an unmodifiable view.
      */
     public VeneerEdges {
         edges = Collections.unmodifiableSet(edges);
@@ -59,7 +59,7 @@ public record VeneerEdges(Set<VeneerEdge> edges) {
     }
 
     /**
-     * Returns the total number of veneered edges (0–4).
+     * Returns the total number of veneered edges (0-4).
      */
     public int totalEdgeCount() {
         return edges.size();
@@ -73,15 +73,22 @@ public record VeneerEdges(Set<VeneerEdge> edges) {
     }
 
     /**
-     * Returns a comma-separated Polish label, e.g. {@code "przód, góra, dół"}. Returns an empty string when there are
-     * no veneered edges.
+     * Returns a comma-separated Polish label, e.g. {@code "przód, góra, dół"}.
+     * Returns an empty string when there are no veneered edges.
      */
     public String toPolishLabel() {
+        return toLabel("PL");
+    }
+
+    /**
+     * Returns a comma-separated localized label.
+     */
+    public String toLabel(String lang) {
         if (edges.isEmpty()) {
             return "";
         }
         return edges.stream()
-                .map(VeneerEdge::toPolishLabel)
+                .map(edge -> edge.toLabel(lang))
                 .collect(Collectors.joining(", "));
     }
 }

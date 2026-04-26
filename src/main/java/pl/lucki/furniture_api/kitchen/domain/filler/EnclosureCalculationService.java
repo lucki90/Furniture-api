@@ -77,6 +77,20 @@ public class EnclosureCalculationService {
         return calculateIslandEnclosures(wall, cabinets, globalSettings);
     }
 
+    public int calculateOuterWidthMm(EnclosureConfig config, int fillerWidthMm) {
+        if (config == null || config.getType() == null || config.getType() == EnclosureType.NONE) {
+            return 0;
+        }
+
+        if (config.getType() == EnclosureType.PARALLEL_FILLER_STRIP) {
+            return config.getFillerWidthOverrideMm() != null
+                    ? config.getFillerWidthOverrideMm()
+                    : fillerWidthMm;
+        }
+
+        return BOARD_THICKNESS_MM;
+    }
+
     private int resolveDistanceFromWall(ProjectCabinetRequest cabinet, UserSettingsResponse settings) {
         if (cabinet.getDistanceFromWallMm() != null) {
             return cabinet.getDistanceFromWallMm();

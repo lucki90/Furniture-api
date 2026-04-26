@@ -23,6 +23,8 @@ public class CountertopResponse {
     private Integer leftOverhangMm;
     private Integer rightOverhangMm;
     private int thicknessMm;
+    private Integer maxBaseCorpusHeightMm;
+    private Integer computedCountertopHeightMm;
     private CountertopMaterialType materialType;
     private String colorCode;
     private BigDecimal islandSurfaceM2;

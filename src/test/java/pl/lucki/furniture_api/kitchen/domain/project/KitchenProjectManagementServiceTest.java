@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -42,7 +44,10 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectReques
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
 @ExtendWith(MockitoExtension.class)
@@ -59,6 +64,10 @@ class KitchenProjectManagementServiceTest {
     private KitchenProjectService calculationService;
     @Mock
     private PlacementValidator placementValidator;
+    @Mock
+    private EnclosureCalculationService enclosureCalculationService;
+    @Mock
+    private UserSettingsService userSettingsService;
     @Spy
     private ObjectMapper objectMapper = new ObjectMapper();
     @InjectMocks
@@ -74,6 +83,9 @@ class KitchenProjectManagementServiceTest {
         testUser = createTestUser(USER_ID);
         createRequest = createValidProjectRequest();
         cabinetSummary = createCabinetSummary();
+        lenient().when(userSettingsService.getSettings()).thenReturn(UserSettingsResponse.builder()
+                .defaultFillerWidthMm(50)
+                .build());
     }
 
     private AppUserEntity createTestUser(Long id) {
@@ -411,6 +423,18 @@ class KitchenProjectManagementServiceTest {
             assertThat(response.getName()).isEqualTo("Test Kitchen");
             assertThat(response.getWalls()).hasSize(1);
             assertThat(response.getWalls().get(0).getCabinets()).hasSize(2);
+        }
+
+        @Test
+        @DisplayName("Should read user settings once when mapping project details")
+        void shouldReadUserSettingsOnceWhenMappingProjectDetails() {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            verify(userSettingsService, times(1)).getSettings();
         }
 
         @Test
