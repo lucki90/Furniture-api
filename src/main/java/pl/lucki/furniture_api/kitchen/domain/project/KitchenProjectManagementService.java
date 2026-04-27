@@ -40,6 +40,7 @@ public class KitchenProjectManagementService {
     private static final String EX_PROJECT_NOT_FOUND = "ex.project.not.found";
     private static final String PROJECT_ACCESS_DENIED_PREFIX = "Project not found or access denied: projectId=";
     private static final String OWNER_ID_SEPARATOR = ", ownerId=";
+    private static final int DEFAULT_FILLER_WIDTH_MM = 50;
     private final KitchenProjectRepository projectRepository;
     private final AppUserRepository userRepository;
     private final KitchenProjectService calculationService;
@@ -501,7 +502,7 @@ public class KitchenProjectManagementService {
     private int defaultFillerWidthMm(UserSettingsResponse settings) {
         return settings != null && settings.getDefaultFillerWidthMm() != null
                 ? settings.getDefaultFillerWidthMm()
-                : 50;
+                : DEFAULT_FILLER_WIDTH_MM;
     }
 
     private void applyDrawerConfiguration(

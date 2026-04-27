@@ -33,6 +33,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 @Service
 public class PlinthCalculationService {
     private static final int DEFAULT_ISLAND_DEPTH_MM = 900;
+    private static final int DEFAULT_PLINTH_HEIGHT_MM = 100;
 
     private PriceCatalogFacade priceCatalogFacade;
 
@@ -65,9 +66,9 @@ public class PlinthCalculationService {
                     .build();
         }
 
-        FeetType feetType = config.getFeetType();
-        int plinthHeightMm = feetType.getPlinthHeightMm();
-        int feetHeightMm = feetType.getFeetHeightMm();
+        int plinthHeightMm = resolvePlinthHeightMm(config);
+        FeetType feetType = resolveFeetType(config, plinthHeightMm);
+        int feetHeightMm = plinthHeightMm;
         int totalLengthMm = config.getManualLengthMm() != null
                 ? config.getManualLengthMm()
                 : calculateTotalPlinthLength(cabinetsWithPlinth);
@@ -83,7 +84,7 @@ public class PlinthCalculationService {
 
         boolean wasSplit = segments.size() > 1;
         String splitReason = determineSplitReason(segments);
-        List<ComponentDto> components = calculateComponents(cabinetsWithPlinth, segments, config);
+        List<ComponentDto> components = calculateComponents(cabinetsWithPlinth, segments, config, feetType);
 
         List<ProjectCabinetRequest> cabinetsForFeet = cabinetsWithPlinth.stream()
                 .filter(c -> c.getKitchenCabinetType() != KitchenCabinetTypeEnum.BASE_DISHWASHER
@@ -161,8 +162,9 @@ public class PlinthCalculationService {
                     .build();
         }
 
-        FeetType feetType = config.getFeetType() != null ? config.getFeetType() : FeetType.FEET_100;
-        int feetHeightMm = feetType.getFeetHeightMm();
+        int plinthHeightMm = resolvePlinthHeightMm(config);
+        FeetType feetType = resolveFeetType(config, plinthHeightMm);
+        int feetHeightMm = plinthHeightMm;
 
         int feetCount = cabinetsNeedingFeet.stream()
                 .mapToInt(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
@@ -181,6 +183,7 @@ public class PlinthCalculationService {
                 .enabled(false)
                 .feetType(feetType)
                 .feetHeightMm(feetHeightMm)
+                .plinthHeightMm(plinthHeightMm)
                 .totalFeetCount(feetCount)
                 .components(List.of(feet))
                 .pricingComplete(true)
@@ -208,9 +211,9 @@ public class PlinthCalculationService {
                     .build();
         }
 
-        FeetType feetType = config.getFeetType();
-        int plinthHeightMm = feetType.getPlinthHeightMm();
-        int feetHeightMm = feetType.getFeetHeightMm();
+        int plinthHeightMm = resolvePlinthHeightMm(config);
+        FeetType feetType = resolveFeetType(config, plinthHeightMm);
+        int feetHeightMm = plinthHeightMm;
 
         CatalogPriceResult materialPrice = resolveNamedPrice(
                 KitchenPriceCatalogKeys.plinthMaterialPerMeter(config.getMaterialType()));
@@ -252,7 +255,8 @@ public class PlinthCalculationService {
             visibleSides++;
         }
 
-        List<ComponentDto> components = calculateIslandComponents(cabinetsWithPlinth, segments, visibleSides, config);
+        List<ComponentDto> components = calculateIslandComponents(cabinetsWithPlinth, segments, visibleSides, config,
+                feetType);
         int totalFeetCount = countFeet(cabinetsWithPlinth);
         int totalMountingClipCount = countMountingClips(cabinetsWithPlinth);
         int totalLengthMm = segments.stream().mapToInt(PlinthSegmentResponse::getLengthMm).sum();
@@ -295,6 +299,26 @@ public class PlinthCalculationService {
                 .pricingComplete(missingPriceEntries.isEmpty())
                 .missingPriceEntries(missingPriceEntries)
                 .build();
+    }
+
+    private int resolvePlinthHeightMm(PlinthRequest config) {
+        if (config.getHeightMm() != null) {
+            return config.getHeightMm();
+        }
+        if (config.getFeetType() != null) {
+            return config.getFeetType().getNominalHeightMm();
+        }
+        return DEFAULT_PLINTH_HEIGHT_MM;
+    }
+
+    private FeetType resolveFeetType(PlinthRequest config, int plinthHeightMm) {
+        if (config.getHeightMm() != null) {
+            return FeetType.pickForHeight(plinthHeightMm);
+        }
+        if (config.getFeetType() != null) {
+            return config.getFeetType();
+        }
+        return FeetType.pickForHeight(plinthHeightMm);
     }
 
     private List<ProjectCabinetRequest> findCabinetsRequiringPlinth(List<ProjectCabinetRequest> cabinets) {
@@ -583,7 +607,8 @@ public class PlinthCalculationService {
     private List<ComponentDto> calculateComponents(
             List<ProjectCabinetRequest> cabinetsWithPlinth,
             List<PlinthSegmentResponse> segments,
-            PlinthRequest config) {
+            PlinthRequest config,
+            FeetType feetType) {
 
         List<ComponentDto> components = new ArrayList<>();
 
@@ -600,7 +625,7 @@ public class PlinthCalculationService {
         if (feetCount > 0) {
             StandardComponentDto feet = StandardComponentDto.builder()
                     .category(ComponentCategoryEnum.FEET.name())
-                    .model(config.getFeetType().name())
+                    .model(feetType.name())
                     .translationKey("component.feet")
                     .quantity(feetCount)
                     .build();
@@ -636,7 +661,8 @@ public class PlinthCalculationService {
             List<ProjectCabinetRequest> cabinetsWithPlinth,
             List<PlinthSegmentResponse> segments,
             int visibleSides,
-            PlinthRequest config) {
+            PlinthRequest config,
+            FeetType feetType) {
 
         List<ComponentDto> components = new ArrayList<>();
 
@@ -644,7 +670,7 @@ public class PlinthCalculationService {
         if (feetCount > 0) {
             StandardComponentDto feet = StandardComponentDto.builder()
                     .category(ComponentCategoryEnum.FEET.name())
-                    .model(config.getFeetType().name())
+                    .model(feetType.name())
                     .translationKey("component.feet")
                     .quantity(feetCount)
                     .build();

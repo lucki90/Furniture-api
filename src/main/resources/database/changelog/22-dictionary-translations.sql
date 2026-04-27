@@ -145,6 +145,8 @@ VALUES ('PLINTH_MATERIAL.PVC', 'PL', 'PVC (standard)'),
 INSERT INTO translation (translation_key, lang, value)
 VALUES ('FEET_TYPE.FEET_100', 'PL', 'Nóżki 100 mm (standard)'),
        ('FEET_TYPE.FEET_100', 'EN', 'Legs 100 mm (standard)'),
+       ('FEET_TYPE.FEET_120', 'PL', 'Nóżki 120 mm'),
+       ('FEET_TYPE.FEET_120', 'EN', 'Legs 120 mm'),
        ('FEET_TYPE.FEET_150', 'PL', 'Nóżki 150 mm (wysokie)'),
        ('FEET_TYPE.FEET_150', 'EN', 'Legs 150 mm (tall)') ON CONFLICT (translation_key, lang) DO NOTHING;
 

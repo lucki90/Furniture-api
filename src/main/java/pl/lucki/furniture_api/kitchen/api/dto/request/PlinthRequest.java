@@ -25,8 +25,20 @@ public class PlinthRequest {
     private boolean enabled = true;
 
     /**
-     * Typ nóżek (wpływa na wysokość cokołu). Domyślnie 100mm.
+     * Kanoniczna wysokość cokołu w projekcie. Na tej podstawie dobierany jest model nóżek.
+     * Domyślnie 100mm.
      */
+    @Min(value = 90, message = "Plinth height must be at least 90mm")
+    @Max(value = 170, message = "Plinth height must be at most 170mm")
+    @Builder.Default
+    private Integer heightMm = 100;
+
+    /**
+     * Opcjonalny model nóżek. Dla nowych requestów traktowany jako pole pochodne / kompatybilność wsteczna.
+     *
+     * @deprecated use {@link #heightMm}; feetType is now derived from the canonical plinth height.
+     */
+    @Deprecated
     @Builder.Default
     private FeetType feetType = FeetType.FEET_100;
 

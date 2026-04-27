@@ -46,7 +46,7 @@ public class CabinetDictionaryService {
                 .countertopThicknesses(items("COUNTERTOP_THICKNESS", normalizedLang, "28", "38", "40", "60"))
                 .plinthMaterials(
                         items("PLINTH_MATERIAL", normalizedLang, "PVC", "MDF_LAMINATED", "ALUMINUM", "CHIPBOARD"))
-                .feetTypes(items("FEET_TYPE", normalizedLang, "FEET_100", "FEET_150"))
+                .feetTypes(items("FEET_TYPE", normalizedLang, "FEET_100", "FEET_120", "FEET_150"))
                 .cornerMechanisms(
                         items("CORNER_MECHANISM", normalizedLang, "FIXED_SHELVES", "CAROUSEL_270", "CAROUSEL_360",
                                 "MAGIC_CORNER", "LE_MANS", "BLIND_CORNER", "NONE"))

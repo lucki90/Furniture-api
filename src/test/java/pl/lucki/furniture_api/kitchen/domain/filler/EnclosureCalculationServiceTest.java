@@ -15,6 +15,7 @@ import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
+import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
@@ -130,6 +131,18 @@ class EnclosureCalculationServiceTest {
                 .build();
     }
 
+    private ProjectWallRequest linearWallWithPlinth(int plinthHeightMm) {
+        return ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.MAIN)
+                .widthMm(2400)
+                .heightMm(2600)
+                .plinth(PlinthRequest.builder()
+                        .enabled(true)
+                        .heightMm(plinthHeightMm)
+                        .build())
+                .build();
+    }
+
     // ── NONE / empty input ────────────────────────────────────────────────────
 
     @Nested
@@ -217,6 +230,22 @@ class EnclosureCalculationServiceTest {
         }
 
         @Test
+        @DisplayName("Should use wall plinth height override for perpendicular plinth board")
+        void shouldUseWallPlinthHeightOverrideForPerpendicularPlinthBoard() {
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
+                    enclosure(EnclosureType.SIDE_PLATE_WITH_PLINTH, false),
+                    null,
+                    null);
+
+            EnclosureResponse enc = service.calculateEnclosures(
+                    linearWallWithPlinth(130),
+                    List.of(cabinet),
+                    defaultSettings()).get(0);
+
+            assertThat(enc.getBoards().get(1).getHeightMm()).isEqualTo(130);
+        }
+
+        @Test
         @DisplayName("Board width should equal distanceFromWall (global default)")
         void boardWidthEqualsDistFromWall() {
             int cabinetHeight = 720;
@@ -270,6 +299,22 @@ class EnclosureCalculationServiceTest {
             EnclosureResponse enc = result.get(0);
             assertThat(enc.getBoards()).hasSize(1);
             assertThat(enc.getBoards().get(0).getHeightMm()).isEqualTo(cabinetHeight + 100);
+        }
+
+        @Test
+        @DisplayName("Should use wall plinth height override for side plate to floor")
+        void shouldUseWallPlinthHeightOverrideForSidePlateToFloor() {
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
+                    enclosure(EnclosureType.SIDE_PLATE_TO_FLOOR, false),
+                    null,
+                    null);
+
+            EnclosureResponse enc = service.calculateEnclosures(
+                    linearWallWithPlinth(130),
+                    List.of(cabinet),
+                    defaultSettings()).get(0);
+
+            assertThat(enc.getBoards().get(0).getHeightMm()).isEqualTo(850);
         }
 
         @Test

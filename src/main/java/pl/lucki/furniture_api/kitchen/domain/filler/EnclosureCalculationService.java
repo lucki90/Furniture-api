@@ -41,6 +41,13 @@ public class EnclosureCalculationService {
     public List<EnclosureResponse> calculateEnclosures(
             List<ProjectCabinetRequest> cabinets,
             UserSettingsResponse globalSettings) {
+        return calculateEnclosures(cabinets, globalSettings, defaultPlinthHeightMm(globalSettings));
+    }
+
+    private List<EnclosureResponse> calculateEnclosures(
+            List<ProjectCabinetRequest> cabinets,
+            UserSettingsResponse globalSettings,
+            int plinthHeightMm) {
 
         List<EnclosureResponse> result = new ArrayList<>();
 
@@ -53,12 +60,12 @@ public class EnclosureCalculationService {
 
             EnclosureConfig left = cabinet.getLeftEnclosure();
             if (left != null && left.getType() != null && left.getType() != EnclosureType.NONE) {
-                result.add(calculateEnclosureSide(cabinet, left, true, distMm, globalSettings));
+                result.add(calculateEnclosureSide(cabinet, left, true, distMm, plinthHeightMm, globalSettings));
             }
 
             EnclosureConfig right = cabinet.getRightEnclosure();
             if (right != null && right.getType() != null && right.getType() != EnclosureType.NONE) {
-                result.add(calculateEnclosureSide(cabinet, right, false, distMm, globalSettings));
+                result.add(calculateEnclosureSide(cabinet, right, false, distMm, plinthHeightMm, globalSettings));
             }
         }
 
@@ -71,10 +78,11 @@ public class EnclosureCalculationService {
             ProjectWallRequest wall,
             List<ProjectCabinetRequest> cabinets,
             UserSettingsResponse globalSettings) {
+        int plinthHeightMm = resolvePlinthHeightMm(wall, globalSettings);
         if (wall == null || wall.getWallType() != WallTypeEnum.ISLAND) {
-            return calculateEnclosures(cabinets, globalSettings);
+            return calculateEnclosures(cabinets, globalSettings, plinthHeightMm);
         }
-        return calculateIslandEnclosures(wall, cabinets, globalSettings);
+        return calculateIslandEnclosures(wall, cabinets, plinthHeightMm, globalSettings);
     }
 
     public int calculateOuterWidthMm(EnclosureConfig config, int fillerWidthMm) {
@@ -103,10 +111,10 @@ public class EnclosureCalculationService {
             EnclosureConfig config,
             boolean leftSide,
             int distMm,
+            int plinthHeightMm,
             UserSettingsResponse settings) {
 
         int corpusH = cabinet.getHeight();
-        int plinthH = settings.getDefaultPlinthHeightMm();
         int fillerWidthMm = (config.getFillerWidthOverrideMm() != null)
                 ? config.getFillerWidthOverrideMm()
                 : settings.getDefaultFillerWidthMm();
@@ -128,7 +136,7 @@ public class EnclosureCalculationService {
                     boards.add(createBoard("Płyta boczna", distMm, corpusH - frontGapMm, materialPrice));
                 } else {
                     boards.add(createBoard("Płyta boczna", distMm, corpusH, materialPrice));
-                    boards.add(createBoard("Cokół prostopadły", distMm, plinthH, materialPrice));
+                    boards.add(createBoard("Cokół prostopadły", distMm, plinthHeightMm, materialPrice));
                 }
             }
             case SIDE_PLATE_TO_FLOOR -> {
@@ -136,7 +144,8 @@ public class EnclosureCalculationService {
                     boards.add(createBoard("Płyta boczna do sufitu", distMm, corpusH - frontGapMm + upperFillerH,
                             materialPrice));
                 } else {
-                    boards.add(createBoard("Płyta boczna do podłogi", distMm, corpusH + plinthH, materialPrice));
+                    boards.add(createBoard("Płyta boczna do podłogi", distMm, corpusH + plinthHeightMm,
+                            materialPrice));
                 }
             }
             case PARALLEL_FILLER_STRIP -> {
@@ -183,8 +192,9 @@ public class EnclosureCalculationService {
     private List<EnclosureResponse> calculateIslandEnclosures(
             ProjectWallRequest wall,
             List<ProjectCabinetRequest> cabinets,
+            int plinthHeightMm,
             UserSettingsResponse settings) {
-        List<EnclosureResponse> result = new ArrayList<>(calculateEnclosures(cabinets, settings));
+        List<EnclosureResponse> result = new ArrayList<>(calculateEnclosures(cabinets, settings, plinthHeightMm));
         if (cabinets == null || cabinets.isEmpty()) {
             return result;
         }
@@ -193,9 +203,6 @@ public class EnclosureCalculationService {
                 .mapToInt(ProjectCabinetRequest::getHeight)
                 .max()
                 .orElse(0);
-        int plinthHeightMm = settings.getDefaultPlinthHeightMm() != null
-                ? settings.getDefaultPlinthHeightMm()
-                : 100;
         int panelHeightMm = maxCabinetHeight + plinthHeightMm;
         int islandDepthMm = wall.getIslandDepthMm() != null ? wall.getIslandDepthMm() : 900;
         IslandAdjacentSideEnum adjacent = wall.getAdjacentToWall() != null
@@ -246,6 +253,19 @@ public class EnclosureCalculationService {
         }
 
         return result;
+    }
+
+    private int resolvePlinthHeightMm(@Nullable ProjectWallRequest wall, UserSettingsResponse settings) {
+        if (wall != null && wall.getPlinth() != null && wall.getPlinth().getHeightMm() != null) {
+            return wall.getPlinth().getHeightMm();
+        }
+        return defaultPlinthHeightMm(settings);
+    }
+
+    private int defaultPlinthHeightMm(UserSettingsResponse settings) {
+        return settings.getDefaultPlinthHeightMm() != null
+                ? settings.getDefaultPlinthHeightMm()
+                : 100;
     }
 
     private EnclosureResponse buildIslandPanelResponse(

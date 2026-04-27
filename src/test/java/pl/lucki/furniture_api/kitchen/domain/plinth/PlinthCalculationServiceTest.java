@@ -45,6 +45,7 @@ class PlinthCalculationServiceTest {
     private PlinthRequest defaultPlinthRequest() {
         return PlinthRequest.builder()
                 .enabled(true)
+                .heightMm(100)
                 .feetType(FeetType.FEET_100)
                 .materialType(PlinthMaterialType.PVC)
                 .setbackMm(40)
@@ -230,6 +231,39 @@ class PlinthCalculationServiceTest {
             assertThat(resp.getSegments()).hasSize(1);
             assertThat(resp.isWasSplit()).isFalse();
             assertThat(resp.getSegments().get(0).getLengthMm()).isEqualTo(600);
+        }
+
+        @Test
+        @DisplayName("Wysokość cokołu jest kanoniczna, a model nóżek dobierany heurystycznie")
+        void plinthHeightIsCanonicalAndFeetTypeIsPickedFromHeight() {
+            List<ProjectCabinetRequest> cabs = buildCabinets(1, 600);
+
+            PlinthResponse response120 = service.calculatePlinth(cabs, PlinthRequest.builder()
+                    .enabled(true)
+                    .heightMm(120)
+                    .materialType(PlinthMaterialType.PVC)
+                    .build());
+            PlinthResponse response135 = service.calculatePlinth(cabs, PlinthRequest.builder()
+                    .enabled(true)
+                    .heightMm(135)
+                    .materialType(PlinthMaterialType.PVC)
+                    .build());
+            PlinthResponse response150 = service.calculatePlinth(cabs, PlinthRequest.builder()
+                    .enabled(true)
+                    .heightMm(150)
+                    .materialType(PlinthMaterialType.PVC)
+                    .build());
+
+            assertThat(response120.getPlinthHeightMm()).isEqualTo(120);
+            assertThat(response120.getFeetHeightMm()).isEqualTo(120);
+            assertThat(response120.getFeetType()).isEqualTo(FeetType.FEET_120);
+
+            assertThat(response135.getPlinthHeightMm()).isEqualTo(135);
+            assertThat(response135.getFeetType()).isEqualTo(FeetType.FEET_120);
+
+            assertThat(response150.getPlinthHeightMm()).isEqualTo(150);
+            assertThat(response150.getFeetHeightMm()).isEqualTo(150);
+            assertThat(response150.getFeetType()).isEqualTo(FeetType.FEET_150);
         }
     }
 

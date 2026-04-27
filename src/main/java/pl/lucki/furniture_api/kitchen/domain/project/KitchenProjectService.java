@@ -405,11 +405,12 @@ public class KitchenProjectService {
             List<FillerPanelRequest> fillerPanels) {
 
         int defaultPlinthHeightMm = defaultPlinthHeightMm(settings);
+        int countertopPlinthHeightMm = resolveCountertopPlinthHeightMm(plinthRequest, defaultPlinthHeightMm);
         CountertopResponse countertopResponse = wallType == WallTypeEnum.ISLAND && wallRequest != null
                 ? countertopService.calculateIslandCountertop(wallRequest, cabinets, countertopRequest,
-                defaultPlinthHeightMm)
+                countertopPlinthHeightMm)
                 : countertopService.calculateCountertop(cabinets, countertopRequest, wallWidthMm,
-                defaultPlinthHeightMm);
+                countertopPlinthHeightMm);
         PlinthResponse plinthResponse = wallType == WallTypeEnum.ISLAND && wallRequest != null
                 ? plinthService.calculatePlinth(wallRequest, cabinets, plinthRequest)
                 : plinthService.calculatePlinth(cabinets, plinthRequest);
@@ -557,6 +558,12 @@ public class KitchenProjectService {
         return settings != null && settings.getDefaultUpperFillerHeightMm() != null
                 ? settings.getDefaultUpperFillerHeightMm()
                 : DEFAULT_UPPER_FILLER_HEIGHT_MM;
+    }
+
+    private int resolveCountertopPlinthHeightMm(PlinthRequest plinthRequest, int defaultPlinthHeightMm) {
+        return plinthRequest != null && plinthRequest.getHeightMm() != null
+                ? plinthRequest.getHeightMm()
+                : defaultPlinthHeightMm;
     }
 
     /**

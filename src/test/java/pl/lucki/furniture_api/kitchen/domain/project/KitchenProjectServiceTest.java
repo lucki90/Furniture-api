@@ -358,6 +358,36 @@ class KitchenProjectServiceTest {
     }
 
     @Test
+    void shouldUseWallPlinthHeightForComputedCountertopHeightInsteadOfProjectDefault() {
+        MultiWallCalculateRequest multiWallRequest = MultiWallCalculateRequest.builder()
+                .walls(List.of(ProjectWallRequest.builder()
+                        .wallType(WallTypeEnum.MAIN)
+                        .widthMm(2400)
+                        .heightMm(2600)
+                        .plinth(pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest.builder()
+                                .enabled(true)
+                                .heightMm(120)
+                                .build())
+                        .cabinets(List.of(ProjectCabinetRequest.builder()
+                                .cabinetId("base-1")
+                                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                                .positionX(0)
+                                .positionY(0)
+                                .width(600)
+                                .height(720)
+                                .depth(560)
+                                .build()))
+                        .build()))
+                .build();
+
+        service.calculateMultiWall(multiWallRequest);
+
+        org.mockito.Mockito.verify(countertopService).calculateCountertop(anyList(), any(), anyInt(), anyInt());
+        org.mockito.Mockito.verify(countertopService)
+                .calculateCountertop(anyList(), any(), anyInt(), org.mockito.ArgumentMatchers.eq(120));
+    }
+
+    @Test
     void shouldAggregateIslandWarningsIntoMultiWallResponse() {
         ProjectWallRequest islandWall = ProjectWallRequest.builder()
                 .wallType(WallTypeEnum.ISLAND)
