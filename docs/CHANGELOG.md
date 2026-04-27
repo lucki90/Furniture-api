@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.15.3 - 2026-04-27
+
+### Follow-up po Fazie 15 - spojno?? cokolu i obudow
+
+#### Frontend `wall-config`
+- `plinthHeightMm` jest clampowane do backendowego zakresu `90-170`
+- wylaczenie sekcji `Cokol` przywraca domyslna wysokosc z ustawien uzytkownika
+
+#### Backend `EnclosureCalculationService`
+- `SIDE_PLATE_TO_FLOOR` liczy wysokosc z realnego `wall.plinth.heightMm`, a nie z globalnego defaultu
+- `SIDE_PLATE_WITH_PLINTH` uzywa realnej wysokosci cokolu dla plyty `Cokol prostopadly`
+- to domyka spojno?? FE/BE po redesignie modelu cokolu z Fazy 15
+
+#### Testy
+- backend: `EnclosureCalculationServiceTest` rozszerzony o scenariusze z `wall.plinth.heightMm`
+- frontend: `wall-config.component.spec.ts` rozszerzony o clamp i reset do defaultu
+
+**Wynik: 2800 testow Java PASS | 204 Angular SUCCESS | Build Angular SUCCESS**
+
+---
+
 ## v0.15.2 — 2026-04-23
 
 ### blockUpperAbove rozszerzony na wszystkie szafki dolne i słupki
