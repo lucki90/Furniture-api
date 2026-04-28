@@ -52,6 +52,25 @@ Ten plik jest wspólnym zbiorem zasad dla programistów i agentów AI pracujący
 - Dla zmian w bezpieczeństwie lub ownership dodajemy testy na poziomie HTTP i serwisów, jeśli to uzasadnione.
 - Testy powinny jasno wskazywać intencję i sprawdzać zachowanie, nie implementację.
 
+## Logi aplikacyjne
+
+[//]: # TODO TEEN WPIS DO POPRAWY - KODOWANIE ZEPSUTE I WPIS BEZ SENSU - KONRETNY STANDARD LOGOW TRZEBA PODAC ()
+- Nie logujemy hase?, token?w, pe?nych payload?w auth ani du?ych DTO wej?ciowych/wyj?ciowych.
+- Preferujemy kr?tkie logi operacyjne z kontekstem, np. `projectId`, `userId`, `wallId`, `cabinetId`, `priceKey`.
+- `INFO`:
+  - wa?ne operacje biznesowe (`create project`, `update pricing`, `generate PDF`),
+  - zdarzenia, kt?re maj? sens operacyjny i b?d? czytane w logach.
+- `WARN`:
+  - sytuacje nieidealne, ale obs?u?one, np. brak kompletnego pricingu, fallback, wy??czona opcja, niepe?ne dane wej?ciowe mo?liwe do dalszej obs?ugi.
+- `ERROR`:
+  - realne awarie, niesp?jno?ci, wyj?tki techniczne i przypadki wymagaj?ce interwencji.
+- Log powinien m?wi?:
+  - **co** si? wydarzy?o,
+  - **na czym** (`projectId`, `userId`, itp.),
+  - opcjonalnie **jaki by? wynik**, 
+  - bez ujawniania wra?liwych danych.
+- Przy wolnych operacjach warto logowa? czas wykonania albo korzysta? z istniej?cych mechanizm?w slow-threshold.
+
 ## Dokumentacja
 
 - Po istotnych zmianach aktualizujemy `docs/CHANGELOG.md`.
