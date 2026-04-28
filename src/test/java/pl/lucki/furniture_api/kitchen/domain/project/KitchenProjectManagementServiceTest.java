@@ -37,6 +37,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenW
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
@@ -591,6 +592,193 @@ class KitchenProjectManagementServiceTest {
             assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
             assertThat(exception.getLogMessage()).isEqualTo(
                     "Project not found or access denied: projectId=999, ownerId=1");
+        }
+    }
+
+    @Nested
+    @DisplayName("Clone Project Tests")
+    class CloneProjectTests {
+
+        @Test
+        @DisplayName("Should clone project with all data copied and status reset to DRAFT")
+        void shouldCloneProjectWithAllDataAndResetStatus() {
+            // given
+            KitchenProjectEntity source = createProjectEntityWithWallsAndCabinets();
+            source.setClientName("Jan Kowalski");
+            source.setClientEmail("jan@example.com");
+            source.setDiscountPct(BigDecimal.TEN);
+            source.setOfferNotes("Uwagi do oferty");
+            source.setManualPriceOverride(BigDecimal.valueOf(5000));
+            source.setStatus(ProjectStatusEnum.OFFER_SENT);
+
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(source));
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity p = invocation.getArgument(0);
+                p.setId(200L);
+                p.setCreatedAt(LocalDateTime.now());
+                p.setUpdatedAt(LocalDateTime.now());
+                return p;
+            });
+
+            // when
+            KitchenProjectDetailResponse response = managementService.cloneProject(
+                    PROJECT_ID, USER_ID, new CloneProjectRequest("Wariant B"));
+
+            // then
+            assertThat(response.getName()).isEqualTo("Wariant B");
+            assertThat(response.getStatus()).isEqualTo(ProjectStatusEnum.DRAFT);
+            assertThat(response.getClientName()).isEqualTo("Jan Kowalski");
+            assertThat(response.getClientEmail()).isEqualTo("jan@example.com");
+
+            verify(projectRepository).save(projectCaptor.capture());
+            KitchenProjectEntity saved = projectCaptor.getValue();
+            assertThat(saved.getStatus()).isEqualTo(ProjectStatusEnum.DRAFT);
+            assertThat(saved.getVersion()).isEqualTo(1);
+            assertThat(saved.getDiscountPct()).isEqualTo(BigDecimal.TEN);
+            assertThat(saved.getOfferNotes()).isEqualTo("Uwagi do oferty");
+            // manualPriceOverride nie jest kopiowany
+            assertThat(saved.getManualPriceOverride()).isNull();
+            // workflow timestamps nie są kopiowane
+            assertThat(saved.getOfferSentAt()).isNull();
+            assertThat(saved.getAcceptedAt()).isNull();
+        }
+
+        @Test
+        @DisplayName("Should use prefix 'Kopia — ' when request name is null")
+        void shouldUsePrefixedNameWhenRequestIsNull() {
+            // given
+            KitchenProjectEntity source = createProjectEntityWithWallsAndCabinets();
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(source));
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity p = invocation.getArgument(0);
+                p.setId(201L);
+                p.setCreatedAt(LocalDateTime.now());
+                p.setUpdatedAt(LocalDateTime.now());
+                return p;
+            });
+
+            // when
+            KitchenProjectDetailResponse response = managementService.cloneProject(PROJECT_ID, USER_ID, null);
+
+            // then
+            assertThat(response.getName()).isEqualTo("Kopia — Test Kitchen");
+        }
+
+        @Test
+        @DisplayName("Should use prefix 'Kopia — ' when request name is blank")
+        void shouldUsePrefixedNameWhenRequestNameIsBlank() {
+            // given
+            KitchenProjectEntity source = createProjectEntityWithWallsAndCabinets();
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(source));
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity p = invocation.getArgument(0);
+                p.setId(202L);
+                p.setCreatedAt(LocalDateTime.now());
+                p.setUpdatedAt(LocalDateTime.now());
+                return p;
+            });
+
+            // when
+            KitchenProjectDetailResponse response = managementService.cloneProject(
+                    PROJECT_ID, USER_ID, new CloneProjectRequest("  "));
+
+            // then
+            assertThat(response.getName()).isEqualTo("Kopia — Test Kitchen");
+        }
+
+        @Test
+        @DisplayName("Should copy walls and cabinets to the cloned project")
+        void shouldCopyWallsAndCabinets() {
+            // given
+            KitchenProjectEntity source = createProjectEntityWithWallsAndCabinets();
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(source));
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity p = invocation.getArgument(0);
+                p.setId(203L);
+                p.setCreatedAt(LocalDateTime.now());
+                p.setUpdatedAt(LocalDateTime.now());
+                return p;
+            });
+
+            // when
+            KitchenProjectDetailResponse response = managementService.cloneProject(PROJECT_ID, USER_ID, null);
+
+            // then — 1 ściana z 2 szafkami skopiowana
+            verify(projectRepository).save(projectCaptor.capture());
+            KitchenProjectEntity saved = projectCaptor.getValue();
+            assertThat(saved.getWalls()).hasSize(1);
+            KitchenWallEntity clonedWall = saved.getWalls().iterator().next();
+            assertThat(clonedWall.getId()).isNull();       // nowe ID — nie skopiowane ze źródła
+            assertThat(clonedWall.getWidthMm()).isEqualTo(3000);
+            assertThat(clonedWall.getCabinetPlacements()).hasSize(2);
+            // każda szafka ma nowe ID (null przed persist)
+            clonedWall.getCabinetPlacements().forEach(cab -> assertThat(cab.getId()).isNull());
+        }
+
+        @Test
+        @DisplayName("Should copy costs directly without recalculation")
+        void shouldCopyCostsDirectlyWithoutRecalculation() {
+            // given
+            KitchenProjectEntity source = createProjectEntityWithWallsAndCabinets();
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(source));
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity p = invocation.getArgument(0);
+                p.setId(204L);
+                p.setCreatedAt(LocalDateTime.now());
+                p.setUpdatedAt(LocalDateTime.now());
+                return p;
+            });
+
+            // when
+            managementService.cloneProject(PROJECT_ID, USER_ID, null);
+
+            // then — calculateSingleCabinetPublic NIE jest wywoływany (koszty kopiowane)
+            verify(calculationService, never()).calculateSingleCabinetPublic(any());
+        }
+
+        @Test
+        @DisplayName("Should truncate generated name when source name is at max length (255)")
+        void shouldTruncateGeneratedNameWhenSourceNameIsMaxLength() {
+            // given — nazwa źródłowa 255 znaków → "Kopia — " + 255 = 263 > 255
+            String longName = "A".repeat(255);
+            KitchenProjectEntity source = createProjectEntity(PROJECT_ID, longName);
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(source));
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity p = invocation.getArgument(0);
+                p.setId(205L);
+                p.setCreatedAt(LocalDateTime.now());
+                p.setUpdatedAt(LocalDateTime.now());
+                return p;
+            });
+
+            // when
+            KitchenProjectDetailResponse response = managementService.cloneProject(PROJECT_ID, USER_ID, null);
+
+            // then
+            assertThat(response.getName()).hasSize(255);
+            assertThat(response.getName()).startsWith("Kopia — ");
+        }
+
+        @Test
+        @DisplayName("Should throw exception when source project not found")
+        void shouldThrowWhenSourceProjectNotFound() {
+            // given
+            when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(999L, USER_ID))
+                    .thenReturn(Optional.empty());
+
+            // when/then
+            KitchenLayoutException ex = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.cloneProject(999L, USER_ID, null));
+
+            assertThat(ex.getCode()).isEqualTo("ex.project.not.found");
+            verify(projectRepository, never()).save(any());
         }
     }
 

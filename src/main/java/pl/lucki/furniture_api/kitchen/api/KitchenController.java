@@ -27,6 +27,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ChangeProjectStatusRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenLayoutRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
@@ -290,6 +291,27 @@ public class KitchenController {
         log.info("Updating pricing for project {} and user {}", projectId, userId);
 
         return ResponseEntity.ok(projectPricingService.updatePricingSettings(projectId, request, userId));
+    }
+
+    /**
+     * Klonuje istniejący projekt — tworzy nowy DRAFT z kopią ścian i szafek.
+     *
+     * @param projectId identyfikator projektu źródłowego
+     * @param request   opcjonalna nowa nazwa (puste = "Kopia — <oryginał>")
+     * @return sklonowany projekt ze statusem DRAFT
+     */
+    @PostMapping(value = "/projects/{projectId}/clone",
+            consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.ALL_VALUE})
+    public ResponseEntity<KitchenProjectDetailResponse> cloneProject(
+            @PathVariable Long projectId,
+            @Valid @RequestBody(required = false) CloneProjectRequest request) {
+
+        Long userId = currentUserProvider.getCurrentUserId();
+        log.info("Cloning project {} for user {}", projectId, userId);
+
+        KitchenProjectDetailResponse response = projectManagementService.cloneProject(projectId, userId, request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     /**
