@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import pl.lucki.furniture_api.domain.board.calculationFormula.AbstractCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.BottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CargoCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopGasCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopInductionCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerBlindCabinetCalcFormula;
@@ -62,6 +63,11 @@ public enum CabinetTypeEnum {
      * a ventilation gap is recommended.
      */
     COOKTOP_INDUCTION(CooktopInductionCabinetCalcFormula::new),
+    /**
+     * Cargo base cabinet (BASE_CARGO): standard corpus dimensions but without top wreath/strips. The top is closed by
+     * two dedicated cargo strips.
+     */
+    CARGO(CargoCabinetCalcFormula::new),
     /**
      * Built-in oven base cabinet (BASE_OVEN): standard corpus (sides, wreaths) but HDF back panel covers only the lower
      * section (below the oven slot separator). Oven slot itself needs no back panel.

@@ -11,6 +11,7 @@ public enum ComponentCategoryEnum {
     OPENING,
     LIFT,
     CORNER_MECHANISM,
+    CARGO_MECHANISM,
     DRAINER_SYSTEM,          // System ociekacza (tacka + ramki + reling) dla szafki UPPER_DRAINER
     // Countertop components
     COUNTERTOP_JOIN_BOLT,      // Śruby łączeniowe do blatów

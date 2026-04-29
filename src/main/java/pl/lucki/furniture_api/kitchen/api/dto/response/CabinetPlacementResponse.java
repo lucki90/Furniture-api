@@ -62,6 +62,8 @@ public class CabinetPlacementResponse {
     private Integer drawerQuantity;
     private String drawerModel;
     private Integer shelfQuantity;
+    private String cargoVariant;
+    private String cargoBrand;
 
     // Additional configuration - corner cabinet
     private Integer cornerWidthA;

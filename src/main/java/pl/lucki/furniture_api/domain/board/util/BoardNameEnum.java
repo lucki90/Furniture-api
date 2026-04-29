@@ -22,6 +22,7 @@ public enum BoardNameEnum {
     SEGMENT_DIVIDER_NAME,  // Przegroda pozioma między segmentami
     SINK_APRON,           // Blenda zlewu — fałszywy front maskujący górę szafki zlewowej
     HOOD_SCREEN,          // Blenda okapu — poziomy panel wewnętrzny maskujący mechanizm okapu
+    CARGO_STRIP,          // Listwa cargo — przednia/tylna listwa górna zastępująca wieniec górny
     CORNER_PANEL,         // Ścianka narożna — pionowy panel strukturalny w wewnętrznym rogu szafki L-kształt
     BLIND_PANEL,          // Front ślepy — nieruchomy panel wypełniający boczną część szafki ślepej (Type B)
     BIFOLD_INNER_FRONT,   // Skrzydło wewnętrzne harmonijki (bifold) — łączone z zewnętrznym zawiasem 170°
@@ -51,7 +52,7 @@ public enum BoardNameEnum {
         return switch (this) {
             // Visible fronts and decorative aprons
             case FRONT_NAME, FRONT_DRAWER_NAME, SINK_APRON, BIFOLD_INNER_FRONT,
-                 OVEN_APRON, OVEN_TRAY_FRONT, HOOD_SCREEN, BLIND_PANEL -> true;
+                 OVEN_APRON, OVEN_TRAY_FRONT, HOOD_SCREEN, BLIND_PANEL, CARGO_STRIP -> true;
             // Visible structural panels
             case SIDE_NAME, WREATH_NAME, TOP_WREATH_NAME, SHELF_NAME -> true;
             // Internal / hidden — may be freely rotated

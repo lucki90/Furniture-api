@@ -1,6 +1,5 @@
 package pl.lucki.furniture_api.domain.board.front.strategy;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -30,6 +29,11 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
 
     @Override
     public List<BoardDto> calcFronts(BoardCalculationContext context) {
+        List<Integer> frontHeights = resolveFrontHeights(context);
+        return addFrontBoards(context, frontHeights);
+    }
+
+    protected List<Integer> resolveFrontHeights(BoardCalculationContext context) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
         CabinetTypeCalcFormulaInterface boardCalculator = context.boardCalculator();
 
@@ -39,50 +43,37 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
                     "DrawerRequest is required for drawer front calculation");
         }
 
-        int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
-        final int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest, veneerQuantity);
-
-        Optional<PriceEntryDto> frontPrice = getFrontPrice(cabinetRequest, context.priceCatalogFacade());
-
         if (isFrontHeightsDefined(cabinetRequest)) {
-            return addDefinedHeightsDrawers(cabinetRequest, context.resultBoardList(), frontWidth, frontPrice);
+            validateDefinedDrawerHeights(cabinetRequest);
+            return cabinetRequest.getDrawerRequest().getDrawerFrontDetails().stream()
+                    .map(height -> height.getHeight())
+                    .toList();
         }
 
-        return addEqualsHeightDrawers(cabinetRequest, context.resultBoardList(), veneerQuantity, frontWidth, frontPrice,
-                boardCalculator);
-    }
-
-    private List<BoardDto> addDefinedHeightsDrawers(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList,
-            int frontWidth, Optional<PriceEntryDto> frontPrice) {
-        List<BoardDto> fronts = new ArrayList<>();
-        validateDefinedDrawerHeights(cabinetRequest);
-
-        cabinetRequest.getDrawerRequest().getDrawerFrontDetails()
-                .forEach(height -> fronts.add(
-                        addFrontToList(
-                                BoardNameEnum.FRONT_DRAWER_NAME,
-                                cabinetRequest,
-                                resultBoardList,
-                                height.getHeight(),
-                                frontWidth,
-                                frontPrice.orElse(null))));
-        return fronts;
-    }
-
-    private List<BoardDto> addEqualsHeightDrawers(CabinetRequest cabinetRequest, List<BoardDto> resultBoardList,
-            int veneerQuantity,
-            int frontWidth, Optional<PriceEntryDto> frontPrice,
-            CabinetTypeCalcFormulaInterface boardCalculator) {
-
+        int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         final int singleFrontHeight = boardCalculator.drawerXEqualsFrontHeight(cabinetRequest, veneerQuantity);
 
         int drawerQuantity = cabinetRequest.getDrawerRequest().getDrawerQuantity();
         return IntStream.range(0, drawerQuantity)
-                .mapToObj(i -> addFrontToList(
+                .map(i -> singleFrontHeight)
+                .boxed()
+                .toList();
+    }
+
+    protected List<BoardDto> addFrontBoards(BoardCalculationContext context, List<Integer> frontHeights) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        CabinetTypeCalcFormulaInterface boardCalculator = context.boardCalculator();
+
+        int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
+        final int frontWidth = boardCalculator.singleFrontWidth(cabinetRequest, veneerQuantity);
+        Optional<PriceEntryDto> frontPrice = getFrontPrice(cabinetRequest, context.priceCatalogFacade());
+
+        return frontHeights.stream()
+                .map(frontHeight -> addFrontToList(
                         BoardNameEnum.FRONT_DRAWER_NAME,
                         cabinetRequest,
-                        resultBoardList,
-                        singleFrontHeight,
+                        context.resultBoardList(),
+                        frontHeight,
                         frontWidth,
                         frontPrice.orElse(null)))
                 .toList();

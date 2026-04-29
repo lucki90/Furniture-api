@@ -29,6 +29,7 @@ import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.domain.component.opening.OpeningComponent;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
@@ -37,6 +38,9 @@ import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoMechanismWidthProfile;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 
 @Slf4j
 @Service
@@ -90,6 +94,7 @@ public class ComponentService {
         calculateGasLift(cabinetRequest, boardSet, calculatedComponents);
         calculateOpenings(cabinetRequest, boardSet, calculatedComponents);
         calculateCornerMechanism(cabinetRequest, calculatedComponents);
+        calculateCargoMechanism(cabinetRequest, calculatedComponents);
         calculateDrainerSystem(cabinetRequest, calculatedComponents);
 
         Set<ComponentDto> componentSet = sumDuplicatesAndCastToSet(calculatedComponents);
@@ -170,6 +175,29 @@ public class ComponentService {
                 .category(ComponentCategoryEnum.DRAINER_SYSTEM.name())
                 .model(modelCode)
                 .translationKey(getTranslationKey(ComponentCategoryEnum.DRAINER_SYSTEM.name(), modelCode))
+                .quantity(1)
+                .build());
+    }
+
+    private void calculateCargoMechanism(CabinetRequest cabinetRequest, List<ComponentDto> componentList) {
+        if (cabinetRequest.getCabinetType() != CabinetTypeEnum.CARGO
+                || cabinetRequest.getCargoVariant() != CargoVariantEnum.MECHANISM) {
+            return;
+        }
+
+        int drawerQuantity = cabinetRequest.getDrawerRequest() != null
+                && cabinetRequest.getDrawerRequest().getDrawerQuantity() > 0
+                ? cabinetRequest.getDrawerRequest().getDrawerQuantity()
+                : 3;
+        CargoBrandEnum brand = cabinetRequest.getCargoBrand() != null
+                ? cabinetRequest.getCargoBrand()
+                : CargoBrandEnum.defaultBrand();
+        String modelCode = CargoMechanismWidthProfile.pickForWidth(cabinetRequest.getWidth())
+                .toModelCode(brand, drawerQuantity);
+        componentList.add(StandardComponentDto.builder()
+                .category(ComponentCategoryEnum.CARGO_MECHANISM.name())
+                .model(modelCode)
+                .translationKey(getTranslationKey(ComponentCategoryEnum.CARGO_MECHANISM.name(), modelCode))
                 .quantity(1)
                 .build());
     }

@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerBifoldFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerBlindPanelFrontCalcStrategy;
+import pl.lucki.furniture_api.domain.board.front.strategy.CargoDrawersFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.FridgeTwoDoorsStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.NoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.OneInternalFrontCalcStrategy;
@@ -29,6 +30,7 @@ import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
  *   <li>{@link #SINK_ONE_DOOR} - Sink cabinet: apron + single door (apron enabled)</li>
  *   <li>{@link #SINK_TWO_DOORS} - Sink cabinet: apron + two doors (apron enabled)</li>
  *   <li>{@link #SINK_DRAWER} - Sink cabinet: apron + drawer front (apron enabled)</li>
+ *   <li>{@link #CARGO_DRAWERS} - Cargo cabinet: one full-height front + internal drawers</li>
  *   <li>{@link #CORNER_BIFOLD} - L-shaped corner cabinet: bifold (harmonijka) door on one arm</li>
  *   <li>{@link #CORNER_BLIND} - Blind corner cabinet: active front + blind panel</li>
  *   <li>{@link #FRIDGE_TWO_DOORS} - Built-in fridge: upper (fridge) + lower (freezer) fronts</li>
@@ -62,6 +64,11 @@ public enum FrontTypeEnum {
      * Cabinet with drawer fronts instead of hinged doors. Requires a DrawerRequest with drawer configuration.
      */
     DRAWER(DrawerFrontAndBoardsStrategyChooser::new),
+
+    /**
+     * Cargo cabinet with one full-height outer front and internal drawers calculated by the drawer pipeline.
+     */
+    CARGO_DRAWERS(CargoDrawersFrontCalcStrategy::new),
 
     /**
      * Sink cabinet with apron + single door. The apron (false front) sits above the door. Use when

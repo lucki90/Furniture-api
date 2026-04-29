@@ -16,8 +16,10 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeFreestandingTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
@@ -145,6 +147,11 @@ public class ProjectCabinetRequest {
     // ============ Szuflady ============
 
     private DrawerRequest drawerRequest;
+
+    // ============ Cargo ============
+
+    private CargoVariantEnum cargoVariant;
+    private CargoBrandEnum cargoBrand;
 
     // ============ Segmenty (dla TALL_CABINET) ============
 

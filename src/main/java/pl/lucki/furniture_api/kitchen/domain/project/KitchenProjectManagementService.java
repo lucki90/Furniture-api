@@ -25,6 +25,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailRespo
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallDetailResponse;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
@@ -574,6 +576,7 @@ public class KitchenProjectManagementService {
                     ProjectCabinetRequest.class);
             applyCommonConfiguration(builder, config, defaultFillerWidthMm);
             applyDrawerConfiguration(builder, config);
+            applyCargoConfiguration(builder, config);
             applyCornerConfiguration(builder, config);
             applySegmentsConfiguration(builder, config);
             applySinkConfiguration(builder, config);
@@ -621,6 +624,23 @@ public class KitchenProjectManagementService {
         builder.drawerModel(config.getDrawerRequest().getDrawerModel() != null
                 ? config.getDrawerRequest().getDrawerModel().name()
                 : null);
+    }
+
+    private void applyCargoConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        CargoVariantEnum cargoVariant = config.getCargoVariant();
+        if (cargoVariant != null) {
+            builder.cargoVariant(cargoVariant.name());
+        }
+        if (config.getCargoBrand() != null) {
+            builder.cargoBrand(config.getCargoBrand().name());
+        } else if (cargoVariant == CargoVariantEnum.MECHANISM) {
+            builder.cargoBrand(CargoBrandEnum.defaultBrand().name());
+        }
+        if (cargoVariant == CargoVariantEnum.MECHANISM && config.getDrawerRequest() == null) {
+            builder.drawerQuantity(3);
+        }
     }
 
     private void applyCornerConfiguration(

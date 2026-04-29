@@ -2,8 +2,6 @@ package pl.lucki.furniture_api.domain.board.front.strategy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
-
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +17,6 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
-import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 
@@ -68,10 +65,6 @@ class DrawerXFrontsStrategyTest {
                 .boardCalculator(boardCalculator)
                 .componentCatalogService(componentCatalogService)
                 .build();
-        when(boardCalculator.singleFrontWidth(cabinetRequest, 2)).thenReturn(500);
-        when(priceCatalogFacade.getPrice(org.mockito.ArgumentMatchers.<BoardPriceKey>any()))
-                .thenReturn(java.util.Optional.empty());
-
         // act
         BoardServiceException exception = assertThrows(BoardServiceException.class,
                 () -> strategy.calcFronts(context));

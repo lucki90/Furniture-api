@@ -128,6 +128,25 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
     }
 
     /**
+     * Calculates internal drawer boards and slide components for a precomputed list of drawer front heights. Used by
+     * special front strategies such as BASE_CARGO, where the visible outer front is not identical to the internal
+     * drawer front boards.
+     */
+    public void calcInternalDrawersForFrontHeights(BoardCalculationContext context, List<Integer> frontHeights) {
+        Objects.requireNonNull(context, "context cannot be null");
+        Objects.requireNonNull(frontHeights, "frontHeights cannot be null");
+
+        int drawerSlideLength = drawerSlideLength(context.boardCalculator().internalDepth(context.cabinetRequest()));
+        for (Integer frontHeight : frontHeights) {
+            if (frontHeight == null) {
+                continue;
+            }
+            doCalcBoardsForFrontHeight(context, frontHeight);
+            addComponent(context, drawerSlideLength);
+        }
+    }
+
+    /**
      * Adds a drawer component to the component list.
      *
      * @param context           the board calculation context

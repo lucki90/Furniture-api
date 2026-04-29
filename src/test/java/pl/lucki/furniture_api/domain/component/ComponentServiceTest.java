@@ -40,6 +40,8 @@ import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 
 @ExtendWith(MockitoExtension.class)
 class ComponentServiceTest {
@@ -990,6 +992,33 @@ class ComponentServiceTest {
                     .isInstanceOf(DrainerSystemComponent.class)
                     .extracting(ComponentDto::getModel)
                     .isEqualTo("DRAINER_SYSTEM_800");
+        }
+    }
+
+    @Nested
+    class CargoCalculation {
+
+        @Test
+        void shouldAddCargoMechanismComponentForMechanismVariant() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.CARGO)
+                    .cargoVariant(CargoVariantEnum.MECHANISM)
+                    .cargoBrand(CargoBrandEnum.GTV)
+                    .width(350)
+                    .drawerRequest(pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest.builder()
+                            .drawerQuantity(2)
+                            .build())
+                    .frontType(FrontTypeEnum.OPEN)
+                    .openingType(OpeningModelEnum.NONE)
+                    .build();
+
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, Set.of(), new ArrayList<>(), priceCatalogFacade);
+
+            assertThat(result)
+                    .singleElement()
+                    .extracting(ComponentDto::getCategory, ComponentDto::getModel)
+                    .containsExactly(ComponentCategoryEnum.CARGO_MECHANISM.name(), "GTV_300_2");
         }
     }
 }

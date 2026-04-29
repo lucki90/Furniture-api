@@ -4,7 +4,6 @@ package pl.lucki.furniture_api.api.cabinet.dto.request;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,7 +21,6 @@ import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 @JsonTypeName(value = "drawerRequest")
 public class DrawerRequest {
 
-    @NotNull(message = "ex.drawer.model.required")
     private DrawerModelEnum drawerModel;
 
     @Min(value = CabinetConstraints.DRAWER_QUANTITY_MIN, message = "ex.drawer.quantity.min")

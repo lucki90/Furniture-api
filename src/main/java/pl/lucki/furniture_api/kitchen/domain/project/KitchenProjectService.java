@@ -171,6 +171,8 @@ public class KitchenProjectService {
                 .varnishedFront(pcr.isVarnishedFront())
                 .materialRequest(pcr.getMaterialRequest())
                 .drawerRequest(pcr.getDrawerRequest())
+                .cargoVariant(pcr.getCargoVariant())
+                .cargoBrand(pcr.getCargoBrand())
                 .segments(pcr.getSegments())
                 .cornerRequest(pcr.getCornerRequest())
                 .bottomWreathOnFloor(pcr.isBottomWreathOnFloor())

@@ -116,6 +116,14 @@ public interface CabinetTypeCalcFormulaInterface {
         return true;
     }
 
+    /**
+     * Whether this cabinet type includes any top wreath/top strips. Standard: true. BASE_CARGO: false - top closure is
+     * handled by dedicated cargo strips.
+     */
+    default boolean includeTopWreath() {
+        return true;
+    }
+
     // ==================== CORNER CABINET FLAGS ====================
 
     /**

@@ -32,6 +32,7 @@ import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.board.structure.BackPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
+import pl.lucki.furniture_api.domain.board.structure.CargoStripCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CornerPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.HoodScreenCalculator;
 import pl.lucki.furniture_api.domain.board.structure.OvenApronCalculator;
@@ -49,6 +50,7 @@ import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 
 @ExtendWith(MockitoExtension.class)
 class BoardServiceTest {
@@ -89,6 +91,7 @@ class BoardServiceTest {
                 new BackPanelCalculator(),
                 new CornerPanelCalculator(),
                 new HoodScreenCalculator(),
+                new CargoStripCalculator(),
                 new OvenTrayCalculator(drawerCalcFactory),
                 new OvenApronCalculator()
         );
@@ -247,6 +250,47 @@ class BoardServiceTest {
         BoardDto updatedBoard = boards.iterator().next();
         assertNotNull(updatedBoard.getTotalPrice());
         assertEquals(new BigDecimal("20.00"), updatedBoard.getTotalPrice());
+    }
+
+    @Test
+    void shouldCalculateCargoBoardsWithoutTopWreathAndWithTwoCargoStrips() {
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.CARGO)
+                .cargoVariant(CargoVariantEnum.MECHANISM)
+                .height(720)
+                .width(300)
+                .depth(560)
+                .shelfQuantity(0)
+                .needBacks(true)
+                .frontType(ONE_DOOR)
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("RED")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontVeneerColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result)
+                .filteredOn(board -> "CARGO_STRIP".equals(board.getBoardName()))
+                .hasSize(2);
+        assertThat(result)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .hasSize(1);
+        assertThat(result)
+                .filteredOn(board -> "TOP_WREATH_NAME".equals(board.getBoardName()))
+                .isEmpty();
     }
 
     @Test

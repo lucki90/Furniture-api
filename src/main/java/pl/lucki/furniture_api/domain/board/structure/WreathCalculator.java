@@ -36,13 +36,19 @@ public class WreathCalculator implements StructurePartCalculator {
         if (calculator.isCornerLShaped()) {
             addCornerLShapedWreaths(context, calculator);
         } else if (cabinetRequest.isCoveredWithCounterTop()) {
-            addBottomWreath(context, calculator);
-            addTopWreathStrips(context, calculator);
+            if (calculator.includeBottomWreath()) {
+                addBottomWreath(context, calculator);
+            }
+            if (calculator.includeTopWreath()) {
+                addTopWreathStrips(context, calculator);
+            }
         } else {
             if (calculator.includeBottomWreath()) {
                 addBottomWreath(context, calculator);
             }
-            addTopWreath(context, calculator);
+            if (calculator.includeTopWreath()) {
+                addTopWreath(context, calculator);
+            }
         }
     }
 

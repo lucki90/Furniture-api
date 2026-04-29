@@ -23,6 +23,7 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
  *   <li>{@link BackPanelCalculator} - for HDF back panel(s)</li>
  *   <li>{@link CornerPanelCalculator} - for corner structural panel (L-shaped corner cabinets only)</li>
  *   <li>{@link HoodScreenCalculator} - for internal hood screen panel (UPPER_HOOD only)</li>
+ *   <li>{@link CargoStripCalculator} - for dedicated cargo top strips (BASE_CARGO only)</li>
  *   <li>{@link OvenTrayCalculator} - for BASE_OVEN low drawer tray boards</li>
  *   <li>{@link OvenApronCalculator} - for BASE_OVEN optional apron panel</li>
  * </ul>
@@ -39,6 +40,7 @@ public class CabinetStructureCalculator {
     private final BackPanelCalculator backPanelCalculator;
     private final CornerPanelCalculator cornerPanelCalculator;
     private final HoodScreenCalculator hoodScreenCalculator;
+    private final CargoStripCalculator cargoStripCalculator;
     private final OvenTrayCalculator ovenTrayCalculator;
     private final OvenApronCalculator ovenApronCalculator;
 
@@ -58,6 +60,7 @@ public class CabinetStructureCalculator {
 
         sideCalculator.calculate(context);
         wreathCalculator.calculate(context);
+        cargoStripCalculator.calculate(context);
 
         // Use SegmentCalculator for segmented cabinets, ShelfCalculator for standard cabinets
         if (SegmentCalculator.hasSegments(cabinetRequest)) {

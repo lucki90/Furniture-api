@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseCooktopKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseCargoKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherFreestandingKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseFridgeFreestandingKitchenCabinetPreparer;
@@ -23,6 +24,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOneDoorKitche
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOpenShelfKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperTwoDoorsKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseCooktopKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseCargoKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherFreestandingKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseFridgeFreestandingKitchenCabinetValidator;
@@ -49,6 +51,7 @@ public enum KitchenCabinetTypeEnum {
     BASE_ONE_DOOR(new BaseOneDoorKitchenCabinetPreparer(), new BaseOneDoorKitchenCabinetValidator()),
     BASE_TWO_DOOR(new BaseTwoDoorsKitchenCabinetPreparer(), new BaseTwoDoorsKitchenCabinetValidator()),
     BASE_WITH_DRAWERS(new BaseWithDrawersKitchenCabinetPreparer(), new BaseWithDrawersKitchenCabinetValidator()),
+    BASE_CARGO(new BaseCargoKitchenCabinetPreparer(), new BaseCargoKitchenCabinetValidator()),
     BASE_SINK(new BaseSinkKitchenCabinetPreparer(), new BaseSinkKitchenCabinetValidator()),
     BASE_COOKTOP(new BaseCooktopKitchenCabinetPreparer(), new BaseCooktopKitchenCabinetValidator()),
     BASE_DISHWASHER(new BaseDishwasherKitchenCabinetPreparer(), new BaseDishwasherKitchenCabinetValidator()),
@@ -174,6 +177,7 @@ public enum KitchenCabinetTypeEnum {
             case BASE_ONE_DOOR -> "Szafka dolna 1-drzwiowa";
             case BASE_TWO_DOOR -> "Szafka dolna 2-drzwiowa";
             case BASE_WITH_DRAWERS -> "Szafka dolna z szufladami";
+            case BASE_CARGO -> "Szafka cargo";
             case BASE_SINK -> "Szafka pod zlew";
             case BASE_COOKTOP -> "Szafka pod płytę grzewczą";
             case BASE_DISHWASHER -> "Zmywarka w zabudowie";

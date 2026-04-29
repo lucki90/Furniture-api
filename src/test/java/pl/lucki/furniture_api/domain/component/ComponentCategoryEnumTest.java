@@ -22,7 +22,7 @@ class ComponentCategoryEnumTest {
             ComponentCategoryEnum[] values = ComponentCategoryEnum.values();
 
             // then
-            assertThat(values).hasSize(17);
+            assertThat(values).hasSize(18);
         }
 
         @Test
@@ -39,6 +39,7 @@ class ComponentCategoryEnumTest {
                     ComponentCategoryEnum.OPENING,
                     ComponentCategoryEnum.LIFT,
                     ComponentCategoryEnum.CORNER_MECHANISM,
+                    ComponentCategoryEnum.CARGO_MECHANISM,
                     ComponentCategoryEnum.DRAINER_SYSTEM,
                     ComponentCategoryEnum.COUNTERTOP_JOIN_BOLT,
                     ComponentCategoryEnum.COUNTERTOP_STRIP,
@@ -62,13 +63,14 @@ class ComponentCategoryEnumTest {
             assertThat(ComponentCategoryEnum.OPENING.ordinal()).isEqualTo(7);
             assertThat(ComponentCategoryEnum.LIFT.ordinal()).isEqualTo(8);
             assertThat(ComponentCategoryEnum.CORNER_MECHANISM.ordinal()).isEqualTo(9);
-            assertThat(ComponentCategoryEnum.DRAINER_SYSTEM.ordinal()).isEqualTo(10);
-            assertThat(ComponentCategoryEnum.COUNTERTOP_JOIN_BOLT.ordinal()).isEqualTo(11);
-            assertThat(ComponentCategoryEnum.COUNTERTOP_STRIP.ordinal()).isEqualTo(12);
-            assertThat(ComponentCategoryEnum.COUNTERTOP_EDGE.ordinal()).isEqualTo(13);
-            assertThat(ComponentCategoryEnum.PLINTH_CLIP.ordinal()).isEqualTo(14);
-            assertThat(ComponentCategoryEnum.PLINTH_CONNECTOR.ordinal()).isEqualTo(15);
-            assertThat(ComponentCategoryEnum.FILLER_CONNECTOR.ordinal()).isEqualTo(16);
+            assertThat(ComponentCategoryEnum.CARGO_MECHANISM.ordinal()).isEqualTo(10);
+            assertThat(ComponentCategoryEnum.DRAINER_SYSTEM.ordinal()).isEqualTo(11);
+            assertThat(ComponentCategoryEnum.COUNTERTOP_JOIN_BOLT.ordinal()).isEqualTo(12);
+            assertThat(ComponentCategoryEnum.COUNTERTOP_STRIP.ordinal()).isEqualTo(13);
+            assertThat(ComponentCategoryEnum.COUNTERTOP_EDGE.ordinal()).isEqualTo(14);
+            assertThat(ComponentCategoryEnum.PLINTH_CLIP.ordinal()).isEqualTo(15);
+            assertThat(ComponentCategoryEnum.PLINTH_CONNECTOR.ordinal()).isEqualTo(16);
+            assertThat(ComponentCategoryEnum.FILLER_CONNECTOR.ordinal()).isEqualTo(17);
         }
     }
 
