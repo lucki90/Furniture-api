@@ -8,6 +8,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherFree
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseDishwasherKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseFridgeFreestandingKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseFridgeKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOpenKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOneDoorKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOvenFreestandingKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOvenKitchenCabinetPreparer;
@@ -29,6 +30,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherFre
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseDishwasherKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseFridgeFreestandingKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseFridgeKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOpenKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOneDoorKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOvenFreestandingKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseOvenKitchenCabinetValidator;
@@ -50,6 +52,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperTwoDoorsKitc
 public enum KitchenCabinetTypeEnum {
     BASE_ONE_DOOR(new BaseOneDoorKitchenCabinetPreparer(), new BaseOneDoorKitchenCabinetValidator()),
     BASE_TWO_DOOR(new BaseTwoDoorsKitchenCabinetPreparer(), new BaseTwoDoorsKitchenCabinetValidator()),
+    BASE_OPEN(new BaseOpenKitchenCabinetPreparer(), new BaseOpenKitchenCabinetValidator()),
     BASE_WITH_DRAWERS(new BaseWithDrawersKitchenCabinetPreparer(), new BaseWithDrawersKitchenCabinetValidator()),
     BASE_CARGO(new BaseCargoKitchenCabinetPreparer(), new BaseCargoKitchenCabinetValidator()),
     BASE_SINK(new BaseSinkKitchenCabinetPreparer(), new BaseSinkKitchenCabinetValidator()),
@@ -176,6 +179,7 @@ public enum KitchenCabinetTypeEnum {
         return switch (this) {
             case BASE_ONE_DOOR -> "Szafka dolna 1-drzwiowa";
             case BASE_TWO_DOOR -> "Szafka dolna 2-drzwiowa";
+            case BASE_OPEN -> "Szafka dolna otwarta";
             case BASE_WITH_DRAWERS -> "Szafka dolna z szufladami";
             case BASE_CARGO -> "Szafka cargo";
             case BASE_SINK -> "Szafka pod zlew";

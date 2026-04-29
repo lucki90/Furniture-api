@@ -48,6 +48,7 @@ class KitchenCabinetTypeEnumTest {
         void shouldReturnFalseForRegularBaseCabinets() {
             assertThat(KitchenCabinetTypeEnum.BASE_ONE_DOOR.isFreestandingAppliance()).isFalse();
             assertThat(KitchenCabinetTypeEnum.BASE_TWO_DOOR.isFreestandingAppliance()).isFalse();
+            assertThat(KitchenCabinetTypeEnum.BASE_OPEN.isFreestandingAppliance()).isFalse();
             assertThat(KitchenCabinetTypeEnum.BASE_CARGO.isFreestandingAppliance()).isFalse();
             assertThat(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS.isFreestandingAppliance()).isFalse();
             assertThat(KitchenCabinetTypeEnum.BASE_SINK.isFreestandingAppliance()).isFalse();
@@ -96,6 +97,7 @@ class KitchenCabinetTypeEnumTest {
         void shouldReturnFalseForRegularBaseCabinets() {
             assertThat(KitchenCabinetTypeEnum.BASE_ONE_DOOR.interruptsCountertop()).isFalse();
             assertThat(KitchenCabinetTypeEnum.BASE_TWO_DOOR.interruptsCountertop()).isFalse();
+            assertThat(KitchenCabinetTypeEnum.BASE_OPEN.interruptsCountertop()).isFalse();
             assertThat(KitchenCabinetTypeEnum.BASE_CARGO.interruptsCountertop()).isFalse();
             assertThat(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS.interruptsCountertop()).isFalse();
             assertThat(KitchenCabinetTypeEnum.BASE_SINK.interruptsCountertop()).isFalse();

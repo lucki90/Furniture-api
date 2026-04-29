@@ -27,7 +27,7 @@ class UpperOpenShelfKitchenCabinetValidatorTest {
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
                 .height(720)   // valid: 300-900
-                .width(600)    // valid: 200-900
+                .width(600)    // valid: 150-900
                 .depth(300)    // valid: 250-400
                 .shelfQuantity(2) // valid: 1-6 (minimum 1 for open shelf)
                 .varnishedFront(false)
@@ -89,16 +89,26 @@ class UpperOpenShelfKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("Width validation (200-900mm)")
+    @DisplayName("Width validation (150-900mm)")
     class WidthTests {
 
         @Test
-        @DisplayName("Should pass for width 200mm (min)")
+        @DisplayName("Should pass for width 150mm (min)")
         void shouldPassForMinWidth() {
             CabinetRequest req = createValidRequest();
-            req.setWidth(200);
+            req.setWidth(150);
             ArrayList<String> errors = emptyErrors();
             assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail for width below 150")
+        void shouldFailForWidthBelowMin() {
+            CabinetRequest req = createValidRequest();
+            req.setWidth(149);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(req, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test

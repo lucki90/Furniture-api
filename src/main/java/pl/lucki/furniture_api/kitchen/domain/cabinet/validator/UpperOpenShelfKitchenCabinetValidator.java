@@ -22,7 +22,7 @@ public class UpperOpenShelfKitchenCabinetValidator extends AbstractKitchenCabine
 
     @Override
     protected int getWidthMin() {
-        return CabinetConstraints.UPPER_WIDTH_MIN;
+        return 150;
     }
 
     @Override

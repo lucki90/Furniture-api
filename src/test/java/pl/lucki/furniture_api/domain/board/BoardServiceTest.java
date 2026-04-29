@@ -294,6 +294,44 @@ class BoardServiceTest {
     }
 
     @Test
+    void shouldCalculateBaseOpenWithoutFrontBoards() {
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.STANDARD)
+                .height(720)
+                .width(450)
+                .depth(560)
+                .shelfQuantity(2)
+                .needBacks(true)
+                .frontType(pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.OPEN)
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("RED")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .isEmpty();
+        assertThat(result)
+                .filteredOn(board -> "SHELF_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(2));
+        assertThat(result).hasSize(4);
+    }
+
+    @Test
     void testMergeToSet_shouldSumDuplicates() {
         // Arrange
         List<BoardDto> boardList = new ArrayList<>();
