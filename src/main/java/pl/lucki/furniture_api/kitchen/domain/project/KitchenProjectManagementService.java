@@ -577,6 +577,7 @@ public class KitchenProjectManagementService {
             applyCommonConfiguration(builder, config, defaultFillerWidthMm);
             applyDrawerConfiguration(builder, config);
             applyCargoConfiguration(builder, config);
+            applyPantryPassageConfiguration(builder, config);
             applyCornerConfiguration(builder, config);
             applySegmentsConfiguration(builder, config);
             applySinkConfiguration(builder, config);
@@ -640,6 +641,14 @@ public class KitchenProjectManagementService {
         }
         if (cargoVariant == CargoVariantEnum.MECHANISM && config.getDrawerRequest() == null) {
             builder.drawerQuantity(3);
+        }
+    }
+
+    private void applyPantryPassageConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getPantryPassageFrontType() != null) {
+            builder.pantryPassageFrontType(config.getPantryPassageFrontType().name());
         }
     }
 

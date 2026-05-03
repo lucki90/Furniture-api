@@ -15,6 +15,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
@@ -152,6 +153,7 @@ public class ProjectCabinetRequest {
 
     private CargoVariantEnum cargoVariant;
     private CargoBrandEnum cargoBrand;
+    private FrontTypeEnum pantryPassageFrontType;
 
     // ============ Segmenty (dla TALL_CABINET) ============
 

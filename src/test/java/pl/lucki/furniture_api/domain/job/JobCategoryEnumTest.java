@@ -21,7 +21,7 @@ class JobCategoryEnumTest {
             JobCategoryEnum[] values = JobCategoryEnum.values();
 
             // then
-            assertThat(values).hasSize(9);
+            assertThat(values).hasSize(10);
         }
 
         @Test

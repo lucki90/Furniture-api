@@ -133,7 +133,9 @@ public class CabinetPositionCalculator {
                     // Overlap X (dotykanie się krawędziami = brak nakładania)
                     return xStart < tallXEnd && xEnd > tallXStart;
                 })
-                .mapToInt(c -> plinthHeightMm + c.getHeight())
+                .mapToInt(c -> c.getKitchenCabinetType() == KitchenCabinetTypeEnum.PANTRY_PASSAGE
+                        ? c.getHeight()
+                        : plinthHeightMm + c.getHeight())
                 .max();
     }
 

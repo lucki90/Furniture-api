@@ -41,9 +41,7 @@ public abstract class AbstractKitchenCabinetPreparer implements KitchenCabinetPr
         req.setDrawerRequest(buildDrawerRequest(req));
         req.setNeedBacks(needBacks());
         req.setStandingOnFeet(standingOnFeet());
-        req.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
-        req.getMaterialRequest().setBoxBoardThickness(18);
-        req.getMaterialRequest().setFrontBoardThickness(18);
+        applyMaterialDefaults(req);
         additionalPreparations(req);
         return req;
     }
@@ -120,6 +118,18 @@ public abstract class AbstractKitchenCabinetPreparer implements KitchenCabinetPr
                 .drawerModel(null)
                 .drawerBaseHdf(false)
                 .build();
+    }
+
+    /**
+     * Applies default material assumptions for the cabinet before cabinet-specific post-processing.
+     *
+     * <p>Default behaviour is intentionally conservative and matches the historical contract of kitchen preparers:
+     * corpus = CHIPBOARD 18mm, front board = 18mm unless a subtype explicitly overrides this method.</p>
+     */
+    protected void applyMaterialDefaults(CabinetRequest req) {
+        req.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
+        req.getMaterialRequest().setBoxBoardThickness(18);
+        req.getMaterialRequest().setFrontBoardThickness(18);
     }
 
     /**

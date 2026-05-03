@@ -16,8 +16,12 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.job.assembly.AssemblyDto;
+import pl.lucki.furniture_api.domain.job.assembly.AssemblyTypeEnum;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingSettings;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
@@ -77,6 +81,7 @@ public class JobService {
             jobList.addAll(generateCuttingJobs(boardSet, componentSet, cuttingSettings));
             jobList.addAll(generateGrooveMillingJobs(cabinetRequest));
             jobList.addAll(generateHingeMillingJobs(componentSet));
+            jobList.addAll(generateAssemblyJobs(cabinetRequest));
             jobList.addAll(generateVeneerJobs(boardSet));
 
             Set<JobDto> jobSet = sumDuplicatesAndCastToSet(jobList);
@@ -147,6 +152,27 @@ public class JobService {
             log.debug("Added groove milling for HDF|summary={}|sideHeightMm={}|grooveLengthMeters={}",
                     summarizeRequest(cabinetRequest), sideHeightMm, grooveLengthMeters);
         }
+        return jobs;
+    }
+
+    List<JobDto> generateAssemblyJobs(CabinetRequest cabinetRequest) {
+        List<JobDto> jobs = new ArrayList<>();
+        if (cabinetRequest.getCabinetType() != CabinetTypeEnum.PANTRY_PASSAGE) {
+            return jobs;
+        }
+        if (cabinetRequest.getAttachedPlinthHeightMm() == null || cabinetRequest.getAttachedPlinthHeightMm() <= 0) {
+            return jobs;
+        }
+
+        String jobCode = JobCategoryEnum.ASSEMBLY.name();
+        String variantCode = AssemblyTypeEnum.ATTACHED_PLINTH_TO_DOOR.name();
+        int doorLeafCount = cabinetRequest.getFrontType() == FrontTypeEnum.ONE_DOOR ? 1 : 2;
+        jobs.add(AssemblyDto.builder()
+                .category(jobCode)
+                .type(variantCode)
+                .translationKey(getJobTranslationKey(jobCode, variantCode))
+                .quantity(doorLeafCount)
+                .build());
         return jobs;
     }
 

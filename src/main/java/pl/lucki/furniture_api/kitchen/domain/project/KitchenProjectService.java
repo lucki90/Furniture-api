@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobService;
@@ -44,6 +45,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
@@ -81,6 +83,7 @@ public class KitchenProjectService {
     private final IslandClearanceValidator islandClearanceValidator;
     private static final int DEFAULT_FILLER_WIDTH_MM = 50;
     private static final int DEFAULT_PLINTH_HEIGHT_MM = 100;
+    private static final int DEFAULT_PLINTH_SETBACK_MM = 40;
     private static final int DEFAULT_UPPER_FILLER_HEIGHT_MM = 0;
 
     public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
@@ -94,9 +97,16 @@ public class KitchenProjectService {
         UserDimensionSettings dimSettings = userSettingsService.getDimensionSettings();
         UserSettingsResponse settings = userSettingsService.getSettings();
         int defaultFillerWidthMm = defaultFillerWidthMm(settings);
+        int attachedPlinthHeightMm = defaultPlinthHeightMm(settings);
+        int attachedPlinthSetbackMm = defaultPlinthSetbackMm(settings);
         List<CabinetSummary> cabinetSummaries = new ArrayList<>();
         for (ProjectCabinetRequest cabinetRequest : request.getCabinets()) {
-            cabinetSummaries.add(calculateSingleCabinet(cabinetRequest, dimSettings, defaultFillerWidthMm));
+            cabinetSummaries.add(calculateSingleCabinet(
+                    cabinetRequest,
+                    dimSettings,
+                    defaultFillerWidthMm,
+                    attachedPlinthHeightMm,
+                    attachedPlinthSetbackMm));
         }
 
         WallCalculationSummary wallSummary = calculateWallSummary(
@@ -119,7 +129,9 @@ public class KitchenProjectService {
         return calculateSingleCabinet(
                 cabinetRequest,
                 userSettingsService.getDimensionSettings(),
-                defaultFillerWidthMm(settings));
+                defaultFillerWidthMm(settings),
+                defaultPlinthHeightMm(settings),
+                defaultPlinthSetbackMm(settings));
     }
 
     /**
@@ -129,12 +141,18 @@ public class KitchenProjectService {
     private CabinetSummary calculateSingleCabinet(
             ProjectCabinetRequest cabinetRequest,
             UserDimensionSettings dimensionSettings,
-            int defaultFillerWidthMm) {
+            int defaultFillerWidthMm,
+            int attachedPlinthHeightMm,
+            int attachedPlinthSetbackMm) {
         log.debug("Calculating cabinet '{}' of type {}",
                 cabinetRequest.getCabinetId(),
                 cabinetRequest.getKitchenCabinetType());
 
-        CabinetRequest request = mapToCabinetRequest(cabinetRequest, dimensionSettings);
+        CabinetRequest request = mapToCabinetRequest(
+                cabinetRequest,
+                dimensionSettings,
+                attachedPlinthHeightMm,
+                attachedPlinthSetbackMm);
         CabinetResponse response = kitchenService.calculate(request);
 
         return CabinetSummary.builder()
@@ -160,10 +178,15 @@ public class KitchenProjectService {
                 .build();
     }
 
-    private CabinetRequest mapToCabinetRequest(ProjectCabinetRequest pcr, UserDimensionSettings dimensionSettings) {
+    private CabinetRequest mapToCabinetRequest(
+            ProjectCabinetRequest pcr,
+            UserDimensionSettings dimensionSettings,
+            int attachedPlinthHeightMm,
+            int attachedPlinthSetbackMm) {
         return CabinetRequest.builder()
                 .kitchenCabinetType(pcr.getKitchenCabinetType())
                 .openingType(pcr.getOpeningType())
+                .frontType(resolveProjectFrontType(pcr))
                 .height(pcr.getHeight())
                 .width(pcr.getWidth())
                 .depth(pcr.getDepth())
@@ -194,8 +217,24 @@ public class KitchenProjectService {
                 .liftUp(pcr.isLiftUp())
                 .isFrontExtended(pcr.isFrontExtended())
                 .cascadeSegments(pcr.getCascadeSegments())
+                .attachedPlinthHeightMm(resolveAttachedPlinthHeightMm(
+                        pcr.getKitchenCabinetType(),
+                        attachedPlinthHeightMm))
+                .attachedPlinthSetbackMm(resolveAttachedPlinthSetbackMm(
+                        pcr.getKitchenCabinetType(),
+                        attachedPlinthHeightMm,
+                        attachedPlinthSetbackMm))
                 .dimensionSettings(dimensionSettings)
                 .build();
+    }
+
+    private FrontTypeEnum resolveProjectFrontType(ProjectCabinetRequest request) {
+        if (request.getKitchenCabinetType() != KitchenCabinetTypeEnum.PANTRY_PASSAGE) {
+            return null;
+        }
+        return request.getPantryPassageFrontType() != null
+                ? request.getPantryPassageFrontType()
+                : FrontTypeEnum.TWO_DOORS;
     }
 
     private KitchenProjectResponse buildProjectResponse(KitchenWallRequest wall, WallCalculationSummary wallSummary) {
@@ -329,9 +368,16 @@ public class KitchenProjectService {
         UserDimensionSettings dimSettings = userSettingsService.getDimensionSettings();
         UserSettingsResponse settings = userSettingsService.getSettings();
         int defaultFillerWidthMm = defaultFillerWidthMm(settings);
+        int attachedPlinthHeightMm = resolveWallAttachedPlinthHeightMm(wallRequest.getPlinth(), settings);
+        int attachedPlinthSetbackMm = resolveWallAttachedPlinthSetbackMm(wallRequest.getPlinth(), settings);
         List<CabinetSummary> cabinetSummaries = new ArrayList<>();
         for (ProjectCabinetRequest cabinetRequest : cabinets) {
-            CabinetSummary summary = calculateSingleCabinet(cabinetRequest, dimSettings, defaultFillerWidthMm);
+            CabinetSummary summary = calculateSingleCabinet(
+                    cabinetRequest,
+                    dimSettings,
+                    defaultFillerWidthMm,
+                    attachedPlinthHeightMm,
+                    attachedPlinthSetbackMm);
             cabinetSummaries.add(projectLevelCuttingAggregation ? sanitizeForProjectAggregation(summary) : summary);
         }
 
@@ -562,10 +608,50 @@ public class KitchenProjectService {
                 : DEFAULT_UPPER_FILLER_HEIGHT_MM;
     }
 
+    private int defaultPlinthSetbackMm(UserSettingsResponse settings) {
+        return settings != null && settings.getDefaultPlinthSetbackMm() != null
+                ? settings.getDefaultPlinthSetbackMm()
+                : DEFAULT_PLINTH_SETBACK_MM;
+    }
+
     private int resolveCountertopPlinthHeightMm(PlinthRequest plinthRequest, int defaultPlinthHeightMm) {
         return plinthRequest != null && plinthRequest.getHeightMm() != null
                 ? plinthRequest.getHeightMm()
                 : defaultPlinthHeightMm;
+    }
+
+    private int resolveWallAttachedPlinthHeightMm(PlinthRequest plinthRequest, UserSettingsResponse settings) {
+        if (plinthRequest != null && !plinthRequest.isEnabled()) {
+            return 0;
+        }
+        if (plinthRequest != null && plinthRequest.getHeightMm() != null) {
+            return plinthRequest.getHeightMm();
+        }
+        return defaultPlinthHeightMm(settings);
+    }
+
+    private int resolveWallAttachedPlinthSetbackMm(PlinthRequest plinthRequest, UserSettingsResponse settings) {
+        if (plinthRequest != null && !plinthRequest.isEnabled()) {
+            return 0;
+        }
+        if (plinthRequest != null) {
+            return plinthRequest.getSetbackMm();
+        }
+        return defaultPlinthSetbackMm(settings);
+    }
+
+    private Integer resolveAttachedPlinthHeightMm(KitchenCabinetTypeEnum cabinetType, int heightMm) {
+        return cabinetType == KitchenCabinetTypeEnum.PANTRY_PASSAGE ? heightMm : null;
+    }
+
+    private Integer resolveAttachedPlinthSetbackMm(
+            KitchenCabinetTypeEnum cabinetType,
+            int attachedPlinthHeightMm,
+            int setbackMm) {
+        if (cabinetType != KitchenCabinetTypeEnum.PANTRY_PASSAGE) {
+            return null;
+        }
+        return attachedPlinthHeightMm > 0 ? setbackMm : 0;
     }
 
     /**

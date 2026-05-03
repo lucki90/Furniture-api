@@ -35,5 +35,6 @@
   <include file="database/changelog/33-island-support.sql"/>
   <include file="database/changelog/34-cabinet-gap-before.sql"/>
   <include file="database/changelog/35-base-cargo.sql"/>
+  <include file="database/changelog/36-pantry-passage.sql"/>
 
 </databaseChangeLog>

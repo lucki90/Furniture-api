@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
@@ -18,11 +19,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
@@ -539,6 +542,43 @@ class KitchenProjectServiceTest {
         service.calculateProject(request);
 
         org.mockito.Mockito.verify(userSettingsService, times(1)).getSettings();
+    }
+
+    @Test
+    void shouldMapWallPlinthSettingsIntoPantryPassageCabinetRequest() {
+        ProjectCabinetRequest pantryPassage = ProjectCabinetRequest.builder()
+                .cabinetId("passage-1")
+                .kitchenCabinetType(KitchenCabinetTypeEnum.PANTRY_PASSAGE)
+                .pantryPassageFrontType(FrontTypeEnum.ONE_DOOR)
+                .positionX(0)
+                .positionY(0)
+                .width(900)
+                .height(2200)
+                .depth(120)
+                .build();
+
+        MultiWallCalculateRequest multiWallRequest = MultiWallCalculateRequest.builder()
+                .walls(List.of(ProjectWallRequest.builder()
+                        .wallType(WallTypeEnum.MAIN)
+                        .widthMm(3000)
+                        .heightMm(2600)
+                        .plinth(pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest.builder()
+                                .enabled(true)
+                                .heightMm(120)
+                                .setbackMm(55)
+                                .build())
+                        .cabinets(List.of(pantryPassage))
+                        .build()))
+                .build();
+
+        service.calculateMultiWall(multiWallRequest);
+
+        ArgumentCaptor<pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest> captor =
+                ArgumentCaptor.forClass(pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest.class);
+        verify(kitchenService).calculate(captor.capture());
+        assertThat(captor.getValue().getAttachedPlinthHeightMm()).isEqualTo(120);
+        assertThat(captor.getValue().getAttachedPlinthSetbackMm()).isEqualTo(55);
+        assertThat(captor.getValue().getFrontType()).isEqualTo(FrontTypeEnum.ONE_DOOR);
     }
 
     private CabinetResponse createCabinetResponse(String boardName) {

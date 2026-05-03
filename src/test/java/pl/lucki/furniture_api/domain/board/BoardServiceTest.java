@@ -37,6 +37,7 @@ import pl.lucki.furniture_api.domain.board.structure.CornerPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.HoodScreenCalculator;
 import pl.lucki.furniture_api.domain.board.structure.OvenApronCalculator;
 import pl.lucki.furniture_api.domain.board.structure.OvenTrayCalculator;
+import pl.lucki.furniture_api.domain.board.structure.PantryPassagePlinthCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
@@ -92,6 +93,7 @@ class BoardServiceTest {
                 new CornerPanelCalculator(),
                 new HoodScreenCalculator(),
                 new CargoStripCalculator(),
+                new PantryPassagePlinthCalculator(),
                 new OvenTrayCalculator(drawerCalcFactory),
                 new OvenApronCalculator()
         );
@@ -329,6 +331,116 @@ class BoardServiceTest {
                 .singleElement()
                 .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(2));
         assertThat(result).hasSize(4);
+    }
+
+    @Test
+    void shouldCalculatePantryPassageWithAttachedPlinthBoardsAndTwoDoorFronts() {
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.PANTRY_PASSAGE)
+                .height(2200)
+                .width(900)
+                .depth(120)
+                .shelfQuantity(0)
+                .needBacks(false)
+                .frontType(pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.TWO_DOORS)
+                .varnishedFront(false)
+                .attachedPlinthHeightMm(100)
+                .attachedPlinthSetbackMm(40)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontVeneerColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result)
+                .filteredOn(board -> "SIDE_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(2));
+        assertThat(result)
+                .filteredOn(board -> "TOP_WREATH_NAME".equals(board.getBoardName()))
+                .isEmpty();
+        assertThat(result)
+                .filteredOn(board -> "WREATH_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(1));
+        assertThat(result)
+                .filteredOn(board -> "HDF_NAME".equals(board.getBoardName()))
+                .isEmpty();
+        assertThat(result)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(2));
+        assertThat(result)
+                .filteredOn(board -> "PASSAGE_PLINTH_FACE".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> {
+                    assertThat(board.getQuantity()).isEqualTo(2);
+                    assertThat(board.getSideX()).isEqualTo(40);
+                });
+        assertThat(result)
+                .filteredOn(board -> "PASSAGE_PLINTH_RECESSED".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> {
+                    assertThat(board.getQuantity()).isEqualTo(2);
+                    assertThat(board.getSideX()).isEqualTo(100);
+                });
+    }
+
+    @Test
+    void shouldCalculatePantryPassageWithSingleDoorFrontAndSinglePlinthSet() {
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.PANTRY_PASSAGE)
+                .height(2200)
+                .width(550)
+                .depth(120)
+                .shelfQuantity(0)
+                .needBacks(false)
+                .frontType(pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.ONE_DOOR)
+                .varnishedFront(false)
+                .attachedPlinthHeightMm(100)
+                .attachedPlinthSetbackMm(40)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontVeneerColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(1));
+        assertThat(result)
+                .filteredOn(board -> "PASSAGE_PLINTH_FACE".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(1));
+        assertThat(result)
+                .filteredOn(board -> "PASSAGE_PLINTH_RECESSED".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(1));
     }
 
     @Test

@@ -14,6 +14,7 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.DrainerCabinetCalc
 import pl.lucki.furniture_api.domain.board.calculationFormula.FridgeCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.InternalCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.PantryPassageCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkBottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.SinkCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTypeCalcFormula;
@@ -80,6 +81,11 @@ public enum CabinetTypeEnum {
      * configurations: ONE_DOOR (single door) or TWO_DOORS (fridge + freezer).
      */
     FRIDGE(FridgeCabinetCalcFormula::new),
+    /**
+     * Pantry passage: frame-only furniture-board doorway (2 sides + top wreath, no bottom/back), fixed 120mm depth
+     * and attached plinth boards calculated separately from the standard corpus.
+     */
+    PANTRY_PASSAGE(PantryPassageCabinetCalcFormula::new),
     /**
      * Dish drainer wall cabinet (UPPER_DRAINER): standard corpus (2 sides, 1 top wreath, HDF back) but NO bottom wreath
      * — the bottom is open for water to drip through to the sink. Fixed widths: 400, 500, 600, 800, 900mm (matching

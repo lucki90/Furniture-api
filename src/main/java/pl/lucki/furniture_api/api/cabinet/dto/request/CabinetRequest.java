@@ -102,6 +102,18 @@ public class CabinetRequest {
     private boolean isBackInGroove; // to automatycznie furmularz to tez zaznacza na true
 
     /**
+     * Height of the plinth attached to pantry-passage door leaves. Derived from the active wall/project plinth
+     * configuration; 0 means no attached plinth.
+     */
+    private Integer attachedPlinthHeightMm;
+
+    /**
+     * Setback of the plinth attached to pantry-passage door leaves. Derived from the active wall/project plinth
+     * configuration; 0 means no attached plinth.
+     */
+    private Integer attachedPlinthSetbackMm;
+
+    /**
      * Lista segmentów dla szafek wielosegmentowych (np. słupek TALL_CABINET). Jeśli null lub pusta - szafka jest
      * jednosegmentowa (kompatybilność wsteczna). Suma wysokości segmentów musi być równa wysokości netto szafki.
      */

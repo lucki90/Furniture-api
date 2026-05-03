@@ -27,6 +27,8 @@ import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
 import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
+import pl.lucki.furniture_api.domain.job.assembly.AssemblyDto;
+import pl.lucki.furniture_api.domain.job.assembly.AssemblyTypeEnum;
 import pl.lucki.furniture_api.domain.job.milling.MillingDto;
 import pl.lucki.furniture_api.domain.job.milling.MillingTypeEnum;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
@@ -274,6 +276,44 @@ class JobServiceTest {
             assertThat(jobs).singleElement()
                     .extracting(JobDto::getCategory, JobDto::getType, JobDto::getQuantity)
                     .containsExactly(JobCategoryEnum.MILLING.name(), MillingTypeEnum.HINGE_MILLING.name(), 5.0);
+        }
+
+        @Test
+        void shouldGenerateAttachedPlinthAssemblyForPantryPassage() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.PANTRY_PASSAGE)
+                    .frontType(FrontTypeEnum.TWO_DOORS)
+                    .attachedPlinthHeightMm(100)
+                    .attachedPlinthSetbackMm(40)
+                    .build();
+
+            List<JobDto> jobs = jobService.generateAssemblyJobs(request);
+
+            assertThat(jobs)
+                    .singleElement()
+                    .isInstanceOf(AssemblyDto.class)
+                    .extracting(JobDto::getCategory, JobDto::getType, JobDto::getQuantity)
+                    .containsExactly(
+                            JobCategoryEnum.ASSEMBLY.name(),
+                            AssemblyTypeEnum.ATTACHED_PLINTH_TO_DOOR.name(),
+                            2.0);
+        }
+
+        @Test
+        void shouldGenerateSingleAssemblyWhenPantryPassageHasOneDoor() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.PANTRY_PASSAGE)
+                    .frontType(FrontTypeEnum.ONE_DOOR)
+                    .attachedPlinthHeightMm(100)
+                    .attachedPlinthSetbackMm(40)
+                    .build();
+
+            List<JobDto> jobs = jobService.generateAssemblyJobs(request);
+
+            assertThat(jobs)
+                    .singleElement()
+                    .extracting(JobDto::getQuantity)
+                    .isEqualTo(1.0);
         }
 
         @Test

@@ -27,7 +27,9 @@ public enum BoardNameEnum {
     BLIND_PANEL,          // Front ślepy — nieruchomy panel wypełniający boczną część szafki ślepej (Type B)
     BIFOLD_INNER_FRONT,   // Skrzydło wewnętrzne harmonijki (bifold) — łączone z zewnętrznym zawiasem 170°
     OVEN_APRON,           // Blenda piekarnika — dekoracyjna listwa nad otworem piekarnika (opcjonalna)
-    OVEN_TRAY_FRONT;      // Front szuflady niskiej pod piekarnikiem (materiał frontowy)
+    OVEN_TRAY_FRONT,      // Front szuflady niskiej pod piekarnikiem (materiał frontowy)
+    PASSAGE_PLINTH_FACE,  // Przednia część zintegrowanego cokołu drzwi przejściowych
+    PASSAGE_PLINTH_RECESSED; // Cofnięta część zintegrowanego cokołu drzwi przejściowych
     // Dno i tył szuflady niskiej (BASE_DRAWER_NAME, BACK_DRAWER_NAME) — standardowe nazwy systemu szuflad
 
     /**
@@ -52,7 +54,8 @@ public enum BoardNameEnum {
         return switch (this) {
             // Visible fronts and decorative aprons
             case FRONT_NAME, FRONT_DRAWER_NAME, SINK_APRON, BIFOLD_INNER_FRONT,
-                 OVEN_APRON, OVEN_TRAY_FRONT, HOOD_SCREEN, BLIND_PANEL, CARGO_STRIP -> true;
+                 OVEN_APRON, OVEN_TRAY_FRONT, HOOD_SCREEN, BLIND_PANEL, CARGO_STRIP,
+                 PASSAGE_PLINTH_FACE, PASSAGE_PLINTH_RECESSED -> true;
             // Visible structural panels
             case SIDE_NAME, WREATH_NAME, TOP_WREATH_NAME, SHELF_NAME -> true;
             // Internal / hidden — may be freely rotated

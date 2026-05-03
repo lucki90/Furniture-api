@@ -17,6 +17,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseTwoDoorsKitche
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseWithDrawersKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.CornerCabinetKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.KitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.PantryPassageKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.TallCabinetKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperCascadeKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperDrainerKitchenCabinetPreparer;
@@ -39,6 +40,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseTwoDoorsKitch
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.BaseWithDrawersKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.CornerCabinetKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.KitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.PantryPassageKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.TallCabinetKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperCascadeKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperDrainerKitchenCabinetValidator;
@@ -67,6 +69,7 @@ public enum KitchenCabinetTypeEnum {
     BASE_FRIDGE_FREESTANDING(new BaseFridgeFreestandingKitchenCabinetPreparer(),
             new BaseFridgeFreestandingKitchenCabinetValidator()),
     TALL_CABINET(new TallCabinetKitchenCabinetPreparer(), new TallCabinetKitchenCabinetValidator()),
+    PANTRY_PASSAGE(new PantryPassageKitchenCabinetPreparer(), new PantryPassageKitchenCabinetValidator()),
     CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator()),
     UPPER_ONE_DOOR(new UpperOneDoorKitchenCabinetPreparer(), new UpperOneDoorKitchenCabinetValidator()),
     UPPER_TWO_DOOR(new UpperTwoDoorsKitchenCabinetPreparer(), new UpperTwoDoorsKitchenCabinetValidator()),
@@ -115,7 +118,7 @@ public enum KitchenCabinetTypeEnum {
      * <p>Spójne z frontendem: {@code isFullHeightAnchor()} w kitchen-state.model.ts.</p>
      */
     public boolean isFullHeightAnchor() {
-        return this == TALL_CABINET || this == BASE_FRIDGE;
+        return this == TALL_CABINET || this == BASE_FRIDGE || this == PANTRY_PASSAGE;
     }
 
     /**
@@ -123,7 +126,7 @@ public enum KitchenCabinetTypeEnum {
      * własną podstawę — nie wymagają listwy cokołowej.
      */
     public boolean requiresPlinth() {
-        if (this == BASE_OVEN_FREESTANDING || this == BASE_FRIDGE_FREESTANDING) {
+        if (this == BASE_OVEN_FREESTANDING || this == BASE_FRIDGE_FREESTANDING || this == PANTRY_PASSAGE) {
             return false; // wolnostojące AGD mają własną podstawę
         }
         return isBaseCabinet() || isTallCabinet();
@@ -134,7 +137,10 @@ public enum KitchenCabinetTypeEnum {
      * Szafka na lodówkę (BASE_FRIDGE) to słupek — nie ma blatu roboczego.
      */
     public boolean requiresCountertop() {
-        if (this == BASE_OVEN_FREESTANDING || this == BASE_FRIDGE_FREESTANDING || this == BASE_FRIDGE) {
+        if (this == BASE_OVEN_FREESTANDING
+                || this == BASE_FRIDGE_FREESTANDING
+                || this == BASE_FRIDGE
+                || this == PANTRY_PASSAGE) {
             return false; // wolnostojące AGD i lodówka w zabudowie (słupek) bez blatu
         }
         return isBaseCabinet();
@@ -169,6 +175,7 @@ public enum KitchenCabinetTypeEnum {
     public boolean interruptsCountertop() {
         return this == TALL_CABINET
                 || this == BASE_FRIDGE
+                || this == PANTRY_PASSAGE
                 || this == BASE_FRIDGE_FREESTANDING;
     }
 
@@ -191,6 +198,7 @@ public enum KitchenCabinetTypeEnum {
             case BASE_FRIDGE -> "Lodówka w zabudowie";
             case BASE_FRIDGE_FREESTANDING -> "Lodówka wolnostojąca";
             case TALL_CABINET -> "Szafka słupkowa";
+            case PANTRY_PASSAGE -> "Przejście do spiżarni";
             case CORNER_CABINET -> "Szafka narożna";
             case UPPER_ONE_DOOR -> "Szafka wisząca 1-drzwiowa";
             case UPPER_TWO_DOOR -> "Szafka wisząca 2-drzwiowa";
