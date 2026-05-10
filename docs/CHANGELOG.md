@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.16.2 — 2026-05-10
+
+### Faza 16 / R — Redesign ekranu Ustawienia + UX fixes
+
+#### Redesign settings (panel-card visual language)
+- Usunięto `MatExpansionModule` i `MatIconModule` z `SettingsComponent`, `BoardPricesSectionComponent`,
+  `CompanyInfoSectionComponent`; zastąpiono natywnymi panel-card (jak Koszty/Konfigurator)
+- Nowy 2-kolumnowy układ: sticky sidebar nav (11 linków, 4 grupy) + 10 sekcji merytorycznych
+- `<mat-icon>` zastąpione emoji; stylizacja przez lokalne CSS bez zależności od Material
+
+#### UX fixes (nagłówek, scroll, pasek)
+- `settings.component.css`: `:host { height: calc(100vh - 46px); overflow: hidden }` tworzy viewport-relative
+  kontener — `settings-body` scrolluje wewnętrznie, `settings-header` siedzi poza scroll containerem i nie znika
+- Sidebar nav opisany „📋 Spis treści"
+- `scrollTo()` w `SettingsComponent` używa `getBoundingClientRect` + `bodyEl.scrollTo()` dla precyzyjnego
+  trafienia nagłówka sekcji (zamiast `scrollIntoView`, który przy body-scroll trafiał za topnav)
+- `styles.css`: pasek przewijania (`-webkit-scrollbar-thumb`) zmieniony na `var(--primary-color)`;
+  dodana obsługa Firefox (`scrollbar-color: var(--primary-color) var(--bg-hover)`)
+
+#### Testy
+- Naprawiono 4 pre-existing błędy w `KitchenCostsSectionComponent` spec (selektory CSS po redesignie Koszty)
+
+**Wynik: 2800 testów Java PASS | 283 Angular SUCCESS | Build Angular SUCCESS**
+
+---
+
 ## v0.15.3 - 2026-04-27
 
 ### Follow-up po Fazie 15 - spojno?? cokolu i obudow
