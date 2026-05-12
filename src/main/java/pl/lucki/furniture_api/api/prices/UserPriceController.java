@@ -9,6 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -65,6 +66,20 @@ public class UserPriceController {
         log.info("Update board price requested|id={}|price={}|colorName={}|colorHex={}", id, request.getPricePerM2(),
                 request.getColorName(), request.getColorHex());
         return ResponseEntity.ok(boardPriceService.update(id, request));
+    }
+
+    @DeleteMapping("/boards/{id}")
+    public ResponseEntity<Void> deleteBoardPrice(@PathVariable Long id) {
+        log.info("Delete board price requested|id={}", id);
+        boardPriceService.deactivate(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/boards/deactivate", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Integer>> deactivateBoardPricesBulk(@RequestBody List<Long> ids) {
+        log.info("Bulk deactivate board prices requested|count={}", ids.size());
+        int deactivated = boardPriceService.deactivateBulk(ids);
+        return ResponseEntity.ok(Map.of("deactivated", deactivated));
     }
 
     @GetMapping("/boards/template")

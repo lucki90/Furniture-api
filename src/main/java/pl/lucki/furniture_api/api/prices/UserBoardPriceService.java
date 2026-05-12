@@ -16,7 +16,7 @@ import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
-import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
+import pl.lucki.furniture_api.infrastructure.exception.ForbiddenException;
 import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.MaterialEntity;
@@ -135,8 +135,13 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Updates price and optional color metadata of a user-owned board variant. Only the current user's own variants can
-     * be updated (not system variants).
+     * Updates price and optional color metadata of a board variant.
+     * <p>
+     * For OWN variants — updates the variant directly (ownership validated).
+     * For GLOBAL (system) variants — applies a clone-on-write override: creates or updates
+     * an OWN variant for the current user with the same board signature, then reactivates it
+     * so the user sees their personal price instead of the system one.
+     * </p>
      */
     @Transactional
     public BoardPriceResponse update(Long variantId, UpdateBoardPriceRequest request) {
@@ -144,6 +149,10 @@ public class UserBoardPriceService {
                 .orElseThrow(() -> new BaseNotFoundException(
                         "ex.board.variant.not.found",
                         "Board variant not found: " + variantId));
+
+        if (isGlobalVariant(entity)) {
+            return createOrUpdateUserOverride(entity, request);
+        }
 
         validateOwnership(entity, variantId);
 
@@ -160,6 +169,64 @@ public class UserBoardPriceService {
 
         log.info("Updated user board price|id={}|newPrice={}", variantId, request.getPricePerM2());
         return toResponse(saved, Map.of(updatedPrice.getId(), PriceEntryDto.fromEntity(updatedPrice)));
+    }
+
+    /**
+     * Deactivates (soft-deletes) a board variant in the context of the current user.
+     * <p>
+     * For OWN variants — sets active=false directly.
+     * For GLOBAL (system) variants — creates a shadow OWN record with active=false so the
+     * system board is hidden from this user's list without affecting other users.
+     * </p>
+     */
+    @Transactional
+    public void deactivate(Long variantId) {
+        BoardVariantEntity entity = boardVariantRepository.findById(variantId)
+                .orElseThrow(() -> new BaseNotFoundException(
+                        "ex.board.variant.not.found",
+                        "Board variant not found: " + variantId));
+
+        if (isGlobalVariant(entity)) {
+            createGlobalShadow(entity);
+            return;
+        }
+
+        validateOwnership(entity, variantId);
+        entity.setActive(false);
+        boardVariantRepository.save(entity);
+        log.info("Deactivated user board variant|id={}", variantId);
+    }
+
+    /**
+     * Deactivates (soft-deletes) multiple board variants in one transaction, in the context
+     * of the current user.
+     * <p>
+     * OWN variants are set to active=false. GLOBAL variants get shadow records created so
+     * they are hidden from this user's list. Unknown IDs are silently skipped.
+     * </p>
+     *
+     * @return number of variants actually deactivated (OWN soft-deleted + GLOBAL shadowed)
+     */
+    @Transactional
+    public int deactivateBulk(List<Long> variantIds) {
+        if (variantIds == null || variantIds.isEmpty()) {
+            return 0;
+        }
+        Long currentUserId = currentUserProvider.getCurrentUserId();
+        List<BoardVariantEntity> entities = boardVariantRepository.findAllById(variantIds);
+        int count = 0;
+        for (BoardVariantEntity entity : entities) {
+            if (isGlobalVariant(entity)) {
+                createGlobalShadow(entity);
+                count++;
+            } else if (entity.getCreatedBy() != null && currentUserId.equals(entity.getCreatedBy().getId())) {
+                entity.setActive(false);
+                boardVariantRepository.save(entity);
+                count++;
+            }
+        }
+        log.info("Bulk deactivated board variants|requested={}|deactivated={}", variantIds.size(), count);
+        return count;
     }
 
     /**
@@ -268,6 +335,105 @@ public class UserBoardPriceService {
 
     // ── private helpers ──────────────────────────────────────────────────────
 
+    /**
+     * Returns true if the board variant belongs to the system (global) user, not an individual user.
+     */
+    private boolean isGlobalVariant(BoardVariantEntity entity) {
+        return entity.getCreatedBy() == null || SYSTEM_USER_ID.equals(entity.getCreatedBy().getId());
+    }
+
+    /**
+     * Clone-on-write: creates or updates the current user's personal override of a GLOBAL board variant.
+     * If an OWN record already exists (even inactive), its price entry is updated and it is reactivated.
+     * Otherwise a new OWN board variant is created, copying the board signature from the global source.
+     */
+    private BoardPriceResponse createOrUpdateUserOverride(BoardVariantEntity globalVariant,
+            UpdateBoardPriceRequest request) {
+        Long currentUserId = currentUserProvider.getCurrentUserId();
+        String matCode = globalVariant.getMaterial().getCode();
+
+        Optional<BoardVariantEntity> existingOwn = boardVariantRepository.findOwnByMaterialCodeAndParams(
+                matCode, globalVariant.getThicknessMm(), globalVariant.getColorCode(),
+                globalVariant.isVarnished(), currentUserId);
+
+        if (existingOwn.isPresent()) {
+            BoardVariantEntity own = existingOwn.get();
+            PriceEntryEntity updatedPrice = priceCatalogService.updatePrice(
+                    own.getPriceEntryId(), request.getPricePerM2());
+            if (request.getColorName() != null) {
+                own.setColorName(request.getColorName());
+            }
+            if (request.getColorHex() != null) {
+                own.setColorHex(request.getColorHex());
+            }
+            own.setActive(true); // reactivate in case it was previously a shadow
+            BoardVariantEntity saved = boardVariantRepository.save(own);
+            log.info("Updated user override for global board|globalId={}|ownId={}", globalVariant.getId(), saved.getId());
+            return toResponse(saved, Map.of(updatedPrice.getId(), PriceEntryDto.fromEntity(updatedPrice)));
+        }
+
+        // Create a brand-new OWN variant cloned from the global board
+        AppUserEntity currentUser = loadCurrentUser();
+        PriceEntryEntity savedPrice = priceCatalogService.save(
+                buildPriceEntry(matCode, globalVariant.getThicknessMm(),
+                        globalVariant.getColorCode(), request.getPricePerM2()));
+        BoardVariantEntity own = BoardVariantEntity.builder()
+                .material(globalVariant.getMaterial())
+                .thicknessMm(globalVariant.getThicknessMm())
+                .colorCode(globalVariant.getColorCode())
+                .colorName(request.getColorName() != null ? request.getColorName() : globalVariant.getColorName())
+                .colorHex(request.getColorHex() != null ? request.getColorHex() : globalVariant.getColorHex())
+                .varnished(globalVariant.isVarnished())
+                .priceEntryId(savedPrice.getId())
+                .active(true)
+                .createdBy(currentUser)
+                .build();
+        BoardVariantEntity saved = boardVariantRepository.save(own);
+        log.info("Created user override for global board|globalId={}|newId={}", globalVariant.getId(), saved.getId());
+        return toResponse(saved, Map.of(savedPrice.getId(), PriceEntryDto.fromEntity(savedPrice)));
+    }
+
+    /**
+     * Creates a shadow record (OWN variant with active=false) to hide a GLOBAL board from the current user.
+     * If an OWN record already exists, it is deactivated in-place (preserving its own price entry).
+     * A new shadow always gets its own price entry to avoid mutating the global price entry.
+     */
+    private void createGlobalShadow(BoardVariantEntity globalVariant) {
+        Long currentUserId = currentUserProvider.getCurrentUserId();
+        String matCode = globalVariant.getMaterial().getCode();
+
+        Optional<BoardVariantEntity> existingOwn = boardVariantRepository.findOwnByMaterialCodeAndParams(
+                matCode, globalVariant.getThicknessMm(), globalVariant.getColorCode(),
+                globalVariant.isVarnished(), currentUserId);
+
+        if (existingOwn.isPresent()) {
+            BoardVariantEntity own = existingOwn.get();
+            own.setActive(false);
+            boardVariantRepository.save(own);
+            log.info("Shadowed global board via existing OWN|globalId={}|ownId={}", globalVariant.getId(), own.getId());
+            return;
+        }
+
+        // Create a new shadow record with a dedicated (dummy) price entry
+        AppUserEntity currentUser = loadCurrentUser();
+        PriceEntryEntity dummyPrice = priceCatalogService.save(
+                buildPriceEntry(matCode, globalVariant.getThicknessMm(),
+                        globalVariant.getColorCode(), BigDecimal.ZERO));
+        BoardVariantEntity shadow = BoardVariantEntity.builder()
+                .material(globalVariant.getMaterial())
+                .thicknessMm(globalVariant.getThicknessMm())
+                .colorCode(globalVariant.getColorCode())
+                .colorName(globalVariant.getColorName())
+                .colorHex(globalVariant.getColorHex())
+                .varnished(globalVariant.isVarnished())
+                .priceEntryId(dummyPrice.getId())
+                .active(false)
+                .createdBy(currentUser)
+                .build();
+        boardVariantRepository.save(shadow);
+        log.info("Created shadow for global board|globalId={}", globalVariant.getId());
+    }
+
     private void upsertBoardVariant(BoardCsvRow row, MaterialEntity material,
             String translationKey, ImportStats stats) {
         Optional<BoardVariantEntity> existing = boardVariantRepository
@@ -326,7 +492,7 @@ public class UserBoardPriceService {
     private void validateOwnership(BoardVariantEntity entity, Long variantId) {
         if (entity.getCreatedBy() == null || !currentUserProvider.getCurrentUserId()
                 .equals(entity.getCreatedBy().getId())) {
-            throw new AuthenticationException(
+            throw new ForbiddenException(
                     "ex.auth.board.variant.access.denied",
                     "Board variant " + variantId + " does not belong to the current user");
         }

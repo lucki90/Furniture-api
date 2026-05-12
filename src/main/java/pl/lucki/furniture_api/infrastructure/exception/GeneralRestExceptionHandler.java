@@ -267,6 +267,12 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         return buildErrorResponse(ex, HttpStatus.UNAUTHORIZED, "AUTHENTICATION_ERROR", ex.getCode(), request);
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    @SuppressWarnings("unused")
+    public ResponseEntity<Object> handleForbiddenException(ForbiddenException ex, WebRequest request) {
+        return buildErrorResponse(ex, HttpStatus.FORBIDDEN, "FORBIDDEN", ex.getCode(), request);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {

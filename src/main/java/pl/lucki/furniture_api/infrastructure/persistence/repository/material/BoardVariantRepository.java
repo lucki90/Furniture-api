@@ -41,16 +41,50 @@ public interface BoardVariantRepository extends JpaRepository<BoardVariantEntity
     List<BoardVariantEntity> findByMaterialId(Long materialId);
 
     /**
-     * Finds all board variants visible to a user (system variants + user's own variants).
+     * Finds all board variants visible to a user: own active variants + system variants
+     * that are NOT shadowed by any user-owned record (active or inactive).
+     * <p>
+     * Shadow pattern: when a user edits or hides a GLOBAL board, a corresponding OWN record
+     * is created. The NOT EXISTS subquery ensures the GLOBAL is excluded in that case.
+     * </p>
      */
     @Query("""
             SELECT bv FROM BoardVariantEntity bv
             JOIN bv.material m
             WHERE bv.active = true
-              AND (bv.createdBy.id = :userId OR bv.createdBy.id = :systemUserId)
+              AND (
+                bv.createdBy.id = :userId
+                OR (
+                  bv.createdBy.id = :systemUserId
+                  AND NOT EXISTS (
+                    SELECT 1 FROM BoardVariantEntity shadow
+                    WHERE shadow.createdBy.id = :userId
+                      AND shadow.material.id = bv.material.id
+                      AND shadow.thicknessMm = bv.thicknessMm
+                      AND shadow.colorCode = bv.colorCode
+                      AND shadow.varnished = bv.varnished
+                  )
+                )
+              )
             ORDER BY m.code, bv.thicknessMm, bv.colorCode
             """)
     List<BoardVariantEntity> findAllForUser(Long userId, Long systemUserId);
+
+    /**
+     * Finds an existing user-owned board variant by board signature, regardless of active flag.
+     * Used to detect shadow records and avoid unique-constraint violations when creating overrides.
+     */
+    @Query("""
+            SELECT bv FROM BoardVariantEntity bv
+            JOIN bv.material m
+            WHERE m.code = :materialCode
+              AND bv.thicknessMm = :thicknessMm
+              AND bv.colorCode = :colorCode
+              AND bv.varnished = :isVarnished
+              AND bv.createdBy.id = :createdById
+            """)
+    Optional<BoardVariantEntity> findOwnByMaterialCodeAndParams(
+            String materialCode, int thicknessMm, String colorCode, boolean isVarnished, Long createdById);
 
     /**
      * Finds all system board variants.

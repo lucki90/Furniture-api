@@ -1,5 +1,124 @@
 # Changelog
 
+## v0.16.6 — 2026-05-10
+
+### Cennik — odświeżanie tabeli, stylizacja inputów, "Ustaw cenę", filtrowanie
+
+#### Frontend — `board-prices-section.component.ts/html/css`
+- **Fix: tabela nie odświeżała się po edycji** — `submitEditBoard()` i `submitBulkForSelected()` zmieniły lokalny map-update na `loadBoardPrices()` po sukcesie; konieczne dla płyt GLOBAL (backend tworzy nowy OWN record z innym id, co sprawiało że local map nic nie znajdował)
+- **Fix: stylizacja inputów w trybie edycji** — zamieniono inline `style="width:80px; font-size:12px;"` na dedykowane klasy CSS: `board-edit-input`, `board-edit-input--hex`, `board-edit-input--name`, `board-edit-input--price`, `board-color-picker`; wszystkie inputy mają teraz `form-control` + klasy rozmiaru
+- **Feature: "Ustaw cenę"** — dla płyt z `pricePerM2 === null` kolumna Cena/m² pokazuje klikalny link "Ustaw cenę →" zamiast "—"; kliknięcie otwiera standardowy tryb edycji wiersza; klasa `.btn-set-price` (link style)
+- **Feature: filtrowanie tabeli płyt** — nowy pasek filtrów nad tabelą:
+  - pole tekstowe "Kolor" (`colorFilter`) — przeszukuje `colorCode` i `colorName` (case-insensitive)
+  - select "Materiał" (`materialFilter`) — opcje dynamiczne z `distinctMaterials`
+  - select "Gr." (`thicknessFilter`) — opcje dynamiczne z `distinctThicknesses`
+  - select "Lak." (`varnishedFilter`) — Tak / Nie / wszystkie
+  - przycisk "✕ Wyczyść filtry" i licznik wyników `filteredBoardPrices.length / boardPrices.length`
+  - paginacja działa na przefiltrowanej liście; `onFilterChange()` resetuje do strony 1
+  - osobny komunikat "Brak wyników dla wybranych filtrów" gdy boardPrices > 0 ale filteredBoardPrices = 0
+
+#### Frontend — `settings.component.ts/html` (Komponenty i Prace)
+- **Feature: filtrowanie modelu dla Komponentów** — dodano `componentModelFilter`; getter `componentModels` zwraca unikalne `modelCode` dla aktywnej kategorii (lub wszystkich); `onComponentCategoryChange()` resetuje `componentModelFilter` przy zmianie kategorii; toolbar rozszerzony o select "Model"
+- **Feature: filtrowanie wariantu dla Prac** — dodano `jobVariantFilter`; getter `jobVariants` zwraca unikalne `variantCode` dla aktywnej kategorii (lub wszystkich); `onJobCategoryChange()` resetuje `jobVariantFilter` przy zmianie kategorii; toolbar rozszerzony o select "Wariant"
+- `emptyText` zaktualizowany by uwzględniał oba filtry per tabela
+
+#### Testy frontend
+- `board-prices-section.component.spec.ts` — +19 testów (4 `submitEditBoard`, 15 `filtering`) + przebudowane `submitBulkForSelected` by weryfikowały reload zamiast local map
+
+**Wynik: 2884 testów Java PASS (bez zmian) | 354 Angular SUCCESS (+71) | Build Angular SUCCESS**
+
+---
+
+## v0.16.5 — 2026-05-10
+
+### Bugfixy: 405 DELETE + 401→logout przy edycji cennika
+
+#### Backend
+- `ForbiddenException.java` — nowa klasa wyjątku (extends `BaseIdException`) dla odmowy dostępu do konkretnego zasobu (HTTP 403 Forbidden); semantycznie odróżniona od `AuthenticationException` (401 = brak sesji)
+- `GeneralRestExceptionHandler` — dodany handler `@ExceptionHandler(ForbiddenException.class)` → `HTTP 403 FORBIDDEN`
+- `UserBoardPriceService.validateOwnership()` — zmieniono `throw new AuthenticationException(...)` na `throw new ForbiddenException(...)` — brak własności do płyty to `403`, nie `401` (401 = nieautentykowany, 403 = autentykowany ale brak uprawnień do zasobu)
+- `UserPriceController` — zmieniono `@DeleteMapping("/boards/bulk")` z `@RequestBody` na `@PostMapping("/boards/deactivate")` — DELETE z body jest problematyczne w różnych HTTP stackach (proxy mogą strip body); POST jest bardziej konwencjonalne dla bulk operations
+- Testy: `UserBoardPriceServiceTest` — zaktualizowane 2 testy (oczekują `ForbiddenException` zamiast `AuthenticationException`); `GeneralRestExceptionHandlerTest` — dodany `ForbiddenHandling.shouldReturn403WithForbiddenTitle()`
+
+#### Frontend
+- `board-price.service.ts` — `deactivateBulk()`: zmieniono z `http.delete(url/bulk, { body: ids })` na `http.post(url/deactivate, ids)` — odpowiada nowym endpointowi backendu
+- `auth.interceptor.ts` — poprawka: na 403 interceptor teraz **tylko pokazuje toast** bez nawigacji do `/`; wcześniej 403 zawsze przekierowywał na stronę główną (np. po nieudanej edycji cudzej płyty); 401 nadal → logout + `/login`
+- `board-price.service.spec.ts` — nowy plik; 3 testy weryfikujące metody HTTP: `deactivateBulk → POST /deactivate`, `deactivate → DELETE /{id}`, `update → PUT /{id}`
+
+**Wynik: 2884 testów Java PASS (+1) | 333 Angular SUCCESS (+3) | Build Angular SUCCESS**
+
+---
+
+## v0.16.4 — 2026-05-10
+
+### Cennik — checkboxy, edycja płyt systemowych, wybór paginacji
+
+#### Backend — `UserBoardPriceService` (clone-on-write dla GLOBAL boards)
+- `update(id)` na płycie GLOBAL: tworzy/aktualizuje OWN override dla bieżącego użytkownika (clone-on-write); nie wymaga własności
+- `deactivate(id)` na płycie GLOBAL: tworzy shadow record (OWN, `active=false`) ukrywający systemową płytę dla tego użytkownika
+- `deactivateBulk(ids)`: GLOBAL płyty teraz też są obsługiwane (shadow creation); OWN są soft-deletowane jak dotychczas
+- `createOrUpdateUserOverride()`: prywatny helper — szuka istniejącego OWN (ignoring `active`), aktualizuje lub tworzy nowy z odrębnym `PriceEntry`; reactivates shadow gdy istnieje
+- `createGlobalShadow()`: prywatny helper — tworzy OWN z `active=false` i własnym (dummy) `PriceEntry`, żeby nie mutować globalnego price entry
+- `isGlobalVariant()`: prywatny helper — `createdBy==null || SYSTEM_USER_ID.equals(createdBy.id)`
+- `BoardVariantRepository.findAllForUser()`: rozszerzony o `NOT EXISTS` subquery — GLOBAL płyty wykluczone gdy user ma jakikolwiek OWN shadow (active lub inactive)
+- `BoardVariantRepository.findOwnByMaterialCodeAndParams()`: nowa metoda bez filtra `active=true` — używana do wykrywania shadow records
+- Testy: `userId` poprawiony z `1L` → `3L` (unikał kolizji z `SYSTEM_USER_ID=1L`); +5 testów: `UpdateGlobalBoardTests` (3) + `DeactivateGlobalBoardTests` (2); `skipsSystemVariants` → `createsShadorForGlobalVariants`
+
+#### Frontend — `PriceEditTableComponent` (komponenty, prace)
+- Usunięty `@Input() enableBulkSet` i stary bulk set bar
+- Dodany checkbox column: `<input type="checkbox">` w `<th>` (zaznacz wszystkich na stronie) + per `<tr>`
+- `selectedIds = new Set<number>()` — stan zaznaczenia; `selectedCount`, `allCurrentPageSelected`, `toggleAllCurrentPage()`, `toggleSelection(id)`, `clearSelection()`
+- Action bar: widoczny gdy `selectedCount > 0` — pole ceny + „Ustal cenę zaznaczonym" + „Odznacz wszystkie"
+- `submitBulkForSelected()`: emituje `BulkSaveEvent` z `ids=Array.from(selectedIds)`; `complete(true)` czyści zaznaczenie
+- Domyślny `pageSize = 10` (było 25); selector paginacji 10/25/50/100 w stopce
+- `setPageSize(size)`: zmienia `internalPageSize`, resetuje do str. 1, czyści zaznaczenie
+- `ngOnChanges`: sync `internalPageSize ← pageSize` + reset strony + clear selection przy zmianie rows
+
+#### Frontend — `BoardPricesSectionComponent` (płyty)
+- Checkboxy: `selectedBoardIds = new Set<number>()` + `toggleBoardSelection`, `clearBoardSelection`, `toggleAllCurrentPageBoards`, `allCurrentPageBoardsSelected`, `selectedBoardCount`
+- Action bar (gdy `selectedBoardCount > 0`): „Ustal cenę zaznaczonym" + „🗑 Usuń zaznaczone" + „Odznacz wszystkie"
+- `deactivateSelected()`: wywołuje `deactivateBulk(selectedIds)` → reload listy (GLOBAL shadowed, OWN soft-deleted)
+- `submitBulkForSelected()`: `forkJoin(update per id)` → clear selection
+- `deleteBoard(id)`: teraz reloaduje listę (zamiast lokalnego filtra) — bo GLOBAL deactivation zmienia widoczność
+- Edytuj/🗑 dostępne dla WSZYSTKICH płyt (OWN i GLOBAL); tooltip wskazuje "zmiana w Twoim kontekście"
+- Domyślny `boardPageSize = 10`; selector 10/25/50/100 zawsze widoczny (gdy są dane)
+- Usunięty: `bulkSetMode`, `startBulkSet/cancelBulkSet/submitBulkSet()`, `deleteAllOwn()`, `ownBoardCount`
+
+#### Frontend — `settings.component.html`
+- Usunięty `[enableBulkSet]="true"` (nie ma już takiego @Input w `PriceEditTableComponent`)
+
+**Wynik: 2883 testów Java PASS (+5) | 330 Angular SUCCESS (+17) | Build Angular SUCCESS**
+
+---
+
+## v0.16.3 — 2026-05-10
+
+### Cennik — paginacja, bulk set cen, dezaktywacja płyt własnych
+
+#### Backend
+- `UserBoardPriceService.deactivate(Long id)` — soft-delete (set `active=false`) płyty OWN; walidacja własności (`validateOwnership`)
+- `UserBoardPriceService.deactivateBulk(List<Long> ids)` — bulk soft-delete; globalne (GLOBAL) warianty w liście są po cichu pomijane; zwraca liczbę faktycznie dezaktywowanych
+- `UserPriceController`: dwa nowe endpointy:
+  - `DELETE /prices/boards/{id}` → 204 No Content
+  - `DELETE /prices/boards/bulk` (body: `List<Long>`) → `{ deactivated: N }`
+- +7 testów Java: `DeactivateTests` (3) + `DeactivateBulkTests` (4) w `UserBoardPriceServiceTest`
+
+#### Frontend — `PriceEditTableComponent` (komponenty, prace)
+- Paginacja: `pageSize=25` (input), `paginatedRows` getter, `ngOnChanges` resetuje stronę przy zmianie `rows`; stopka z przyciskami stron i info "X–Y z N"
+- Bulk set: `[enableBulkSet]="true"` input → pasek z przyciskiem „💰 Ustal cenę wszystkim (N)"; po kliknięciu — pole cenowe + Zastosuj / Anuluj; `BulkSaveEvent { ids, price, complete }` emitowany przez `(bulkSave)`
+- `settings.component.ts`: `onComponentBulkSave()` + `onJobBulkSave()` — `forkJoin` równoległych `update()`; obie tabele mają `[enableBulkSet]="true"` i `(bulkSave)="..."` w HTML
+
+#### Frontend — `BoardPricesSectionComponent` (płyty)
+- Paginacja: 25 wierszy/stronę; `boardPaginatedPrices`, `goToBoardPage()`; stopka widoczna gdy >25 rekordów
+- Dezaktywacja: przycisk 🗑 per wiersz OWN (wywołuje `DELETE /prices/boards/{id}`); przycisk „🗑 Usuń wszystkie własne (N)" (bulk)
+- Bulk set cen: pasek „💰 Ustal cenę własnym (N)" → pole + Zastosuj/Anuluj — `forkJoin` PUT per OWN board
+- Przycisk Edytuj działał i wcześniej — tylko dla OWN, teraz sąsiaduje z nowym 🗑
+- +30 testów Frontend: `price-edit-table.component.spec.ts` (15) + `board-prices-section.component.spec.ts` (15)
+
+**Wynik: 2878 testów Java PASS | 313 Angular SUCCESS | Build Angular SUCCESS**
+
+---
+
 ## v0.16.2 — 2026-05-10
 
 ### Faza 16 / R — Redesign ekranu Ustawienia + UX fixes

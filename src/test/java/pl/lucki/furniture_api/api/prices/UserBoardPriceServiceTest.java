@@ -31,7 +31,7 @@ import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
-import pl.lucki.furniture_api.infrastructure.exception.AuthenticationException;
+import pl.lucki.furniture_api.infrastructure.exception.ForbiddenException;
 import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.MaterialEntity;
@@ -71,10 +71,10 @@ class UserBoardPriceServiceTest {
 
     @BeforeEach
     void setUp() {
-        org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(1L);
+        org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(3L);
 
         user = new AppUserEntity();
-        user.setId(1L);
+        user.setId(3L);
 
         material = MaterialEntity.builder()
                 .id(10L)
@@ -110,7 +110,7 @@ class UserBoardPriceServiceTest {
         @Test
         @DisplayName("returns responses with price from priceMap")
         void returnsBoardsWithPrice() {
-            when(boardVariantRepository.findAllForUser(1L, 1L)).thenReturn(List.of(variant));
+            when(boardVariantRepository.findAllForUser(3L, 1L)).thenReturn(List.of(variant));
             when(priceCatalogService.findPricesBatch(List.of(100L)))
                     .thenReturn(Map.of(100L, PriceEntryDto.builder().id(100L).price(new BigDecimal("45.00")).build()));
 
@@ -127,7 +127,7 @@ class UserBoardPriceServiceTest {
         @Test
         @DisplayName("null priceEntry → pricePerM2 is null (no NPE)")
         void missingPriceEntryIsNull() {
-            when(boardVariantRepository.findAllForUser(1L, 1L)).thenReturn(List.of(variant));
+            when(boardVariantRepository.findAllForUser(3L, 1L)).thenReturn(List.of(variant));
             when(priceCatalogService.findPricesBatch(any())).thenReturn(Map.of());
 
             List<BoardPriceResponse> result = service.listForUser();
@@ -149,7 +149,7 @@ class UserBoardPriceServiceTest {
                     .createdBy(null)  // system variant with null createdBy
                     .build();
 
-            when(boardVariantRepository.findAllForUser(1L, 1L)).thenReturn(List.of(systemVariant));
+            when(boardVariantRepository.findAllForUser(3L, 1L)).thenReturn(List.of(systemVariant));
             when(priceCatalogService.findPricesBatch(any())).thenReturn(Map.of());
 
             List<BoardPriceResponse> result = service.listForUser();
@@ -166,7 +166,7 @@ class UserBoardPriceServiceTest {
         @DisplayName("creates PriceEntry and BoardVariant, returns response")
         void createsVariant() {
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
 
@@ -213,7 +213,7 @@ class UserBoardPriceServiceTest {
         @DisplayName("PriceEntry name = materialCode + thicknessMm + colorCode")
         void priceEntryNameIsComposed() {
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
 
@@ -298,7 +298,7 @@ class UserBoardPriceServiceTest {
         }
 
         @Test
-        @DisplayName("throws AuthenticationException when variant belongs to another user")
+        @DisplayName("throws ForbiddenException when variant belongs to another user")
         void throwsOnOwnershipViolation() {
             AppUserEntity otherUser = new AppUserEntity();
             otherUser.setId(99L);
@@ -319,9 +319,252 @@ class UserBoardPriceServiceTest {
                     .build();
 
             assertThatThrownBy(() -> service.update(5L, request))
-                    .isInstanceOf(AuthenticationException.class)
+                    .isInstanceOf(ForbiddenException.class)
                     .extracting("code")
                     .isEqualTo("ex.auth.board.variant.access.denied");
+        }
+    }
+
+    @Nested
+    @DisplayName("deactivate()")
+    class DeactivateTests {
+
+        @Test
+        @DisplayName("sets active=false and saves")
+        void setsActiveFalseAndSaves() {
+            when(boardVariantRepository.findById(1L)).thenReturn(Optional.of(variant));
+            when(boardVariantRepository.save(any())).thenReturn(variant);
+
+            service.deactivate(1L);
+
+            assertThat(variant.isActive()).isFalse();
+            verify(boardVariantRepository).save(variant);
+        }
+
+        @Test
+        @DisplayName("throws BaseNotFoundException when variant not found")
+        void throwsWhenNotFound() {
+            when(boardVariantRepository.findById(99L)).thenReturn(Optional.empty());
+
+            BaseNotFoundException ex = assertThrows(BaseNotFoundException.class,
+                    () -> service.deactivate(99L));
+
+            assertEquals("ex.board.variant.not.found", ex.getCode());
+        }
+
+        @Test
+        @DisplayName("throws ForbiddenException for another user's variant")
+        void throwsOnOwnershipViolation() {
+            AppUserEntity other = new AppUserEntity();
+            other.setId(999L);
+            BoardVariantEntity foreignVariant = BoardVariantEntity.builder()
+                    .id(5L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .priceEntryId(100L).active(true).createdBy(other).build();
+
+            when(boardVariantRepository.findById(5L)).thenReturn(Optional.of(foreignVariant));
+
+            assertThatThrownBy(() -> service.deactivate(5L))
+                    .isInstanceOf(ForbiddenException.class)
+                    .extracting("code").isEqualTo("ex.auth.board.variant.access.denied");
+        }
+    }
+
+    @Nested
+    @DisplayName("deactivateBulk()")
+    class DeactivateBulkTests {
+
+        @Test
+        @DisplayName("deactivates own variants and returns count")
+        void deactivatesOwnVariants() {
+            BoardVariantEntity v2 = BoardVariantEntity.builder()
+                    .id(2L).material(material).thicknessMm(18).colorCode("BLACK")
+                    .priceEntryId(101L).active(true).createdBy(user).build();
+
+            when(boardVariantRepository.findAllById(List.of(1L, 2L))).thenReturn(List.of(variant, v2));
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            int count = service.deactivateBulk(List.of(1L, 2L));
+
+            assertThat(count).isEqualTo(2);
+            assertThat(variant.isActive()).isFalse();
+            assertThat(v2.isActive()).isFalse();
+        }
+
+        @Test
+        @DisplayName("creates shadow for GLOBAL variant and deactivates OWN variant in same bulk call")
+        void createsShadorForGlobalVariants() {
+            BoardVariantEntity globalVariant = BoardVariantEntity.builder()
+                    .id(2L).material(material).thicknessMm(18).colorCode("BLACK")
+                    .priceEntryId(101L).active(true).createdBy(null).build(); // null = GLOBAL
+
+            PriceEntryEntity dummyPrice = PriceEntryEntity.builder()
+                    .id(999L).name("shadow").unit("m2").currentPrice(BigDecimal.ZERO).build();
+
+            when(boardVariantRepository.findAllById(List.of(1L, 2L))).thenReturn(List.of(variant, globalVariant));
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "BLACK", false, 3L))
+                    .thenReturn(Optional.empty());
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            when(priceCatalogService.save(any())).thenReturn(dummyPrice);
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            int count = service.deactivateBulk(List.of(1L, 2L));
+
+            assertThat(count).isEqualTo(2); // OWN deactivated + GLOBAL shadowed
+            assertThat(variant.isActive()).isFalse();
+        }
+
+        @Test
+        @DisplayName("returns 0 for empty list without hitting repository")
+        void returnsZeroForEmptyList() {
+            int count = service.deactivateBulk(List.of());
+
+            assertThat(count).isEqualTo(0);
+            verify(boardVariantRepository, never()).findAllById(any());
+        }
+
+        @Test
+        @DisplayName("returns 0 for null list without hitting repository")
+        void returnsZeroForNullList() {
+            int count = service.deactivateBulk(null);
+
+            assertThat(count).isEqualTo(0);
+            verify(boardVariantRepository, never()).findAllById(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("update() — GLOBAL board clone-on-write")
+    class UpdateGlobalBoardTests {
+
+        private BoardVariantEntity globalVariant;
+
+        @BeforeEach
+        void setUpGlobal() {
+            globalVariant = BoardVariantEntity.builder()
+                    .id(99L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały").colorHex("#F5F5F0")
+                    .priceEntryId(200L).active(true).createdBy(null).build(); // GLOBAL: null creator
+        }
+
+        @Test
+        @DisplayName("creates new OWN override when no existing OWN record for the board")
+        void createsNewOwnOverrideForGlobalBoard() {
+            when(boardVariantRepository.findById(99L)).thenReturn(Optional.of(globalVariant));
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+                    .thenReturn(Optional.empty());
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            when(priceCatalogService.save(any())).thenReturn(priceEntry);
+            when(boardVariantRepository.save(any())).thenReturn(variant);
+
+            BoardPriceResponse response = service.update(99L, UpdateBoardPriceRequest.builder()
+                    .pricePerM2(new BigDecimal("99.00")).build());
+
+            verify(priceCatalogService).save(any(PriceEntryEntity.class));
+            verify(boardVariantRepository).save(any(BoardVariantEntity.class));
+            assertThat(response).isNotNull();
+        }
+
+        @Test
+        @DisplayName("new OWN override inherits color metadata from global board")
+        void newOwnOverrideInheritsColorFromGlobal() {
+            when(boardVariantRepository.findById(99L)).thenReturn(Optional.of(globalVariant));
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+                    .thenReturn(Optional.empty());
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            when(priceCatalogService.save(any())).thenReturn(priceEntry);
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            service.update(99L, UpdateBoardPriceRequest.builder()
+                    .pricePerM2(new BigDecimal("99.00")).build());
+
+            ArgumentCaptor<BoardVariantEntity> captor = ArgumentCaptor.forClass(BoardVariantEntity.class);
+            verify(boardVariantRepository).save(captor.capture());
+            BoardVariantEntity saved = captor.getValue();
+            assertThat(saved.getColorName()).isEqualTo("Biały"); // inherited from global
+            assertThat(saved.getColorHex()).isEqualTo("#F5F5F0");
+            assertThat(saved.isActive()).isTrue();
+            assertThat(saved.getCreatedBy()).isEqualTo(user);
+        }
+
+        @Test
+        @DisplayName("reactivates and updates existing OWN/shadow when one already exists")
+        void updatesExistingOwnShadow() {
+            BoardVariantEntity existingShadow = BoardVariantEntity.builder()
+                    .id(5L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały").colorHex("#F5F5F0")
+                    .priceEntryId(300L).active(false).createdBy(user).build();
+
+            PriceEntryEntity updatedEntry = PriceEntryEntity.builder()
+                    .id(300L).name("own").unit("m2").currentPrice(new BigDecimal("77.00")).build();
+
+            when(boardVariantRepository.findById(99L)).thenReturn(Optional.of(globalVariant));
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+                    .thenReturn(Optional.of(existingShadow));
+            when(priceCatalogService.updatePrice(eq(300L), any())).thenReturn(updatedEntry);
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            service.update(99L, UpdateBoardPriceRequest.builder()
+                    .pricePerM2(new BigDecimal("77.00")).build());
+
+            assertThat(existingShadow.isActive()).isTrue(); // reactivated
+            verify(priceCatalogService).updatePrice(300L, new BigDecimal("77.00"));
+            verify(priceCatalogService, never()).save(any(PriceEntryEntity.class)); // no new entry
+        }
+    }
+
+    @Nested
+    @DisplayName("deactivate() — GLOBAL board shadow")
+    class DeactivateGlobalBoardTests {
+
+        private BoardVariantEntity globalVariant;
+
+        @BeforeEach
+        void setUpGlobal() {
+            globalVariant = BoardVariantEntity.builder()
+                    .id(99L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały").colorHex("#F5F5F0")
+                    .priceEntryId(200L).active(true).createdBy(null).build(); // GLOBAL
+        }
+
+        @Test
+        @DisplayName("creates shadow record with active=false when no existing OWN")
+        void createsShadowForGlobalBoard() {
+            PriceEntryEntity dummyPrice = PriceEntryEntity.builder()
+                    .id(999L).name("shadow").unit("m2").currentPrice(BigDecimal.ZERO).build();
+
+            when(boardVariantRepository.findById(99L)).thenReturn(Optional.of(globalVariant));
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+                    .thenReturn(Optional.empty());
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            when(priceCatalogService.save(any())).thenReturn(dummyPrice);
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            service.deactivate(99L);
+
+            ArgumentCaptor<BoardVariantEntity> captor = ArgumentCaptor.forClass(BoardVariantEntity.class);
+            verify(boardVariantRepository).save(captor.capture());
+            BoardVariantEntity shadow = captor.getValue();
+            assertThat(shadow.isActive()).isFalse();
+            assertThat(shadow.getCreatedBy()).isEqualTo(user);
+            assertThat(shadow.getColorCode()).isEqualTo("WHITE");
+        }
+
+        @Test
+        @DisplayName("deactivates existing OWN record in-place when shadow already exists")
+        void deactivatesExistingOwnInPlace() {
+            BoardVariantEntity existingOwn = BoardVariantEntity.builder()
+                    .id(5L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .priceEntryId(300L).active(true).createdBy(user).build();
+
+            when(boardVariantRepository.findById(99L)).thenReturn(Optional.of(globalVariant));
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+                    .thenReturn(Optional.of(existingOwn));
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            service.deactivate(99L);
+
+            assertThat(existingOwn.isActive()).isFalse();
+            verify(priceCatalogService, never()).save(any()); // no new price entry created
         }
     }
 
@@ -357,9 +600,9 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;WHITE;Biały;#F5F5F0;false;45.00\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 1L))
+            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
                     .thenReturn(Optional.empty());
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
 
@@ -378,7 +621,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;WHITE;;#FFFFFF;false;55.00\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 1L))
+            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
                     .thenReturn(Optional.of(variant));
             when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
@@ -466,9 +709,9 @@ class UserBoardPriceServiceTest {
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
             when(materialRepository.findByCode("MDF")).thenReturn(Optional.of(mdf));
-            when(boardVariantRepository.findByMaterialCodeAndParams(any(), anyInt(), any(), eq(false), eq(1L)))
+            when(boardVariantRepository.findByMaterialCodeAndParams(any(), anyInt(), any(), eq(false), eq(3L)))
                     .thenReturn(Optional.empty());
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry).thenReturn(priceEntry2);
             when(boardVariantRepository.save(any())).thenReturn(variant).thenReturn(variant2);
 
@@ -491,9 +734,9 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;RAL9016;Biały;#F5F5F0;false;45.00;Biały RAL9016;White RAL9016\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 1L))
+            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
                     .thenReturn(Optional.empty());
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
 
@@ -513,9 +756,9 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;RAL9016;Biały;#F5F5F0;false;45.00;Biały RAL9016;White RAL9016\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 1L))
+            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
                     .thenReturn(Optional.empty());
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -533,7 +776,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;WHITE;Biały Matt;#FFFFFF;false;55.00;Biały matowy;Matt white\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 1L))
+            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
                     .thenReturn(Optional.of(variant));
             when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
@@ -555,9 +798,9 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;RAL9016;Biały;;false;45.00;Biały RAL;\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 1L))
+            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
                     .thenReturn(Optional.empty());
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
 
@@ -574,9 +817,9 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;RAL9016;Biały;#F5F5F0;false;45.00;;\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 1L))
+            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
                     .thenReturn(Optional.empty());
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -595,9 +838,9 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;WHITE;Biały;#F5F5F0;false;45.00\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 1L))
+            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
                     .thenReturn(Optional.empty());
-            when(appUserRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
 
@@ -632,7 +875,7 @@ class UserBoardPriceServiceTest {
                     .colorName("Biały").translationKey("COLOR.RAL9016")
                     .priceEntryId(100L).active(true).createdBy(user).build();
 
-            when(boardVariantRepository.findAllForUser(1L, 1L)).thenReturn(List.of(variantWithKey));
+            when(boardVariantRepository.findAllForUser(3L, 1L)).thenReturn(List.of(variantWithKey));
             when(priceCatalogService.findPricesBatch(any())).thenReturn(Map.of());
             when(translationService.translate("COLOR.RAL9016")).thenReturn("Biały RAL9016");
 
@@ -649,7 +892,7 @@ class UserBoardPriceServiceTest {
                     .colorName("Biały").translationKey("COLOR.RAL9016")
                     .priceEntryId(100L).active(true).createdBy(user).build();
 
-            when(boardVariantRepository.findAllForUser(1L, 1L)).thenReturn(List.of(variantWithKey));
+            when(boardVariantRepository.findAllForUser(3L, 1L)).thenReturn(List.of(variantWithKey));
             when(priceCatalogService.findPricesBatch(any())).thenReturn(Map.of());
             // TranslationService returns key itself when not found
             when(translationService.translate("COLOR.RAL9016")).thenReturn("COLOR.RAL9016");
@@ -663,7 +906,7 @@ class UserBoardPriceServiceTest {
         @DisplayName("no translationKey, colorName present → returns colorName")
         void usesColorName() {
             // default variant has no translationKey
-            when(boardVariantRepository.findAllForUser(1L, 1L)).thenReturn(List.of(variant));
+            when(boardVariantRepository.findAllForUser(3L, 1L)).thenReturn(List.of(variant));
             when(priceCatalogService.findPricesBatch(any())).thenReturn(Map.of());
 
             List<BoardPriceResponse> result = service.listForUser();
@@ -679,7 +922,7 @@ class UserBoardPriceServiceTest {
                     .colorName(null).translationKey(null)
                     .priceEntryId(100L).active(true).createdBy(user).build();
 
-            when(boardVariantRepository.findAllForUser(1L, 1L)).thenReturn(List.of(variantNoName));
+            when(boardVariantRepository.findAllForUser(3L, 1L)).thenReturn(List.of(variantNoName));
             when(priceCatalogService.findPricesBatch(any())).thenReturn(Map.of());
 
             List<BoardPriceResponse> result = service.listForUser();

@@ -92,6 +92,13 @@ class GeneralRestExceptionHandlerTest {
                     "ex.auth.invalid.credentials",
                     "Login failed: password mismatch");
         }
+
+        @GetMapping("/test/exceptions/forbidden")
+        void forbidden() {
+            throw new ForbiddenException(
+                    "ex.auth.board.variant.access.denied",
+                    "Board variant does not belong to the current user");
+        }
     }
 
     @Nested
@@ -148,6 +155,19 @@ class GeneralRestExceptionHandlerTest {
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.title").value("NOT_FOUND"))
                     .andExpect(jsonPath("$.code").value(expectedCode));
+        }
+    }
+
+    @Nested
+    class ForbiddenHandling {
+
+        @Test
+        void shouldReturn403WithForbiddenTitle() throws Exception {
+            mockMvc.perform(get("/test/exceptions/forbidden"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.title").value("FORBIDDEN"))
+                    .andExpect(jsonPath("$.status").value(403))
+                    .andExpect(jsonPath("$.code").value("ex.auth.board.variant.access.denied"));
         }
     }
 
