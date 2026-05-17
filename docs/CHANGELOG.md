@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.16.8 — 2026-05-17
+
+### Faza 14.3: Skróty klawiszowe + Faza 16: Redesign ekranów auth
+
+#### Faza 14.3 — `Delete` i `Ctrl+S`
+
+- **`Delete` — `KitchenLayoutComponent`** — nowy `@HostListener('document:keydown.delete')` usuwa aktywnie zaznaczoną szafkę z widoku frontu; guard ignoruje zdarzenie gdy focus jest w `INPUT`/`TEXTAREA`/`SELECT`; clearuje `selectedFrontCabinetId` po usunięciu; bez zaznaczonej szafki — brak akcji
+- **`Ctrl+S` — `KitchenPageComponent`** — nowa gałąź `else if (event.key === 's')` w istniejącym handlerze `onKeyDown`; wywołuje `onSaveProject()` (ten sam flow co przycisk "Zapisz"); guard: blokada gdy `isSavingProject === true`, blokada gdy focus w polu tekstowym
+
+#### Faza 16 — Auth screens redesign
+
+- **`register.component.html`** — pełny rewrite do split-screen showcase layout spójnego z ekranem logowania: lewy panel z badge "Konto w 30 sekund", h1, metryki (∞/<30s/0), 3 karty feature, 3 flow steps; prawy panel z kicker "Pierwsze logowanie", h2 "Rejestracja", dwukolumnowy wiersz imię/nazwisko, 3 pola hasła, error z `role="alert"`, `spinner-btn`, security note, footer
+- **`register.component.css`** — przepisany z ~300 linii do 38 (tylko CSS specyficzny dla komponentu: `:host`, `.form-group label` uppercase, `.form-group .hint`, `.form-row` 2-kolumnowy grid)
+- **`login.component.css`** — przepisany z 422 linii do 22 (tylko CSS specyficzny: `.form-group label`, `.auth-card--login` centering)
+- **`styles.css`** — dodano ~290 linii wspólnych klas `.auth-*` (jedyne źródło prawdy dla obu komponentów): `.auth-page-shell`, `.auth-showcase`, `.auth-showcase-panel`, `.auth-card`, `.auth-header`, `.auth-form`, `.auth-error`, `.auth-submit`, `.auth-side-note`, `.auth-footer` + responsive breakpoints (1180/860/640px)
+- **Bug fix: spinner w przycisku** — `class="spinner-btn"` (14px) zamiast `class="spinner spinner-sm"` (klasa `spinner-sm` nie istnieje); fix w obu komponentach
+- **Bug fix: semantyka HTML** — `<section>` zamiast `<aside>` dla panelu formularza logowania; `role="alert"` na kontenerze errorów
+- **Bug fix test: diacritics** — `kitchen-layout-info-panel.component.spec.ts` zaktualizowany: oczekiwanie `'h/d = roznica wys./gleb.'` (bez polskich znaków, zgodnie z overhaulem 79 plików)
+
+#### Testy frontend
+- `kitchen-layout.component.spec.ts` — +3 testy (Delete: usuwa zaznaczoną szafkę, brak akcji bez selekcji, ignoruje INPUT)
+- `kitchen-page.component.spec.ts` — nowy plik; 7 testów (4× Ctrl+S: happy path, guard saving, guard INPUT, guard bez Ctrl; 3× regresja Ctrl+Z/Ctrl+Y)
+
+**Wynik: 2800 testów Java PASS (bez zmian) | 413 Angular SUCCESS (+10) | Build Angular SUCCESS**
+
+---
+
 ## v0.16.6 — 2026-05-10
 
 ### Cennik — odświeżanie tabeli, stylizacja inputów, "Ustaw cenę", filtrowanie
