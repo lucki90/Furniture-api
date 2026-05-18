@@ -1,0 +1,59 @@
+# =============================================================
+# .dockerignore — wycina śmieci hosta z kontekstu builda Dockera
+# Zmniejsza rozmiar context (szybszy upload do demona) i chroni
+# przed wyciekiem .git/credentials/IDE configów do obrazu.
+# =============================================================
+
+# Build artifacts
+target/
+*.jar
+*.war
+*.ear
+
+# Logi
+logs/
+*.log
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+.springBeans
+.factorypath
+.apt_generated/
+.sts4-cache/
+
+# Maven wrapper (używamy globalnego mvn w obrazie)
+.mvn/wrapper/maven-wrapper.jar
+
+# Pliki tymczasowe
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+nul
+
+# Dokumentacja (nie potrzebna w obrazie produkcyjnym)
+README.md
+CLAUDE.md
+HELP.md
+docs/
+
+# Dockerfile sam w sobie (już użyty)
+Dockerfile
+.dockerignore
