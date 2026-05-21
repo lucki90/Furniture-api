@@ -17,7 +17,7 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
  * <p>Routing logic:</p>
  * <ul>
  *   <li>L-shaped corner (isCornerLShaped): 2-part bottom wreath + 4 top strips or 2 top wreaths per arm</li>
- *   <li>Standard with countertop: 1 bottom wreath + 2 top strips (width from topStripWidthMm: 80mm or 100mm)</li>
+ *   <li>Standard with countertop: 1 bottom wreath + 2 top strips (width from topStripWidthMm: 100mm per book spec)</li>
  *   <li>Standard without countertop: 1 bottom wreath + 1 top wreath</li>
  * </ul>
  */
@@ -182,7 +182,7 @@ public class WreathCalculator implements StructurePartCalculator {
 
     /**
      * Adds top wreath strips when cabinet IS covered with countertop (standard path). Strip width (sideX) =
-     * calculator.topStripWidthMm() — 80mm for standard, 100mm for blind corner. Quantity = 2 (front and back strip).
+     * calculator.topStripWidthMm() — 100mm (standard per book spec). Quantity = 2 (front and back strip).
      */
     private void addTopWreathStrips(BoardCalculationContext context,
             CabinetTypeCalcFormulaInterface calculator) {

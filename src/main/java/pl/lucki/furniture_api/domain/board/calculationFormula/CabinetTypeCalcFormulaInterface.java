@@ -198,11 +198,12 @@ public interface CabinetTypeCalcFormulaInterface {
     // ==================== CORNER BLIND (TYPE B) FRONTS ====================
 
     /**
-     * Width of the top wreath strip in mm. Used when cabinet is covered with a countertop. Standard: 80mm. Blind corner
-     * (Type B): 100mm.
+     * Width of the top wreath strip in mm. Used when cabinet is covered with a countertop. Standard: 100mm (per book
+     * "Jak zrobić meble kuchenne na wymiar", p.40 — "Paski 100mm"). Blind corner (Type B): also 100mm (same value,
+     * explicit override kept for clarity).
      */
     default int topStripWidthMm() {
-        return 80;
+        return 100;
     }
 
     /**

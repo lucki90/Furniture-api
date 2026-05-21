@@ -469,6 +469,136 @@ class BoardServiceTest {
     }
 
 
+    // ==================== TOP STRIP WIDTH TESTS (book spec: 100mm) ====================
+
+    @Test
+    @DisplayName("top strips should be 100mm wide per book spec (Paski 100mm, str. 40)")
+    void topStripsWidthShouldBe100mmForBaseCabinetWithCountertop() {
+        // Szafka dolna pod blatem (coveredWithCounterTop = true) — książka: "Paski 100mm"
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.STANDARD)
+                .height(720)
+                .width(600)
+                .depth(510)
+                .shelfQuantity(1)
+                .needBacks(true)
+                .isCoveredWithCounterTop(true)
+                .frontType(ONE_DOOR)
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontVeneerColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        // Powinny być 2 paski górne (TOP_WREATH_NAME) z sideX = 100mm
+        assertThat(result)
+                .filteredOn(board -> "TOP_WREATH_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> {
+                    assertThat(board.getQuantity()).as("2 paski: przedni + tylny").isEqualTo(2);
+                    assertThat(board.getSideX()).as("szerokość paska 100mm wg książki str.40").isEqualTo(100);
+                });
+    }
+
+    @Test
+    @DisplayName("base cabinet with countertop should have 2 strips, no full top wreath")
+    void baseCabinetWithCountertopShouldHaveTwoStripsNotFullWreath() {
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.STANDARD)
+                .height(720)
+                .width(800)
+                .depth(510)
+                .shelfQuantity(0)
+                .needBacks(false)
+                .isCoveredWithCounterTop(true)
+                .frontType(ONE_DOOR)
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder()
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        // TOP_WREATH_NAME = 2 paski (nie pełny wieniec)
+        assertThat(result)
+                .filteredOn(board -> "TOP_WREATH_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(2));
+
+        // Dolna szafka z blatem NIE ma pełnego wieńca górnego (tylko WREATH_NAME = wieniec dolny)
+        long wreathNameBoards = result.stream()
+                .filter(b -> "WREATH_NAME".equals(b.getBoardName()))
+                .count();
+        assertThat(wreathNameBoards).as("tylko wieniec dolny — pełny wieniec górny nie istnieje").isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("upper cabinet without countertop should have 1 full top wreath, not strips")
+    void upperCabinetWithoutCountertopShouldHaveOneFullTopWreath() {
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.STANDARD)
+                .height(720)
+                .width(600)
+                .depth(300)
+                .shelfQuantity(1)
+                .needBacks(true)
+                .isCoveredWithCounterTop(false)
+                .frontType(ONE_DOOR)
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder()
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        // Szafka górna (bez blatu): brak TOP_WREATH_NAME — zamiast tego pełny wieniec scalony z WREATH_NAME
+        assertThat(result)
+                .filteredOn(board -> "TOP_WREATH_NAME".equals(board.getBoardName()))
+                .as("szafka górna nie ma pasków — ma pełny wieniec górny jako WREATH_NAME")
+                .isEmpty();
+
+        // WREATH_NAME zawiera wieniec dolny + wieniec górny (po merge = qty 2)
+        assertThat(result)
+                .filteredOn(board -> "WREATH_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity())
+                        .as("dolny + górny wieniec (po scaleniu)")
+                        .isEqualTo(2));
+    }
+
     private BoardDto prepareBoardResult(int quantity, int sideX, int sideY, int boardThickness, int veneerX,
             int veneerY, String boardName, String color, String veneerColor, String material,
             boolean varnished, BigDecimal price, String unit, BigDecimal totalPrice) {
