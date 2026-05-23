@@ -20,6 +20,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 @DisplayName("TallCabinetKitchenCabinetValidator Tests")
@@ -991,6 +992,96 @@ class TallCabinetKitchenCabinetValidatorTest {
             CabinetRequest request = createValidRequest();
 
             validator.validate(request, errors);
+
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("OVEN segment with ovenHeightType (T2)")
+    class OvenSegmentHeightTests {
+
+        private CabinetRequest createRequestWithOvenSegment(int ovenSegmentHeight, OvenHeightTypeEnum ovenType) {
+            int doorHeight = 2000 - ovenSegmentHeight;
+            return CabinetRequest.builder()
+                    .width(600)
+                    .height(2000)
+                    .depth(560)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .segments(List.of(
+                            SegmentRequest.builder()
+                                    .segmentType(SegmentTypeEnum.OVEN)
+                                    .height(ovenSegmentHeight)
+                                    .frontType(FrontTypeEnum.OPEN)
+                                    .ovenHeightType(ovenType)
+                                    .build(),
+                            SegmentRequest.builder()
+                                    .segmentType(SegmentTypeEnum.DOOR)
+                                    .height(doorHeight)
+                                    .frontType(FrontTypeEnum.ONE_DOOR)
+                                    .build()
+                    ))
+                    .build();
+        }
+
+        @Test
+        @DisplayName("STANDARD ovenHeightType: segment 600mm pass (= ovenSlot 600)")
+        void standardOvenSlot600Pass() {
+            CabinetRequest req = createRequestWithOvenSegment(600, OvenHeightTypeEnum.STANDARD);
+
+            validator.validate(req, errors);
+
+            assertThat(errors).isEmpty();
+        }
+
+        @Test
+        @DisplayName("STANDARD ovenHeightType: segment 700mm pass (≥ ovenSlot 600)")
+        void standardOvenSlot700Pass() {
+            CabinetRequest req = createRequestWithOvenSegment(700, OvenHeightTypeEnum.STANDARD);
+
+            validator.validate(req, errors);
+
+            assertThat(errors).isEmpty();
+        }
+
+        @Test
+        @DisplayName("STANDARD ovenHeightType: segment 550mm fail (< ovenSlot 600)")
+        void standardOvenSlot550Fail() {
+            CabinetRequest req = createRequestWithOvenSegment(550, OvenHeightTypeEnum.STANDARD);
+
+            assertValidationFailure(req);
+
+            assertThat(errors).anyMatch(e ->
+                    e.contains("OVEN") && e.contains("smaller than required oven slot 600"));
+        }
+
+        @Test
+        @DisplayName("COMPACT ovenHeightType: segment 455mm pass (= ovenSlot 455)")
+        void compactOvenSlot455Pass() {
+            CabinetRequest req = createRequestWithOvenSegment(455, OvenHeightTypeEnum.COMPACT);
+
+            validator.validate(req, errors);
+
+            assertThat(errors).isEmpty();
+        }
+
+        @Test
+        @DisplayName("COMPACT ovenHeightType: segment 400mm fail (< ovenSlot 455)")
+        void compactOvenSlot400Fail() {
+            CabinetRequest req = createRequestWithOvenSegment(400, OvenHeightTypeEnum.COMPACT);
+
+            assertValidationFailure(req);
+
+            assertThat(errors).anyMatch(e ->
+                    e.contains("OVEN") && e.contains("smaller than required oven slot 455"));
+        }
+
+        @Test
+        @DisplayName("OVEN without ovenHeightType: any height ≥100 pass (status quo)")
+        void ovenWithoutTypePassesAnyHeight() {
+            CabinetRequest req = createRequestWithOvenSegment(300, null);
+
+            validator.validate(req, errors);
 
             assertThat(errors).isEmpty();
         }

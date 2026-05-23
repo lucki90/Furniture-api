@@ -20,8 +20,10 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFor
 @Service
 public class BaseOvenKitchenCabinetValidator implements KitchenCabinetValidator {
 
-    private static final int WIDTH_MIN = 500;
-    private static final int WIDTH_MAX = 900;
+    // Realne wymiary piekarników wbudowanych (Bosch / Siemens / Miele / Whirlpool itd.):
+    // standardowy ~600mm (popularne 595–610), szerszy ~700mm. Zakres 590–710 pozwala na obie klasy.
+    private static final int WIDTH_MIN = 590;
+    private static final int WIDTH_MAX = 710;
 
     private static final int HEIGHT_MIN = 600;
     private static final int HEIGHT_MAX = 950;

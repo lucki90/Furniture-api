@@ -7,8 +7,10 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
+import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -65,6 +67,8 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String MSG_SEGMENT_APPLIANCE_SHELVES = "Segment %d (%s): shelf quantity must be 0 for appliance slot|shelfQuantity=%d";
     private static final String MSG_SEGMENT_DRAWER_NOT_ALLOWED = "Segment %d (%s): drawer configuration is not allowed|drawerRequest=present";
     private static final String MSG_SEGMENT_INVALID_FRONT_TYPE = "Segment %d (%s): invalid front type %s";
+    private static final String MSG_SEGMENT_OVEN_HEIGHT_TOO_SMALL =
+            "Segment %d (OVEN): height %dmm is smaller than required oven slot %dmm (ovenHeightType=%s)";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
     private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
 
@@ -151,7 +155,11 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
             case DRAWER -> validateDrawerSegment(segment, segmentNumber, errors);
             case DOOR -> validateDoorSegment(segment, segmentNumber, errors);
             case OPEN_SHELF -> validateOpenShelfSegment(segment, segmentNumber, errors);
-            case OVEN, MICROWAVE ->
+            case OVEN -> {
+                validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN, errors);
+                validateOvenSegmentHeight(segment, segmentNumber, errors);
+            }
+            case MICROWAVE ->
                     validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
                             errors);
             case FRIDGE_BUILT_IN -> validateFridgeBuiltInSegment(segment, segmentNumber, errors);
@@ -230,6 +238,26 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         FrontTypeEnum frontType = segment.getFrontType();
         if (expectedFrontType != null && frontType != null && frontType != expectedFrontType) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE, segmentNumber, segmentLabel, frontType));
+        }
+    }
+
+    /**
+     * Walidacja segmentu OVEN gdy użytkownik wskazał typ piekarnika ({@code ovenHeightType}):
+     * minimalna wysokość segmentu = wnęka piekarnika ({@link OvenCabinetCalcFormula#OVEN_SLOT_STANDARD_MM}/
+     * {@link OvenCabinetCalcFormula#OVEN_SLOT_COMPACT_MM}). Gdy {@code ovenHeightType} jest null, walidacja
+     * pomijana — użytkownik sam definiuje wysokość wnęki przez {@code segment.height}.
+     */
+    private void validateOvenSegmentHeight(SegmentRequest segment, int segmentNumber, List<String> errors) {
+        OvenHeightTypeEnum ovenHeightType = segment.getOvenHeightType();
+        if (ovenHeightType == null) {
+            return;
+        }
+        int requiredSlotMm = ovenHeightType == OvenHeightTypeEnum.COMPACT
+                ? OvenCabinetCalcFormula.OVEN_SLOT_COMPACT_MM
+                : OvenCabinetCalcFormula.OVEN_SLOT_STANDARD_MM;
+        if (segment.getHeight() < requiredSlotMm) {
+            errors.add(String.format(MSG_SEGMENT_OVEN_HEIGHT_TOO_SMALL,
+                    segmentNumber, segment.getHeight(), requiredSlotMm, ovenHeightType));
         }
     }
 

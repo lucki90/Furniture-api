@@ -32,9 +32,10 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 public class OvenCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
 
     /**
-     * Standard oven slot height (mm).
+     * Standard oven slot height (mm). Per book "Jak zrobić meble kuchenne na wymiar" T. Wasiak v.2.3 str. 44 — wnęka
+     * piekarnika 600mm dla wersji do blatu ≥38mm (zgodne ze standardowymi wymiarami piekarników wbudowanych).
      */
-    public static final int OVEN_SLOT_STANDARD_MM = 595;
+    public static final int OVEN_SLOT_STANDARD_MM = 600;
 
     /**
      * Compact oven slot height (mm).

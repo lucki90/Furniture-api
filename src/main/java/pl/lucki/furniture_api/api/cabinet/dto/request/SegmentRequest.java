@@ -12,6 +12,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 
 /**
  * DTO reprezentujący pojedynczy segment w szafce wielosegmentowej (np. słupek).
@@ -79,4 +80,15 @@ public class SegmentRequest {
      * Jeśli nie podano, zostanie ustawiony automatycznie na podstawie segmentType.
      */
     private FrontTypeEnum frontType;
+
+    /**
+     * Typ wnęki piekarnika dla segmentu {@code segmentType=OVEN} (analogicznie do BASE_OVEN):
+     * <ul>
+     *   <li>{@code STANDARD} = wnęka 600mm (typowy piekarnik wbudowany)</li>
+     *   <li>{@code COMPACT}  = wnęka 455mm (piekarnik kompaktowy)</li>
+     * </ul>
+     * Gdy ustawione, walidator wymusza {@code height ≥ ovenSlotHeightMm(ovenHeightType)}. Dla pozostałych typów
+     * segmentu (DRAWER/DOOR/...) pole jest ignorowane.
+     */
+    private OvenHeightTypeEnum ovenHeightType;
 }
