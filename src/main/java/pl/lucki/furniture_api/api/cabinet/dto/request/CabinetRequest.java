@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeFreestandingTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
@@ -80,6 +81,17 @@ public class CabinetRequest {
     // szuflady
     @Valid
     private DrawerRequest drawerRequest;
+
+    /**
+     * Układ frontów szuflad dla {@code BASE_WITH_DRAWERS} (domyślnie {@code EQUAL}):
+     * <ul>
+     *   <li>{@code EQUAL} — wszystkie szuflady jednakowej wysokości frontu</li>
+     *   <li>{@code MIXED_LOW_TOP} — 1 niska na górze (141mm) + N wysokich poniżej (zgodne z książką Wasiak v.2.3
+     *       str. 40, 43)</li>
+     *   <li>{@code CUSTOM} — wysokości frontów podane przez użytkownika w {@code drawerRequest.drawerFrontDetails}</li>
+     * </ul>
+     */
+    private DrawerLayoutTypeEnum drawerLayoutType;
 
     // cargo
     private CargoVariantEnum cargoVariant;

@@ -1,5 +1,6 @@
-package pl.lucki.furniture_api.domain.board.calculationFormula; 
+package pl.lucki.furniture_api.domain.board.calculationFormula;
 
+import java.util.List;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
 public interface CabinetTypeCalcFormulaInterface {
@@ -63,6 +64,24 @@ public interface CabinetTypeCalcFormulaInterface {
 
     // szuflada
     int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity);
+
+    /**
+     * Front heights for the MIXED_LOW_TOP drawer layout: 1 narrow front on top (default 141mm, per book Wasiak v.2.3
+     * str. 40/43) + remaining drawers equal-height filling the rest of the cabinet space.
+     *
+     * <p>Returns plate dimensions (already reduced by veneer thickness on both top and bottom edges, similar to
+     * {@link #drawerXEqualsFrontHeight}). Throws when drawer quantity is less than 2.</p>
+     *
+     * @param request            the cabinet request (must contain drawer quantity)
+     * @param veneerQuantity     veneer edges per front (0 for varnished, 2 for veneered)
+     * @param lowExternalHeightMm external (visible) height of the narrow top front (typically 141mm)
+     * @return list of plate heights, one entry per drawer, [low, high, high, ...]
+     */
+    default List<Integer> drawerMixedLowTopFrontHeights(CabinetRequest request, int veneerQuantity,
+            int lowExternalHeightMm) {
+        throw new UnsupportedOperationException(
+                "MIXED_LOW_TOP drawer layout not supported by formula: " + this.getClass().getSimpleName());
+    }
 
     int backWidthHDF(CabinetRequest request);
 

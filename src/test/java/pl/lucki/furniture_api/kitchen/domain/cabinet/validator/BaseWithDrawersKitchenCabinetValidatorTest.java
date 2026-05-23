@@ -61,8 +61,8 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
     class WidthTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {300, 350, 400, 450, 500, 550, 600})
-        @DisplayName("Should pass for valid widths (300-600mm, step 50mm)")
+        @ValueSource(ints = {300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200})
+        @DisplayName("Should pass for valid widths (300-1200mm, book Wasiak str. 43)")
         void shouldPassForValidWidths(int width) {
             CabinetRequest request = createValidRequest();
             request.setWidth(width);
@@ -73,7 +73,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {100, 200, 250, 299, 601, 650, 700, 1000})
+        @ValueSource(ints = {100, 200, 250, 299, 1201, 1300, 1500})
         @DisplayName("Should fail for invalid widths (below min or above max)")
         void shouldFailForInvalidWidths(int width) {
             CabinetRequest request = createValidRequest();
@@ -289,7 +289,7 @@ class BaseWithDrawersKitchenCabinetValidatorTest {
         @DisplayName("Should pass for maximum valid values")
         void shouldPassForMaximumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
-                    .width(600)       // maximum
+                    .width(1200)      // maximum (book Wasiak str. 43)
                     .height(760)      // maximum
                     .depth(560)       // maximum
                     .varnishedFront(false)

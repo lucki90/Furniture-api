@@ -407,4 +407,104 @@ class StandardCabinetTypeCalcFormulaTest {
             assertEquals(718, result);
         }
     }
+
+    // ==================== MIXED_LOW_TOP DRAWER LAYOUT ====================
+
+    @Nested
+    class DrawerMixedLowTopFrontHeights {
+
+        private CabinetRequest createRequestWithDrawers(int height, int drawerQty) {
+            return CabinetRequest.builder()
+                    .height(height)
+                    .width(600)
+                    .depth(560)
+                    .materialRequest(TestMaterialRequestFactory.defaults())
+                    .drawerRequest(DrawerRequest.builder().drawerQuantity(drawerQty).build())
+                    .build();
+        }
+
+        @Test
+        void mixedLowTop_3drawers_default141_lakier_shouldMatchBookSpec() {
+            // Reference case from book Wasiak v.2.3 str. 166:
+            //   H=720, qty=3, lowExternal=141, veneers=0 (lakier)
+            //   totalSpaces = 2*3 + 2*3 = 12; totalExternal = 708
+            //   highExternal = (708 - 141) / 2 = 283
+            //   plates: [141, 283, 283]
+            CabinetRequest req = createRequestWithDrawers(720, 3);
+
+            var heights = formula.drawerMixedLowTopFrontHeights(req, 0, 141);
+
+            assertEquals(3, heights.size());
+            assertEquals(141, heights.get(0));
+            assertEquals(283, heights.get(1));
+            assertEquals(283, heights.get(2));
+        }
+
+        @Test
+        void mixedLowTop_3drawers_okleinowany_shouldSubtractVeneer() {
+            // Same case but veneers=2 (oklejony) → plates 2mm smaller
+            CabinetRequest req = createRequestWithDrawers(720, 3);
+
+            var heights = formula.drawerMixedLowTopFrontHeights(req, 2, 141);
+
+            assertEquals(3, heights.size());
+            assertEquals(139, heights.get(0));   // 141 - 2
+            assertEquals(281, heights.get(1));   // 283 - 2
+            assertEquals(281, heights.get(2));
+        }
+
+        @Test
+        void mixedLowTop_4drawers_shouldDistributeRemainderAcrossThreeTallFronts() {
+            // H=720, qty=4, lowExternal=141, veneers=0
+            //   totalSpaces = 2*3 + 3*3 = 15; totalExternal = 705
+            //   highExternal = (705 - 141) / 3 = 188
+            CabinetRequest req = createRequestWithDrawers(720, 4);
+
+            var heights = formula.drawerMixedLowTopFrontHeights(req, 0, 141);
+
+            assertEquals(4, heights.size());
+            assertEquals(141, heights.get(0));
+            assertEquals(188, heights.get(1));
+            assertEquals(188, heights.get(2));
+            assertEquals(188, heights.get(3));
+        }
+
+        @Test
+        void mixedLowTop_2drawers_shouldAllocateOneTallOnly() {
+            // qty=2 → 1 low + 1 high
+            // H=720, totalSpaces = 6 + 3 = 9, totalExternal = 711, highExternal = 711-141 = 570
+            CabinetRequest req = createRequestWithDrawers(720, 2);
+
+            var heights = formula.drawerMixedLowTopFrontHeights(req, 0, 141);
+
+            assertEquals(2, heights.size());
+            assertEquals(141, heights.get(0));
+            assertEquals(570, heights.get(1));
+        }
+
+        @Test
+        void mixedLowTop_drawerQty1_shouldThrow() {
+            CabinetRequest req = createRequestWithDrawers(720, 1);
+
+            assertThrows(BoardServiceException.class,
+                    () -> formula.drawerMixedLowTopFrontHeights(req, 0, 141));
+        }
+
+        @Test
+        void mixedLowTop_invalidLowHeightZero_shouldThrow() {
+            CabinetRequest req = createRequestWithDrawers(720, 3);
+
+            assertThrows(BoardServiceException.class,
+                    () -> formula.drawerMixedLowTopFrontHeights(req, 0, 0));
+        }
+
+        @Test
+        void mixedLowTop_cabinetTooShort_shouldThrow() {
+            // H=140 < lowExternal=141 → impossible
+            CabinetRequest req = createRequestWithDrawers(140, 3);
+
+            assertThrows(BoardServiceException.class,
+                    () -> formula.drawerMixedLowTopFrontHeights(req, 0, 141));
+        }
+    }
 }

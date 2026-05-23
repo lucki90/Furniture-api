@@ -1,7 +1,10 @@
-package pl.lucki.furniture_api.domain.board.calculationFormula; 
+package pl.lucki.furniture_api.domain.board.calculationFormula;
 
+import java.util.ArrayList;
+import java.util.List;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 
 /**
  * Calculation formula for Standard cabinet type. Standard cabinets have external sides visible from outside.
@@ -91,5 +94,56 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
                 - (2 * spaceBetweenWreathAndFront())
                 - ((drawerQuantity - 1) * horizontallySpaceBetweenTwoFronts())) / drawerQuantity
                 - veneerAdjustment(veneerQuantity);
+    }
+
+    /**
+     * Computes plate heights for MIXED_LOW_TOP drawer layout (book Wasiak v.2.3 str. 40, 43, 166):
+     * one narrow front on top + remaining equal-height taller fronts.
+     *
+     * <p>Algorithm (with default settings: spaceWreathFront=3, horizSpace=3):</p>
+     * <pre>
+     *   totalSpaces       = 2·spaceWreathFront + (qty−1)·horizSpace
+     *   totalExternal     = H − totalSpaces                                     // external (visible) total
+     *   highExternal      = (totalExternal − lowExternalHeightMm) / (qty − 1)   // each tall front, external
+     *   lowPlate          = lowExternalHeightMm   − veneers·1                   // plate dim (minus edge veneer)
+     *   highPlate         = highExternal          − veneers·1
+     * </pre>
+     *
+     * <p>Reference case (H=720, qty=3, lowExternal=141, veneers=0):
+     *   totalSpaces = 6 + 6 = 12; totalExternal = 708; highExternal = (708−141)/2 = 283;
+     *   result plates [141, 283, 283] — matches book table at str. 166.</p>
+     */
+    @Override
+    public List<Integer> drawerMixedLowTopFrontHeights(CabinetRequest request, int veneerQuantity,
+            int lowExternalHeightMm) {
+        int qty = getDrawerQuantityOrThrow(request);
+        if (qty < 2) {
+            throw new BoardServiceException("ex.drawer.mixed.qty.min",
+                    "MIXED_LOW_TOP drawer layout requires at least 2 drawers (current: " + qty + ")");
+        }
+        if (lowExternalHeightMm <= 0) {
+            throw new BoardServiceException("ex.drawer.mixed.lowHeight.invalid",
+                    "MIXED_LOW_TOP requires lowExternalHeightMm > 0 (current: " + lowExternalHeightMm + ")");
+        }
+
+        int totalSpaces = 2 * spaceBetweenWreathAndFront() + (qty - 1) * horizontallySpaceBetweenTwoFronts();
+        int totalExternal = request.getHeight() - totalSpaces;
+        if (totalExternal <= lowExternalHeightMm) {
+            throw new BoardServiceException("ex.drawer.mixed.layout.tooSmall",
+                    "Cabinet too short for MIXED_LOW_TOP layout: H=" + request.getHeight()
+                            + ", lowExternal=" + lowExternalHeightMm + ", availableForHigh=" + (totalExternal - lowExternalHeightMm));
+        }
+        int highExternal = (totalExternal - lowExternalHeightMm) / (qty - 1);
+
+        int veneerCorrection = veneerAdjustment(veneerQuantity);
+        int lowPlate = lowExternalHeightMm - veneerCorrection;
+        int highPlate = highExternal - veneerCorrection;
+
+        List<Integer> result = new ArrayList<>(qty);
+        result.add(lowPlate);
+        for (int i = 1; i < qty; i++) {
+            result.add(highPlate);
+        }
+        return result;
     }
 }
