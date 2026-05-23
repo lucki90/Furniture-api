@@ -38,7 +38,7 @@ class BaseOneDoorKitchenCabinetValidatorTest {
 
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
-                .width(400)      // valid: 200-600
+                .width(400)      // valid: 300-600
                 .height(720)     // valid: 680-760
                 .depth(530)      // valid: 500-560
                 .shelfQuantity(2) // valid: 0-4
@@ -67,8 +67,8 @@ class BaseOneDoorKitchenCabinetValidatorTest {
     class WidthTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {200, 250, 300, 350, 400, 450, 500, 550, 600})
-        @DisplayName("Should pass for valid widths (200-600mm, step 50mm)")
+        @ValueSource(ints = {300, 350, 400, 450, 500, 550, 600})
+        @DisplayName("Should pass for valid widths (300-600mm, book Wasiak str. 40)")
         void shouldPassForValidWidths(int width) {
             CabinetRequest request = createValidRequest();
             request.setWidth(width);
@@ -79,7 +79,7 @@ class BaseOneDoorKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {100, 150, 199, 601, 650, 700, 1000})
+        @ValueSource(ints = {100, 150, 200, 250, 299, 601, 650, 700, 1000})
         @DisplayName("Should fail for invalid widths (below min or above max)")
         void shouldFailForInvalidWidths(int width) {
             CabinetRequest request = createValidRequest();
@@ -88,7 +88,7 @@ class BaseOneDoorKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request, errors);
 
-            assertThat(exception.getLogMessage()).contains("Width must be between 200 and 600 mm");
+            assertThat(exception.getLogMessage()).contains("Width must be between 300 and 600 mm");
         }
     }
 
@@ -279,7 +279,7 @@ class BaseOneDoorKitchenCabinetValidatorTest {
 
             assertThat(exception.getLogMessage())
                     .contains("Height must be in the range 680-760 mm")
-                    .contains("Width must be between 200 and 600 mm")
+                    .contains("Width must be between 300 and 600 mm")
                     .contains("Depth must be between 500 and 560 mm")
                     .contains("Shelf quantity must be between 0 and 4");
         }
@@ -293,7 +293,7 @@ class BaseOneDoorKitchenCabinetValidatorTest {
         @DisplayName("Should pass for minimum valid values")
         void shouldPassForMinimumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
-                    .width(200)       // minimum
+                    .width(300)       // minimum
                     .height(680)      // minimum
                     .depth(500)       // minimum
                     .shelfQuantity(0) // minimum

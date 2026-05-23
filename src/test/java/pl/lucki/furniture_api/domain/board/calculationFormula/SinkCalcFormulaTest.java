@@ -43,7 +43,7 @@ class SinkCalcFormulaTest {
 
         @Test
         void backHeightHDF_shouldReturn100mm() {
-            // Standard formula: H - HDF_BORDER_DISTANCE(5) = 720 - 5 = 715
+            // Standard formula: H - HDF_BORDER_DISTANCE(4) = 720 - 4 = 716 (book spec: W - 4)
             // Sink formula: constant 100mm (strip at bottom for plumbing)
             CabinetRequest request = createRequest(720, 600, 560);
             assertEquals(100, formula.backHeightHDF(request));
@@ -62,9 +62,9 @@ class SinkCalcFormulaTest {
             StandardCabinetTypeCalcFormula standard = new StandardCabinetTypeCalcFormula();
             CabinetRequest request = createRequest(720, 600, 560);
 
-            // Standard returns 715mm for 720mm cabinet; sink always returns 100mm
+            // Standard returns 716mm for 720mm cabinet (W-4 per book spec); sink always returns 100mm
             assertNotEquals(standard.backHeightHDF(request), formula.backHeightHDF(request));
-            assertEquals(715, standard.backHeightHDF(request));
+            assertEquals(716, standard.backHeightHDF(request));
         }
 
         // ==================== Inherited from Standard (unchanged) ====================

@@ -28,7 +28,7 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
 
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
-                .width(600)      // valid: 400-900
+                .width(800)      // valid: 600-1200
                 .height(720)     // valid: 680-760
                 .depth(530)      // valid: 500-560
                 .shelfQuantity(2) // valid: 0-4
@@ -52,12 +52,12 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("Width validation - Two doors cabinet (400-900mm)")
+    @DisplayName("Width validation - Two doors cabinet (600-1200mm, book Wasiak str. 40)")
     class WidthTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900})
-        @DisplayName("Should pass for valid widths (400-900mm, step 50mm)")
+        @ValueSource(ints = {600, 650, 700, 800, 900, 1000, 1100, 1200})
+        @DisplayName("Should pass for valid widths (600-1200mm)")
         void shouldPassForValidWidths(int width) {
             CabinetRequest request = createValidRequest();
             request.setWidth(width);
@@ -68,7 +68,7 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {200, 250, 300, 350, 399, 901, 950, 1000, 1200})
+        @ValueSource(ints = {200, 300, 400, 500, 599, 1201, 1300, 1500})
         @DisplayName("Should fail for invalid widths (below min or above max)")
         void shouldFailForInvalidWidths(int width) {
             CabinetRequest request = createValidRequest();
@@ -220,7 +220,7 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
         @DisplayName("Should pass for minimum valid values")
         void shouldPassForMinimumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
-                    .width(400)       // minimum for two doors
+                    .width(600)       // minimum for two doors (book Wasiak str. 40)
                     .height(680)      // minimum
                     .depth(500)       // minimum
                     .shelfQuantity(0) // minimum
@@ -237,7 +237,7 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
         @DisplayName("Should pass for maximum valid values")
         void shouldPassForMaximumValidValues() {
             CabinetRequest request = CabinetRequest.builder()
-                    .width(900)       // maximum for two doors
+                    .width(1200)      // maximum for two doors (book Wasiak str. 40)
                     .height(760)      // maximum
                     .depth(560)       // maximum
                     .shelfQuantity(4) // maximum
@@ -256,12 +256,11 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
     class ComparisonTests {
 
         @Test
-        @DisplayName("Two-door cabinet minimum width (400mm) should be higher than one-door maximum (600mm)")
-        void twoDoorMinWidthHigherThanOneDoorMin() {
-            // Two-door minimum is 400mm, one-door minimum is 200mm
-            // This test documents the different width ranges
+        @DisplayName("Two-door cabinet minimum width (600mm) is same as one-door maximum (600mm)")
+        void twoDoorMinWidthMatchesOneDoorMax() {
+            // Book Wasiak v.2.3 str. 40: 1-front 300–600, 2-fronty 600–1200 — przedział sąsiadujący
             CabinetRequest request = createValidRequest();
-            request.setWidth(400); // Valid for two-doors, also valid for one-door
+            request.setWidth(600); // Valid for two-doors (min), also valid for one-door (max)
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
@@ -269,11 +268,11 @@ class BaseTwoDoorsKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Width of 300mm should fail for two-door cabinet")
-        void width300ShouldFailForTwoDoor() {
-            // 300mm is valid for one-door (200-600) but invalid for two-door (400-900)
+        @DisplayName("Width of 500mm should fail for two-door cabinet")
+        void width500ShouldFailForTwoDoor() {
+            // 500mm is valid for one-door (300-600) but invalid for two-door (600-1200)
             CabinetRequest request = createValidRequest();
-            request.setWidth(300);
+            request.setWidth(500);
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))

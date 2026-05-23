@@ -30,7 +30,9 @@ public class UserDimensionSettings {
     private final int hdfGrooveDepthMm;
 
     /**
-     * Odległość płyty HDF od krawędzi korpusu (montaż od tyłu). Domyślnie 5mm.
+     * Odległość płyty HDF od krawędzi korpusu (montaż od tyłu). Domyślnie 4mm (zgodnie z książką
+     * "Jak zrobić meble kuchenne na wymiar" T. Wasiak v.2.3 str. 163: `PLECY = (W-4) × (S-4)`,
+     * czyli 2mm luzu z każdej strony).
      */
     private final int hdfBorderDistanceMm;
 
@@ -110,7 +112,7 @@ public class UserDimensionSettings {
                 .hdfThicknessMm(3)
                 .hdfGrooveDistanceMm(20)
                 .hdfGrooveDepthMm(10)
-                .hdfBorderDistanceMm(5)
+                .hdfBorderDistanceMm(4)
                 .frontShiftMm(2)
                 .extendedFrontMm(23)
                 .veneerMm(1)

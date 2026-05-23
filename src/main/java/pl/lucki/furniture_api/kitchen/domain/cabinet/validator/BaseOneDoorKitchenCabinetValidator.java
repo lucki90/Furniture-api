@@ -3,7 +3,9 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 import org.springframework.stereotype.Component;
 
 /**
- * Validator for BASE_ONE_DOOR kitchen cabinet (H:680–760, W:200–600, D:500–560, shelves:0–4).
+ * Validator for BASE_ONE_DOOR kitchen cabinet (H:680–760, W:300–600, D:500–560, shelves:0–4).
+ * Width range aligned with book "Jak zrobić meble kuchenne na wymiar" T. Wasiak v.2.3 str. 40 (sugerowane 300–600mm
+ * dla szafki 1-frontowej).
  */
 @Component
 public class BaseOneDoorKitchenCabinetValidator extends AbstractKitchenCabinetValidator {
@@ -20,7 +22,7 @@ public class BaseOneDoorKitchenCabinetValidator extends AbstractKitchenCabinetVa
 
     @Override
     protected int getWidthMin() {
-        return 200;
+        return 300;
     }
 
     @Override

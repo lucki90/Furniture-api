@@ -90,7 +90,7 @@ public class UserSettingsEntity extends BaseEntity {
 
     @Builder.Default
     @Column(name = "hdf_border_distance_mm", nullable = false)
-    private Integer hdfBorderDistanceMm = 5;
+    private Integer hdfBorderDistanceMm = 4;
 
     @Builder.Default
     @Column(name = "front_shift_mm", nullable = false)

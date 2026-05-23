@@ -329,15 +329,15 @@ class AbstractCabinetTypeCalcFormulaTest {
         @Test
         void backWidthHDF_withoutGroove_shouldSubtractBorderDistance() {
             // Arrange - not in groove
-            // width = 600, HDF_BORDER_DISTANCE = 5
-            // result = 600 - 5 = 595
+            // width = 600, HDF_BORDER_DISTANCE = 4 (book spec: S - 4)
+            // result = 600 - 4 = 596
             CabinetRequest request = createRequest(720, 600, 560, 18, true, false, false);
 
             // Act
             int result = formula.backWidthHDF(request);
 
             // Assert
-            assertEquals(595, result);
+            assertEquals(596, result);
         }
 
         @Test
@@ -370,15 +370,15 @@ class AbstractCabinetTypeCalcFormulaTest {
         @Test
         void backHeightHDF_shouldSubtractBorderDistance() {
             // Arrange
-            // height = 720, HDF_BORDER_DISTANCE = 5
-            // result = 720 - 5 = 715
+            // height = 720, HDF_BORDER_DISTANCE = 4 (book spec: W - 4)
+            // result = 720 - 4 = 716
             CabinetRequest request = createRequest(720, 600, 560, 18, true, false, false);
 
             // Act
             int result = formula.backHeightHDF(request);
 
             // Assert
-            assertEquals(715, result);
+            assertEquals(716, result);
         }
     }
 

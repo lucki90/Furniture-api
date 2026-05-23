@@ -5,16 +5,24 @@ import java.util.Objects;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
  * Validator for BASE_SINK kitchen cabinet.
  *
- * <p>Validated constraints:</p>
+ * <p>Validated constraints (per book "Jak zrobić meble kuchenne na wymiar" T. Wasiak v.2.3 str. 41):</p>
  * <ul>
- *   <li>Height: 600–900mm (corpus height, without plinth/countertop)</li>
- *   <li>Width: 400–1200mm in 50mm steps</li>
- *   <li>Depth: 400–700mm</li>
+ *   <li>Height: 680–760mm (corpus height around 720mm, without plinth/countertop)</li>
+ *   <li>Width per front-type:
+ *     <ul>
+ *       <li>ONE_DOOR:  450–600mm</li>
+ *       <li>TWO_DOORS: 600–1000mm</li>
+ *       <li>DRAWER:    450–900mm (Blum Antaro limit pod zlewem)</li>
+ *       <li>null/unknown: fallback union 450–1000mm</li>
+ *     </ul>
+ *   </li>
+ *   <li>Depth: 500–620mm (around standard 510mm)</li>
  *   <li>Apron height: 80–200mm (only when sinkApronEnabled)</li>
  *   <li>Varnished front requires MDF material</li>
  * </ul>
@@ -23,14 +31,22 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator {
 
     // Height: corpus height (user provides directly, without plinth and countertop)
-    private static final int HEIGHT_MIN = 600;
-    private static final int HEIGHT_MAX = 900;
+    private static final int HEIGHT_MIN = 680;
+    private static final int HEIGHT_MAX = 760;
 
-    private static final int WIDTH_MIN = 400;
-    private static final int WIDTH_MAX = 1200;
+    // Width ranges per front-type (book str. 41)
+    private static final int WIDTH_ONE_DOOR_MIN = 450;
+    private static final int WIDTH_ONE_DOOR_MAX = 600;
+    private static final int WIDTH_TWO_DOORS_MIN = 600;
+    private static final int WIDTH_TWO_DOORS_MAX = 1000;
+    private static final int WIDTH_DRAWER_MIN = 450;
+    private static final int WIDTH_DRAWER_MAX = 900;
+    // Fallback union (450–1000) for unknown/null sinkFrontType
+    private static final int WIDTH_FALLBACK_MIN = 450;
+    private static final int WIDTH_FALLBACK_MAX = 1000;
 
-    private static final int DEPTH_MIN = 400;
-    private static final int DEPTH_MAX = 700;
+    private static final int DEPTH_MIN = 500;
+    private static final int DEPTH_MAX = 620;
 
     private static final int APRON_HEIGHT_MIN = 80;
     private static final int APRON_HEIGHT_MAX = 200;
@@ -38,7 +54,7 @@ public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator 
     // error messages
     private static final String REQ_NULL = "Request must not be null|request=null";
     private static final String MSG_HEIGHT = "Height must be in the range %d-%d mm|height=%s";
-    private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
+    private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm (sinkFrontType=%s)|width=%s";
     private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     private static final String MSG_APRON_HEIGHT = "Sink apron height must be between %d and %d mm|sinkApronHeightMm=%s";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
@@ -53,8 +69,34 @@ public class BaseSinkKitchenCabinetValidator implements KitchenCabinetValidator 
 
     private static void validateWidth(CabinetRequest request, List<String> errors) {
         int width = request.getWidth();
-        if (width < WIDTH_MIN || width > WIDTH_MAX) {
-            errors.add(String.format(MSG_WIDTH_RANGE, WIDTH_MIN, WIDTH_MAX, width));
+        SinkFrontTypeEnum frontType = request.getSinkFrontType();
+        int min;
+        int max;
+        if (frontType == null) {
+            min = WIDTH_FALLBACK_MIN;
+            max = WIDTH_FALLBACK_MAX;
+        } else {
+            switch (frontType) {
+                case ONE_DOOR -> {
+                    min = WIDTH_ONE_DOOR_MIN;
+                    max = WIDTH_ONE_DOOR_MAX;
+                }
+                case TWO_DOORS -> {
+                    min = WIDTH_TWO_DOORS_MIN;
+                    max = WIDTH_TWO_DOORS_MAX;
+                }
+                case DRAWER -> {
+                    min = WIDTH_DRAWER_MIN;
+                    max = WIDTH_DRAWER_MAX;
+                }
+                default -> {
+                    min = WIDTH_FALLBACK_MIN;
+                    max = WIDTH_FALLBACK_MAX;
+                }
+            }
+        }
+        if (width < min || width > max) {
+            errors.add(String.format(MSG_WIDTH_RANGE, min, max, frontType, width));
         }
     }
 

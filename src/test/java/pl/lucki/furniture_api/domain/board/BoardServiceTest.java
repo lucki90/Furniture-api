@@ -167,7 +167,7 @@ class BoardServiceTest {
                 1, 2, "SIDE_NAME",
                 "WHITE", "RED", "CHIPBOARD", false, BigDecimal.valueOf(100),
                 "m2", new BigDecimal("77.19"))));
-        assertTrue(result.contains(prepareBoardResult(1, 745, 595, 3,
+        assertTrue(result.contains(prepareBoardResult(1, 746, 596, 3,
                 0, 0, "HDF_NAME",
                 "WHITE", null, "HDF", false, BigDecimal.valueOf(100),
                 "m2", new BigDecimal("35.40"))));
@@ -553,6 +553,49 @@ class BoardServiceTest {
                 .filter(b -> "WREATH_NAME".equals(b.getBoardName()))
                 .count();
         assertThat(wreathNameBoards).as("tylko wieniec dolny — pełny wieniec górny nie istnieje").isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("HDF back panel should be (W-4) x (S-4) per book spec (str. 163)")
+    void hdfBackPanelShouldBeWMinus4TimesSMinus4PerBookSpec() {
+        // Książka str. 163: PLECY = (W-4) × (S-4), czyli 2mm luzu z każdej strony.
+        // Po fix-ie hdfBorderDistanceMm 5→4 (2026-05-21).
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.STANDARD)
+                .height(720)
+                .width(600)
+                .depth(530)  // = G(510) + frontT(18) + frontShift(2)
+                .shelfQuantity(1)
+                .needBacks(true)
+                .isCoveredWithCounterTop(true)
+                .frontType(ONE_DOOR)
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontVeneerColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        // HDF: (W-4) x (S-4) = 716 x 596
+        assertThat(result)
+                .filteredOn(board -> "HDF_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .satisfies(board -> {
+                    assertThat(board.getSideX()).as("HDF wysokość = W - 4 wg książki").isEqualTo(716);
+                    assertThat(board.getSideY()).as("HDF szerokość = S - 4 wg książki").isEqualTo(596);
+                });
     }
 
     @Test
