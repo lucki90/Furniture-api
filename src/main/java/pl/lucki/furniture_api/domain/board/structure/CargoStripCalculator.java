@@ -29,17 +29,17 @@ public class CargoStripCalculator implements StructurePartCalculator {
         MaterialRequest material = req.getMaterialRequest();
         int innerWidth = formula.wreathWidth(req);
 
-        context.addBoard(buildStrip(material, innerWidth, true));
-        context.addBoard(buildStrip(material, innerWidth, false));
+        context.addBoard(buildStrip(material, innerWidth));
+        context.addBoard(buildStrip(material, innerWidth));
     }
 
-    private BoardDto buildStrip(MaterialRequest material, int innerWidth, boolean frontVisible) {
+    private BoardDto buildStrip(MaterialRequest material, int innerWidth) {
         return BoardDto.builder()
                 .quantity(1)
                 .sideX(CARGO_STRIP_HEIGHT_MM)
                 .sideY(innerWidth)
                 .veneerX(0)
-                .veneerY(frontVisible ? 1 : 0)
+                .veneerY(2) // both long edges veneered per Blum Antaro spec (front + back edge of each strip)
                 .boardThickness(material.getBoxBoardThickness())
                 .color(material.getBoxColor())
                 .veneerColor(material.getBoxVeneerColor())

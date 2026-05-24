@@ -284,9 +284,11 @@ class BoardServiceTest {
 
         Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
 
+        // Both strips identical (veneerY=1 per Blum spec on both long edges) → merged into one entry with quantity=2
         assertThat(result)
                 .filteredOn(board -> "CARGO_STRIP".equals(board.getBoardName()))
-                .hasSize(2);
+                .singleElement()
+                .satisfies(board -> assertThat(board.getQuantity()).isEqualTo(2));
         assertThat(result)
                 .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
                 .hasSize(1);

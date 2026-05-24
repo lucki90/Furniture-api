@@ -148,4 +148,67 @@ class BaseCargoKitchenCabinetValidatorTest {
         assertThatThrownBy(() -> validator.validate(request, errors))
                 .isInstanceOf(KitchenServiceValidationException.class);
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = {680, 720, 760})
+    void shouldAcceptHeightWithinNewRange(int height) {
+        CabinetRequest request = validMechanismRequest();
+        request.setHeight(height);
+        List<String> errors = new ArrayList<>();
+
+        assertThatCode(() -> validator.validate(request, errors)).doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {600, 679, 761, 900})
+    void shouldRejectHeightOutsideNewRange(int height) {
+        CabinetRequest request = validMechanismRequest();
+        request.setHeight(height);
+        List<String> errors = new ArrayList<>();
+
+        assertThatThrownBy(() -> validator.validate(request, errors))
+                .isInstanceOf(KitchenServiceValidationException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {510, 530, 560})
+    void shouldAcceptDepthForMechanismVariant(int depth) {
+        CabinetRequest request = validMechanismRequest();
+        request.setDepth(depth);
+        List<String> errors = new ArrayList<>();
+
+        assertThatCode(() -> validator.validate(request, errors)).doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {300, 350, 509})
+    void shouldRejectDepthBelowMechanismMinimum(int depth) {
+        CabinetRequest request = validMechanismRequest();
+        request.setDepth(depth);
+        List<String> errors = new ArrayList<>();
+
+        assertThatThrownBy(() -> validator.validate(request, errors))
+                .isInstanceOf(KitchenServiceValidationException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {300, 400, 510, 560})
+    void shouldAcceptDepthForDrawersVariant(int depth) {
+        CabinetRequest request = validDrawersRequest();
+        request.setDepth(depth);
+        List<String> errors = new ArrayList<>();
+
+        assertThatCode(() -> validator.validate(request, errors)).doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {299, 561})
+    void shouldRejectDepthOutsideDrawersRange(int depth) {
+        CabinetRequest request = validDrawersRequest();
+        request.setDepth(depth);
+        List<String> errors = new ArrayList<>();
+
+        assertThatThrownBy(() -> validator.validate(request, errors))
+                .isInstanceOf(KitchenServiceValidationException.class);
+    }
 }
