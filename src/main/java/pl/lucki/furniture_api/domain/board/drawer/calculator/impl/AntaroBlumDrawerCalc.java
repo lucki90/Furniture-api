@@ -11,6 +11,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.drawer.AntaroHeightTypeEnum;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.AbstractDrawerCalc;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -26,7 +27,6 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
  */
 public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
 
-    //TODO zwracanie w nazwie wysokosci wysokosci prowadnicy
     private static final String DRAWER_SYSTEM_CODE = "ANTARO";
 
     private static final int BASE_X_OFFSET = 75;
@@ -36,15 +36,19 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     private static final int BACK_HEIGHT_OFFSET = 10;
     private static final int MIN_BACK_ADJUSTED_HEIGHT = 69;
 
+    /**
+     * Mapa: max adjustedFrontHeight → backHeight. Pozostawiona dla zachowania publicznego API metody
+     * {@link #drawerBackHeight(int)} — nowe wyliczenie typu wysokości używa {@link AntaroHeightTypeEnum}.
+     */
     private static final NavigableMap<Integer, Integer> BACK_HEIGHT_BY_ADJUSTED_FRONT;
 
     static {
         TreeMap<Integer, Integer> back = new TreeMap<>();
-        back.put(84, 69);
-        back.put(116, 84);
-        back.put(135, 116);
-        back.put(167, 167);
-        back.put(Integer.MAX_VALUE, 199);
+        back.put(84, 69);  // N
+        back.put(116, 84); // M
+        back.put(135, 116);// K
+        back.put(167, 167);// C
+        back.put(Integer.MAX_VALUE, 199); // D
         BACK_HEIGHT_BY_ADJUSTED_FRONT = Collections.unmodifiableNavigableMap(back);
     }
 
@@ -145,6 +149,28 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
         validateBackHeight(adjustedHeight, MIN_BACK_ADJUSTED_HEIGHT);
         return getCeilingValue(BACK_HEIGHT_BY_ADJUSTED_FRONT, adjustedHeight,
                 "No back height available for adjusted height");
+    }
+
+    /**
+     * Wskazuje typ wysokości prowadnicy Blum Antaro (N/M/K/C/D) na podstawie wysokości frontu szuflady.
+     * Używane przy doborze konkretnego komponentu (np. {@code ANTARO_TANDEMBOX_N_300_mm}).
+     *
+     * @param frontHeight wysokość frontu szuflady (mm)
+     * @return typ wysokości prowadnicy
+     */
+    public AntaroHeightTypeEnum drawerHeightType(int frontHeight) {
+        final int adjustedHeight = frontHeight - BACK_HEIGHT_OFFSET;
+        validateBackHeight(adjustedHeight, MIN_BACK_ADJUSTED_HEIGHT);
+        return AntaroHeightTypeEnum.forAdjustedFrontHeight(adjustedHeight);
+    }
+
+    /**
+     * Zwraca token wysokości prowadnicy (N/M/K/C/D) używany w nazwie komponentu — patrz
+     * {@link AbstractDrawerCalc#getComponentVariant(int)}.
+     */
+    @Override
+    protected String getComponentVariant(int frontHeight) {
+        return drawerHeightType(frontHeight).name();
     }
 
     /**

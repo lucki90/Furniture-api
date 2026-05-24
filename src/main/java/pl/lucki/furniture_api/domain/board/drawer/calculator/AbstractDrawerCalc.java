@@ -123,7 +123,7 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
         for (BoardDto front : fronts) {
             int singleFrontHeight = front.getSideX();
             frontProcessor.accept(front, singleFrontHeight);
-            addComponent(context, drawerSlideLength);
+            addComponent(context, drawerSlideLength, getComponentVariant(singleFrontHeight));
         }
     }
 
@@ -142,27 +142,57 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
                 continue;
             }
             doCalcBoardsForFrontHeight(context, frontHeight);
-            addComponent(context, drawerSlideLength);
+            addComponent(context, drawerSlideLength, getComponentVariant(frontHeight));
         }
     }
 
     /**
-     * Adds a drawer component to the component list.
+     * Hook for subclasses to provide a "variant" token (e.g. height type N/M/K/C/D for Antaro Tandembox) used in the
+     * generated component model name. Default returns {@code null} — no variant token, legacy format
+     * {@code "{MODEL}_{length}_mm"}. When non-null, format becomes {@code "{MODEL}_{variant}_{length}_mm"} (e.g.
+     * {@code "ANTARO_TANDEMBOX_N_300_mm"}).
+     *
+     * @param frontHeight front height of the drawer in mm
+     * @return variant token or {@code null}
+     */
+    protected String getComponentVariant(int frontHeight) {
+        return null;
+    }
+
+    /**
+     * Adds a drawer component to the component list. Backward-compatible variant without explicit variant token.
      *
      * @param context           the board calculation context
      * @param drawerSlideLength the length of the drawer slide
      */
     public void addComponent(BoardCalculationContext context, int drawerSlideLength) {
+        addComponent(context, drawerSlideLength, null);
+    }
+
+    /**
+     * Adds a drawer component to the component list. Optional variant token (e.g. Antaro height N/M/K/C/D) is
+     * included in the component model name when non-null/non-empty.
+     *
+     * @param context           the board calculation context
+     * @param drawerSlideLength the length of the drawer slide
+     * @param variantOrNull     optional variant token (e.g. {@code "N"}) — {@code null} for legacy format
+     */
+    public void addComponent(BoardCalculationContext context, int drawerSlideLength, String variantOrNull) {
         Objects.requireNonNull(context, "context cannot be null");
 
-        // Full model with length for pricing (e.g., "SEVROLL_BALL_300_mm")
-        String componentModel = drawerModel.name() + COMPONENT_MODEL_SEPARATOR
-                + drawerSlideLength + COMPONENT_MODEL_SEPARATOR + MILLIMETER_SUFFIX;
+        // Format: "MODEL_{variant}_{length}_mm" if variant present, otherwise "MODEL_{length}_mm"
+        StringBuilder modelBuilder = new StringBuilder(drawerModel.name());
+        if (variantOrNull != null && !variantOrNull.isEmpty()) {
+            modelBuilder.append(COMPONENT_MODEL_SEPARATOR).append(variantOrNull);
+        }
+        modelBuilder.append(COMPONENT_MODEL_SEPARATOR).append(drawerSlideLength)
+                .append(COMPONENT_MODEL_SEPARATOR).append(MILLIMETER_SUFFIX);
+        String componentModel = modelBuilder.toString();
 
         Optional<PriceEntryDto> drawerSlidePrice = context.priceCatalogFacade().getPrice(
                 new ComponentPriceKey(ComponentCategoryEnum.DRAWER, componentModel));
 
-        // Translation is based on drawer system type, not specific length
+        // Translation is based on drawer system type + variant + length (full model key)
         String translationKey = context.getComponentTranslationKey(
                 ComponentCategoryEnum.DRAWER.name(), componentModel);
 

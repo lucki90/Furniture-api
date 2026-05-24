@@ -36,5 +36,6 @@
   <include file="database/changelog/34-cabinet-gap-before.sql"/>
   <include file="database/changelog/35-base-cargo.sql"/>
   <include file="database/changelog/36-pantry-passage.sql"/>
+  <include file="database/changelog/37-antaro-height-variants.sql"/>
 
 </databaseChangeLog>

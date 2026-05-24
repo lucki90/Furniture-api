@@ -33,6 +33,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
+import pl.lucki.furniture_api.domain.board.drawer.AntaroHeightTypeEnum;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.drawer.exception.DrawerCalculationException;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
@@ -262,6 +263,52 @@ class AntaroBlumDrawerCalcTest {
                     () -> assertNotNull(components),
                     () -> assertEquals(1, components.size(), "Should add one component per drawer front")
             );
+        }
+
+        @ParameterizedTest(name = "frontHeight={0}mm → variant token = {1}")
+        @CsvSource({
+                // frontHeight 100 → adjusted 90 → M
+                "100, M",
+                // frontHeight 150 → adjusted 140 → C (adj 140 > 135 → C)
+                "150, C",
+                // frontHeight 79 → adjusted 69 (= MIN) → N
+                "79,  N",
+                // frontHeight 200 → adjusted 190 → D (>167)
+                "200, D",
+                // frontHeight 130 → adjusted 120 → K
+                "130, K"
+        })
+        void getComponentVariant_shouldReturnAntaroHeightToken(int frontHeight, String expectedVariant) {
+            String variant = calculator.drawerHeightType(frontHeight).name();
+            assertEquals(expectedVariant, variant);
+            assertEquals(AntaroHeightTypeEnum.valueOf(expectedVariant), calculator.drawerHeightType(frontHeight));
+        }
+
+        @Test
+        void calcDrawers_componentModelShouldIncludeHeightVariant() {
+            // frontHeight = 150 → adjusted 140 → C (back 167)
+            // slide length for internal depth 400 → adjusted 397 → 350
+            // expected model: ANTARO_TANDEMBOX_C_350_mm
+            BoardCalculationContext context = createTestContext(400, 600, 150);
+
+            calculator.calcDrawers(context);
+
+            List<ComponentDto> components = context.componentList();
+            assertEquals(1, components.size());
+            ComponentDto component = components.get(0);
+            assertEquals("ANTARO_TANDEMBOX_C_350_mm", component.getModel(),
+                    "Component model should follow new format MODEL_{height}_{length}_mm");
+        }
+
+        @Test
+        void calcDrawers_componentModelShouldIncludeHeightVariantForLowDrawer() {
+            // frontHeight = 79 → adjusted 69 → N (back 69)
+            BoardCalculationContext context = createTestContext(400, 600, 79);
+
+            calculator.calcDrawers(context);
+
+            ComponentDto component = context.componentList().get(0);
+            assertEquals("ANTARO_TANDEMBOX_N_350_mm", component.getModel());
         }
 
         @Test
