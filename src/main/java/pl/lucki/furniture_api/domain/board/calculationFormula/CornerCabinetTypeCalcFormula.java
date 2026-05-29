@@ -27,6 +27,13 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
  *
  * <p>Note: For corner cabinets, 'width' in CabinetRequest refers to widthA.
  * WidthB is stored in CornerCabinetRequest.</p>
+ *
+ * <p><b>TODO (przyszła iteracja — [A2] opcja C):</b> Książka Wasiak v.2.3 str. 173 (sekcja 7) opisuje wieniec
+ * i półkę narożnika jako <b>1 płyta L-shape z wycięciem CNC</b> (A × B z wcięciem A2×B2), a nie 2 prostokąty
+ * jak tutaj. 1 płyta L-shape jest ładniejsza i sztywniejsza, ale droższa (wymaga CNC). Docelowo wprowadzić
+ * wybór konstrukcji per szafka: SPLIT_RECTANGLES (default, tańsza) vs L_SHAPE_CNC (droższa, lepsza estetycznie).
+ * Wymaga też wymyślenia jak wyświetlić L-kształtną płytę w zestawieniu BOM i Excelu (kolumna z kształtem
+ * lub osobny typ płyty "L-shape"). Aktualnie wszystkie szafki używają SPLIT_RECTANGLES.</p>
  */
 @NoArgsConstructor
 public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula {
@@ -169,7 +176,16 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Front width for wall A opening (arm A door). Uses depth - T - 2×gap formula.
+     * Legacy front width formula for L-shape corner (uses depth, not widthA).
+     *
+     * <p><b>UWAGA (Iteracja 5a [A6] naprawa 2026-05-28):</b> ta metoda zachowana
+     * dla zgodności z interfejsem `FrontCalcInterface` (np. fallback gdy strategia używa
+     * `singleFrontWidth`), ale dla L-shape Type A z TWO_DOORS użytkownik dostanie poprawne wyniki
+     * przez nową strategię {@code CornerTwoDoorsFrontCalcStrategy} używającą
+     * {@link #cornerFrontWidthArmA(CabinetRequest, int)} i {@link #cornerFrontWidthArmB(CabinetRequest, int)}.</p>
+     *
+     * <p>Strategie używające tej metody (BIFOLD): w `CornerBifoldFrontCalcStrategy` half-panel = singleFrontWidth/2
+     * — semantyka inna (skrzydła harmonijki, nie szerokość ramienia), więc tę legacy formułę zostawiamy.</p>
      */
     @Override
     public int singleFrontWidth(CabinetRequest request, int veneersNumber) {
@@ -182,11 +198,64 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Front width for wall B opening (arm B door). Same formula as arm A (symmetric openings).
+     * Legacy: zwraca {@link #singleFrontWidth(CabinetRequest, int)}.
+     * Dla L-shape Type A TWO_DOORS — patrz {@link #cornerFrontWidthArmB(CabinetRequest, int)}.
      */
     @Override
     public int doubleFrontWidth(CabinetRequest request, int veneersNumber) {
         return singleFrontWidth(request, veneersNumber);
+    }
+
+    // ==================== CORNER L-SHAPE — DRZWI PER RAMIĘ (Iter.5a [A6] fix 2026-05-28) ====================
+    //
+    // Formuły z książki Wasiak v.2.3 str. 171-173 (sekcja 7):
+    //   F1 = widthA - depth - 1 (szczelina front-korpus) - frontT - 1 (zapas konstrukcyjny w grubości) - 2 (tolerancja boczna)
+    //      ≈ widthA - depth - frontT - 4
+    //   F2 = widthB - depth - frontT - 4  (analogiczna formuła per ramię B)
+    //
+    // Książkowy przykład: widthA=878, widthB=730, depth=510, frontT=18 → F1=346, F2=198 ✅
+    //
+    // Aplikuje się TYLKO do FrontTypeEnum.CORNER_TWO_DOORS (nowa strategia w Iter.5a).
+    // BIFOLD i BLIND (Type B) używają innych formuł — patrz odpowiednie strategie.
+
+    private static final int CORNER_FRONT_GAP_GAP_MM = 1;   // szczelina pomiędzy frontem a korpusem (książka str. 171)
+    private static final int CORNER_FRONT_TOLERANCE_MM = 2; // tolerancja na luz (książka str. 171)
+    private static final int CORNER_FRONT_THICKNESS_MARGIN_MM = 1; // 1mm zapas konstrukcyjny w grubości frontu
+
+    /**
+     * Szerokość frontu drzwi narożnika dla ramienia A (książka Wasiak v.2.3 str. 171-173, sekcja 7).
+     *
+     * <p>Formuła: {@code F1 = widthA - depth - 1 - frontT - 1 - 2 - veneerAdjustment(veneer)}</p>
+     *
+     * <p>Domyślnie 0 dla nie-CORNER (override z interfejsu) — używana TYLKO przez
+     * {@code CornerTwoDoorsFrontCalcStrategy}.</p>
+     */
+    @Override
+    public int cornerFrontWidthArmA(CabinetRequest request, int veneersNumber) {
+        int widthA = request.getWidth();
+        int depth = request.getDepth();
+        int frontT = request.getMaterialRequest().getFrontBoardThickness();
+        return widthA - depth - CORNER_FRONT_GAP_GAP_MM
+                - (frontT + CORNER_FRONT_THICKNESS_MARGIN_MM)
+                - CORNER_FRONT_TOLERANCE_MM
+                - veneerAdjustment(veneersNumber);
+    }
+
+    /**
+     * Szerokość frontu drzwi narożnika dla ramienia B (książka Wasiak v.2.3 str. 173).
+     *
+     * <p>Formuła: {@code F2 = widthB - depth - 1 - frontT - 1 - 2 - veneerAdjustment(veneer)} — analogicznie do
+     * {@link #cornerFrontWidthArmA(CabinetRequest, int)}.</p>
+     */
+    @Override
+    public int cornerFrontWidthArmB(CabinetRequest request, int veneersNumber) {
+        int widthB = getWidthB(request);
+        int depth = request.getDepth();
+        int frontT = request.getMaterialRequest().getFrontBoardThickness();
+        return widthB - depth - CORNER_FRONT_GAP_GAP_MM
+                - (frontT + CORNER_FRONT_THICKNESS_MARGIN_MM)
+                - CORNER_FRONT_TOLERANCE_MM
+                - veneerAdjustment(veneersNumber);
     }
 
     @Override
@@ -235,6 +304,58 @@ public class CornerCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormula
     @Override
     public int cornerPanelWidthMm() {
         return CORNER_PANEL_WIDTH_MM;
+    }
+
+    // ==================== L-SHAPE WREATH (CNC) — Iter.4 [A2 opcja C] ====================
+    //
+    // Formuły z książki Wasiak v.2.3 str. 173 (sekcja 7) dla wieńca/półki L-shape z wycięciem CNC.
+    //
+    // Pełna płyta:  A × B   (np. 842 × 712)
+    // Wycięcie:     A2 × B2 (np. 350 × 202) w jednym rogu (wewnętrzny narożnik szafki L)
+    //
+    // gdzie:
+    //   A  = widthA - 2T          (długość ramienia A; -T bok, -T plecy laminowane usztywniające ramię B)
+    //   B  = widthB - T           (długość ramienia B; -T bok; plecy HDF przybijane od tyłu, nie odejmujemy)
+    //   A2 = A - A1, A1 = depth - T   (wycięcie po stronie ramienia A)
+    //   B2 = B - depth                (wycięcie po stronie ramienia B)
+
+    /**
+     * Długość ramienia A wieńca L-shape (= A z książki str. 172, sekcja 7).
+     * <p>Formuła: {@code A = widthA - 2*T}</p>
+     */
+    public int lShapeWreathLengthA(CabinetRequest request) {
+        int t = request.getMaterialRequest().getBoxBoardThickness();
+        return request.getWidth() - 2 * t;
+    }
+
+    /**
+     * Długość ramienia B wieńca L-shape (= B z książki str. 172).
+     * <p>Formuła: {@code B = widthB - T}</p>
+     */
+    public int lShapeWreathLengthB(CabinetRequest request) {
+        int t = request.getMaterialRequest().getBoxBoardThickness();
+        int widthB = getWidthB(request);
+        return widthB - t;
+    }
+
+    /**
+     * Długość wycięcia CNC po stronie ramienia A (= A2 z książki).
+     * <p>Formuła: {@code A2 = A - (depth - T)}</p>
+     */
+    public int lShapeCutoutLengthA(CabinetRequest request) {
+        int t = request.getMaterialRequest().getBoxBoardThickness();
+        int a = lShapeWreathLengthA(request);
+        int a1 = request.getDepth() - t;
+        return a - a1;
+    }
+
+    /**
+     * Długość wycięcia CNC po stronie ramienia B (= B2 z książki).
+     * <p>Formuła: {@code B2 = B - depth}</p>
+     */
+    public int lShapeCutoutLengthB(CabinetRequest request) {
+        int b = lShapeWreathLengthB(request);
+        return b - request.getDepth();
     }
 
     // ==================== UTILITY ====================

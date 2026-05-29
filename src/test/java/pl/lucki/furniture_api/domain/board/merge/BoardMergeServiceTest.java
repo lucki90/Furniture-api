@@ -40,6 +40,20 @@ class BoardMergeServiceTest {
                 .build();
     }
 
+    private BoardDto lShapeBoard(int sideX, int sideY, int cutoutA, int cutoutB, int qty) {
+        return BoardDto.builder()
+                .material("CHIPBOARD")
+                .boardThickness(18)
+                .color("WHITE")
+                .boardName("SHELF_L_SHAPE")
+                .sideX(sideX)
+                .sideY(sideY)
+                .lShapeCutoutLengthAMm(cutoutA)
+                .lShapeCutoutLengthBMm(cutoutB)
+                .quantity(qty)
+                .build();
+    }
+
     private PriceEntryDto priceEntry(String name) {
         return PriceEntryDto.builder()
                 .id(1L)
@@ -86,6 +100,22 @@ class BoardMergeServiceTest {
             Set<BoardDto> result = service.mergeToSet(List.of(b1, b2));
             assertThat(result).hasSize(1);
             assertThat(result.iterator().next().getQuantity()).isEqualTo(5);
+        }
+
+        @Test
+        @DisplayName("L-shape boards with the same outer size but different CNC cutout must not merge")
+        void lShapeBoardsWithDifferentCutouts_shouldStaySeparate() {
+            BoardDto lowerCornerShelf = lShapeBoard(842, 712, 350, 202, 1);
+            BoardDto upperCornerShelf = lShapeBoard(842, 712, 540, 392, 1);
+
+            Set<BoardDto> result = service.mergeToSet(List.of(lowerCornerShelf, upperCornerShelf));
+
+            assertThat(result).hasSize(2);
+            assertThat(result)
+                    .extracting(BoardDto::getLShapeCutoutLengthAMm, BoardDto::getLShapeCutoutLengthBMm)
+                    .containsExactlyInAnyOrder(
+                            org.assertj.core.groups.Tuple.tuple(350, 202),
+                            org.assertj.core.groups.Tuple.tuple(540, 392));
         }
 
         @Test

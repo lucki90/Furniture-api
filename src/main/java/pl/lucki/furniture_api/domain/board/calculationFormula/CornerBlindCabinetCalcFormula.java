@@ -137,6 +137,10 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
      * minus gaps minus veneer.
      *
      * <p>Formula: (widthA - frontUchylnyWidthMm) - 2×SBSF - VSBF - veneerAdjustment</p>
+     *
+     * <p><b>Total width</b> — gdy włączony split FS1+FS2 (Iteracja 2 [B1]), zwracana wartość jest sumą obu części
+     * i należy ją podzielić na {@link #blindPanelVisibleWidth(CabinetRequest, int)} (FS1, materiał frontu)
+     * + {@link #blindPanelHiddenWidth(CabinetRequest, int)} (FS2, materiał korpusu).</p>
      */
     @Override
     public int blindPanelWidth(CabinetRequest request, int veneerCount) {
@@ -150,6 +154,40 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
                 - (2 * spaceBetweenSideAndFront())
                 - verticallySpaceBetweenTwoFronts()
                 - veneerAdjustment(veneerCount);
+    }
+
+    /**
+     * FS1 — szerokość widocznej części frontu ślepego (materiał frontu).
+     * Książka str. 169: typowo 150mm (z czego widoczne 50mm jako "blenda").
+     *
+     * <p>Gdy {@code blindPanelVisibleWidthMm} nie ustawione — zwraca cały {@link #blindPanelWidth},
+     * co oznacza brak splitu (wsteczna kompatybilność).</p>
+     */
+    public int blindPanelVisibleWidth(CabinetRequest request, int veneerCount) {
+        CornerCabinetRequest cornerRequest = request.getCornerRequest();
+        Integer fs1 = cornerRequest != null ? cornerRequest.getBlindPanelVisibleWidthMm() : null;
+        if (fs1 == null || fs1 <= 0) {
+            // Brak splitu — cały panel z materiału frontu
+            return blindPanelWidth(request, veneerCount);
+        }
+        return fs1 - veneerAdjustment(veneerCount);
+    }
+
+    /**
+     * FS2 — szerokość ukrytej części frontu ślepego (materiał korpusu, schowana za sąsiednią szafką).
+     * Książka str. 169: FS - FS1 = pozostała część panelu po odjęciu widocznego FS1.
+     *
+     * <p>Gdy {@code blindPanelVisibleWidthMm} nie ustawione — zwraca 0 (brak FS2, cały panel jest FS1).</p>
+     */
+    public int blindPanelHiddenWidth(CabinetRequest request, int veneerCount) {
+        CornerCabinetRequest cornerRequest = request.getCornerRequest();
+        Integer fs1 = cornerRequest != null ? cornerRequest.getBlindPanelVisibleWidthMm() : null;
+        if (fs1 == null || fs1 <= 0) {
+            return 0;
+        }
+        int totalBlindWidth = blindPanelWidth(request, veneerCount);
+        int fs2 = totalBlindWidth - fs1;
+        return Math.max(0, fs2);
     }
 
     /**

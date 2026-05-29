@@ -31,8 +31,12 @@ public final class CabinetConstraints {
     public static final int SEGMENT_ORDER_MAX = 10;
 
     // ============ SZAFKA NAROŻNA ============
+    // Bean validation @Min/@Max na CornerCabinetRequest — soft bound dla obu Type A i Type B.
+    // Per-type szczegółowa walidacja w CornerCabinetKitchenCabinetValidator:
+    //   Type A base/upper: 600-1200 / 600-900 (różne per upperCabinet)
+    //   Type B (BLIND/MAGIC/LE_MANS): 800-1200
     public static final int CORNER_WIDTH_MIN = 600;
-    public static final int CORNER_WIDTH_MAX = 1000;
+    public static final int CORNER_WIDTH_MAX = 1200;
     public static final int CORNER_SHELF_QUANTITY_MAX = 4;
 
     // ============ SZAFKI WISZĄCE (UPPER) ============

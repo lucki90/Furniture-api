@@ -13,7 +13,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerHandleTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerOpeningTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
@@ -42,7 +44,7 @@ class CornerCabinetKitchenCabinetValidatorTest {
         return CabinetRequest.builder()
                 .width(900)
                 .height(720)      // valid: 680-760
-                .depth(560)       // forced by preparer
+                .depth(510)       // forced by preparer (zmiana 2026-05-24: 560 → 510)
                 .varnishedFront(false)
                 .cornerRequest(cornerRequest)
                 .materialRequest(MaterialRequest.builder().build())
@@ -140,8 +142,8 @@ class CornerCabinetKitchenCabinetValidatorTest {
     class TypeABaseWidthATests {
 
         @ParameterizedTest
-        @ValueSource(ints = {800, 850, 900, 950, 1000})
-        @DisplayName("Should pass for valid widthA values (800-1000mm, step 50mm)")
+        @ValueSource(ints = {600, 700, 800, 860, 900, 1000, 1100, 1200})
+        @DisplayName("Should pass for valid widthA values (600-1200mm — książka str. 47, 173)")
         void shouldPassForValidWidthA(int widthA) {
             CabinetRequest request = createValidTypeABaseRequest();
             request.getCornerRequest().setWidthA(widthA);
@@ -152,7 +154,7 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {600, 700, 799, 1001, 1100, 1200})
+        @ValueSource(ints = {400, 500, 599, 1201, 1300, 1500})
         @DisplayName("Should fail for widthA out of range")
         void shouldFailForWidthAOutOfRange(int widthA) {
             CabinetRequest request = createValidTypeABaseRequest();
@@ -170,8 +172,8 @@ class CornerCabinetKitchenCabinetValidatorTest {
     class TypeABaseWidthBTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {800, 850, 900, 950, 1000})
-        @DisplayName("Should pass for valid widthB values (800-1000mm, step 50mm)")
+        @ValueSource(ints = {600, 700, 730, 800, 900, 1000, 1200})
+        @DisplayName("Should pass for valid widthB values (600-1200mm — przykład książki str. 173: widthB=730)")
         void shouldPassForValidWidthB(int widthB) {
             CabinetRequest request = createValidTypeABaseRequest();
             request.getCornerRequest().setWidthB(widthB);
@@ -182,7 +184,7 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {700, 799, 1001, 1100})
+        @ValueSource(ints = {400, 500, 599, 1201, 1300})
         @DisplayName("Should fail for widthB out of range")
         void shouldFailForWidthBOutOfRange(int widthB) {
             CabinetRequest request = createValidTypeABaseRequest();
@@ -393,6 +395,28 @@ class CornerCabinetKitchenCabinetValidatorTest {
                     .doesNotThrowAnyException();
         }
 
+        @Test
+        @DisplayName("Should allow BIFOLD opening type on upper cabinet")
+        void shouldAllowBifoldOpeningTypeOnUpper() {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.getCornerRequest().setCornerOpeningType(CornerOpeningTypeEnum.BIFOLD);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should allow BLIND opening type on upper cabinet")
+        void shouldAllowBlindOpeningTypeOnUpper() {
+            CabinetRequest request = createValidTypeAUpperRequest();
+            request.getCornerRequest().setCornerOpeningType(CornerOpeningTypeEnum.BLIND);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
         @ParameterizedTest
         @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360", "MAGIC_CORNER", "LE_MANS"})
         @DisplayName("Should fail for mechanism not allowed on upper cabinet")
@@ -546,6 +570,71 @@ class CornerCabinetKitchenCabinetValidatorTest {
     }
 
     @Nested
+    @DisplayName("Type B - blindPanelVisibleWidthMm validation depends on handle type")
+    class TypeBBlindPanelVisibleWidthTests {
+
+        @Test
+        @DisplayName("Should allow 15 mm for MILLED handle")
+        void shouldAllowMinimumForMilledHandle() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.MILLED);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(15);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should allow 50 mm for SCREWED handle")
+        void shouldAllowMinimumForScrewedHandle() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.SCREWED);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(50);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should allow 0 mm for PUSH_TO_OPEN handle")
+        void shouldAllowMinimumForPushToOpenHandle() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.PUSH_TO_OPEN);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(0);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should reject blindPanelVisibleWidthMm below handle-specific minimum")
+        void shouldRejectBelowHandleSpecificMinimum() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.MILLED);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(14);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should reject 49 mm for SCREWED handle")
+        void shouldRejectBelowMinimumForScrewedHandle() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.SCREWED);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(49);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
     @DisplayName("Type B — BLIND_CORNER shelf quantity validation (0-2)")
     class TypeBShelfTests {
 
@@ -626,15 +715,15 @@ class CornerCabinetKitchenCabinetValidatorTest {
     class BoundaryTests {
 
         @Test
-        @DisplayName("Should pass for minimum valid Type A base values")
+        @DisplayName("Should pass for minimum valid Type A base values (600×600 — przykład sekcji 7 zaokrąglony w dół)")
         void shouldPassForMinimumTypeABase() {
             CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
-                    .widthA(800).widthB(800)
+                    .widthA(600).widthB(600)
                     .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
                     .shelfQuantity(0).upperCabinet(false).build();
 
             CabinetRequest request = CabinetRequest.builder()
-                    .width(800).height(680).depth(560)
+                    .width(600).height(680).depth(510)
                     .cornerRequest(cornerRequest)
                     .materialRequest(MaterialRequest.builder().build())
                     .varnishedFront(false).build();
@@ -645,15 +734,34 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should pass for maximum valid Type A base values")
+        @DisplayName("Should pass for maximum valid Type A base values (1200×1200)")
         void shouldPassForMaximumTypeABase() {
             CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
-                    .widthA(1000).widthB(1000)
+                    .widthA(1200).widthB(1200)
                     .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
                     .shelfQuantity(4).upperCabinet(false).build();
 
             CabinetRequest request = CabinetRequest.builder()
-                    .width(1000).height(760).depth(560)
+                    .width(1200).height(760).depth(510)
+                    .cornerRequest(cornerRequest)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .varnishedFront(false).build();
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should pass for asymmetric Type A from book section 7 (str. 173): widthA=878, widthB=730")
+        void shouldPassForAsymmetricBookExample() {
+            CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                    .widthA(878).widthB(730)
+                    .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                    .shelfQuantity(1).upperCabinet(false).build();
+
+            CabinetRequest request = CabinetRequest.builder()
+                    .width(878).height(720).depth(510)
                     .cornerRequest(cornerRequest)
                     .materialRequest(MaterialRequest.builder().build())
                     .varnishedFront(false).build();

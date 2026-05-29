@@ -667,6 +667,16 @@ public class KitchenProjectManagementService {
         builder.cornerOpeningType(corner.getCornerOpeningType() != null ? corner.getCornerOpeningType().name() : null);
         builder.cornerFrontUchylnyWidthMm(corner.getFrontUchylnyWidthMm());
         builder.magicCornerFrontOnHinges(corner.isMagicCornerFrontOnHinges());
+        // Iter.1B [B11] — typ uchwytu (round-trip dla persystencji)
+        builder.cornerHandleType(corner.getCornerHandleType() != null ? corner.getCornerHandleType().name() : null);
+        // Iter.2 [B1] — split frontu ślepego (FS1+FS2)
+        Integer fs1 = corner.getBlindPanelVisibleWidthMm();
+        builder.blindPanelVisibleWidthMm(fs1);
+        // FS1 = 0 is valid for PUSH_TO_OPEN, so split presence must round-trip without requiring a positive value.
+        builder.blindPanelSplitEnabled(fs1 != null);
+        // Iter.4 [A2 opcja C] — konstrukcja wieńca/półek (SPLIT_RECTANGLES / L_SHAPE_CNC)
+        builder.wreathConstructionType(corner.getWreathConstructionType() != null
+                ? corner.getWreathConstructionType().name() : null);
     }
 
     private void applySegmentsConfiguration(

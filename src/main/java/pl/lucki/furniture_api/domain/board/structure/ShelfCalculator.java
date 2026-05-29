@@ -1,10 +1,13 @@
 package pl.lucki.furniture_api.domain.board.structure;
 
+import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_L_SHAPE;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.SHELF_NAME;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerWreathConstructionTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
@@ -91,10 +94,34 @@ public class ShelfCalculator implements StructurePartCalculator {
     }
 
     /**
-     * Adds L-shaped corner shelf boards: 2 boards per shelf (Part A + Part B). Each shelf is composed of two
-     * rectangular plates forming an L-shape together.
+     * Adds L-shaped corner shelf boards. Routing według {@code wreathConstructionType}:
+     * <ul>
+     *   <li>SPLIT_RECTANGLES (default) — 2 prostokątne płyty per półka (Part A + Part B)</li>
+     *   <li>L_SHAPE_CNC (Iter.4 [A2 opcja C]) — 1 płyta L-shape z wycięciem CNC per półka (książka str. 173)</li>
+     * </ul>
      */
     private void addCornerLShapedShelfBoards(BoardCalculationContext context, int shelfQuantity,
+            CabinetTypeCalcFormulaInterface calculator) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        CornerWreathConstructionTypeEnum mode = resolveWreathConstructionType(cabinetRequest);
+
+        if (mode == CornerWreathConstructionTypeEnum.L_SHAPE_CNC) {
+            addLShapeCncShelfBoards(context, shelfQuantity, calculator);
+        } else {
+            addSplitShelfBoards(context, shelfQuantity, calculator);
+        }
+    }
+
+    private CornerWreathConstructionTypeEnum resolveWreathConstructionType(CabinetRequest cabinetRequest) {
+        CornerCabinetRequest corner = cabinetRequest.getCornerRequest();
+        if (corner == null || corner.getWreathConstructionType() == null) {
+            return CornerWreathConstructionTypeEnum.SPLIT_RECTANGLES;
+        }
+        return corner.getWreathConstructionType();
+    }
+
+    /** SPLIT_RECTANGLES — 2 prostokątne płyty per półka (Part A + Part B). */
+    private void addSplitShelfBoards(BoardCalculationContext context, int shelfQuantity,
             CabinetTypeCalcFormulaInterface calculator) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
         MaterialRequest m = cabinetRequest.getMaterialRequest();
@@ -104,31 +131,46 @@ public class ShelfCalculator implements StructurePartCalculator {
         int shelfWidthB = calculator.shelfWidthPartB(cabinetRequest);
 
         for (int i = 0; i < shelfQuantity; i++) {
-            // Part A (main arm shelf)
             context.addBoard(BoardDto.builder()
-                    .quantity(1)
-                    .veneerY(1)
-                    .veneerX(0)
-                    .sideY(shelfWidthA)
-                    .sideX(shelfDepth)
+                    .quantity(1).veneerY(1).veneerX(0)
+                    .sideY(shelfWidthA).sideX(shelfDepth)
                     .boardThickness(m.getBoxBoardThickness())
-                    .color(m.getBoxColor())
-                    .veneerColor(m.getBoxVeneerColor())
+                    .color(m.getBoxColor()).veneerColor(m.getBoxVeneerColor())
                     .material(m.getBoxMaterial())
                     .boardName(SHELF_NAME.name())
                     .build());
-            // Part B (side arm shelf)
             context.addBoard(BoardDto.builder()
-                    .quantity(1)
-                    .veneerY(1)
-                    .veneerX(0)
-                    .sideY(shelfWidthB)
-                    .sideX(shelfDepth)
+                    .quantity(1).veneerY(1).veneerX(0)
+                    .sideY(shelfWidthB).sideX(shelfDepth)
                     .boardThickness(m.getBoxBoardThickness())
-                    .color(m.getBoxColor())
-                    .veneerColor(m.getBoxVeneerColor())
+                    .color(m.getBoxColor()).veneerColor(m.getBoxVeneerColor())
                     .material(m.getBoxMaterial())
                     .boardName(SHELF_NAME.name())
+                    .build());
+        }
+    }
+
+    /** Iter.4 [A2 opcja C]: L_SHAPE_CNC — 1 płyta L-shape per półka z wycięciem CNC. Książka str. 173. */
+    private void addLShapeCncShelfBoards(BoardCalculationContext context, int shelfQuantity,
+            CabinetTypeCalcFormulaInterface calculator) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        MaterialRequest m = cabinetRequest.getMaterialRequest();
+
+        int sideX = calculator.lShapeWreathLengthA(cabinetRequest);
+        int sideY = calculator.lShapeWreathLengthB(cabinetRequest);
+        Integer cutoutA = calculator.lShapeCutoutLengthA(cabinetRequest);
+        Integer cutoutB = calculator.lShapeCutoutLengthB(cabinetRequest);
+
+        for (int i = 0; i < shelfQuantity; i++) {
+            context.addBoard(BoardDto.builder()
+                    .quantity(1).veneerY(1).veneerX(0)
+                    .sideX(sideX).sideY(sideY)
+                    .lShapeCutoutLengthAMm(cutoutA > 0 ? cutoutA : null)
+                    .lShapeCutoutLengthBMm(cutoutB > 0 ? cutoutB : null)
+                    .boardThickness(m.getBoxBoardThickness())
+                    .color(m.getBoxColor()).veneerColor(m.getBoxVeneerColor())
+                    .material(m.getBoxMaterial())
+                    .boardName(SHELF_L_SHAPE.name())
                     .build());
         }
     }

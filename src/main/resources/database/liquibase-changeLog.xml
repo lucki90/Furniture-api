@@ -37,5 +37,6 @@
   <include file="database/changelog/35-base-cargo.sql"/>
   <include file="database/changelog/36-pantry-passage.sql"/>
   <include file="database/changelog/37-antaro-height-variants.sql"/>
+  <include file="database/changelog/38-blind-corner-fillers.sql"/>
 
 </databaseChangeLog>

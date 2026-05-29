@@ -30,6 +30,9 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerHandleTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
@@ -424,6 +427,44 @@ class KitchenProjectManagementServiceTest {
             assertThat(response.getName()).isEqualTo("Test Kitchen");
             assertThat(response.getWalls()).hasSize(1);
             assertThat(response.getWalls().get(0).getCabinets()).hasSize(2);
+        }
+
+        @Test
+        @DisplayName("Should preserve blind-panel split when persisted FS1 equals 0")
+        void shouldPreserveBlindPanelSplitWhenFs1IsZero() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            KitchenCabinetPlacementEntity cornerCabinet = project.getWalls().iterator().next()
+                    .getCabinetPlacements().iterator().next();
+            cornerCabinet.setCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET);
+            cornerCabinet.setWidthMm(1000);
+            cornerCabinet.setHeightMm(720);
+            cornerCabinet.setDepthMm(510);
+            cornerCabinet.setConfigurationJson(objectMapper.writeValueAsString(ProjectCabinetRequest.builder()
+                    .cabinetId("corner-zero-fs1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .openingType(OpeningModelEnum.CLICK)
+                    .height(720)
+                    .width(1000)
+                    .depth(510)
+                    .positionX(0)
+                    .positionY(0)
+                    .cornerRequest(CornerCabinetRequest.builder()
+                            .widthA(1000)
+                            .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                            .frontUchylnyWidthMm(500)
+                            .cornerHandleType(CornerHandleTypeEnum.PUSH_TO_OPEN)
+                            .blindPanelVisibleWidthMm(0)
+                            .upperCabinet(false)
+                            .build())
+                    .build()));
+
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            assertThat(response.getWalls().get(0).getCabinets().get(0).getBlindPanelVisibleWidthMm()).isZero();
+            assertThat(response.getWalls().get(0).getCabinets().get(0).getBlindPanelSplitEnabled()).isTrue();
         }
 
         @Test

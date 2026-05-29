@@ -45,6 +45,7 @@ public class CabinetStructureCalculator {
     private final PantryPassagePlinthCalculator pantryPassagePlinthCalculator;
     private final OvenTrayCalculator ovenTrayCalculator;
     private final OvenApronCalculator ovenApronCalculator;
+    private final BlindCornerFillerCalculator blindCornerFillerCalculator;
 
     /**
      * Calculates all structural boards for a cabinet using the calculation context.
@@ -74,6 +75,7 @@ public class CabinetStructureCalculator {
 
         backPanelCalculator.calculate(context);
         cornerPanelCalculator.calculate(context);
+        blindCornerFillerCalculator.calculate(context);
         hoodScreenCalculator.calculate(context);
         ovenTrayCalculator.calculate(context);
         ovenApronCalculator.calculate(context);

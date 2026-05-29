@@ -35,6 +35,7 @@ import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CargoStripCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CornerPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.HoodScreenCalculator;
+import pl.lucki.furniture_api.domain.board.structure.BlindCornerFillerCalculator;
 import pl.lucki.furniture_api.domain.board.structure.OvenApronCalculator;
 import pl.lucki.furniture_api.domain.board.structure.OvenTrayCalculator;
 import pl.lucki.furniture_api.domain.board.structure.PantryPassagePlinthCalculator;
@@ -95,7 +96,8 @@ class BoardServiceTest {
                 new CargoStripCalculator(),
                 new PantryPassagePlinthCalculator(),
                 new OvenTrayCalculator(drawerCalcFactory),
-                new OvenApronCalculator()
+                new OvenApronCalculator(),
+                new BlindCornerFillerCalculator()
         );
 
         boardService = new BoardService(

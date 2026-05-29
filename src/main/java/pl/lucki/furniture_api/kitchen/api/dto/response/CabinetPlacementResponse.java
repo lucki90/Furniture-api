@@ -75,6 +75,13 @@ public class CabinetPlacementResponse {
     private String cornerOpeningType;
     private Integer cornerFrontUchylnyWidthMm;
     private Boolean magicCornerFrontOnHinges;
+    // Iter.1B [B11] — typ uchwytu w szafce ślepej (steruje blendą narożnikową X)
+    private String cornerHandleType;
+    // Iter.2 [B1] — split frontu ślepego (FS1 + FS2) dla oszczędności drogiego materiału frontu
+    private Boolean blindPanelSplitEnabled;
+    private Integer blindPanelVisibleWidthMm;
+    // Iter.4 [A2 opcja C] — sposób konstrukcji wieńca/półek dla L-shape (SPLIT_RECTANGLES / L_SHAPE_CNC)
+    private String wreathConstructionType;
 
     // Additional configuration - tall cabinet segments
     private List<SegmentRequest> segments;

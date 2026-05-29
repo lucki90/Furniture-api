@@ -10,6 +10,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerOpeningTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerWreathConstructionTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
@@ -38,7 +39,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
 
         return CabinetRequest.builder()
                 .height(720)
-                .depth(560)
+                .depth(510)
                 .cornerRequest(cornerRequest)
                 .materialRequest(MaterialRequest.builder().build())
                 .build();
@@ -90,7 +91,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should create default cornerRequest when null")
         void shouldCreateDefaultCornerRequestWhenNull() {
             CabinetRequest request = CabinetRequest.builder()
-                    .height(720).depth(560)
+                    .height(720).depth(510)
                     .cornerRequest(null)
                     .materialRequest(MaterialRequest.builder().build())
                     .build();
@@ -104,7 +105,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should use default widthA=900 when cornerRequest is null")
         void shouldDefaultWidthA900() {
             CabinetRequest request = CabinetRequest.builder()
-                    .height(720).depth(560).cornerRequest(null)
+                    .height(720).depth(510).cornerRequest(null)
                     .materialRequest(MaterialRequest.builder().build()).build();
 
             CabinetRequest result = preparer.prepare(request);
@@ -116,7 +117,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should use default FIXED_SHELVES mechanism when cornerRequest is null")
         void shouldDefaultMechanismFixedShelves() {
             CabinetRequest request = CabinetRequest.builder()
-                    .height(720).depth(560).cornerRequest(null)
+                    .height(720).depth(510).cornerRequest(null)
                     .materialRequest(MaterialRequest.builder().build()).build();
 
             CabinetRequest result = preparer.prepare(request);
@@ -129,7 +130,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
         @DisplayName("Should use default TWO_DOORS opening type when cornerRequest is null")
         void shouldDefaultOpeningTypeTwoDoors() {
             CabinetRequest request = CabinetRequest.builder()
-                    .height(720).depth(560).cornerRequest(null)
+                    .height(720).depth(510).cornerRequest(null)
                     .materialRequest(MaterialRequest.builder().build()).build();
 
             CabinetRequest result = preparer.prepare(request);
@@ -157,14 +158,14 @@ class CornerCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Should set depth to 560mm for Type A base")
-        void shouldSetDepthTo560ForTypeABase() {
+        @DisplayName("Should set depth to 510mm for Type A base (spójne z resztą BASE_*; książka str. 47, 173)")
+        void shouldSetDepthTo510ForTypeABase() {
             CabinetRequest request = createTypeABaseRequest(
                     900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getDepth()).isEqualTo(560);
+            assertThat(result.getDepth()).isEqualTo(510);
         }
 
         @Test
@@ -217,7 +218,7 @@ class CornerCabinetKitchenCabinetPreparerTest {
     class TypeABaseFrontTypeTests {
 
         @Test
-        @DisplayName("Should set TWO_DOORS front when openingType is TWO_DOORS")
+        @DisplayName("Iter.5a [A6]: Should set CORNER_TWO_DOORS front when openingType is TWO_DOORS (nowa formuła F1/F2 per ramię)")
         void shouldSetTwoDoorsForTwoDoorsOpening() {
             CabinetRequest request = createTypeABaseRequest(
                     900, CornerMechanismTypeEnum.FIXED_SHELVES, 2,
@@ -225,18 +226,18 @@ class CornerCabinetKitchenCabinetPreparerTest {
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.TWO_DOORS);
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_TWO_DOORS);
         }
 
         @Test
-        @DisplayName("Should set TWO_DOORS front by default when openingType is null")
+        @DisplayName("Iter.5a [A6]: Should set CORNER_TWO_DOORS front by default when openingType is null")
         void shouldSetTwoDoorsWhenOpeningTypeIsNull() {
             CabinetRequest request = createTypeABaseRequest(
                     900, CornerMechanismTypeEnum.FIXED_SHELVES, 2, null);
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.TWO_DOORS);
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_TWO_DOORS);
         }
 
         @Test
@@ -352,14 +353,14 @@ class CornerCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Should always set TWO_DOORS front for upper cabinet (no bifold)")
+        @DisplayName("Iter.5a [A6]: Should always set CORNER_TWO_DOORS front for upper cabinet (no bifold)")
         void shouldAlwaysSetTwoDoorsForUpper() {
             CabinetRequest request = createTypeAUpperRequest(
                     CornerMechanismTypeEnum.FIXED_SHELVES, 2);
 
             CabinetRequest result = preparer.prepare(request);
 
-            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.TWO_DOORS);
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_TWO_DOORS);
         }
 
         @Test
@@ -511,6 +512,21 @@ class CornerCabinetKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getShelfQuantity()).isZero();
+        }
+
+        @Test
+        @DisplayName("B4: Should clear wreathConstructionType for Type B (was set for Type A)")
+        void shouldClearWreathConstructionTypeForTypeB() {
+            // Simulate user switching from Type A (L_SHAPE_CNC selected) to Type B
+            CabinetRequest request = createTypeBRequest(
+                    CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+            request.getCornerRequest().setWreathConstructionType(
+                    CornerWreathConstructionTypeEnum.L_SHAPE_CNC);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            // prepareTypeB() must clear wreathConstructionType — it is Type A only
+            assertThat(result.getCornerRequest().getWreathConstructionType()).isNull();
         }
     }
 

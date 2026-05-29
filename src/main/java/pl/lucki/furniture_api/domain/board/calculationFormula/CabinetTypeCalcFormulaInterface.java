@@ -214,6 +214,50 @@ public interface CabinetTypeCalcFormulaInterface {
         return 0;
     }
 
+    // ==================== L-SHAPE WREATH/SHELF (CNC) — Iter.4 [A2 opcja C] ====================
+    //
+    // Cztery metody opisujące geometrię L-shape z wycięciem CNC dla wieńca/półki w szafce narożnej Type A.
+    // Default 0 — szafki nie L-shape (lub L-shape ale z opcją SPLIT_RECTANGLES) nie używają tych metod.
+
+    /** Długość ramienia A wieńca/półki L-shape (= A z książki str. 172). Default 0 = brak L-shape. */
+    default int lShapeWreathLengthA(CabinetRequest request) {
+        return 0;
+    }
+
+    /** Długość ramienia B wieńca/półki L-shape (= B z książki str. 172). Default 0 = brak L-shape. */
+    default int lShapeWreathLengthB(CabinetRequest request) {
+        return 0;
+    }
+
+    /** Długość wycięcia CNC po stronie ramienia A (= A2 z książki). Default 0 = brak L-shape. */
+    default int lShapeCutoutLengthA(CabinetRequest request) {
+        return 0;
+    }
+
+    /** Długość wycięcia CNC po stronie ramienia B (= B2 z książki). Default 0 = brak L-shape. */
+    default int lShapeCutoutLengthB(CabinetRequest request) {
+        return 0;
+    }
+
+    // ==================== CORNER L-SHAPE — DRZWI PER RAMIĘ (Iter.5a [A6] fix 2026-05-28) ====================
+    //
+    // Formuły zgodne z książką Wasiak v.2.3 str. 171-173 (sekcja 7): F = widthArm - depth - szczeliny - frontT.
+    // Aplikowane przez `CornerTwoDoorsFrontCalcStrategy`. Default 0 dla nie-CORNER.
+
+    /**
+     * Szerokość frontu drzwi narożnika dla ramienia A (książka str. 171). Default 0 dla nie-CORNER.
+     */
+    default int cornerFrontWidthArmA(CabinetRequest request, int veneersNumber) {
+        return 0;
+    }
+
+    /**
+     * Szerokość frontu drzwi narożnika dla ramienia B (książka str. 173). Default 0 dla nie-CORNER.
+     */
+    default int cornerFrontWidthArmB(CabinetRequest request, int veneersNumber) {
+        return 0;
+    }
+
     // ==================== CORNER BLIND (TYPE B) FRONTS ====================
 
     /**

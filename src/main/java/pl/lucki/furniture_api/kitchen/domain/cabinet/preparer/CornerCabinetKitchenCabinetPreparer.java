@@ -39,7 +39,9 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
 
     private static final int DEFAULT_SHELF_QUANTITY_TYPE_A = 2;
     private static final int DEFAULT_SHELF_QUANTITY_TYPE_B = 0;
-    private static final int BASE_DEPTH_TYPE_A = 560;
+    // Książka Wasiak v.2.3 str. 47 (sekcja 11), 173 (sekcja 7): głębokość Type A = 510mm
+    // (spójna z resztą szafek dolnych BASE_*, żeby fronty były w jednej linii).
+    private static final int BASE_DEPTH_TYPE_A = 510;
     private static final int BASE_DEPTH_TYPE_B = 510;
     private static final int DEFAULT_FRONT_UCHYLNY_WIDTH_MM = 500;
 
@@ -146,7 +148,11 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
             // One door on arm A only — arm B has no front (hidden by adjacent cabinet or wall).
             return FrontTypeEnum.ONE_DOOR;
         }
-        return FrontTypeEnum.TWO_DOORS;
+        // Iter.5a [A6] fix 2026-05-28: CORNER L-shape z TWO_DOORS używa nowej strategii liczącej
+        // RÓŻNE szerokości frontów per ramię (książkowa formuła F=widthArm-depth-szczeliny).
+        // Wcześniej zwracało FrontTypeEnum.TWO_DOORS (legacy TwoFrontCalcStrategy z błędną formułą
+        // depth-T-szczeliny = 2 identyczne fronty ~485mm zamiast np. 346/198 z książki str. 173).
+        return FrontTypeEnum.CORNER_TWO_DOORS;
     }
 
     private int resolveTypeAShelfQuantity(CornerCabinetRequest cornerRequest) {
@@ -169,6 +175,9 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
         cabinetRequest.setStandingOnFeet(true);
         cabinetRequest.setHanging(false);
         cabinetRequest.setHangingOnRail(false);
+        // wreathConstructionType is only relevant for Type A (L-shaped); clear it for Type B
+        // to avoid stale data in persistenceJson when user switches from Type A to Type B.
+        cornerRequest.setWreathConstructionType(null);
 
         // Default frontUchylnyWidthMm if not set
         if (cornerRequest.getFrontUchylnyWidthMm() == null || cornerRequest.getFrontUchylnyWidthMm() <= 0) {

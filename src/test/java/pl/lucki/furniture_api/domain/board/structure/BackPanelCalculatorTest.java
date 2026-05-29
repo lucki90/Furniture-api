@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
@@ -86,11 +87,18 @@ class BackPanelCalculatorTest {
         }
 
         @Test
-        @DisplayName("should add second HDF panel for L-shaped corner cabinet")
+        @DisplayName("should add HDF for wall A + laminated 18mm panel for wall B (corner L-shape, Iteracja 2 [A3])")
         void shouldAddSecondBackPanelForCornerCabinet() {
-            // arrange
+            // arrange — książka str. 173 (sekcja 7): ramię B = płyta lam. 18mm (NIE HDF)
             CabinetRequest cabinetRequest = CabinetRequest.builder()
                     .needBacks(true)
+                    .height(720)
+                    .materialRequest(MaterialRequest.builder()
+                            .boxBoardThickness(18)
+                            .boxColor("WHITE")
+                            .boxVeneerColor("WHITE")
+                            .boxMaterial("CHIPBOARD")
+                            .build())
                     .build();
             when(boardCalculator.backHeightHDF(cabinetRequest)).thenReturn(700);
             when(boardCalculator.backWidthHDF(cabinetRequest)).thenReturn(564);
@@ -104,10 +112,22 @@ class BackPanelCalculatorTest {
             calculator.calculate(context);
 
             // assert
-            assertThat(context.resultBoardList())
-                    .hasSize(2)
-                    .extracting(BoardDto::getSideY)
-                    .containsExactly(564, 412);
+            assertThat(context.resultBoardList()).hasSize(2);
+
+            // 1. HDF dla ramienia A: 700 × 564 × 3mm
+            BoardDto wallA = context.resultBoardList().get(0);
+            assertThat(wallA.getBoardName()).isEqualTo("HDF_NAME");
+            assertThat(wallA.getSideX()).isEqualTo(700);
+            assertThat(wallA.getSideY()).isEqualTo(564);
+            assertThat(wallA.getBoardThickness()).isEqualTo(3);
+
+            // 2. Laminat 18mm dla ramienia B: W (720) × B (412) — Iteracja 2 [A3]
+            BoardDto wallB = context.resultBoardList().get(1);
+            assertThat(wallB.getBoardName()).isEqualTo("CORNER_BACK_PANEL_B");
+            assertThat(wallB.getSideX()).isEqualTo(720);          // pełna wysokość korpusu W
+            assertThat(wallB.getSideY()).isEqualTo(412);
+            assertThat(wallB.getBoardThickness()).isEqualTo(18);  // płyta lam. (NIE 3mm HDF)
+            assertThat(wallB.getMaterial()).isEqualTo("CHIPBOARD");
         }
 
         @Test

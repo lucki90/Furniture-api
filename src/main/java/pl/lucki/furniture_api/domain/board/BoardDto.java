@@ -40,6 +40,8 @@ public class BoardDto implements Comparable<BoardDto> {
             .thenComparing(BoardDto::getVeneerColor, Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparingInt(BoardDto::getSideX)
             .thenComparingInt(BoardDto::getSideY)
+            .thenComparing(BoardDto::getLShapeCutoutLengthAMm, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(BoardDto::getLShapeCutoutLengthBMm, Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparingInt(BoardDto::getVeneerX)
             .thenComparingInt(BoardDto::getVeneerY)
             .thenComparing(BoardDto::getBoardName, Comparator.nullsFirst(Comparator.naturalOrder()));
@@ -78,6 +80,28 @@ public class BoardDto implements Comparable<BoardDto> {
     @EqualsAndHashCode.Exclude
     @Builder.Default
     private BigDecimal totalPrice = BigDecimal.ZERO;
+
+    /**
+     * Iteracja 4 [A2 opcja C] — wymiary wycięcia CNC dla płyt L-shape (wieniec/półka szafki narożnej Type A).
+     *
+     * <p>Gdy ustawione (oba pola &gt; 0), płyta jest L-shape: pełny prostokąt {@code sideX × sideY}
+     * z prostokątnym wycięciem CNC w jednym rogu o wymiarach {@code lShapeCutoutLengthAMm × lShapeCutoutLengthBMm}.</p>
+     *
+     * <p>Geometria zgodna z książką Wasiak v.2.3 str. 173 (sekcja 7):</p>
+     * <pre>
+     *   Pełna płyta:  A × B  (np. 842 × 712)
+     *   Wycięcie:     A2 × B2  (np. 350 × 202) — w jednym z rogów (wewnętrzny narożnik szafki L)
+     * </pre>
+     *
+     * <p>These fields participate in equals/hashCode and BOM sorting, because two boards with the same
+     * {@code sideX x sideY} but a different CNC cutout must not be merged for production.</p>
+     *
+     * <p>Iteration 5b also added Excel/BOM auto-remarks that show the cutout dimensions.</p>
+     */
+    @EqualsAndHashCode.Include
+    private Integer lShapeCutoutLengthAMm;
+    @EqualsAndHashCode.Include
+    private Integer lShapeCutoutLengthBMm;
 
     /**
      * Validates board dimensions and throws exception if invalid.

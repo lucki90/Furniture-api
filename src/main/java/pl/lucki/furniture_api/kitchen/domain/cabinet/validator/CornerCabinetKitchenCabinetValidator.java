@@ -5,6 +5,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerHandleTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
@@ -17,7 +18,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *
  * <p><b>Type A (L-shaped)</b> — mechanisms: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360:</p>
  * <ul>
- *   <li>Base cabinet: widthA/widthB 800–1000mm, depth 560mm, height 680–760mm</li>
+ *   <li>Base cabinet: widthA/widthB 600–1200mm, depth 510mm, height 680–760mm</li>
  *   <li>Upper cabinet: widthA/widthB 600–900mm, depth 300–350mm, height 600–900mm</li>
  *   <li>Shelf quantity: 0–4 for base, 0–3 for upper (only with FIXED_SHELVES)</li>
  * </ul>
@@ -36,8 +37,11 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValidator {
 
     // Type A Base constraints
-    private static final int BASE_WIDTH_MIN = 800;
-    private static final int BASE_WIDTH_MAX = 1000;
+    // Książka Wasiak v.2.3 str. 47 (sekcja 11) — szafka symetryczna 860×860; str. 171–173 (sekcja 7)
+    // — asymetryczna z F1/F2 (przykład miejsce 928×780 → widthA=878, widthB=730).
+    // Zakres 600–1200mm pokrywa standardowe asymetryczne narożniki.
+    private static final int BASE_WIDTH_MIN = 600;
+    private static final int BASE_WIDTH_MAX = 1200;
     private static final int BASE_HEIGHT_MIN = 680;
     private static final int BASE_HEIGHT_MAX = 760;
     private static final int BASE_SHELF_MAX = 4;
@@ -81,6 +85,8 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private static final String MSG_TYPE_B_WIDTH_A = "Blind corner width A must be between %d and %d mm|widthA=%s";
     private static final String MSG_TYPE_B_UPPER_NOT_ALLOWED = "Blind corner cabinet cannot be used as upper cabinet|mechanism=%s";
     private static final String MSG_TYPE_B_FRONT_UCHYLNY = "Front uchylny width must be between %d and %d mm|frontUchylnyWidthMm=%s";
+    private static final String MSG_TYPE_B_BLIND_PANEL_VISIBLE =
+            "Blind panel visible width must be between %d and 600 mm|blindPanelVisibleWidthMm=%s";
     private static final String MSG_TYPE_B_SHELF = "Blind corner shelf quantity must be between 0 and %d|shelfQuantity=%s";
 
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
@@ -192,6 +198,7 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
                 errors.add(String.format(MSG_UPPER_SHELF, UPPER_SHELF_MAX, shelfQty));
             }
         }
+
     }
 
     // ==================== TYPE B (BLIND/RECTANGULAR) ====================
@@ -225,6 +232,17 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
         }
 
         // Shelf quantity: only BLIND_CORNER supports shelves (0–2)
+        Integer blindPanelVisibleWidthMm = corner.getBlindPanelVisibleWidthMm();
+        if (blindPanelVisibleWidthMm != null) {
+            CornerHandleTypeEnum handleType = corner.getCornerHandleType() != null
+                    ? corner.getCornerHandleType()
+                    : CornerHandleTypeEnum.SCREWED;
+            int minVisibleWidth = handleType.getFillerWidthMm();
+            if (blindPanelVisibleWidthMm < minVisibleWidth || blindPanelVisibleWidthMm > 600) {
+                errors.add(String.format(MSG_TYPE_B_BLIND_PANEL_VISIBLE, minVisibleWidth, blindPanelVisibleWidthMm));
+            }
+        }
+
         if (mechanism == CornerMechanismTypeEnum.BLIND_CORNER) {
             Integer shelfQty = corner.getShelfQuantity();
             if (shelfQty == null || shelfQty < 0 || shelfQty > TYPE_B_SHELF_MAX) {

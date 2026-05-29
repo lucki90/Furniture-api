@@ -66,8 +66,8 @@ public class CornerCabinetRequest {
     // ============ Type A (L-shaped) specific fields ============
 
     /**
-     * Door opening type for L-shaped corner cabinets (Type A): TWO_DOORS (default) or BIFOLD (harmonijka). Not
-     * applicable for Type B (blind corner) cabinets. Default: TWO_DOORS.
+     * Door opening type for L-shaped corner cabinets (Type A): TWO_DOORS (default), BIFOLD (harmonijka)
+     * or BLIND (one arm without front). Not applicable for Type B (blind corner) cabinets. Default: TWO_DOORS.
      */
     private CornerOpeningTypeEnum cornerOpeningType;
 
@@ -76,8 +76,13 @@ public class CornerCabinetRequest {
     /**
      * Width of the active swing-out front (front uchylny) in millimetres. Applies only to Type B cabinets:
      * BLIND_CORNER, MAGIC_CORNER, LE_MANS. Valid range: 400–600mm.
+     *
+     * <p>Pole nullable — bean validation @Min/@Max pomija null. Dla Type A (L-shape) wartość zostaje null,
+     * dla Type B wartość MUSI być w zakresie 400-600 (sprawdza {@code CornerCabinetKitchenCabinetValidator}).
+     * Codex review fix 2026-05-28: zaostrzenie @Min(0)→@Min(400) dla spójności z domenowym validatorem
+     * i czytelnego OpenAPI/Bean Validation kontraktu.</p>
      */
-    @Min(value = 0, message = "ex.corner.frontUchylnyWidth.min")
+    @Min(value = 400, message = "ex.corner.frontUchylnyWidth.min")
     @Max(value = 600, message = "ex.corner.frontUchylnyWidth.max")
     private Integer frontUchylnyWidthMm;
 
@@ -87,4 +92,53 @@ public class CornerCabinetRequest {
      * Applicable only when mechanism = MAGIC_CORNER.
      */
     private boolean magicCornerFrontOnHinges;
+
+    /**
+     * Typ uchwytu w szafce ślepej (Type B). Steruje szerokością blendy narożnikowej X:
+     * SCREWED=50mm, MILLED=15mm, PUSH_TO_OPEN=0mm. Używany przez {@code BlindCornerFillerCalculator}
+     * i przez UI helper do auto-doboru szerokości szafki (wzór str. 169: S = 580 - 50 + X + Y + 4).
+     * Default: SCREWED (przykręcany — najczęstszy w praktyce).
+     * Pole nullable — null traktujemy jako SCREWED (kompatybilność wsteczna dla istniejących projektów).
+     */
+    private CornerHandleTypeEnum cornerHandleType;
+
+    /**
+     * Szerokość widocznej części frontu ślepego (FS1) w mm — Iteracja 2 [B1] — książka str. 169.
+     *
+     * <p>Optymalizacja kosztu materiału: front ślepy (FS) ma 2 części:</p>
+     * <ul>
+     *   <li><b>FS1</b> ({@code blindPanelVisibleWidthMm}) — z materiału FRONTU (drogi MDF lakier),
+     *       widoczna jako "blenda" ~50mm; reszta (FS1 - X) chowa się za sąsiednią szafką</li>
+     *   <li><b>FS2</b> (FS - FS1) — z materiału KORPUSU (tańsza płyta laminowana), całkowicie ukryta</li>
+     * </ul>
+     *
+     * <p>Wartość domyślna: 150mm (zgodnie z przykładem książki str. 169).</p>
+     * <p>Gdy null → split wyłączony (cały front ślepy z materiału frontu, jak przed Iteracją 2).</p>
+     * <p>Zakres dozwolony: {@link CornerHandleTypeEnum#getFillerWidthMm() X} - 600mm.
+     * Min = X (musi pokrywać minimum blendę), max 600mm (typowo nie ma sensu więcej niż połowa frontu).</p>
+     */
+    /**
+     * Bean Validation allows 0-600mm, while the real minimum (0/15/50 depending on handle type)
+     * is enforced by the domain validator. Bean validation still skips null (split disabled).
+     */
+    @Min(value = 0, message = "ex.corner.blindPanelVisibleWidth.min")
+    @Max(value = 600, message = "ex.corner.blindPanelVisibleWidth.max")
+    private Integer blindPanelVisibleWidthMm;
+
+    /**
+     * Sposób konstrukcji wieńca i półek dla L-shape (Type A): 2 prostokąty vs 1 płyta L-CNC.
+     *
+     * <p>Patrz {@link CornerWreathConstructionTypeEnum}:</p>
+     * <ul>
+     *   <li>{@link CornerWreathConstructionTypeEnum#SPLIT_RECTANGLES} (default) — 2 prostokątne płyty per wieniec/półka</li>
+     *   <li>{@link CornerWreathConstructionTypeEnum#L_SHAPE_CNC} — 1 płyta L-shape z CNC (książka str. 173)</li>
+     * </ul>
+     *
+     * <p>Default null → traktowane jako SPLIT_RECTANGLES (kompatybilność wsteczna). Aplikuje się tylko do Type A
+     * (L-shape z mechanizmami FIXED_SHELVES, CAROUSEL_270, CAROUSEL_360, NONE), Type B (blind) ignoruje to pole.</p>
+     *
+     * <p><b>Iteration 4 (2026-05-24) - option II:</b> backend introduced L-shape support.
+     * UI dropdown and Excel/BOM auto-remarks were added in Iteration 5b (2026-05-28).</p>
+     */
+    private CornerWreathConstructionTypeEnum wreathConstructionType;
 }

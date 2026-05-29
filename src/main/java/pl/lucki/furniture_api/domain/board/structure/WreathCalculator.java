@@ -1,10 +1,14 @@
 package pl.lucki.furniture_api.domain.board.structure;
 
+import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.TOP_WREATH_L_SHAPE;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.TOP_WREATH_NAME;
+import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.WREATH_L_SHAPE;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.WREATH_NAME;
 
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerWreathConstructionTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
@@ -57,31 +61,93 @@ public class WreathCalculator implements StructurePartCalculator {
     /**
      * Adds all wreaths for an L-shaped corner cabinet (Type A).
      *
-     * <p>Bottom: 2 rectangular plates — Part A (widthA-T) and Part B (widthB-depth).</p>
-     * <p>Top when covered with countertop: 4 strips × 80mm — 2 per arm.</p>
-     * <p>Top when not covered (upper cabinet): 2 full wreaths — one per arm.</p>
+     * <p>Routing według {@code wreathConstructionType} z {@link CornerCabinetRequest}:</p>
+     * <ul>
+     *   <li>{@link CornerWreathConstructionTypeEnum#SPLIT_RECTANGLES} (default, kompatybilność wsteczna) —
+     *       2 prostokątne płyty per wieniec: Part A (widthA-T) + Part B (widthB-depth)</li>
+     *   <li>{@link CornerWreathConstructionTypeEnum#L_SHAPE_CNC} — Iter.4 [A2 opcja C], książka str. 173 (sekcja 7):
+     *       1 płyta L-shape (A × B) z wycięciem CNC w rogu (A2 × B2) per wieniec</li>
+     * </ul>
+     *
+     * <p>Top wreath gdy z blatem: 4 paski 100mm (zawsze — niezależnie od trybu).</p>
+     * <p>Top wreath gdy bez blatu (upper): 2 wieńce — SPLIT (2 prostokąty per ramię) lub L-CNC (1 L-shape).</p>
      */
     private void addCornerLShapedWreaths(BoardCalculationContext context,
             CabinetTypeCalcFormulaInterface calculator) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
+        CornerWreathConstructionTypeEnum mode = resolveWreathConstructionType(cabinetRequest);
 
-        int partAWidth = calculator.wreathWidthPartA(cabinetRequest);
-        int partBWidth = calculator.wreathWidthPartB(cabinetRequest);
+        if (mode == CornerWreathConstructionTypeEnum.L_SHAPE_CNC) {
+            // L-shape z CNC — 1 płyta per wieniec/wieniec górny
+            addCornerLShapeCncWreath(context, calculator, WREATH_L_SHAPE.name()); // bottom
 
-        // Bottom: 2-part L-shaped wreath
-        addSingleWreathBoard(context, calculator, partAWidth, WREATH_NAME.name());
-        addSingleWreathBoard(context, calculator, partBWidth, WREATH_NAME.name());
-
-        // Top: strips when covered, full wreaths when not covered
-        if (cabinetRequest.isCoveredWithCounterTop()) {
-            // 4 top strips: 2 for arm A + 2 for arm B
-            addTopStrips(context, calculator, partAWidth, 2);
-            addTopStrips(context, calculator, partBWidth, 2);
+            if (cabinetRequest.isCoveredWithCounterTop()) {
+                // Top: 4 paski jak w SPLIT (paski są zawsze prostokątne, niezależnie od trybu wieńca)
+                int partAWidth = calculator.wreathWidthPartA(cabinetRequest);
+                int partBWidth = calculator.wreathWidthPartB(cabinetRequest);
+                addTopStrips(context, calculator, partAWidth, 2);
+                addTopStrips(context, calculator, partBWidth, 2);
+            } else {
+                // Górny wieniec L-CNC (upper bez blatu)
+                addCornerLShapeCncWreath(context, calculator, TOP_WREATH_L_SHAPE.name());
+            }
         } else {
-            // 2 full top wreaths (one per arm) — for upper corner cabinets
+            // SPLIT_RECTANGLES (default)
+            int partAWidth = calculator.wreathWidthPartA(cabinetRequest);
+            int partBWidth = calculator.wreathWidthPartB(cabinetRequest);
+
             addSingleWreathBoard(context, calculator, partAWidth, WREATH_NAME.name());
             addSingleWreathBoard(context, calculator, partBWidth, WREATH_NAME.name());
+
+            if (cabinetRequest.isCoveredWithCounterTop()) {
+                addTopStrips(context, calculator, partAWidth, 2);
+                addTopStrips(context, calculator, partBWidth, 2);
+            } else {
+                addSingleWreathBoard(context, calculator, partAWidth, WREATH_NAME.name());
+                addSingleWreathBoard(context, calculator, partBWidth, WREATH_NAME.name());
+            }
         }
+    }
+
+    /**
+     * Resolves wreath construction type from corner request — null → SPLIT_RECTANGLES (default, backward compat).
+     */
+    private CornerWreathConstructionTypeEnum resolveWreathConstructionType(CabinetRequest cabinetRequest) {
+        CornerCabinetRequest corner = cabinetRequest.getCornerRequest();
+        if (corner == null || corner.getWreathConstructionType() == null) {
+            return CornerWreathConstructionTypeEnum.SPLIT_RECTANGLES;
+        }
+        return corner.getWreathConstructionType();
+    }
+
+    /**
+     * Iter.4 [A2 opcja C]: Dodaje 1 płytę L-shape z CNC (zamiast 2 prostokątów). Książka str. 173.
+     * Wymiary z {@link CabinetTypeCalcFormulaInterface#lShapeWreathLengthA/B} + wycięcie {@code lShapeCutoutLengthA/B}.
+     */
+    private void addCornerLShapeCncWreath(BoardCalculationContext context,
+            CabinetTypeCalcFormulaInterface calculator, String boardName) {
+        CabinetRequest cabinetRequest = context.cabinetRequest();
+        MaterialRequest m = cabinetRequest.getMaterialRequest();
+
+        int sideX = calculator.lShapeWreathLengthA(cabinetRequest);
+        int sideY = calculator.lShapeWreathLengthB(cabinetRequest);
+        Integer cutoutA = calculator.lShapeCutoutLengthA(cabinetRequest);
+        Integer cutoutB = calculator.lShapeCutoutLengthB(cabinetRequest);
+
+        context.addBoard(BoardDto.builder()
+                .quantity(1)
+                .veneerY(1)
+                .veneerX(0)
+                .sideX(sideX)
+                .sideY(sideY)
+                .lShapeCutoutLengthAMm(cutoutA > 0 ? cutoutA : null)
+                .lShapeCutoutLengthBMm(cutoutB > 0 ? cutoutB : null)
+                .boardThickness(m.getBoxBoardThickness())
+                .color(m.getBoxColor())
+                .veneerColor(m.getBoxVeneerColor())
+                .material(m.getBoxMaterial())
+                .boardName(boardName)
+                .build());
     }
 
     /**
