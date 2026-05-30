@@ -75,23 +75,51 @@ public class CornerCabinetRequest {
 
     /**
      * Width of the active swing-out front (front uchylny) in millimetres. Applies only to Type B cabinets:
-     * BLIND_CORNER, MAGIC_CORNER, LE_MANS. Valid range: 400–600mm.
+     * BLIND_CORNER, MAGIC_CORNER_*, LE_MANS_*. Valid range: 350–600mm.
      *
      * <p>Pole nullable — bean validation @Min/@Max pomija null. Dla Type A (L-shape) wartość zostaje null,
-     * dla Type B wartość MUSI być w zakresie 400-600 (sprawdza {@code CornerCabinetKitchenCabinetValidator}).
-     * Codex review fix 2026-05-28: zaostrzenie @Min(0)→@Min(400) dla spójności z domenowym validatorem
-     * i czytelnego OpenAPI/Bean Validation kontraktu.</p>
+     * dla Type B wartość MUSI mieścić się w zakresie 350-600 (sprawdza {@code CornerCabinetKitchenCabinetValidator}).
+     * Iter.6 (2026-05-29): rozluźnienie @Min(400)→@Min(350) — Magic Corner Standard dopuszcza linię LINE_400
+     * (Y-min 396mm); precyzyjne minimum per-system/per-line egzekwuje domenowy validator.</p>
      */
-    @Min(value = 400, message = "ex.corner.frontUchylnyWidth.min")
+    @Min(value = 350, message = "ex.corner.frontUchylnyWidth.min")
     @Max(value = 600, message = "ex.corner.frontUchylnyWidth.max")
     private Integer frontUchylnyWidthMm;
 
     /**
      * Whether the Magic Corner active front is mounted on the pull-out mechanism (not on hinges). When true: front
      * attached to pull-out arm (no hinge milling needed). When false (default): front mounted on standard hinges.
-     * Applicable only when mechanism = MAGIC_CORNER.
+     * Applicable only when mechanism is a Magic Corner variant.
      */
     private boolean magicCornerFrontOnHinges;
+
+    /**
+     * Handedness (left/right) of the active front and mechanism. Relevant for one-sided Type B systems
+     * (Le Mans, Magic Corner). Nullable — null means "not specified". Used by BOM auto-remarks (doc §13).
+     */
+    private CornerHandednessEnum handedness;
+
+    /**
+     * Required door opening angle in degrees. Per-system constraint (doc §12): Le Mans ≥ 85°, Magic Corner Comfort
+     * ≤ 90°, Magic Corner Standard ≤ 75°. Nullable — null skips the angle validation. Valid hard bounds: 0–180°.
+     */
+    @Min(value = 0, message = "ex.corner.openingAngle.min")
+    @Max(value = 180, message = "ex.corner.openingAngle.max")
+    private Integer openingAngleDeg;
+
+    /**
+     * Active-front thickness in millimetres. Per-system constraint (doc §12): Le Mans requires 16–19mm.
+     * Nullable — null skips the thickness validation. Valid hard bounds: 10–25mm.
+     */
+    @Min(value = 10, message = "ex.corner.frontThickness.min")
+    @Max(value = 25, message = "ex.corner.frontThickness.max")
+    private Integer frontThicknessMm;
+
+    /**
+     * Manufacturer front-width line (Y-min family) for Type B systems. Nullable — null means "line not specified"
+     * (validator falls back to the system minimum). See {@link CornerSystemLineEnum}.
+     */
+    private CornerSystemLineEnum systemLine;
 
     /**
      * Typ uchwytu w szafce ślepej (Type B). Steruje szerokością blendy narożnikowej X:

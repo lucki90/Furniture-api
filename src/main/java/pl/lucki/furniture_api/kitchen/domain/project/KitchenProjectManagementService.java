@@ -677,6 +677,11 @@ public class KitchenProjectManagementService {
         // Iter.4 [A2 opcja C] — konstrukcja wieńca/półek (SPLIT_RECTANGLES / L_SHAPE_CNC)
         builder.wreathConstructionType(corner.getWreathConstructionType() != null
                 ? corner.getWreathConstructionType().name() : null);
+        // Faza 1 — parametry systemu Magic Corner / Le Mans (Type B) — round-trip dla persystencji
+        builder.cornerHandedness(corner.getHandedness() != null ? corner.getHandedness().name() : null);
+        builder.cornerOpeningAngleDeg(corner.getOpeningAngleDeg());
+        builder.cornerFrontThicknessMm(corner.getFrontThicknessMm());
+        builder.cornerSystemLine(corner.getSystemLine() != null ? corner.getSystemLine().name() : null);
     }
 
     private void applySegmentsConfiguration(

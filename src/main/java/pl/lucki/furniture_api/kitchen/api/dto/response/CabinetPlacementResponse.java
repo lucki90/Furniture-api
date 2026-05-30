@@ -82,6 +82,11 @@ public class CabinetPlacementResponse {
     private Integer blindPanelVisibleWidthMm;
     // Iter.4 [A2 opcja C] — sposób konstrukcji wieńca/półek dla L-shape (SPLIT_RECTANGLES / L_SHAPE_CNC)
     private String wreathConstructionType;
+    // Faza 1 — parametry systemu Magic Corner / Le Mans (Type B)
+    private String cornerHandedness;
+    private Integer cornerOpeningAngleDeg;
+    private Integer cornerFrontThicknessMm;
+    private String cornerSystemLine;
 
     // Additional configuration - tall cabinet segments
     private List<SegmentRequest> segments;

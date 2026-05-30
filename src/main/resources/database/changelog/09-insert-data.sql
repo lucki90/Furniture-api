@@ -109,16 +109,9 @@ VALUES
     (49, 'GENERAL.UNIT_PIECE', 'PLN', 27.00),  -- SEVROLL_BALL drawer 450 mm
     (50, 'GENERAL.UNIT_PIECE', 'PLN', 26.00),  -- SEVROLL_BALL drawer 500 mm
     (51, 'GENERAL.UNIT_PIECE', 'PLN', 28.00),  -- SEVROLL_BALL drawer 550 mm
-    (52, 'GENERAL.UNIT_PIECE', 'PLN', 32.00),  -- SEVROLL_BALL drawer 600 mm
-    (53, 'GENERAL.UNIT_PIECE', 'PLN', 182.00), -- ANTARO TANDEMBOX drawer 270 mm Wysoka(D H199)
-    (54, 'GENERAL.UNIT_PIECE', 'PLN', 190.00), -- ANTARO TANDEMBOX drawer 300 mm Wysoka(D H199)
-    (55, 'GENERAL.UNIT_PIECE', 'PLN', 182.00), -- ANTARO TANDEMBOX drawer 350 mm Wysoka(D H199)
-    (56, 'GENERAL.UNIT_PIECE', 'PLN', 183.00), -- ANTARO TANDEMBOX drawer 400 mm Wysoka(D H199)
-    (57, 'GENERAL.UNIT_PIECE', 'PLN', 199.00), -- ANTARO TANDEMBOX drawer 450 mm Wysoka(D H199)
-    (58, 'GENERAL.UNIT_PIECE', 'PLN', 190.00), -- ANTARO TANDEMBOX drawer 500 mm Wysoka(D H199)
-    (59, 'GENERAL.UNIT_PIECE', 'PLN', 190.00), -- ANTARO TANDEMBOX drawer 550 mm Wysoka(D H199)
-    (60, 'GENERAL.UNIT_PIECE', 'PLN', 254.00);
--- ANTARO TANDEMBOX drawer 600 mm Wysoka(D H199)
+    (52, 'GENERAL.UNIT_PIECE', 'PLN', 32.00);  -- SEVROLL_BALL drawer 600 mm
+-- Migracja 37: stare ceny ANTARO TANDEMBOX bez typu wysokosci (id 53-60) usuniete jako legacy.
+-- Aktualne ceny prowadnic Antaro sa w changesecie 37 (warianty N/M/K/C/D, id 250-289).
 
 -- ==================== WARIANTY PŁYT (BOARD_VARIANT) ====================
 -- material_id: 1=CHIPBOARD, 2=MDF, 3=HDF, 4=PLYWOOD, 5=CARPENTER_BOARD,
@@ -217,15 +210,9 @@ VALUES
     (29, 7, 'SEVROLL_BALL_450_mm', NULL, 49, 'DRAWER.SEVROLL_BALL_450_mm'),
     (30, 7, 'SEVROLL_BALL_500_mm', NULL, 50, 'DRAWER.SEVROLL_BALL_500_mm'),
     (31, 7, 'SEVROLL_BALL_550_mm', NULL, 51, 'DRAWER.SEVROLL_BALL_550_mm'),
-    (32, 7, 'SEVROLL_BALL_600_mm', NULL, 52, 'DRAWER.SEVROLL_BALL_600_mm'),
-    (33, 7, 'ANTARO_TANDEMBOX_270_mm', NULL, 53, 'DRAWER.ANTARO_TANDEMBOX_270_mm'),
-    (34, 7, 'ANTARO_TANDEMBOX_300_mm', NULL, 54, 'DRAWER.ANTARO_TANDEMBOX_300_mm'),
-    (35, 7, 'ANTARO_TANDEMBOX_350_mm', NULL, 55, 'DRAWER.ANTARO_TANDEMBOX_350_mm'),
-    (36, 7, 'ANTARO_TANDEMBOX_400_mm', NULL, 56, 'DRAWER.ANTARO_TANDEMBOX_400_mm'),
-    (37, 7, 'ANTARO_TANDEMBOX_450_mm', NULL, 57, 'DRAWER.ANTARO_TANDEMBOX_450_mm'),
-    (38, 7, 'ANTARO_TANDEMBOX_500_mm', NULL, 58, 'DRAWER.ANTARO_TANDEMBOX_500_mm'),
-    (39, 7, 'ANTARO_TANDEMBOX_550_mm', NULL, 59, 'DRAWER.ANTARO_TANDEMBOX_550_mm'),
-    (40, 7, 'ANTARO_TANDEMBOX_600_mm', NULL, 60, 'DRAWER.ANTARO_TANDEMBOX_600_mm');
+    (32, 7, 'SEVROLL_BALL_600_mm', NULL, 52, 'DRAWER.SEVROLL_BALL_600_mm');
+-- Migracja 37: stare warianty ANTARO TANDEMBOX bez typu wysokosci (id 33-40) usuniete jako legacy.
+-- Aktualne warianty prowadnic Antaro sa w changesecie 37 (N/M/K/C/D, id 250-289).
 
 -- ==================== PRACE (ROBOCIZNA) ====================
 -- ID: 1=BOARD_CUTTING, 2=MILLING

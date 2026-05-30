@@ -405,10 +405,10 @@ class CornerCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Should set CabinetType to CORNER_BLIND for MAGIC_CORNER")
+        @DisplayName("Should set CabinetType to CORNER_BLIND for MAGIC_CORNER_COMFORT")
         void shouldSetCabinetTypeToCornerBlindForMagicCorner() {
             CabinetRequest request = createTypeBRequest(
-                    CornerMechanismTypeEnum.MAGIC_CORNER, null, 500);
+                    CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -416,10 +416,10 @@ class CornerCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Should set CabinetType to CORNER_BLIND for LE_MANS")
+        @DisplayName("Should set CabinetType to CORNER_BLIND for LE_MANS_I")
         void shouldSetCabinetTypeToCornerBlindForLeMans() {
             CabinetRequest request = createTypeBRequest(
-                    CornerMechanismTypeEnum.LE_MANS, null, 500);
+                    CornerMechanismTypeEnum.LE_MANS_I, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -471,10 +471,10 @@ class CornerCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Should set 0 shelves for MAGIC_CORNER")
+        @DisplayName("Should set 0 shelves for MAGIC_CORNER_STANDARD")
         void shouldSetZeroShelvesForMagicCorner() {
             CabinetRequest request = createTypeBRequest(
-                    CornerMechanismTypeEnum.MAGIC_CORNER, null, 500);
+                    CornerMechanismTypeEnum.MAGIC_CORNER_STANDARD, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 
@@ -482,10 +482,10 @@ class CornerCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Should set 0 shelves for LE_MANS")
+        @DisplayName("Should set 0 shelves for LE_MANS_II")
         void shouldSetZeroShelvesForLeMans() {
             CabinetRequest request = createTypeBRequest(
-                    CornerMechanismTypeEnum.LE_MANS, null, 500);
+                    CornerMechanismTypeEnum.LE_MANS_II, null, 500);
 
             CabinetRequest result = preparer.prepare(request);
 

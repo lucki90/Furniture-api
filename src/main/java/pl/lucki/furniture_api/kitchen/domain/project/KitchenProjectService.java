@@ -158,6 +158,10 @@ public class KitchenProjectService {
         return CabinetSummary.builder()
                 .cabinetId(cabinetRequest.getCabinetId())
                 .kitchenCabinetType(cabinetRequest.getKitchenCabinetType().name())
+                .cornerMechanism(cabinetRequest.getCornerRequest() != null
+                        && cabinetRequest.getCornerRequest().getMechanism() != null
+                        ? cabinetRequest.getCornerRequest().getMechanism().name()
+                        : null)
                 .positionX(cabinetRequest.getPositionX())
                 .positionY(cabinetRequest.getPositionY())
                 .width(cabinetRequest.getWidth())
@@ -412,6 +416,7 @@ public class KitchenProjectService {
         return CabinetSummary.builder()
                 .cabinetId(summary.getCabinetId())
                 .kitchenCabinetType(summary.getKitchenCabinetType())
+                .cornerMechanism(summary.getCornerMechanism())
                 .positionX(summary.getPositionX())
                 .positionY(summary.getPositionY())
                 .width(summary.getWidth())

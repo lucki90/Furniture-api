@@ -204,11 +204,11 @@ class BlindCornerFillerCalculatorTest {
     }
 
     /**
-     * B5 (2026-05-29): Explicit coverage for MAGIC_CORNER and LE_MANS mechanisms.
+     * B5 (2026-05-29): Explicit coverage for Magic Corner and Le Mans mechanisms.
      *
-     * <p>Calculator branches on {@code isCornerBlind()} — true for all 3 Type B mechanisms —
+     * <p>Calculator branches on {@code isCornerBlind()} — true for all Type B mechanisms —
      * so the logic is mechanism-agnostic. These parametrized tests confirm that
-     * MAGIC_CORNER and LE_MANS produce identical filler output to BLIND_CORNER
+     * MAGIC_CORNER_* and LE_MANS_* produce identical filler output to BLIND_CORNER
      * (same wreath/board logic, same handle-type routing).</p>
      */
     @Nested
@@ -216,7 +216,7 @@ class BlindCornerFillerCalculatorTest {
     class AllTypeBMechanismsTests {
 
         @ParameterizedTest(name = "mechanism={0}, SCREWED handle → inner 50mm + outer 48mm")
-        @ValueSource(strings = {"BLIND_CORNER", "MAGIC_CORNER", "LE_MANS"})
+        @ValueSource(strings = {"BLIND_CORNER", "MAGIC_CORNER_COMFORT", "MAGIC_CORNER_STANDARD", "LE_MANS_I", "LE_MANS_II"})
         @DisplayName("SCREWED handle (X=50): inner 50mm + outer 48mm for every Type B mechanism")
         void screwedHandle_shouldCreateBothFillers_forAllTypeBMechanisms(String mechanismName) {
             CornerMechanismTypeEnum mechanism = CornerMechanismTypeEnum.valueOf(mechanismName);
@@ -244,7 +244,7 @@ class BlindCornerFillerCalculatorTest {
         }
 
         @ParameterizedTest(name = "mechanism={0}, PUSH_TO_OPEN handle → no fillers")
-        @ValueSource(strings = {"BLIND_CORNER", "MAGIC_CORNER", "LE_MANS"})
+        @ValueSource(strings = {"BLIND_CORNER", "MAGIC_CORNER_COMFORT", "MAGIC_CORNER_STANDARD", "LE_MANS_I", "LE_MANS_II"})
         @DisplayName("PUSH_TO_OPEN handle (X=0): no fillers generated for every Type B mechanism")
         void pushToOpenHandle_shouldSkipFillers_forAllTypeBMechanisms(String mechanismName) {
             CornerMechanismTypeEnum mechanism = CornerMechanismTypeEnum.valueOf(mechanismName);

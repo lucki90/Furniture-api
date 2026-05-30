@@ -151,10 +151,10 @@ class CabinetDictionaryServiceTest {
         }
 
         @Test
-        @DisplayName("cornerMechanisms: 7 elementów")
-        void cornerMechanisms_sevenElements() {
+        @DisplayName("cornerMechanisms: 9 elementów (po split MAGIC_CORNER→COMFORT/STANDARD, LE_MANS→I/II)")
+        void cornerMechanisms_nineElements() {
             AllDictionariesResponse resp = service.buildAll("pl");
-            assertThat(resp.getCornerMechanisms()).hasSize(7);
+            assertThat(resp.getCornerMechanisms()).hasSize(9);
         }
 
         @Test

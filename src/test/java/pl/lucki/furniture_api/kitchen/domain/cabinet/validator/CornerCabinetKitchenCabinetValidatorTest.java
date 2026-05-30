@@ -16,6 +16,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerHandleTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerOpeningTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerSystemLineEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
@@ -418,7 +419,7 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360", "MAGIC_CORNER", "LE_MANS"})
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360", "MAGIC_CORNER_COMFORT", "LE_MANS_I"})
         @DisplayName("Should fail for mechanism not allowed on upper cabinet")
         void shouldFailForMechanismNotAllowedOnUpper(String mechanismName) {
             CabinetRequest request = createValidTypeAUpperRequest();
@@ -447,10 +448,10 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should pass for valid MAGIC_CORNER request (no shelf required)")
+        @DisplayName("Should pass for valid MAGIC_CORNER_COMFORT request (no shelf required)")
         void shouldPassForValidMagicCorner() {
             CabinetRequest request = createValidTypeBRequest();
-            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER);
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT);
             request.getCornerRequest().setShelfQuantity(null);
             List<String> errors = new ArrayList<>();
 
@@ -459,10 +460,10 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should pass for valid LE_MANS request (no shelf required)")
+        @DisplayName("Should pass for valid LE_MANS_I request (no shelf required)")
         void shouldPassForValidLeMans() {
             CabinetRequest request = createValidTypeBRequest();
-            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS);
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS_I);
             request.getCornerRequest().setShelfQuantity(null);
             List<String> errors = new ArrayList<>();
 
@@ -517,10 +518,10 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should fail when MAGIC_CORNER is set as upper cabinet")
+        @DisplayName("Should fail when MAGIC_CORNER_COMFORT is set as upper cabinet")
         void shouldFailForMagicCornerAsUpperCabinet() {
             CabinetRequest request = createValidTypeBRequest();
-            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER);
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT);
             request.getCornerRequest().setUpperCabinet(true);
             List<String> errors = new ArrayList<>();
 
@@ -809,6 +810,184 @@ class CornerCabinetKitchenCabinetValidatorTest {
 
             assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
+        }
+    }
+
+    // ==================== PER-SYSTEM TYPE B TESTS (manufacturer reference §12) ====================
+
+    @Nested
+    @DisplayName("Type B — Le Mans per-system constraints (angle ≥ 85°, front 16–19mm)")
+    class LeMansSystemTests {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"LE_MANS_I", "LE_MANS_II"})
+        @DisplayName("Should pass when opening angle ≥ 85° and front thickness 16–19mm")
+        void shouldPassForValidLeMansConstraints(String mechanismName) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.valueOf(mechanismName));
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setOpeningAngleDeg(90);
+            request.getCornerRequest().setFrontThicknessMm(18);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when Le Mans opening angle below 85°")
+        void shouldFailForLowOpeningAngle() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS_I);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setOpeningAngleDeg(80);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {10, 15, 20, 25})
+        @DisplayName("Should fail when Le Mans front thickness outside 16–19mm")
+        void shouldFailForFrontThicknessOutOfRange(int thickness) {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS_II);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setFrontThicknessMm(thickness);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should pass when Le Mans angle/thickness are null (skipped)")
+        void shouldPassWhenAngleAndThicknessNull() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS_I);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setOpeningAngleDeg(null);
+            request.getCornerRequest().setFrontThicknessMm(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail using the real material front thickness (not the corner metadata field)")
+        void shouldFailWhenMaterialFrontThicknessOutOfRange() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS_II);
+            request.getCornerRequest().setShelfQuantity(null);
+            // Corner metadata says 18mm (valid) but the physical front board is 25mm — must fail.
+            request.getCornerRequest().setFrontThicknessMm(18);
+            request.setMaterialRequest(MaterialRequest.builder().frontBoardThickness(25).build());
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should pass when real material front thickness is valid even if corner metadata is out of range")
+        void shouldPassWhenMaterialFrontThicknessValidDespiteCornerMetadata() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS_I);
+            request.getCornerRequest().setShelfQuantity(null);
+            // Corner metadata is stale/out of range, but the physical front board is 18mm — material wins.
+            request.getCornerRequest().setFrontThicknessMm(25);
+            request.setMaterialRequest(MaterialRequest.builder().frontBoardThickness(18).build());
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("Type B — Magic Corner per-system constraints (angle + line)")
+    class MagicCornerSystemTests {
+
+        @Test
+        @DisplayName("Should fail when Magic Corner Comfort angle above 90°")
+        void shouldFailForComfortAngleAbove90() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setOpeningAngleDeg(95);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should fail when Magic Corner Standard angle above 75°")
+        void shouldFailForStandardAngleAbove75() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_STANDARD);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setOpeningAngleDeg(80);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should fail when Magic Corner Comfort uses LINE_400 (not in Comfort grid)")
+        void shouldFailForComfortLine400() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setSystemLine(CornerSystemLineEnum.LINE_400);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should fail when Magic Corner Standard front below 396mm Y-min")
+        void shouldFailForStandardFrontBelowYMin() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_STANDARD);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setFrontUchylnyWidthMm(380); // below 396 default Y-min
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should pass when Magic Corner Standard front meets 396mm Y-min")
+        void shouldPassForStandardFrontAtYMin() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_STANDARD);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setFrontUchylnyWidthMm(400);
+            request.getCornerRequest().setOpeningAngleDeg(70);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should enforce line Y-min when system line is set (LINE_550 → ≥546mm)")
+        void shouldEnforceLineYMin() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setSystemLine(CornerSystemLineEnum.LINE_550);
+            request.getCornerRequest().setFrontUchylnyWidthMm(500); // below 546 → fail
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
 }

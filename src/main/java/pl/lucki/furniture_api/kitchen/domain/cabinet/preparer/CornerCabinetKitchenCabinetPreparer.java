@@ -24,13 +24,14 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  *   <li>Shelves: 0–4 for FIXED_SHELVES, 0 for carousel mechanisms</li>
  * </ul>
  *
- * <p><b>Type B — Rectangular/Blind</b> (mechanisms: BLIND_CORNER, MAGIC_CORNER, LE_MANS):</p>
+ * <p><b>Type B — Rectangular/Blind</b> (mechanisms: BLIND_CORNER, MAGIC_CORNER_COMFORT, MAGIC_CORNER_STANDARD,
+ * LE_MANS_I, LE_MANS_II):</p>
  * <ul>
  *   <li>One width: widthA only (800–1200mm)</li>
  *   <li>Fixed depth: 510mm</li>
  *   <li>CabinetTypeEnum.CORNER_BLIND → CornerBlindCabinetCalcFormula</li>
  *   <li>Front: CORNER_BLIND (active front uchylny + blind panel)</li>
- *   <li>Shelves: 0–2 for BLIND_CORNER, 0 for MAGIC_CORNER/LE_MANS</li>
+ *   <li>Shelves: 0–2 for BLIND_CORNER, 0 for Magic Corner / Le Mans</li>
  * </ul>
  */
 @Service
@@ -184,9 +185,9 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
             cornerRequest.setFrontUchylnyWidthMm(DEFAULT_FRONT_UCHYLNY_WIDTH_MM);
         }
 
-        // Shelf quantity: MAGIC_CORNER and LE_MANS have their own mechanisms — no shelves
+        // Shelf quantity: Magic Corner and Le Mans have their own mechanisms — no shelves
         CornerMechanismTypeEnum mechanism = cornerRequest.getMechanism();
-        if (mechanism == CornerMechanismTypeEnum.MAGIC_CORNER || mechanism == CornerMechanismTypeEnum.LE_MANS) {
+        if (mechanism.isMagicCorner() || mechanism.isLeMans()) {
             cabinetRequest.setShelfQuantity(0);
         } else {
             // BLIND_CORNER: 0–2 shelves (user configures)

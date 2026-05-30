@@ -10,10 +10,10 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
  *
  * <p>Model codes matching component_variant.model_code in database:</p>
  * <ul>
- *   <li>MAGIC_CORNER - Blum/Hettich style pull-out shelves</li>
+ *   <li>MAGIC_CORNER_COMFORT / MAGIC_CORNER_STANDARD - Blum/Hettich style pull-out shelves</li>
  *   <li>CAROUSEL_270 - 270° rotating carousel</li>
  *   <li>CAROUSEL_360 - 360° rotating carousel</li>
- *   <li>LE_MANS - Le Mans (kidney-shaped) pull-out shelves</li>
+ *   <li>LE_MANS_I / LE_MANS_II - Le Mans (kidney-shaped) pull-out shelves</li>
  * </ul>
  */
 @Data
@@ -22,7 +22,8 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 public class CornerMechanismComponent extends ComponentDto {
 
     /**
-     * The mechanism model code (e.g., MAGIC_CORNER, CAROUSEL_270). Used for price lookup in component_variant table.
+     * The mechanism model code (e.g., MAGIC_CORNER_COMFORT, CAROUSEL_270). Used for price lookup in component_variant
+     * table.
      */
     private String mechanismModel;
 

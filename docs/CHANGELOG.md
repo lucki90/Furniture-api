@@ -1,5 +1,204 @@
 # Changelog
 
+## v0.18.4 — 2026-05-30
+
+### Domyślne parametry systemowe narożnika Type B + ujednolicenie stylów zakładki „Podstawowe" (FE)
+
+Dwuczęściowe zgłoszenie użytkownika: (A) dodać domyślne wartości dla każdego typu mechanizmu narożnika
+zgodne z zakresami walidacji, (B) poprawić rozjechane style (różne czcionki, przesunięte inputy/labelki)
+w sekcji „Dodaj szafkę" → „Podstawowe" dla szafki narożnej.
+
+#### A — Domyślne parametry systemowe (Magic Corner / Le Mans)
+- `corner-cabinet.model.ts`: nowy helper `defaultCornerSystemParams(mechanism)` zwracający domyślne
+  `systemLine` / `openingAngleDeg` / `frontThicknessMm` zgodne z walidacją per-system:
+  - Le Mans I/II → `{ line: null, angle: 90, thickness: 18 }` (≥85° wymagane, 16–19mm)
+  - Magic Comfort → `{ line: LINE_450, angle: 90, thickness: 18 }` (≤90°, min. LINE_450)
+  - Magic Standard → `{ line: LINE_400, angle: 75, thickness: 18 }` (≤75°, od LINE_400)
+  - oraz `isCornerOpeningAngleValid(mechanism, angle)` (mirror walidacji kąta na FE).
+- `corner-form.component.ts`: `onCornerMechanismChange` wstawia domyślne przez `applySystemParamDefaults()`
+  — tylko dla pól pustych lub niespełniających zakresów nowego systemu. Dzięki temu:
+  nowa szafka dostaje od razu poprawny zestaw; w trybie edycji zapisane (i poprawne) wartości nie są
+  nadpisywane; przy zmianie Comfort(90)→Standard kąt poza zakresem (maks. 75) jest korygowany.
+
+#### B — Style zakładki „Podstawowe"
+- `cabinet-form.component.css`: `.form-label` ujednolicone z `app-form-field` (11px/600,
+  `--text-secondary`, letter-spacing 0.3px) — koniec z dwiema różnymi typografiami labelek.
+- `shared/section-base.css`: `.form-row` gap 12px→10px (parytet z `cabinet-form.component.css`),
+  żeby wiersze sub-komponentów narożnika równały się ze standardowymi wymiarami.
+- `corner-dimensions.component.css` + `corner-form.component.css`: pojedyncze pole w wierszu
+  (`:only-child`) ograniczone do `calc(50% - 5px)` — „Szerokość A" (Type B) i pola jednokolumnowe
+  nie rozciągają się już na całą szerokość. Zmiana zakresowana wyłącznie do sub-komponentów narożnika.
+
+#### Testy
+- `corner-form.component.spec.ts` (+6): domyślne Magic Comfort (LINE_450/90/18), Magic Standard (LINE_400/75/18),
+  Le Mans (90/18, line null), korekta kąta Comfort(90)→Standard(75), zachowanie kąta 100° w trybie edycji
+  (LE_MANS_II), czyszczenie parametrów przy powrocie do BLIND_CORNER.
+- Frontend: **474 PASS** (468 + 6). `ng build` SUCCESS. Backend: **3061 PASS** (nietknięty).
+
+## v0.18.3 — 2026-05-30
+
+### Naprawa zablokowanego przycisku „Dodaj szafkę" dla narożnika + komunikat o powodzie (FE)
+
+Zgłoszenie użytkownika: przy dodawaniu szafki narożnej przycisk „Dodaj szafkę" był na stałe zablokowany,
+bez żadnego widocznego powodu.
+
+#### Root cause
+Po przełączeniu z typu standardowego (np. `BASE_ONE_DOOR`, `width` max=600) na `CORNER_CABINET` ukryte, ale
+wciąż `enabled` pole `width` zachowywało walidatory poprzedniego typu. Preparer narożnika patchuje `width=900/1000`
+→ `width` invalid → `form.invalid` → przycisk zablokowany. Panel podsumowania błędów był pusty, bo
+`CabinetFormValidationErrorsService` nie pokrywał pól Type B.
+
+#### Naprawa (FE-only, BE nietknięty)
+- **Fix 1 (root cause)** — `corner-cabinet-validator.ts` `validate()` czyści walidatory pola `width`
+  (`clearValidators()` + `updateValueAndValidity({ emitEvent: false })`), bo narożnik używa własnego `cornerWidthA/B`.
+- **Fix 2** — `cabinet-form-validation-errors.service.ts` `collectCornerErrors` rozszerzone o `height`, `depth`,
+  `cornerShelfQuantity`, `cornerFrontUchylnyWidthMm`, `cornerOpeningAngleDeg`, `blindPanelVisibleWidthMm` oraz
+  komunikat „Wybierz system organizacji wewnetrznej"; `pushRangeError` obsługuje też błąd `required`.
+- **Fix 3 (UX)** — gettery `isAddDisabled` + `addDisabledReason` w `cabinet-form.component.ts`; HTML: tooltip
+  (`[attr.title]` na `<span>`-wrapperze, bo disabled `<button>` nie odbiera hover) + inline hint
+  `.add-disabled-hint` gdy brak szczegółowych błędów w podsumowaniu.
+
+#### Testy
+- `corner-cabinet-validator.spec.ts` (+2): czyszczenie `width` dla Type A i Type B.
+- `cabinet-form-validation-errors.service.spec.ts` (+3): błąd frontu uchylnego / required mechanizmu / brak błędów dla poprawnego Type B.
+- Frontend: **468 PASS** (463 + 5). `ng build` SUCCESS. Backend: **3061 PASS** (nietknięty).
+
+## v0.18.2 — 2026-05-30
+
+### Usunięcie legacy wariantów Antaro bez typu wysokości (DB)
+
+Czyszczenie seedu po migracji 37 (warianty N/M/K/C/D, id 250-289). Stare 8 wariantów
+`ANTARO_TANDEMBOX_{270..600}_mm` (bez typu wysokości, id 33-40) były martwym kodem — kalkulator dobiera
+prowadnice wyłącznie przez warianty z typem wysokości. Usunięto je z seedu.
+
+- `09-insert-data.sql` — usunięte `price_entry` id 53-60 + `component_variant` id 33-40.
+- `10-insert-translations.sql` — usunięte 8 par tłumaczeń PL+EN `DRAWER.ANTARO_TANDEMBOX_{270..600}_mm`.
+- `37-antaro-height-variants.sql` — zaktualizowany komentarz nagłówkowy (legacy usunięte, nie „pozostają").
+- `setval(...MAX(id))` liczone dynamicznie → usunięcie rekordów nie wpływa na sekwencje (MAX nadal = 289).
+- **Wymaga resetu lokalnej bazy** (edycja zastosowanych changesetów formatted SQL).
+
+#### Testy
+- Bez zmian w kodzie/teście. Backend: **3061 PASS**. `mvn test` SUCCESS.
+
+## v0.18.1 — 2026-05-30
+
+### Testy jednostkowe ślepego narożnika Type B — split FS1/FS2 (BE)
+
+Follow-up jakościowy: domknięcie ostatniej luki regresyjnej Type B. Walidacja per-system i handle-type były już
+pokryte, ale matematyka kalkulacji oraz produkcja płyt ślepego narożnika nie miały żadnego dedykowanego UT.
+Zmiana wyłącznie testowa — kod produkcyjny nietknięty.
+
+- **`CornerBlindCabinetCalcFormulaTest`** (15) — `singleFrontWidth` (varnished/veneered/fallback gdy frontUchylny null),
+  `blindPanelWidth` (total), split `blindPanelVisibleWidth` (FS1) / `blindPanelHiddenWidth` (FS2) z clampem `Math.max(0,…)`,
+  fs1≤0 = brak splitu, `frontHeight`, `sideDepth`/`wreathDepth` (z/bez pleców), flagi typu + `topStripWidthMm==100`.
+- **`CornerBlindPanelFrontCalcStrategyTest`** (6) — split włączony → 3 płyty (FRONT_NAME + BLIND_PANEL/FS1 z materiału
+  frontu + BLIND_PANEL_HIDDEN/FS2 z materiału **korpusu**, veneerX/Y=0); split wyłączony → 2 płyty (FRONT_NAME +
+  pojedynczy BLIND_PANEL z frontu); clamp gdy fs1 ≥ panel; wariant okleinowany na froncie.
+
+#### Testy
+- +21 testów BE. Backend: **3061 PASS** (3040 + 21). Frontend: **463 PASS** (bez zmian). `mvn test` SUCCESS.
+
+## v0.18.0 — 2026-05-29
+
+### Faza 11.4 — UPPER_CORNER (wariant) + elewacja narożnika (FE)
+
+Domknięcie ostatniej pozycji Fazy 11. Zmiana wyłącznie frontendowa — backend nietknięty.
+
+#### Decyzja architektoniczna (opcja B)
+- `UPPER_CORNER` pozostaje **wariantem** `CORNER_CABINET` przez flagę `isUpperCorner`, bez dedykowanego typu —
+  zgodnie z celem Fazy 11 (domykać warianty bez rozdmuchiwania modelu).
+- `getCabinetZone()` zwraca `TOP` dla `CORNER_CABINET && isUpperCorner` (brak nóżek/cokołu/blatu).
+- Walidacja górnego narożnika już istniała w `CornerCabinetKitchenCabinetValidator#validateTypeAUpperCabinet`
+  (W/H 600–900, D 300–350, shelf 0–3, tylko FIXED_SHELVES) — bez zmian na BE.
+
+#### Renderer elewacji (widok od frontu)
+- Nowy plik `kitchen-layout/strategies/renderers/corner.renderer.ts` (`renderCorner`) — wcześniej narożnik
+  renderował się jako zwykłe pojedyncze drzwi (`renderSingleDoor` + `// TODO: kształt L`).
+- Type A `TWO_DOORS` → dwoje drzwi spotykających się w środku (zawiasy zewnątrz), 2 uchwyty.
+- Type A `BIFOLD` → dwa skrzydła harmonijki (oba zawiasy po jednej stronie) + `VERT_DIVIDER`, 1 uchwyt.
+- Type B `blind` → front uchylny (zawiasy wg `handedness`) + ślepy panel stały + `VERT_DIVIDER`, 1 uchwyt;
+  szerokość uchylnego = proporcja `frontUchylnyWidthMm/cornerWidthA` (clamp 15–85%, default 45%).
+- `cabinet-render-context.ts` (+`cornerConfig?`), `cabinet-render-registry.ts` (`[CORNER_CABINET]: renderCorner`),
+  `kitchen-layout-view-model.builder.ts` buduje `cornerConfig` (`isBlindType(cornerMechanism)`).
+
+#### Testy
+- +4 testy w `kitchen-layout-view-model.builder.spec.ts` (TWO_DOORS / BIFOLD / blind / upper-corner zone=TOP).
+- Frontend: **454 PASS** (450 + 4). Backend: **3040 PASS** (bez zmian). `ng build` SUCCESS.
+
+### CR-fix (Codex review) — parytet walidacji Type B FE↔BE (FE)
+
+Wyłącznie frontend — backend (`CornerCabinetKitchenCabinetValidator`) był już źródłem prawdy; FE go nie odzwierciedlał.
+
+- **[P1] Dynamiczna min. szerokość frontu uchylnego (Y)** — FE blokował poprawne fronty Magic Corner stałą `400 mm`.
+  Teraz `corner-cabinet-validator.ts` (validateTypeB + getDimensionErrors) i `corner-form` używają
+  `effectiveFrontMinWidthMm(mechanism, systemLine)` (mirror BE): Magic Corner → Y-min wybranej linii (lub domyślnej
+  systemu: Comfort 446, Standard 396), Le Mans/blind → 400. HTML: `[attr.min]="currentFrontUchylnyMin"` + dynamiczny
+  hint; subskrypcja `cornerSystemLine.valueChanges` → rewalidacja.
+- **[P2] Walidacja parametrów systemu na FE** — dodano twarde limity kąta otwarcia (mirror BE, walidacja tylko gdy kąt
+  podany): Le Mans ≥ 85°, Magic Comfort ≤ 90°, Magic Standard ≤ 75°. Magic Corner Comfort: opcja `LINE_400` odfiltrowana
+  z dropdownu (siatka producenta od 450) + czyszczenie nieaktualnej wartości + komunikat w `getDimensionErrors`.
+- **[P2] Spójność z DTO** — `cornerFrontThicknessMm` w HTML `max` poprawione `30 → 25` (zgodne z `@Max(25)`).
+- **[P1] Doprecyzowanie pola "Grubość frontu"** — hint informuje, że wiążąca jest grubość frontu z materiałów (BOM,
+  `materialRequest.frontBoardThickness`); pole systemowe to tylko fallback. Bez usuwania kontrolki (persystencja).
+- **Świadomie bez zmian**: brak kompatybilności wstecznej starej `MAGIC_CORNER`/`LE_MANS` — udokumentowana decyzja
+  (hard-migration, baza lokalna do resetu, `JacksonConfig READ_UNKNOWN_ENUM_VALUES_AS_NULL` → mechanism=null).
+
+#### Testy
+- +9 testów w `corner-cabinet-validator.spec.ts` (dynamiczne Y-min: Magic Standard 396 / Comfort 446 / LINE_500 496 /
+  Le Mans 400; kąty per system; pusty kąt = OK; Magic Comfort LINE_400 error).
+- Frontend: **463 PASS** (454 + 9). Backend: **3040 PASS** (bez zmian — zmiana FE-only). `ng build` SUCCESS.
+
+## v0.17.0 — 2026-05-29
+
+### Systemy narożne Type B — Faza 1
+
+Domknięcie rodziny `CORNER_CABINET` Type B zgodnie z referencją producenta
+(`_cabinets_doc/07-corner-systems-manufacturer-reference.md`, sekcja 17).
+
+#### Split enumów (hard migration, bez aliasów deprecated)
+- `MAGIC_CORNER` → `MAGIC_CORNER_COMFORT` + `MAGIC_CORNER_STANDARD`
+- `LE_MANS` → `LE_MANS_I` + `LE_MANS_II`
+- `CAROUSEL_270/360`, `BLIND_CORNER`, `FIXED_SHELVES`, `NONE` — bez zmian
+- Changeset `18-corner-mechanisms.sql` zmieniony in-place → **lokalna baza wymaga resetu przy starcie**
+- `CornerMechanismTypeEnum`: helpery `isMagicCorner()`, `isLeMans()` (obok istniejącego `isBlindType()`)
+
+#### Nowe pola systemowe (opcjonalne, tylko Magic/Le Mans)
+- `handedness` (LEFT | RIGHT | null), `openingAngleDeg`, `frontThicknessMm`,
+  `systemLine` (LINE_400 | LINE_450 | LINE_500 | LINE_550 | LINE_600)
+- `CornerSystemLine` Y-min frontu: 400→396, 450→446, 500→496, 550→546, 600→596
+
+#### Walidacja per-system (`CornerCabinetKitchenCabinetValidator`)
+- Le Mans I/II: `openingAngle ≥ 85°`, `frontThickness ∈ 16..19 mm`
+- Magic Comfort: `openingAngle ≤ 90°`, `frontWidth ≥ linia` (min. LINE_450, nie LINE_400)
+- Magic Standard: `openingAngle ≤ 75°`, `frontWidth ≥ linia` (od LINE_400)
+- Soft FE-warning + `TODO(corner-phase-2)` dla `min. 730 / front 600mm` (Magic Standard LINE_600); BE nie blokuje
+
+#### Auto-uwagi BOM/Excel (§13)
+- Dopisywane do płyty `FRONT_NAME` w `project-details-wall-aggregator.ts`
+- Plumbing: `CabinetSummary.cornerMechanism` (BE) → `CabinetSummary.cornerMechanism?` (FE) → aggregator
+
+#### CR-fixes (Codex review, 2026-05-29)
+- **Round-trip persystencji 4 pól systemowych** (`handedness/openingAngleDeg/frontThicknessMm/systemLine`) —
+  wcześniej docierały do BE tylko w preview `/add` i znikały po kalkulacji/zapisie/edycji. Teraz krążą pełną pętlą:
+  FE state (`KCabinetCorner`, `CabinetFormData`, `kitchen-cabinet-state.factory.ts`, `cabinet-form-editing.service.ts`),
+  FE request (`CornerRequest`, `project-wall-cabinets.builder.ts` gated `isMagicCorner||isLeMans`),
+  FE response (`CabinetPlacementResponse`), BE (`CabinetPlacementResponse.java` + `applyCornerConfiguration`).
+  Skutek: walidacja per-system odpala się w głównym flow projektu, nie tylko w `/add`.
+- **Le Mans grubość frontu** — walidacja 16–19 mm czyta `materialRequest.frontBoardThickness` (fizyczny front w BOM)
+  jako źródło prawdy; fallback do `corner.frontThicknessMm` gdy materiał nieustawiony
+  (`CornerCabinetKitchenCabinetValidator#resolveFrontThicknessMm`). +2 testy.
+- **Stara konfig `MAGIC_CORNER`/`LE_MANS`** w zapisanych projektach → `mechanism=null` bez wyjątku dzięki
+  `JacksonConfig` (`READ_UNKNOWN_ENUM_VALUES_AS_NULL`); akceptowana migracja (baza lokalna do resetu, projekt nieprodukcyjny).
+- **Słownik fallback FE** (`dictionary.service.ts`) — kody `cornerMechanisms` rozdzielone (COMFORT/STANDARD, I/II).
+- **Untracked enumy** (`CornerHandednessEnum`, `CornerSystemLineEnum`) dodane do gita.
+
+#### Świadomie poza zakresem Fazy 1
+- `LE_MANS_II_HIGH`, nowe archetypy geometrii `CORNER_90X90` (Revo 90) / `CHAMFERED_45` (do Fazy 2)
+
+**Wynik: 3040 testów Java PASS | 450 Angular SUCCESS | Build Angular SUCCESS**
+
+---
+
 ## v0.16.8 — 2026-05-17
 
 ### Faza 14.3: Skróty klawiszowe + Faza 16: Redesign ekranów auth

@@ -49,7 +49,8 @@ public class CabinetDictionaryService {
                 .feetTypes(items("FEET_TYPE", normalizedLang, "FEET_100", "FEET_120", "FEET_150"))
                 .cornerMechanisms(
                         items("CORNER_MECHANISM", normalizedLang, "FIXED_SHELVES", "CAROUSEL_270", "CAROUSEL_360",
-                                "MAGIC_CORNER", "LE_MANS", "BLIND_CORNER", "NONE"))
+                                "MAGIC_CORNER_COMFORT", "MAGIC_CORNER_STANDARD", "LE_MANS_I", "LE_MANS_II",
+                                "BLIND_CORNER", "NONE"))
                 .segmentTypes(
                         items("SEGMENT_TYPE", normalizedLang, "DRAWER", "DOOR", "OPEN_SHELF", "OVEN", "MICROWAVE"))
                 .enclosureTypes(

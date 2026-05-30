@@ -7,6 +7,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerHandleTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerSystemLineEnum;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
@@ -23,14 +24,16 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *   <li>Shelf quantity: 0–4 for base, 0–3 for upper (only with FIXED_SHELVES)</li>
  * </ul>
  *
- * <p><b>Type B (Blind/Rectangular)</b> — mechanisms: BLIND_CORNER, MAGIC_CORNER, LE_MANS:</p>
+ * <p><b>Type B (Blind/Rectangular)</b> — mechanisms: BLIND_CORNER, MAGIC_CORNER_COMFORT, MAGIC_CORNER_STANDARD,
+ * LE_MANS_I, LE_MANS_II:</p>
  * <ul>
  *   <li>Only base cabinet (upper not allowed)</li>
  *   <li>widthA only: 800–1200mm</li>
  *   <li>depth: 510mm (forced by preparer)</li>
  *   <li>height: 680–760mm</li>
- *   <li>frontUchylnyWidthMm: 400–600mm (required)</li>
- *   <li>Shelf quantity: 0–2 for BLIND_CORNER, 0 for MAGIC_CORNER/LE_MANS</li>
+ *   <li>frontUchylnyWidthMm: 350–600mm (required; per-system minimum via line Y-min)</li>
+ *   <li>Shelf quantity: 0–2 for BLIND_CORNER, 0 for Magic Corner / Le Mans</li>
+ *   <li>Per-system: Le Mans angle ≥ 85° &amp; front 16–19mm; Magic Comfort ≤ 90°; Magic Standard ≤ 75°</li>
  * </ul>
  */
 @Component
@@ -62,6 +65,18 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private static final int TYPE_B_FRONT_UCHYLNY_MAX = 600;
     private static final int TYPE_B_SHELF_MAX = 2;
 
+    // Per-system Type B constraints (manufacturer reference §12)
+    private static final int LE_MANS_MIN_ANGLE_DEG = 85;
+    private static final int LE_MANS_FRONT_THICKNESS_MIN_MM = 16;
+    private static final int LE_MANS_FRONT_THICKNESS_MAX_MM = 19;
+    private static final int MAGIC_COMFORT_MAX_ANGLE_DEG = 90;
+    private static final int MAGIC_STANDARD_MAX_ANGLE_DEG = 75;
+    private static final int MAGIC_COMFORT_MIN_FRONT_MM = 446;
+    private static final int MAGIC_STANDARD_MIN_FRONT_MM = 396;
+    // TODO(iter6): Magic Corner Standard z frontem 600mm wymaga szafki ≥ 730mm — potwierdzić semantykę
+    //   "min. 730 dla frontu 600mm" (doc §15.2). Obecnie: miękkie ostrzeżenie na froncie (FE computed signal),
+    //   backend nie blokuje twardo (decyzja użytkownika Q4).
+
     // Common
 
     // Error messages
@@ -88,6 +103,11 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private static final String MSG_TYPE_B_BLIND_PANEL_VISIBLE =
             "Blind panel visible width must be between %d and 600 mm|blindPanelVisibleWidthMm=%s";
     private static final String MSG_TYPE_B_SHELF = "Blind corner shelf quantity must be between 0 and %d|shelfQuantity=%s";
+
+    private static final String MSG_LE_MANS_ANGLE = "Le Mans requires opening angle of at least %d degrees|openingAngleDeg=%s";
+    private static final String MSG_LE_MANS_THICKNESS = "Le Mans front thickness must be between %d and %d mm|frontThicknessMm=%s";
+    private static final String MSG_MAGIC_ANGLE_MAX = "%s opening angle must be at most %d degrees|openingAngleDeg=%s";
+    private static final String MSG_MAGIC_LINE_NOT_ALLOWED = "%s line is not available for %s|systemLine=%s";
 
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
     private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
@@ -223,11 +243,13 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
             errors.add(String.format(MSG_BASE_HEIGHT, BASE_HEIGHT_MIN, BASE_HEIGHT_MAX, height));
         }
 
-        // frontUchylnyWidthMm (required for Type B)
+        // frontUchylnyWidthMm (required for Type B). The minimum depends on the system/line:
+        // Magic Corner uses the Y-min of the selected line (or the system default), others use 400mm.
+        int effectiveFrontMin = effectiveFrontMinWidth(corner, mechanism);
         Integer frontUchylnyWidthMm = corner.getFrontUchylnyWidthMm();
-        if (frontUchylnyWidthMm == null || frontUchylnyWidthMm < TYPE_B_FRONT_UCHYLNY_MIN
+        if (frontUchylnyWidthMm == null || frontUchylnyWidthMm < effectiveFrontMin
                 || frontUchylnyWidthMm > TYPE_B_FRONT_UCHYLNY_MAX) {
-            errors.add(String.format(MSG_TYPE_B_FRONT_UCHYLNY, TYPE_B_FRONT_UCHYLNY_MIN,
+            errors.add(String.format(MSG_TYPE_B_FRONT_UCHYLNY, effectiveFrontMin,
                     TYPE_B_FRONT_UCHYLNY_MAX, frontUchylnyWidthMm));
         }
 
@@ -249,7 +271,76 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
                 errors.add(String.format(MSG_TYPE_B_SHELF, TYPE_B_SHELF_MAX, shelfQty));
             }
         }
-        // MAGIC_CORNER and LE_MANS: 0 shelves always (set by preparer, no validation needed)
+        // Magic Corner and Le Mans: 0 shelves always (set by preparer, no validation needed)
+
+        // Per-system hard constraints (opening angle, front thickness, allowed line) — manufacturer reference §12
+        validateTypeBSystem(request, corner, mechanism, errors);
+    }
+
+    /**
+     * Resolves the minimum active-front width for a Type B system. Magic Corner uses the Y-min of the selected line
+     * (or the system default when no line is chosen); Le Mans and blind corner use the generic 400mm minimum.
+     */
+    private int effectiveFrontMinWidth(CornerCabinetRequest corner, CornerMechanismTypeEnum mechanism) {
+        if (mechanism.isMagicCorner()) {
+            CornerSystemLineEnum line = corner.getSystemLine();
+            if (line != null) {
+                return line.getMinFrontWidthMm();
+            }
+            return mechanism == CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT
+                    ? MAGIC_COMFORT_MIN_FRONT_MM
+                    : MAGIC_STANDARD_MIN_FRONT_MM;
+        }
+        return TYPE_B_FRONT_UCHYLNY_MIN;
+    }
+
+    /**
+     * Per-system hard validation for Type B corner mechanisms (Le Mans, Magic Corner Comfort/Standard).
+     * The "min. 730 dla frontu 600mm" Magic Standard case is intentionally a soft (front-end) warning only.
+     */
+    private void validateTypeBSystem(CabinetRequest request, CornerCabinetRequest corner,
+            CornerMechanismTypeEnum mechanism, List<String> errors) {
+        Integer angle = corner.getOpeningAngleDeg();
+        CornerSystemLineEnum line = corner.getSystemLine();
+
+        if (mechanism.isLeMans()) {
+            if (angle != null && angle < LE_MANS_MIN_ANGLE_DEG) {
+                errors.add(String.format(MSG_LE_MANS_ANGLE, LE_MANS_MIN_ANGLE_DEG, angle));
+            }
+            // Authoritative front thickness is the physical front board used for the BOM (materialRequest),
+            // not the corner system metadata field — Le Mans front must be 16–19 mm. See manufacturer reference §12.
+            Integer thickness = resolveFrontThicknessMm(request, corner);
+            if (thickness != null
+                    && (thickness < LE_MANS_FRONT_THICKNESS_MIN_MM || thickness > LE_MANS_FRONT_THICKNESS_MAX_MM)) {
+                errors.add(String.format(MSG_LE_MANS_THICKNESS, LE_MANS_FRONT_THICKNESS_MIN_MM,
+                        LE_MANS_FRONT_THICKNESS_MAX_MM, thickness));
+            }
+        } else if (mechanism == CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT) {
+            if (angle != null && angle > MAGIC_COMFORT_MAX_ANGLE_DEG) {
+                errors.add(String.format(MSG_MAGIC_ANGLE_MAX, mechanism, MAGIC_COMFORT_MAX_ANGLE_DEG, angle));
+            }
+            // Comfort line starts at 450 — LINE_400 is not part of the Comfort grid.
+            if (line == CornerSystemLineEnum.LINE_400) {
+                errors.add(String.format(MSG_MAGIC_LINE_NOT_ALLOWED, line, mechanism, line));
+            }
+        } else if (mechanism == CornerMechanismTypeEnum.MAGIC_CORNER_STANDARD
+                && angle != null && angle > MAGIC_STANDARD_MAX_ANGLE_DEG) {
+            errors.add(String.format(MSG_MAGIC_ANGLE_MAX, mechanism, MAGIC_STANDARD_MAX_ANGLE_DEG, angle));
+            // LINE_600 for Standard ("min. 730") is a soft FE warning, not a hard error — see TODO above.
+        }
+    }
+
+    /**
+     * Resolves the physical front thickness used for system constraints (e.g. Le Mans 16–19 mm).
+     * The authoritative source is the front board that actually goes into the BOM
+     * ({@code materialRequest.frontBoardThickness}); the corner system metadata field is used only as a
+     * fallback when the material request is missing (e.g. unit tests that omit it).
+     */
+    private Integer resolveFrontThicknessMm(CabinetRequest request, CornerCabinetRequest corner) {
+        if (request.getMaterialRequest() != null && request.getMaterialRequest().getFrontBoardThickness() > 0) {
+            return request.getMaterialRequest().getFrontBoardThickness();
+        }
+        return corner.getFrontThicknessMm();
     }
 
     // ==================== COMMON ====================

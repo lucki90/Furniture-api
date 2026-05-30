@@ -16,8 +16,8 @@
 --
 -- Algorytm doboru typu wysokosci na podstawie wysokosci frontu — patrz AntaroHeightTypeEnum + AntaroBlumDrawerCalc.
 --
--- Stare warianty bez typu wysokosci (id 33-40 z formatem "ANTARO_TANDEMBOX_300_mm") pozostaja w bazie jako legacy
--- i nie sa juz uzywane przez kalkulator. Mozna je usunac po weryfikacji.
+-- Stare warianty bez typu wysokosci (id 33-40 z formatem "ANTARO_TANDEMBOX_300_mm") zostaly usuniete z seedu
+-- (changeset 09 + 10) jako legacy — kalkulator ich nie uzywa. Wymaga resetu lokalnej bazy.
 --
 -- Explicit IDs: zakres 250-289 (40 wariantow) + 250-289 dla price_entry (po 0.00 PLN domyslnie).
 -- ============================================
