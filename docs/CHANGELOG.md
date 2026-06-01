@@ -1,5 +1,69 @@
 # Changelog
 
+## v0.18.7 — 2026-06-01
+
+### Poprawki wizualne formularza narożnika (4 uwagi, FE)
+
+Drobne korekty prezentacji formularza szafki narożnej po przeglądzie wizualnym. Czysto FE —
+domena/walidacja/model bez zmian, backend nietknięty (3061 Java PASS).
+
+- **① → ② filtr rodziny**: karty „System organizacji" (krok ②) ograniczone wyłącznie do mechanizmów
+  dedykowanych wybranej rodzinie narożnika (krok ①). Getter `mechanismCards` filtruje
+  `availableCornerMechanisms` po `isBlindType(value) === isCornerTypeB` (L-kształt → FIXED_SHELVES /
+  CAROUSEL_270 / CAROUSEL_360; ślepy → BLIND_CORNER / Magic Comfort+Standard / Le Mans I+II).
+  `availableCornerMechanisms` celowo zostaje pełną listą (dropdown nigdy pusty) — filtr tylko w prezentacji.
+- **④ dwie kolumny**: sekcja „Konstrukcja" — `cornerOpeningType` + `wreathConstructionType` + „Liczba półek"
+  scalone w jeden `.form-row` (flex two-column) zamiast osobnych wierszy jednopolowych.
+- **Sticky podgląd nie zasłania nagłówka**: `.corner-preview-sticky` z-index 6→1 i `top` 0→40px, dzięki
+  czemu podgląd parkuje pod nagłówkiem panelu „Dodaj/Edytuj szafkę" (sticky, z-index 2, min-height 40px),
+  zamiast go zasłaniać przy przewijaniu.
+- **Usunięty `<app-corner-preview>`** z zakładki „Opcje" (`cabinet-form.component.html`) + nieużywany
+  import i wpis w `imports` w `cabinet-form.component.ts`.
+
+#### Pliki
+- `corner-form.component.ts` (filtr `mechanismCards`), `corner-form.component.html` (two-column krok ④),
+  `corner-form.component.css` (`.corner-preview-sticky` z-index/top), `cabinet-form.component.html` +
+  `cabinet-form.component.ts` (usunięcie corner-preview), `corner-form.component.spec.ts` (+2 testy filtra
+  rodziny ②, -1 stary test count-parity).
+
+#### Testy
+- Frontend: **491 PASS** (490 → +1 net). Backend nietknięty: **3061 Java PASS**. `ng build` SUCCESS.
+
+## v0.18.6 — 2026-05-31
+
+### Redesign layoutu zakładki „Podstawowe" formularza narożnika (handoff variant A „Prowadzony", FE)
+
+Przeprojektowanie prezentacji zakładki „Podstawowe" sekcji szafki narożnej wg materiałów handoff
+(prototyp HTML „variant A · Prowadzony" + spec MD). Czysty refactor prezentacji — zakładki
+„Pozycja"/„Opcje" oraz logika domenowa (model, formuły, constraints, walidacja) bez zmian.
+Backend nietknięty.
+
+#### Nowy układ „prowadzony" (Definition of Done)
+- Sticky podgląd schematyczny (widok z góry) — SVG `viewBox 0 0 220 160`, proporcjonalny (`clampMap`),
+  L-kształt (polygon + 2 ramiona + glif mechanizmu) lub ślepy korpus (front uchylny + ślepa część +
+  pasek blendy + oś zawiasu z mirrorem `handedness`). Stopka: skrót mechanizmu + nazwa + wymiary.
+- ① Karty rodziny: „L-kształt" vs „Ślepy narożnik" (`selectFamily` → FIXED_SHELVES / BLIND_CORNER).
+- ② Radio-karty mechanizmów (`mechanismCards` z `availableCornerMechanisms` + `CORNER_MECHANISM_META`:
+  skrót mono, glif półki/karuzela/fasolka, opis), `selectMechanism` patchuje `cornerMechanism`.
+- ③ Wymiary: wbudowany `<app-corner-dimensions>` (przeniesiony z parenta — koniec duplikatu).
+- ④ Konstrukcja: zachowane selecty `cornerOpeningType` / `wreathConstructionType`, liczba półek,
+  front uchylny + typ uchwytu.
+- ▸ Collapse „Zaawansowane": parametry systemowe (Magic/Le Mans) + split FS1/FS2; auto-rozwijany,
+  gdy aktywne ostrzeżenie pola zaawansowanego (kąt poza zakresem / FS1 ≥ front).
+- Paski ostrzeżeń inline (`cornerWarnings`) — mirror walidatora: front uchylny < min systemu,
+  kąt otwarcia poza zakresem, FS1 ≥ front uchylny. Sam disable „Dodaj szafkę" bez zmian.
+
+#### Pliki
+- `corner-form.component.ts` — gettery prezentacyjne (rodzina/karty/podgląd/zaawansowane/ostrzeżenia),
+  `corner-form.component.html` — pełny rewrite na guided layout, `corner-form.component.css` — tokeny +
+  style kart/podglądu/kroków/collapse. Parent `cabinet-form.component.{ts,html}` — usunięty samodzielny
+  `<app-corner-dimensions>` i jego import (teraz w kroku ③).
+
+#### Testy
+- +11 `corner-form.component.spec.ts` (karty rodziny i mechanizmów, selectFamily L↔BLIND, selectMechanism,
+  ostrzeżenia inline front/kąt/FS1 + render `.corner-warning-bar`). **490 Angular PASS** (479 + 11),
+  `ng build` SUCCESS. Backend: **3061 Java PASS** (bez zmian).
+
 ## v0.18.4 — 2026-05-30
 
 ### Domyślne parametry systemowe narożnika Type B + ujednolicenie stylów zakładki „Podstawowe" (FE)
