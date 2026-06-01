@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 
 /**
- * Validator for UPPER_OPEN_SHELF kitchen cabinet (H:300–900, W:200–900, D:250–400, shelves:1–6, no front → no
+ * Validator for UPPER_OPEN_SHELF kitchen cabinet (H:300–900, W:150–900, D:250–400, shelves:1–8, no front → no
  * varnished-front check). Minimum 1 shelf — an open shelf must have at least one shelf.
  */
 @Component
@@ -47,7 +47,7 @@ public class UpperOpenShelfKitchenCabinetValidator extends AbstractKitchenCabine
 
     @Override
     protected Integer getShelfMax() {
-        return 6;
+        return 8;
     }
     // No varnished-front validation — UPPER_OPEN_SHELF has no front
 }

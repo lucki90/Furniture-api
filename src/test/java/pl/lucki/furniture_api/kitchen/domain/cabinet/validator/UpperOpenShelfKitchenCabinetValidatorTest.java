@@ -29,7 +29,7 @@ class UpperOpenShelfKitchenCabinetValidatorTest {
                 .height(720)   // valid: 300-900
                 .width(600)    // valid: 150-900
                 .depth(300)    // valid: 250-400
-                .shelfQuantity(2) // valid: 1-6 (minimum 1 for open shelf)
+                .shelfQuantity(2) // valid: 1-8 (minimum 1 for open shelf)
                 .varnishedFront(false)
                 .materialRequest(MaterialRequest.builder().build())
                 .build();
@@ -58,8 +58,8 @@ class UpperOpenShelfKitchenCabinetValidatorTest {
     class ShelfQuantityTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {1, 2, 3, 4, 5, 6})
-        @DisplayName("Should pass for valid shelf quantities (1-6)")
+        @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7, 8})
+        @DisplayName("Should pass for valid shelf quantities (1-8)")
         void shouldPassForValidShelfQty(int qty) {
             CabinetRequest req = createValidRequest();
             req.setShelfQuantity(qty);
@@ -78,10 +78,10 @@ class UpperOpenShelfKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should fail for shelf quantity above 6")
+        @DisplayName("Should fail for shelf quantity above 8")
         void shouldFailForShelfQtyAboveMax() {
             CabinetRequest req = createValidRequest();
-            req.setShelfQuantity(7);
+            req.setShelfQuantity(9);
             ArrayList<String> errors = emptyErrors();
             assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
