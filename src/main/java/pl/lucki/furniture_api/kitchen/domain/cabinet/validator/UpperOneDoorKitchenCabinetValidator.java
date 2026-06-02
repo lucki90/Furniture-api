@@ -4,24 +4,24 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 
 /**
- * Validator for UPPER_ONE_DOOR kitchen cabinet (H:300–900, W:200–600, D:250–400, shelves:0–4).
+ * Validator for UPPER_ONE_DOOR kitchen cabinet (H:600-1200, W:300-600, D:250-400, shelves:0-4).
  */
 @Component
 public class UpperOneDoorKitchenCabinetValidator extends AbstractKitchenCabinetValidator {
 
     @Override
     protected int getHeightMin() {
-        return CabinetConstraints.UPPER_HEIGHT_MIN;
+        return 600;
     }
 
     @Override
     protected int getHeightMax() {
-        return CabinetConstraints.UPPER_HEIGHT_MAX;
+        return 1200;
     }
 
     @Override
     protected int getWidthMin() {
-        return CabinetConstraints.UPPER_WIDTH_MIN;
+        return 300;
     }
 
     @Override

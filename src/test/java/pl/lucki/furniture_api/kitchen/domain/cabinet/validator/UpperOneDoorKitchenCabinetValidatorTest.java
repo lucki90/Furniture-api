@@ -27,8 +27,8 @@ class UpperOneDoorKitchenCabinetValidatorTest {
 
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
-                .height(720)   // valid: 300-900
-                .width(400)    // valid: 200-600
+                .height(720)   // valid: 600-1200
+                .width(400)    // valid: 300-600
                 .depth(300)    // valid: 250-400
                 .shelfQuantity(1) // valid: 0-4
                 .varnishedFront(false)
@@ -55,11 +55,11 @@ class UpperOneDoorKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("Height validation (300-900mm)")
+    @DisplayName("Height validation (600-1200mm)")
     class HeightTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {300, 400, 600, 720, 900})
+        @ValueSource(ints = {600, 720, 900, 1000, 1200})
         @DisplayName("Should pass for valid heights")
         void shouldPassForValidHeights(int height) {
             CabinetRequest req = createValidRequest();
@@ -69,20 +69,20 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should fail for height below 300")
+        @DisplayName("Should fail for height below 600")
         void shouldFailForHeightBelowMin() {
             CabinetRequest req = createValidRequest();
-            req.setHeight(299);
+            req.setHeight(599);
             ArrayList<String> errors = emptyErrors();
             assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
-        @DisplayName("Should fail for height above 900")
+        @DisplayName("Should fail for height above 1200")
         void shouldFailForHeightAboveMax() {
             CabinetRequest req = createValidRequest();
-            req.setHeight(901);
+            req.setHeight(1201);
             ArrayList<String> errors = emptyErrors();
             assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
@@ -90,11 +90,11 @@ class UpperOneDoorKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("Width validation (200-600mm for single door)")
+    @DisplayName("Width validation (300-600mm for single door)")
     class WidthTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {200, 300, 400, 500, 600})
+        @ValueSource(ints = {300, 400, 500, 600})
         @DisplayName("Should pass for valid widths")
         void shouldPassForValidWidths(int width) {
             CabinetRequest req = createValidRequest();
@@ -104,10 +104,10 @@ class UpperOneDoorKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should fail for width below 200")
+        @DisplayName("Should fail for width below 300")
         void shouldFailForWidthBelowMin() {
             CabinetRequest req = createValidRequest();
-            req.setWidth(199);
+            req.setWidth(299);
             ArrayList<String> errors = emptyErrors();
             assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);

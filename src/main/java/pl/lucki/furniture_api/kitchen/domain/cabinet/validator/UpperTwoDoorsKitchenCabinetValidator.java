@@ -4,30 +4,29 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 
 /**
- * Validator for UPPER_TWO_DOOR kitchen cabinet (H:300–900, W:400–900, D:250–400, shelves:0–4). Min width 400mm —
- * two-door cabinet requires room for both doors.
+ * Validator for UPPER_TWO_DOOR kitchen cabinet (H:600-1200, W:600-1000, D:250-400, shelves:0-4).
  */
 @Component
 public class UpperTwoDoorsKitchenCabinetValidator extends AbstractKitchenCabinetValidator {
 
     @Override
     protected int getHeightMin() {
-        return CabinetConstraints.UPPER_HEIGHT_MIN;
+        return 600;
     }
 
     @Override
     protected int getHeightMax() {
-        return CabinetConstraints.UPPER_HEIGHT_MAX;
+        return 1200;
     }
 
     @Override
     protected int getWidthMin() {
-        return 400;
-    }  // 2-door min 400mm
+        return 600;
+    }
 
     @Override
     protected int getWidthMax() {
-        return CabinetConstraints.UPPER_WIDTH_MAX;
+        return 1000;
     }
 
     @Override

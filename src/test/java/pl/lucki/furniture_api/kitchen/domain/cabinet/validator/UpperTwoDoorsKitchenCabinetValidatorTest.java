@@ -26,8 +26,8 @@ class UpperTwoDoorsKitchenCabinetValidatorTest {
 
     private CabinetRequest createValidRequest() {
         return CabinetRequest.builder()
-                .height(720)   // valid: 300-900
-                .width(600)    // valid: 400-900 (min 400 for two doors)
+                .height(720)   // valid: 600-1200
+                .width(600)    // valid: 600-1000
                 .depth(300)    // valid: 250-400
                 .shelfQuantity(1) // valid: 0-4
                 .varnishedFront(false)
@@ -54,11 +54,11 @@ class UpperTwoDoorsKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("Width validation (400-900mm, min 400 for two doors)")
+    @DisplayName("Width validation (600-1000mm for two doors)")
     class WidthTests {
 
         @ParameterizedTest
-        @ValueSource(ints = {400, 500, 600, 700, 800, 900})
+        @ValueSource(ints = {600, 700, 800, 900, 1000})
         @DisplayName("Should pass for valid widths")
         void shouldPassForValidWidths(int width) {
             CabinetRequest req = createValidRequest();
@@ -68,7 +68,7 @@ class UpperTwoDoorsKitchenCabinetValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(ints = {399, 901, 200})
+        @ValueSource(ints = {599, 1001, 400})
         @DisplayName("Should fail for invalid widths")
         void shouldFailForInvalidWidths(int width) {
             CabinetRequest req = createValidRequest();
@@ -80,24 +80,24 @@ class UpperTwoDoorsKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("Height validation (300-900mm)")
+    @DisplayName("Height validation (600-1200mm)")
     class HeightTests {
 
         @Test
-        @DisplayName("Should fail for height below 300")
+        @DisplayName("Should fail for height below 600")
         void shouldFailForHeightBelowMin() {
             CabinetRequest req = createValidRequest();
-            req.setHeight(299);
+            req.setHeight(599);
             ArrayList<String> errors = emptyErrors();
             assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
-        @DisplayName("Should fail for height above 900")
+        @DisplayName("Should fail for height above 1200")
         void shouldFailForHeightAboveMax() {
             CabinetRequest req = createValidRequest();
-            req.setHeight(901);
+            req.setHeight(1201);
             ArrayList<String> errors = emptyErrors();
             assertThatThrownBy(() -> validator.validate(req, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
