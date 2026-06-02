@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.19.0 — 2026-06-02
+
+### Wiszący ślepy narożnik (upper BLIND_CORNER) — Faza 2, end-to-end
+
+Ślepy narożnik (mechanizm `BLIND_CORNER`, Type B) zyskał wariant wiszący. Zasada tworzenia jest **identyczna
+jak w wersji dolnej** (depth 510 mm, width 800–1200 mm, te same płyty i formuła `BlindCornerCabinetCalcFormula`);
+różnice: (1) brak nóżek / blatu — montaż wiszący na szynie, (2) wszystkie opcje szafki wiszącej typu „przedłużany
+front" (pozycjonowanie `RELATIVE_TO_CEILING`/`RELATIVE_TO_COUNTERTOP` + `isFrontExtended`). Magic Corner / Le Mans
+pozostają wyłącznie dolne (nie mają wariantu wiszącego).
+
+#### Backend (źródło prawdy)
+- `CornerMechanismTypeEnum.isAllowedForUpperCabinet()` = `FIXED_SHELVES || NONE || BLIND_CORNER`.
+- `CornerCabinetKitchenCabinetValidator#validateTypeB` dopuszcza `isUpperCabinet()` tylko dla `BLIND_CORNER`
+  (Magic/Le Mans upper → `MSG_TYPE_B_UPPER_NOT_ALLOWED`).
+- `CornerCabinetKitchenCabinetPreparer#prepareTypeB`: `upperBlind` →
+  `setHanging(true)/setHangingOnRail(true)/setStandingOnFeet(false)/setCoveredWithCounterTop(false)`; nie-BLIND upper
+  koercowany do `setUpperCabinet(false)`. `prepare()` ustawia `setFrontExtended(upperBlind && req.frontExtended)`.
+- Formuła `BlindCornerCabinetCalcFormula` **bez zmian** — `frontHeight` już dolicza przedłużany front przy
+  `isHanging && isFrontExtended`, a logika tylnego HDF kluczuje na `isHangingOnRail`.
+
+#### Frontend
+- `UPPER_CORNER_MECHANISMS = [FIXED_SHELVES, BLIND_CORNER]`.
+- `corner-cabinet-preparer.ts`: koercja Magic/Le Mans → FIXED_SHELVES gdy `wantsUpper`; widoczność opcji wiszących
+  (`positioningMode/gapFromCountertopMm/gapFromAnchorMm/extendedFront`, `blockUpperAbove=!upperBlind`).
+- `corner-cabinet-request-mapper.ts#mapTypeB`: `isUpper = BLIND_CORNER && isUpperCorner` →
+  `upperCabinet/isHanging/isHangingOnRail=true`, `isStandingOnFeet/isCoveredWithCounterTop=false`,
+  `isFrontExtended = isUpper ? form.isFrontExtended : false`.
+- `corner-form.component.ts#onCornerTypeChange`: dla Type B odświeża listę mechanizmów wg montażu
+  (`mechanismCards` → `[BLIND_CORNER]` dla upper). `cabinet-form.component.ts#refreshCornerHangingVisibility`
+  reaktywnie aktualizuje widoczność przy zmianie mechanizmu.
+
+#### Testy
+- Backend **3068 PASS** (3061 + 7): `CornerCabinetKitchenCabinetValidatorTest$TypeBUpperEligibilityTests`,
+  `CornerCabinetKitchenCabinetPreparerTest$TypeBUpperConfigTests`.
+- Frontend **522 PASS** (516 + 6): `corner-cabinet-preparer/-request-mapper/-validator.spec.ts`,
+  `corner-form.component.spec.ts`. `ng build` SUCCESS.
+
 ## v0.18.7 — 2026-06-01
 
 ### Poprawki wizualne formularza narożnika (4 uwagi, FE)

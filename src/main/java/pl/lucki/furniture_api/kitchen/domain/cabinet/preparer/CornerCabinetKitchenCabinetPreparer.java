@@ -83,7 +83,11 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
         // Back is needed
         cabinetRequest.setNeedBacks(true);
         cabinetRequest.setBackInGroove(false);
-        cabinetRequest.setFrontExtended(false);
+        // Przedłużany front (frontExtended) jest opcją szafek wiszących — zachowujemy wartość z requestu
+        // wyłącznie dla wiszącego ślepego narożnika. Dla pozostałych wariantów narożnika nie ma sensu (false).
+        boolean upperBlindCorner = cornerRequest.isUpperCabinet()
+                && cornerRequest.getMechanism() == CornerMechanismTypeEnum.BLIND_CORNER;
+        cabinetRequest.setFrontExtended(upperBlindCorner && cabinetRequest.isFrontExtended());
 
         // No drawers or segments
         cabinetRequest.setDrawerRequest(null);
@@ -169,13 +173,25 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
     // ==================== TYPE B (BLIND/RECTANGULAR) ====================
 
     private void prepareTypeB(CabinetRequest cabinetRequest, CornerCabinetRequest cornerRequest) {
+        CornerMechanismTypeEnum mechanism = cornerRequest.getMechanism();
+
+        // Ślepy narożnik (BLIND_CORNER) może być wiszący — konstrukcja identyczna jak dolna,
+        // różni się tylko brakiem nóżek/blatu i montażem na szynie (oraz opcjami przedłużanego frontu,
+        // które ride'ują na flagach isHanging/isFrontExtended w CornerBlindCabinetCalcFormula).
+        // Magic Corner / Le Mans nie mają wariantu wiszącego — wymuszamy szafkę dolną.
+        boolean upperBlind = cornerRequest.isUpperCabinet()
+                && mechanism == CornerMechanismTypeEnum.BLIND_CORNER;
+        if (cornerRequest.isUpperCabinet() && mechanism != CornerMechanismTypeEnum.BLIND_CORNER) {
+            cornerRequest.setUpperCabinet(false);
+        }
+
         cabinetRequest.setCabinetType(CabinetTypeEnum.CORNER_BLIND);
         cabinetRequest.setFrontType(FrontTypeEnum.CORNER_BLIND);
         cabinetRequest.setDepth(BASE_DEPTH_TYPE_B);
-        cabinetRequest.setCoveredWithCounterTop(true);
-        cabinetRequest.setStandingOnFeet(true);
-        cabinetRequest.setHanging(false);
-        cabinetRequest.setHangingOnRail(false);
+        cabinetRequest.setCoveredWithCounterTop(!upperBlind);
+        cabinetRequest.setStandingOnFeet(!upperBlind);
+        cabinetRequest.setHanging(upperBlind);
+        cabinetRequest.setHangingOnRail(upperBlind);
         // wreathConstructionType is only relevant for Type A (L-shaped); clear it for Type B
         // to avoid stale data in persistenceJson when user switches from Type A to Type B.
         cornerRequest.setWreathConstructionType(null);
@@ -186,7 +202,6 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
         }
 
         // Shelf quantity: Magic Corner and Le Mans have their own mechanisms — no shelves
-        CornerMechanismTypeEnum mechanism = cornerRequest.getMechanism();
         if (mechanism.isMagicCorner() || mechanism.isLeMans()) {
             cabinetRequest.setShelfQuantity(0);
         } else {

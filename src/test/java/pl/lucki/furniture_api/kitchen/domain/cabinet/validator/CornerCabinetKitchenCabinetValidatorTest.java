@@ -503,13 +503,25 @@ class CornerCabinetKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("Type B — Upper cabinet not allowed")
-    class TypeBUpperNotAllowedTests {
+    @DisplayName("Type B — Upper cabinet eligibility (only BLIND_CORNER hangs)")
+    class TypeBUpperEligibilityTests {
 
         @Test
-        @DisplayName("Should fail when Type B is set as upper cabinet (BLIND_CORNER)")
-        void shouldFailForBlindCornerAsUpperCabinet() {
+        @DisplayName("Should pass when BLIND_CORNER is set as an upper (hanging) corner cabinet")
+        void shouldPassForBlindCornerAsUpperCabinet() {
             CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setUpperCabinet(true);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when MAGIC_CORNER_COMFORT is set as upper cabinet")
+        void shouldFailForMagicCornerAsUpperCabinet() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT);
             request.getCornerRequest().setUpperCabinet(true);
             List<String> errors = new ArrayList<>();
 
@@ -518,10 +530,10 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should fail when MAGIC_CORNER_COMFORT is set as upper cabinet")
-        void shouldFailForMagicCornerAsUpperCabinet() {
+        @DisplayName("Should fail when LE_MANS_II is set as upper cabinet")
+        void shouldFailForLeMansAsUpperCabinet() {
             CabinetRequest request = createValidTypeBRequest();
-            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT);
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS_II);
             request.getCornerRequest().setUpperCabinet(true);
             List<String> errors = new ArrayList<>();
 

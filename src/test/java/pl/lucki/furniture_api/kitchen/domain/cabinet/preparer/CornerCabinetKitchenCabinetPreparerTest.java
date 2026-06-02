@@ -530,6 +530,68 @@ class CornerCabinetKitchenCabinetPreparerTest {
         }
     }
 
+    // ==================== TYPE B UPPER (HANGING BLIND CORNER) ====================
+
+    @Nested
+    @DisplayName("Type B upper (hanging blind corner) configuration")
+    class TypeBUpperConfigTests {
+
+        private CabinetRequest createUpperBlindRequest() {
+            CabinetRequest request = createTypeBRequest(
+                    CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+            request.getCornerRequest().setUpperCabinet(true);
+            return request;
+        }
+
+        @Test
+        @DisplayName("Upper blind corner hangs on a rail without feet or countertop")
+        void shouldConfigureUpperBlindAsHangingWithoutFeet() {
+            CabinetRequest result = preparer.prepare(createUpperBlindRequest());
+
+            assertThat(result.isHanging()).isTrue();
+            assertThat(result.isHangingOnRail()).isTrue();
+            assertThat(result.isStandingOnFeet()).isFalse();
+            assertThat(result.isCoveredWithCounterTop()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Upper blind corner keeps the same construction (CORNER_BLIND, depth 510)")
+        void shouldKeepBlindConstructionForUpper() {
+            CabinetRequest result = preparer.prepare(createUpperBlindRequest());
+
+            assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.CORNER_BLIND);
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_BLIND);
+            assertThat(result.getDepth()).isEqualTo(510);
+            assertThat(result.getCornerRequest().isUpperCabinet()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Upper blind corner honors the extended-front flag")
+        void shouldHonorExtendedFrontForUpperBlind() {
+            CabinetRequest request = createUpperBlindRequest();
+            request.setFrontExtended(true);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isFrontExtended()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Magic Corner with upper flag is forced back to a bottom cabinet (no hanging variant)")
+        void shouldForceMagicCornerUpperBackToBottom() {
+            CabinetRequest request = createTypeBRequest(
+                    CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT, null, 500);
+            request.getCornerRequest().setUpperCabinet(true);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCornerRequest().isUpperCabinet()).isFalse();
+            assertThat(result.isHanging()).isFalse();
+            assertThat(result.isStandingOnFeet()).isTrue();
+            assertThat(result.isCoveredWithCounterTop()).isTrue();
+        }
+    }
+
     // ==================== MATERIAL SETTINGS ====================
 
     @Nested

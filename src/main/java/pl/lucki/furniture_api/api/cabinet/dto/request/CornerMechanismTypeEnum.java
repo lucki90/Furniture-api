@@ -75,13 +75,15 @@ public enum CornerMechanismTypeEnum {
     BLIND_CORNER;
 
     /**
-     * Checks if this mechanism is allowed for upper (hanging) corner cabinets. Only FIXED_SHELVES and NONE are allowed
-     * for upper cabinets.
+     * Checks if this mechanism is allowed for upper (hanging) corner cabinets. Allowed: FIXED_SHELVES, NONE
+     * (Type A L-shaped), and BLIND_CORNER (Type B ślepy narożnik wiszący — identyczna konstrukcja jak dolny,
+     * tylko bez nóżek i z opcjami szafki wiszącej / przedłużanego frontu). Magic Corner i Le Mans pozostają
+     * wyłącznie dolne (wewnętrzne mechanizmy wysuwne nie mają wariantu wiszącego).
      *
      * @return true if mechanism can be used in upper cabinet
      */
     public boolean isAllowedForUpperCabinet() {
-        return this == FIXED_SHELVES || this == NONE;
+        return this == FIXED_SHELVES || this == NONE || this == BLIND_CORNER;
     }
 
     /**

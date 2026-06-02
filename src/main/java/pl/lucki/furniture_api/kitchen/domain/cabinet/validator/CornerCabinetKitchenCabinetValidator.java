@@ -226,8 +226,10 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private void validateTypeB(CabinetRequest request, CornerCabinetRequest corner,
             CornerMechanismTypeEnum mechanism, List<String> errors) {
 
-        // Type B cannot be upper cabinet
-        if (corner.isUpperCabinet()) {
+        // Type B as upper cabinet: tylko ślepy narożnik (BLIND_CORNER) — konstrukcja identyczna jak dolna,
+        // różni się brakiem nóżek i opcjami szafki wiszącej (przedłużany front). Wewnętrzne mechanizmy wysuwne
+        // (Magic Corner, Le Mans) nie mają wariantu wiszącego, więc nadal są odrzucane.
+        if (corner.isUpperCabinet() && mechanism != CornerMechanismTypeEnum.BLIND_CORNER) {
             errors.add(String.format(MSG_TYPE_B_UPPER_NOT_ALLOWED, mechanism));
         }
 
