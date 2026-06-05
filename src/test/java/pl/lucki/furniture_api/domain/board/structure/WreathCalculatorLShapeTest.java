@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerWreathConstructionTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CornerBlindCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
@@ -170,6 +171,84 @@ class WreathCalculatorLShapeTest {
             assertThat(capturedBoards).hasSize(2);
             assertThat(capturedBoards).anyMatch(b -> BoardNameEnum.WREATH_L_SHAPE.name().equals(b.getBoardName()));
             assertThat(capturedBoards).anyMatch(b -> BoardNameEnum.TOP_WREATH_L_SHAPE.name().equals(b.getBoardName()));
+        }
+    }
+
+    /**
+     * Decyzja 6 (książka Wasiak v.2.3): wiszący ślepy narożnik (upper BLIND_CORNER) ma mieć PEŁNY wieniec
+     * górny ×2 (bottom + top jako WREATH_NAME na całą głębokość), a NIE 2 paski 100mm TOP_WREATH_NAME.
+     *
+     * <p>Ślepy narożnik nie jest L-shaped ({@code isCornerLShaped()==false}), więc routing
+     * {@link WreathCalculator} idzie standardową ścieżką: wiszący (bez blatu) → {@code addBottomWreath} +
+     * {@code addTopWreath} (pełny wieniec ×2); dolny (z blatem) → {@code addBottomWreath} + paski 100mm.</p>
+     *
+     * <p>Brak zmian w kodzie produkcyjnym — decyzja 6 już spełniona; test pełni rolę regresyjną.</p>
+     */
+    @Nested
+    @DisplayName("Ślepy narożnik (BLIND_CORNER) — wieniec górny wg książki (decyzja 6)")
+    class BlindCornerWreathTests {
+
+        private final CornerBlindCabinetCalcFormula blindFormula = new CornerBlindCabinetCalcFormula();
+
+        private CabinetRequest buildBlindRequest(boolean coveredWithCounterTop, int width, int depth) {
+            return CabinetRequest.builder()
+                    .width(width)
+                    .depth(depth)
+                    .height(720)
+                    .needBacks(true)
+                    .isCoveredWithCounterTop(coveredWithCounterTop)
+                    .cornerRequest(CornerCabinetRequest.builder()
+                            .widthA(width)
+                            .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                            .frontUchylnyWidthMm(500)
+                            .build())
+                    .materialRequest(MaterialRequest.builder()
+                            .boxBoardThickness(18)
+                            .boxColor("WHITE").boxVeneerColor("WHITE").boxMaterial("CHIPBOARD")
+                            .frontBoardThickness(18)
+                            .build())
+                    .build();
+        }
+
+        @Test
+        @DisplayName("Wiszący (upper, bez blatu, depth 320) → 2× WREATH_NAME (pełny wieniec ×2), 0 pasków 100mm")
+        void shouldUseFullTopWreathForUpperHangingBlind() {
+            CabinetRequest req = buildBlindRequest(false, 800, 320);
+            lenient().when(context.boardCalculator()).thenReturn(blindFormula);
+            when(context.cabinetRequest()).thenReturn(req);
+
+            calculator.calculate(context);
+
+            long wreathCount = capturedBoards.stream()
+                    .filter(b -> BoardNameEnum.WREATH_NAME.name().equals(b.getBoardName()))
+                    .count();
+            long topStripCount = capturedBoards.stream()
+                    .filter(b -> BoardNameEnum.TOP_WREATH_NAME.name().equals(b.getBoardName()))
+                    .count();
+            assertThat(wreathCount).isEqualTo(2);   // dolny + górny pełny wieniec
+            assertThat(topStripCount).isZero();      // brak pasków 100mm
+            assertThat(capturedBoards).allSatisfy(b ->
+                    assertThat(b.getSideX()).isEqualTo(blindFormula.wreathDepth(req)));
+        }
+
+        @Test
+        @DisplayName("Dolny (z blatem, depth 510) → 1× WREATH_NAME + paski TOP_WREATH_NAME 100mm (bez zmian)")
+        void shouldUseTopStripsForBottomBlind() {
+            CabinetRequest req = buildBlindRequest(true, 1000, 510);
+            lenient().when(context.boardCalculator()).thenReturn(blindFormula);
+            when(context.cabinetRequest()).thenReturn(req);
+
+            calculator.calculate(context);
+
+            long wreathCount = capturedBoards.stream()
+                    .filter(b -> BoardNameEnum.WREATH_NAME.name().equals(b.getBoardName()))
+                    .count();
+            BoardDto strip = capturedBoards.stream()
+                    .filter(b -> BoardNameEnum.TOP_WREATH_NAME.name().equals(b.getBoardName()))
+                    .findFirst().orElseThrow();
+            assertThat(wreathCount).isEqualTo(1);           // tylko dolny wieniec
+            assertThat(strip.getSideX()).isEqualTo(100);     // pasek 100mm
+            assertThat(strip.getQuantity()).isEqualTo(2);
         }
     }
 }

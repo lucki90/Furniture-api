@@ -58,12 +58,26 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private static final int UPPER_DEPTH_MAX = 350;
     private static final int UPPER_SHELF_MAX = 3;
 
-    // Type B constraints
+    // Type B constraints (dolny ślepy narożnik)
     private static final int TYPE_B_WIDTH_MIN = 800;
     private static final int TYPE_B_WIDTH_MAX = 1200;
     private static final int TYPE_B_FRONT_UCHYLNY_MIN = 400;
     private static final int TYPE_B_FRONT_UCHYLNY_MAX = 600;
     private static final int TYPE_B_SHELF_MAX = 2;
+
+    // Type B Upper constraints (wiszący ślepy narożnik, tylko BLIND_CORNER) — książka Wasiak v.2.3,
+    // sekcja "Szafka górna narożna ślepa": węższa, wyższa i płytsza od dolnej.
+    // Decyzje użytkownika 2026-06-02: głębokość/szerokość/wysokość jak w książce; półki 0–4
+    // (książka 2–4, ale dopuszczamy też 0 — np. pusta szafka); front uchylny min 296mm.
+    private static final int UPPER_BLIND_WIDTH_MIN = 660;
+    private static final int UPPER_BLIND_WIDTH_MAX = 960;
+    private static final int UPPER_BLIND_HEIGHT_MIN = 300;
+    private static final int UPPER_BLIND_HEIGHT_MAX = 1200;
+    private static final int UPPER_BLIND_DEPTH = 320;
+    private static final int UPPER_BLIND_SHELF_MAX = 4;
+    private static final int UPPER_BLIND_FRONT_UCHYLNY_MIN = 296;
+    // Domyślna grubość frontu (mm) gdy materialRequest nieustawiony — używana jako dolny próg blendy bez uchwytu.
+    private static final int DEFAULT_FRONT_THICKNESS_MM = 18;
 
     // Per-system Type B constraints (manufacturer reference §12)
     private static final int LE_MANS_MIN_ANGLE_DEG = 85;
@@ -103,6 +117,7 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private static final String MSG_TYPE_B_BLIND_PANEL_VISIBLE =
             "Blind panel visible width must be between %d and 600 mm|blindPanelVisibleWidthMm=%s";
     private static final String MSG_TYPE_B_SHELF = "Blind corner shelf quantity must be between 0 and %d|shelfQuantity=%s";
+    private static final String MSG_UPPER_BLIND_DEPTH = "Upper blind corner depth must be %d mm|depth=%s";
 
     private static final String MSG_LE_MANS_ANGLE = "Le Mans requires opening angle of at least %d degrees|openingAngleDeg=%s";
     private static final String MSG_LE_MANS_THICKNESS = "Le Mans front thickness must be between %d and %d mm|frontThicknessMm=%s";
@@ -226,28 +241,40 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private void validateTypeB(CabinetRequest request, CornerCabinetRequest corner,
             CornerMechanismTypeEnum mechanism, List<String> errors) {
 
-        // Type B as upper cabinet: tylko ślepy narożnik (BLIND_CORNER) — konstrukcja identyczna jak dolna,
-        // różni się brakiem nóżek i opcjami szafki wiszącej (przedłużany front). Wewnętrzne mechanizmy wysuwne
+        // Type B as upper cabinet: tylko ślepy narożnik (BLIND_CORNER) — konstrukcja jest analogiczna do dolnej,
+        // ale ma własną książkową geometrię (węższa/wyższa/płytsza). Wewnętrzne mechanizmy wysuwne
         // (Magic Corner, Le Mans) nie mają wariantu wiszącego, więc nadal są odrzucane.
+        boolean upperBlind = corner.isUpperCabinet() && mechanism == CornerMechanismTypeEnum.BLIND_CORNER;
         if (corner.isUpperCabinet() && mechanism != CornerMechanismTypeEnum.BLIND_CORNER) {
             errors.add(String.format(MSG_TYPE_B_UPPER_NOT_ALLOWED, mechanism));
         }
 
-        // Width A only (no widthB for Type B)
+        // Width A only (no widthB for Type B). Wiszący ślepy narożnik ma węższy zakres książkowy (660–960mm).
         int widthA = corner.getWidthA();
-        if (widthA < TYPE_B_WIDTH_MIN || widthA > TYPE_B_WIDTH_MAX) {
-            errors.add(String.format(MSG_TYPE_B_WIDTH_A, TYPE_B_WIDTH_MIN, TYPE_B_WIDTH_MAX, widthA));
+        int widthMin = upperBlind ? UPPER_BLIND_WIDTH_MIN : TYPE_B_WIDTH_MIN;
+        int widthMax = upperBlind ? UPPER_BLIND_WIDTH_MAX : TYPE_B_WIDTH_MAX;
+        if (widthA < widthMin || widthA > widthMax) {
+            errors.add(String.format(MSG_TYPE_B_WIDTH_A, widthMin, widthMax, widthA));
         }
 
-        // Height (same range as Type A base)
+        // Height — dolny: zakres szafki dolnej (680–760); wiszący ślepy: zakres książkowy 300–1200mm.
         int height = request.getHeight();
-        if (height < BASE_HEIGHT_MIN || height > BASE_HEIGHT_MAX) {
-            errors.add(String.format(MSG_BASE_HEIGHT, BASE_HEIGHT_MIN, BASE_HEIGHT_MAX, height));
+        int heightMin = upperBlind ? UPPER_BLIND_HEIGHT_MIN : BASE_HEIGHT_MIN;
+        int heightMax = upperBlind ? UPPER_BLIND_HEIGHT_MAX : BASE_HEIGHT_MAX;
+        if (height < heightMin || height > heightMax) {
+            errors.add(String.format(MSG_BASE_HEIGHT, heightMin, heightMax, height));
+        }
+
+        // Depth — wiszący ślepy narożnik ma stałą głębokość 320mm (książka); dolny 510mm jest wymuszony przez
+        // preparer i nie podlega walidacji tutaj.
+        if (upperBlind && request.getDepth() != UPPER_BLIND_DEPTH) {
+            errors.add(String.format(MSG_UPPER_BLIND_DEPTH, UPPER_BLIND_DEPTH, request.getDepth()));
         }
 
         // frontUchylnyWidthMm (required for Type B). The minimum depends on the system/line:
-        // Magic Corner uses the Y-min of the selected line (or the system default), others use 400mm.
-        int effectiveFrontMin = effectiveFrontMinWidth(corner, mechanism);
+        // Magic Corner uses the Y-min of the selected line (or the system default), others use 400mm
+        // (a wiszący ślepy narożnik — 296mm wg książki).
+        int effectiveFrontMin = upperBlind ? UPPER_BLIND_FRONT_UCHYLNY_MIN : effectiveFrontMinWidth(corner, mechanism);
         Integer frontUchylnyWidthMm = corner.getFrontUchylnyWidthMm();
         if (frontUchylnyWidthMm == null || frontUchylnyWidthMm < effectiveFrontMin
                 || frontUchylnyWidthMm > TYPE_B_FRONT_UCHYLNY_MAX) {
@@ -255,22 +282,27 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
                     TYPE_B_FRONT_UCHYLNY_MAX, frontUchylnyWidthMm));
         }
 
-        // Shelf quantity: only BLIND_CORNER supports shelves (0–2)
+        // Blenda narożna (FS1, widoczna część) — próg minimalny wg książki: z uchwytem przykręcanym 50mm,
+        // bez wystającego uchwytu co najmniej grubość frontu (18–20mm). Dotyczy tak samo dolnych i górnych.
         Integer blindPanelVisibleWidthMm = corner.getBlindPanelVisibleWidthMm();
         if (blindPanelVisibleWidthMm != null) {
             CornerHandleTypeEnum handleType = corner.getCornerHandleType() != null
                     ? corner.getCornerHandleType()
                     : CornerHandleTypeEnum.SCREWED;
-            int minVisibleWidth = handleType.getFillerWidthMm();
+            Integer frontThickness = resolveFrontThicknessMm(request, corner);
+            int frontThicknessFloor = frontThickness != null ? frontThickness : DEFAULT_FRONT_THICKNESS_MM;
+            int minVisibleWidth = Math.max(handleType.getFillerWidthMm(), frontThicknessFloor);
             if (blindPanelVisibleWidthMm < minVisibleWidth || blindPanelVisibleWidthMm > 600) {
                 errors.add(String.format(MSG_TYPE_B_BLIND_PANEL_VISIBLE, minVisibleWidth, blindPanelVisibleWidthMm));
             }
         }
 
+        // Shelf quantity: only BLIND_CORNER supports shelves — dolny 0–2, wiszący 0–4 (książka).
         if (mechanism == CornerMechanismTypeEnum.BLIND_CORNER) {
+            int shelfMax = upperBlind ? UPPER_BLIND_SHELF_MAX : TYPE_B_SHELF_MAX;
             Integer shelfQty = corner.getShelfQuantity();
-            if (shelfQty == null || shelfQty < 0 || shelfQty > TYPE_B_SHELF_MAX) {
-                errors.add(String.format(MSG_TYPE_B_SHELF, TYPE_B_SHELF_MAX, shelfQty));
+            if (shelfQty == null || shelfQty < 0 || shelfQty > shelfMax) {
+                errors.add(String.format(MSG_TYPE_B_SHELF, shelfMax, shelfQty));
             }
         }
         // Magic Corner and Le Mans: 0 shelves always (set by preparer, no validation needed)

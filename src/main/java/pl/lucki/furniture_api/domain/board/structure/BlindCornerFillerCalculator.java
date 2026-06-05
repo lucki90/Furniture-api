@@ -56,6 +56,11 @@ public class BlindCornerFillerCalculator implements StructurePartCalculator {
             return;
         }
 
+        // TODO(dno-zewnetrzne): przy implementacji dokładanego dna zewnętrznego (książka Wasiak v.2.3 str. 185–186)
+        // BLIND_FILLER_OUTER (blenda narożna widoczna) musi dostać wycięcie CNC 20×20 mm ("Wycięcie w blendzie",
+        // str. 186), aby zrobić miejsce na wsuwane dno (DNO Z.). Parą jest wycięcie 40×20 we froncie ślepym
+        // (patrz CornerBlindPanelFrontCalcStrategy). Świadomie odłożone (decyzja 7 Fazy 3 — dno to element wielo-szafkowy).
+
         // Default: SCREWED (najczęstszy, referencyjny z książki). Null = backward-compat dla istniejących projektów.
         CornerHandleTypeEnum handleType = corner.getCornerHandleType() != null
                 ? corner.getCornerHandleType()

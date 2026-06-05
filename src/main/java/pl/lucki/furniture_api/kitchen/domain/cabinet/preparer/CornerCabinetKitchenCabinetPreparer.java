@@ -44,6 +44,8 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
     // (spójna z resztą szafek dolnych BASE_*, żeby fronty były w jednej linii).
     private static final int BASE_DEPTH_TYPE_A = 510;
     private static final int BASE_DEPTH_TYPE_B = 510;
+    // Wiszący ślepy narożnik ma płytszą, książkową głębokość korpusu (320mm) niż dolny (510mm).
+    private static final int UPPER_DEPTH_TYPE_B = 320;
     private static final int DEFAULT_FRONT_UCHYLNY_WIDTH_MM = 500;
 
     @Override
@@ -187,7 +189,8 @@ public class CornerCabinetKitchenCabinetPreparer implements KitchenCabinetPrepar
 
         cabinetRequest.setCabinetType(CabinetTypeEnum.CORNER_BLIND);
         cabinetRequest.setFrontType(FrontTypeEnum.CORNER_BLIND);
-        cabinetRequest.setDepth(BASE_DEPTH_TYPE_B);
+        // Wiszący ślepy narożnik: płytszy korpus 320mm (książka); dolny: 510mm.
+        cabinetRequest.setDepth(upperBlind ? UPPER_DEPTH_TYPE_B : BASE_DEPTH_TYPE_B);
         cabinetRequest.setCoveredWithCounterTop(!upperBlind);
         cabinetRequest.setStandingOnFeet(!upperBlind);
         cabinetRequest.setHanging(upperBlind);

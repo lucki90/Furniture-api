@@ -555,14 +555,26 @@ class CornerCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Upper blind corner keeps the same construction (CORNER_BLIND, depth 510)")
-        void shouldKeepBlindConstructionForUpper() {
+        @DisplayName("Upper blind corner keeps blind construction but uses book depth 320mm")
+        void shouldUseBookDepthForUpper() {
             CabinetRequest result = preparer.prepare(createUpperBlindRequest());
 
             assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.CORNER_BLIND);
             assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_BLIND);
-            assertThat(result.getDepth()).isEqualTo(510);
+            assertThat(result.getDepth()).isEqualTo(320);
             assertThat(result.getCornerRequest().isUpperCabinet()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Bottom blind corner keeps depth 510mm (upper-only depth change)")
+        void shouldKeepBottomDepthForNonUpper() {
+            CabinetRequest request = createTypeBRequest(
+                    CornerMechanismTypeEnum.BLIND_CORNER, 1, 500);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getDepth()).isEqualTo(510);
+            assertThat(result.getCornerRequest().isUpperCabinet()).isFalse();
         }
 
         @Test

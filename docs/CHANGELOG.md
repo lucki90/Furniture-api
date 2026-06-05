@@ -1,5 +1,87 @@
 # Changelog
 
+## v0.21.0 — 2026-06-05
+
+### Ostrzeżenie o braku blendy bocznej dla szafek skrajnych (FE-only)
+
+Nieblokujące ostrzeżenie w panelu informacyjnym widoku od frontu: gdy szafka skrajna na ścianie
+styka się z boczną ścianą (odstęp < 50 mm) i nie ma obudowy bocznej (blendy), użytkownik dostaje
+sugestię dodania blendy bocznej. To **nota pozycyjna**, NIE zmiana metody kalkulacji — formuły
+szafek pozostają bez zmian.
+
+- **Zakres**: dotyczy WSZYSTKICH szafek skrajnych (lewa i prawa krawędź ściany), nie tylko ślepego narożnika.
+- **Frontend** (wzorzec `cooktopGapWarning`):
+  - `kitchen-layout-metrics.ts`: `buildSideFillerWarning(selectedWall, spans, wallWidthMm)` → `{ sides, message } | null`,
+    stała `SIDE_WALL_CLEARANCE_MM = 50`. Null dla ISLAND / pustego layoutu. Supresja boku przy istniejącej
+    obudowie (`leftEnclosureType`/`rightEnclosureType` ≠ NONE) lub połączeniu ze ścianą (`CORNER_LEFT`/`CORNER_RIGHT`).
+  - `kitchen-layout.component.ts`: `computed sideFillerWarning`.
+  - `kitchen-layout-info-panel.component.ts/html`: `@Input sideFillerWarning` + ikona `straighten`.
+  - `TODO(uklad-L-U)`: heurystyka krawędzi LEFT/RIGHT przy narożniku wewnętrznym uproszczona (docelowo
+    wymaga świadomości `connections` układu L/U).
+- **Backend**: NIETKNIĘTY (źródło prawdy formuł bez zmian) — **3110 testów Java PASS**.
+
+### TODO: dokładane dno zewnętrzne (wycięcia CNC) — świadomie odłożone
+
+Dodano `TODO(dno-zewnetrzne)` w dwóch miejscach na poczet przyszłej implementacji dokładanego dna
+zewnętrznego („płyta dolna pod wieloma szafkami", książka Wasiak v.2.3 str. 185–186):
+
+- `CornerBlindPanelFrontCalcStrategy.java` — wycięcie CNC **40×20 mm** we froncie ślepym (BLIND_PANEL).
+- `BlindCornerFillerCalculator.java` — wycięcie CNC **20×20 mm** w blendzie narożnej (BLIND_FILLER_OUTER).
+
+Dno zewnętrzne to element wielo-szafkowy (nie per-szafka), więc i tak wymaga osobnej iteracji (decyzja 7 Fazy 3).
+Komentarze są tylko TODO — brak zmian logiki produkcyjnej.
+
+### Testy
+
+- Frontend: **546 PASS** (541 + 5 `kitchen-layout-metrics.spec.ts` dla `buildSideFillerWarning`).
+- Backend: **3110 PASS** (bez zmian — edycje BE to wyłącznie komentarze TODO).
+
+## v0.20.0 — 2026-06-03
+
+### Wymiary książkowe wiszącego ślepego narożnika (upper BLIND_CORNER) — Faza 3 (książka Wasiak v.2.3)
+
+Wiszący ślepy narożnik (`BLIND_CORNER`, Type B, upper) dostosowany do wymiarów i konstrukcji z książki.
+Wcześniej wariant wiszący dziedziczył geometrię dolnego (depth 510, width 800–1200); teraz ma własne
+ograniczenia i własny próg blendy. Zrealizowano 10 decyzji użytkownika.
+
+#### Decyzje (1–10)
+1. **Głębokość** wg książki: wiszący ślepy = **320 mm** (dolny pozostaje 510 mm).
+2. **Szerokość** wg książki: **660–960 mm** (krok 1).
+3. **Wysokość** wg książki: **300–1200 mm**.
+4. **Półki**: zakres **0–4** (NIE książkowe 2–4 — świadoma decyzja).
+5. **Zawiasy**: bez zmian — liczy istniejący algorytm.
+6. **Wieniec górny** wg książki: pełny wieniec ×2 (NIE paski 100 mm). **Bez zmian w kodzie produkcyjnym** —
+   `WreathCalculator` już generuje pełny wieniec ×2 dla wiszącego ślepego (`!isCornerLShaped() && !isCoveredWithCounterTop()`);
+   dodano test regresyjny.
+7. **„Dno LED"**: pominięte (roadmap).
+8. **„Blenda narożna" próg** wg książki, identyczny dla dolnego i wiszącego:
+   `min = Math.max(handle.fillerWidthMm, frontThickness)`. Bez wystającego uchwytu = grubość frontu (domyślnie 18 mm,
+   materiałowy `frontBoardThickness` jako podłoga gdy większy); z wystającym uchwytem SCREWED = 50 mm.
+   Nie zmienia auto-kalkulacji szerokości.
+9. **„Osadzenia 20/40 min"**: pominięte.
+10. **`isFrontExtended`**: zostaje (przedłużany front wiszącego).
+
+#### Backend (źródło prawdy)
+- `CornerCabinetKitchenCabinetValidator`: stałe `UPPER_BLIND_WIDTH_MIN=660/MAX=960`, `UPPER_BLIND_HEIGHT_MIN=300/MAX=1200`,
+  `UPPER_BLIND_DEPTH=320`, `UPPER_BLIND_SHELF_MAX=4`, `UPPER_BLIND_FRONT_UCHYLNY_MIN=296`, `DEFAULT_FRONT_THICKNESS_MM=18`.
+  Próg blendy: `minVisibleWidth = Math.max(handleType.getFillerWidthMm(), frontThicknessFloor)` (gated na `!= null`).
+- `CornerCabinetKitchenCabinetPreparer`: `UPPER_DEPTH_TYPE_B = 320`; depth = `upperBlind ? 320 : 510`.
+- Formuła `BlindCornerCabinetCalcFormula` **bez zmian**.
+
+#### Frontend
+- `UPPER_BLIND_CORNER_CONSTRAINTS` (`corner-cabinet.model.ts`): width 660–960, height 300–1200, depth 320,
+  shelf 0–4, frontUchylny min 296.
+- `corner-cabinet-validator.ts`: `resolveBlindPanelMinWidth` = `Math.max(handleFloor, frontThicknessFloor≥18)`;
+  `validateTypeB`/`getDimensionErrors` wybierają `UPPER_BLIND_CORNER_CONSTRAINTS` dla upperBlind.
+- `corner-cabinet-preparer.ts`: upper-blind depth 320, default width 800.
+
+#### Testy
+- Backend **3110 PASS** (3068 + 42): `WreathCalculatorLShapeTest$BlindCornerWreathTests` (wieniec górny),
+  `CornerCabinetKitchenCabinetValidatorTest$TypeBUpperBlindDimensionTests` + przepisany `TypeBBlindPanelVisibleWidthTests`,
+  `CornerCabinetKitchenCabinetPreparerTest$TypeBUpperConfigTests` (depth 320/510).
+- Frontend **541 PASS** (522 + 19): `corner-cabinet-validator.spec.ts` (blenda book-floor, wymiary upper),
+  `corner-cabinet-preparer.spec.ts` (depth 320/510), `corner-form.component.spec.ts`. `ng build` SUCCESS.
+
 ## v0.19.0 — 2026-06-02
 
 ### Wiszący ślepy narożnik (upper BLIND_CORNER) — Faza 2, end-to-end

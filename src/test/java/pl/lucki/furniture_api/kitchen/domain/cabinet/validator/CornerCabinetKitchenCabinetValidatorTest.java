@@ -90,6 +90,29 @@ class CornerCabinetKitchenCabinetValidatorTest {
                 .build();
     }
 
+    /**
+     * Wiszący ślepy narożnik (upper BLIND_CORNER) — książkowa geometria: depth 320, width 660–960,
+     * height 300–1200, półki 0–4, front uchylny min 296mm.
+     */
+    private CabinetRequest createValidTypeBUpperRequest() {
+        CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()
+                .widthA(800)      // valid: 660-960
+                .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                .shelfQuantity(2)
+                .frontUchylnyWidthMm(500)
+                .upperCabinet(true)
+                .build();
+
+        return CabinetRequest.builder()
+                .width(800)
+                .height(720)      // valid upper blind: 300-1200
+                .depth(320)       // forced by preparer for upper blind
+                .varnishedFront(false)
+                .cornerRequest(cornerRequest)
+                .materialRequest(MaterialRequest.builder().build())
+                .build();
+    }
+
     // ==================== NULL TESTS ====================
 
     @Nested
@@ -509,8 +532,7 @@ class CornerCabinetKitchenCabinetValidatorTest {
         @Test
         @DisplayName("Should pass when BLIND_CORNER is set as an upper (hanging) corner cabinet")
         void shouldPassForBlindCornerAsUpperCabinet() {
-            CabinetRequest request = createValidTypeBRequest();
-            request.getCornerRequest().setUpperCabinet(true);
+            CabinetRequest request = createValidTypeBUpperRequest();
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
@@ -535,6 +557,132 @@ class CornerCabinetKitchenCabinetValidatorTest {
             CabinetRequest request = createValidTypeBRequest();
             request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.LE_MANS_II);
             request.getCornerRequest().setUpperCabinet(true);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Type B Upper (wiszący ślepy narożnik) — książkowe wymiary")
+    class TypeBUpperBlindDimensionTests {
+
+        @ParameterizedTest
+        @ValueSource(ints = {660, 700, 800, 900, 960})
+        @DisplayName("Should pass for valid upper-blind widthA (660-960mm)")
+        void shouldPassForValidUpperBlindWidth(int widthA) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.getCornerRequest().setWidthA(widthA);
+            request.setWidth(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {500, 659, 961, 1000, 1200})
+        @DisplayName("Should fail for upper-blind widthA out of range (660-960mm)")
+        void shouldFailForUpperBlindWidthOutOfRange(int widthA) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.getCornerRequest().setWidthA(widthA);
+            request.setWidth(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {300, 600, 720, 1000, 1200})
+        @DisplayName("Should pass for valid upper-blind height (300-1200mm)")
+        void shouldPassForValidUpperBlindHeight(int height) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.setHeight(height);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {200, 299, 1201, 1500})
+        @DisplayName("Should fail for upper-blind height out of range (300-1200mm)")
+        void shouldFailForUpperBlindHeightOutOfRange(int height) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.setHeight(height);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should pass for upper-blind depth = 320mm")
+        void shouldPassForUpperBlindDepth320() {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.setDepth(320);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {300, 350, 510})
+        @DisplayName("Should fail for upper-blind depth other than 320mm")
+        void shouldFailForUpperBlindDepthNot320(int depth) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.setDepth(depth);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, 1, 2, 3, 4})
+        @DisplayName("Should pass for valid upper-blind shelf quantity (0-4)")
+        void shouldPassForValidUpperBlindShelfQuantity(int shelfQty) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.getCornerRequest().setShelfQuantity(shelfQty);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {5, 6})
+        @DisplayName("Should fail for upper-blind shelf quantity above 4")
+        void shouldFailForUpperBlindShelfQuantityTooHigh(int shelfQty) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.getCornerRequest().setShelfQuantity(shelfQty);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {296, 350, 400, 500, 600})
+        @DisplayName("Should pass for valid upper-blind front uchylny (296-600mm)")
+        void shouldPassForValidUpperBlindFrontUchylny(int frontWidth) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.getCornerRequest().setFrontUchylnyWidthMm(frontWidth);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {200, 295, 601, 700})
+        @DisplayName("Should fail for upper-blind front uchylny out of range (296-600mm)")
+        void shouldFailForUpperBlindFrontUchylnyOutOfRange(int frontWidth) {
+            CabinetRequest request = createValidTypeBUpperRequest();
+            request.getCornerRequest().setFrontUchylnyWidthMm(frontWidth);
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
@@ -583,19 +731,35 @@ class CornerCabinetKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("Type B - blindPanelVisibleWidthMm validation depends on handle type")
+    @DisplayName("Type B - blindPanelVisibleWidthMm — próg blendy = max(uchwyt, grubość frontu)")
     class TypeBBlindPanelVisibleWidthTests {
 
+        // Książka (decyzja 2026-06-02 pkt 8): blenda z uchwytem przykręcanym ≥ 50mm,
+        // bez wystającego uchwytu (MILLED / PUSH_TO_OPEN) ≥ grubość frontu (domyślnie 18mm).
+        // resolveFrontThicknessMm → materialRequest pusty (frontBoardThickness=0) → fallback 18mm.
+
         @Test
-        @DisplayName("Should allow 15 mm for MILLED handle")
-        void shouldAllowMinimumForMilledHandle() {
+        @DisplayName("Should allow 18 mm (front thickness floor) for MILLED handle")
+        void shouldAllowFrontThicknessFloorForMilledHandle() {
             CabinetRequest request = createValidTypeBRequest();
             request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.MILLED);
-            request.getCornerRequest().setBlindPanelVisibleWidthMm(15);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(18);
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should reject 17 mm for MILLED handle (below front thickness floor)")
+        void shouldRejectBelowFrontThicknessFloorForMilledHandle() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.MILLED);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(17);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
 
         @Test
@@ -611,11 +775,11 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should allow 0 mm for PUSH_TO_OPEN handle")
-        void shouldAllowMinimumForPushToOpenHandle() {
+        @DisplayName("Should allow 18 mm (front thickness floor) for PUSH_TO_OPEN handle")
+        void shouldAllowFrontThicknessFloorForPushToOpenHandle() {
             CabinetRequest request = createValidTypeBRequest();
             request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.PUSH_TO_OPEN);
-            request.getCornerRequest().setBlindPanelVisibleWidthMm(0);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(18);
             List<String> errors = new ArrayList<>();
 
             assertThatCode(() -> validator.validate(request, errors))
@@ -623,11 +787,11 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
 
         @Test
-        @DisplayName("Should reject blindPanelVisibleWidthMm below handle-specific minimum")
-        void shouldRejectBelowHandleSpecificMinimum() {
+        @DisplayName("Should reject 17 mm for PUSH_TO_OPEN handle (below front thickness floor)")
+        void shouldRejectBelowFrontThicknessFloorForPushToOpenHandle() {
             CabinetRequest request = createValidTypeBRequest();
-            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.MILLED);
-            request.getCornerRequest().setBlindPanelVisibleWidthMm(14);
+            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.PUSH_TO_OPEN);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(17);
             List<String> errors = new ArrayList<>();
 
             assertThatThrownBy(() -> validator.validate(request, errors))
@@ -642,6 +806,20 @@ class CornerCabinetKitchenCabinetValidatorTest {
             request.getCornerRequest().setBlindPanelVisibleWidthMm(49);
             List<String> errors = new ArrayList<>();
 
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @Test
+        @DisplayName("Should use explicit front thickness floor when material front board is set (MILLED, 20mm)")
+        void shouldUseMaterialFrontThicknessFloor() {
+            CabinetRequest request = createValidTypeBRequest();
+            request.getMaterialRequest().setFrontBoardThickness(20);
+            request.getCornerRequest().setCornerHandleType(CornerHandleTypeEnum.MILLED);
+            request.getCornerRequest().setBlindPanelVisibleWidthMm(19);
+            List<String> errors = new ArrayList<>();
+
+            // floor = max(15, 20) = 20 → 19 rejected
             assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);
         }

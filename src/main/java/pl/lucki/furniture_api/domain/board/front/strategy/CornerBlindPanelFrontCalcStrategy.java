@@ -53,6 +53,13 @@ public class CornerBlindPanelFrontCalcStrategy implements FrontCalcInterface {
         // 1. Active front (front uchylny) — hinged door, materiał frontu
         addFrontToList(FRONT_NAME, request, result, frontH, activeW, null);
 
+        // TODO(dno-zewnetrzne): gdy będzie implementowane dokładane dno zewnętrzne ("płyta dolna pod wieloma
+        // szafkami", książka Wasiak v.2.3 str. 185–186 "wersja z dokładanym dnem"), trzeba dodać wycięcia CNC:
+        //   - we froncie ślepym (BLIND_PANEL poniżej) — wycięcie 40×20 mm (książka str. 186 "Wycięcie we froncie ślepym"),
+        //   - w blendzie narożnej (BlindCornerFillerCalculator) — wycięcie 20×20 mm (książka str. 186 "Wycięcie w blendzie").
+        // Wycięcia pozwalają wsunąć dokładane dno (DNO Z., S+20 × G−20) pod front i blendę. Świadomie odłożone
+        // (decyzja 7 Fazy 3) — dno zewnętrzne to element wielo-szafkowy, nie per-szafka, więc i tak wymaga osobnej iteracji.
+
         // 2. Blind panel — split lub single
         boolean splitEnabled = isSplitEnabled(request);
         if (splitEnabled && context.boardCalculator() instanceof CornerBlindCabinetCalcFormula formula) {
