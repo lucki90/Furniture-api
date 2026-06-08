@@ -383,11 +383,10 @@ class EnclosureCalculationServiceTest {
         }
 
         @Test
-        @DisplayName("With support plate: support width = fillerWidthMm - suppWReduction, height = corpusH - suppH")
+        @DisplayName("With support plate: support width = fillerWidthMm, height = corpusH - suppH")
         void supportPlateDimensionsCorrect() {
-            // fillerWidth=100 (override settings), suppW=50 → supportW = 100-50 = 50
-            // corpusH=720, suppH=30 → supportH = 690
-            // fillerWidth=100 zamiast domyślnego 50 — żeby podpora była sensowna (100-50=50mm)
+            // Bug-fix 2026-06-08: podpora ma szerokość = szerokość blendy (NIE fillerWidthMm - suppWReduction).
+            // fillerWidth=100 → supportW = 100; corpusH=720, suppH=30 → supportH = 690.
             UserSettingsResponse settings = UserSettingsResponse.builder()
                     .defaultPlinthHeightMm(100)
                     .defaultCountertopThicknessMm(38)
@@ -406,8 +405,50 @@ class EnclosureCalculationServiceTest {
                     null);
 
             EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), settings).get(0);
-            assertThat(enc.getBoards().get(1).getWidthMm()).isEqualTo(50);   // 100-50
+            assertThat(enc.getBoards().get(1).getWidthMm()).isEqualTo(100);  // = szerokość blendy
             assertThat(enc.getBoards().get(1).getHeightMm()).isEqualTo(690); // 720-30
+        }
+
+        @Test
+        @DisplayName("Bug-fix: with default settings (fillerW=50, suppWReduction=50) support is 50mm wide, NOT 1mm")
+        void supportPlateNotCollapsedToOneMm_withDefaultSettings() {
+            // Regresja błędu zgłoszonego 2026-06-08: domyślny fillerWidthMm(50) - supportWidthReductionMm(50) = 0
+            // → poprzednio clamp do 1mm ("podpora 1mm grubości"). Teraz podpora = szerokość blendy (50mm).
+            UserSettingsResponse settings = defaultSettings(); // fillerW=50, suppWReduction=50
+
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
+                    enclosure(EnclosureType.PARALLEL_FILLER_STRIP, true),
+                    null,
+                    null);
+
+            EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), settings).get(0);
+
+            var support = enc.getBoards().stream()
+                    .filter(b -> b.getLabel().equals("Podpora blendy"))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(support.getWidthMm()).isEqualTo(50);   // = fillerWidthMm, nie 1mm
+            assertThat(support.getHeightMm()).isEqualTo(690); // 720-30
+        }
+
+        @Test
+        @DisplayName("Bug-fix: support width follows fillerWidthOverrideMm when set")
+        void supportPlateWidthFollowsOverride() {
+            EnclosureConfig config = EnclosureConfig.builder()
+                    .type(EnclosureType.PARALLEL_FILLER_STRIP)
+                    .supportPlate(true)
+                    .fillerWidthOverrideMm(80)
+                    .build();
+
+            ProjectCabinetRequest cabinet = buildCabinet("cab1", 720, config, null, null);
+
+            EnclosureResponse enc = service.calculateEnclosures(List.of(cabinet), defaultSettings()).get(0);
+
+            var support = enc.getBoards().stream()
+                    .filter(b -> b.getLabel().equals("Podpora blendy"))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(support.getWidthMm()).isEqualTo(80); // = fillerWidthOverrideMm
         }
 
         @Test

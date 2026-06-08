@@ -41,16 +41,25 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEnti
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopEdgeType;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.plinth.FeetType;
+import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthMaterialType;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -493,6 +502,197 @@ class KitchenProjectManagementServiceTest {
             assertThat(exception.getCode()).isEqualTo("ex.project.not.found");
             assertThat(exception.getLogMessage()).isEqualTo(
                     "Project not found or access denied: projectId=999, ownerId=1");
+        }
+    }
+
+    @Nested
+    @DisplayName("Per-wall plinth/countertop config persistence")
+    class WallAddonConfigPersistenceTests {
+
+        @Test
+        @DisplayName("Should serialize per-wall plinth config when creating a project")
+        void shouldSerializePlinthConfigOnCreate() throws Exception {
+            ProjectWallRequest wall = ProjectWallRequest.builder()
+                    .wallType(WallTypeEnum.MAIN)
+                    .widthMm(3000)
+                    .heightMm(2400)
+                    .cabinets(List.of(createCabinetRequest("cab1", 0)))
+                    .plinth(PlinthRequest.builder()
+                            .enabled(false)
+                            .heightMm(150)
+                            .materialType(PlinthMaterialType.PVC)
+                            .setbackMm(40)
+                            .colorCode("RAL9016")
+                            .build())
+                    .build();
+            CreateKitchenProjectRequest request = CreateKitchenProjectRequest.builder()
+                    .name("Plinth Kitchen")
+                    .walls(List.of(wall))
+                    .build();
+
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
+            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity project = invocation.getArgument(0);
+                project.setId(PROJECT_ID);
+                project.setCreatedAt(LocalDateTime.now());
+                project.setUpdatedAt(LocalDateTime.now());
+                return project;
+            });
+
+            managementService.createProject(request, USER_ID);
+
+            verify(projectRepository).save(projectCaptor.capture());
+            KitchenWallEntity savedWall = projectCaptor.getValue().getWalls().iterator().next();
+            assertThat(savedWall.getPlinthConfigJson()).isNotNull();
+            PlinthRequest persisted = objectMapper.readValue(savedWall.getPlinthConfigJson(), PlinthRequest.class);
+            assertThat(persisted.isEnabled()).isFalse();
+            assertThat(persisted.getHeightMm()).isEqualTo(150);
+        }
+
+        @Test
+        @DisplayName("Should serialize per-wall countertop config when creating a project")
+        void shouldSerializeCountertopConfigOnCreate() throws Exception {
+            ProjectWallRequest wall = ProjectWallRequest.builder()
+                    .wallType(WallTypeEnum.MAIN)
+                    .widthMm(3000)
+                    .heightMm(2400)
+                    .cabinets(List.of(createCabinetRequest("cab1", 0)))
+                    .countertop(CountertopRequest.builder()
+                            .enabled(false)
+                            .materialType(CountertopMaterialType.LAMINATE)
+                            .thicknessMm(28)
+                            .manualDepthMm(650)
+                            .build())
+                    .build();
+            CreateKitchenProjectRequest request = CreateKitchenProjectRequest.builder()
+                    .name("Countertop Kitchen")
+                    .walls(List.of(wall))
+                    .build();
+
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
+            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity project = invocation.getArgument(0);
+                project.setId(PROJECT_ID);
+                project.setCreatedAt(LocalDateTime.now());
+                project.setUpdatedAt(LocalDateTime.now());
+                return project;
+            });
+
+            managementService.createProject(request, USER_ID);
+
+            verify(projectRepository).save(projectCaptor.capture());
+            KitchenWallEntity savedWall = projectCaptor.getValue().getWalls().iterator().next();
+            assertThat(savedWall.getCountertopConfigJson()).isNotNull();
+            CountertopRequest persisted = objectMapper.readValue(savedWall.getCountertopConfigJson(),
+                    CountertopRequest.class);
+            assertThat(persisted.isEnabled()).isFalse();
+            assertThat(persisted.getManualDepthMm()).isEqualTo(650);
+        }
+
+        @Test
+        @DisplayName("Should restore disabled plinth with real feet height/model when loading a project")
+        void shouldDeserializePlinthConfigOnLoad() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            KitchenWallEntity wall = project.getWalls().iterator().next();
+            wall.setPlinthConfigJson(objectMapper.writeValueAsString(PlinthRequest.builder()
+                    .enabled(false)
+                    .heightMm(135)
+                    .materialType(PlinthMaterialType.MDF_LAMINATED)
+                    .setbackMm(50)
+                    .colorCode("RAL9005")
+                    .build()));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            PlinthResponse plinth = response.getWalls().get(0).getPlinth();
+            assertThat(plinth).isNotNull();
+            assertThat(plinth.isEnabled()).isFalse();
+            assertThat(plinth.getPlinthHeightMm()).isEqualTo(135);
+            assertThat(plinth.getFeetHeightMm()).isEqualTo(135);
+            assertThat(plinth.getFeetType()).isEqualTo(FeetType.pickForHeight(135));
+            assertThat(plinth.getMaterialType()).isEqualTo(PlinthMaterialType.MDF_LAMINATED);
+            assertThat(plinth.getSetbackMm()).isEqualTo(50);
+            assertThat(plinth.getColorCode()).isEqualTo("RAL9005");
+        }
+
+        @Test
+        @DisplayName("Should restore countertop config (depth from manualDepth) when loading a project")
+        void shouldDeserializeCountertopConfigOnLoad() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            KitchenWallEntity wall = project.getWalls().iterator().next();
+            wall.setCountertopConfigJson(objectMapper.writeValueAsString(CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(28)
+                    .manualLengthMm(2100)
+                    .manualDepthMm(650)
+                    .frontOverhangMm(20)
+                    .backOverhangMm(15)
+                    .leftOverhangMm(12)
+                    .rightOverhangMm(18)
+                    .jointType(CountertopJointType.MITER_JOINT)
+                    .frontEdgeType(CountertopEdgeType.POSTFORMED)
+                    .leftEdgeType(CountertopEdgeType.ABS_EDGE)
+                    .rightEdgeType(CountertopEdgeType.WOOD_EDGE)
+                    .backEdgeType(CountertopEdgeType.NONE)
+                    .build()));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            CountertopResponse countertop = response.getWalls().get(0).getCountertop();
+            assertThat(countertop).isNotNull();
+            assertThat(countertop.isEnabled()).isTrue();
+            assertThat(countertop.getThicknessMm()).isEqualTo(28);
+            assertThat(countertop.getManualLengthMm()).isEqualTo(2100);
+            assertThat(countertop.getDepthMm()).isEqualTo(650);
+            assertThat(countertop.getFrontOverhangMm()).isEqualTo(20);
+            assertThat(countertop.getBackOverhangMm()).isEqualTo(15);
+            assertThat(countertop.getLeftOverhangMm()).isEqualTo(12);
+            assertThat(countertop.getRightOverhangMm()).isEqualTo(18);
+            assertThat(countertop.getJointType()).isEqualTo(CountertopJointType.MITER_JOINT);
+            assertThat(countertop.getFrontEdgeType()).isEqualTo(CountertopEdgeType.POSTFORMED);
+            assertThat(countertop.getLeftEdgeType()).isEqualTo(CountertopEdgeType.ABS_EDGE);
+            assertThat(countertop.getRightEdgeType()).isEqualTo(CountertopEdgeType.WOOD_EDGE);
+            assertThat(countertop.getBackEdgeType()).isEqualTo(CountertopEdgeType.NONE);
+        }
+
+        @Test
+        @DisplayName("Should fall back countertop depth to 600 when manualDepth is null")
+        void shouldDefaultCountertopDepthWhenManualDepthNull() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            KitchenWallEntity wall = project.getWalls().iterator().next();
+            wall.setCountertopConfigJson(objectMapper.writeValueAsString(CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(38)
+                    .build()));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            assertThat(response.getWalls().get(0).getCountertop().getDepthMm()).isEqualTo(600);
+        }
+
+        @Test
+        @DisplayName("Should leave plinth/countertop null when wall has no persisted config")
+        void shouldReturnNullWhenNoConfigPersisted() {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            assertThat(response.getWalls().get(0).getPlinth()).isNull();
+            assertThat(response.getWalls().get(0).getCountertop()).isNull();
         }
     }
 

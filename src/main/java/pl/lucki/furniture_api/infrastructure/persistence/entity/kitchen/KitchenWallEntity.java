@@ -99,6 +99,23 @@ public class KitchenWallEntity extends BaseEntity {
     @Builder.Default
     private Boolean backBlendaEnabled = false;
 
+    // ============ Konfiguracja dodatków ściany (blat / cokół) ============
+
+    /**
+     * Zserializowany {@code PlinthRequest} dla tej ściany. Trzyma decyzję użytkownika o cokole
+     * (m.in. panel wyłączony przy zachowanych nóżkach: enabled=false + realna wysokość), żeby stan
+     * przetrwał save/load. Null gdy ściana nie ma konfiguracji cokołu (legacy / brak).
+     */
+    @Column(name = "plinth_config_json", columnDefinition = "TEXT")
+    private String plinthConfigJson;
+
+    /**
+     * Zserializowany {@code CountertopRequest} dla tej ściany. Analogicznie do cokołu — pozwala
+     * odróżnić "blat wyłączony" od "nieskonfigurowany" po przeładowaniu projektu.
+     */
+    @Column(name = "countertop_config_json", columnDefinition = "TEXT")
+    private String countertopConfigJson;
+
     @OneToMany(mappedBy = "wall", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("positionX ASC, positionY DESC")
     @Builder.Default

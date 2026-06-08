@@ -15,19 +15,24 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEnti
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetPlacementResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallDetailResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.plinth.FeetType;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -44,6 +49,7 @@ public class KitchenProjectManagementService {
     private static final String PROJECT_ACCESS_DENIED_PREFIX = "Project not found or access denied: projectId=";
     private static final String OWNER_ID_SEPARATOR = ", ownerId=";
     private static final int DEFAULT_FILLER_WIDTH_MM = 50;
+    private static final int DEFAULT_COUNTERTOP_DEPTH_MM = 600;
     private final KitchenProjectRepository projectRepository;
     private final AppUserRepository userRepository;
     private final KitchenProjectService calculationService;
@@ -321,6 +327,8 @@ public class KitchenProjectManagementService {
                 .leftSidePanelEnabled(Boolean.TRUE.equals(source.getLeftSidePanelEnabled()))
                 .rightSidePanelEnabled(Boolean.TRUE.equals(source.getRightSidePanelEnabled()))
                 .backBlendaEnabled(Boolean.TRUE.equals(source.getBackBlendaEnabled()))
+                .plinthConfigJson(source.getPlinthConfigJson())
+                .countertopConfigJson(source.getCountertopConfigJson())
                 .build();
 
         for (KitchenCabinetPlacementEntity sourceCabinet : source.getCabinetPlacements()) {
@@ -381,6 +389,8 @@ public class KitchenProjectManagementService {
                 .leftSidePanelEnabled(Boolean.TRUE.equals(wallRequest.getLeftSidePanelEnabled()))
                 .rightSidePanelEnabled(Boolean.TRUE.equals(wallRequest.getRightSidePanelEnabled()))
                 .backBlendaEnabled(Boolean.TRUE.equals(wallRequest.getBackBlendaEnabled()))
+                .plinthConfigJson(serializeWallAddon(wallRequest.getPlinth()))
+                .countertopConfigJson(serializeWallAddon(wallRequest.getCountertop()))
                 .build();
 
         BigDecimal wallCost = BigDecimal.ZERO;
@@ -441,6 +451,22 @@ public class KitchenProjectManagementService {
             return objectMapper.writeValueAsString(request);
         } catch (JsonProcessingException e) {
             log.warn("Failed to serialize cabinet config", e);
+            return null;
+        }
+    }
+
+    /**
+     * Serializuje konfigurację dodatku ściany (cokół / blat) do JSON. Trzyma decyzję użytkownika (m.in. panel cokołu
+     * wyłączony przy zachowanych nóżkach: enabled=false + realna wysokość), żeby przetrwała save/load. Null → null.
+     */
+    private String serializeWallAddon(Object request) {
+        if (request == null) {
+            return null;
+        }
+        try {
+            return objectMapper.writeValueAsString(request);
+        } catch (JsonProcessingException e) {
+            log.warn("Failed to serialize wall addon config", e);
             return null;
         }
     }
@@ -522,11 +548,75 @@ public class KitchenProjectManagementService {
                 .leftSidePanelEnabled(entity.getLeftSidePanelEnabled())
                 .rightSidePanelEnabled(entity.getRightSidePanelEnabled())
                 .backBlendaEnabled(entity.getBackBlendaEnabled())
+                .plinth(deserializePlinthConfig(entity.getPlinthConfigJson()))
+                .countertop(deserializeCountertopConfig(entity.getCountertopConfigJson()))
                 .cabinets(cabinets)
                 .cabinetCount(cabinets.size())
                 .usedWidthMm(usedWidth)
                 .remainingWidthMm(entity.getWidthMm() - usedWidth)
                 .build();
+    }
+
+    /**
+     * Odtwarza minimalny {@link PlinthResponse} z zserializowanego {@link PlinthRequest}, tak by frontend zachował stan
+     * cokołu po reloadzie — w szczególności wyłączony panel (enabled=false) wciąż z realną wysokością i modelem nóżek.
+     * Model nóżek (feetType) jest dobierany heurystycznie z kanonicznej wysokości (backend = źródło prawdy).
+     */
+    private PlinthResponse deserializePlinthConfig(String json) {
+        if (json == null) {
+            return null;
+        }
+        try {
+            PlinthRequest config = objectMapper.readValue(json, PlinthRequest.class);
+            int heightMm = config.getHeightMm() != null ? config.getHeightMm() : 0;
+            FeetType feetType = FeetType.pickForHeight(heightMm);
+            return PlinthResponse.builder()
+                    .enabled(config.isEnabled())
+                    .plinthHeightMm(heightMm)
+                    .feetHeightMm(heightMm)
+                    .feetType(feetType)
+                    .materialType(config.getMaterialType())
+                    .colorCode(config.getColorCode())
+                    .setbackMm(config.getSetbackMm())
+                    .build();
+        } catch (JsonProcessingException e) {
+            log.warn("Failed to deserialize wall plinth config", e);
+            return null;
+        }
+    }
+
+    /**
+     * Odtwarza minimalny {@link CountertopResponse} z zserializowanego {@link CountertopRequest}, by stan blatu (w tym
+     * "blat wyłączony" vs "nieskonfigurowany") przetrwał save/load. {@code depthMm} mapuje się z {@code manualDepthMm}.
+     */
+    private CountertopResponse deserializeCountertopConfig(String json) {
+        if (json == null) {
+            return null;
+        }
+        try {
+            CountertopRequest config = objectMapper.readValue(json, CountertopRequest.class);
+            return CountertopResponse.builder()
+                    .enabled(config.isEnabled())
+                    .materialType(config.getMaterialType())
+                    .colorCode(config.getColorCode())
+                    .thicknessMm(config.getThicknessMm())
+                    .manualLengthMm(config.getManualLengthMm())
+                    .depthMm(config.getManualDepthMm() != null
+                            ? config.getManualDepthMm() : DEFAULT_COUNTERTOP_DEPTH_MM)
+                    .frontOverhangMm(config.getFrontOverhangMm())
+                    .backOverhangMm(config.getBackOverhangMm())
+                    .leftOverhangMm(config.getLeftOverhangMm())
+                    .rightOverhangMm(config.getRightOverhangMm())
+                    .jointType(config.getJointType())
+                    .frontEdgeType(config.getFrontEdgeType())
+                    .leftEdgeType(config.getLeftEdgeType())
+                    .rightEdgeType(config.getRightEdgeType())
+                    .backEdgeType(config.getBackEdgeType())
+                    .build();
+        } catch (JsonProcessingException e) {
+            log.warn("Failed to deserialize wall countertop config", e);
+            return null;
+        }
     }
 
     private CabinetPlacementResponse mapToCabinetResponse(

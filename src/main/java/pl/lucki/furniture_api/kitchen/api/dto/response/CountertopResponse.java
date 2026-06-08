@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopEdgeType;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 
 @Data
@@ -22,11 +24,17 @@ public class CountertopResponse {
     private Integer backOverhangMm;
     private Integer leftOverhangMm;
     private Integer rightOverhangMm;
+    private Integer manualLengthMm;
     private int thicknessMm;
     private Integer maxBaseCorpusHeightMm;
     private Integer computedCountertopHeightMm;
     private CountertopMaterialType materialType;
     private String colorCode;
+    private CountertopJointType jointType;
+    private CountertopEdgeType frontEdgeType;
+    private CountertopEdgeType leftEdgeType;
+    private CountertopEdgeType rightEdgeType;
+    private CountertopEdgeType backEdgeType;
     private BigDecimal islandSurfaceM2;
 
     /**

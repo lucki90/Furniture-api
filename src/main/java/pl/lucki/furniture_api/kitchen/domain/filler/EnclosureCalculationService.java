@@ -119,7 +119,6 @@ public class EnclosureCalculationService {
                 ? config.getFillerWidthOverrideMm()
                 : settings.getDefaultFillerWidthMm();
         int supportHReduction = settings.getDefaultSupportHeightReductionMm();
-        int supportWReduction = settings.getDefaultSupportWidthReductionMm();
         int frontGapMm = settings.getDefaultFrontGapMm();
         int upperFillerH = settings.getDefaultUpperFillerHeightMm();
         boolean isUpper = cabinet.getKitchenCabinetType().isUpperCabinet();
@@ -151,7 +150,11 @@ public class EnclosureCalculationService {
             case PARALLEL_FILLER_STRIP -> {
                 boards.add(createBoard("Blenda boczna", fillerWidthMm, corpusH - 2 * frontGapMm, materialPrice));
                 if (config.isSupportPlate()) {
-                    int supportW = Math.max(1, fillerWidthMm - supportWReduction);
+                    // Bug-fix 2026-06-08: podpora blendy równoległej musi być (prawie) tak szeroka jak sama blenda.
+                    // supportWidthReductionMm (~50mm) jest skalibrowane pod płyty boczne, gdzie szerokość = distMm (~560mm).
+                    // Dla wąskiej blendy (fillerWidthMm ~50mm) odejmowanie 50mm dawało 0 → clamp do 1mm (podpora "1mm grubości").
+                    // Podpora ma być równa szerokości blendy (klamp do >=1 tylko jako zabezpieczenie przed degeneracją).
+                    int supportW = Math.max(1, fillerWidthMm);
                     int supportH = Math.max(1, corpusH - supportHReduction);
                     boards.add(createBoard("Podpora blendy", supportW, supportH, materialPrice));
                 }

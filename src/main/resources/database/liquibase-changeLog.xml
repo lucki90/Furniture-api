@@ -38,5 +38,6 @@
   <include file="database/changelog/36-pantry-passage.sql"/>
   <include file="database/changelog/37-antaro-height-variants.sql"/>
   <include file="database/changelog/38-blind-corner-fillers.sql"/>
+  <include file="database/changelog/39-wall-addon-config.sql"/>
 
 </databaseChangeLog>
