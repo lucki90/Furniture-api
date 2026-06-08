@@ -31,6 +31,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallDetailResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.plinth.FeetType;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -664,6 +665,7 @@ public class KitchenProjectManagementService {
         try {
             ProjectCabinetRequest config = objectMapper.readValue(entity.getConfigurationJson(),
                     ProjectCabinetRequest.class);
+            builder.cabinetType(resolveResponseCabinetType(entity.getCabinetType(), config));
             applyCommonConfiguration(builder, config, defaultFillerWidthMm);
             applyDrawerConfiguration(builder, config);
             applyCargoConfiguration(builder, config);
@@ -678,6 +680,19 @@ public class KitchenProjectManagementService {
         } catch (JsonProcessingException e) {
             log.warn("Failed to deserialize cabinet config for entity {}", entity.getId(), e);
         }
+    }
+
+    /**
+     * Legacy bridge for older saved projects that persisted lift-up as UPPER_ONE_DOOR + isLiftUp=true.
+     * Once loaded, the frontend should now receive the dedicated UPPER_LIFT_UP type.
+     */
+    private KitchenCabinetTypeEnum resolveResponseCabinetType(
+            KitchenCabinetTypeEnum persistedType,
+            ProjectCabinetRequest config) {
+        if (persistedType == KitchenCabinetTypeEnum.UPPER_ONE_DOOR && config.isLiftUp()) {
+            return KitchenCabinetTypeEnum.UPPER_LIFT_UP;
+        }
+        return persistedType;
     }
 
     private void applyCommonConfiguration(

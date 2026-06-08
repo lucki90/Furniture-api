@@ -439,6 +439,72 @@ class KitchenProjectManagementServiceTest {
         }
 
         @Test
+        @DisplayName("Should expose legacy upper one-door lift-up as dedicated upper lift-up type")
+        void shouldExposeLegacyUpperOneDoorLiftUpAsDedicatedType() throws Exception {
+            KitchenProjectEntity project = createProjectEntity(PROJECT_ID, "Lift-up legacy project");
+
+            KitchenWallEntity wall = KitchenWallEntity.builder()
+                    .id(1L)
+                    .wallType(WallTypeEnum.MAIN)
+                    .widthMm(3000)
+                    .heightMm(2400)
+                    .wallCost(BigDecimal.ZERO)
+                    .cabinetPlacements(new HashSet<>())
+                    .build();
+
+            ProjectCabinetRequest legacyConfig = ProjectCabinetRequest.builder()
+                    .cabinetId("upper-lift-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(400)
+                    .width(600)
+                    .depth(340)
+                    .positionX(0)
+                    .positionY(1200)
+                    .shelfQuantity(1)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .liftUp(true)
+                    .frontExtended(false)
+                    .build();
+
+            KitchenCabinetPlacementEntity cabinet = KitchenCabinetPlacementEntity.builder()
+                    .id(1L)
+                    .positionX(0)
+                    .positionY(1200)
+                    .cabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
+                    .widthMm(600)
+                    .heightMm(400)
+                    .depthMm(340)
+                    .boxMaterialCode("CHIPBOARD")
+                    .boxThicknessMm(18)
+                    .boxColorCode("WHITE")
+                    .frontMaterialCode("MDF")
+                    .frontThicknessMm(18)
+                    .frontColorCode("WHITE")
+                    .configurationJson(objectMapper.writeValueAsString(legacyConfig))
+                    .boardsCost(BigDecimal.valueOf(100))
+                    .componentsCost(BigDecimal.valueOf(80))
+                    .jobsCost(BigDecimal.valueOf(20))
+                    .totalCost(BigDecimal.valueOf(200))
+                    .displayOrder(0)
+                    .build();
+
+            wall.addCabinetPlacement(cabinet);
+            project.addWall(wall);
+
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            assertThat(response.getWalls()).hasSize(1);
+            assertThat(response.getWalls().get(0).getCabinets()).hasSize(1);
+            assertThat(response.getWalls().get(0).getCabinets().get(0).getCabinetType())
+                    .isEqualTo(KitchenCabinetTypeEnum.UPPER_LIFT_UP);
+            assertThat(response.getWalls().get(0).getCabinets().get(0).getLiftUp()).isTrue();
+        }
+
+        @Test
         @DisplayName("Should preserve blind-panel split when persisted FS1 equals 0")
         void shouldPreserveBlindPanelSplitWhenFs1IsZero() throws Exception {
             KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();

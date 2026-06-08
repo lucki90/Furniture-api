@@ -71,9 +71,10 @@ public class CabinetRequest {
     private boolean isFrontExtended; //tylko w zwyklych szafkach, NIE W INTERNALACH
 
     /**
-     * True = front wiszącej to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe. Dotyczy UPPER_ONE_DOOR i
-     * UPPER_CASCADE. Uwaga: @JsonProperty wymagany, bo Lombok getter to isLiftUp() → Jackson mapuje na "liftUp" bez
-     * adnotacji.
+     * True = front wiszacej to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe.
+     *
+     * <p>Wspierane dla legacy UPPER_ONE_DOOR, dedykowanego UPPER_LIFT_UP i UPPER_CASCADE.
+     * @JsonProperty jest wymagany, bo Lombok getter to isLiftUp() i Jackson bez adnotacji mapuje to na "liftUp".</p>
      */
     @JsonProperty("isLiftUp")
     private boolean liftUp;

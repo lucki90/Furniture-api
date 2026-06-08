@@ -22,6 +22,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.TallCabinetKitchen
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperCascadeKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperDrainerKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperHoodKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperLiftUpKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOneDoorKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperOpenShelfKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.UpperTwoDoorsKitchenCabinetPreparer;
@@ -45,6 +46,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.TallCabinetKitche
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperCascadeKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperDrainerKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperHoodKitchenCabinetValidator;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperLiftUpKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperOneDoorKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperOpenShelfKitchenCabinetValidator;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.validator.UpperTwoDoorsKitchenCabinetValidator;
@@ -72,6 +74,7 @@ public enum KitchenCabinetTypeEnum {
     PANTRY_PASSAGE(new PantryPassageKitchenCabinetPreparer(), new PantryPassageKitchenCabinetValidator()),
     CORNER_CABINET(new CornerCabinetKitchenCabinetPreparer(), new CornerCabinetKitchenCabinetValidator()),
     UPPER_ONE_DOOR(new UpperOneDoorKitchenCabinetPreparer(), new UpperOneDoorKitchenCabinetValidator()),
+    UPPER_LIFT_UP(new UpperLiftUpKitchenCabinetPreparer(), new UpperLiftUpKitchenCabinetValidator()),
     UPPER_TWO_DOOR(new UpperTwoDoorsKitchenCabinetPreparer(), new UpperTwoDoorsKitchenCabinetValidator()),
     UPPER_OPEN_SHELF(new UpperOpenShelfKitchenCabinetPreparer(), new UpperOpenShelfKitchenCabinetValidator()),
     UPPER_CASCADE(new UpperCascadeKitchenCabinetPreparer(), new UpperCascadeKitchenCabinetValidator()),
@@ -201,6 +204,7 @@ public enum KitchenCabinetTypeEnum {
             case PANTRY_PASSAGE -> "Przejście do spiżarni";
             case CORNER_CABINET -> "Szafka narożna";
             case UPPER_ONE_DOOR -> "Szafka wisząca 1-drzwiowa";
+            case UPPER_LIFT_UP -> "Szafka wisząca z klapą do góry";
             case UPPER_TWO_DOOR -> "Szafka wisząca 2-drzwiowa";
             case UPPER_OPEN_SHELF -> "Szafka wisząca otwarta";
             case UPPER_CASCADE -> "Szafka wisząca kaskadowa";

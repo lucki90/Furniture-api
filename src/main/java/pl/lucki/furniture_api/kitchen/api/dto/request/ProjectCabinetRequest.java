@@ -301,12 +301,13 @@ public class ProjectCabinetRequest {
      */
     private FridgeFreestandingTypeEnum fridgeFreestandingType;
 
-    // ============ Upper cabinet front options (UPPER_ONE_DOOR, UPPER_CASCADE) ============
+    // ============ Upper cabinet front options (UPPER_LIFT_UP, legacy UPPER_ONE_DOOR, UPPER_CASCADE) ============
 
     /**
-     * True = front wiszącej to klapa lift-up (FrontTypeEnum.UPWARDS). Dostępne: UPPER_ONE_DOOR, UPPER_CASCADE.
+     * True = front wiszacej to klapa lift-up (FrontTypeEnum.UPWARDS).
      *
-     * @JsonProperty wymagany — Lombok generuje getter isLiftUp(), Jackson mapuje na "liftUp" bez adnotacji.
+     * <p>Wspierane dla dedykowanego UPPER_LIFT_UP, legacy UPPER_ONE_DOOR i UPPER_CASCADE.
+     * @JsonProperty jest wymagany, bo Lombok getter to isLiftUp() i Jackson bez adnotacji mapuje to na "liftUp".</p>
      */
     @JsonProperty("isLiftUp")
     private boolean liftUp;

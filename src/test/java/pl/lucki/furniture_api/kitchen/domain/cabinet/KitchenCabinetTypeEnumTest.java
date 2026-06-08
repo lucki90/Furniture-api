@@ -60,6 +60,7 @@ class KitchenCabinetTypeEnumTest {
         void shouldReturnFalseForTallAndUpperCabinets() {
             assertThat(KitchenCabinetTypeEnum.TALL_CABINET.isFreestandingAppliance()).isFalse();
             assertThat(KitchenCabinetTypeEnum.UPPER_ONE_DOOR.isFreestandingAppliance()).isFalse();
+            assertThat(KitchenCabinetTypeEnum.UPPER_LIFT_UP.isFreestandingAppliance()).isFalse();
             assertThat(KitchenCabinetTypeEnum.UPPER_TWO_DOOR.isFreestandingAppliance()).isFalse();
         }
 
@@ -121,6 +122,7 @@ class KitchenCabinetTypeEnumTest {
         @DisplayName("should return false for upper cabinets")
         void shouldReturnFalseForUpperCabinets() {
             assertThat(KitchenCabinetTypeEnum.UPPER_ONE_DOOR.interruptsCountertop()).isFalse();
+            assertThat(KitchenCabinetTypeEnum.UPPER_LIFT_UP.interruptsCountertop()).isFalse();
             assertThat(KitchenCabinetTypeEnum.UPPER_TWO_DOOR.interruptsCountertop()).isFalse();
             assertThat(KitchenCabinetTypeEnum.UPPER_OPEN_SHELF.interruptsCountertop()).isFalse();
             assertThat(KitchenCabinetTypeEnum.UPPER_CASCADE.interruptsCountertop()).isFalse();
