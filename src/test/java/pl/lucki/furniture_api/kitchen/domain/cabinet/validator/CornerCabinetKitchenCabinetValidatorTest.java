@@ -454,6 +454,98 @@ class CornerCabinetKitchenCabinetValidatorTest {
         }
     }
 
+    // ==================== TYPE A CAROUSEL MECHANISM (270/360) ====================
+
+    @Nested
+    @DisplayName("Type A Base Cabinet — Carousel mechanism (270/360) validation")
+    class CarouselMechanismTests {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should pass a valid carousel base cabinet (L-shaped, widthA/widthB in range)")
+        void shouldPassValidCarouselBase(String mechanismName) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.valueOf(mechanismName));
+            request.getCornerRequest().setShelfQuantity(null);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {600, 800, 900, 1200})
+        @DisplayName("Should accept valid widthA (600-1200mm) for carousel base")
+        void shouldAcceptValidWidthA(int widthA) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.CAROUSEL_270);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setWidthA(widthA);
+            request.setWidth(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {599, 1201})
+        @DisplayName("Should reject widthA out of range for carousel base")
+        void shouldRejectWidthAOutOfRange(int widthA) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.CAROUSEL_360);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setWidthA(widthA);
+            request.setWidth(widthA);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {599, 1201})
+        @DisplayName("Should reject widthB out of range for carousel base")
+        void shouldRejectWidthBOutOfRange(int widthB) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.CAROUSEL_270);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.getCornerRequest().setWidthB(widthB);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {679, 761})
+        @DisplayName("Should reject height out of range (680-760mm) for carousel base")
+        void shouldRejectHeightOutOfRange(int height) {
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.CAROUSEL_360);
+            request.getCornerRequest().setShelfQuantity(null);
+            request.setHeight(height);
+            List<String> errors = new ArrayList<>();
+
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should NOT validate shelf quantity for carousel (mechanism provides storage)")
+        void shouldNotValidateShelfQuantity(String mechanismName) {
+            // Karuzela ignoruje liczbę półek — nawet wartość spoza zakresu FIXED_SHELVES nie blokuje.
+            CabinetRequest request = createValidTypeABaseRequest();
+            request.getCornerRequest().setMechanism(CornerMechanismTypeEnum.valueOf(mechanismName));
+            request.getCornerRequest().setShelfQuantity(99);
+            List<String> errors = new ArrayList<>();
+
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+    }
+
     // ==================== TYPE B TESTS ====================
 
     @Nested

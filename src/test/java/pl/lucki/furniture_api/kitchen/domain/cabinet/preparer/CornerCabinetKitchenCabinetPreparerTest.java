@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
@@ -310,6 +312,116 @@ class CornerCabinetKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getShelfQuantity()).isZero();
+        }
+    }
+
+    // ==================== TYPE A CAROUSEL MECHANISM (270/360) ====================
+
+    @Nested
+    @DisplayName("Type A base cabinet — Carousel mechanism (270/360) configuration")
+    class CarouselMechanismConfigTests {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should route carousel to CabinetType CORNER (Type A L-shaped)")
+        void shouldSetCabinetTypeToCorner(String mechanismName) {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, CornerMechanismTypeEnum.valueOf(mechanismName), null, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.CORNER);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should set depth to 510mm for carousel base (Type A, spójne z BASE_*)")
+        void shouldSetDepthTo510(String mechanismName) {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, CornerMechanismTypeEnum.valueOf(mechanismName), null, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getDepth()).isEqualTo(510);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should force 0 shelves for carousel (mechanism provides internal storage)")
+        void shouldForceZeroShelvesEvenWhenRequested(String mechanismName) {
+            // Nawet gdy użytkownik poda liczbę półek, karuzela ją ignoruje (kosz obrotowy zajmuje wnętrze).
+            CabinetRequest request = createTypeABaseRequest(
+                    900, CornerMechanismTypeEnum.valueOf(mechanismName), 3, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getShelfQuantity()).isZero();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should be a base cabinet (standing on feet, covered with countertop, not hanging)")
+        void shouldBeBaseCabinet(String mechanismName) {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, CornerMechanismTypeEnum.valueOf(mechanismName), null, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isStandingOnFeet()).isTrue();
+            assertThat(result.isCoveredWithCounterTop()).isTrue();
+            assertThat(result.isHanging()).isFalse();
+            assertThat(result.isHangingOnRail()).isFalse();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should set width from widthA for carousel")
+        void shouldSetWidthFromWidthA(String mechanismName) {
+            CabinetRequest request = createTypeABaseRequest(
+                    1000, CornerMechanismTypeEnum.valueOf(mechanismName), null, null);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getWidth()).isEqualTo(1000);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should resolve CORNER_TWO_DOORS front by default for carousel (L-shaped front)")
+        void shouldSetTwoDoorsFrontByDefault(String mechanismName) {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, CornerMechanismTypeEnum.valueOf(mechanismName), null,
+                    CornerOpeningTypeEnum.TWO_DOORS);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_TWO_DOORS);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should resolve CORNER_BIFOLD front when openingType is BIFOLD for carousel")
+        void shouldSetBifoldFrontForBifoldOpening(String mechanismName) {
+            CabinetRequest request = createTypeABaseRequest(
+                    900, CornerMechanismTypeEnum.valueOf(mechanismName), null,
+                    CornerOpeningTypeEnum.BIFOLD);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.CORNER_BIFOLD);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"CAROUSEL_270", "CAROUSEL_360"})
+        @DisplayName("Should coerce carousel to FIXED_SHELVES when forced to upper cabinet (base-only mechanism)")
+        void shouldCoerceToFixedShelvesWhenUpper(String mechanismName) {
+            CabinetRequest request = createTypeAUpperRequest(
+                    CornerMechanismTypeEnum.valueOf(mechanismName), 0);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCornerRequest().getMechanism())
+                    .isEqualTo(CornerMechanismTypeEnum.FIXED_SHELVES);
         }
     }
 
