@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -28,20 +30,29 @@ import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.drainer.DrainerSystemComponent;
 import pl.lucki.furniture_api.domain.component.feet.FeetComponent;
-import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.gasLift.LiftComponent;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.component.lift.AbstractAventosLiftMechanismStrategy;
+import pl.lucki.furniture_api.domain.component.lift.AventosHfTopLiftMechanismStrategy;
+import pl.lucki.furniture_api.domain.component.lift.AventosHkSLiftMechanismStrategy;
+import pl.lucki.furniture_api.domain.component.lift.AventosHkTopLiftMechanismStrategy;
+import pl.lucki.furniture_api.domain.component.lift.AventosLiftCalculator;
+import pl.lucki.furniture_api.domain.component.lift.LiftCalculationInput;
+import pl.lucki.furniture_api.domain.component.lift.LiftMechanismResolver;
+import pl.lucki.furniture_api.domain.component.lift.LiftMechanismStrategy;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.component.veneer.VeneerComponent;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.domain.pricing.key.ComponentPriceKey;
+import pl.lucki.furniture_api.infrastructure.exception.BaseCalculationException;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 
 @ExtendWith(MockitoExtension.class)
 class ComponentServiceTest {
@@ -58,7 +69,10 @@ class ComponentServiceTest {
     private HingeCalculator hingeCalculator;
 
     @Mock
-    private GasLiftCalculator gasLiftCalculator;
+    private LiftMechanismResolver liftMechanismResolver;
+
+    @Mock
+    private LiftMechanismStrategy liftMechanismStrategy;
 
     @Mock
     private pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService componentCatalogService;
@@ -67,7 +81,7 @@ class ComponentServiceTest {
 
     @BeforeEach
     void setUp() {
-        componentService = new ComponentService(hingeCalculator, gasLiftCalculator, componentCatalogService);
+        componentService = new ComponentService(hingeCalculator, liftMechanismResolver, componentCatalogService);
     }
 
     @Nested
@@ -769,14 +783,15 @@ class ComponentServiceTest {
     }
 
     @Nested
-    class GasLiftCalculation {
+    class LiftMechanismCalculation {
 
         @Test
-        void shouldAddGasLiftForUpwardsFront() {
-            // given
+        void shouldAddLiftForUpwardsFrontAndAddClassicHingesWhenMechanismRequiresThem() {
+            // given — GAS_GTV-like mechanism: lift component + classic hinges
             CabinetRequest request = CabinetRequest.builder()
                     .cabinetType(CabinetTypeEnum.STANDARD)
                     .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.GAS_GTV)
                     .openingType(OpeningModelEnum.NONE)
                     .width(600)
                     .height(720)
@@ -798,7 +813,9 @@ class ComponentServiceTest {
                     .force("80N")
                     .build();
 
-            when(gasLiftCalculator.calcGTV(anyInt(), anyInt(), anyString())).thenReturn(lift);
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.GAS_GTV)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of(lift));
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(true);
             when(hingeCalculator.hingeQuantityCalc(anyInt(), anyInt(), anyInt(), anyString())).thenReturn(2);
 
             // when
@@ -807,6 +824,597 @@ class ComponentServiceTest {
 
             // then
             assertThat(result.stream().anyMatch(LiftComponent.class::isInstance)).isTrue();
+            assertThat(result.stream()
+                    .anyMatch(c -> ComponentCategoryEnum.HINGE.name().equals(c.getCategory()))).isTrue();
+        }
+
+        @Test
+        void shouldAddLiftButSuppressClassicHingesWhenMechanismIsFrontMountedOnly() {
+            // given — HK-top-like mechanism: lift component, NO classic hinges
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_TOP)
+                    .openingType(OpeningModelEnum.NONE)
+                    .width(600)
+                    .height(720)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .frontMaterial("CHIPBOARD")
+                            .build())
+                    .build();
+            BoardDto frontBoard = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(400)
+                    .sideY(600)
+                    .quantity(1)
+                    .build();
+            LiftComponent lift = LiftComponent.builder()
+                    .category(ComponentCategoryEnum.LIFT.name())
+                    .model("HK_TOP")
+                    .quantity(2)
+                    .build();
+
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.AVENTOS_HK_TOP)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of(lift));
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+
+            // when
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            // then
+            assertThat(result.stream().anyMatch(LiftComponent.class::isInstance)).isTrue();
+            assertThat(result.stream()
+                    .anyMatch(c -> ComponentCategoryEnum.HINGE.name().equals(c.getCategory()))).isFalse();
+        }
+
+        @Test
+        void shouldDeriveCanonicalInternalDepthAndHandleWeightForHandledFront() {
+            // [P1 #2 / #3] front z uchwytem (HANDLE): LT = realna głębokość wewnętrzna z formuły STANDARD
+            // (300 − 18 frontu − 2 frontShift = 280, brak pleców), handleWeight = 0.1, preferTipOn = false
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_TOP)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .width(600)
+                    .height(720)
+                    .depth(300)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+            BoardDto frontBoard = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(400)
+                    .sideY(600)
+                    .quantity(1)
+                    .build();
+
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.AVENTOS_HK_TOP)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of());
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+
+            componentService.getAllComponents(request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            ArgumentCaptor<LiftCalculationInput> captor = ArgumentCaptor.forClass(LiftCalculationInput.class);
+            verify(liftMechanismStrategy).calculateLift(captor.capture());
+            LiftCalculationInput input = captor.getValue();
+            assertThat(input.internalDepthMm()).isEqualTo(280);
+            assertThat(input.handleWeightKg()).isEqualTo(0.1);
+            assertThat(input.preferTipOn()).isFalse();
+        }
+
+        @Test
+        void shouldFlagPreferTipOnForClickFrontWithoutHandleWeight() {
+            // [P1 #3] front bezuchwytowy push-to-open (CLICK): handleWeight = 0.0, preferTipOn = true
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_S)
+                    .openingType(OpeningModelEnum.CLICK)
+                    .width(450)
+                    .height(400)
+                    .depth(300)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+            BoardDto frontBoard = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(350)
+                    .sideY(450)
+                    .quantity(1)
+                    .build();
+
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.AVENTOS_HK_S)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of());
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+
+            componentService.getAllComponents(request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            ArgumentCaptor<LiftCalculationInput> captor = ArgumentCaptor.forClass(LiftCalculationInput.class);
+            verify(liftMechanismStrategy).calculateLift(captor.capture());
+            LiftCalculationInput input = captor.getValue();
+            assertThat(input.handleWeightKg()).isEqualTo(0.0);
+            assertThat(input.preferTipOn()).isTrue();
+        }
+
+        @Test
+        void shouldNotAllowThirdMechanismByDefault() {
+            // [P1] domyślnie flaga jest false → zbyt ciężki front kończy się błędem doboru (HTTP 422), a nie cichym
+            // dobraniem trzeciego mechanizmu
+            CabinetRequest request = liftCabinetRequest(false);
+            BoardDto frontBoard = liftFrontBoard();
+
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.AVENTOS_HK_S)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of());
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+
+            componentService.getAllComponents(request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            ArgumentCaptor<LiftCalculationInput> captor = ArgumentCaptor.forClass(LiftCalculationInput.class);
+            verify(liftMechanismStrategy).calculateLift(captor.capture());
+            assertThat(captor.getValue().allowThirdMechanism()).isFalse();
+        }
+
+        @Test
+        void shouldPassAllowThirdMechanismFlagWhenOptedIn() {
+            // [P1] gdy użytkownik włączy „zezwól na trzeci mechanizm", flaga jest przekazywana do AventosLiftCalculator
+            // (wcześniej ComponentService.buildLiftInput hardkodował allowThirdMechanism=false → ścieżka była martwa)
+            CabinetRequest request = liftCabinetRequest(true);
+            BoardDto frontBoard = liftFrontBoard();
+
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.AVENTOS_HK_S)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of());
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+
+            componentService.getAllComponents(request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            ArgumentCaptor<LiftCalculationInput> captor = ArgumentCaptor.forClass(LiftCalculationInput.class);
+            verify(liftMechanismStrategy).calculateLift(captor.capture());
+            assertThat(captor.getValue().allowThirdMechanism()).isTrue();
+        }
+
+        @Test
+        void shouldCallStrategyOnceWithCombinedInputForAsymmetricHfFront() {
+            // Asymetryczny HF top (doc §10.4): 2 płyty FRONT_NAME = JEDEN komplet mechanizmów — strategia wołana
+            // dokładnie raz z łączną wysokością/szerokością frontu i polami asymetrii (per-board zdublowałoby BOM)
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HF_TOP)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .hfUpperFrontHeightMm(550)
+                    .varnishedFront(true)
+                    .width(600)
+                    .height(700)
+                    .depth(340)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+            // Płyty jak z UpwardsFrontStrategy (lakierowane, totalBoardH=694, gap=3): górna 550, dolna 141
+            BoardDto upperBoard = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(550)
+                    .sideY(596)
+                    .quantity(1)
+                    .build();
+            BoardDto lowerBoard = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(141)
+                    .sideY(596)
+                    .quantity(1)
+                    .build();
+
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.AVENTOS_HF_TOP)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of());
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+
+            componentService.getAllComponents(
+                    request, Set.of(upperBoard, lowerBoard), new ArrayList<>(), priceCatalogFacade);
+
+            ArgumentCaptor<LiftCalculationInput> captor = ArgumentCaptor.forClass(LiftCalculationInput.class);
+            verify(liftMechanismStrategy).calculateLift(captor.capture()); // dokładnie 1 wywołanie mimo 2 płyt
+            LiftCalculationInput input = captor.getValue();
+            assertThat(input.frontHeightMm()).isEqualTo(691); // 550 + 141 (suma płyt)
+            assertThat(input.frontWidthMm()).isEqualTo(596);
+            assertThat(input.frontQuantity()).isEqualTo(1);
+            assertThat(input.asymmetricUpperFrontHeightMm()).isEqualTo(550);
+            assertThat(input.asymmetricLowerFrontHeightMm()).isEqualTo(141); // 694 − 3 − 550 (formuła splitu)
+            assertThat(input.frontsGapMm()).isEqualTo(3);
+            assertThat(input.context()).contains("asymmetricHf=true");
+        }
+
+        @Test
+        void shouldIncludeMergedBoardQuantityWhenBuildingSymmetricHfInput() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HF_TOP)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .varnishedFront(true)
+                    .width(600)
+                    .height(701)
+                    .depth(340)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+            BoardDto mergedEqualFrontBoards = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(346)
+                    .sideY(596)
+                    .quantity(2)
+                    .build();
+
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.AVENTOS_HF_TOP)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of());
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+
+            componentService.getAllComponents(
+                    request, Set.of(mergedEqualFrontBoards), new ArrayList<>(), priceCatalogFacade);
+
+            ArgumentCaptor<LiftCalculationInput> captor = ArgumentCaptor.forClass(LiftCalculationInput.class);
+            verify(liftMechanismStrategy).calculateLift(captor.capture());
+            LiftCalculationInput input = captor.getValue();
+            assertThat(input.frontHeightMm()).isEqualTo(692);
+            assertThat(input.frontWidthMm()).isEqualTo(596);
+            assertThat(input.frontQuantity()).isEqualTo(1);
+            assertThat(input.asymmetricUpperFrontHeightMm()).isNull();
+        }
+
+        @Test
+        void symmetricLiftInputShouldCarryNoAsymmetryFields() {
+            // Tryb symetryczny (hfUpperFrontHeightMm == null): pola asymetrii puste, gap 0 — zachowanie V1
+            CabinetRequest request = liftCabinetRequest(false);
+            BoardDto frontBoard = liftFrontBoard();
+
+            when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.AVENTOS_HK_S)).thenReturn(liftMechanismStrategy);
+            when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of());
+            when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+
+            componentService.getAllComponents(request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            ArgumentCaptor<LiftCalculationInput> captor = ArgumentCaptor.forClass(LiftCalculationInput.class);
+            verify(liftMechanismStrategy).calculateLift(captor.capture());
+            LiftCalculationInput input = captor.getValue();
+            assertThat(input.asymmetricUpperFrontHeightMm()).isNull();
+            assertThat(input.asymmetricLowerFrontHeightMm()).isNull();
+            assertThat(input.frontsGapMm()).isZero();
+        }
+
+        private CabinetRequest liftCabinetRequest(boolean allowThirdLiftMechanism) {
+            return CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_S)
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .allowThirdLiftMechanism(allowThirdLiftMechanism)
+                    .width(600)
+                    .height(600)
+                    .depth(300)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+        }
+
+        private BoardDto liftFrontBoard() {
+            return BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(600)
+                    .sideY(600)
+                    .quantity(1)
+                    .build();
+        }
+    }
+
+    /**
+     * Test end-to-end realnej ścieżki doboru Aventos HK-S przez {@link ComponentService} z PRAWDZIWYM
+     * {@link LiftMechanismResolver} + {@link AventosHkSLiftMechanismStrategy} (realny {@link AventosLiftCalculator},
+     * tylko {@code ComponentCatalogService} / {@code PriceCatalogFacade} mockowane). Pokrywa lukę [P1]: opt-in
+     * {@code allowThirdLiftMechanism} faktycznie ratuje zbyt ciężki front, a wymóg trzeciego mechanizmu zostaje
+     * widocznym śladem w BOM.
+     */
+    @Nested
+    class LiftMechanismEndToEnd {
+
+        private ComponentService realFlowService;
+
+        @BeforeEach
+        void wireRealResolver() {
+            AventosLiftCalculator calculator = new AventosLiftCalculator();
+            LiftMechanismResolver realResolver = new LiftMechanismResolver(List.of(
+                    new AventosHkTopLiftMechanismStrategy(calculator, componentCatalogService),
+                    new AventosHkSLiftMechanismStrategy(calculator, componentCatalogService),
+                    new AventosHfTopLiftMechanismStrategy(calculator, componentCatalogService)));
+            realFlowService = new ComponentService(hingeCalculator, realResolver, componentCatalogService);
+        }
+
+        @Test
+        void hkSClickFrontUsesIntegratedTipOnSkuWithoutGenericClickOpening() {
+            // HK-S ma dedykowane SKU Tip-On (...T06). Generyczny OPENING CLICK nie może pojawić się obok, bo
+            // zdublowałby osprzęt i wycenę push-to-open.
+            when(componentCatalogService.getVariant(anyString(), anyString())).thenReturn(Optional.empty());
+            when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class))).thenReturn(Optional.empty());
+            CabinetRequest request = hkSClickRequest();
+
+            Set<ComponentDto> result = realFlowService.getAllComponents(
+                    request, Set.of(hkSClickFront()), new ArrayList<>(), priceCatalogFacade);
+
+            assertThat(result)
+                    .filteredOn(c -> ComponentCategoryEnum.LIFT.name().equals(c.getCategory()))
+                    .singleElement()
+                    .satisfies(c -> assertThat(c.getModel()).isEqualTo("20K2C00T06"));
+            assertThat(result)
+                    .noneMatch(c -> ComponentCategoryEnum.OPENING.name().equals(c.getCategory())
+                            && OpeningModelEnum.CLICK.name().equals(c.getModel()));
+        }
+
+        @Test
+        void hkTopClickFrontStillAddsGenericClickOpeningBecauseItHasNoIntegratedTipOnSku() {
+            // HK top nie ma wariantów Tip-On w katalogu, więc CLICK nadal musi zostać widoczny jako osobny komponent.
+            when(componentCatalogService.getVariant(anyString(), anyString())).thenReturn(Optional.empty());
+            when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class))).thenReturn(Optional.empty());
+            CabinetRequest request = hkTopClickRequest();
+
+            Set<ComponentDto> result = realFlowService.getAllComponents(
+                    request, Set.of(hkTopClickFront()), new ArrayList<>(), priceCatalogFacade);
+
+            assertThat(result)
+                    .filteredOn(c -> ComponentCategoryEnum.LIFT.name().equals(c.getCategory()))
+                    .singleElement()
+                    .satisfies(c -> assertThat(c.getModel()).isEqualTo("22K2500"));
+            assertThat(result)
+                    .anyMatch(c -> ComponentCategoryEnum.OPENING.name().equals(c.getCategory())
+                            && OpeningModelEnum.CLICK.name().equals(c.getModel()));
+        }
+
+        private CabinetRequest hkSClickRequest() {
+            return CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_S)
+                    .openingType(OpeningModelEnum.CLICK)
+                    .width(450)
+                    .height(400)
+                    .depth(340)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+        }
+
+        private BoardDto hkSClickFront() {
+            return BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(350)
+                    .sideY(450)
+                    .quantity(1)
+                    .build();
+        }
+
+        private CabinetRequest hkTopClickRequest() {
+            return CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_TOP)
+                    .openingType(OpeningModelEnum.CLICK)
+                    .width(600)
+                    .height(400)
+                    .depth(340)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+        }
+
+        private BoardDto hkTopClickFront() {
+            return BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(400)
+                    .sideY(600)
+                    .quantity(1)
+                    .build();
+        }
+
+        @Test
+        void heavyHkSFrontWithoutThirdMechanismFailsAsUserInputError() {
+            // front 900×600×18 MDF, KH=400 → LF≈2955 > 2215 (hardMax HK-S) → ostrzeżenie + brak mechanizmu.
+            // allowThirdLiftMechanism=false (domyślnie) → dobór niezgodny → BaseCalculationException (HTTP 422).
+            CabinetRequest request = heavyHkSRequest(false);
+
+            assertThatThrownBy(() -> realFlowService.getAllComponents(
+                    request, Set.of(heavyHkSFront()), new ArrayList<>(), priceCatalogFacade))
+                    .isInstanceOf(BaseCalculationException.class)
+                    .satisfies(ex -> {
+                        BaseCalculationException calc = (BaseCalculationException) ex;
+                        assertThat(calc.getCode()).isEqualTo("ex.lift.aventos.not.compatible");
+                        assertThat(calc.isUserInputError()).isTrue();
+                        assertThat(calc.getArguments()).containsEntry("mechanism", "AVENTOS_HK_S");
+                    });
+        }
+
+        @Test
+        void heavyHkSFrontWithThirdMechanismPassesAndLeavesThirdMechanismTraceInBom() {
+            // ten sam ciężki front z opcją trzeciego mechanizmu → effectiveLf = LF/1.5 ≈ 1970 → mechanizm 20K2E00.06.
+            // BOM MUSI nieść 2 wiersze LIFT: standardowa para + oznaczony trzeci mechanizm jako wariant *_SINGLE.
+            when(componentCatalogService.getVariant(anyString(), anyString())).thenReturn(Optional.empty());
+            when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class))).thenReturn(Optional.empty());
+            CabinetRequest request = heavyHkSRequest(true);
+
+            Set<ComponentDto> result = realFlowService.getAllComponents(
+                    request, Set.of(heavyHkSFront()), new ArrayList<>(), priceCatalogFacade);
+
+            List<ComponentDto> lifts = result.stream()
+                    .filter(c -> ComponentCategoryEnum.LIFT.name().equals(c.getCategory()))
+                    .toList();
+            assertThat(lifts).hasSize(2);
+            assertThat(lifts)
+                    .extracting(ComponentDto::getModel)
+                    .containsExactlyInAnyOrder("20K2E00.06", "20K2E00.06_SINGLE");
+
+            List<ComponentDto> thirdMechanism = lifts.stream()
+                    .filter(c -> c.getAdditionalInfo() != null
+                            && c.getAdditionalInfo().contains(AbstractAventosLiftMechanismStrategy.THIRD_MECHANISM_NOTE))
+                    .toList();
+            assertThat(thirdMechanism).hasSize(1);
+            assertThat(thirdMechanism.get(0).getModel()).isEqualTo("20K2E00.06_SINGLE");
+            assertThat(thirdMechanism.get(0).getQuantity()).isEqualTo(1.0);
+        }
+
+        @Test
+        void thirdMechanismShouldUseSingleVariantPriceInsteadOfPairPrice() {
+            when(componentCatalogService.getVariant(anyString(), anyString())).thenReturn(Optional.empty());
+            when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class))).thenAnswer(invocation -> {
+                ComponentPriceKey key = invocation.getArgument(0);
+                if ("20K2E00.06".equals(key.model())) {
+                    return Optional.of(priceEntry("104.50"));
+                }
+                if ("20K2E00.06_SINGLE".equals(key.model())) {
+                    return Optional.of(priceEntry("52.25"));
+                }
+                return Optional.empty();
+            });
+            CabinetRequest request = heavyHkSRequest(true);
+
+            Set<ComponentDto> result = realFlowService.getAllComponents(
+                    request, Set.of(heavyHkSFront()), new ArrayList<>(), priceCatalogFacade);
+
+            ComponentDto standardPair = result.stream()
+                    .filter(c -> "20K2E00.06".equals(c.getModel()))
+                    .findFirst()
+                    .orElseThrow();
+            ComponentDto thirdSingle = result.stream()
+                    .filter(c -> "20K2E00.06_SINGLE".equals(c.getModel()))
+                    .findFirst()
+                    .orElseThrow();
+
+            assertThat(standardPair.getTotalPrice()).isEqualByComparingTo(new BigDecimal("104.50"));
+            assertThat(thirdSingle.getTotalPrice()).isEqualByComparingTo(new BigDecimal("52.25"));
+        }
+
+        private CabinetRequest heavyHkSRequest(boolean allowThirdLiftMechanism) {
+            return CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_S)
+                    .openingType(OpeningModelEnum.NONE)
+                    .allowThirdLiftMechanism(allowThirdLiftMechanism)
+                    .width(900)
+                    .height(400)
+                    .depth(340)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+        }
+
+        private BoardDto heavyHkSFront() {
+            return BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(600)
+                    .sideY(900)
+                    .quantity(1)
+                    .build();
+        }
+
+        private PriceEntryDto priceEntry(String price) {
+            return PriceEntryDto.builder()
+                    .price(new BigDecimal(price))
+                    .unit("GENERAL.UNIT_PIECE")
+                    .currency("PLN")
+                    .build();
+        }
+
+        @Test
+        void heavyHfTopFrontWithoutThirdMechanismFailsAsUserInputError() {
+            // HF top, KH=1200, FG≈20.99 kg (front 1180×1300×18 MDF, brak uchwytu) → LF≈25182 > 19300 (hardMax HF top,
+            // overMaxIsWarningOnly=false) → dobór niezgodny. allowThirdLiftMechanism=false → BaseCalculationException (422).
+            CabinetRequest request = heavyHfTopRequest(false);
+
+            assertThatThrownBy(() -> realFlowService.getAllComponents(
+                    request, Set.of(heavyHfTopFront()), new ArrayList<>(), priceCatalogFacade))
+                    .isInstanceOf(BaseCalculationException.class)
+                    .satisfies(ex -> {
+                        BaseCalculationException calc = (BaseCalculationException) ex;
+                        assertThat(calc.getCode()).isEqualTo("ex.lift.aventos.not.compatible");
+                        assertThat(calc.isUserInputError()).isTrue();
+                        assertThat(calc.getArguments()).containsEntry("mechanism", "AVENTOS_HF_TOP");
+                    });
+        }
+
+        @Test
+        void heavyHfTopFrontWithThirdMechanismPassesAndLeavesThirdMechanismTraceInBom() {
+            // ten sam ciężki front HF top z opcją trzeciego mechanizmu → effectiveLf = LF/1.5 ≈ 16788 → mechanizm 22F2801.
+            // HF top emituje też ramię (LIFT) i zawiasy (HINGE), więc filtrujemy po SKU mechanizmu: muszą być 2 wiersze
+            // 22F2801 (para + oznaczony trzeci mechanizm), a wiersz z THIRD_MECHANISM_NOTE dokładnie jeden.
+            when(componentCatalogService.getVariant(anyString(), anyString())).thenReturn(Optional.empty());
+            when(priceCatalogFacade.getPrice(any(ComponentPriceKey.class))).thenReturn(Optional.empty());
+            CabinetRequest request = heavyHfTopRequest(true);
+
+            Set<ComponentDto> result = realFlowService.getAllComponents(
+                    request, Set.of(heavyHfTopFront()), new ArrayList<>(), priceCatalogFacade);
+
+            List<ComponentDto> mechanismLines = result.stream()
+                    .filter(c -> ComponentCategoryEnum.LIFT.name().equals(c.getCategory()))
+                    .filter(c -> c.getModel().startsWith("22F2801"))
+                    .toList();
+            assertThat(mechanismLines).hasSize(2);
+
+            List<ComponentDto> thirdMechanism = mechanismLines.stream()
+                    .filter(c -> c.getAdditionalInfo() != null
+                            && c.getAdditionalInfo().contains(AbstractAventosLiftMechanismStrategy.THIRD_MECHANISM_NOTE))
+                    .toList();
+            assertThat(thirdMechanism).hasSize(1);
+            assertThat(thirdMechanism.get(0).getModel()).isEqualTo("22F2801_SINGLE");
+            assertThat(thirdMechanism.get(0).getQuantity()).isEqualTo(1.0);
+        }
+
+        private CabinetRequest heavyHfTopRequest(boolean allowThirdLiftMechanism) {
+            return CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontType(FrontTypeEnum.UPWARDS)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HF_TOP)
+                    .openingType(OpeningModelEnum.NONE)
+                    .allowThirdLiftMechanism(allowThirdLiftMechanism)
+                    .width(1300)
+                    .height(1200)
+                    .depth(400)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .boxBoardThickness(18)
+                            .frontMaterial("MDF")
+                            .build())
+                    .build();
+        }
+
+        private BoardDto heavyHfTopFront() {
+            return BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(1180)
+                    .sideY(1300)
+                    .quantity(1)
+                    .build();
         }
     }
 

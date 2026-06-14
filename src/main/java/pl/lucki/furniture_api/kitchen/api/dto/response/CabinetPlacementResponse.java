@@ -11,6 +11,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 import pl.lucki.furniture_api.kitchen.domain.project.CabinetSideEnum;
 
@@ -97,6 +98,12 @@ public class CabinetPlacementResponse {
     // Upper cabinet front options
     @JsonProperty("isLiftUp")
     private Boolean liftUp;
+    /** Typ podnośnika klapy dla UPPER_LIFT_UP — round-trip do edycji projektu (legacy → GAS_GTV). */
+    private LiftMechanismTypeEnum liftMechanismType;
+    /** Czy dozwolony trzeci mechanizm podnośnika Aventos (HK-S / HF top) — round-trip do edycji projektu. */
+    private Boolean allowThirdLiftMechanism;
+    /** Wysokość górnego frontu (mm) asymetrycznego HF top — round-trip do edycji projektu; null = symetryczny. */
+    private Integer hfUpperFrontHeightMm;
     @JsonProperty("isFrontExtended")
     private Boolean frontExtended;
 

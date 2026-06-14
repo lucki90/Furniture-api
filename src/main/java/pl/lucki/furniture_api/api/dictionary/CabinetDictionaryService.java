@@ -56,6 +56,9 @@ public class CabinetDictionaryService {
                 .enclosureTypes(
                         items("ENCLOSURE_TYPE", normalizedLang, "NONE", "SIDE_PLATE_WITH_PLINTH", "SIDE_PLATE_TO_FLOOR",
                                 "PARALLEL_FILLER_STRIP"))
+                .liftMechanismTypes(
+                        items("LIFT_MECHANISM_TYPE", normalizedLang, "GAS_GTV", "AVENTOS_HK_TOP", "AVENTOS_HK_S",
+                                "AVENTOS_HF_TOP"))
                 .build();
     }
 

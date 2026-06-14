@@ -1,0 +1,134 @@
+package pl.lucki.furniture_api.infrastructure.database.migration;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+class LiquibaseSeedSanityIT extends AbstractLiquibaseMigrationIT {
+
+    private static MigrationDatabaseTarget databaseTarget;
+
+    @BeforeAll
+    static void migrate() throws Exception {
+        databaseTarget = startDatabase("liquibase_seed_sanity");
+        applyLiquibase(databaseTarget);
+    }
+
+    @AfterAll
+    static void cleanup() {
+        closeQuietly(databaseTarget);
+    }
+
+    @Test
+    void shouldSeedAventosCatalogVariantsTranslationsAndPrices() throws Exception {
+        try (Connection connection = openConnection(databaseTarget)) {
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM component_variant WHERE model_code IN ("
+                            + "'22K2300','22K2500','22K2700','22K2900',"
+                            + "'20K2B00.06','20K2B00T06','20K2C00.06','20K2C00T06','20K2E00.06','20K2E00T06',"
+                            + "'20K2B00.06_SINGLE','20K2B00T06_SINGLE','20K2C00.06_SINGLE',"
+                            + "'20K2C00T06_SINGLE','20K2E00.06_SINGLE','20K2E00T06_SINGLE',"
+                            + "'22F2201','22F2501','22F2801','22F3201','22F3501','22F3901',"
+                            + "'22F2201_SINGLE','22F2501_SINGLE','22F2801_SINGLE',"
+                            + "'BLUM_CLIP_TOP_120','BLUM_CENTER_FINGER_SAFETY')"))
+                    .isEqualTo(27L);
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM component_variant cv "
+                            + "JOIN component c ON c.id = cv.component_id "
+                            + "WHERE c.code = 'LIFT' AND cv.model_code IN ("
+                            + "'22K2300','22K2500','22K2700','22K2900',"
+                            + "'20K2B00.06','20K2B00T06','20K2C00.06','20K2C00T06','20K2E00.06','20K2E00T06',"
+                            + "'20K2B00.06_SINGLE','20K2B00T06_SINGLE','20K2C00.06_SINGLE',"
+                            + "'20K2C00T06_SINGLE','20K2E00.06_SINGLE','20K2E00T06_SINGLE',"
+                            + "'22F2201','22F2501','22F2801','22F3201','22F3501','22F3901',"
+                            + "'22F2201_SINGLE','22F2501_SINGLE','22F2801_SINGLE')"))
+                    .isEqualTo(25L);
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM component_variant cv "
+                            + "JOIN component c ON c.id = cv.component_id "
+                            + "WHERE c.code = 'HINGE' AND cv.model_code IN ("
+                            + "'BLUM_CLIP_TOP_120','BLUM_CENTER_FINGER_SAFETY')"))
+                    .isEqualTo(2L);
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'LIFT_TYPE.AVENTOS_HK_TOP_22K2300',"
+                            + "'LIFT_TYPE.AVENTOS_HK_TOP_22K2500',"
+                            + "'LIFT_TYPE.AVENTOS_HK_TOP_22K2700',"
+                            + "'LIFT_TYPE.AVENTOS_HK_TOP_22K2900',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2B00_06',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2B00T06',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2C00_06',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2C00T06',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2E00_06',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2E00T06',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2B00_06_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2B00T06_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2C00_06_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2C00T06_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2E00_06_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HK_S_20K2E00T06_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_22F2201',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_22F2501',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_22F2801',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_22F2201_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_22F2501_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_22F2801_SINGLE',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_ARM_22F3201',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_ARM_22F3501',"
+                            + "'LIFT_TYPE.AVENTOS_HF_TOP_ARM_22F3901',"
+                            + "'HINGE_TYPE.BLUM_CLIP_TOP_120',"
+                            + "'HINGE_TYPE.BLUM_CENTER_FINGER_SAFETY')"))
+                    .isEqualTo(54L);
+
+            // Slownik wyboru rodziny mechanizmu podnosnika klapy (LIFT_MECHANISM_TYPE) — 4 kody x PL/EN = 8
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'LIFT_MECHANISM_TYPE.GAS_GTV',"
+                            + "'LIFT_MECHANISM_TYPE.AVENTOS_HK_TOP',"
+                            + "'LIFT_MECHANISM_TYPE.AVENTOS_HK_S',"
+                            + "'LIFT_MECHANISM_TYPE.AVENTOS_HF_TOP')"))
+                    .isEqualTo(8L);
+
+            // Ceny katalogu Aventos są już realne (orientacyjne, 2026-06-12) — żaden wpis nie może zostać na 0.00
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM price_entry WHERE id BETWEEN 300 AND 326 AND current_price > 0.00"))
+                    .isEqualTo(27L);
+        }
+    }
+
+    @Test
+    void shouldAdvanceExplicitIdSequencesBeyondSeededCatalogRecords() throws Exception {
+        try (Connection connection = openConnection(databaseTarget)) {
+            long nextPriceEntryId = queryForLong(connection, "SELECT nextval('price_entry_id_seq')");
+            long maxPriceEntryId = queryForLong(connection, "SELECT MAX(id) FROM price_entry");
+            assertThat(nextPriceEntryId).isGreaterThan(maxPriceEntryId);
+
+            long nextComponentVariantId =
+                    queryForLong(connection, "SELECT nextval('component_variant_id_seq')");
+            long maxComponentVariantId = queryForLong(connection, "SELECT MAX(id) FROM component_variant");
+            assertThat(nextComponentVariantId).isGreaterThan(maxComponentVariantId);
+        }
+    }
+
+    private long queryForLong(Connection connection, String sql) throws SQLException {
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            resultSet.next();
+            return resultSet.getLong(1);
+        }
+    }
+}

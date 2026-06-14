@@ -19,6 +19,14 @@
         <lombok.version>1.18.30</lombok.version>
         <maven.compiler.plugin.version>3.8.1</maven.compiler.plugin.version>
         <jsoup.version>1.18.2</jsoup.version>
+        <skip.unit.tests>false</skip.unit.tests>
+        <skip.repackage>false</skip.repackage>
+        <!-- Non-secret connection coordinates for the db-migration-local profile.
+             Credentials are NOT committed here: they are resolved by the IT layer from
+             env vars DB_MIGRATION_LOCAL_USERNAME / DB_MIGRATION_LOCAL_PASSWORD,
+             falling back to a documented local-dev default. -->
+        <db.migration.local.admin.url>jdbc:postgresql://localhost:5432/postgres</db.migration.local.admin.url>
+        <db.migration.local.url>jdbc:postgresql://localhost:5432/furniture-db-migration</db.migration.local.url>
     </properties>
     <dependencies>
         <dependency>
@@ -130,6 +138,16 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -138,6 +156,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <skip>${skip.repackage}</skip>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>
@@ -169,11 +188,100 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <skipTests>${skip.unit.tests}</skipTests>
                     <forkCount>0</forkCount>
                 </configuration>
             </plugin>
 
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>db-migration</id>
+            <properties>
+                <skip.unit.tests>true</skip.unit.tests>
+                <skip.repackage>true</skip.repackage>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>repackage</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Failsafe: dedicated Liquibase/Testcontainers smoke tests, kept outside the fast unit-test lane.
+                         Run with: mvn verify -Pdb-migration -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <forkCount>1</forkCount>
+                            <includes>
+                                <include>**/*IT.java</include>
+                            </includes>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>db-migration-local</id>
+            <properties>
+                <skip.unit.tests>true</skip.unit.tests>
+                <skip.repackage>true</skip.repackage>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>repackage</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <forkCount>1</forkCount>
+                            <includes>
+                                <include>**/*IT.java</include>
+                            </includes>
+                            <systemPropertyVariables>
+                                <db.migration.local.enabled>true</db.migration.local.enabled>
+                                <db.migration.local.admin.url>${db.migration.local.admin.url}</db.migration.local.admin.url>
+                                <db.migration.local.url>${db.migration.local.url}</db.migration.local.url>
+                            </systemPropertyVariables>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>

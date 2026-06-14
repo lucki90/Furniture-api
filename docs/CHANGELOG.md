@@ -1,5 +1,252 @@
 # Changelog
 
+## v0.23.7 — 2026-06-11
+
+### Hardening profilu `db-migration-local` — koniec z hasłem w `pom.xml`
+
+Przegląd kodu wskazał, że profil migracyjny trzymał login/hasło testowej bazy jako jawne wartości w `pom.xml`
+(`db.migration.local.username=postgres`, `db.migration.local.password=root`). Mimo że to lokalna, jednorazowa baza
+nieprodukcyjna, jawny credential w build-config to zbędny zapach.
+
+- usunięte z `pom.xml` jawne `db.migration.local.username` / `db.migration.local.password` (zostały tylko
+  niewrażliwe URL-e połączenia),
+- `AbstractLiquibaseMigrationIT` rozwiązuje teraz login/hasło w kolejności: system property
+  (`-Ddb.migration.local.username/password`) → zmienna środowiskowa (`DB_MIGRATION_LOCAL_USERNAME` /
+  `DB_MIGRATION_LOCAL_PASSWORD`) → udokumentowany lokalny fallback dev (`postgres`/`root`),
+- nierozwinięte placeholdery Mavena (`${...}`) i wartości puste są traktowane jak „brak" → fallback nadal działa,
+- zero-config `mvn verify -Pdb-migration-local` działa bez zmian; CI / inne środowiska mogą nadpisać dane przez env.
+
+Uwaga z przeglądu o brakujących wersjach `org.testcontainers:*` została zweryfikowana jako **nie-problem**: wersje są
+zarządzane przez BOM `spring-boot-starter-parent:3.3.5` (ręczne przypięcie byłoby gorsze — ryzyko rozjazdu z wersją
+testowaną przez Spring Boot). Bez zmian.
+
+## v0.23.6 — 2026-06-11
+
+### Osobny profil testów migracji Liquibase
+
+Dodany został mały, odseparowany lane testowy dla budowania bazy danych z changelogów Liquibase.
+
+- nowe zależności testowe: `org.testcontainers:junit-jupiter`, `org.testcontainers:postgresql`
+- nowy profil Maven: `db-migration`
+- nowa komenda: `cd furniture-api && mvn verify -Pdb-migration`
+- zwykłe `mvn test` pozostaje szybkie i nie uruchamia testów bazy
+- profil `db-migration` wyłącza unit testy (`skip.unit.tests=true`) i odpala tylko failsafe `*IT`
+- nowe testy:
+  - `LiquibaseMigrationSmokeIT` — czy czysta baza PostgreSQL składa się z pełnego changelogu i zawiera wpis `DATABASECHANGELOG` dla changesetu `40`
+  - `LiquibaseSeedSanityIT` — czy krytyczne seedy katalogowe (Aventos `component_variant`, `translation`, `price_entry`) oraz sekwencje po explicit-id insertach są poprawne
+
+Na tej maszynie walidacja profilu zakończyła się sukcesem, ale same IT zostały `skipped`, bo lokalnie nie ma aktywnego środowiska Docker/Testcontainers.
+
+### Lokalny profil migracji bez Dockera
+
+Dodany został drugi wariant uruchamiania tych samych testów: `db-migration-local`.
+
+- komenda: `cd furniture-api && mvn verify -Pdb-migration-local`
+- backend używa lokalnego PostgreSQL zamiast Testcontainers
+- domyślna baza testowa: `furniture-db-migration`
+- profil sam:
+  - tworzy bazę, jeśli nie istnieje,
+  - resetuje schema `public`,
+  - odpala te same 2 klasy IT
+
+Weryfikacja lokalna: `3 tests, 0 failures`.
+
+## v0.23.5 — 2026-06-11
+
+### Liquibase seed dla katalogu Blum Aventos
+
+Dodany changeset `40-aventos-component-catalog.sql`, który domyka brakujący seed DB dla realnego doboru
+`UPPER_LIFT_UP`.
+
+- nowe `component_variant` dla:
+  - `AVENTOS_HK_TOP` (`22K2300`, `22K2500`, `22K2700`, `22K2900`)
+  - `AVENTOS_HK_S` (`20K2B00.06`, `20K2B00T06`, `20K2C00.06`, `20K2C00T06`, `20K2E00.06`, `20K2E00T06`)
+  - `AVENTOS_HF_TOP` (`22F2201`, `22F2501`, `22F2801`)
+  - ramion HF top (`22F3201`, `22F3501`, `22F3901`)
+  - zawiasow HF top (`BLUM_CLIP_TOP_120`, `BLUM_CENTER_FINGER_SAFETY`)
+- nowe wpisy `translation` PL/EN dla wszystkich powyzszych SKU
+- nowe `price_entry` z placeholderowa cena `0.00 PLN`
+
+To zamyka luke techniczna po wdrozeniu logiki Aventos: aplikacja ma juz nie tylko silnik doboru, ale tez wpisy
+katalogowe i tlumaczenia potrzebne do poprawnego renderu BOM. Otwarty temat biznesowy: podmiana placeholderowych cen
+na realny cennik.
+
+## v0.23.4 — 2026-06-11
+
+### CR-fix (Codex review) — 4 domknięcia po realnym doborze Aventos (komentarz + 3 testy)
+
+Kolejny przegląd Codex wskazał 1 nieaktualny komentarz produkcyjny i 3 luki pokrycia. Naprawione; **NIE commitowano**.
+
+- **[P3] Nieaktualny komentarz (FE)**: w `cabinet-form.component.ts` komentarz nad `liftMechanismTypes` mówił, że
+  warianty HK są „w przygotowaniu", choć produkcja + testy realnie je wspierają. Skorygowany na opis realnego doboru
+  Blum Aventos (HK top / HK-S / HF top).
+- **[P2] Brak e2e dla `AVENTOS_HF_TOP` z opt-in trzeciego mechanizmu (BE)**: produkcja wspiera trzeci mechanizm także
+  dla HF top (`AventosCatalog` HF_TOP `supportsThirdMechanism=true`), ale e2e przez realny `ComponentService` istniał
+  tylko dla HK-S. Dodana para w `ComponentServiceTest$LiftMechanismEndToEnd`: ciężki front HF top z
+  `allowThirdLiftMechanism=false` → **422** (`ex.lift.aventos.not.compatible`, `mechanism=AVENTOS_HF_TOP`); z `=true` →
+  przechodzi i emituje **osobny** wiersz BOM trzeciego mechanizmu (ten sam SKU `22F2801`,
+  `additionalInfo=[THIRD_MECHANISM_NOTE]`, qty=1). Filtr po modelu SKU mechanizmu (nie po kategorii LIFT — HF top
+  emituje też ramię jako LIFT). `AventosHfTopLiftMechanismStrategy` dopięty do realnego `LiftMechanismResolver` w teście.
+- **[P3] Brak FE DOM-testu widoczności checkboxa dla `AVENTOS_HF_TOP`**: dodany test w `cabinet-form.component.spec.ts`
+  potwierdza, że checkbox „Zezwól na trzeci mechanizm Aventos" jest renderowany (zakładka „Opcje") i
+  `visibility.allowThirdLiftMechanism=true` dla HF top — zabezpieczenie przed regresją „HF top znika z UI".
+- **[P3] Brak FE testu sanityzacji zapisanego `AVENTOS_HK_TOP + allowThirdLiftMechanism=true`**: warstwa stanu celowo
+  zachowuje surowy zapisany opt-in, a komponent zeruje go przy odświeżeniu widoczności. Dodany test (UI-level)
+  dowodzi, że formularz ukrywa checkbox, zeruje kontrolkę (`allowThirdLiftMechanism=false`) i nie przepuszcza martwego
+  opt-inu dla mechanizmu, który go nie wspiera (HK top `supportsThirdMechanism=false`).
+
+Testy: **3215 PASS** (3213 + 2) na BE, **604 SUCCESS** (602 + 2) na FE. `ng build` SUCCESS.
+
+## v0.23.3 — 2026-06-11
+
+### Testy domykające CR-fix Aventos (round-trip + end-to-end + patch FE) — bez zmian produkcyjnych
+
+Domknięcie pokrycia testowego dwóch znalezisk Codex z v0.23.2 ([P1] martwa ścieżka „trzeciego mechanizmu",
+[P3] widoczność checkboxa tylko dla HK-S / HF top). **Pliki produkcyjne NIETKNIĘTE** — testy potwierdzają istniejące
+zachowanie; **NIE commitowano**.
+
+- **Round-trip persystencji (BE)**: zapis i odczyt `liftMechanismType` + `allowThirdLiftMechanism` przez
+  `configuration_json` (`KitchenProjectManagementService` / `KitchenProjectService`) — flaga `allowThirdLiftMechanism`
+  i typ mechanizmu wracają z bazy bez utraty.
+- **End-to-end przez realny `ComponentService` (BE)**: front HK-S zbyt ciężki dla pary mechanizmów →
+  `allowThirdLiftMechanism=false` kończy się **422** (`ex.lift.aventos.not.compatible`), a `=true` przechodzi i emituje
+  **osobny** wiersz BOM trzeciego mechanizmu (`LiftComponent` z `additionalInfo=[THIRD_MECHANISM_NOTE]`, ten sam SKU,
+  qty = `frontQuantity()`) — dowód, że opt-in faktycznie uruchamia ścieżkę `effectiveLf = LF / 1.5`.
+- **Patch / render FE**: `cabinet-form-editing.service.spec.ts` (+2 — restore `liftMechanismType`/`allowThirdLiftMechanism`
+  dla HK-S, fallback legacy → `GAS_GTV`/`false`), `cabinet-form.component.spec.ts` (+4 — checkbox „Zezwól na trzeci
+  mechanizm Aventos" ukryty dla `GAS_GTV`/`AVENTOS_HK_TOP`, widoczny dla `AVENTOS_HK_S`; sekcja „Mechanizm podnosnika"
+  renderowana na zakładce „Opcje"), skorygowany `upper-lift-up-cabinet-preparer.spec.ts` (domyślny `GAS_GTV` →
+  `visibility.allowThirdLiftMechanism=false`).
+
+Testy: **3213 PASS** (3208 + 5) na BE, **602 SUCCESS** (596 + 6) na FE. `ng build` SUCCESS.
+
+## v0.23.2 — 2026-06-11
+
+### CR-fix (Codex review) — 2 znaleziska po CR realnego doboru Aventos
+
+Drugi przegląd Codex wskazał 2 usterki (P1 + P2). Naprawione + dopisane UT brzegowe; **NIE commitowano**.
+
+- **[P1] Martwa ścieżka „trzeciego mechanizmu"**: `AventosLiftCalculator` wspiera `allowThirdMechanism`
+  (`effectiveLf = LF / 1.5` gdy mechanizm `supportsThirdMechanism()` — realnie HK-S / HF top), ale
+  `ComponentService.buildLiftInput` hardkodował `allowThirdMechanism(false)`, więc każdy front zbyt ciężki dla
+  pojedynczej pary mechanizmów zawsze kończył się **422** — ścieżka trzeciego mechanizmu była nieosiągalna. Fix:
+  nowe **opt-in** pole `allowThirdLiftMechanism` (domyślnie `false` → zachowane dotychczasowe 422; `true` → dobór
+  próbuje trzeciego mechanizmu). Przewleczone pełnym round-tripem FE↔BE: `CabinetRequest`, `ProjectCabinetRequest`,
+  `CabinetPlacementResponse` + mapowanie w `KitchenProjectService` / `KitchenProjectManagementService` (persystuje
+  w `configuration_json` — bez migracji DB). Flaga **nie zmienia liczby sztuk w BOM** (qty = `frontQuantity()`),
+  wpływa wyłącznie na akceptację frontu i `effectiveLf` doboru → opt-in jest uczciwy. UI: checkbox
+  „Zezwól na trzeci mechanizm Aventos" (`visibility.allowThirdLiftMechanism`, tylko `UPPER_LIFT_UP`).
+- **[P2] HK top traktowany jako Tip-On**: `AventosCatalog` miał `supportsTipOn = true` dla `HK_TOP`, mimo że V2A
+  ogranicza Tip-On do HK-S. Zmienione na `false` (wszystkie warianty `HK_TOP` mają `tipOnSku = null`), więc front
+  push-to-open na HK top dostaje standardowy SKU zamiast wariantu `…T06`.
+
+Testy edge-case (pozytywne i negatywne): **3208 PASS** (3203 + 5): `AventosLiftCalculatorTest` (+2 — over-max front
+uratowany trzecim mechanizmem przy `allowThirdMechanism(true)`, HK top nigdy Tip-On mimo `preferTipOn(true)`),
+`ComponentServiceTest` (+2 `ArgumentCaptor` — domyślnie `allowThirdMechanism=false`, przekazanie `true` przy opt-in),
+`AventosHkLiftMechanismStrategyTest` (+1 — HK top push-to-open → model bez `…T06`). Frontend **596 SUCCESS**
+(593 + 3 — `upper-lift-up-request-mapper`/`upper-lift-up-cabinet-preparer` round-trip `allowThirdLiftMechanism`,
+factory). `ng build` SUCCESS.
+
+## v0.23.1 — 2026-06-11
+
+### CR-fix (Codex review) — realny dobór Blum Aventos `UPPER_LIFT_UP` (5 znalezisk)
+
+Przegląd Codex wskazał 5 usterek (4×P1, 1×P3) po wdrożeniu realnego silnika doboru. Wszystkie naprawione; **NIE
+commitowano**.
+
+- **[P1 #1] Niespójność zakresu FE↔BE**: walidator BE poszerzono do `H 180–1200`, ale FE trzymał sztywne `300–600`
+  (`kitchen-cabinet-constants.ts`), blokując poprawne fronty Aventos HF. FE zsynchronizowany do `H 180–1200`
+  (mechanizm-agnostyczna suma zakresów; źródłem prawdy pozostaje BE).
+- **[P1 #2] Błędna głębokość wewnętrzna**: `ComponentService.buildLiftInput` podawał zewnętrzny `cabinetRequest.getDepth()`
+  jako `internalDepthMm`, fałszywie przepuszczając walidację minimalnej `LT`. Teraz liczy kanoniczną głębokość
+  z formuły typu szafki (`cabinetType.createCalculator(dimSettings).internalDepth(request)`, null-safe fallback do
+  `getDepth()`).
+- **[P1 #3] Błędny Tip-On HK-S**: `handleWeightKg(0.0)` zawsze przepuszczał front jako bezuchwytowy → wariant `…T06`
+  nawet dla frontu z uchwytem. Tip-On sterowany teraz **wyłącznie** jawnym push-to-open: `resolvePreferTipOn`
+  (`openingType==CLICK`) + `resolveHandleWeightKg` (`HANDLE→0.1 kg`, reszta `0.0`). `AventosLiftCalculator` odcięty
+  od `handleWeightKg==0` — `MILLED` (uchwyt-wgłębienie) nie jest już traktowany jako Tip-On.
+- **[P1 #4] HF top jako „production-ready"**: HF V1 liczy fronty symetryczne (1 płyta = łączna waga 2 skrzydeł).
+  Uproszczenie opisane uczciwie w UI (label + hint) zamiast ryzykownego splitu 2-frontowego BOM.
+- **[P3] Nieaktualny hint formularza**: usunięto „Warianty Aventos HK są w przygotowaniu — wybór spowoduje błąd
+  kalkulacji" (strategie są realne).
+
+Testy edge-case (pozytywne i negatywne): **3203 PASS** (3197 + 6): Tip-On pozytyw/negatyw (handled vs handleless),
+walidacja minimalnej `LT` (poniżej/na granicy), derywacja przez `ArgumentCaptor` (`internalDepthMm==280`,
+`handleWeightKg==0.1` dla `HANDLE`, `preferTipOn==true` dla `CLICK`). Frontend **593 SUCCESS** (591 + 2, zakres
+`H 180/1200`). `ng build` SUCCESS.
+
+## v0.23.0 — 2026-06-10
+
+### V2A `UPPER_LIFT_UP` — realny dobór Blum Aventos (HK top / HK-S / HF top)
+
+Po dostarczeniu danych katalogowych (`_systems_doc/aventos_v1.md`) strażone stuby HK zostały zastąpione realnym
+silnikiem doboru. **`AVENTOS_HK_XS` zastąpiony przez `AVENTOS_HK_S`**; dodano typ **`AVENTOS_HF_TOP`** (front
+składany z 2 skrzydeł, jeden nad drugim). `LiftMechanismTypeEnum`: `GAS_GTV` (domyślny) | `AVENTOS_HK_TOP` |
+`AVENTOS_HK_S` | `AVENTOS_HF_TOP`.
+
+- **Silnik doboru** `AventosLiftCalculator` (czysta klasa `@Component`) + statyczny `AventosCatalog`, algorytm wg §5
+  dokumentacji: waga frontu (gęstość MDF=760 / płyta=680, `frontWeightOverrideKg` wygrywa) → efektywna waga `FG`
+  (HK: `front + 2×uchwyt`; HF: `front + uchwyt`) → `LF = KH × FG` → walidacja `KH`/`KB`/`LT` → wybór **mocniejszego**
+  mechanizmu z nakładających się zakresów (najwyższy `minLF`) → ostrzeżenia graniczne 5% → opcjonalny trzeci
+  mechanizm (`LF/1.5`) → Tip-On dla frontów bezuchwytowych (HK-S, SKU `…T06`). HF dodatkowo: **ramię** wg `KH`
+  (SKU `22F3201/3501/3901`) + **zawiasy** `2/3/4` szt. wg `KB` (≥1200/1800) i `FG` (≥12/20).
+- **Warstwa strategii**: `LiftMechanismResolver` zna teraz 4 strategie; strategie Aventos dziedziczą po wspólnej
+  bazie `AbstractAventosLiftMechanismStrategy`, która mapuje `AventosSelectionResult` na komponenty BOM (mechanizm
+  `LiftComponent` z `force=LF=…`; HF: + ramię `LIFT` + zawiasy `HINGE` CLIP top 120° / środkowy z zabezpieczeniem).
+- **Niezgodna konfiguracja → HTTP 422**: `compatible=false` → `BaseCalculationException`
+  (`ex.lift.aventos.not.compatible`, `userInputError=true`, argument `mechanism`). HK-S z `LF` ponad `hardMax 2215`
+  jest **warning-only** (brak mechanizmu + ostrzeżenie → 422). Stary kod `ex.lift.mechanism.not.available` usunięty.
+- **Kody modeli są, ceny NIE**: `AventosCatalog` niesie poprawne numery modeli/ramion, ale SKU nie są jeszcze
+  zaszczepione w cenniku (`ComponentCatalogService.getVariant → Optional.empty`), więc komponenty mają poprawny
+  model/ilość, ale **zerową cenę** (`translationKey=null`) do czasu dostarczenia SKU do bazy.
+- **Walidator wymiarowy** `UpperLiftUpKitchenCabinetValidator` poszerzony: wysokość **180–1200 mm** (suma zakresów
+  mechanizmów Aventos), mechanizm-agnostyczny — twarde limity per-mechanizm liczy warstwa strategii.
+- **HF top V1**: fronty **symetryczne** (pojedyncza płyta `FRONT_NAME` reprezentuje łączną wagę dwóch skrzydeł).
+  NIE wdrożono: trajektorii `HS`/`HL`, frontów asymetrycznych (`TKH`), `SERVO-DRIVE`, cen SKU Aventos.
+- **`requiresClassicHinges()`**: GAS_GTV=true; AVENTOS_HK_TOP/HK_S/HF_TOP=false (montaż tylko na froncie).
+
+### Testy
+
+- Backend: **3197 PASS** (3179 + 18 net): nowy `AventosLiftCalculatorTest` (12 — waga MDF/płyta/override, `LF`,
+  wybór mocniejszego, walidacja wymiaru, ostrzeżenie graniczne, HK-S Tip-On/trzeci mechanizm/over-max warning-only,
+  HF ramię + 2/3/4 zawiasy), przepisany `AventosHkLiftMechanismStrategyTest` (HkTop/HkS/HfTop nested — realny
+  kalkulator + mock `ComponentCatalogService`), zaktualizowane `ComponentServiceTest` (stub
+  `calculateLift(LiftCalculationInput)`) + `UpperLiftUpKitchenCabinetValidatorTest` (H 180–1200).
+- Frontend: **591 PASS** (0 net — `LIFT_MECHANISM_TYPES` zaktualizowane HK_XS→HK_S + nowy HF_TOP, specs
+  przemianowane), `ng build` SUCCESS.
+
+## v0.22.0 — 2026-06-08
+
+### V2A `UPPER_LIFT_UP` — wybór mechanizmu podnośnika klapy (BE + FE)
+
+Szafka otwierana do góry (`UPPER_LIFT_UP`, 1 klapa) dostaje wybór mechanizmu podnośnika przez nowe pole
+`liftMechanismType` (`LiftMechanismTypeEnum`): `GAS_GTV` (domyślny) | `AVENTOS_HK_XS` | `AVENTOS_HK_TOP`.
+
+- **Warstwa strategii** (`domain/component/lift/`): interfejs `LiftMechanismStrategy` (`type()`,
+  `requiresClassicHinges()`, `calculateLift(frontWidthMm, frontHeightMm, context)`) + `LiftMechanismResolver`
+  (EnumMap, wstrzykiwana `List<strategie>`, wykrywa duplikaty, null→`GAS_GTV`).
+  - `GasGtvLiftMechanismStrategy` — deleguje do `GasLiftCalculator.calcGTV(...)`; macierz `gas_lift_matrix` BEZ zmian.
+  - `AventosHkXsLiftMechanismStrategy` / `AventosHkTopLiftMechanismStrategy` — **strażone TODO-stuby**: rzucają
+    `BaseCalculationException("ex.lift.mechanism.not.available", ..., {mechanism}, userInputError=true)` → **HTTP 422**
+    (NIE 500, NIE zmyślony komponent), do czasu dostarczenia danych katalogowych Aventos HK.
+- **`requiresClassicHinges()`**: GAS_GTV=true, AVENTOS_HK_XS=true, AVENTOS_HK_TOP=false (montaż tylko na froncie).
+  `ComponentService` dolicza podnośnik per płyta `FRONT_NAME` i pomija zawiasy gdy `upwards && !requiresClassicHinges`.
+- **Nowy kod błędu**: `ex.lift.mechanism.not.available` (HTTP 422, user-input error, argument `mechanism`).
+- **Migracja legacy**: zapisany `UPPER_ONE_DOOR + isLiftUp=true` → `UPPER_LIFT_UP` + domyślny `GAS_GTV`.
+- **Round-trip**: `liftMechanismType` w `CabinetRequest`/`ProjectCabinetRequest`/`CabinetPlacementResponse` (BE)
+  oraz pełny tor FE (state factory, editing service, builder, request-mapper, select w formularzu).
+- **Zakres V2A = tylko 1 klapa** (W 300–900, H 300–600, D 250–400, półki 0–4). NIE wdrożono: 2 klap, partycji,
+  trajektorii HF/HS/HL, szerokości >900.
+- **BLOCKER danych HK**: w DB/kodzie nie ma żadnych danych Aventos HK-XS/HK-top (macierz sił, kody modeli, ceny,
+  reguły ilości, Tip-On). Warianty HK pozostają strzeżonymi 422 do czasu dostarczenia danych przez użytkownika.
+
+### Testy
+
+- Backend: **3179 PASS** (3148 + 16: `LiftMechanismTypeEnumTest` 3, `LiftMechanismResolverTest` 4,
+  `GasGtvLiftMechanismStrategyTest` 3, `AventosHkLiftMechanismStrategyTest` 6).
+- Frontend: **591 PASS** (576 + 15: `upper-lift-up-cabinet-preparer.spec.ts`, `upper-lift-up-request-mapper.spec.ts`,
+  rozszerzony `kitchen-cabinet-state.factory.spec.ts`).
+
 ## v0.21.0 — 2026-06-05
 
 ### Ostrzeżenie o braku blendy bocznej dla szafek skrajnych (FE-only)

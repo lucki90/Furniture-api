@@ -25,6 +25,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeFreestandingTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
@@ -311,6 +312,25 @@ public class ProjectCabinetRequest {
      */
     @JsonProperty("isLiftUp")
     private boolean liftUp;
+
+    /**
+     * Typ podnośnika klapy dla UPPER_LIFT_UP (tylko gdy {@code liftUp = true}). Domyślnie {@code GAS_GTV}
+     * dla zgodności wstecznej — null po stronie doboru komponentów traktowany jest jak GAS_GTV.
+     */
+    private LiftMechanismTypeEnum liftMechanismType;
+
+    /**
+     * Czy dozwolony jest dobór trzeciego mechanizmu podnośnika Aventos (HK-S / HF top) dla zbyt ciężkiego frontu.
+     * {@code false} = domyślnie (front poza zakresem LF → błąd 422). Przekazywane do {@code AventosLiftCalculator};
+     * nie zmienia liczby sztuk w BOM, wpływa wyłącznie na akceptację/dobór mechanizmu (effectiveLf = LF / 1.5).
+     */
+    private boolean allowThirdLiftMechanism;
+
+    /**
+     * Nominalna wysokość GÓRNEGO frontu w mm dla asymetrycznego frontu składanego Aventos HF top
+     * ({@code TKH = 2 × górny + szczelina}, doc §10.4). {@code null} = front symetryczny (V1).
+     */
+    private Integer hfUpperFrontHeightMm;
 
     /**
      * True = front wychodzi ponad górny wieniec szafki wiszącej o extendedFrontMm (domyślnie 23mm). Dostępne:

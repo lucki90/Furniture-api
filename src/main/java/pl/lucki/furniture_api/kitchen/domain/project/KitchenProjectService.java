@@ -219,6 +219,9 @@ public class KitchenProjectService {
                 .lowerFrontHeightMm(pcr.getLowerFrontHeightMm())
                 .fridgeFreestandingType(pcr.getFridgeFreestandingType())
                 .liftUp(pcr.isLiftUp())
+                .liftMechanismType(pcr.getLiftMechanismType())
+                .allowThirdLiftMechanism(pcr.isAllowThirdLiftMechanism())
+                .hfUpperFrontHeightMm(pcr.getHfUpperFrontHeightMm())
                 .isFrontExtended(pcr.isFrontExtended())
                 .cascadeSegments(pcr.getCascadeSegments())
                 .attachedPlinthHeightMm(resolveAttachedPlinthHeightMm(

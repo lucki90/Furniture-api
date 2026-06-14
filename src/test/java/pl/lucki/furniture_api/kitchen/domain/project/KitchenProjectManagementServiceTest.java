@@ -54,6 +54,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListRespons
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopEdgeType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
@@ -502,6 +503,141 @@ class KitchenProjectManagementServiceTest {
             assertThat(response.getWalls().get(0).getCabinets().get(0).getCabinetType())
                     .isEqualTo(KitchenCabinetTypeEnum.UPPER_LIFT_UP);
             assertThat(response.getWalls().get(0).getCabinets().get(0).getLiftUp()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should round-trip lift mechanism type and third-mechanism opt-in on load")
+        void shouldRoundTripLiftMechanismTypeAndThirdMechanismOptInOnLoad() throws Exception {
+            KitchenProjectEntity project = createProjectEntity(PROJECT_ID, "Aventos HK-S project");
+
+            KitchenWallEntity wall = KitchenWallEntity.builder()
+                    .id(1L)
+                    .wallType(WallTypeEnum.MAIN)
+                    .widthMm(3000)
+                    .heightMm(2400)
+                    .wallCost(BigDecimal.ZERO)
+                    .cabinetPlacements(new HashSet<>())
+                    .build();
+
+            ProjectCabinetRequest liftConfig = ProjectCabinetRequest.builder()
+                    .cabinetId("upper-lift-hks")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_LIFT_UP)
+                    .openingType(OpeningModelEnum.NONE)
+                    .height(500)
+                    .width(900)
+                    .depth(340)
+                    .positionX(0)
+                    .positionY(1200)
+                    .shelfQuantity(1)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .liftUp(true)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_S)
+                    .allowThirdLiftMechanism(true)
+                    .frontExtended(false)
+                    .build();
+
+            KitchenCabinetPlacementEntity cabinet = KitchenCabinetPlacementEntity.builder()
+                    .id(1L)
+                    .positionX(0)
+                    .positionY(1200)
+                    .cabinetType(KitchenCabinetTypeEnum.UPPER_LIFT_UP)
+                    .widthMm(900)
+                    .heightMm(500)
+                    .depthMm(340)
+                    .boxMaterialCode("CHIPBOARD")
+                    .boxThicknessMm(18)
+                    .boxColorCode("WHITE")
+                    .frontMaterialCode("MDF")
+                    .frontThicknessMm(18)
+                    .frontColorCode("WHITE")
+                    .configurationJson(objectMapper.writeValueAsString(liftConfig))
+                    .boardsCost(BigDecimal.valueOf(100))
+                    .componentsCost(BigDecimal.valueOf(80))
+                    .jobsCost(BigDecimal.valueOf(20))
+                    .totalCost(BigDecimal.valueOf(200))
+                    .displayOrder(0)
+                    .build();
+
+            wall.addCabinetPlacement(cabinet);
+            project.addWall(wall);
+
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            var loaded = response.getWalls().get(0).getCabinets().get(0);
+            assertThat(loaded.getCabinetType()).isEqualTo(KitchenCabinetTypeEnum.UPPER_LIFT_UP);
+            assertThat(loaded.getLiftUp()).isTrue();
+            assertThat(loaded.getLiftMechanismType()).isEqualTo(LiftMechanismTypeEnum.AVENTOS_HK_S);
+            assertThat(loaded.getAllowThirdLiftMechanism()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should round-trip asymmetric HF upper front height on load")
+        void shouldRoundTripHfUpperFrontHeightOnLoad() throws Exception {
+            KitchenProjectEntity project = createProjectEntity(PROJECT_ID, "Aventos HF top asym project");
+
+            KitchenWallEntity wall = KitchenWallEntity.builder()
+                    .id(1L)
+                    .wallType(WallTypeEnum.MAIN)
+                    .widthMm(3000)
+                    .heightMm(2400)
+                    .wallCost(BigDecimal.ZERO)
+                    .cabinetPlacements(new HashSet<>())
+                    .build();
+
+            ProjectCabinetRequest hfConfig = ProjectCabinetRequest.builder()
+                    .cabinetId("upper-lift-hf-asym")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_LIFT_UP)
+                    .openingType(OpeningModelEnum.NONE)
+                    .height(700)
+                    .width(600)
+                    .depth(340)
+                    .positionX(0)
+                    .positionY(1200)
+                    .shelfQuantity(1)
+                    .materialRequest(MaterialRequest.builder().build())
+                    .liftUp(true)
+                    .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HF_TOP)
+                    .hfUpperFrontHeightMm(550)
+                    .frontExtended(false)
+                    .build();
+
+            KitchenCabinetPlacementEntity cabinet = KitchenCabinetPlacementEntity.builder()
+                    .id(1L)
+                    .positionX(0)
+                    .positionY(1200)
+                    .cabinetType(KitchenCabinetTypeEnum.UPPER_LIFT_UP)
+                    .widthMm(600)
+                    .heightMm(700)
+                    .depthMm(340)
+                    .boxMaterialCode("CHIPBOARD")
+                    .boxThicknessMm(18)
+                    .boxColorCode("WHITE")
+                    .frontMaterialCode("MDF")
+                    .frontThicknessMm(18)
+                    .frontColorCode("WHITE")
+                    .configurationJson(objectMapper.writeValueAsString(hfConfig))
+                    .boardsCost(BigDecimal.valueOf(100))
+                    .componentsCost(BigDecimal.valueOf(80))
+                    .jobsCost(BigDecimal.valueOf(20))
+                    .totalCost(BigDecimal.valueOf(200))
+                    .displayOrder(0)
+                    .build();
+
+            wall.addCabinetPlacement(cabinet);
+            project.addWall(wall);
+
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            var loaded = response.getWalls().get(0).getCabinets().get(0);
+            assertThat(loaded.getCabinetType()).isEqualTo(KitchenCabinetTypeEnum.UPPER_LIFT_UP);
+            assertThat(loaded.getLiftMechanismType()).isEqualTo(LiftMechanismTypeEnum.AVENTOS_HF_TOP);
+            assertThat(loaded.getHfUpperFrontHeightMm()).isEqualTo(550);
         }
 
         @Test

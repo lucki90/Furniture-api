@@ -27,4 +27,5 @@ public class AllDictionariesResponse {
     private List<DictionaryItemResponse> cornerMechanisms;
     private List<DictionaryItemResponse> segmentTypes;
     private List<DictionaryItemResponse> enclosureTypes;
+    private List<DictionaryItemResponse> liftMechanismTypes;
 }

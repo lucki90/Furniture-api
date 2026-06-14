@@ -55,6 +55,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
@@ -579,6 +580,75 @@ class KitchenProjectServiceTest {
         assertThat(captor.getValue().getAttachedPlinthHeightMm()).isEqualTo(120);
         assertThat(captor.getValue().getAttachedPlinthSetbackMm()).isEqualTo(55);
         assertThat(captor.getValue().getFrontType()).isEqualTo(FrontTypeEnum.ONE_DOOR);
+    }
+
+    @Test
+    void shouldMapLiftMechanismFieldsIntoCalculationCabinetRequest() {
+        ProjectCabinetRequest liftUpCabinet = ProjectCabinetRequest.builder()
+                .cabinetId("lift-hks")
+                .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_LIFT_UP)
+                .liftUp(true)
+                .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_S)
+                .allowThirdLiftMechanism(true)
+                .positionX(0)
+                .positionY(1200)
+                .width(900)
+                .height(500)
+                .depth(340)
+                .shelfQuantity(1)
+                .build();
+
+        MultiWallCalculateRequest multiWallRequest = MultiWallCalculateRequest.builder()
+                .walls(List.of(ProjectWallRequest.builder()
+                        .wallType(WallTypeEnum.MAIN)
+                        .widthMm(3000)
+                        .heightMm(2600)
+                        .cabinets(List.of(liftUpCabinet))
+                        .build()))
+                .build();
+
+        service.calculateMultiWall(multiWallRequest);
+
+        ArgumentCaptor<pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest> captor =
+                ArgumentCaptor.forClass(pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest.class);
+        verify(kitchenService).calculate(captor.capture());
+        assertThat(captor.getValue().isLiftUp()).isTrue();
+        assertThat(captor.getValue().getLiftMechanismType()).isEqualTo(LiftMechanismTypeEnum.AVENTOS_HK_S);
+        assertThat(captor.getValue().isAllowThirdLiftMechanism()).isTrue();
+    }
+
+    @Test
+    void shouldMapHfUpperFrontHeightIntoCalculationCabinetRequest() {
+        ProjectCabinetRequest hfAsymmetricCabinet = ProjectCabinetRequest.builder()
+                .cabinetId("lift-hf-asym")
+                .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_LIFT_UP)
+                .liftUp(true)
+                .liftMechanismType(LiftMechanismTypeEnum.AVENTOS_HF_TOP)
+                .hfUpperFrontHeightMm(550)
+                .positionX(0)
+                .positionY(1200)
+                .width(600)
+                .height(700)
+                .depth(340)
+                .shelfQuantity(1)
+                .build();
+
+        MultiWallCalculateRequest multiWallRequest = MultiWallCalculateRequest.builder()
+                .walls(List.of(ProjectWallRequest.builder()
+                        .wallType(WallTypeEnum.MAIN)
+                        .widthMm(3000)
+                        .heightMm(2600)
+                        .cabinets(List.of(hfAsymmetricCabinet))
+                        .build()))
+                .build();
+
+        service.calculateMultiWall(multiWallRequest);
+
+        ArgumentCaptor<pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest> captor =
+                ArgumentCaptor.forClass(pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest.class);
+        verify(kitchenService).calculate(captor.capture());
+        assertThat(captor.getValue().getLiftMechanismType()).isEqualTo(LiftMechanismTypeEnum.AVENTOS_HF_TOP);
+        assertThat(captor.getValue().getHfUpperFrontHeightMm()).isEqualTo(550);
     }
 
     private CabinetResponse createCabinetResponse(String boardName) {

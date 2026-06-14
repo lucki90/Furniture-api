@@ -100,7 +100,7 @@ class CabinetDictionaryServiceTest {
         }
 
         @Test
-        @DisplayName("Wszystkie 19 pól słownikowych nie są null")
+        @DisplayName("Wszystkie 20 pól słownikowych nie są null")
         void allDictionaryFields_notNull() {
             AllDictionariesResponse resp = service.buildAll("pl");
 
@@ -123,6 +123,7 @@ class CabinetDictionaryServiceTest {
             assertThat(resp.getCornerMechanisms()).isNotNull();
             assertThat(resp.getSegmentTypes()).isNotNull();
             assertThat(resp.getEnclosureTypes()).isNotNull();
+            assertThat(resp.getLiftMechanismTypes()).isNotNull();
         }
 
         @Test
@@ -182,6 +183,15 @@ class CabinetDictionaryServiceTest {
         void enclosureTypes_fourElements() {
             AllDictionariesResponse resp = service.buildAll("pl");
             assertThat(resp.getEnclosureTypes()).hasSize(4);
+        }
+
+        @Test
+        @DisplayName("liftMechanismTypes: 4 elementy (GAS_GTV, AVENTOS_HK_TOP, AVENTOS_HK_S, AVENTOS_HF_TOP)")
+        void liftMechanismTypes_fourElements() {
+            AllDictionariesResponse resp = service.buildAll("pl");
+            assertThat(resp.getLiftMechanismTypes()).hasSize(4);
+            assertThat(resp.getLiftMechanismTypes().stream().map(DictionaryItemResponse::code).toList())
+                    .containsExactly("GAS_GTV", "AVENTOS_HK_TOP", "AVENTOS_HK_S", "AVENTOS_HF_TOP");
         }
     }
 }

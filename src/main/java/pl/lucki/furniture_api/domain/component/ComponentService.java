@@ -18,16 +18,20 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.corner.CornerMechanismComponent;
 import pl.lucki.furniture_api.domain.component.drainer.DrainerSystemComponent;
-import pl.lucki.furniture_api.domain.component.gasLift.GasLiftCalculator;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.component.lift.LiftCalculationInput;
+import pl.lucki.furniture_api.domain.component.lift.LiftMechanismResolver;
+import pl.lucki.furniture_api.domain.component.lift.LiftMechanismStrategy;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
 import pl.lucki.furniture_api.domain.component.opening.OpeningComponent;
@@ -41,6 +45,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoMechanismWidthProfile;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 @Slf4j
 @Service
@@ -50,6 +56,12 @@ public class ComponentService {
 
     private static final int MM_IN_METER = 1000;
     private static final int HANGERS_QTY = 2;
+    /**
+     * Zastępcza waga uchwytu (kg) dla frontu z uchwytem (OpeningModelEnum.HANDLE). Sygnalizuje silnikowi doboru
+     * Aventos, że front NIE jest bezuchwytowy (push-to-open), więc nie wybiera wariantu Tip-On. Wartość celowo
+     * mała — uchwyt nieznacznie podnosi efektywną wagę frontu (FG), a tym samym LF.
+     */
+    private static final double DEFAULT_HANDLE_WEIGHT_KG = 0.1;
     private static final String DASH = "_";
     private static final int LENGTH_SCALE = 2;
     private static final RoundingMode ROUND_HALF_UP = RoundingMode.HALF_UP;
@@ -63,7 +75,7 @@ public class ComponentService {
     private static final String COMPONENT_LIST_NOT_NULL = "componentList cannot be null";
     private static final String COMPONENT_SET_NOT_NULL = "componentSet cannot be null";
     private final HingeCalculator hingeCalculator;
-    private final GasLiftCalculator gasLiftCalculator;
+    private final LiftMechanismResolver liftMechanismResolver;
     private final ComponentCatalogService componentCatalogService;
 
     private static BigDecimal getFrontMillingLengthMeters(CabinetRequest cabinetRequest, BoardDto boardDto) {
@@ -91,7 +103,7 @@ public class ComponentService {
         calculateVeneerLength(boardSet, calculatedComponents);
         calculateHinges(cabinetRequest, boardSet, calculatedComponents);
         calculateHangers(cabinetRequest, calculatedComponents);
-        calculateGasLift(cabinetRequest, boardSet, calculatedComponents);
+        calculateLiftMechanism(cabinetRequest, boardSet, calculatedComponents);
         calculateOpenings(cabinetRequest, boardSet, calculatedComponents);
         calculateCornerMechanism(cabinetRequest, calculatedComponents);
         calculateCargoMechanism(cabinetRequest, calculatedComponents);
@@ -102,22 +114,168 @@ public class ComponentService {
         return componentSet;
     }
 
-    private void calculateGasLift(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
+    private void calculateLiftMechanism(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
             List<ComponentDto> componentList) {
         if (!UPWARDS.equals(cabinetRequest.getFrontType())) {
             return;
         }
 
-        boardSet.stream()
+        LiftMechanismStrategy strategy = liftMechanismResolver.resolve(cabinetRequest.getLiftMechanismType());
+        List<BoardDto> frontBoards = boardSet.stream()
                 .filter(board -> BoardNameEnum.FRONT_NAME.name().equals(board.getBoardName()))
-                .forEach(boardDto -> componentList.add(
-                        gasLiftCalculator.calcGTV(
-                                boardDto.getSideY(),
-                                boardDto.getSideX(),
-                                buildGasLiftContext(cabinetRequest, boardDto))));
+                .toList();
+
+        if (isFoldingFront(cabinetRequest)) {
+            // Front składany HF top (symetryczny lub asymetryczny): 2 płyty frontu = JEDEN komplet mechanizmów —
+            // strategia wołana raz (per-board emitowałaby zdublowany osprzęt z błędnymi wagami pojedynczych skrzydeł).
+            if (!frontBoards.isEmpty()) {
+                componentList.addAll(strategy.calculateLift(buildFoldingLiftInput(cabinetRequest, frontBoards)));
+            }
+            return;
+        }
+
+        frontBoards.forEach(boardDto -> componentList.addAll(
+                strategy.calculateLift(buildLiftInput(cabinetRequest, boardDto))));
     }
 
-    private String buildGasLiftContext(CabinetRequest cabinetRequest, BoardDto boardDto) {
+    /** Czy front szafki jest frontem składanym z dwóch skrzydeł (Aventos HF top) — niezależnie od symetrii. */
+    private boolean isFoldingFront(CabinetRequest cabinetRequest) {
+        LiftMechanismTypeEnum type = cabinetRequest.getLiftMechanismType();
+        return type != null && type.isFoldingFront();
+    }
+
+    private LiftCalculationInput buildLiftInput(CabinetRequest cabinetRequest, BoardDto boardDto) {
+        MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
+        return LiftCalculationInput.builder()
+                .frontWidthMm(boardDto.getSideY())
+                .frontHeightMm(boardDto.getSideX())
+                .frontThicknessMm(materialRequest != null ? materialRequest.getFrontBoardThickness() : 0)
+                .frontMaterial(materialRequest != null ? materialRequest.getFrontMaterial() : null)
+                .cabinetHeightMm(cabinetRequest.getHeight())
+                .cabinetWidthMm(cabinetRequest.getWidth())
+                .internalDepthMm(resolveInternalDepthMm(cabinetRequest))
+                .frontWeightOverrideKg(null)
+                .handleWeightKg(resolveHandleWeightKg(cabinetRequest))
+                .allowThirdMechanism(cabinetRequest.isAllowThirdLiftMechanism())
+                .preferTipOn(resolvePreferTipOn(cabinetRequest))
+                .frontQuantity(boardDto.getQuantity())
+                .asymmetricUpperFrontHeightMm(null)
+                .asymmetricLowerFrontHeightMm(null)
+                .frontsGapMm(0)
+                .context(buildLiftContext(cabinetRequest, boardDto))
+                .build();
+    }
+
+    /**
+     * Wejście doboru dla frontu składanego HF top (doc §10.4): dwie płyty {@code FRONT_NAME} składają się na JEDEN
+     * front systemu — łączna wysokość/waga to suma płyt. {@code frontQuantity = 1}, bo komplet mechanizmów obsługuje
+     * całą klapę, nie pojedyncze skrzydło.
+     *
+     * <p>Tryb asymetryczny ({@code hfUpperFrontHeightMm != null}): pola asymetrii niosą nominalne wysokości skrzydeł,
+     * a kalkulator dobiera ramię po {@code TKH = 2 × górny front + szczelina}. Tryb symetryczny
+     * ({@code hfUpperFrontHeightMm == null}): pola asymetrii puste → kalkulator dobiera po realnej wysokości szafki.</p>
+     */
+    private LiftCalculationInput buildFoldingLiftInput(CabinetRequest cabinetRequest, List<BoardDto> frontBoards) {
+        MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
+        int combinedFrontHeightMm = frontBoards.stream()
+                .mapToInt(board -> Math.multiplyExact(board.getSideX(), board.getQuantity()))
+                .sum();
+        int frontWidthMm = frontBoards.get(0).getSideY();
+        int gapMm = resolveFrontsGapMm(cabinetRequest);
+        Integer upperNominalMm = cabinetRequest.getHfUpperFrontHeightMm();
+        boolean asymmetric = upperNominalMm != null;
+        return LiftCalculationInput.builder()
+                .frontWidthMm(frontWidthMm)
+                .frontHeightMm(combinedFrontHeightMm)
+                .frontThicknessMm(materialRequest != null ? materialRequest.getFrontBoardThickness() : 0)
+                .frontMaterial(materialRequest != null ? materialRequest.getFrontMaterial() : null)
+                .cabinetHeightMm(cabinetRequest.getHeight())
+                .cabinetWidthMm(cabinetRequest.getWidth())
+                .internalDepthMm(resolveInternalDepthMm(cabinetRequest))
+                .frontWeightOverrideKg(null)
+                .handleWeightKg(resolveHandleWeightKg(cabinetRequest))
+                .allowThirdMechanism(cabinetRequest.isAllowThirdLiftMechanism())
+                .preferTipOn(resolvePreferTipOn(cabinetRequest))
+                .frontQuantity(1)
+                .asymmetricUpperFrontHeightMm(upperNominalMm)
+                .asymmetricLowerFrontHeightMm(asymmetric ? resolveAsymmetricLowerFrontHeightMm(cabinetRequest, gapMm) : null)
+                .frontsGapMm(asymmetric ? gapMm : 0)
+                .context("asymmetricHf=" + asymmetric + ", cabinetType=" + cabinetRequest.getCabinetType()
+                        + ", kitchenType=" + cabinetRequest.getKitchenCabinetType()
+                        + ", cabinetWidth=" + cabinetRequest.getWidth()
+                        + ", cabinetHeight=" + cabinetRequest.getHeight()
+                        + ", combinedFrontHeight=" + combinedFrontHeightMm
+                        + ", upperFrontNominal=" + upperNominalMm)
+                .build();
+    }
+
+    /**
+     * Szczelina między skrzydłami frontu składanego — kanoniczna wartość formuły typu szafki
+     * ({@code horizontallySpaceBetweenTwoFronts}); fallback do domyślnych ustawień wymiarowych,
+     * gdy request nie niesie typu szafki (ścieżki testowe).
+     */
+    private int resolveFrontsGapMm(CabinetRequest cabinetRequest) {
+        if (cabinetRequest.getCabinetType() == null) {
+            return UserDimensionSettings.defaults().getHorizontallySpaceBetweenTwoFrontsMm();
+        }
+        UserDimensionSettings dimensionSettings = cabinetRequest.getDimensionSettings() != null
+                ? cabinetRequest.getDimensionSettings()
+                : UserDimensionSettings.defaults();
+        return cabinetRequest.getCabinetType().createCalculator(dimensionSettings).horizontallySpaceBetweenTwoFronts();
+    }
+
+    /**
+     * Nominalna wysokość DOLNEGO skrzydła asymetrycznego HF — wyliczana tą samą formułą, którą strategia frontu
+     * dzieli płyty: {@code dolny = łączna wysokość frontu − szczelina − górny}. Null gdy brak formuły (brak typu
+     * szafki/materiału) — kalkulator pominie wtedy walidację „większy front u góry".
+     */
+    private Integer resolveAsymmetricLowerFrontHeightMm(CabinetRequest cabinetRequest, int gapMm) {
+        if (cabinetRequest.getCabinetType() == null || cabinetRequest.getMaterialRequest() == null) {
+            return null;
+        }
+        UserDimensionSettings dimensionSettings = cabinetRequest.getDimensionSettings() != null
+                ? cabinetRequest.getDimensionSettings()
+                : UserDimensionSettings.defaults();
+        CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator(dimensionSettings);
+        int veneerQ = cabinetRequest.isVarnishedFront() ? 0 : 2;
+        int totalBoardHeightMm = calculator.frontHeight(cabinetRequest, veneerQ);
+        return totalBoardHeightMm - gapMm - cabinetRequest.getHfUpperFrontHeightMm();
+    }
+
+    /**
+     * Realna głębokość wewnętrzna korpusu (LT) liczona kanoniczną formułą typu szafki — ta sama wartość, która decyduje
+     * o walidacji LT w {@code AventosLiftCalculator}. Wcześniej przekazywano tu zewnętrzną głębokość z UI
+     * ({@code getDepth()}), co zawyżało LT i fałszywie przepuszczało zbyt płytkie korpusy. Null-safe: gdy brak typu
+     * szafki lub materiału (np. ścieżki testowe bez pełnego requestu) — fallback do głębokości zewnętrznej.
+     */
+    private int resolveInternalDepthMm(CabinetRequest cabinetRequest) {
+        if (cabinetRequest.getCabinetType() == null || cabinetRequest.getMaterialRequest() == null) {
+            return cabinetRequest.getDepth();
+        }
+        UserDimensionSettings dimensionSettings = cabinetRequest.getDimensionSettings() != null
+                ? cabinetRequest.getDimensionSettings()
+                : UserDimensionSettings.defaults();
+        CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator(dimensionSettings);
+        return calculator.internalDepth(cabinetRequest);
+    }
+
+    /**
+     * Waga uchwytu (kg) na potrzeby efektywnej wagi frontu FG. Tylko front z fizycznym uchwytem
+     * ({@link OpeningModelEnum#HANDLE}) wnosi wagę uchwytu; fronty bezuchwytowe (CLICK/MILLED/NONE) → 0.
+     */
+    private double resolveHandleWeightKg(CabinetRequest cabinetRequest) {
+        return cabinetRequest.getOpeningType() == OpeningModelEnum.HANDLE ? DEFAULT_HANDLE_WEIGHT_KG : 0.0;
+    }
+
+    /**
+     * Czy front jest bezuchwytowy push-to-open (Tip-On). Tylko {@link OpeningModelEnum#CLICK} oznacza otwieranie przez
+     * naciśnięcie → wariant Tip-On. Front frezowany (MILLED) ma uchwyt wpuszczany (chwyt, nie push) → NIE Tip-On.
+     */
+    private boolean resolvePreferTipOn(CabinetRequest cabinetRequest) {
+        return cabinetRequest.getOpeningType() == OpeningModelEnum.CLICK;
+    }
+
+    private String buildLiftContext(CabinetRequest cabinetRequest, BoardDto boardDto) {
         return "cabinetType=" + cabinetRequest.getCabinetType()
                 + ", kitchenType=" + cabinetRequest.getKitchenCabinetType()
                 + ", cabinetWidth=" + cabinetRequest.getWidth()
@@ -212,12 +370,26 @@ public class ComponentService {
 
         switch (cabinetRequest.getOpeningType()) {
             case HANDLE -> addHandleOpening(boardSet, componentList);
-            case CLICK -> addClickOpening(boardSet, componentList);
+            case CLICK -> {
+                if (!clickOpeningHandledByLiftMechanism(cabinetRequest)) {
+                    addClickOpening(boardSet, componentList);
+                }
+            }
             case MILLED -> addMilledOpening(cabinetRequest, boardSet, componentList);
             default -> {
                 // No additional opening component for unsupported/default opening types — intentional
             }
         }
+    }
+
+    private boolean clickOpeningHandledByLiftMechanism(CabinetRequest cabinetRequest) {
+        if (!UPWARDS.equals(cabinetRequest.getFrontType())) {
+            return false;
+        }
+        LiftMechanismTypeEnum liftMechanismType = cabinetRequest.getLiftMechanismType() != null
+                ? cabinetRequest.getLiftMechanismType()
+                : LiftMechanismTypeEnum.defaultMechanism();
+        return liftMechanismType.supportsIntegratedTipOn();
     }
 
     private void addHandleOpening(Set<BoardDto> boardSet, List<ComponentDto> componentList) {
@@ -269,9 +441,11 @@ public class ComponentService {
         }
 
         boolean upwards = UPWARDS.equals(cabinetRequest.getFrontType());
-        boardSet.stream()
-                .filter(board -> BoardNameEnum.FRONT_NAME.name().equals(board.getBoardName()))
-                .forEach(boardDto -> componentList.add(buildHingeComponent(cabinetRequest, boardDto, upwards)));
+        if (!upwards || liftMechanismRequiresClassicHinges(cabinetRequest)) {
+            boardSet.stream()
+                    .filter(board -> BoardNameEnum.FRONT_NAME.name().equals(board.getBoardName()))
+                    .forEach(boardDto -> componentList.add(buildHingeComponent(cabinetRequest, boardDto, upwards)));
+        }
 
         boardSet.stream()
                 .filter(board -> BoardNameEnum.BIFOLD_INNER_FRONT.name().equals(board.getBoardName()))
@@ -283,6 +457,10 @@ public class ComponentService {
                                 HINGE_MODEL_BLUM_BIFOLD_170))
                         .quantity(BIFOLD_HINGE_QTY)
                         .build()));
+    }
+
+    private boolean liftMechanismRequiresClassicHinges(CabinetRequest cabinetRequest) {
+        return liftMechanismResolver.resolve(cabinetRequest.getLiftMechanismType()).requiresClassicHinges();
     }
 
     private HingeComponent buildHingeComponent(CabinetRequest cabinetRequest, BoardDto boardDto, boolean upwards) {

@@ -32,6 +32,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.WallDetailResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.plinth.FeetType;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -695,6 +696,19 @@ public class KitchenProjectManagementService {
         return persistedType;
     }
 
+    /**
+     * Round-trip podnośnika klapy. Dla szafek lift-up brak zapisanego mechanizmu (starsze projekty,
+     * legacy UPPER_ONE_DOOR + isLiftUp) traktujemy jak domyślny GAS_GTV. Dla pozostałych szafek null.
+     */
+    private LiftMechanismTypeEnum resolveResponseLiftMechanism(ProjectCabinetRequest config) {
+        if (!config.isLiftUp()) {
+            return null;
+        }
+        return config.getLiftMechanismType() != null
+                ? config.getLiftMechanismType()
+                : LiftMechanismTypeEnum.defaultMechanism();
+    }
+
     private void applyCommonConfiguration(
             CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
             ProjectCabinetRequest config,
@@ -704,6 +718,9 @@ public class KitchenProjectManagementService {
         builder.bottomWreathOnFloor(config.isBottomWreathOnFloor());
         builder.varnishedFront(config.isVarnishedFront());
         builder.liftUp(config.isLiftUp());
+        builder.liftMechanismType(resolveResponseLiftMechanism(config));
+        builder.allowThirdLiftMechanism(config.isAllowThirdLiftMechanism());
+        builder.hfUpperFrontHeightMm(config.getHfUpperFrontHeightMm());
         builder.frontExtended(config.isFrontExtended());
         builder.distanceFromWallMm(config.getDistanceFromWallMm());
         builder.leftEnclosure(config.getLeftEnclosure());
