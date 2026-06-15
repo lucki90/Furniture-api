@@ -32,8 +32,8 @@ public class CabinetSummary {
     private String kitchenCabinetType;
 
     /**
-     * Mechanizm narożnika (np. MAGIC_CORNER_COMFORT, LE_MANS_I) — tylko CORNER_CABINET.
-     * Null dla pozostałych typów. Używane do auto-uwag BOM/Excel (§13 doc narożnikowego).
+     * Mechanizm narożnika (np. MAGIC_CORNER_COMFORT, LE_MANS_I) — tylko CORNER_CABINET. Null dla pozostałych typów.
+     * Używane do auto-uwag BOM/Excel (§13 doc narożnikowego).
      */
     private String cornerMechanism;
 

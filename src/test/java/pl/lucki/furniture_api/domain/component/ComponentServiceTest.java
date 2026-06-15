@@ -1273,7 +1273,8 @@ class ComponentServiceTest {
 
             List<ComponentDto> thirdMechanism = lifts.stream()
                     .filter(c -> c.getAdditionalInfo() != null
-                            && c.getAdditionalInfo().contains(AbstractAventosLiftMechanismStrategy.THIRD_MECHANISM_NOTE))
+                            && c.getAdditionalInfo()
+                            .contains(AbstractAventosLiftMechanismStrategy.THIRD_MECHANISM_NOTE))
                     .toList();
             assertThat(thirdMechanism).hasSize(1);
             assertThat(thirdMechanism.get(0).getModel()).isEqualTo("20K2E00.06_SINGLE");
@@ -1383,7 +1384,8 @@ class ComponentServiceTest {
 
             List<ComponentDto> thirdMechanism = mechanismLines.stream()
                     .filter(c -> c.getAdditionalInfo() != null
-                            && c.getAdditionalInfo().contains(AbstractAventosLiftMechanismStrategy.THIRD_MECHANISM_NOTE))
+                            && c.getAdditionalInfo()
+                            .contains(AbstractAventosLiftMechanismStrategy.THIRD_MECHANISM_NOTE))
                     .toList();
             assertThat(thirdMechanism).hasSize(1);
             assertThat(thirdMechanism.get(0).getModel()).isEqualTo("22F2801_SINGLE");

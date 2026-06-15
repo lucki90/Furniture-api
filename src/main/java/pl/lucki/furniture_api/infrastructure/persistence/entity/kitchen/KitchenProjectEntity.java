@@ -115,8 +115,8 @@ public class KitchenProjectEntity extends BaseEntity {
     // ============ ROOM DIMENSIONS (Faza 13.4 — walidacja clearance wyspy) ============
 
     /**
-     * Szerokość pomieszczenia w mm. Opcjonalne — używane do warningu clearance gdy w projekcie
-     * jest wyspa i odstęp do ściany &lt; 1067mm (NKBA 42"). null = walidacja pomijana.
+     * Szerokość pomieszczenia w mm. Opcjonalne — używane do warningu clearance gdy w projekcie jest wyspa i odstęp do
+     * ściany &lt; 1067mm (NKBA 42"). null = walidacja pomijana.
      */
     @Column(name = "room_width_mm")
     private Integer roomWidthMm;

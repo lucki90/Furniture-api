@@ -312,8 +312,8 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     }
 
     /**
-     * Resolves the minimum active-front width for a Type B system. Magic Corner uses the Y-min of the selected line
-     * (or the system default when no line is chosen); Le Mans and blind corner use the generic 400mm minimum.
+     * Resolves the minimum active-front width for a Type B system. Magic Corner uses the Y-min of the selected line (or
+     * the system default when no line is chosen); Le Mans and blind corner use the generic 400mm minimum.
      */
     private int effectiveFrontMinWidth(CornerCabinetRequest corner, CornerMechanismTypeEnum mechanism) {
         if (mechanism.isMagicCorner()) {
@@ -329,8 +329,8 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     }
 
     /**
-     * Per-system hard validation for Type B corner mechanisms (Le Mans, Magic Corner Comfort/Standard).
-     * The "min. 730 dla frontu 600mm" Magic Standard case is intentionally a soft (front-end) warning only.
+     * Per-system hard validation for Type B corner mechanisms (Le Mans, Magic Corner Comfort/Standard). The "min. 730
+     * dla frontu 600mm" Magic Standard case is intentionally a soft (front-end) warning only.
      */
     private void validateTypeBSystem(CabinetRequest request, CornerCabinetRequest corner,
             CornerMechanismTypeEnum mechanism, List<String> errors) {
@@ -365,10 +365,10 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     }
 
     /**
-     * Resolves the physical front thickness used for system constraints (e.g. Le Mans 16–19 mm).
-     * The authoritative source is the front board that actually goes into the BOM
-     * ({@code materialRequest.frontBoardThickness}); the corner system metadata field is used only as a
-     * fallback when the material request is missing (e.g. unit tests that omit it).
+     * Resolves the physical front thickness used for system constraints (e.g. Le Mans 16–19 mm). The authoritative
+     * source is the front board that actually goes into the BOM ({@code materialRequest.frontBoardThickness}); the
+     * corner system metadata field is used only as a fallback when the material request is missing (e.g. unit tests
+     * that omit it).
      */
     private Integer resolveFrontThicknessMm(CabinetRequest request, CornerCabinetRequest corner) {
         if (request.getMaterialRequest() != null && request.getMaterialRequest().getFrontBoardThickness() > 0) {

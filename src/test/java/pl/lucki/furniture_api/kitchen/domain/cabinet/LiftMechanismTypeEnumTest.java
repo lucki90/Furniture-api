@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 /**
- * Testy kontraktu {@link LiftMechanismTypeEnum} — wymóg klasycznych zawiasów per mechanizm
- * oraz mechanizm domyślny dla legacy szafek bez jawnego podnośnika.
+ * Testy kontraktu {@link LiftMechanismTypeEnum} — wymóg klasycznych zawiasów per mechanizm oraz mechanizm domyślny dla
+ * legacy szafek bez jawnego podnośnika.
  */
 class LiftMechanismTypeEnumTest {
 

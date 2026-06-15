@@ -91,8 +91,8 @@ class CornerCabinetKitchenCabinetValidatorTest {
     }
 
     /**
-     * Wiszący ślepy narożnik (upper BLIND_CORNER) — książkowa geometria: depth 320, width 660–960,
-     * height 300–1200, półki 0–4, front uchylny min 296mm.
+     * Wiszący ślepy narożnik (upper BLIND_CORNER) — książkowa geometria: depth 320, width 660–960, height 300–1200,
+     * półki 0–4, front uchylny min 296mm.
      */
     private CabinetRequest createValidTypeBUpperRequest() {
         CornerCabinetRequest cornerRequest = CornerCabinetRequest.builder()

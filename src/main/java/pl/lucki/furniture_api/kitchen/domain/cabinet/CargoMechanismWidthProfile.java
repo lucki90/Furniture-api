@@ -1,9 +1,8 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet;
 
 /**
- * Nominal cargo mechanism widths with tolerated cabinet-width ranges.
- * Used to pick the nearest standard mechanism for a continuous cabinet width
- * in the 150-600mm range.
+ * Nominal cargo mechanism widths with tolerated cabinet-width ranges. Used to pick the nearest standard mechanism for a
+ * continuous cabinet width in the 150-600mm range.
  */
 public enum CargoMechanismWidthProfile {
     WIDTH_150(150, 150, 200),
@@ -26,26 +25,6 @@ public enum CargoMechanismWidthProfile {
         this.nominalWidthMm = nominalWidthMm;
         this.minWidthMm = minWidthMm;
         this.maxWidthMm = maxWidthMm;
-    }
-
-    public int getNominalWidthMm() {
-        return nominalWidthMm;
-    }
-
-    public int getMinWidthMm() {
-        return minWidthMm;
-    }
-
-    public int getMaxWidthMm() {
-        return maxWidthMm;
-    }
-
-    public boolean supportsWidth(int widthMm) {
-        return widthMm >= minWidthMm && widthMm <= maxWidthMm;
-    }
-
-    public String toModelCode(CargoBrandEnum brand, int drawerQuantity) {
-        return brand.name() + "_" + nominalWidthMm + "_" + drawerQuantity;
     }
 
     public static boolean isNominalWidth(int widthMm) {
@@ -83,6 +62,26 @@ public enum CargoMechanismWidthProfile {
             return WIDTH_150;
         }
         return WIDTH_600;
+    }
+
+    public int getNominalWidthMm() {
+        return nominalWidthMm;
+    }
+
+    public int getMinWidthMm() {
+        return minWidthMm;
+    }
+
+    public int getMaxWidthMm() {
+        return maxWidthMm;
+    }
+
+    public boolean supportsWidth(int widthMm) {
+        return widthMm >= minWidthMm && widthMm <= maxWidthMm;
+    }
+
+    public String toModelCode(CargoBrandEnum brand, int drawerQuantity) {
+        return brand.name() + "_" + nominalWidthMm + "_" + drawerQuantity;
     }
 
     private int penaltyIfNearEdge(int widthMm) {

@@ -125,22 +125,24 @@ public class KitchenCabinetPlacementEntity extends BaseEntity {
     @Column(name = "gap_from_anchor_mm")
     private Integer gapFromAnchorMm;
 
-    /** Gdy true, żadna szafka wisząca nie może być umieszczona nad tym elementem (FULL-zone). */
+    /**
+     * Gdy true, żadna szafka wisząca nie może być umieszczona nad tym elementem (FULL-zone).
+     */
     @Column(name = "block_upper_above", nullable = false)
     @Builder.Default
     private Boolean blockUpperAbove = false;
 
     /**
-     * Pusta przestrzeń (mm) przed tą szafką w auto-layoutie ściany. Używane głównie dla wysp,
-     * gdzie środek strony BACK chcemy zostawić wolny pod krzesła. Default 0.
+     * Pusta przestrzeń (mm) przed tą szafką w auto-layoutie ściany. Używane głównie dla wysp, gdzie środek strony BACK
+     * chcemy zostawić wolny pod krzesła. Default 0.
      */
     @Column(name = "gap_before_mm", nullable = false)
     @Builder.Default
     private Integer gapBeforeMm = 0;
 
     /**
-     * Strona wyspy (FRONT/BACK). Dla szafek na ścianie ISLAND — określa po której stronie stoi.
-     * Default FRONT dla kompatybilności wstecznej i dla wszystkich nie-ISLAND ścian.
+     * Strona wyspy (FRONT/BACK). Dla szafek na ścianie ISLAND — określa po której stronie stoi. Default FRONT dla
+     * kompatybilności wstecznej i dla wszystkich nie-ISLAND ścian.
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "cabinet_side", nullable = false, length = 10)

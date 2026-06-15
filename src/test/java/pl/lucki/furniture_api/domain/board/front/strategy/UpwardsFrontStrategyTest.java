@@ -21,22 +21,22 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTyp
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 
 /**
  * Testy {@link UpwardsFrontStrategy} — front otwierany do góry (klapa / front składany HF).
  *
  * <p>Tryb symetryczny ({@code hfUpperFrontHeightMm == null}) musi pozostać identyczny z V1 (1 płyta
- * FRONT_NAME na całą wysokość). Tryb asymetryczny (Aventos HF top, doc §10.4) produkuje 2 osobne płyty
- * FRONT_NAME: górną o nominalnej wysokości {@code hfUpperFrontHeightMm} i dolną z reszty wysokości
- * pomniejszonej o szczelinę między frontami.</p>
+ * FRONT_NAME na całą wysokość). Tryb asymetryczny (Aventos HF top, doc §10.4) produkuje 2 osobne płyty FRONT_NAME:
+ * górną o nominalnej wysokości {@code hfUpperFrontHeightMm} i dolną z reszty wysokości pomniejszonej o szczelinę między
+ * frontami.</p>
  *
  * <p>Strategia liczy wymiary realną {@link StandardCabinetTypeCalcFormula}; wartości oczekiwane wynikają
  * z {@code UserDimensionSettings.defaults()}: spaceBetweenWreathAndFront=3, spaceBetweenSideAndFront=2,
- * horizontallySpaceBetweenTwoFronts=3, veneerMm=1. Dla szafki 600×700: lakierowana → totalBoardH=694,
- * frontW=596; okleinowana (veneerQ=2) → totalBoardH=692, frontW=594.</p>
+ * horizontallySpaceBetweenTwoFronts=3, veneerMm=1. Dla szafki 600×700: lakierowana → totalBoardH=694, frontW=596;
+ * okleinowana (veneerQ=2) → totalBoardH=692, frontW=594.</p>
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)

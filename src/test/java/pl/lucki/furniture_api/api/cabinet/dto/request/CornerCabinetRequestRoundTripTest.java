@@ -7,13 +7,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Codex review fix 2026-05-28 (P2 round-trip):
- * Test serializacji / deserializacji {@link CornerCabinetRequest} przez Jackson.
+ * Codex review fix 2026-05-28 (P2 round-trip): Test serializacji / deserializacji {@link CornerCabinetRequest} przez
+ * Jackson.
  *
  * <p>Persistencja konfiguracji szafki w bazie odbywa się przez {@code configurationJson} (TEXT column)
- * w {@code KitchenCabinetPlacementEntity}. {@code KitchenProjectManagementService.serializeConfig()}
- * serializuje cały {@code ProjectCabinetRequest} (zawierający {@code CornerCabinetRequest}) do JSON,
- * a {@code applySerializedConfiguration()} czyta z powrotem.</p>
+ * w {@code KitchenCabinetPlacementEntity}. {@code KitchenProjectManagementService.serializeConfig()} serializuje cały
+ * {@code ProjectCabinetRequest} (zawierający {@code CornerCabinetRequest}) do JSON, a
+ * {@code applySerializedConfiguration()} czyta z powrotem.</p>
  *
  * <p>Ten test weryfikuje że nowe pola dodane w Iteracjach 1B/2/4 round-trip-ują poprawnie:</p>
  * <ul>

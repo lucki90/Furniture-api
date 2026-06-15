@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.component.gasLift; 
+package pl.lucki.furniture_api.domain.component.gasLift;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;

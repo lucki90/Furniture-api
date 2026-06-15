@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.calculationFormula; 
+package pl.lucki.furniture_api.domain.board.calculationFormula;
 
 /**
  * Calculation formula for UPPER_DRAINER (dish drainer cabinet).

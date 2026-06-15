@@ -8,9 +8,9 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
 
 /**
- * Validator for BASE_WITH_DRAWERS kitchen cabinet (H:680–760, W:300–1200, D:500–560).
- * Validates drawer quantity (2–6), drawer model presence and drawer layout-specific constraints in addition to
- * dimensions. Width range aligned with book "Jak zrobić meble kuchenne na wymiar" T. Wasiak v.2.3 str. 43 (300–1200mm).
+ * Validator for BASE_WITH_DRAWERS kitchen cabinet (H:680–760, W:300–1200, D:500–560). Validates drawer quantity (2–6),
+ * drawer model presence and drawer layout-specific constraints in addition to dimensions. Width range aligned with book
+ * "Jak zrobić meble kuchenne na wymiar" T. Wasiak v.2.3 str. 43 (300–1200mm).
  */
 @Component
 public class BaseWithDrawersKitchenCabinetValidator extends AbstractKitchenCabinetValidator {
@@ -19,7 +19,9 @@ public class BaseWithDrawersKitchenCabinetValidator extends AbstractKitchenCabin
     private static final int DRAWER_Q_MAX = 6;
     private static final int CUSTOM_MIN_FRONT_HEIGHT_MM = 60;
     private static final int CUSTOM_MAX_FRONT_HEIGHT_MM = 700;
-    /** Mixed-low-top wymaga zostawienia ≥80mm na wysokie szuflady (każda) po odjęciu niskiej 141mm. */
+    /**
+     * Mixed-low-top wymaga zostawienia ≥80mm na wysokie szuflady (każda) po odjęciu niskiej 141mm.
+     */
     private static final int MIXED_HIGH_MIN_HEIGHT_MM = 80;
 
     private static final String MSG_DRAWER_Q = "Drawer quantity must be between %d and %d|drawerQuantity=%s";

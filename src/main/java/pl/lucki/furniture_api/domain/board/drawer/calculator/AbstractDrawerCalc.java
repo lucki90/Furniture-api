@@ -170,8 +170,8 @@ public abstract class AbstractDrawerCalc extends DrawerXFrontsStrategy implement
     }
 
     /**
-     * Adds a drawer component to the component list. Optional variant token (e.g. Antaro height N/M/K/C/D) is
-     * included in the component model name when non-null/non-empty.
+     * Adds a drawer component to the component list. Optional variant token (e.g. Antaro height N/M/K/C/D) is included
+     * in the component model name when non-null/non-empty.
      *
      * @param context           the board calculation context
      * @param drawerSlideLength the length of the drawer slide

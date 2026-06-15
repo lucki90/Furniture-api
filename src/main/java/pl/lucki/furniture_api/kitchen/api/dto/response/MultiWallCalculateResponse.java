@@ -113,9 +113,9 @@ public class MultiWallCalculateResponse {
     // ============ Island warnings (Faza 13.4) ============
 
     /**
-     * Soft warnings dotyczące wyspy kuchennej: AGD (zlew/płyta/zmywarka), clearance od ścian.
-     * Lista kluczy i18n (np. {@code warning.island.sink.plumbing}). Null lub pusta lista = brak wyspy
-     * lub brak warningów. Nie blokuje zapisu/kalkulacji — tylko informacja dla użytkownika.
+     * Soft warnings dotyczące wyspy kuchennej: AGD (zlew/płyta/zmywarka), clearance od ścian. Lista kluczy i18n (np.
+     * {@code warning.island.sink.plumbing}). Null lub pusta lista = brak wyspy lub brak warningów. Nie blokuje
+     * zapisu/kalkulacji — tylko informacja dla użytkownika.
      */
     private List<String> islandWarnings;
 }

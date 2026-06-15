@@ -16,7 +16,8 @@ VALUES ('BOARD_NAME.BLIND_FILLER_INNER', 'PL', 'Blenda narożnikowa wewnętrzna'
        ('BOARD_NAME.CORNER_BACK_PANEL_B', 'EN', 'Wall B back panel (18mm laminated)'),
        -- Iteracja 2 [B1] — ukryta część frontu ślepego (FS2) z materiału korpusu (książka str. 169)
        ('BOARD_NAME.BLIND_PANEL_HIDDEN', 'PL', 'Front ślepy ukryty (FS2)'),
-       ('BOARD_NAME.BLIND_PANEL_HIDDEN', 'EN', 'Hidden blind panel (FS2)') ON CONFLICT (translation_key, lang) DO NOTHING;
+       ('BOARD_NAME.BLIND_PANEL_HIDDEN', 'EN',
+        'Hidden blind panel (FS2)') ON CONFLICT (translation_key, lang) DO NOTHING;
 
 -- ============================================
 -- Słownikowe typy uchwytów dla szafki ślepej — UI dropdown "Typ uchwytu"
@@ -24,18 +25,19 @@ VALUES ('BOARD_NAME.BLIND_FILLER_INNER', 'PL', 'Blenda narożnikowa wewnętrzna'
 
 INSERT INTO translation (translation_key, lang, value)
 VALUES
-       -- Iter.4 [A2 opcja C] — nowe board names dla wieńców/półek L-shape z CNC
-       ('BOARD_NAME.WREATH_L_SHAPE', 'PL', 'Wieniec L-shape (CNC)'),
-       ('BOARD_NAME.WREATH_L_SHAPE', 'EN', 'L-shape wreath (CNC)'),
-       ('BOARD_NAME.TOP_WREATH_L_SHAPE', 'PL', 'Wieniec górny L-shape (CNC)'),
-       ('BOARD_NAME.TOP_WREATH_L_SHAPE', 'EN', 'L-shape top wreath (CNC)'),
-       ('BOARD_NAME.SHELF_L_SHAPE', 'PL', 'Półka L-shape (CNC)'),
-       ('BOARD_NAME.SHELF_L_SHAPE', 'EN', 'L-shape shelf (CNC)'),
-       -- Iter.4 [A2 opcja C] — typy konstrukcji wieńca/półek (UI dropdown Iter.5)
-       ('CORNER_WREATH_CONSTRUCTION.SPLIT_RECTANGLES', 'PL', '2 prostokątne płyty (taniej)'),
-       ('CORNER_WREATH_CONSTRUCTION.SPLIT_RECTANGLES', 'EN', '2 rectangular plates (cheaper)'),
-       ('CORNER_WREATH_CONSTRUCTION.L_SHAPE_CNC', 'PL', '1 płyta L-shape z CNC (sztywniejsza)'),
-       ('CORNER_WREATH_CONSTRUCTION.L_SHAPE_CNC', 'EN', '1 L-shape plate with CNC (stiffer)') ON CONFLICT (translation_key, lang) DO NOTHING;
+    -- Iter.4 [A2 opcja C] — nowe board names dla wieńców/półek L-shape z CNC
+    ('BOARD_NAME.WREATH_L_SHAPE', 'PL', 'Wieniec L-shape (CNC)'),
+    ('BOARD_NAME.WREATH_L_SHAPE', 'EN', 'L-shape wreath (CNC)'),
+    ('BOARD_NAME.TOP_WREATH_L_SHAPE', 'PL', 'Wieniec górny L-shape (CNC)'),
+    ('BOARD_NAME.TOP_WREATH_L_SHAPE', 'EN', 'L-shape top wreath (CNC)'),
+    ('BOARD_NAME.SHELF_L_SHAPE', 'PL', 'Półka L-shape (CNC)'),
+    ('BOARD_NAME.SHELF_L_SHAPE', 'EN', 'L-shape shelf (CNC)'),
+    -- Iter.4 [A2 opcja C] — typy konstrukcji wieńca/półek (UI dropdown Iter.5)
+    ('CORNER_WREATH_CONSTRUCTION.SPLIT_RECTANGLES', 'PL', '2 prostokątne płyty (taniej)'),
+    ('CORNER_WREATH_CONSTRUCTION.SPLIT_RECTANGLES', 'EN', '2 rectangular plates (cheaper)'),
+    ('CORNER_WREATH_CONSTRUCTION.L_SHAPE_CNC', 'PL', '1 płyta L-shape z CNC (sztywniejsza)'),
+    ('CORNER_WREATH_CONSTRUCTION.L_SHAPE_CNC', 'EN',
+     '1 L-shape plate with CNC (stiffer)') ON CONFLICT (translation_key, lang) DO NOTHING;
 
 INSERT INTO translation (translation_key, lang, value)
 VALUES ('CORNER_HANDLE_TYPE.SCREWED', 'PL', 'Przykręcany (50 mm)'),

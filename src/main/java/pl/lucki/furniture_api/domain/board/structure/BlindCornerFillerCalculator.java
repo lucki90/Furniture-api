@@ -40,7 +40,9 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 @Component
 public class BlindCornerFillerCalculator implements StructurePartCalculator {
 
-    /** Cofnięcie szerokości blendy zewnętrznej względem wewnętrznej (książka str. 169: "o 2mm mniejsza"). */
+    /**
+     * Cofnięcie szerokości blendy zewnętrznej względem wewnętrznej (książka str. 169: "o 2mm mniejsza").
+     */
     private static final int OUTER_FILLER_REDUCTION_MM = 2;
 
     @Override

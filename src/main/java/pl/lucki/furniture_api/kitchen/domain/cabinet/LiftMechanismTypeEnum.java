@@ -4,9 +4,8 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet;
  * Typ podnośnika zastosowanego we froncie otwieranym do góry (klapa, {@code FrontTypeEnum.UPWARDS}).
  *
  * <p>Sam {@code FrontTypeEnum.UPWARDS} nie wystarcza, by policzyć komponenty (podnośnik + zawiasy) —
- * o doborze siły, liczbie jednostek i tym, czy front wymaga klasycznych zawiasów, decyduje konkretny
- * mechanizm. Każda wartość tego enuma odpowiada osobnej strategii doboru BOM
- * ({@code LiftMechanismStrategy}).</p>
+ * o doborze siły, liczbie jednostek i tym, czy front wymaga klasycznych zawiasów, decyduje konkretny mechanizm. Każda
+ * wartość tego enuma odpowiada osobnej strategii doboru BOM ({@code LiftMechanismStrategy}).</p>
  *
  * <ul>
  *   <li>{@link #GAS_GTV} – budżetowy siłownik gazowy (GTV, 50–180N). Wymaga klasycznych zawiasów,
@@ -42,9 +41,15 @@ public enum LiftMechanismTypeEnum {
     }
 
     /**
-     * Czy front z tym mechanizmem wymaga dodatkowo klasycznych zawiasów (puszek).
-     * Systemy Aventos montują się na froncie (HK top / HK-S) albo mają własne dedykowane zawiasy (HF top),
-     * więc klasycznych zawiasów nie używają.
+     * Domyślny mechanizm — używany dla legacy szafek bez jawnie wybranego podnośnika.
+     */
+    public static LiftMechanismTypeEnum defaultMechanism() {
+        return GAS_GTV;
+    }
+
+    /**
+     * Czy front z tym mechanizmem wymaga dodatkowo klasycznych zawiasów (puszek). Systemy Aventos montują się na
+     * froncie (HK top / HK-S) albo mają własne dedykowane zawiasy (HF top), więc klasycznych zawiasów nie używają.
      *
      * @return {@code true} tylko dla GAS_GTV, {@code false} dla wszystkich systemów Aventos
      */
@@ -63,8 +68,8 @@ public enum LiftMechanismTypeEnum {
     }
 
     /**
-     * Czy front z tym mechanizmem jest frontem składanym z DWÓCH skrzydeł (harmonijka), a więc w BOM zawsze
-     * powstają dwie osobne płyty {@code FRONT_NAME} (jedna nad drugą).
+     * Czy front z tym mechanizmem jest frontem składanym z DWÓCH skrzydeł (harmonijka), a więc w BOM zawsze powstają
+     * dwie osobne płyty {@code FRONT_NAME} (jedna nad drugą).
      *
      * <p>Dotyczy wyłącznie Aventos HF top. Gdy użytkownik nie poda wysokości górnego frontu
      * ({@code hfUpperFrontHeightMm == null}), oba skrzydła dzielimy symetrycznie (50/50); gdy poda — asymetrycznie.
@@ -74,10 +79,5 @@ public enum LiftMechanismTypeEnum {
      */
     public boolean isFoldingFront() {
         return foldingFront;
-    }
-
-    /** Domyślny mechanizm — używany dla legacy szafek bez jawnie wybranego podnośnika. */
-    public static LiftMechanismTypeEnum defaultMechanism() {
-        return GAS_GTV;
     }
 }

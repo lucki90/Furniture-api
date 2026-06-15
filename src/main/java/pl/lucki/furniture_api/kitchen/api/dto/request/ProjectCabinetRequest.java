@@ -18,9 +18,9 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeFreestandingTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
@@ -111,26 +111,25 @@ public class ProjectCabinetRequest {
     private Integer gapFromAnchorMm;
 
     /**
-     * Blokada szafek wiszących powyżej tego elementu.
-     * Gdy true, frontend automatycznie przesuwa szafki wiszące (UPPER) obok tego elementu,
-     * a backend odrzuca request jeśli szafka wisząca zachodzi na ten element w osi X.
-     * Dotyczy wyłącznie szafek FULL-zone: TALL_CABINET, BASE_FRIDGE.
+     * Blokada szafek wiszących powyżej tego elementu. Gdy true, frontend automatycznie przesuwa szafki wiszące (UPPER)
+     * obok tego elementu, a backend odrzuca request jeśli szafka wisząca zachodzi na ten element w osi X. Dotyczy
+     * wyłącznie szafek FULL-zone: TALL_CABINET, BASE_FRIDGE.
      */
     private Boolean blockUpperAbove;
 
     /**
-     * Pusta przestrzeń (mm) wstawiona PRZED tą szafką w trakcie auto-layoutu. Frontend liczy to do
-     * positionX szafki, więc backend traktuje to jako pole metadanych — nie jest osobno walidowane
-     * (samo przesunięcie positionX ograniczone jest walidacją granic ściany / overlap). Domyślnie 0.
+     * Pusta przestrzeń (mm) wstawiona PRZED tą szafką w trakcie auto-layoutu. Frontend liczy to do positionX szafki,
+     * więc backend traktuje to jako pole metadanych — nie jest osobno walidowane (samo przesunięcie positionX
+     * ograniczone jest walidacją granic ściany / overlap). Domyślnie 0.
      */
     @Min(value = 0, message = "cabinet.gapBeforeMm.min")
     @Max(value = 5000, message = "cabinet.gapBeforeMm.max")
     private Integer gapBeforeMm;
 
     /**
-     * Strona wyspy (FRONT / BACK) dla szafki na ścianie typu ISLAND. Pozostałe typy ścian muszą mieć
-     * null lub FRONT (walidowane w PlacementValidator.validateIslandLayout). Wartość null jest
-     * traktowana jako FRONT (kompatybilność wsteczna dla MAIN/LEFT/RIGHT/CORNER_*).
+     * Strona wyspy (FRONT / BACK) dla szafki na ścianie typu ISLAND. Pozostałe typy ścian muszą mieć null lub FRONT
+     * (walidowane w PlacementValidator.validateIslandLayout). Wartość null jest traktowana jako FRONT (kompatybilność
+     * wsteczna dla MAIN/LEFT/RIGHT/CORNER_*).
      */
     private CabinetSideEnum cabinetSide;
 
@@ -308,21 +307,22 @@ public class ProjectCabinetRequest {
      * True = front wiszacej to klapa lift-up (FrontTypeEnum.UPWARDS).
      *
      * <p>Wspierane dla dedykowanego UPPER_LIFT_UP, legacy UPPER_ONE_DOOR i UPPER_CASCADE.
+     *
      * @JsonProperty jest wymagany, bo Lombok getter to isLiftUp() i Jackson bez adnotacji mapuje to na "liftUp".</p>
      */
     @JsonProperty("isLiftUp")
     private boolean liftUp;
 
     /**
-     * Typ podnośnika klapy dla UPPER_LIFT_UP (tylko gdy {@code liftUp = true}). Domyślnie {@code GAS_GTV}
-     * dla zgodności wstecznej — null po stronie doboru komponentów traktowany jest jak GAS_GTV.
+     * Typ podnośnika klapy dla UPPER_LIFT_UP (tylko gdy {@code liftUp = true}). Domyślnie {@code GAS_GTV} dla zgodności
+     * wstecznej — null po stronie doboru komponentów traktowany jest jak GAS_GTV.
      */
     private LiftMechanismTypeEnum liftMechanismType;
 
     /**
      * Czy dozwolony jest dobór trzeciego mechanizmu podnośnika Aventos (HK-S / HF top) dla zbyt ciężkiego frontu.
-     * {@code false} = domyślnie (front poza zakresem LF → błąd 422). Przekazywane do {@code AventosLiftCalculator};
-     * nie zmienia liczby sztuk w BOM, wpływa wyłącznie na akceptację/dobór mechanizmu (effectiveLf = LF / 1.5).
+     * {@code false} = domyślnie (front poza zakresem LF → błąd 422). Przekazywane do {@code AventosLiftCalculator}; nie
+     * zmienia liczby sztuk w BOM, wpływa wyłącznie na akceptację/dobór mechanizmu (effectiveLf = LF / 1.5).
      */
     private boolean allowThirdLiftMechanism;
 

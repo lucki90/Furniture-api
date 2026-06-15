@@ -1,8 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
 /**
- * Strona wyspy przylegająca do ściany pomieszczenia (peninsula).
- * Dotyczy tylko ścian typu {@link WallTypeEnum#ISLAND}.
+ * Strona wyspy przylegająca do ściany pomieszczenia (peninsula). Dotyczy tylko ścian typu {@link WallTypeEnum#ISLAND}.
  *
  * <p>Gdy {@code adjacentToWall != NONE}, wyspa jest w formie peninsula przyklejonej do ściany
  * wskazanym bokiem. Na tym boku:</p>

@@ -18,8 +18,8 @@ public class UpperFillerResponse {
     private BigDecimal totalCost;
 
     /**
-     * False gdy przynajmniej jedna cena wymagana do kalkulacji nie istnieje w katalogu.
-     * TODO(frontend): pokazać użytkownikowi ostrzeżenie o niekompletnej wycenie.
+     * False gdy przynajmniej jedna cena wymagana do kalkulacji nie istnieje w katalogu. Front pokazuje wtedy
+     * ostrzeżenie o niekompletnej wycenie (toast w {@code KitchenPageComponent}).
      */
     private boolean pricingComplete;
 

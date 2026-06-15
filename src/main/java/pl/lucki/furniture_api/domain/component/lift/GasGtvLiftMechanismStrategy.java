@@ -11,8 +11,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
  * Strategia podnośnika gazowego GTV (mechanizm {@link LiftMechanismTypeEnum#GAS_GTV}).
  *
  * <p>Cienki adapter na istniejący {@link GasLiftCalculator} — cała logika doboru siły/ilości z bazowej matrycy
- * (tabela {@code gas_lift_matrix}) zostaje w kalkulatorze GTV. Świadomie NIE rozszerzamy kalkulatora do
- * uniwersalnego silnika; pozostaje on wyłącznie kalkulatorem GTV.</p>
+ * (tabela {@code gas_lift_matrix}) zostaje w kalkulatorze GTV. Świadomie NIE rozszerzamy kalkulatora do uniwersalnego
+ * silnika; pozostaje on wyłącznie kalkulatorem GTV.</p>
  */
 @Component
 @RequiredArgsConstructor

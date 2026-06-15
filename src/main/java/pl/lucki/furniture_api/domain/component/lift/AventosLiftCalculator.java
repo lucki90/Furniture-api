@@ -16,9 +16,9 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
  * Silnik doboru systemów Blum Aventos (HK top / HK-S / HF top) wg dokumentacji {@code _systems_doc/aventos_v1.md}.
  *
  * <p>Czysta klasa bez zależności (poza statycznym katalogiem {@link AventosCatalog}) — można ją tworzyć
- * bezpośrednio w testach. Realizuje algorytm §5: waga frontu → FG (z uchwytem) → {@code LF = KH × FG} →
- * walidacja wymiarów/wagi → wybór mocniejszego mechanizmu z nakładających się zakresów → ostrzeżenia graniczne →
- * (HF) dobór ramienia i liczby zawiasów. Świadomie NIE obsługuje SERVO-DRIVE.</p>
+ * bezpośrednio w testach. Realizuje algorytm §5: waga frontu → FG (z uchwytem) → {@code LF = KH × FG} → walidacja
+ * wymiarów/wagi → wybór mocniejszego mechanizmu z nakładających się zakresów → ostrzeżenia graniczne → (HF) dobór
+ * ramienia i liczby zawiasów. Świadomie NIE obsługuje SERVO-DRIVE.</p>
  *
  * <p>HF top wspiera fronty asymetryczne (§10.4): gdy {@code input.isAsymmetric()}, czynnikiem wysokości doboru jest
  * {@code TKH = 2 × wysokość górnego frontu + szczelina} (zamiast KH) — zarówno dla {@code LF = TKH × FG}, jak i dla
@@ -27,7 +27,9 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 @Component
 public class AventosLiftCalculator {
 
-    /** Gęstości referencyjne BLUM (kg/m³): MDF 19 mm = 760, płyta wiórowa / domyślnie = 680 (§1.1). */
+    /**
+     * Gęstości referencyjne BLUM (kg/m³): MDF 19 mm = 760, płyta wiórowa / domyślnie = 680 (§1.1).
+     */
     private static final double DENSITY_MDF = 760.0;
     private static final double DENSITY_DEFAULT = 680.0;
 
@@ -35,7 +37,9 @@ public class AventosLiftCalculator {
     private static final double BORDER_MARGIN_RATIO = 0.05;
     private static final double THIRD_MECHANISM_DIVISOR = 1.5;
 
-    /** Progi liczby zawiasów HF top (§10.9). */
+    /**
+     * Progi liczby zawiasów HF top (§10.9).
+     */
     private static final int HF_KB_THREE_HINGES_MM = 1200;
     private static final int HF_KB_FOUR_HINGES_MM = 1800;
     private static final double HF_FG_THREE_HINGES_KG = 12.0;
@@ -141,7 +145,8 @@ public class AventosLiftCalculator {
                     + " mm dla " + spec.type().name());
         }
         if (kb > spec.maxKbMm()) {
-            errors.add("Szerokość korpusu " + kb + " mm przekracza " + spec.maxKbMm() + " mm dla " + spec.type().name());
+            errors.add(
+                    "Szerokość korpusu " + kb + " mm przekracza " + spec.maxKbMm() + " mm dla " + spec.type().name());
         }
         if (lt < spec.minInternalDepthMm()) {
             errors.add("Głębokość wewnętrzna " + lt + " mm poniżej " + spec.minInternalDepthMm()
@@ -152,8 +157,8 @@ public class AventosLiftCalculator {
     /**
      * Wylicza TKH dla asymetrycznego frontu HF top ({@code TKH = 2 × górny front + szczelina}, §10.4).
      *
-     * @return TKH w mm albo {@code null}, gdy front jest symetryczny lub konfiguracja asymetrii jest błędna
-     *         (błąd trafia do listy {@code errors})
+     * @return TKH w mm albo {@code null}, gdy front jest symetryczny lub konfiguracja asymetrii jest błędna (błąd
+     * trafia do listy {@code errors})
      */
     private Integer resolveAsymmetricTkh(SystemSpec spec, LiftCalculationInput input, List<String> errors) {
         if (!input.isAsymmetric()) {
@@ -298,5 +303,6 @@ public class AventosLiftCalculator {
             Mechanism chosen,
             List<String> errors,
             List<String> warnings) {
+
     }
 }

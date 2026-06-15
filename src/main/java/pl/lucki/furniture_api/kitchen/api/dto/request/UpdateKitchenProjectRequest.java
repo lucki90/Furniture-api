@@ -63,8 +63,8 @@ public class UpdateKitchenProjectRequest {
     // ============ Room dimensions (for island clearance validation) ============
 
     /**
-     * Opcjonalna szerokość pomieszczenia (mm). Używane do walidacji clearance wyspy (soft warning
-     * gdy odstęp do ściany &lt; 1067mm, NKBA 42").
+     * Opcjonalna szerokość pomieszczenia (mm). Używane do walidacji clearance wyspy (soft warning gdy odstęp do ściany
+     * &lt; 1067mm, NKBA 42").
      */
     @Min(value = 1000, message = "ex.room.width.min")
     @Max(value = 20000, message = "ex.room.width.max")

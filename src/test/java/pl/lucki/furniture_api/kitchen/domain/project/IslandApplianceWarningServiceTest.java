@@ -14,6 +14,18 @@ class IslandApplianceWarningServiceTest {
 
     private final IslandApplianceWarningService service = new IslandApplianceWarningService();
 
+    private static ProjectCabinetRequest cabinet(String id, KitchenCabinetTypeEnum type) {
+        return ProjectCabinetRequest.builder()
+                .cabinetId(id)
+                .kitchenCabinetType(type)
+                .positionX(0)
+                .positionY(0)
+                .width(600)
+                .height(720)
+                .depth(560)
+                .build();
+    }
+
     @Test
     @DisplayName("Collects sink, cooktop and dishwasher warnings on island")
     void collectsApplianceWarningsForIsland() {
@@ -59,17 +71,5 @@ class IslandApplianceWarningServiceTest {
                 .build();
 
         assertThat(service.collectWarnings(mainWall)).isEmpty();
-    }
-
-    private static ProjectCabinetRequest cabinet(String id, KitchenCabinetTypeEnum type) {
-        return ProjectCabinetRequest.builder()
-                .cabinetId(id)
-                .kitchenCabinetType(type)
-                .positionX(0)
-                .positionY(0)
-                .width(600)
-                .height(720)
-                .depth(560)
-                .build();
     }
 }

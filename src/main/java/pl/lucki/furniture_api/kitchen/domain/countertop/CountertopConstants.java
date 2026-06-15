@@ -51,6 +51,7 @@ public final class CountertopConstants {
      */
     public static final String SPLIT_NOTICE_MAX_LENGTH = "countertop.notice.split_max_length";
     public static final String SPLIT_NOTICE_TALL_CABINET = "countertop.notice.split_tall_cabinet";
+
     private CountertopConstants() {
         // Utility class
     }

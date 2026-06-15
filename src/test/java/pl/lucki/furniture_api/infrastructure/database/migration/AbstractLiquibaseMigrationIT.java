@@ -40,7 +40,8 @@ abstract class AbstractLiquibaseMigrationIT {
                     .withUsername("test")
                     .withPassword("test");
             container.start();
-            return new MigrationDatabaseTarget(container, container.getJdbcUrl(), container.getUsername(), container.getPassword());
+            return new MigrationDatabaseTarget(container, container.getJdbcUrl(), container.getUsername(),
+                    container.getPassword());
         } catch (RuntimeException ex) {
             throw new TestAbortedException("Docker/Testcontainers unavailable for db-migration profile", ex);
         }
@@ -121,8 +122,8 @@ abstract class AbstractLiquibaseMigrationIT {
             throws SQLException {
         String databaseName = extractDatabaseName(targetUrl);
         try (Connection adminConnection = DriverManager.getConnection(adminUrl, username, password);
-             PreparedStatement query = adminConnection.prepareStatement(
-                     "SELECT 1 FROM pg_database WHERE datname = ?")) {
+                PreparedStatement query = adminConnection.prepareStatement(
+                        "SELECT 1 FROM pg_database WHERE datname = ?")) {
             query.setString(1, databaseName);
             try (ResultSet resultSet = query.executeQuery()) {
                 if (resultSet.next()) {
@@ -138,7 +139,7 @@ abstract class AbstractLiquibaseMigrationIT {
 
     private static void resetPublicSchema(String targetUrl, String username, String password) throws SQLException {
         try (Connection connection = DriverManager.getConnection(targetUrl, username, password);
-             Statement statement = connection.createStatement()) {
+                Statement statement = connection.createStatement()) {
             statement.execute("DROP SCHEMA IF EXISTS public CASCADE");
             statement.execute("CREATE SCHEMA public");
             statement.execute("GRANT ALL ON SCHEMA public TO CURRENT_USER");

@@ -122,8 +122,8 @@ VALUES ('COMPONENT_CATEGORY.CARGO_MECHANISM', 'PL', 'Mechanizm cargo'),
        ('CARGO_MECHANISM.GTV_600_2', 'PL', 'GTV cargo 600 mm / 2 polki'),
        ('CARGO_MECHANISM.GTV_600_2', 'EN', 'GTV cargo 600 mm / 2 shelves'),
        ('CARGO_MECHANISM.GTV_600_3', 'PL', 'GTV cargo 600 mm / 3 polki'),
-       ('CARGO_MECHANISM.GTV_600_3', 'EN', 'GTV cargo 600 mm / 3 shelves')
-ON CONFLICT (translation_key, lang) DO NOTHING;
+       ('CARGO_MECHANISM.GTV_600_3', 'EN',
+        'GTV cargo 600 mm / 3 shelves') ON CONFLICT (translation_key, lang) DO NOTHING;
 
 -- SEQUENCE RESET
 SELECT setval('price_entry_id_seq', (SELECT MAX(id) FROM price_entry));

@@ -72,8 +72,8 @@ public interface CabinetTypeCalcFormulaInterface {
      * <p>Returns plate dimensions (already reduced by veneer thickness on both top and bottom edges, similar to
      * {@link #drawerXEqualsFrontHeight}). Throws when drawer quantity is less than 2.</p>
      *
-     * @param request            the cabinet request (must contain drawer quantity)
-     * @param veneerQuantity     veneer edges per front (0 for varnished, 2 for veneered)
+     * @param request             the cabinet request (must contain drawer quantity)
+     * @param veneerQuantity      veneer edges per front (0 for varnished, 2 for veneered)
      * @param lowExternalHeightMm external (visible) height of the narrow top front (typically 141mm)
      * @return list of plate heights, one entry per drawer, [low, high, high, ...]
      */
@@ -219,22 +219,30 @@ public interface CabinetTypeCalcFormulaInterface {
     // Cztery metody opisujące geometrię L-shape z wycięciem CNC dla wieńca/półki w szafce narożnej Type A.
     // Default 0 — szafki nie L-shape (lub L-shape ale z opcją SPLIT_RECTANGLES) nie używają tych metod.
 
-    /** Długość ramienia A wieńca/półki L-shape (= A z książki str. 172). Default 0 = brak L-shape. */
+    /**
+     * Długość ramienia A wieńca/półki L-shape (= A z książki str. 172). Default 0 = brak L-shape.
+     */
     default int lShapeWreathLengthA(CabinetRequest request) {
         return 0;
     }
 
-    /** Długość ramienia B wieńca/półki L-shape (= B z książki str. 172). Default 0 = brak L-shape. */
+    /**
+     * Długość ramienia B wieńca/półki L-shape (= B z książki str. 172). Default 0 = brak L-shape.
+     */
     default int lShapeWreathLengthB(CabinetRequest request) {
         return 0;
     }
 
-    /** Długość wycięcia CNC po stronie ramienia A (= A2 z książki). Default 0 = brak L-shape. */
+    /**
+     * Długość wycięcia CNC po stronie ramienia A (= A2 z książki). Default 0 = brak L-shape.
+     */
     default int lShapeCutoutLengthA(CabinetRequest request) {
         return 0;
     }
 
-    /** Długość wycięcia CNC po stronie ramienia B (= B2 z książki). Default 0 = brak L-shape. */
+    /**
+     * Długość wycięcia CNC po stronie ramienia B (= B2 z książki). Default 0 = brak L-shape.
+     */
     default int lShapeCutoutLengthB(CabinetRequest request) {
         return 0;
     }

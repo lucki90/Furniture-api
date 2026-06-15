@@ -159,9 +159,8 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
                 validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN, errors);
                 validateOvenSegmentHeight(segment, segmentNumber, errors);
             }
-            case MICROWAVE ->
-                    validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
-                            errors);
+            case MICROWAVE -> validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
+                    errors);
             case FRIDGE_BUILT_IN -> validateFridgeBuiltInSegment(segment, segmentNumber, errors);
         }
     }
@@ -242,10 +241,10 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     }
 
     /**
-     * Walidacja segmentu OVEN gdy użytkownik wskazał typ piekarnika ({@code ovenHeightType}):
-     * minimalna wysokość segmentu = wnęka piekarnika ({@link OvenCabinetCalcFormula#OVEN_SLOT_STANDARD_MM}/
-     * {@link OvenCabinetCalcFormula#OVEN_SLOT_COMPACT_MM}). Gdy {@code ovenHeightType} jest null, walidacja
-     * pomijana — użytkownik sam definiuje wysokość wnęki przez {@code segment.height}.
+     * Walidacja segmentu OVEN gdy użytkownik wskazał typ piekarnika ({@code ovenHeightType}): minimalna wysokość
+     * segmentu = wnęka piekarnika ({@link OvenCabinetCalcFormula#OVEN_SLOT_STANDARD_MM}/
+     * {@link OvenCabinetCalcFormula#OVEN_SLOT_COMPACT_MM}). Gdy {@code ovenHeightType} jest null, walidacja pomijana —
+     * użytkownik sam definiuje wysokość wnęki przez {@code segment.height}.
      */
     private void validateOvenSegmentHeight(SegmentRequest segment, int segmentNumber, List<String> errors) {
         OvenHeightTypeEnum ovenHeightType = segment.getOvenHeightType();

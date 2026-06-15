@@ -46,6 +46,7 @@ public final class PlinthConstants {
      */
     public static final String SPLIT_NOTICE_MAX_LENGTH = "plinth.notice.split_max_length";
     public static final String SPLIT_NOTICE_TALL_CABINET = "plinth.notice.split_tall_cabinet";
+
     private PlinthConstants() {
         // Utility class
     }

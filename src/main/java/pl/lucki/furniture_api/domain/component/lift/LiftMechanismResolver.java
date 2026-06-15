@@ -10,8 +10,9 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
  * Rejestr strategii podnośników klapy ({@link LiftMechanismStrategy}) indeksowany po {@link LiftMechanismTypeEnum}.
  *
  * <p>Spring wstrzykuje wszystkie zarejestrowane strategie; resolver mapuje typ mechanizmu na konkretną strategię.
- * Brak typu (legacy {@code null}) jest traktowany jako mechanizm domyślny ({@link LiftMechanismTypeEnum#defaultMechanism()}
- * = GAS_GTV) — zachowuje wsteczną kompatybilność dla zapisanych frontów {@code UPWARDS} bez jawnego mechanizmu.</p>
+ * Brak typu (legacy {@code null}) jest traktowany jako mechanizm domyślny
+ * ({@link LiftMechanismTypeEnum#defaultMechanism()} = GAS_GTV) — zachowuje wsteczną kompatybilność dla zapisanych
+ * frontów {@code UPWARDS} bez jawnego mechanizmu.</p>
  */
 @Component
 public class LiftMechanismResolver {

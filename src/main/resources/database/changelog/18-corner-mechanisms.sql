@@ -12,7 +12,8 @@ VALUES (62, 'GENERAL.UNIT_PIECE', 'PLN', 18.00),   -- BLUM_BIFOLD_170 hinge (zaw
        (65, 'GENERAL.UNIT_PIECE', 'PLN', 320.00),  -- CAROUSEL_360 mechanism (karuzela 360°)
        (66, 'GENERAL.UNIT_PIECE', 'PLN', 380.00),  -- LE_MANS_I mechanism
        (100, 'GENERAL.UNIT_PIECE', 'PLN', 330.00), -- MAGIC_CORNER_STANDARD mechanism
-       (101, 'GENERAL.UNIT_PIECE', 'PLN', 410.00); -- LE_MANS_II mechanism (wyższy system)
+       (101, 'GENERAL.UNIT_PIECE', 'PLN', 410.00);
+-- LE_MANS_II mechanism (wyższy system)
 
 -- ==================== COMPONENT — CORNER_MECHANISM ====================
 INSERT INTO component (id, code, category, translation_key)

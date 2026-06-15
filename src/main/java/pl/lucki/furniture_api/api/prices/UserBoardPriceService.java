@@ -16,8 +16,8 @@ import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.BoardPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
-import pl.lucki.furniture_api.infrastructure.exception.ForbiddenException;
 import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
+import pl.lucki.furniture_api.infrastructure.exception.ForbiddenException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.BoardVariantEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.material.MaterialEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.pricing.catalog.PriceEntryEntity;
@@ -137,10 +137,9 @@ public class UserBoardPriceService {
     /**
      * Updates price and optional color metadata of a board variant.
      * <p>
-     * For OWN variants — updates the variant directly (ownership validated).
-     * For GLOBAL (system) variants — applies a clone-on-write override: creates or updates
-     * an OWN variant for the current user with the same board signature, then reactivates it
-     * so the user sees their personal price instead of the system one.
+     * For OWN variants — updates the variant directly (ownership validated). For GLOBAL (system) variants — applies a
+     * clone-on-write override: creates or updates an OWN variant for the current user with the same board signature,
+     * then reactivates it so the user sees their personal price instead of the system one.
      * </p>
      */
     @Transactional
@@ -174,9 +173,8 @@ public class UserBoardPriceService {
     /**
      * Deactivates (soft-deletes) a board variant in the context of the current user.
      * <p>
-     * For OWN variants — sets active=false directly.
-     * For GLOBAL (system) variants — creates a shadow OWN record with active=false so the
-     * system board is hidden from this user's list without affecting other users.
+     * For OWN variants — sets active=false directly. For GLOBAL (system) variants — creates a shadow OWN record with
+     * active=false so the system board is hidden from this user's list without affecting other users.
      * </p>
      */
     @Transactional
@@ -198,11 +196,10 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Deactivates (soft-deletes) multiple board variants in one transaction, in the context
-     * of the current user.
+     * Deactivates (soft-deletes) multiple board variants in one transaction, in the context of the current user.
      * <p>
-     * OWN variants are set to active=false. GLOBAL variants get shadow records created so
-     * they are hidden from this user's list. Unknown IDs are silently skipped.
+     * OWN variants are set to active=false. GLOBAL variants get shadow records created so they are hidden from this
+     * user's list. Unknown IDs are silently skipped.
      * </p>
      *
      * @return number of variants actually deactivated (OWN soft-deleted + GLOBAL shadowed)
@@ -343,9 +340,9 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Clone-on-write: creates or updates the current user's personal override of a GLOBAL board variant.
-     * If an OWN record already exists (even inactive), its price entry is updated and it is reactivated.
-     * Otherwise a new OWN board variant is created, copying the board signature from the global source.
+     * Clone-on-write: creates or updates the current user's personal override of a GLOBAL board variant. If an OWN
+     * record already exists (even inactive), its price entry is updated and it is reactivated. Otherwise a new OWN
+     * board variant is created, copying the board signature from the global source.
      */
     private BoardPriceResponse createOrUpdateUserOverride(BoardVariantEntity globalVariant,
             UpdateBoardPriceRequest request) {
@@ -368,7 +365,8 @@ public class UserBoardPriceService {
             }
             own.setActive(true); // reactivate in case it was previously a shadow
             BoardVariantEntity saved = boardVariantRepository.save(own);
-            log.info("Updated user override for global board|globalId={}|ownId={}", globalVariant.getId(), saved.getId());
+            log.info("Updated user override for global board|globalId={}|ownId={}", globalVariant.getId(),
+                    saved.getId());
             return toResponse(saved, Map.of(updatedPrice.getId(), PriceEntryDto.fromEntity(updatedPrice)));
         }
 
@@ -394,9 +392,9 @@ public class UserBoardPriceService {
     }
 
     /**
-     * Creates a shadow record (OWN variant with active=false) to hide a GLOBAL board from the current user.
-     * If an OWN record already exists, it is deactivated in-place (preserving its own price entry).
-     * A new shadow always gets its own price entry to avoid mutating the global price entry.
+     * Creates a shadow record (OWN variant with active=false) to hide a GLOBAL board from the current user. If an OWN
+     * record already exists, it is deactivated in-place (preserving its own price entry). A new shadow always gets its
+     * own price entry to avoid mutating the global price entry.
      */
     private void createGlobalShadow(BoardVariantEntity globalVariant) {
         Long currentUserId = currentUserProvider.getCurrentUserId();

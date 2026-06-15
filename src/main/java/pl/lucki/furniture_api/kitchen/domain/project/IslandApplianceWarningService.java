@@ -12,7 +12,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 public class IslandApplianceWarningService {
 
     public List<String> collectWarnings(ProjectWallRequest wallRequest) {
-        if (wallRequest == null || wallRequest.getWallType() != WallTypeEnum.ISLAND || wallRequest.getCabinets() == null) {
+        if (wallRequest == null || wallRequest.getWallType() != WallTypeEnum.ISLAND
+                || wallRequest.getCabinets() == null) {
             return List.of();
         }
 

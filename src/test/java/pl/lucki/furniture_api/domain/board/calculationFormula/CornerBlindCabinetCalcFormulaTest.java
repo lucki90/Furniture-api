@@ -15,12 +15,12 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
  * Testy {@link CornerBlindCabinetCalcFormula} — formuła ślepego narożnika (Type B).
  *
  * <p>Pokrywają lukę regresyjną po Fazie 1 systemów narożnych: podział frontu ślepego na FS1
- * (widoczna część, materiał frontu) + FS2 (ukryta część, materiał korpusu) — książka Wasiak v.2.3 str. 169.
- * Wcześniej formuła nie miała żadnego dedykowanego testu jednostkowego.</p>
+ * (widoczna część, materiał frontu) + FS2 (ukryta część, materiał korpusu) — książka Wasiak v.2.3 str. 169. Wcześniej
+ * formuła nie miała żadnego dedykowanego testu jednostkowego.</p>
  *
  * <p>Wartości oczekiwane wyliczone z {@code UserDimensionSettings.defaults()}:
- * veneer=1, spaceBetweenSideAndFront=2, verticallySpaceBetweenTwoFronts=4,
- * spaceBetweenWreathAndFront=3, frontShift=2, hdfThickness=3, frontBoardThickness=18.</p>
+ * veneer=1, spaceBetweenSideAndFront=2, verticallySpaceBetweenTwoFronts=4, spaceBetweenWreathAndFront=3, frontShift=2,
+ * hdfThickness=3, frontBoardThickness=18.</p>
  */
 @DisplayName("CornerBlindCabinetCalcFormula — Type B (ślepy narożnik), split FS1/FS2")
 class CornerBlindCabinetCalcFormulaTest {
@@ -78,6 +78,49 @@ class CornerBlindCabinetCalcFormulaTest {
 
     // ==================== ACTIVE FRONT (front uchylny) ====================
 
+    @Test
+    @DisplayName("blindPanelWidth (total): (1000-500) - 2×2 - 4 - 0 = 492 (varnished)")
+    void blindPanelWidth_shouldFillRemainingSpace() {
+        CabinetRequest req = buildRequest(1000, 500, null, true, true);
+        assertThat(formula.blindPanelWidth(req, 0)).isEqualTo(492);
+    }
+
+    // ==================== BLIND PANEL TOTAL ====================
+
+    @Test
+    @DisplayName("blindPanelWidth okleinowany mniejszy o veneerAdjustment(2): 490")
+    void blindPanelWidth_veneered() {
+        CabinetRequest req = buildRequest(1000, 500, null, false, true);
+        assertThat(formula.blindPanelWidth(req, 2)).isEqualTo(490);
+    }
+
+    @Test
+    @DisplayName("frontHeight varnished: 720 - 2×3 - 0 = 714; okleinowany: 712")
+    void frontHeight_shouldSubtractWreathGapsAndVeneer() {
+        CabinetRequest req = buildRequest(1000, 500, null, true, true);
+        assertThat(formula.frontHeight(req, 0)).isEqualTo(714);
+        assertThat(formula.frontHeight(req, 2)).isEqualTo(712);
+    }
+
+    // ==================== FS1 / FS2 SPLIT ====================
+
+    @Test
+    @DisplayName("sideDepth z plecami: 510 - 18 - 2 - 1 - 3(HDF) = 486; bez pleców: 489")
+    void sideDepth_shouldSubtractFrontHdfAndVeneer() {
+        assertThat(formula.sideDepth(buildRequest(1000, 500, null, true, true))).isEqualTo(486);
+        assertThat(formula.sideDepth(buildRequest(1000, 500, null, true, false))).isEqualTo(489);
+    }
+
+    // ==================== FRONT HEIGHT ====================
+
+    @Test
+    @DisplayName("wreathDepth z plecami (standard): 510 - 18 - 2 - 1 - 3 = 486")
+    void wreathDepth_shouldMatchSideDepthForStandardBack() {
+        assertThat(formula.wreathDepth(buildRequest(1000, 500, null, true, true))).isEqualTo(486);
+    }
+
+    // ==================== DEPTH (sides / wreath) ====================
+
     @Nested
     @DisplayName("singleFrontWidth — front uchylny")
     class SingleFrontWidthTests {
@@ -103,24 +146,6 @@ class CornerBlindCabinetCalcFormulaTest {
             assertThat(formula.singleFrontWidth(req, 0)).isEqualTo(996);
         }
     }
-
-    // ==================== BLIND PANEL TOTAL ====================
-
-    @Test
-    @DisplayName("blindPanelWidth (total): (1000-500) - 2×2 - 4 - 0 = 492 (varnished)")
-    void blindPanelWidth_shouldFillRemainingSpace() {
-        CabinetRequest req = buildRequest(1000, 500, null, true, true);
-        assertThat(formula.blindPanelWidth(req, 0)).isEqualTo(492);
-    }
-
-    @Test
-    @DisplayName("blindPanelWidth okleinowany mniejszy o veneerAdjustment(2): 490")
-    void blindPanelWidth_veneered() {
-        CabinetRequest req = buildRequest(1000, 500, null, false, true);
-        assertThat(formula.blindPanelWidth(req, 2)).isEqualTo(490);
-    }
-
-    // ==================== FS1 / FS2 SPLIT ====================
 
     @Nested
     @DisplayName("Split FS1 (widoczna) / FS2 (ukryta)")
@@ -163,30 +188,5 @@ class CornerBlindCabinetCalcFormulaTest {
             CabinetRequest req = buildRequest(1000, 500, 0, true, true);
             assertThat(formula.blindPanelHiddenWidth(req, 0)).isZero();
         }
-    }
-
-    // ==================== FRONT HEIGHT ====================
-
-    @Test
-    @DisplayName("frontHeight varnished: 720 - 2×3 - 0 = 714; okleinowany: 712")
-    void frontHeight_shouldSubtractWreathGapsAndVeneer() {
-        CabinetRequest req = buildRequest(1000, 500, null, true, true);
-        assertThat(formula.frontHeight(req, 0)).isEqualTo(714);
-        assertThat(formula.frontHeight(req, 2)).isEqualTo(712);
-    }
-
-    // ==================== DEPTH (sides / wreath) ====================
-
-    @Test
-    @DisplayName("sideDepth z plecami: 510 - 18 - 2 - 1 - 3(HDF) = 486; bez pleców: 489")
-    void sideDepth_shouldSubtractFrontHdfAndVeneer() {
-        assertThat(formula.sideDepth(buildRequest(1000, 500, null, true, true))).isEqualTo(486);
-        assertThat(formula.sideDepth(buildRequest(1000, 500, null, true, false))).isEqualTo(489);
-    }
-
-    @Test
-    @DisplayName("wreathDepth z plecami (standard): 510 - 18 - 2 - 1 - 3 = 486")
-    void wreathDepth_shouldMatchSideDepthForStandardBack() {
-        assertThat(formula.wreathDepth(buildRequest(1000, 500, null, true, true))).isEqualTo(486);
     }
 }

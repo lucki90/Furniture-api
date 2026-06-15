@@ -66,8 +66,8 @@ public class CornerCabinetRequest {
     // ============ Type A (L-shaped) specific fields ============
 
     /**
-     * Door opening type for L-shaped corner cabinets (Type A): TWO_DOORS (default), BIFOLD (harmonijka)
-     * or BLIND (one arm without front). Not applicable for Type B (blind corner) cabinets. Default: TWO_DOORS.
+     * Door opening type for L-shaped corner cabinets (Type A): TWO_DOORS (default), BIFOLD (harmonijka) or BLIND (one
+     * arm without front). Not applicable for Type B (blind corner) cabinets. Default: TWO_DOORS.
      */
     private CornerOpeningTypeEnum cornerOpeningType;
 
@@ -79,8 +79,8 @@ public class CornerCabinetRequest {
      *
      * <p>Pole nullable — bean validation @Min/@Max pomija null. Dla Type A (L-shape) wartość zostaje null,
      * dla Type B wartość MUSI mieścić się w zakresie 350-600 (sprawdza {@code CornerCabinetKitchenCabinetValidator}).
-     * Iter.6 (2026-05-29): rozluźnienie @Min(400)→@Min(350) — Magic Corner Standard dopuszcza linię LINE_400
-     * (Y-min 396mm); precyzyjne minimum per-system/per-line egzekwuje domenowy validator.</p>
+     * Iter.6 (2026-05-29): rozluźnienie @Min(400)→@Min(350) — Magic Corner Standard dopuszcza linię LINE_400 (Y-min
+     * 396mm); precyzyjne minimum per-system/per-line egzekwuje domenowy validator.</p>
      */
     @Min(value = 350, message = "ex.corner.frontUchylnyWidth.min")
     @Max(value = 600, message = "ex.corner.frontUchylnyWidth.max")
@@ -94,22 +94,22 @@ public class CornerCabinetRequest {
     private boolean magicCornerFrontOnHinges;
 
     /**
-     * Handedness (left/right) of the active front and mechanism. Relevant for one-sided Type B systems
-     * (Le Mans, Magic Corner). Nullable — null means "not specified". Used by BOM auto-remarks (doc §13).
+     * Handedness (left/right) of the active front and mechanism. Relevant for one-sided Type B systems (Le Mans, Magic
+     * Corner). Nullable — null means "not specified". Used by BOM auto-remarks (doc §13).
      */
     private CornerHandednessEnum handedness;
 
     /**
-     * Required door opening angle in degrees. Per-system constraint (doc §12): Le Mans ≥ 85°, Magic Corner Comfort
-     * ≤ 90°, Magic Corner Standard ≤ 75°. Nullable — null skips the angle validation. Valid hard bounds: 0–180°.
+     * Required door opening angle in degrees. Per-system constraint (doc §12): Le Mans ≥ 85°, Magic Corner Comfort ≤
+     * 90°, Magic Corner Standard ≤ 75°. Nullable — null skips the angle validation. Valid hard bounds: 0–180°.
      */
     @Min(value = 0, message = "ex.corner.openingAngle.min")
     @Max(value = 180, message = "ex.corner.openingAngle.max")
     private Integer openingAngleDeg;
 
     /**
-     * Active-front thickness in millimetres. Per-system constraint (doc §12): Le Mans requires 16–19mm.
-     * Nullable — null skips the thickness validation. Valid hard bounds: 10–25mm.
+     * Active-front thickness in millimetres. Per-system constraint (doc §12): Le Mans requires 16–19mm. Nullable — null
+     * skips the thickness validation. Valid hard bounds: 10–25mm.
      */
     @Min(value = 10, message = "ex.corner.frontThickness.min")
     @Max(value = 25, message = "ex.corner.frontThickness.max")
@@ -122,11 +122,10 @@ public class CornerCabinetRequest {
     private CornerSystemLineEnum systemLine;
 
     /**
-     * Typ uchwytu w szafce ślepej (Type B). Steruje szerokością blendy narożnikowej X:
-     * SCREWED=50mm, MILLED=15mm, PUSH_TO_OPEN=0mm. Używany przez {@code BlindCornerFillerCalculator}
-     * i przez UI helper do auto-doboru szerokości szafki (wzór str. 169: S = 580 - 50 + X + Y + 4).
-     * Default: SCREWED (przykręcany — najczęstszy w praktyce).
-     * Pole nullable — null traktujemy jako SCREWED (kompatybilność wsteczna dla istniejących projektów).
+     * Typ uchwytu w szafce ślepej (Type B). Steruje szerokością blendy narożnikowej X: SCREWED=50mm, MILLED=15mm,
+     * PUSH_TO_OPEN=0mm. Używany przez {@code BlindCornerFillerCalculator} i przez UI helper do auto-doboru szerokości
+     * szafki (wzór str. 169: S = 580 - 50 + X + Y + 4). Default: SCREWED (przykręcany — najczęstszy w praktyce). Pole
+     * nullable — null traktujemy jako SCREWED (kompatybilność wsteczna dla istniejących projektów).
      */
     private CornerHandleTypeEnum cornerHandleType;
 
@@ -146,8 +145,8 @@ public class CornerCabinetRequest {
      * Min = X (musi pokrywać minimum blendę), max 600mm (typowo nie ma sensu więcej niż połowa frontu).</p>
      */
     /**
-     * Bean Validation allows 0-600mm, while the real minimum (0/15/50 depending on handle type)
-     * is enforced by the domain validator. Bean validation still skips null (split disabled).
+     * Bean Validation allows 0-600mm, while the real minimum (0/15/50 depending on handle type) is enforced by the
+     * domain validator. Bean validation still skips null (split disabled).
      */
     @Min(value = 0, message = "ex.corner.blindPanelVisibleWidth.min")
     @Max(value = 600, message = "ex.corner.blindPanelVisibleWidth.max")

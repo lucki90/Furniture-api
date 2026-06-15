@@ -16,7 +16,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
  *
  * @param systemType               typ systemu Aventos, dla którego liczony był dobór
  * @param compatible               czy udało się dobrać mechanizm (brak błędów i mechanizm niepusty)
- * @param recommendedMechanismSku  numer katalogowy rekomendowanego mechanizmu (Tip-On gdy wymagany), {@code null} gdy brak
+ * @param recommendedMechanismSku  numer katalogowy rekomendowanego mechanizmu (Tip-On gdy wymagany), {@code null} gdy
+ *                                 brak
  * @param alternativeMechanismSkus pozostałe mechanizmy, których zakres również obejmuje LF
  * @param calculatedFrontWeightKg  surowa waga frontu (ze wzoru lub nadpisana)
  * @param effectiveFrontWeightKg   efektywna waga frontu FG (z doliczoną wagą uchwytu wg trybu systemu)

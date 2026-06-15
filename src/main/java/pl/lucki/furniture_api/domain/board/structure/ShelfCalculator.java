@@ -120,7 +120,9 @@ public class ShelfCalculator implements StructurePartCalculator {
         return corner.getWreathConstructionType();
     }
 
-    /** SPLIT_RECTANGLES — 2 prostokątne płyty per półka (Part A + Part B). */
+    /**
+     * SPLIT_RECTANGLES — 2 prostokątne płyty per półka (Part A + Part B).
+     */
     private void addSplitShelfBoards(BoardCalculationContext context, int shelfQuantity,
             CabinetTypeCalcFormulaInterface calculator) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
@@ -150,7 +152,9 @@ public class ShelfCalculator implements StructurePartCalculator {
         }
     }
 
-    /** Iter.4 [A2 opcja C]: L_SHAPE_CNC — 1 płyta L-shape per półka z wycięciem CNC. Książka str. 173. */
+    /**
+     * Iter.4 [A2 opcja C]: L_SHAPE_CNC — 1 płyta L-shape per półka z wycięciem CNC. Książka str. 173.
+     */
     private void addLShapeCncShelfBoards(BoardCalculationContext context, int shelfQuantity,
             CabinetTypeCalcFormulaInterface calculator) {
         CabinetRequest cabinetRequest = context.cabinetRequest();

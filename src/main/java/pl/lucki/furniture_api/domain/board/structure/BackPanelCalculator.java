@@ -68,8 +68,8 @@ public class BackPanelCalculator implements StructurePartCalculator {
     }
 
     /**
-     * Dodaje panel tylny ramienia B z płyty laminowanej 18mm (Type A L-shape).
-     * Wymiar: cabinetHeight × backWidthHDFWallB (książka str. 173 wzór "PLECY W × B").
+     * Dodaje panel tylny ramienia B z płyty laminowanej 18mm (Type A L-shape). Wymiar: cabinetHeight ×
+     * backWidthHDFWallB (książka str. 173 wzór "PLECY W × B").
      */
     private void addCornerWallBLaminatedPanel(BoardCalculationContext context,
             CabinetTypeCalcFormulaInterface calculator) {

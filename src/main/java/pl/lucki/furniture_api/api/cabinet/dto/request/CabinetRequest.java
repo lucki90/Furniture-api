@@ -18,16 +18,16 @@ import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeFreestandingTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
@@ -75,30 +75,31 @@ public class CabinetRequest {
      * True = front wiszacej to klapa lift-up (UPWARDS), false = standardowe drzwi obrotowe.
      *
      * <p>Wspierane dla legacy UPPER_ONE_DOOR, dedykowanego UPPER_LIFT_UP i UPPER_CASCADE.
+     *
      * @JsonProperty jest wymagany, bo Lombok getter to isLiftUp() i Jackson bez adnotacji mapuje to na "liftUp".</p>
      */
     @JsonProperty("isLiftUp")
     private boolean liftUp;
 
     /**
-     * Typ podnośnika klapy (tylko gdy {@code liftUp = true} / front UPWARDS). Domyślnie {@code GAS_GTV}
-     * dla zgodności wstecznej — null traktowany jest jak GAS_GTV po stronie doboru komponentów.
+     * Typ podnośnika klapy (tylko gdy {@code liftUp = true} / front UPWARDS). Domyślnie {@code GAS_GTV} dla zgodności
+     * wstecznej — null traktowany jest jak GAS_GTV po stronie doboru komponentów.
      */
     private LiftMechanismTypeEnum liftMechanismType;
 
     /**
      * Czy dozwolony jest dobór trzeciego (dodatkowego) mechanizmu podnośnika Aventos (HK-S / HF top) przy froncie zbyt
-     * ciężkim dla pojedynczej pary mechanizmów. {@code false} = domyślnie (front poza zakresem LF → błąd 422). Flaga jest
-     * przekazywana do {@code AventosLiftCalculator}; gdy trzeci mechanizm jest faktycznie potrzebny, BOM dostaje osobny,
-     * oznaczony wiersz {@code *_SINGLE}. Samo włączenie flagi nie wymusza trzeciego mechanizmu, jeśli standardowy dobór
-     * mieści się w zakresie.
+     * ciężkim dla pojedynczej pary mechanizmów. {@code false} = domyślnie (front poza zakresem LF → błąd 422). Flaga
+     * jest przekazywana do {@code AventosLiftCalculator}; gdy trzeci mechanizm jest faktycznie potrzebny, BOM dostaje
+     * osobny, oznaczony wiersz {@code *_SINGLE}. Samo włączenie flagi nie wymusza trzeciego mechanizmu, jeśli
+     * standardowy dobór mieści się w zakresie.
      */
     private boolean allowThirdLiftMechanism;
 
     /**
      * Nominalna wysokość GÓRNEGO frontu w mm dla asymetrycznego frontu składanego Aventos HF top
-     * ({@code TKH = 2 × górny + szczelina}, doc §10.4). {@code null} = front symetryczny (V1).
-     * Większy front musi być u góry — walidują to walidator szafki i {@code AventosLiftCalculator}.
+     * ({@code TKH = 2 × górny + szczelina}, doc §10.4). {@code null} = front symetryczny (V1). Większy front musi być u
+     * góry — walidują to walidator szafki i {@code AventosLiftCalculator}.
      */
     private Integer hfUpperFrontHeightMm;
 

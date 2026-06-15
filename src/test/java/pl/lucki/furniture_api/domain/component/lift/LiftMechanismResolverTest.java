@@ -17,7 +17,9 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
  */
 class LiftMechanismResolverTest {
 
-    /** Lekki stub strategii — nie używa Mockito, by test pozostał czysto jednostkowy. */
+    /**
+     * Lekki stub strategii — nie używa Mockito, by test pozostał czysto jednostkowy.
+     */
     private static LiftMechanismStrategy stub(LiftMechanismTypeEnum type) {
         return new LiftMechanismStrategy() {
             @Override

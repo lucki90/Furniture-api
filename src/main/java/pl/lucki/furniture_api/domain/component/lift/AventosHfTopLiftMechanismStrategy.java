@@ -13,20 +13,24 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
  * Strategia podnośnika Blum Aventos HF top (mechanizm {@link LiftMechanismTypeEnum#AVENTOS_HF_TOP}).
  *
  * <p>Front łamany / harmonijkowy z dwóch frontów (jeden nad drugim), KH 480–1200, FG = suma frontów + uchwyt.
- * Domyślnie fronty są <strong>symetryczne</strong>; opcjonalny podział asymetryczny (pole
- * {@code hfUpperFrontHeightMm}) liczy dobór po TKH = 2 × wysokość górnego frontu + szczelina (§10.4).</p>
+ * Domyślnie fronty są <strong>symetryczne</strong>; opcjonalny podział asymetryczny (pole {@code hfUpperFrontHeightMm})
+ * liczy dobór po TKH = 2 × wysokość górnego frontu + szczelina (§10.4).</p>
  *
  * <p>Oprócz mechanizmu bocznego HF top wymaga kompletu ramion (dobieranych po wysokości korpusu) oraz zawiasów —
  * BLUM wskazuje CLIP top 120° (górne) i zawias środkowy z zabezpieczeniem palców (między frontami), po
- * {@code requiredHingeCount} sztuk każdego (§10.9). Modele zawiasów/ramion są już zaszczepione w katalogu
- * komponentów; na starcie dostają placeholderowe ceny {@code 0.00 PLN}, dopóki biznes nie uzupełni realnego cennika.</p>
+ * {@code requiredHingeCount} sztuk każdego (§10.9). Modele zawiasów/ramion są już zaszczepione w katalogu komponentów;
+ * na starcie dostają placeholderowe ceny {@code 0.00 PLN}, dopóki biznes nie uzupełni realnego cennika.</p>
  */
 @Component
 public class AventosHfTopLiftMechanismStrategy extends AbstractAventosLiftMechanismStrategy {
 
-    /** Górne zawiasy CLIP top 120° (§10.9). */
+    /**
+     * Górne zawiasy CLIP top 120° (§10.9).
+     */
     static final String HINGE_MODEL_CLIP_TOP_120 = "BLUM_CLIP_TOP_120";
-    /** Zawias środkowy między frontami z zabezpieczeniem palców (§10.9). */
+    /**
+     * Zawias środkowy między frontami z zabezpieczeniem palców (§10.9).
+     */
     static final String HINGE_MODEL_CENTER_FINGER_SAFETY = "BLUM_CENTER_FINGER_SAFETY";
 
     public AventosHfTopLiftMechanismStrategy(AventosLiftCalculator calculator,

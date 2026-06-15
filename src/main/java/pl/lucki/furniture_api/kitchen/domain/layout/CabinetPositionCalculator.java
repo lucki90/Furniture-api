@@ -46,8 +46,8 @@ public class CabinetPositionCalculator {
      * Oblicza positionY dla szafki.
      *
      * <p>Szafki wiszące w trybie RELATIVE_TO_CEILING zawsze pozycjonowane są od sufitu:
-     * {@code wallHeight - fillerHeight - cabinetHeight}. Parametr {@code allCabinets} jest zachowany
-     * dla kompatybilności API i może być używany przez zewnętrzne walidacje.</p>
+     * {@code wallHeight - fillerHeight - cabinetHeight}. Parametr {@code allCabinets} jest zachowany dla
+     * kompatybilności API i może być używany przez zewnętrzne walidacje.</p>
      *
      * <p>Pole {@code gapFromAnchorMm} NIE wpływa na obliczoną pozycję — służy wyłącznie do
      * walidacji minimalnego odstępu od kotwicy (TALL_CABINET / BASE_FRIDGE) w
@@ -107,9 +107,9 @@ public class CabinetPositionCalculator {
     }
 
     /**
-     * Szuka pełnowysokych szafek kotwic (TALL_CABINET, BASE_FRIDGE) w danym zasięgu X i zwraca maksymalną
-     * wysokość ich wierzchołka od podłogi. Używana przez {@link pl.lucki.furniture_api.kitchen.domain.project.PlacementValidator}
-     * do walidacji odstępu gapFromAnchorMm.
+     * Szuka pełnowysokych szafek kotwic (TALL_CABINET, BASE_FRIDGE) w danym zasięgu X i zwraca maksymalną wysokość ich
+     * wierzchołka od podłogi. Używana przez {@link pl.lucki.furniture_api.kitchen.domain.project.PlacementValidator} do
+     * walidacji odstępu gapFromAnchorMm.
      *
      * @param cabinets       lista szafek
      * @param xStart         lewa krawędź szafki wiszącej (mm)

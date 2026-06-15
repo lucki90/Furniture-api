@@ -262,9 +262,9 @@ public class KitchenProjectManagementService {
     }
 
     /**
-     * Klonuje istniejący projekt — tworzy nowy DRAFT z kopią wszystkich ścian i szafek.
-     * Koszty są kopiowane bezpośrednio (bez ponownej kalkulacji). Workflow timestamps, status
-     * i manualPriceOverride są resetowane. discountPct i offerNotes są dziedziczone.
+     * Klonuje istniejący projekt — tworzy nowy DRAFT z kopią wszystkich ścian i szafek. Koszty są kopiowane
+     * bezpośrednio (bez ponownej kalkulacji). Workflow timestamps, status i manualPriceOverride są resetowane.
+     * discountPct i offerNotes są dziedziczone.
      */
     @Transactional
     public KitchenProjectDetailResponse cloneProject(Long sourceProjectId, Long ownerId,
@@ -589,7 +589,8 @@ public class KitchenProjectManagementService {
 
     /**
      * Odtwarza minimalny {@link CountertopResponse} z zserializowanego {@link CountertopRequest}, by stan blatu (w tym
-     * "blat wyłączony" vs "nieskonfigurowany") przetrwał save/load. {@code depthMm} mapuje się z {@code manualDepthMm}.
+     * "blat wyłączony" vs "nieskonfigurowany") przetrwał save/load. {@code depthMm} mapuje się z
+     * {@code manualDepthMm}.
      */
     private CountertopResponse deserializeCountertopConfig(String json) {
         if (json == null) {
@@ -684,8 +685,8 @@ public class KitchenProjectManagementService {
     }
 
     /**
-     * Legacy bridge for older saved projects that persisted lift-up as UPPER_ONE_DOOR + isLiftUp=true.
-     * Once loaded, the frontend should now receive the dedicated UPPER_LIFT_UP type.
+     * Legacy bridge for older saved projects that persisted lift-up as UPPER_ONE_DOOR + isLiftUp=true. Once loaded, the
+     * frontend should now receive the dedicated UPPER_LIFT_UP type.
      */
     private KitchenCabinetTypeEnum resolveResponseCabinetType(
             KitchenCabinetTypeEnum persistedType,
@@ -697,8 +698,8 @@ public class KitchenProjectManagementService {
     }
 
     /**
-     * Round-trip podnośnika klapy. Dla szafek lift-up brak zapisanego mechanizmu (starsze projekty,
-     * legacy UPPER_ONE_DOOR + isLiftUp) traktujemy jak domyślny GAS_GTV. Dla pozostałych szafek null.
+     * Round-trip podnośnika klapy. Dla szafek lift-up brak zapisanego mechanizmu (starsze projekty, legacy
+     * UPPER_ONE_DOOR + isLiftUp) traktujemy jak domyślny GAS_GTV. Dla pozostałych szafek null.
      */
     private LiftMechanismTypeEnum resolveResponseLiftMechanism(ProjectCabinetRequest config) {
         if (!config.isLiftUp()) {

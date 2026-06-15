@@ -20,9 +20,13 @@ package pl.lucki.furniture_api.api.cabinet.dto.request;
  */
 public enum CornerWreathConstructionTypeEnum {
 
-    /** 2 prostokątne płyty per wieniec/półka — Part A + Part B. Tańsza, default. */
+    /**
+     * 2 prostokątne płyty per wieniec/półka — Part A + Part B. Tańsza, default.
+     */
     SPLIT_RECTANGLES,
 
-    /** 1 płyta L-shape z wycięciem CNC w rogu wewnętrznym. Książka str. 173 (sekcja 7). Droższa, sztywniejsza. */
+    /**
+     * 1 płyta L-shape z wycięciem CNC w rogu wewnętrznym. Książka str. 173 (sekcja 7). Droższa, sztywniejsza.
+     */
     L_SHAPE_CNC
 }

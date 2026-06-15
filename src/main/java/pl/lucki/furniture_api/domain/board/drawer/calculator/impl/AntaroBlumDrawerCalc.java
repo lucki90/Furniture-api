@@ -152,8 +152,8 @@ public class AntaroBlumDrawerCalc extends AbstractDrawerCalc {
     }
 
     /**
-     * Wskazuje typ wysokości prowadnicy Blum Antaro (N/M/K/C/D) na podstawie wysokości frontu szuflady.
-     * Używane przy doborze konkretnego komponentu (np. {@code ANTARO_TANDEMBOX_N_300_mm}).
+     * Wskazuje typ wysokości prowadnicy Blum Antaro (N/M/K/C/D) na podstawie wysokości frontu szuflady. Używane przy
+     * doborze konkretnego komponentu (np. {@code ANTARO_TANDEMBOX_N_300_mm}).
      *
      * @param frontHeight wysokość frontu szuflady (mm)
      * @return typ wysokości prowadnicy

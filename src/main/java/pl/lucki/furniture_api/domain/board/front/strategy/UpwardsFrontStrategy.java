@@ -57,7 +57,9 @@ public class UpwardsFrontStrategy implements FrontCalcInterface {
         return fronts;
     }
 
-    /** Czy mechanizm podnośnika produkuje front składany z dwóch skrzydeł (Aventos HF top). */
+    /**
+     * Czy mechanizm podnośnika produkuje front składany z dwóch skrzydeł (Aventos HF top).
+     */
     private boolean isFoldingFront(CabinetRequest req) {
         return req.getLiftMechanismType() != null && req.getLiftMechanismType().isFoldingFront();
     }

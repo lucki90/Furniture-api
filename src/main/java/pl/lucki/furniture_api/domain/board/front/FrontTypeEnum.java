@@ -2,10 +2,10 @@ package pl.lucki.furniture_api.domain.board.front;
 
 import java.util.function.Supplier;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerFrontAndBoardsStrategyChooser;
+import pl.lucki.furniture_api.domain.board.front.strategy.CargoDrawersFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerBifoldFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerBlindPanelFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.CornerTwoDoorsFrontCalcStrategy;
-import pl.lucki.furniture_api.domain.board.front.strategy.CargoDrawersFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.FridgeTwoDoorsStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.NoFrontCalcStrategy;
 import pl.lucki.furniture_api.domain.board.front.strategy.OneInternalFrontCalcStrategy;
@@ -96,11 +96,12 @@ public enum FrontTypeEnum {
     CORNER_BIFOLD(CornerBifoldFrontCalcStrategy::new),
 
     /**
-     * Iter.5a [A6] (2026-05-28) — L-shaped corner cabinet (Type A) with two RÓŻNE drzwi (jedna na każde ramię).
-     * Formuła per ramię z książki Wasiak v.2.3 str. 171-173 (sekcja 7):
-     * {@code F1 = widthA - depth - frontT - 4}, {@code F2 = widthB - depth - frontT - 4}.
+     * Iter.5a [A6] (2026-05-28) — L-shaped corner cabinet (Type A) with two RÓŻNE drzwi (jedna na każde ramię). Formuła
+     * per ramię z książki Wasiak v.2.3 str. 171-173 (sekcja 7): {@code F1 = widthA - depth - frontT - 4},
+     * {@code F2 = widthB - depth - frontT - 4}.
      *
-     * <p>Zastępuje legacy {@code TWO_DOORS} dla L-shape — naprawia bug F1=F2=485mm (zamiast np. 346/198 z książki).</p>
+     * <p>Zastępuje legacy {@code TWO_DOORS} dla L-shape — naprawia bug F1=F2=485mm (zamiast np. 346/198 z
+     * książki).</p>
      */
     CORNER_TWO_DOORS(CornerTwoDoorsFrontCalcStrategy::new),
 

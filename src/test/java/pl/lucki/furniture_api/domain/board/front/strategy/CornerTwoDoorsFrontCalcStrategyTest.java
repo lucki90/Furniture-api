@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.front.strategy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
@@ -35,10 +34,10 @@ import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 @DisplayName("CornerTwoDoorsFrontCalcStrategy — F1/F2 per ramię (Iter.5a [A6] fix)")
 class CornerTwoDoorsFrontCalcStrategyTest {
 
-    @Mock private BoardCalculationContext context;
-
     private final CornerTwoDoorsFrontCalcStrategy strategy = new CornerTwoDoorsFrontCalcStrategy();
     private final CornerCabinetTypeCalcFormula formula = new CornerCabinetTypeCalcFormula();
+    @Mock
+    private BoardCalculationContext context;
     private List<BoardDto> capturedBoards;
 
     @BeforeEach

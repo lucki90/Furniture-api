@@ -35,7 +35,9 @@ public class CabinetPlacementResponse {
     private Integer gapFromCountertopMm;
     private Integer gapFromAnchorMm;
     private boolean blockUpperAbove;
-    /** Pusta przestrzeń (mm) wstawiona przed szafką w auto-layoutie (głównie wyspy, default 0). */
+    /**
+     * Pusta przestrzeń (mm) wstawiona przed szafką w auto-layoutie (głównie wyspy, default 0).
+     */
     private Integer gapBeforeMm;
     private CabinetSideEnum cabinetSide;
 
@@ -98,11 +100,17 @@ public class CabinetPlacementResponse {
     // Upper cabinet front options
     @JsonProperty("isLiftUp")
     private Boolean liftUp;
-    /** Typ podnośnika klapy dla UPPER_LIFT_UP — round-trip do edycji projektu (legacy → GAS_GTV). */
+    /**
+     * Typ podnośnika klapy dla UPPER_LIFT_UP — round-trip do edycji projektu (legacy → GAS_GTV).
+     */
     private LiftMechanismTypeEnum liftMechanismType;
-    /** Czy dozwolony trzeci mechanizm podnośnika Aventos (HK-S / HF top) — round-trip do edycji projektu. */
+    /**
+     * Czy dozwolony trzeci mechanizm podnośnika Aventos (HK-S / HF top) — round-trip do edycji projektu.
+     */
     private Boolean allowThirdLiftMechanism;
-    /** Wysokość górnego frontu (mm) asymetrycznego HF top — round-trip do edycji projektu; null = symetryczny. */
+    /**
+     * Wysokość górnego frontu (mm) asymetrycznego HF top — round-trip do edycji projektu; null = symetryczny.
+     */
     private Integer hfUpperFrontHeightMm;
     @JsonProperty("isFrontExtended")
     private Boolean frontExtended;

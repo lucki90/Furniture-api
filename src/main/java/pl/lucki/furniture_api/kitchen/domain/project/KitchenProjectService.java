@@ -65,6 +65,10 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 @Slf4j
 public class KitchenProjectService {
 
+    private static final int DEFAULT_FILLER_WIDTH_MM = 50;
+    private static final int DEFAULT_PLINTH_HEIGHT_MM = 100;
+    private static final int DEFAULT_PLINTH_SETBACK_MM = 40;
+    private static final int DEFAULT_UPPER_FILLER_HEIGHT_MM = 0;
     private final PlacementValidator placementValidator;
     private final KitchenService kitchenService;
     private final CountertopCalculationService countertopService;
@@ -81,10 +85,6 @@ public class KitchenProjectService {
     private final CornerCountertopCalculationService cornerCountertopService;
     private final IslandApplianceWarningService islandApplianceWarningService;
     private final IslandClearanceValidator islandClearanceValidator;
-    private static final int DEFAULT_FILLER_WIDTH_MM = 50;
-    private static final int DEFAULT_PLINTH_HEIGHT_MM = 100;
-    private static final int DEFAULT_PLINTH_SETBACK_MM = 40;
-    private static final int DEFAULT_UPPER_FILLER_HEIGHT_MM = 0;
 
     public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
         log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
@@ -466,13 +466,14 @@ public class KitchenProjectService {
                 ? countertopService.calculateIslandCountertop(wallRequest, cabinets, countertopRequest,
                 countertopPlinthHeightMm)
                 : countertopService.calculateCountertop(cabinets, countertopRequest, wallWidthMm,
-                countertopPlinthHeightMm);
+                        countertopPlinthHeightMm);
         PlinthResponse plinthResponse = wallType == WallTypeEnum.ISLAND && wallRequest != null
                 ? plinthService.calculatePlinth(wallRequest, cabinets, plinthRequest)
                 : plinthService.calculatePlinth(cabinets, plinthRequest);
         List<FillerPanelResponse> fillerPanelResponses = fillerPanelService.calculateFillerPanels(fillerPanels);
 
-        List<EnclosureResponse> enclosureResponses = enclosureService.calculateEnclosures(wallRequest, cabinets, settings);
+        List<EnclosureResponse> enclosureResponses = enclosureService.calculateEnclosures(wallRequest, cabinets,
+                settings);
 
         int upperFillerHeightMm = defaultUpperFillerHeightMm(settings);
         UpperFillerResponse upperFillerResponse = upperFillerService.calculateUpperFiller(cabinets,

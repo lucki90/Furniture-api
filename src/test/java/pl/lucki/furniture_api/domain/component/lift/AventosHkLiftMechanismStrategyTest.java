@@ -21,9 +21,9 @@ import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogS
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 
 /**
- * Testy realnych strategii Blum Aventos (HK top / HK-S / HF top) mapujących {@link AventosSelectionResult} na komponenty
- * BOM. Dobór liczy realny {@link AventosLiftCalculator}; {@link ComponentCatalogService} jest mockowany (numery
- * katalogowe nie są jeszcze zaszczepione → {@code translationKey=null}).
+ * Testy realnych strategii Blum Aventos (HK top / HK-S / HF top) mapujących {@link AventosSelectionResult} na
+ * komponenty BOM. Dobór liczy realny {@link AventosLiftCalculator}; {@link ComponentCatalogService} jest mockowany
+ * (numery katalogowe nie są jeszcze zaszczepione → {@code translationKey=null}).
  */
 @ExtendWith(MockitoExtension.class)
 class AventosHkLiftMechanismStrategyTest {
@@ -33,11 +33,6 @@ class AventosHkLiftMechanismStrategyTest {
     @Mock
     private ComponentCatalogService componentCatalogService;
 
-    @BeforeEach
-    void stubCatalog() {
-        lenient().when(componentCatalogService.getVariant(anyString(), anyString())).thenReturn(Optional.empty());
-    }
-
     private static LiftCalculationInput.LiftCalculationInputBuilder mdfFront() {
         return LiftCalculationInput.builder()
                 .frontThicknessMm(18)
@@ -45,6 +40,11 @@ class AventosHkLiftMechanismStrategyTest {
                 .handleWeightKg(0.0)
                 .frontQuantity(1)
                 .context("test");
+    }
+
+    @BeforeEach
+    void stubCatalog() {
+        lenient().when(componentCatalogService.getVariant(anyString(), anyString())).thenReturn(Optional.empty());
     }
 
     @Nested
@@ -232,7 +232,8 @@ class AventosHkLiftMechanismStrategyTest {
             // jeden wiersz to standardowy mechanizm (bez uwagi), drugi to oznaczony trzeci mechanizm
             List<ComponentDto> thirdMechanism = components.stream()
                     .filter(c -> c.getAdditionalInfo() != null
-                            && c.getAdditionalInfo().contains(AbstractAventosLiftMechanismStrategy.THIRD_MECHANISM_NOTE))
+                            && c.getAdditionalInfo()
+                            .contains(AbstractAventosLiftMechanismStrategy.THIRD_MECHANISM_NOTE))
                     .toList();
             assertThat(thirdMechanism).hasSize(1);
             assertThat(thirdMechanism.get(0).getModel()).isEqualTo("20K2E00.06_SINGLE");

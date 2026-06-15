@@ -6,8 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Request do sklonowania istniejącego projektu kuchni.
- * Nazwa jest opcjonalna — gdy pusta, backend stosuje prefiks "Kopia — ".
+ * Request do sklonowania istniejącego projektu kuchni. Nazwa jest opcjonalna — gdy pusta, backend stosuje prefiks
+ * "Kopia — ".
  */
 @Data
 @NoArgsConstructor

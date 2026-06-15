@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.structure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
@@ -27,8 +26,8 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 
 /**
- * Codex review fix 2026-05-28 (P2 testy):
- * Testy {@link WreathCalculator} dla branchowania SPLIT_RECTANGLES vs L_SHAPE_CNC (Iter.4 [A2 opcja C]).
+ * Codex review fix 2026-05-28 (P2 testy): Testy {@link WreathCalculator} dla branchowania SPLIT_RECTANGLES vs
+ * L_SHAPE_CNC (Iter.4 [A2 opcja C]).
  *
  * <p>Pokrywa kluczową logikę {@code addCornerLShapedWreaths()} z linii 78 — gdzie dotychczas brakowało UT.</p>
  */
@@ -36,10 +35,10 @@ import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 @DisplayName("WreathCalculator — L-shape SPLIT vs CNC branching (Iter.4 [A2 C])")
 class WreathCalculatorLShapeTest {
 
-    @Mock private BoardCalculationContext context;
-
     private final WreathCalculator calculator = new WreathCalculator();
     private final CornerCabinetTypeCalcFormula formula = new CornerCabinetTypeCalcFormula();
+    @Mock
+    private BoardCalculationContext context;
     private List<BoardDto> capturedBoards;
 
     @BeforeEach
@@ -175,8 +174,8 @@ class WreathCalculatorLShapeTest {
     }
 
     /**
-     * Decyzja 6 (książka Wasiak v.2.3): wiszący ślepy narożnik (upper BLIND_CORNER) ma mieć PEŁNY wieniec
-     * górny ×2 (bottom + top jako WREATH_NAME na całą głębokość), a NIE 2 paski 100mm TOP_WREATH_NAME.
+     * Decyzja 6 (książka Wasiak v.2.3): wiszący ślepy narożnik (upper BLIND_CORNER) ma mieć PEŁNY wieniec górny ×2
+     * (bottom + top jako WREATH_NAME na całą głębokość), a NIE 2 paski 100mm TOP_WREATH_NAME.
      *
      * <p>Ślepy narożnik nie jest L-shaped ({@code isCornerLShaped()==false}), więc routing
      * {@link WreathCalculator} idzie standardową ścieżką: wiszący (bez blatu) → {@code addBottomWreath} +

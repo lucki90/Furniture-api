@@ -31,11 +31,11 @@ import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.board.structure.BackPanelCalculator;
+import pl.lucki.furniture_api.domain.board.structure.BlindCornerFillerCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CargoStripCalculator;
 import pl.lucki.furniture_api.domain.board.structure.CornerPanelCalculator;
 import pl.lucki.furniture_api.domain.board.structure.HoodScreenCalculator;
-import pl.lucki.furniture_api.domain.board.structure.BlindCornerFillerCalculator;
 import pl.lucki.furniture_api.domain.board.structure.OvenApronCalculator;
 import pl.lucki.furniture_api.domain.board.structure.OvenTrayCalculator;
 import pl.lucki.furniture_api.domain.board.structure.PantryPassagePlinthCalculator;
@@ -43,8 +43,8 @@ import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
 import pl.lucki.furniture_api.domain.board.structure.WreathCalculator;
-import pl.lucki.furniture_api.domain.board.veneer.VeneerEdgeResolver;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
+import pl.lucki.furniture_api.domain.board.veneer.VeneerEdgeResolver;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -471,7 +471,6 @@ class BoardServiceTest {
         assertEquals(1, result.size());
         assertEquals(3, result.iterator().next().getQuantity());
     }
-
 
     // ==================== TOP STRIP WIDTH TESTS (book spec: 100mm) ====================
 

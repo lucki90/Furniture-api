@@ -1,4 +1,4 @@
-package pl.lucki.furniture_api.domain.board.calculationFormula; 
+package pl.lucki.furniture_api.domain.board.calculationFormula;
 
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -139,8 +139,8 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
      * <p>Formula: (widthA - frontUchylnyWidthMm) - 2×SBSF - VSBF - veneerAdjustment</p>
      *
      * <p><b>Total width</b> — gdy włączony split FS1+FS2 (Iteracja 2 [B1]), zwracana wartość jest sumą obu części
-     * i należy ją podzielić na {@link #blindPanelVisibleWidth(CabinetRequest, int)} (FS1, materiał frontu)
-     * + {@link #blindPanelHiddenWidth(CabinetRequest, int)} (FS2, materiał korpusu).</p>
+     * i należy ją podzielić na {@link #blindPanelVisibleWidth(CabinetRequest, int)} (FS1, materiał frontu) +
+     * {@link #blindPanelHiddenWidth(CabinetRequest, int)} (FS2, materiał korpusu).</p>
      */
     @Override
     public int blindPanelWidth(CabinetRequest request, int veneerCount) {
@@ -157,8 +157,8 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
     }
 
     /**
-     * FS1 — szerokość widocznej części frontu ślepego (materiał frontu).
-     * Książka str. 169: typowo 150mm (z czego widoczne 50mm jako "blenda").
+     * FS1 — szerokość widocznej części frontu ślepego (materiał frontu). Książka str. 169: typowo 150mm (z czego
+     * widoczne 50mm jako "blenda").
      *
      * <p>Gdy {@code blindPanelVisibleWidthMm} nie ustawione — zwraca cały {@link #blindPanelWidth},
      * co oznacza brak splitu (wsteczna kompatybilność).</p>
@@ -174,8 +174,8 @@ public class CornerBlindCabinetCalcFormula extends AbstractCabinetTypeCalcFormul
     }
 
     /**
-     * FS2 — szerokość ukrytej części frontu ślepego (materiał korpusu, schowana za sąsiednią szafką).
-     * Książka str. 169: FS - FS1 = pozostała część panelu po odjęciu widocznego FS1.
+     * FS2 — szerokość ukrytej części frontu ślepego (materiał korpusu, schowana za sąsiednią szafką). Książka str. 169:
+     * FS - FS1 = pozostała część panelu po odjęciu widocznego FS1.
      *
      * <p>Gdy {@code blindPanelVisibleWidthMm} nie ustawione — zwraca 0 (brak FS2, cały panel jest FS1).</p>
      */

@@ -207,8 +207,8 @@ VALUES
     ('DRAWER.ANTARO_TANDEMBOX_D_550_mm', 'PL', 'Prowadnica Blum Antaro D (h.199) 550mm'),
     ('DRAWER.ANTARO_TANDEMBOX_D_550_mm', 'EN', 'Blum Antaro D (h.199) slide 550mm'),
     ('DRAWER.ANTARO_TANDEMBOX_D_600_mm', 'PL', 'Prowadnica Blum Antaro D (h.199) 600mm'),
-    ('DRAWER.ANTARO_TANDEMBOX_D_600_mm', 'EN', 'Blum Antaro D (h.199) slide 600mm')
-ON CONFLICT (translation_key, lang) DO NOTHING;
+    ('DRAWER.ANTARO_TANDEMBOX_D_600_mm', 'EN',
+     'Blum Antaro D (h.199) slide 600mm') ON CONFLICT (translation_key, lang) DO NOTHING;
 
 -- SEQUENCE RESET
 SELECT setval('price_entry_id_seq', (SELECT MAX(id) FROM price_entry));

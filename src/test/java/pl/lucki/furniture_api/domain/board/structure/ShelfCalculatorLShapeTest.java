@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.structure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
@@ -28,8 +27,8 @@ import pl.lucki.furniture_api.domain.component.shelf.ShelfSupportComponent;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 
 /**
- * Codex review fix 2026-05-28 (P2 testy):
- * Testy {@link ShelfCalculator} dla branchowania SPLIT_RECTANGLES vs L_SHAPE_CNC w półkach narożnika (Iter.4 [A2 C]).
+ * Codex review fix 2026-05-28 (P2 testy): Testy {@link ShelfCalculator} dla branchowania SPLIT_RECTANGLES vs
+ * L_SHAPE_CNC w półkach narożnika (Iter.4 [A2 C]).
  *
  * <p>Pokrywa branch w {@code addCornerLShapedShelfBoards()} z linii 106.</p>
  */
@@ -37,11 +36,12 @@ import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogS
 @DisplayName("ShelfCalculator — L-shape SPLIT vs CNC branching (Iter.4 [A2 C])")
 class ShelfCalculatorLShapeTest {
 
-    @Mock private BoardCalculationContext context;
-    @Mock private ComponentCatalogService componentCatalogService;
-
-    private ShelfCalculator calculator;
     private final CornerCabinetTypeCalcFormula formula = new CornerCabinetTypeCalcFormula();
+    @Mock
+    private BoardCalculationContext context;
+    @Mock
+    private ComponentCatalogService componentCatalogService;
+    private ShelfCalculator calculator;
     private List<BoardDto> capturedBoards;
 
     @BeforeEach

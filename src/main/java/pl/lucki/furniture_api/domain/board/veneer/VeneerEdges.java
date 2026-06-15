@@ -73,8 +73,8 @@ public record VeneerEdges(Set<VeneerEdge> edges) {
     }
 
     /**
-     * Returns a comma-separated Polish label, e.g. {@code "przód, góra, dół"}.
-     * Returns an empty string when there are no veneered edges.
+     * Returns a comma-separated Polish label, e.g. {@code "przód, góra, dół"}. Returns an empty string when there are
+     * no veneered edges.
      */
     public String toPolishLabel() {
         return toLabel("PL");

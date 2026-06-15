@@ -37,14 +37,14 @@ public enum CornerMechanismTypeEnum {
     CAROUSEL_360,
 
     /**
-     * Magic Corner — linia Comfort (wyższy system, kosze 10/8kg, kąt otwarcia ≤ 90°, wnętrze min. 545mm).
-     * Type B. Tylko dla szafki dolnej.
+     * Magic Corner — linia Comfort (wyższy system, kosze 10/8kg, kąt otwarcia ≤ 90°, wnętrze min. 545mm). Type B. Tylko
+     * dla szafki dolnej.
      */
     MAGIC_CORNER_COMFORT,
 
     /**
-     * Magic Corner — linia Standard (kosze 7/9kg, kąt otwarcia ≤ 75°, wnętrze min. 535mm, dostępna linia 900/400).
-     * Type B. Tylko dla szafki dolnej.
+     * Magic Corner — linia Standard (kosze 7/9kg, kąt otwarcia ≤ 75°, wnętrze min. 535mm, dostępna linia 900/400). Type
+     * B. Tylko dla szafki dolnej.
      */
     MAGIC_CORNER_STANDARD,
 
@@ -75,10 +75,10 @@ public enum CornerMechanismTypeEnum {
     BLIND_CORNER;
 
     /**
-     * Checks if this mechanism is allowed for upper (hanging) corner cabinets. Allowed: FIXED_SHELVES, NONE
-     * (Type A L-shaped), and BLIND_CORNER (Type B ślepy narożnik wiszący — identyczna konstrukcja jak dolny,
-     * tylko bez nóżek i z opcjami szafki wiszącej / przedłużanego frontu). Magic Corner i Le Mans pozostają
-     * wyłącznie dolne (wewnętrzne mechanizmy wysuwne nie mają wariantu wiszącego).
+     * Checks if this mechanism is allowed for upper (hanging) corner cabinets. Allowed: FIXED_SHELVES, NONE (Type A
+     * L-shaped), and BLIND_CORNER (Type B ślepy narożnik wiszący — identyczna konstrukcja jak dolny, tylko bez nóżek i
+     * z opcjami szafki wiszącej / przedłużanego frontu). Magic Corner i Le Mans pozostają wyłącznie dolne (wewnętrzne
+     * mechanizmy wysuwne nie mają wariantu wiszącego).
      *
      * @return true if mechanism can be used in upper cabinet
      */

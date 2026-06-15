@@ -87,14 +87,16 @@ public class CornerBlindPanelFrontCalcStrategy implements FrontCalcInterface {
 
     private boolean isSplitEnabled(CabinetRequest request) {
         CornerCabinetRequest cornerRequest = request.getCornerRequest();
-        if (cornerRequest == null) return false;
+        if (cornerRequest == null) {
+            return false;
+        }
         Integer fs1 = cornerRequest.getBlindPanelVisibleWidthMm();
         return fs1 != null && fs1 > 0;
     }
 
     /**
-     * Buduje FS2 (BLIND_PANEL_HIDDEN) z materiału KORPUSU (nie frontu — oszczędność).
-     * Brak okleiny (panel jest całkowicie ukryty za sąsiednią szafką).
+     * Buduje FS2 (BLIND_PANEL_HIDDEN) z materiału KORPUSU (nie frontu — oszczędność). Brak okleiny (panel jest
+     * całkowicie ukryty za sąsiednią szafką).
      */
     private BoardDto buildHiddenPanel(CabinetRequest request, int frontH, int fs2Width) {
         MaterialRequest m = request.getMaterialRequest();

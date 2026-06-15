@@ -41,11 +41,11 @@ public interface BoardVariantRepository extends JpaRepository<BoardVariantEntity
     List<BoardVariantEntity> findByMaterialId(Long materialId);
 
     /**
-     * Finds all board variants visible to a user: own active variants + system variants
-     * that are NOT shadowed by any user-owned record (active or inactive).
+     * Finds all board variants visible to a user: own active variants + system variants that are NOT shadowed by any
+     * user-owned record (active or inactive).
      * <p>
-     * Shadow pattern: when a user edits or hides a GLOBAL board, a corresponding OWN record
-     * is created. The NOT EXISTS subquery ensures the GLOBAL is excluded in that case.
+     * Shadow pattern: when a user edits or hides a GLOBAL board, a corresponding OWN record is created. The NOT EXISTS
+     * subquery ensures the GLOBAL is excluded in that case.
      * </p>
      */
     @Query("""
@@ -71,8 +71,8 @@ public interface BoardVariantRepository extends JpaRepository<BoardVariantEntity
     List<BoardVariantEntity> findAllForUser(Long userId, Long systemUserId);
 
     /**
-     * Finds an existing user-owned board variant by board signature, regardless of active flag.
-     * Used to detect shadow records and avoid unique-constraint violations when creating overrides.
+     * Finds an existing user-owned board variant by board signature, regardless of active flag. Used to detect shadow
+     * records and avoid unique-constraint violations when creating overrides.
      */
     @Query("""
             SELECT bv FROM BoardVariantEntity bv

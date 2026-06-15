@@ -1,9 +1,8 @@
 package pl.lucki.furniture_api.kitchen.domain.plinth;
 
 /**
- * Model nóżek kuchennych wraz z zakresem regulacji.
- * W projekcie użytkownik ustawia docelową wysokość cokołu/nóżek,
- * a enum reprezentuje dobrany model komponentu.
+ * Model nóżek kuchennych wraz z zakresem regulacji. W projekcie użytkownik ustawia docelową wysokość cokołu/nóżek, a
+ * enum reprezentuje dobrany model komponentu.
  */
 public enum FeetType {
     FEET_100(100, 90, 120),
@@ -23,35 +22,6 @@ public enum FeetType {
         this.nominalHeightMm = nominalHeightMm;
         this.minHeightMm = minHeightMm;
         this.maxHeightMm = maxHeightMm;
-    }
-
-    public int getFeetHeightMm() {
-        return nominalHeightMm;
-    }
-
-    /**
-     * @deprecated use canonical plinth height from request/response (`heightMm` / `plinthHeightMm`);
-     * this method only returns the nominal height of the selected leg model.
-     */
-    @Deprecated
-    public int getPlinthHeightMm() {
-        return nominalHeightMm;
-    }
-
-    public int getNominalHeightMm() {
-        return nominalHeightMm;
-    }
-
-    public int getMinHeightMm() {
-        return minHeightMm;
-    }
-
-    public int getMaxHeightMm() {
-        return maxHeightMm;
-    }
-
-    public boolean supportsHeight(int heightMm) {
-        return heightMm >= minHeightMm && heightMm <= maxHeightMm;
     }
 
     public static FeetType pickForHeight(int heightMm) {
@@ -80,6 +50,35 @@ public enum FeetType {
             return FEET_100;
         }
         return FEET_150;
+    }
+
+    public int getFeetHeightMm() {
+        return nominalHeightMm;
+    }
+
+    /**
+     * @deprecated use canonical plinth height from request/response (`heightMm` / `plinthHeightMm`); this method only
+     * returns the nominal height of the selected leg model.
+     */
+    @Deprecated
+    public int getPlinthHeightMm() {
+        return nominalHeightMm;
+    }
+
+    public int getNominalHeightMm() {
+        return nominalHeightMm;
+    }
+
+    public int getMinHeightMm() {
+        return minHeightMm;
+    }
+
+    public int getMaxHeightMm() {
+        return maxHeightMm;
+    }
+
+    public boolean supportsHeight(int heightMm) {
+        return heightMm >= minHeightMm && heightMm <= maxHeightMm;
     }
 
     private int penaltyIfNearEdge(int heightMm) {

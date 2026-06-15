@@ -1,8 +1,8 @@
 package pl.lucki.furniture_api.api.cabinet.dto.request;
 
 /**
- * Typ uchwytu w szafce ślepej narożnej (Type B). Wpływa na wymaganą szerokość blendy narożnikowej (X)
- * pomiędzy frontem szafki a sąsiednią szafką, oraz na wzór auto-doboru szerokości szafki.
+ * Typ uchwytu w szafce ślepej narożnej (Type B). Wpływa na wymaganą szerokość blendy narożnikowej (X) pomiędzy frontem
+ * szafki a sąsiednią szafką, oraz na wzór auto-doboru szerokości szafki.
  *
  * <p>Wzór z książki Wasiak v.2.3 str. 168–169 (sekcja 6):</p>
  * <pre>
@@ -21,13 +21,19 @@ package pl.lucki.furniture_api.api.cabinet.dto.request;
  */
 public enum CornerHandleTypeEnum {
 
-    /** Uchwyt przykręcany (poręczowy) — X = 50 mm. Standardowy typ z książki str. 169. */
+    /**
+     * Uchwyt przykręcany (poręczowy) — X = 50 mm. Standardowy typ z książki str. 169.
+     */
     SCREWED(50),
 
-    /** Uchwyt frezowany (uchwyt-skrytka wycięty w froncie) — X = 15 mm. */
+    /**
+     * Uchwyt frezowany (uchwyt-skrytka wycięty w froncie) — X = 15 mm.
+     */
     MILLED(15),
 
-    /** Push-to-open (bez uchwytu, otwierany przyciśnięciem) — X = 0 mm. */
+    /**
+     * Push-to-open (bez uchwytu, otwierany przyciśnięciem) — X = 0 mm.
+     */
     PUSH_TO_OPEN(0);
 
     private final int fillerWidthMm;

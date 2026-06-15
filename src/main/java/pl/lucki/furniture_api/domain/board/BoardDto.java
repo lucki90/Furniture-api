@@ -85,7 +85,8 @@ public class BoardDto implements Comparable<BoardDto> {
      * Iteracja 4 [A2 opcja C] — wymiary wycięcia CNC dla płyt L-shape (wieniec/półka szafki narożnej Type A).
      *
      * <p>Gdy ustawione (oba pola &gt; 0), płyta jest L-shape: pełny prostokąt {@code sideX × sideY}
-     * z prostokątnym wycięciem CNC w jednym rogu o wymiarach {@code lShapeCutoutLengthAMm × lShapeCutoutLengthBMm}.</p>
+     * z prostokątnym wycięciem CNC w jednym rogu o wymiarach
+     * {@code lShapeCutoutLengthAMm × lShapeCutoutLengthBMm}.</p>
      *
      * <p>Geometria zgodna z książką Wasiak v.2.3 str. 173 (sekcja 7):</p>
      * <pre>

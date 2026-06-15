@@ -41,75 +41,76 @@ INSERT INTO price_entry (id, unit, currency, current_price)
 VALUES
     -- Board variants (m2)
     -- CHIPBOARD (ID 1-6)
-    (1, 'm2', 'PLN', 45.00),                   -- CHIPBOARD 16mm WHITE
-    (2, 'm2', 'PLN', 48.00),                   -- CHIPBOARD 18mm WHITE
-    (3, 'm2', 'PLN', 42.00),                   -- CHIPBOARD 16mm BLACK
-    (4, 'm2', 'PLN', 46.00),                   -- CHIPBOARD 18mm BLACK
-    (5, 'm2', 'PLN', 44.00),                   -- CHIPBOARD 16mm RED
-    (6, 'm2', 'PLN', 47.00),                   -- CHIPBOARD 18mm RED
+    (1, 'm2', 'PLN', 45.00),                  -- CHIPBOARD 16mm WHITE
+    (2, 'm2', 'PLN', 48.00),                  -- CHIPBOARD 18mm WHITE
+    (3, 'm2', 'PLN', 42.00),                  -- CHIPBOARD 16mm BLACK
+    (4, 'm2', 'PLN', 46.00),                  -- CHIPBOARD 18mm BLACK
+    (5, 'm2', 'PLN', 44.00),                  -- CHIPBOARD 16mm RED
+    (6, 'm2', 'PLN', 47.00),                  -- CHIPBOARD 18mm RED
     -- MDF (ID 7-9)
-    (7, 'm2', 'PLN', 52.00),                   -- MDF 18mm WHITE
-    (8, 'm2', 'PLN', 50.00),                   -- MDF 18mm BLACK
-    (9, 'm2', 'PLN', 51.00),                   -- MDF 18mm RED
+    (7, 'm2', 'PLN', 52.00),                  -- MDF 18mm WHITE
+    (8, 'm2', 'PLN', 50.00),                  -- MDF 18mm BLACK
+    (9, 'm2', 'PLN', 51.00),                  -- MDF 18mm RED
     -- HDF (ID 10)
-    (10, 'm2', 'PLN', 15.00),                  -- HDF 3mm NATURAL
+    (10, 'm2', 'PLN', 15.00),                 -- HDF 3mm NATURAL
     -- PLYWOOD (ID 11)
-    (11, 'm2', 'PLN', 85.00),                  -- PLYWOOD 18mm NATURAL
+    (11, 'm2', 'PLN', 85.00),                 -- PLYWOOD 18mm NATURAL
     -- CARPENTER_BOARD (ID 12)
-    (12, 'm2', 'PLN', 95.00),                  -- CARPENTER_BOARD 18mm NATURAL
+    (12, 'm2', 'PLN', 95.00),                 -- CARPENTER_BOARD 18mm NATURAL
     -- SOFTWOOD (ID 13)
-    (13, 'm2', 'PLN', 65.00),                  -- SOFTWOOD 18mm NATURAL
+    (13, 'm2', 'PLN', 65.00),                 -- SOFTWOOD 18mm NATURAL
     -- HARDWOOD (ID 14)
-    (14, 'm2', 'PLN', 120.00),                 -- HARDWOOD 18mm NATURAL
+    (14, 'm2', 'PLN', 120.00),                -- HARDWOOD 18mm NATURAL
     -- FIBERBOARD (ID 15)
-    (15, 'm2', 'PLN', 35.00),                  -- FIBERBOARD 6mm NATURAL
+    (15, 'm2', 'PLN', 35.00),                 -- FIBERBOARD 6mm NATURAL
     -- PLASTIC (ID 16)
-    (16, 'm2', 'PLN', 180.00),                 -- PLASTIC 10mm WHITE
+    (16, 'm2', 'PLN', 180.00),                -- PLASTIC 10mm WHITE
     -- GLASS (ID 17)
-    (17, 'm2', 'PLN', 250.00),                 -- GLASS 6mm CLEAR
+    (17, 'm2', 'PLN', 250.00),                -- GLASS 6mm CLEAR
     -- ALUMINIUM (ID 18)
-    (18, 'm2', 'PLN', 320.00),                 -- ALUMINIUM 3mm NATURAL
+    (18, 'm2', 'PLN', 320.00),                -- ALUMINIUM 3mm NATURAL
 
     -- Veneer variants (m) - teraz jako component_variant
-    (19, 'm', 'PLN', 3.50),                    -- WHITE_18, BLACK_18, RED_18 (ABS 18mm)
-    (20, 'm', 'PLN', 3.20),                    -- WHITE_16, BLACK_16, RED_16 (ABS 16mm)
-    (21, 'm', 'PLN', 2.80),                    -- (zarezerwowane - PVC)
-    (22, 'm', 'PLN', 2.50),                    -- (zarezerwowane - PVC)
+    (19, 'm', 'PLN', 3.50),                   -- WHITE_18, BLACK_18, RED_18 (ABS 18mm)
+    (20, 'm', 'PLN', 3.20),                   -- WHITE_16, BLACK_16, RED_16 (ABS 16mm)
+    (21, 'm', 'PLN', 2.80),                   -- (zarezerwowane - PVC)
+    (22, 'm', 'PLN', 2.50),                   -- (zarezerwowane - PVC)
 
     -- Component variants (piece/m)
-    (23, 'GENERAL.UNIT_PIECE', 'PLN', 8.50),   -- GTV_STANDARD_QUIET hinge
-    (24, 'GENERAL.UNIT_PIECE', 'PLN', 12.00),  -- BLUM_STANDARD_QUIET hinge
-    (25, 'GENERAL.UNIT_PIECE', 'PLN', 22.00),  -- GTV_50N lift
-    (26, 'GENERAL.UNIT_PIECE', 'PLN', 24.00),  -- GTV_60N lift
-    (27, 'GENERAL.UNIT_PIECE', 'PLN', 26.00),  -- GTV_80N lift
-    (28, 'GENERAL.UNIT_PIECE', 'PLN', 28.00),  -- GTV_100N lift
-    (29, 'GENERAL.UNIT_PIECE', 'PLN', 30.00),  -- GTV_120N lift
-    (30, 'GENERAL.UNIT_PIECE', 'PLN', 32.00),  -- GTV_150N lift
-    (31, 'GENERAL.UNIT_PIECE', 'PLN', 35.00),  -- GTV_180N lift
-    (32, 'GENERAL.UNIT_PIECE', 'PLN', 5.00),   -- KITCHEN_STANDARD feet
-    (33, 'GENERAL.UNIT_PIECE', 'PLN', 15.00),  -- BLUM_STANDARD hanger
-    (34, 'GENERAL.UNIT_PIECE', 'PLN', 0.50),   -- STANDARD shelf support
-    (35, 'GENERAL.UNIT_PIECE', 'PLN', 12.00),  -- HANDLE opening
-    (36, 'GENERAL.UNIT_PIECE', 'PLN', 8.00),   -- CLICK opening
-    (37, 'm', 'PLN', 25.00),                   -- MILLED opening
-    (38, 'GENERAL.UNIT_PIECE', 'PLN', 0.00),   -- NONE opening
-    (39, 'GENERAL.UNIT_PIECE', 'PLN', 85.00),  -- ANTARO drawer
-    (40, 'GENERAL.UNIT_PIECE', 'PLN', 45.00),  -- SEVROLL_BALL drawer
+    (23, 'GENERAL.UNIT_PIECE', 'PLN', 8.50),  -- GTV_STANDARD_QUIET hinge
+    (24, 'GENERAL.UNIT_PIECE', 'PLN', 12.00), -- BLUM_STANDARD_QUIET hinge
+    (25, 'GENERAL.UNIT_PIECE', 'PLN', 22.00), -- GTV_50N lift
+    (26, 'GENERAL.UNIT_PIECE', 'PLN', 24.00), -- GTV_60N lift
+    (27, 'GENERAL.UNIT_PIECE', 'PLN', 26.00), -- GTV_80N lift
+    (28, 'GENERAL.UNIT_PIECE', 'PLN', 28.00), -- GTV_100N lift
+    (29, 'GENERAL.UNIT_PIECE', 'PLN', 30.00), -- GTV_120N lift
+    (30, 'GENERAL.UNIT_PIECE', 'PLN', 32.00), -- GTV_150N lift
+    (31, 'GENERAL.UNIT_PIECE', 'PLN', 35.00), -- GTV_180N lift
+    (32, 'GENERAL.UNIT_PIECE', 'PLN', 5.00),  -- KITCHEN_STANDARD feet
+    (33, 'GENERAL.UNIT_PIECE', 'PLN', 15.00), -- BLUM_STANDARD hanger
+    (34, 'GENERAL.UNIT_PIECE', 'PLN', 0.50),  -- STANDARD shelf support
+    (35, 'GENERAL.UNIT_PIECE', 'PLN', 12.00), -- HANDLE opening
+    (36, 'GENERAL.UNIT_PIECE', 'PLN', 8.00),  -- CLICK opening
+    (37, 'm', 'PLN', 25.00),                  -- MILLED opening
+    (38, 'GENERAL.UNIT_PIECE', 'PLN', 0.00),  -- NONE opening
+    (39, 'GENERAL.UNIT_PIECE', 'PLN', 85.00), -- ANTARO drawer
+    (40, 'GENERAL.UNIT_PIECE', 'PLN', 45.00), -- SEVROLL_BALL drawer
 
     -- Job variants (m/piece)
-    (41, 'm', 'PLN', 2.50),                    -- NORMAL_LESS_THAN_20 cutting
-    (42, 'm', 'PLN', 3.50),                    -- NORMAL_MORE_THAN_20 cutting
-    (43, 'm', 'PLN', 4.00),                    -- GROOVE_FOR_HDF milling
-    (44, 'GENERAL.UNIT_PIECE', 'PLN', 2.00),   -- HINGE_MILLING
+    (41, 'm', 'PLN', 2.50),                   -- NORMAL_LESS_THAN_20 cutting
+    (42, 'm', 'PLN', 3.50),                   -- NORMAL_MORE_THAN_20 cutting
+    (43, 'm', 'PLN', 4.00),                   -- GROOVE_FOR_HDF milling
+    (44, 'GENERAL.UNIT_PIECE', 'PLN', 2.00),  -- HINGE_MILLING
     -- Component - drawer models
-    (45, 'GENERAL.UNIT_PIECE', 'PLN', 17.00),  -- SEVROLL_BALL drawer 250 mm
-    (46, 'GENERAL.UNIT_PIECE', 'PLN', 20.00),  -- SEVROLL_BALL drawer 300 mm
-    (47, 'GENERAL.UNIT_PIECE', 'PLN', 20.00),  -- SEVROLL_BALL drawer 350 mm
-    (48, 'GENERAL.UNIT_PIECE', 'PLN', 22.00),  -- SEVROLL_BALL drawer 400 mm
-    (49, 'GENERAL.UNIT_PIECE', 'PLN', 27.00),  -- SEVROLL_BALL drawer 450 mm
-    (50, 'GENERAL.UNIT_PIECE', 'PLN', 26.00),  -- SEVROLL_BALL drawer 500 mm
-    (51, 'GENERAL.UNIT_PIECE', 'PLN', 28.00),  -- SEVROLL_BALL drawer 550 mm
-    (52, 'GENERAL.UNIT_PIECE', 'PLN', 32.00);  -- SEVROLL_BALL drawer 600 mm
+    (45, 'GENERAL.UNIT_PIECE', 'PLN', 17.00), -- SEVROLL_BALL drawer 250 mm
+    (46, 'GENERAL.UNIT_PIECE', 'PLN', 20.00), -- SEVROLL_BALL drawer 300 mm
+    (47, 'GENERAL.UNIT_PIECE', 'PLN', 20.00), -- SEVROLL_BALL drawer 350 mm
+    (48, 'GENERAL.UNIT_PIECE', 'PLN', 22.00), -- SEVROLL_BALL drawer 400 mm
+    (49, 'GENERAL.UNIT_PIECE', 'PLN', 27.00), -- SEVROLL_BALL drawer 450 mm
+    (50, 'GENERAL.UNIT_PIECE', 'PLN', 26.00), -- SEVROLL_BALL drawer 500 mm
+    (51, 'GENERAL.UNIT_PIECE', 'PLN', 28.00), -- SEVROLL_BALL drawer 550 mm
+    (52, 'GENERAL.UNIT_PIECE', 'PLN', 32.00);
+-- SEVROLL_BALL drawer 600 mm
 -- Migracja 37: stare ceny ANTARO TANDEMBOX bez typu wysokosci (id 53-60) usuniete jako legacy.
 -- Aktualne ceny prowadnic Antaro sa w changesecie 37 (warianty N/M/K/C/D, id 250-289).
 

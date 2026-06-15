@@ -6,9 +6,9 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -59,8 +59,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
-import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureType;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureType;
 import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
@@ -151,15 +151,17 @@ class KitchenProjectServiceTest {
                 .components(new TreeSet<>())
                 .jobs(new TreeSet<>())
                 .build());
-        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt())).thenReturn(CountertopResponse.builder()
-                .enabled(true)
-                .totalCost(new BigDecimal("40.00"))
-                .build());
+        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt()))
+                .thenReturn(CountertopResponse.builder()
+                        .enabled(true)
+                        .totalCost(new BigDecimal("40.00"))
+                        .build());
         lenient().when(plinthService.calculatePlinth(anyList(), any())).thenReturn(PlinthResponse.builder()
                 .enabled(true)
                 .totalCost(new BigDecimal("20.00"))
                 .build());
-        lenient().when(countertopService.calculateIslandCountertop(any(ProjectWallRequest.class), anyList(), any(), anyInt()))
+        lenient().when(
+                        countertopService.calculateIslandCountertop(any(ProjectWallRequest.class), anyList(), any(), anyInt()))
                 .thenReturn(CountertopResponse.builder()
                         .enabled(true)
                         .totalCost(new BigDecimal("40.00"))
@@ -173,11 +175,12 @@ class KitchenProjectServiceTest {
                 FillerPanelResponse.builder().totalCost(new BigDecimal("15.00")).build()));
         lenient().when(enclosureService.calculateEnclosures(
                 org.mockito.ArgumentMatchers.nullable(ProjectWallRequest.class), anyList(), any())).thenReturn(List.of(
-                        EnclosureResponse.builder().totalCost(new BigDecimal("30.00")).build()));
-        lenient().when(upperFillerService.calculateUpperFiller(anyList(), anyInt())).thenReturn(UpperFillerResponse.builder()
-                .enabled(true)
-                .totalCost(new BigDecimal("12.00"))
-                .build());
+                EnclosureResponse.builder().totalCost(new BigDecimal("30.00")).build()));
+        lenient().when(upperFillerService.calculateUpperFiller(anyList(), anyInt()))
+                .thenReturn(UpperFillerResponse.builder()
+                        .enabled(true)
+                        .totalCost(new BigDecimal("12.00"))
+                        .build());
         lenient().when(islandApplianceWarningService.collectWarnings(any())).thenReturn(List.of());
         lenient().when(islandClearanceValidator.collectWarnings(any(), any(), any())).thenReturn(List.of());
         // lenient: only needed by calculateMultiWall, not calculateProject
@@ -344,14 +347,16 @@ class KitchenProjectServiceTest {
                         .build()))
                 .build();
 
-        when(countertopService.calculateIslandCountertop(any(), anyList(), any(), anyInt())).thenReturn(CountertopResponse.builder()
-                .enabled(true)
-                .totalCost(new BigDecimal("55.00"))
-                .build());
-        when(plinthService.calculatePlinth(any(ProjectWallRequest.class), anyList(), any())).thenReturn(PlinthResponse.builder()
-                .enabled(true)
-                .totalCost(new BigDecimal("25.00"))
-                .build());
+        when(countertopService.calculateIslandCountertop(any(), anyList(), any(), anyInt())).thenReturn(
+                CountertopResponse.builder()
+                        .enabled(true)
+                        .totalCost(new BigDecimal("55.00"))
+                        .build());
+        when(plinthService.calculatePlinth(any(ProjectWallRequest.class), anyList(), any())).thenReturn(
+                PlinthResponse.builder()
+                        .enabled(true)
+                        .totalCost(new BigDecimal("25.00"))
+                        .build());
 
         MultiWallCalculateResponse result = service.calculateMultiWall(multiWallRequest);
 

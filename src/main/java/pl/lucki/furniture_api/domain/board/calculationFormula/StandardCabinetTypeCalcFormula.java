@@ -97,8 +97,8 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
     }
 
     /**
-     * Computes plate heights for MIXED_LOW_TOP drawer layout (book Wasiak v.2.3 str. 40, 43, 166):
-     * one narrow front on top + remaining equal-height taller fronts.
+     * Computes plate heights for MIXED_LOW_TOP drawer layout (book Wasiak v.2.3 str. 40, 43, 166): one narrow front on
+     * top + remaining equal-height taller fronts.
      *
      * <p>Algorithm (with default settings: spaceWreathFront=3, horizSpace=3):</p>
      * <pre>
@@ -110,8 +110,8 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
      * </pre>
      *
      * <p>Reference case (H=720, qty=3, lowExternal=141, veneers=0):
-     *   totalSpaces = 6 + 6 = 12; totalExternal = 708; highExternal = (708−141)/2 = 283;
-     *   result plates [141, 283, 283] — matches book table at str. 166.</p>
+     * totalSpaces = 6 + 6 = 12; totalExternal = 708; highExternal = (708−141)/2 = 283; result plates [141, 283, 283] —
+     * matches book table at str. 166.</p>
      */
     @Override
     public List<Integer> drawerMixedLowTopFrontHeights(CabinetRequest request, int veneerQuantity,
@@ -131,7 +131,8 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
         if (totalExternal <= lowExternalHeightMm) {
             throw new BoardServiceException("ex.drawer.mixed.layout.tooSmall",
                     "Cabinet too short for MIXED_LOW_TOP layout: H=" + request.getHeight()
-                            + ", lowExternal=" + lowExternalHeightMm + ", availableForHigh=" + (totalExternal - lowExternalHeightMm));
+                            + ", lowExternal=" + lowExternalHeightMm + ", availableForHigh=" + (totalExternal
+                            - lowExternalHeightMm));
         }
         int highExternal = (totalExternal - lowExternalHeightMm) / (qty - 1);
 

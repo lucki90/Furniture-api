@@ -28,8 +28,8 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
  * Testy {@link CornerBlindPanelFrontCalcStrategy} — produkcja płyt frontów ślepego narożnika (Type B).
  *
  * <p>Pokrywają lukę regresyjną po Fazie 1: strategia tworzy front uchylny (FRONT_NAME) + panel ślepy.
- * Panel ślepy może być pojedynczy (materiał frontu) albo podzielony na FS1 (materiał frontu) +
- * FS2 (materiał korpusu) — książka Wasiak v.2.3 str. 169. Wcześniej brak dedykowanego testu.</p>
+ * Panel ślepy może być pojedynczy (materiał frontu) albo podzielony na FS1 (materiał frontu) + FS2 (materiał korpusu) —
+ * książka Wasiak v.2.3 str. 169. Wcześniej brak dedykowanego testu.</p>
  *
  * <p>Strategia liczy wymiary przez realną {@link CornerBlindCabinetCalcFormula}, dlatego kalkulator jest
  * prawdziwy (nie mock), a wartości oczekiwane wyliczone z {@code UserDimensionSettings.defaults()}.</p>

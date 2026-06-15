@@ -82,8 +82,8 @@ public enum CabinetTypeEnum {
      */
     FRIDGE(FridgeCabinetCalcFormula::new),
     /**
-     * Pantry passage: frame-only furniture-board doorway (2 sides + top wreath, no bottom/back), fixed 120mm depth
-     * and attached plinth boards calculated separately from the standard corpus.
+     * Pantry passage: frame-only furniture-board doorway (2 sides + top wreath, no bottom/back), fixed 120mm depth and
+     * attached plinth boards calculated separately from the standard corpus.
      */
     PANTRY_PASSAGE(PantryPassageCabinetCalcFormula::new),
     /**

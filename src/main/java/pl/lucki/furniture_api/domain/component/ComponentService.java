@@ -58,8 +58,8 @@ public class ComponentService {
     private static final int HANGERS_QTY = 2;
     /**
      * Zastępcza waga uchwytu (kg) dla frontu z uchwytem (OpeningModelEnum.HANDLE). Sygnalizuje silnikowi doboru
-     * Aventos, że front NIE jest bezuchwytowy (push-to-open), więc nie wybiera wariantu Tip-On. Wartość celowo
-     * mała — uchwyt nieznacznie podnosi efektywną wagę frontu (FG), a tym samym LF.
+     * Aventos, że front NIE jest bezuchwytowy (push-to-open), więc nie wybiera wariantu Tip-On. Wartość celowo mała —
+     * uchwyt nieznacznie podnosi efektywną wagę frontu (FG), a tym samym LF.
      */
     private static final double DEFAULT_HANDLE_WEIGHT_KG = 0.1;
     private static final String DASH = "_";
@@ -138,7 +138,9 @@ public class ComponentService {
                 strategy.calculateLift(buildLiftInput(cabinetRequest, boardDto))));
     }
 
-    /** Czy front szafki jest frontem składanym z dwóch skrzydeł (Aventos HF top) — niezależnie od symetrii. */
+    /**
+     * Czy front szafki jest frontem składanym z dwóch skrzydeł (Aventos HF top) — niezależnie od symetrii.
+     */
     private boolean isFoldingFront(CabinetRequest cabinetRequest) {
         LiftMechanismTypeEnum type = cabinetRequest.getLiftMechanismType();
         return type != null && type.isFoldingFront();
@@ -173,7 +175,8 @@ public class ComponentService {
      *
      * <p>Tryb asymetryczny ({@code hfUpperFrontHeightMm != null}): pola asymetrii niosą nominalne wysokości skrzydeł,
      * a kalkulator dobiera ramię po {@code TKH = 2 × górny front + szczelina}. Tryb symetryczny
-     * ({@code hfUpperFrontHeightMm == null}): pola asymetrii puste → kalkulator dobiera po realnej wysokości szafki.</p>
+     * ({@code hfUpperFrontHeightMm == null}): pola asymetrii puste → kalkulator dobiera po realnej wysokości
+     * szafki.</p>
      */
     private LiftCalculationInput buildFoldingLiftInput(CabinetRequest cabinetRequest, List<BoardDto> frontBoards) {
         MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
@@ -198,7 +201,8 @@ public class ComponentService {
                 .preferTipOn(resolvePreferTipOn(cabinetRequest))
                 .frontQuantity(1)
                 .asymmetricUpperFrontHeightMm(upperNominalMm)
-                .asymmetricLowerFrontHeightMm(asymmetric ? resolveAsymmetricLowerFrontHeightMm(cabinetRequest, gapMm) : null)
+                .asymmetricLowerFrontHeightMm(
+                        asymmetric ? resolveAsymmetricLowerFrontHeightMm(cabinetRequest, gapMm) : null)
                 .frontsGapMm(asymmetric ? gapMm : 0)
                 .context("asymmetricHf=" + asymmetric + ", cabinetType=" + cabinetRequest.getCabinetType()
                         + ", kitchenType=" + cabinetRequest.getKitchenCabinetType()
@@ -211,8 +215,8 @@ public class ComponentService {
 
     /**
      * Szczelina między skrzydłami frontu składanego — kanoniczna wartość formuły typu szafki
-     * ({@code horizontallySpaceBetweenTwoFronts}); fallback do domyślnych ustawień wymiarowych,
-     * gdy request nie niesie typu szafki (ścieżki testowe).
+     * ({@code horizontallySpaceBetweenTwoFronts}); fallback do domyślnych ustawień wymiarowych, gdy request nie niesie
+     * typu szafki (ścieżki testowe).
      */
     private int resolveFrontsGapMm(CabinetRequest cabinetRequest) {
         if (cabinetRequest.getCabinetType() == null) {
@@ -225,8 +229,8 @@ public class ComponentService {
     }
 
     /**
-     * Nominalna wysokość DOLNEGO skrzydła asymetrycznego HF — wyliczana tą samą formułą, którą strategia frontu
-     * dzieli płyty: {@code dolny = łączna wysokość frontu − szczelina − górny}. Null gdy brak formuły (brak typu
+     * Nominalna wysokość DOLNEGO skrzydła asymetrycznego HF — wyliczana tą samą formułą, którą strategia frontu dzieli
+     * płyty: {@code dolny = łączna wysokość frontu − szczelina − górny}. Null gdy brak formuły (brak typu
      * szafki/materiału) — kalkulator pominie wtedy walidację „większy front u góry".
      */
     private Integer resolveAsymmetricLowerFrontHeightMm(CabinetRequest cabinetRequest, int gapMm) {
@@ -236,7 +240,8 @@ public class ComponentService {
         UserDimensionSettings dimensionSettings = cabinetRequest.getDimensionSettings() != null
                 ? cabinetRequest.getDimensionSettings()
                 : UserDimensionSettings.defaults();
-        CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator(dimensionSettings);
+        CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType()
+                .createCalculator(dimensionSettings);
         int veneerQ = cabinetRequest.isVarnishedFront() ? 0 : 2;
         int totalBoardHeightMm = calculator.frontHeight(cabinetRequest, veneerQ);
         return totalBoardHeightMm - gapMm - cabinetRequest.getHfUpperFrontHeightMm();
@@ -255,7 +260,8 @@ public class ComponentService {
         UserDimensionSettings dimensionSettings = cabinetRequest.getDimensionSettings() != null
                 ? cabinetRequest.getDimensionSettings()
                 : UserDimensionSettings.defaults();
-        CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType().createCalculator(dimensionSettings);
+        CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType()
+                .createCalculator(dimensionSettings);
         return calculator.internalDepth(cabinetRequest);
     }
 

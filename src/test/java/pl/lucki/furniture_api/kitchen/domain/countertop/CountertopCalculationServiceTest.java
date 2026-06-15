@@ -185,7 +185,8 @@ class CountertopCalculationServiceTest {
         @Test
         @DisplayName("Should expose max corpus height and computed countertop height for base cabinets")
         void shouldExposeComputedCountertopHeight() {
-            CountertopResponse response = service.calculateCountertop(buildCabinets(2, 600, 560), defaultRequest(), 1200);
+            CountertopResponse response = service.calculateCountertop(buildCabinets(2, 600, 560), defaultRequest(),
+                    1200);
 
             assertThat(response.getMaxBaseCorpusHeightMm()).isEqualTo(720);
             assertThat(response.getComputedCountertopHeightMm()).isEqualTo(858);

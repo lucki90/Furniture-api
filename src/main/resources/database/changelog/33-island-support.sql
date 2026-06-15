@@ -13,7 +13,7 @@ ALTER TABLE kitchen_project
 ALTER TABLE kitchen_wall
     ADD COLUMN IF NOT EXISTS island_depth_mm INTEGER NULL;
 ALTER TABLE kitchen_wall
-    ADD COLUMN IF NOT EXISTS adjacent_to_wall VARCHAR(10) NULL;
+    ADD COLUMN IF NOT EXISTS adjacent_to_wall VARCHAR (10) NULL;
 ALTER TABLE kitchen_wall
     ADD COLUMN IF NOT EXISTS left_side_panel_enabled BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE kitchen_wall
@@ -23,7 +23,10 @@ ALTER TABLE kitchen_wall
 
 -- Strona szafki (FRONT|BACK) — dla szafek na ścianie typu ISLAND
 ALTER TABLE kitchen_cabinet_placement
-    ADD COLUMN IF NOT EXISTS cabinet_side VARCHAR(10) DEFAULT 'FRONT' NOT NULL;
+    ADD COLUMN IF NOT EXISTS cabinet_side VARCHAR (10) DEFAULT 'FRONT' NOT NULL;
 
 -- Backfill: dla istniejących wierszy wyspowych ustaw domyślną głębokość 900mm (2-stronna bezpieczna)
-UPDATE kitchen_wall SET island_depth_mm = 900 WHERE wall_type = 'ISLAND' AND island_depth_mm IS NULL;
+UPDATE kitchen_wall
+SET island_depth_mm = 900
+WHERE wall_type = 'ISLAND'
+  AND island_depth_mm IS NULL;

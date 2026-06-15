@@ -14,41 +14,6 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
  */
 public final class AventosCatalog {
 
-    /** Sposób doliczenia wagi uchwytu do efektywnej wagi frontu (FG). */
-    public enum HandleWeightMode {
-        /** FG = waga frontu + 2× waga uchwytu (HK top, HK-S). */
-        DOUBLE_HANDLE_WEIGHT,
-        /** FG = suma wag frontów + waga uchwytu (HF top). */
-        SINGLE_HANDLE_WEIGHT
-    }
-
-    /** Mechanizm podnośnika i zakres współczynnika mocy LF, dla którego jest dobierany. */
-    public record Mechanism(int minLf, int maxLf, String sku, String tipOnSku) {
-    }
-
-    /** Komplet ramion dobierany po wysokości korpusu (KH lub TKH dla frontów asymetrycznych). */
-    public record Arm(int minHeightMm, int maxHeightMm, String sku) {
-    }
-
-    /** Komplet danych jednego systemu Aventos. */
-    public record SystemSpec(
-            LiftMechanismTypeEnum type,
-            int frontCount,
-            int minKhMm,
-            int maxKhMm,
-            int maxKbMm,
-            int minInternalDepthMm,
-            Double maxFrontWeightKg,
-            HandleWeightMode handleWeightMode,
-            int hardMinLf,
-            int hardMaxLf,
-            boolean overMaxIsWarningOnly,
-            boolean supportsThirdMechanism,
-            boolean supportsTipOn,
-            List<Mechanism> mechanisms,
-            List<Arm> arms) {
-    }
-
     private static final SystemSpec HK_TOP = new SystemSpec(
             LiftMechanismTypeEnum.AVENTOS_HK_TOP,
             1, 205, 600, 1800, 187,
@@ -60,7 +25,6 @@ public final class AventosCatalog {
                     new Mechanism(1730, 5200, "22K2700", null),
                     new Mechanism(3200, 9000, "22K2900", null)),
             List.of());
-
     private static final SystemSpec HK_S = new SystemSpec(
             LiftMechanismTypeEnum.AVENTOS_HK_S,
             1, 180, 600, 1800, 163,
@@ -71,7 +35,6 @@ public final class AventosCatalog {
                     new Mechanism(400, 1000, "20K2C00.06", "20K2C00T06"),
                     new Mechanism(960, 2215, "20K2E00.06", "20K2E00T06")),
             List.of());
-
     private static final SystemSpec HF_TOP = new SystemSpec(
             LiftMechanismTypeEnum.AVENTOS_HF_TOP,
             2, 480, 1200, 1800, 264,
@@ -103,5 +66,55 @@ public final class AventosCatalog {
             case AVENTOS_HF_TOP -> HF_TOP;
             default -> throw new IllegalArgumentException("No Aventos catalog entry for mechanism: " + type);
         };
+    }
+
+    /**
+     * Sposób doliczenia wagi uchwytu do efektywnej wagi frontu (FG).
+     */
+    public enum HandleWeightMode {
+        /**
+         * FG = waga frontu + 2× waga uchwytu (HK top, HK-S).
+         */
+        DOUBLE_HANDLE_WEIGHT,
+        /**
+         * FG = suma wag frontów + waga uchwytu (HF top).
+         */
+        SINGLE_HANDLE_WEIGHT
+    }
+
+    /**
+     * Mechanizm podnośnika i zakres współczynnika mocy LF, dla którego jest dobierany.
+     */
+    public record Mechanism(int minLf, int maxLf, String sku, String tipOnSku) {
+
+    }
+
+    /**
+     * Komplet ramion dobierany po wysokości korpusu (KH lub TKH dla frontów asymetrycznych).
+     */
+    public record Arm(int minHeightMm, int maxHeightMm, String sku) {
+
+    }
+
+    /**
+     * Komplet danych jednego systemu Aventos.
+     */
+    public record SystemSpec(
+            LiftMechanismTypeEnum type,
+            int frontCount,
+            int minKhMm,
+            int maxKhMm,
+            int maxKbMm,
+            int minInternalDepthMm,
+            Double maxFrontWeightKg,
+            HandleWeightMode handleWeightMode,
+            int hardMinLf,
+            int hardMaxLf,
+            boolean overMaxIsWarningOnly,
+            boolean supportsThirdMechanism,
+            boolean supportsTipOn,
+            List<Mechanism> mechanisms,
+            List<Arm> arms) {
+
     }
 }

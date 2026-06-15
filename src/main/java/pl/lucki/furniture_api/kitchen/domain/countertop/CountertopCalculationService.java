@@ -509,13 +509,13 @@ public class CountertopCalculationService {
     }
 
     /**
-     * Oblicza blat wyspy kuchennej z 4-stronnym overhangiem.
-     * Uwzględnia stronę adjacentToWall (peninsula) — overhang na tym boku = 0, krawędź = NONE (ukryta pod ścianą).
-     * Nie obsługuje słupków (TALL_CABINET) na wyspie — wyspa to tylko szafki dolne.
+     * Oblicza blat wyspy kuchennej z 4-stronnym overhangiem. Uwzględnia stronę adjacentToWall (peninsula) — overhang na
+     * tym boku = 0, krawędź = NONE (ukryta pod ścianą). Nie obsługuje słupków (TALL_CABINET) na wyspie — wyspa to tylko
+     * szafki dolne.
      *
-     * @param wall ściana typu ISLAND z polami islandDepthMm i adjacentToWall
+     * @param wall     ściana typu ISLAND z polami islandDepthMm i adjacentToWall
      * @param cabinets szafki na wyspie (FRONT + BACK side); używane tylko do sprawdzenia czy wyspa jest zabudowana
-     * @param request konfiguracja blatu (overhangi, materiał, grubość itd.)
+     * @param request  konfiguracja blatu (overhangi, materiał, grubość itd.)
      * @return CountertopResponse z totalLengthMm = island width + L/R overhangs, depthMm = island depth + F/B overhangs
      */
     public CountertopResponse calculateIslandCountertop(
@@ -642,11 +642,10 @@ public class CountertopCalculationService {
     }
 
     /**
-     * Ustawia krawędzie dla segmentów blatu wyspy.
-     * - Krawędź front: zawsze widoczna (config.frontEdgeType)
-     * - Krawędź back: NONE gdy adjacent=BACK (ukryta pod ścianą), inaczej config.backEdgeType
-     * - Krawędź left: NONE na niepierwszym segmencie LUB gdy adjacent=LEFT, inaczej config.leftEdgeType
-     * - Krawędź right: NONE na nieostatnim segmencie LUB gdy adjacent=RIGHT, inaczej config.rightEdgeType
+     * Ustawia krawędzie dla segmentów blatu wyspy. - Krawędź front: zawsze widoczna (config.frontEdgeType) - Krawędź
+     * back: NONE gdy adjacent=BACK (ukryta pod ścianą), inaczej config.backEdgeType - Krawędź left: NONE na
+     * niepierwszym segmencie LUB gdy adjacent=LEFT, inaczej config.leftEdgeType - Krawędź right: NONE na nieostatnim
+     * segmencie LUB gdy adjacent=RIGHT, inaczej config.rightEdgeType
      */
     private void setIslandEdgeTypes(
             List<CountertopSegmentResponse> segments,

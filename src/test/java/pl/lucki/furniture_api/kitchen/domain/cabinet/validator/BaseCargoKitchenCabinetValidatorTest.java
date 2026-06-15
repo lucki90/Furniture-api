@@ -61,22 +61,22 @@ class BaseCargoKitchenCabinetValidatorTest {
     @ParameterizedTest
     @ValueSource(ints = {150, 175, 200, 250, 300, 450, 500, 600})
     void shouldAcceptWidthsWithinRange(int width) {
-      CabinetRequest request = validMechanismRequest();
-      request.setWidth(width);
-      List<String> errors = new ArrayList<>();
+        CabinetRequest request = validMechanismRequest();
+        request.setWidth(width);
+        List<String> errors = new ArrayList<>();
 
-      assertThatCode(() -> validator.validate(request, errors)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validate(request, errors)).doesNotThrowAnyException();
     }
 
     @ParameterizedTest
     @ValueSource(ints = {100, 149, 601})
     void shouldRejectWidthsOutsideRange(int width) {
-      CabinetRequest request = validMechanismRequest();
-      request.setWidth(width);
-      List<String> errors = new ArrayList<>();
+        CabinetRequest request = validMechanismRequest();
+        request.setWidth(width);
+        List<String> errors = new ArrayList<>();
 
-      assertThatThrownBy(() -> validator.validate(request, errors))
-              .isInstanceOf(KitchenServiceValidationException.class);
+        assertThatThrownBy(() -> validator.validate(request, errors))
+                .isInstanceOf(KitchenServiceValidationException.class);
     }
 
     @Test

@@ -24,16 +24,14 @@ import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogS
  */
 public abstract class AbstractAventosLiftMechanismStrategy implements LiftMechanismStrategy {
 
-    private static final String LF_PREFIX = "LF=";
     public static final String SINGLE_MECHANISM_MODEL_SUFFIX = "_SINGLE";
-
     /**
      * Uwaga BOM dla dodatkowego (trzeciego) mechanizmu — dobór z opcją {@code allowThirdLiftMechanism} rozkłada siłę
      * frontu na komplet wzmocniony o trzeci mechanizm ({@code LF / 1.5}). Wtedy obok pary mechanizmów trzeba dokupić
      * trzeci pojedynczy mechanizm — dlatego emitujemy go jako osobny wariant katalogowy z sufiksem {@code _SINGLE}.
      */
     public static final String THIRD_MECHANISM_NOTE = "Trzeci mechanizm Aventos (wzmocnienie ciężkiego frontu, opcja zaawansowana)";
-
+    private static final String LF_PREFIX = "LF=";
     protected final AventosLiftCalculator calculator;
     protected final ComponentCatalogService componentCatalogService;
 
@@ -41,6 +39,10 @@ public abstract class AbstractAventosLiftMechanismStrategy implements LiftMechan
             ComponentCatalogService componentCatalogService) {
         this.calculator = calculator;
         this.componentCatalogService = componentCatalogService;
+    }
+
+    public static String singleMechanismModelCode(String modelCode) {
+        return modelCode + SINGLE_MECHANISM_MODEL_SUFFIX;
     }
 
     @Override
@@ -67,8 +69,8 @@ public abstract class AbstractAventosLiftMechanismStrategy implements LiftMechan
     }
 
     /**
-     * Hook dla podklas — domyślnie brak dodatkowych komponentów (HK top / HK-S to sam mechanizm na froncie).
-     * HF top nadpisuje, by dołożyć komplet ramion i zawiasy górne/środkowe.
+     * Hook dla podklas — domyślnie brak dodatkowych komponentów (HK top / HK-S to sam mechanizm na froncie). HF top
+     * nadpisuje, by dołożyć komplet ramion i zawiasy górne/środkowe.
      */
     protected void appendExtraComponents(AventosSelectionResult result, List<ComponentDto> components) {
         // HK top / HK-S nie mają ramion ani dedykowanych zawiasów — montaż wyłącznie na froncie.
@@ -106,10 +108,6 @@ public abstract class AbstractAventosLiftMechanismStrategy implements LiftMechan
                 .force(LF_PREFIX + (long) result.powerFactorLf())
                 .additionalInfo(List.of(THIRD_MECHANISM_NOTE))
                 .build();
-    }
-
-    public static String singleMechanismModelCode(String modelCode) {
-        return modelCode + SINGLE_MECHANISM_MODEL_SUFFIX;
     }
 
     private String describeProblem(AventosSelectionResult result) {

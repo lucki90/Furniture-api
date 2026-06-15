@@ -9,6 +9,7 @@ import java.sql.Statement;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
 class LiquibaseSeedSanityIT extends AbstractLiquibaseMigrationIT {
 
     private static MigrationDatabaseTarget databaseTarget;
@@ -126,7 +127,7 @@ class LiquibaseSeedSanityIT extends AbstractLiquibaseMigrationIT {
 
     private long queryForLong(Connection connection, String sql) throws SQLException {
         try (Statement statement = connection.createStatement();
-             ResultSet resultSet = statement.executeQuery(sql)) {
+                ResultSet resultSet = statement.executeQuery(sql)) {
             resultSet.next();
             return resultSet.getLong(1);
         }

@@ -50,6 +50,26 @@ class UpperLiftUpKitchenCabinetValidatorTest {
         assertThatCode(() -> validator.validate(request, errors)).doesNotThrowAnyException();
     }
 
+    @Test
+    @DisplayName("Should fail for shelf quantity above 4")
+    void shouldFailForShelfQuantityAboveMax() {
+        CabinetRequest req = createValidRequest();
+        req.setShelfQuantity(5);
+        ArrayList<String> errors = emptyErrors();
+        assertThatThrownBy(() -> validator.validate(req, errors))
+                .isInstanceOf(KitchenServiceValidationException.class);
+    }
+
+    @Test
+    @DisplayName("Should pass for varnished front with MDF")
+    void shouldPassVarnishedWithMdf() {
+        CabinetRequest req = createValidRequest();
+        req.setVarnishedFront(true);
+        req.getMaterialRequest().setFrontMaterial(MaterialCode.BOARD_MDF);
+        ArrayList<String> errors = emptyErrors();
+        assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
+    }
+
     @Nested
     @DisplayName("Width validation (300-900mm)")
     class WidthTests {
@@ -120,21 +140,13 @@ class UpperLiftUpKitchenCabinetValidatorTest {
         }
     }
 
-    @Test
-    @DisplayName("Should fail for shelf quantity above 4")
-    void shouldFailForShelfQuantityAboveMax() {
-        CabinetRequest req = createValidRequest();
-        req.setShelfQuantity(5);
-        ArrayList<String> errors = emptyErrors();
-        assertThatThrownBy(() -> validator.validate(req, errors))
-                .isInstanceOf(KitchenServiceValidationException.class);
-    }
-
     @Nested
     @DisplayName("Fronty asymetryczne HF (hfUpperFrontHeightMm, doc §10.4)")
     class HfAsymmetryTests {
 
-        /** Korpus 700 mm — typowy zakres HF top; górny front 550 mm mieści się w (0, height). */
+        /**
+         * Korpus 700 mm — typowy zakres HF top; górny front 550 mm mieści się w (0, height).
+         */
         private CabinetRequest asymmetricRequest(LiftMechanismTypeEnum mechanism, Integer hfUpperMm) {
             CabinetRequest req = createValidRequest();
             req.setHeight(700);
@@ -189,15 +201,5 @@ class UpperLiftUpKitchenCabinetValidatorTest {
             ArrayList<String> errors = emptyErrors();
             assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
         }
-    }
-
-    @Test
-    @DisplayName("Should pass for varnished front with MDF")
-    void shouldPassVarnishedWithMdf() {
-        CabinetRequest req = createValidRequest();
-        req.setVarnishedFront(true);
-        req.getMaterialRequest().setFrontMaterial(MaterialCode.BOARD_MDF);
-        ArrayList<String> errors = emptyErrors();
-        assertThatCode(() -> validator.validate(req, errors)).doesNotThrowAnyException();
     }
 }

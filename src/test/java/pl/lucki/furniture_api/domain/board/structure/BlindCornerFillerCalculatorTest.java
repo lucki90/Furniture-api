@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.structure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -42,13 +41,11 @@ import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 @DisplayName("BlindCornerFillerCalculator Tests")
 class BlindCornerFillerCalculatorTest {
 
+    private final BlindCornerFillerCalculator calculator = new BlindCornerFillerCalculator();
     @Mock
     private CabinetTypeCalcFormulaInterface boardCalculator;
-
     @Mock
     private BoardCalculationContext context;
-
-    private final BlindCornerFillerCalculator calculator = new BlindCornerFillerCalculator();
     private List<BoardDto> capturedBoards;
 
     @BeforeEach
@@ -207,16 +204,16 @@ class BlindCornerFillerCalculatorTest {
      * B5 (2026-05-29): Explicit coverage for Magic Corner and Le Mans mechanisms.
      *
      * <p>Calculator branches on {@code isCornerBlind()} — true for all Type B mechanisms —
-     * so the logic is mechanism-agnostic. These parametrized tests confirm that
-     * MAGIC_CORNER_* and LE_MANS_* produce identical filler output to BLIND_CORNER
-     * (same wreath/board logic, same handle-type routing).</p>
+     * so the logic is mechanism-agnostic. These parametrized tests confirm that MAGIC_CORNER_* and LE_MANS_* produce
+     * identical filler output to BLIND_CORNER (same wreath/board logic, same handle-type routing).</p>
      */
     @Nested
     @DisplayName("All Type B mechanisms produce identical filler output")
     class AllTypeBMechanismsTests {
 
         @ParameterizedTest(name = "mechanism={0}, SCREWED handle → inner 50mm + outer 48mm")
-        @ValueSource(strings = {"BLIND_CORNER", "MAGIC_CORNER_COMFORT", "MAGIC_CORNER_STANDARD", "LE_MANS_I", "LE_MANS_II"})
+        @ValueSource(strings = {"BLIND_CORNER", "MAGIC_CORNER_COMFORT", "MAGIC_CORNER_STANDARD", "LE_MANS_I",
+                "LE_MANS_II"})
         @DisplayName("SCREWED handle (X=50): inner 50mm + outer 48mm for every Type B mechanism")
         void screwedHandle_shouldCreateBothFillers_forAllTypeBMechanisms(String mechanismName) {
             CornerMechanismTypeEnum mechanism = CornerMechanismTypeEnum.valueOf(mechanismName);
@@ -244,7 +241,8 @@ class BlindCornerFillerCalculatorTest {
         }
 
         @ParameterizedTest(name = "mechanism={0}, PUSH_TO_OPEN handle → no fillers")
-        @ValueSource(strings = {"BLIND_CORNER", "MAGIC_CORNER_COMFORT", "MAGIC_CORNER_STANDARD", "LE_MANS_I", "LE_MANS_II"})
+        @ValueSource(strings = {"BLIND_CORNER", "MAGIC_CORNER_COMFORT", "MAGIC_CORNER_STANDARD", "LE_MANS_I",
+                "LE_MANS_II"})
         @DisplayName("PUSH_TO_OPEN handle (X=0): no fillers generated for every Type B mechanism")
         void pushToOpenHandle_shouldSkipFillers_forAllTypeBMechanisms(String mechanismName) {
             CornerMechanismTypeEnum mechanism = CornerMechanismTypeEnum.valueOf(mechanismName);

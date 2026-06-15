@@ -6,12 +6,14 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 
 @Component
 public class IslandClearanceValidator {
+
     static final int MIN_CLEARANCE_MM = 1067;
     private static final int DEFAULT_ONE_SIDED_DEPTH_MM = 600;
     private static final int DEFAULT_TWO_SIDED_DEPTH_MM = 900;
 
     public List<String> collectWarnings(Integer roomWidthMm, Integer roomDepthMm, ProjectWallRequest wallRequest) {
-        if (roomWidthMm == null || roomDepthMm == null || wallRequest == null || wallRequest.getWallType() != WallTypeEnum.ISLAND) {
+        if (roomWidthMm == null || roomDepthMm == null || wallRequest == null
+                || wallRequest.getWallType() != WallTypeEnum.ISLAND) {
             return List.of();
         }
 

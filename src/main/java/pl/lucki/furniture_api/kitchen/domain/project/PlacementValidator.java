@@ -19,6 +19,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
 @Component
 @Slf4j
 public class PlacementValidator {
+
     private static final int MIN_ISLAND_WIDTH_MM = 600;
     private static final int MAX_ISLAND_WIDTH_MM = 5000;
     private static final int MIN_ONE_SIDED_ISLAND_DEPTH_MM = 600;
@@ -30,6 +31,20 @@ public class PlacementValidator {
     // może sięgać 1500mm). Absolutny limit zapewnia bean validation {@code @Max(3500)} w
     // {@link ProjectWallRequest#heightMm}.
     private static final int MAX_ISLAND_HEIGHT_MM = 1500;
+
+    /**
+     * Sprawdza czy szafka narożna jest górna (strefa TOP).
+     *
+     * <p>{@code KitchenCabinetTypeEnum.isUpperCabinet()} zwraca {@code false} dla
+     * {@code CORNER_CABINET} (nie ma dedykowanego UPPER_CORNER_CABINET typu). Górność narożnika wynika z flagi
+     * {@code cornerRequest.upperCabinet}. Górny narożnik jest strefą TOP — nie może być przeszkodą dla szafek
+     * wiszących.</p>
+     */
+    private static boolean isUpperCornerCabinet(ProjectCabinetRequest c) {
+        return c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
+                && c.getCornerRequest() != null
+                && c.getCornerRequest().isUpperCabinet();
+    }
 
     /**
      * Waliduje rozmieszczenie szafek na ścianie.
@@ -82,8 +97,8 @@ public class PlacementValidator {
     }
 
     /**
-     * Bogatsza walidacja ściany projektowej. Dla wyspy sprawdza też semantykę cabinetSide, zakaz szafek górnych
-     * oraz minimalne wymiary zależne od liczby stron zabudowy.
+     * Bogatsza walidacja ściany projektowej. Dla wyspy sprawdza też semantykę cabinetSide, zakaz szafek górnych oraz
+     * minimalne wymiary zależne od liczby stron zabudowy.
      */
     public void validateForWall(ProjectWallRequest wallRequest) {
         List<ProjectCabinetRequest> cabinets = wallRequest.getCabinets() != null
@@ -370,20 +385,6 @@ public class PlacementValidator {
     }
 
     /**
-     * Sprawdza czy szafka narożna jest górna (strefa TOP).
-     *
-     * <p>{@code KitchenCabinetTypeEnum.isUpperCabinet()} zwraca {@code false} dla
-     * {@code CORNER_CABINET} (nie ma dedykowanego UPPER_CORNER_CABINET typu).
-     * Górność narożnika wynika z flagi {@code cornerRequest.upperCabinet}.
-     * Górny narożnik jest strefą TOP — nie może być przeszkodą dla szafek wiszących.</p>
-     */
-    private static boolean isUpperCornerCabinet(ProjectCabinetRequest c) {
-        return c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
-                && c.getCornerRequest() != null
-                && c.getCornerRequest().isUpperCabinet();
-    }
-
-    /**
      * Sprawdza czy dwie szafki się nakładają (AABB collision detection).
      *
      * <p>Szafki wiszące (UPPER_*) i dolne/słupki (BOTTOM/FULL) montowane są na różnych
@@ -423,9 +424,9 @@ public class PlacementValidator {
     }
 
     /**
-     * Waliduje wysokość ściany w zależności od typu. Bean Validation ({@link ProjectWallRequest#heightMm})
-     * przepuszcza zakres 600–3500mm, bo wyspa ma sensowną wysokość ~850–1100mm, a ściana 1500–3500mm.
-     * Pełną walidację per typ wykonujemy tutaj.
+     * Waliduje wysokość ściany w zależności od typu. Bean Validation ({@link ProjectWallRequest#heightMm}) przepuszcza
+     * zakres 600–3500mm, bo wyspa ma sensowną wysokość ~850–1100mm, a ściana 1500–3500mm. Pełną walidację per typ
+     * wykonujemy tutaj.
      */
     private void validateWallHeightForType(ProjectWallRequest wallRequest) {
         int height = wallRequest.getHeightMm();
@@ -537,8 +538,8 @@ public class PlacementValidator {
     }
 
     /**
-     * Sprawdza, że suma maksymalnych głębokości szafek FRONT i BACK mieści się w głębokości wyspy.
-     * W przeciwnym razie szafki front i tył nakładałyby się fizycznie wewnątrz wyspy.
+     * Sprawdza, że suma maksymalnych głębokości szafek FRONT i BACK mieści się w głębokości wyspy. W przeciwnym razie
+     * szafki front i tył nakładałyby się fizycznie wewnątrz wyspy.
      */
     private void validateIslandSidesDepthFits(List<ProjectCabinetRequest> cabinets, int islandDepthMm) {
         int maxFrontDepth = cabinets.stream()

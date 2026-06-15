@@ -23,8 +23,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
 public class DrawerXFrontsStrategy implements FrontCalcInterface {
 
     /**
-     * Default external (visible) height of the narrow top front for MIXED_LOW_TOP layout.
-     * Per book "Jak zrobić meble kuchenne na wymiar" T. Wasiak v.2.3 str. 40, 43, 166: 141mm.
+     * Default external (visible) height of the narrow top front for MIXED_LOW_TOP layout. Per book "Jak zrobić meble
+     * kuchenne na wymiar" T. Wasiak v.2.3 str. 40, 43, 166: 141mm.
      */
     public static final int MIXED_LOW_TOP_DEFAULT_LOW_HEIGHT_MM = 141;
 

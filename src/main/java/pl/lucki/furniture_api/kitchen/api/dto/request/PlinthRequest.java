@@ -25,8 +25,7 @@ public class PlinthRequest {
     private boolean enabled = true;
 
     /**
-     * Kanoniczna wysokość cokołu w projekcie. Na tej podstawie dobierany jest model nóżek.
-     * Domyślnie 100mm.
+     * Kanoniczna wysokość cokołu w projekcie. Na tej podstawie dobierany jest model nóżek. Domyślnie 100mm.
      */
     @Min(value = 90, message = "Plinth height must be at least 90mm")
     @Max(value = 170, message = "Plinth height must be at most 170mm")

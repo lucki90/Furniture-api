@@ -121,8 +121,8 @@ public class WreathCalculator implements StructurePartCalculator {
     }
 
     /**
-     * Iter.4 [A2 opcja C]: Dodaje 1 płytę L-shape z CNC (zamiast 2 prostokątów). Książka str. 173.
-     * Wymiary z {@link CabinetTypeCalcFormulaInterface#lShapeWreathLengthA/B} + wycięcie {@code lShapeCutoutLengthA/B}.
+     * Iter.4 [A2 opcja C]: Dodaje 1 płytę L-shape z CNC (zamiast 2 prostokątów). Książka str. 173. Wymiary z
+     * {@link CabinetTypeCalcFormulaInterface#lShapeWreathLengthA/B} + wycięcie {@code lShapeCutoutLengthA/B}.
      */
     private void addCornerLShapeCncWreath(BoardCalculationContext context,
             CabinetTypeCalcFormulaInterface calculator, String boardName) {

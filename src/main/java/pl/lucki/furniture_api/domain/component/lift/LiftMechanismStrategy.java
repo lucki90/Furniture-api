@@ -8,21 +8,23 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
  * Strategia doboru podnośnika dla frontu otwieranego do góry (klapa, {@code FrontTypeEnum.UPWARDS}).
  *
  * <p>Każdy mechanizm ({@link LiftMechanismTypeEnum}) ma własną logikę doboru siły, liczby jednostek
- * i BOM. Świadomie NIE rozszerzamy {@code GasLiftCalculator} do uniwersalnego silnika — zostaje on
- * wyłącznie kalkulatorem GTV, owiniętym przez {@code GasGtvLiftMechanismStrategy}. Systemy Blum Aventos
- * (HK top / HK-S / HF top) delegują do {@code AventosLiftCalculator}.</p>
+ * i BOM. Świadomie NIE rozszerzamy {@code GasLiftCalculator} do uniwersalnego silnika — zostaje on wyłącznie
+ * kalkulatorem GTV, owiniętym przez {@code GasGtvLiftMechanismStrategy}. Systemy Blum Aventos (HK top / HK-S / HF top)
+ * delegują do {@code AventosLiftCalculator}.</p>
  *
  * <p>Strategia może zwrócić więcej niż jeden komponent — np. HF top dokłada do mechanizmu komplet ramion
  * oraz zawiasy górne i środkowe.</p>
  */
 public interface LiftMechanismStrategy {
 
-    /** Mechanizm obsługiwany przez tę strategię. */
+    /**
+     * Mechanizm obsługiwany przez tę strategię.
+     */
     LiftMechanismTypeEnum type();
 
     /**
-     * Czy front z tym mechanizmem wymaga dodatkowo klasycznych zawiasów (puszek).
-     * Domyślnie delegowane do {@link LiftMechanismTypeEnum#requiresClassicHinges()}.
+     * Czy front z tym mechanizmem wymaga dodatkowo klasycznych zawiasów (puszek). Domyślnie delegowane do
+     * {@link LiftMechanismTypeEnum#requiresClassicHinges()}.
      */
     default boolean requiresClassicHinges() {
         return type().requiresClassicHinges();

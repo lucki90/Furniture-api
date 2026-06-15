@@ -57,8 +57,7 @@ public class VeneerEdgeResolver {
             case WREATH_NAME, WREATH_L_SHAPE -> resolveWreath(veneerX, veneerY);
             case TOP_WREATH_NAME, TOP_WREATH_L_SHAPE -> resolveTopWreath(veneerY);
             case SHELF_NAME, SHELF_L_SHAPE, HOOD_SCREEN, CARGO_STRIP, CORNER_PANEL, OVEN_APRON, SEGMENT_DIVIDER_NAME,
-                 PASSAGE_PLINTH_FACE, PASSAGE_PLINTH_RECESSED, BLIND_FILLER_OUTER ->
-                    resolveShelfLike(veneerY);
+                 PASSAGE_PLINTH_FACE, PASSAGE_PLINTH_RECESSED, BLIND_FILLER_OUTER -> resolveShelfLike(veneerY);
             case FRONT_NAME, FRONT_DRAWER_NAME, SINK_APRON, BLIND_PANEL, BLIND_PANEL_HIDDEN,
                  BIFOLD_INNER_FRONT, OVEN_TRAY_FRONT -> resolveFront(veneerX, veneerY);
             case HDF_NAME, BASE_DRAWER_NAME, BACK_DRAWER_NAME,

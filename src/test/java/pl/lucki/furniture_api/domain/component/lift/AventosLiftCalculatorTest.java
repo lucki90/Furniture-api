@@ -8,9 +8,9 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 
 /**
  * Testy silnika doboru systemów Blum Aventos ({@link AventosLiftCalculator}) — czysta matematyka §5 dokumentacji
- * ({@code _systems_doc/aventos_v1.md}): waga frontu (gęstości MDF/płyta), efektywna waga FG (uchwyt), {@code LF = KH×FG},
- * walidacja wymiarów, wybór mocniejszego mechanizmu z nakładających się zakresów, ostrzeżenia graniczne, trzeci
- * mechanizm, Tip-On oraz (HF top) dobór ramienia i liczby zawiasów.
+ * ({@code _systems_doc/aventos_v1.md}): waga frontu (gęstości MDF/płyta), efektywna waga FG (uchwyt),
+ * {@code LF = KH×FG}, walidacja wymiarów, wybór mocniejszego mechanizmu z nakładających się zakresów, ostrzeżenia
+ * graniczne, trzeci mechanizm, Tip-On oraz (HF top) dobór ramienia i liczby zawiasów.
  */
 class AventosLiftCalculatorTest {
 

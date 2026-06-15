@@ -32,6 +32,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 @Slf4j
 @Service
 public class PlinthCalculationService {
+
     private static final int DEFAULT_ISLAND_DEPTH_MM = 900;
     private static final int DEFAULT_PLINTH_HEIGHT_MM = 100;
 
