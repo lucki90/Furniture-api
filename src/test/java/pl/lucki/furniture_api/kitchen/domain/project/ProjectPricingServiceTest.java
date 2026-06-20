@@ -10,17 +10,21 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashSet;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import pl.lucki.furniture_api.domain.document.pdf.OfferContext;
+import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
 import pl.lucki.furniture_api.domain.document.pdf.OfferPdfService;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
@@ -318,6 +322,42 @@ class ProjectPricingServiceTest {
 
             assertThat(project.getManualPriceOverride()).isNull();
             assertThat(result.getManualPriceOverride()).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("generateOfferPdfDocument()")
+    class GenerateOfferPdfDocumentTests {
+
+        @Test
+        @DisplayName("przekazuje aktualny PricingBreakdownResponse do generatora PDF")
+        void passesCurrentPricingBreakdownToPdfGenerator() {
+            project.setName("Kuchnia testowa");
+            project.setWalls(new LinkedHashSet<>());
+            project.setDiscountPct(new BigDecimal("10"));
+            project.setOfferNotes("Warunki dla klienta");
+            settings.setMarkupMaterialsPct(new BigDecimal("20"));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(1L, 1L))
+                    .thenReturn(Optional.of(project));
+            when(offerPdfService.generate(any(OfferContext.class))).thenReturn(new byte[]{1, 2, 3});
+
+            service.generateOfferPdfDocument(
+                    1L,
+                    1L,
+                    OfferOptionsRequest.builder().showCostDetails(true).build());
+
+            ArgumentCaptor<OfferContext> contextCaptor = ArgumentCaptor.forClass(OfferContext.class);
+            verify(offerPdfService).generate(contextCaptor.capture());
+            PricingBreakdownResponse pricing = contextCaptor.getValue().getPricing();
+
+            assertThat(pricing).isNotNull();
+            assertThat(pricing.getBoardsNet()).isEqualByComparingTo("1000.00");
+            assertThat(pricing.getMarkupMaterialsPct()).isEqualByComparingTo("20");
+            assertThat(pricing.getBoardsTotal()).isEqualByComparingTo("1200.00");
+            assertThat(pricing.getSubtotal()).isEqualByComparingTo("1500.00");
+            assertThat(pricing.getDiscountAmount()).isEqualByComparingTo("150.00");
+            assertThat(pricing.getFinalPrice()).isEqualByComparingTo("1350.00");
+            assertThat(pricing.getOfferNotes()).isEqualTo("Warunki dla klienta");
         }
     }
 }

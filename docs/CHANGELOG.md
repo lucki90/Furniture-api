@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.23.8 — 2026-06-20
+
+### Domknięcie TODO BE-18 — PricingBreakdown jako źródło danych PDF
+
+- zweryfikowano istniejący przepływ `ProjectPricingService.getBreakdown()` → `OfferContext.pricing` →
+  `OfferPdfService`,
+- `PricingBreakdownResponse` jest kanonicznym źródłem subtotalu, rabatu, nadpisania ceny, ceny końcowej i notatek
+  renderowanych w ofercie PDF,
+- nieaktualny TODO w DTO zastąpiono opisem rzeczywistego kontraktu,
+- dodano test z `ArgumentCaptor<OfferContext>`, który chroni przekazanie aktualnego breakdown do generatora PDF.
+
+Weryfikacja: `3249` testów Java PASS.
+
 ## v0.23.7 — 2026-06-11
 
 ### Hardening profilu `db-migration-local` — koniec z hasłem w `pom.xml`

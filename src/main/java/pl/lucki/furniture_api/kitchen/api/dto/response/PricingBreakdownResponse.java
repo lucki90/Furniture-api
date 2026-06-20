@@ -7,9 +7,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Full pricing breakdown for a kitchen project. Shows: net costs → markup per category → subtotal → discount → final
- * price.
- * TODO PDF: used as data source when generating client offer PDF.
+ * Pełne zestawienie wyceny projektu kuchni: koszty netto, narzuty per kategoria, rabat i cena końcowa.
+ *
+ * <p>Jest kanonicznym źródłem danych cenowych dla widoku wyceny oraz generatora oferty PDF.
  */
 @Data
 @Builder
