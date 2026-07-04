@@ -1,0 +1,27 @@
+{
+  "kitchenCabinetType": "BASE_SINK",
+  "openingType": "NONE",
+  "width": 600,
+  "height": 720,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": true,
+  "sinkFrontType": "DRAWER",
+  "sinkApronEnabled": true,
+  "sinkApronHeightMm": 120,
+  "drawerRequest": {
+    "drawerModel": "ANTARO_TANDEMBOX",
+    "drawerQuantity": 1,
+    "drawerBaseHdf": false
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WARM_GREY",
+    "boxVeneerColor": "WARM_GREY_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "RAL_9010",
+    "frontVeneerColor": "RAL_9010_ABS"
+  }
+}

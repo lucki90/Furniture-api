@@ -59,6 +59,28 @@ class KitchenAddCabinetContractTest {
                         "contracts/kitchen/add/base-one-door/request_base_one_door_bottom_wreath_on_floor_click.json",
                         "contracts/kitchen/add/base-one-door/response_base_one_door_bottom_wreath_on_floor_click.json"),
 
+                //base-two-door
+                Arguments.of(
+                        "base_two_door_standard",
+                        "contracts/kitchen/add/base-two-door/request_base_two_door_standard.json",
+                        "contracts/kitchen/add/base-two-door/response_base_two_door_standard.json"),
+                Arguments.of(
+                        "base_two_door_min_dimensions_no_shelves_click",
+                        "contracts/kitchen/add/base-two-door/request_base_two_door_min_dimensions_no_shelves_click.json",
+                        "contracts/kitchen/add/base-two-door/response_base_two_door_min_dimensions_no_shelves_click.json"),
+                Arguments.of(
+                        "base_two_door_max_dimensions_four_shelves_milled",
+                        "contracts/kitchen/add/base-two-door/request_base_two_door_max_dimensions_four_shelves_milled.json",
+                        "contracts/kitchen/add/base-two-door/response_base_two_door_max_dimensions_four_shelves_milled.json"),
+                Arguments.of(
+                        "base_two_door_varnished_front_mdf_no_opening",
+                        "contracts/kitchen/add/base-two-door/request_base_two_door_varnished_front_mdf_no_opening.json",
+                        "contracts/kitchen/add/base-two-door/response_base_two_door_varnished_front_mdf_no_opening.json"),
+                Arguments.of(
+                        "base_two_door_bottom_wreath_on_floor_requested_materials_are_normalized",
+                        "contracts/kitchen/add/base-two-door/request_base_two_door_bottom_wreath_on_floor_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/base-two-door/response_base_two_door_bottom_wreath_on_floor_requested_materials_are_normalized.json"),
+
                 //base-drawers
                 Arguments.of(
                         "base_with_drawers_antaro_equal",
@@ -121,6 +143,28 @@ class KitchenAddCabinetContractTest {
                         "contracts/kitchen/add/base-corner-L-shape/request_corner_cabinet_l_shape_cnc_asymmetric_four_shelves.json",
                         "contracts/kitchen/add/base-corner-L-shape/response_corner_cabinet_l_shape_cnc_asymmetric_four_shelves.json"),
 
+                //base-sink
+                Arguments.of(
+                        "base_sink_two_doors_apron_standard",
+                        "contracts/kitchen/add/base-sink/request_base_sink_two_doors_apron_standard.json",
+                        "contracts/kitchen/add/base-sink/response_base_sink_two_doors_apron_standard.json"),
+                Arguments.of(
+                        "base_sink_one_door_no_apron_min_click",
+                        "contracts/kitchen/add/base-sink/request_base_sink_one_door_no_apron_min_click.json",
+                        "contracts/kitchen/add/base-sink/response_base_sink_one_door_no_apron_min_click.json"),
+                Arguments.of(
+                        "base_sink_drawer_apron_antaro_varnished",
+                        "contracts/kitchen/add/base-sink/request_base_sink_drawer_apron_antaro_varnished.json",
+                        "contracts/kitchen/add/base-sink/response_base_sink_drawer_apron_antaro_varnished.json"),
+                Arguments.of(
+                        "base_sink_bottom_wreath_on_floor_two_doors_milled",
+                        "contracts/kitchen/add/base-sink/request_base_sink_bottom_wreath_on_floor_two_doors_milled.json",
+                        "contracts/kitchen/add/base-sink/response_base_sink_bottom_wreath_on_floor_two_doors_milled.json"),
+                Arguments.of(
+                        "base_sink_null_front_type_defaults_to_two_doors_apron",
+                        "contracts/kitchen/add/base-sink/request_base_sink_null_front_type_defaults_to_two_doors_apron.json",
+                        "contracts/kitchen/add/base-sink/response_base_sink_null_front_type_defaults_to_two_doors_apron.json"),
+
                 //upper-one-door
                 Arguments.of(
                         "upper_one_door_standard",
@@ -141,6 +185,28 @@ class KitchenAddCabinetContractTest {
                 Arguments.of(
                         "upper_one_door_front_extended_requested_materials_are_normalized",
                         "contracts/kitchen/add/upper-one-door/request_upper_one_door_front_extended_requested_materials_are_normalized.json",
-                        "contracts/kitchen/add/upper-one-door/response_upper_one_door_front_extended_requested_materials_are_normalized.json"));
+                        "contracts/kitchen/add/upper-one-door/response_upper_one_door_front_extended_requested_materials_are_normalized.json"),
+
+                //upper-two-door
+                Arguments.of(
+                        "upper_two_door_standard",
+                        "contracts/kitchen/add/upper-two-door/request_upper_two_door_standard.json",
+                        "contracts/kitchen/add/upper-two-door/response_upper_two_door_standard.json"),
+                Arguments.of(
+                        "upper_two_door_min_dimensions_no_shelves_click",
+                        "contracts/kitchen/add/upper-two-door/request_upper_two_door_min_dimensions_no_shelves_click.json",
+                        "contracts/kitchen/add/upper-two-door/response_upper_two_door_min_dimensions_no_shelves_click.json"),
+                Arguments.of(
+                        "upper_two_door_max_dimensions_four_shelves_milled",
+                        "contracts/kitchen/add/upper-two-door/request_upper_two_door_max_dimensions_four_shelves_milled.json",
+                        "contracts/kitchen/add/upper-two-door/response_upper_two_door_max_dimensions_four_shelves_milled.json"),
+                Arguments.of(
+                        "upper_two_door_varnished_front_mdf_no_opening",
+                        "contracts/kitchen/add/upper-two-door/request_upper_two_door_varnished_front_mdf_no_opening.json",
+                        "contracts/kitchen/add/upper-two-door/response_upper_two_door_varnished_front_mdf_no_opening.json"),
+                Arguments.of(
+                        "upper_two_door_front_extended_requested_materials_are_normalized",
+                        "contracts/kitchen/add/upper-two-door/request_upper_two_door_front_extended_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/upper-two-door/response_upper_two_door_front_extended_requested_materials_are_normalized.json"));
     }
 }

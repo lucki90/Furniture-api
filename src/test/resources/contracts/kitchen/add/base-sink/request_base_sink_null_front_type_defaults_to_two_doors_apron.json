@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "BASE_SINK",
+  "openingType": "HANDLE",
+  "width": 700,
+  "height": 720,
+  "depth": 510,
+  "shelfQuantity": 1,
+  "varnishedFront": false,
+  "sinkApronEnabled": true,
+  "sinkApronHeightMm": 200,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "ANTHRACITE",
+    "boxVeneerColor": "ANTHRACITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "ANTHRACITE",
+    "frontVeneerColor": "ANTHRACITE_ABS"
+  }
+}

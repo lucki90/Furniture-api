@@ -1,0 +1,22 @@
+{
+  "kitchenCabinetType": "BASE_SINK",
+  "openingType": "HANDLE",
+  "width": 601,
+  "height": 720,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "sinkFrontType": "ONE_DOOR",
+  "sinkApronEnabled": false,
+  "sinkApronHeightMm": 0,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

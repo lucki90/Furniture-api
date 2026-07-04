@@ -34,6 +34,24 @@ class KitchenAddCabinetValidationContractTest {
     }
 
     @ParameterizedTest(name = "{0}")
+    @MethodSource("baseTwoDoorValidationContracts")
+    void shouldMatchBaseTwoDoorValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseSinkValidationContracts")
+    void shouldMatchBaseSinkValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
     @MethodSource("cornerCabinetValidationContracts")
     void shouldMatchCornerCabinetValidationErrorContract(
             String caseName,
@@ -54,6 +72,15 @@ class KitchenAddCabinetValidationContractTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("upperOneDoorValidationContracts")
     void shouldMatchUpperOneDoorValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("upperTwoDoorValidationContracts")
+    void shouldMatchUpperTwoDoorValidationErrorContract(
             String caseName,
             String requestFixture,
             String responseFixture) throws Exception {
@@ -138,6 +165,58 @@ class KitchenAddCabinetValidationContractTest {
                         "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_varnished_front_wrong_material.json"));
     }
 
+    private static Stream<Arguments> baseTwoDoorValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_two_door_height_too_low",
+                        "contracts/kitchen/add/base-two-door/invalid/request_base_two_door_height_too_low.json",
+                        "contracts/kitchen/add/base-two-door/invalid/response_base_two_door_height_too_low.json"),
+                Arguments.of(
+                        "base_two_door_width_too_low",
+                        "contracts/kitchen/add/base-two-door/invalid/request_base_two_door_width_too_low.json",
+                        "contracts/kitchen/add/base-two-door/invalid/response_base_two_door_width_too_low.json"),
+                Arguments.of(
+                        "base_two_door_depth_too_high",
+                        "contracts/kitchen/add/base-two-door/invalid/request_base_two_door_depth_too_high.json",
+                        "contracts/kitchen/add/base-two-door/invalid/response_base_two_door_depth_too_high.json"),
+                Arguments.of(
+                        "base_two_door_shelf_quantity_too_high",
+                        "contracts/kitchen/add/base-two-door/invalid/request_base_two_door_shelf_quantity_too_high.json",
+                        "contracts/kitchen/add/base-two-door/invalid/response_base_two_door_shelf_quantity_too_high.json"),
+                Arguments.of(
+                        "base_two_door_varnished_front_wrong_material",
+                        "contracts/kitchen/add/base-two-door/invalid/request_base_two_door_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/base-two-door/invalid/response_base_two_door_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> baseSinkValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_sink_height_too_low",
+                        "contracts/kitchen/add/base-sink/invalid/request_base_sink_height_too_low.json",
+                        "contracts/kitchen/add/base-sink/invalid/response_base_sink_height_too_low.json"),
+                Arguments.of(
+                        "base_sink_one_door_width_too_high",
+                        "contracts/kitchen/add/base-sink/invalid/request_base_sink_one_door_width_too_high.json",
+                        "contracts/kitchen/add/base-sink/invalid/response_base_sink_one_door_width_too_high.json"),
+                Arguments.of(
+                        "base_sink_two_doors_width_too_low",
+                        "contracts/kitchen/add/base-sink/invalid/request_base_sink_two_doors_width_too_low.json",
+                        "contracts/kitchen/add/base-sink/invalid/response_base_sink_two_doors_width_too_low.json"),
+                Arguments.of(
+                        "base_sink_drawer_width_too_high",
+                        "contracts/kitchen/add/base-sink/invalid/request_base_sink_drawer_width_too_high.json",
+                        "contracts/kitchen/add/base-sink/invalid/response_base_sink_drawer_width_too_high.json"),
+                Arguments.of(
+                        "base_sink_apron_height_too_low",
+                        "contracts/kitchen/add/base-sink/invalid/request_base_sink_apron_height_too_low.json",
+                        "contracts/kitchen/add/base-sink/invalid/response_base_sink_apron_height_too_low.json"),
+                Arguments.of(
+                        "base_sink_varnished_front_wrong_material",
+                        "contracts/kitchen/add/base-sink/invalid/request_base_sink_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/base-sink/invalid/response_base_sink_varnished_front_wrong_material.json"));
+    }
+
     private static Stream<Arguments> cornerCabinetValidationContracts() {
         return Stream.of(
                 Arguments.of(
@@ -216,5 +295,29 @@ class KitchenAddCabinetValidationContractTest {
                         "upper_one_door_varnished_front_wrong_material",
                         "contracts/kitchen/add/upper-one-door/invalid/request_upper_one_door_varnished_front_wrong_material.json",
                         "contracts/kitchen/add/upper-one-door/invalid/response_upper_one_door_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> upperTwoDoorValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "upper_two_door_height_too_high",
+                        "contracts/kitchen/add/upper-two-door/invalid/request_upper_two_door_height_too_high.json",
+                        "contracts/kitchen/add/upper-two-door/invalid/response_upper_two_door_height_too_high.json"),
+                Arguments.of(
+                        "upper_two_door_width_too_low",
+                        "contracts/kitchen/add/upper-two-door/invalid/request_upper_two_door_width_too_low.json",
+                        "contracts/kitchen/add/upper-two-door/invalid/response_upper_two_door_width_too_low.json"),
+                Arguments.of(
+                        "upper_two_door_depth_too_high",
+                        "contracts/kitchen/add/upper-two-door/invalid/request_upper_two_door_depth_too_high.json",
+                        "contracts/kitchen/add/upper-two-door/invalid/response_upper_two_door_depth_too_high.json"),
+                Arguments.of(
+                        "upper_two_door_shelf_quantity_too_high",
+                        "contracts/kitchen/add/upper-two-door/invalid/request_upper_two_door_shelf_quantity_too_high.json",
+                        "contracts/kitchen/add/upper-two-door/invalid/response_upper_two_door_shelf_quantity_too_high.json"),
+                Arguments.of(
+                        "upper_two_door_varnished_front_wrong_material",
+                        "contracts/kitchen/add/upper-two-door/invalid/request_upper_two_door_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/upper-two-door/invalid/response_upper_two_door_varnished_front_wrong_material.json"));
     }
 }

@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "UPPER_TWO_DOOR",
+  "openingType": "NONE",
+  "width": 700,
+  "height": 900,
+  "depth": 320,
+  "shelfQuantity": 2,
+  "varnishedFront": true,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "RAL_9016",
+    "frontVeneerColor": "RAL_9016_ABS"
+  }
+}

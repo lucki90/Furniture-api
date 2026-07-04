@@ -1,0 +1,281 @@
+{
+  "boards" : [ {
+    "quantity" : 4,
+    "sideX" : 357,
+    "sideY" : 963,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 1,
+    "boardName" : "SHELF_NAME",
+    "color" : "NAVY",
+    "veneerColor" : "NAVY_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "SHELF_NAME",
+    "veneerEdgeLabel" : "front",
+    "totalPrice" : 137.52,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 359,
+    "sideY" : 964,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 1,
+    "boardName" : "WREATH_NAME",
+    "color" : "NAVY",
+    "veneerColor" : "NAVY_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "WREATH_NAME",
+    "veneerEdgeLabel" : "front",
+    "totalPrice" : 69.22,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 1198,
+    "sideY" : 379,
+    "boardThickness" : 18,
+    "veneerX" : 1,
+    "veneerY" : 2,
+    "boardName" : "SIDE_NAME",
+    "color" : "NAVY",
+    "veneerColor" : "NAVY_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "SIDE_NAME",
+    "veneerEdgeLabel" : "front, top, bottom",
+    "totalPrice" : 90.8,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 1196,
+    "sideY" : 981,
+    "boardThickness" : 3,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "HDF_NAME",
+    "color" : "WHITE",
+    "veneerColor" : null,
+    "material" : "HDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "HDF_NAME",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 117.33,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 1192,
+    "sideY" : 494,
+    "boardThickness" : 18,
+    "veneerX" : 2,
+    "veneerY" : 2,
+    "boardName" : "FRONT_NAME",
+    "color" : "OAK_DARK",
+    "veneerColor" : "OAK_DARK_ABS",
+    "material" : "MDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "FRONT_NAME",
+    "veneerEdgeLabel" : "front, back, top, bottom",
+    "totalPrice" : 117.76,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  } ],
+  "boardTotalCost" : 532.63,
+  "components" : [ {
+    "category" : "HANGER",
+    "model" : "BLUM_STANDARD",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 2.0,
+    "totalPrice" : 20.0
+  }, {
+    "category" : "HINGE",
+    "model" : "BLUM_STANDARD_QUIET",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 4.0,
+    "totalPrice" : 40.0
+  }, {
+    "category" : "OPENING",
+    "model" : "MILLED",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 0.99,
+    "totalPrice" : 9.9
+  }, {
+    "category" : "SHELF_SUPPORT",
+    "model" : "STANDARD",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 16.0,
+    "totalPrice" : 160.0
+  }, {
+    "category" : "VENEER",
+    "model" : "NAVY_ABS_18",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 9.69,
+    "totalPrice" : 96.9
+  }, {
+    "category" : "VENEER",
+    "model" : "OAK_DARK_ABS_18",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 6.74,
+    "totalPrice" : 67.4
+  } ],
+  "componentTotalCost" : 394.2,
+  "jobs" : [ {
+    "category" : "EDGE_BANDING",
+    "type" : "EDGE_BANDING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 17.0,
+    "totalPrice" : 85.0
+  }, {
+    "category" : "MILLING",
+    "type" : "GROOVE_FOR_HDF",
+    "translationKey" : null,
+    "additionalInfo" : [ "kind=back_panel_groove", "sides=2", "sideHeightMm=1198" ],
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 3.0,
+    "totalPrice" : 15.0
+  }, {
+    "category" : "MILLING",
+    "type" : "HINGE_MILLING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 4.0,
+    "totalPrice" : 20.0
+  } ],
+  "jobTotalCost" : 120.0,
+  "wasteTotalCost" : 0.0,
+  "summaryCosts" : 1046.83
+}

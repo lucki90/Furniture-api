@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_TWO_DOOR",
+  "openingType": "MILLED",
+  "width": 1200,
+  "height": 760,
+  "depth": 560,
+  "shelfQuantity": 4,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "GRAPHITE",
+    "boxVeneerColor": "GRAPHITE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "SAGE",
+    "frontVeneerColor": "SAGE_ABS"
+  }
+}

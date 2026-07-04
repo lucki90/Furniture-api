@@ -1,0 +1,22 @@
+{
+  "kitchenCabinetType": "BASE_SINK",
+  "openingType": "CLICK",
+  "width": 450,
+  "height": 680,
+  "depth": 500,
+  "shelfQuantity": 4,
+  "varnishedFront": false,
+  "sinkFrontType": "ONE_DOOR",
+  "sinkApronEnabled": false,
+  "sinkApronHeightMm": 50,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "OAK_NATURAL",
+    "boxVeneerColor": "OAK_NATURAL_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "OAK_NATURAL",
+    "frontVeneerColor": "OAK_NATURAL_ABS"
+  }
+}

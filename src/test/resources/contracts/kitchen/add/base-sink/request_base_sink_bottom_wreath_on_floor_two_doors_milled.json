@@ -1,0 +1,23 @@
+{
+  "kitchenCabinetType": "BASE_SINK",
+  "openingType": "MILLED",
+  "width": 1000,
+  "height": 760,
+  "depth": 620,
+  "shelfQuantity": 3,
+  "varnishedFront": false,
+  "bottomWreathOnFloor": true,
+  "sinkFrontType": "TWO_DOORS",
+  "sinkApronEnabled": false,
+  "sinkApronHeightMm": 0,
+  "materialRequest": {
+    "boxMaterial": "MDF",
+    "boxBoardThickness": 25,
+    "boxColor": "GRAPHITE",
+    "boxVeneerColor": "GRAPHITE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 28,
+    "frontColor": "SAGE",
+    "frontVeneerColor": "SAGE_ABS"
+  }
+}

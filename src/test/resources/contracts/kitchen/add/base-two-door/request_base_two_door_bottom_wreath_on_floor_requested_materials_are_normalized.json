@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "BASE_TWO_DOOR",
+  "openingType": "HANDLE",
+  "width": 1000,
+  "height": 740,
+  "depth": 520,
+  "shelfQuantity": 3,
+  "varnishedFront": false,
+  "bottomWreathOnFloor": true,
+  "materialRequest": {
+    "boxMaterial": "MDF",
+    "boxBoardThickness": 25,
+    "boxColor": "CLAY",
+    "boxVeneerColor": "CLAY_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 28,
+    "frontColor": "TERRACOTTA",
+    "frontVeneerColor": "TERRACOTTA_ABS"
+  }
+}

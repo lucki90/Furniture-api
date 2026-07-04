@@ -1,0 +1,276 @@
+{
+  "boards" : [ {
+    "quantity" : 2,
+    "sideX" : 100,
+    "sideY" : 1164,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 2,
+    "boardName" : "TOP_WREATH_NAME",
+    "color" : "GRAPHITE",
+    "veneerColor" : "GRAPHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "TOP_WREATH_NAME",
+    "veneerEdgeLabel" : "front, back",
+    "totalPrice" : 23.28,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 4,
+    "sideX" : 534,
+    "sideY" : 1163,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 1,
+    "boardName" : "SHELF_NAME",
+    "color" : "GRAPHITE",
+    "veneerColor" : "GRAPHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "SHELF_NAME",
+    "veneerEdgeLabel" : "front",
+    "totalPrice" : 248.4,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 536,
+    "sideY" : 1164,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 1,
+    "boardName" : "WREATH_NAME",
+    "color" : "GRAPHITE",
+    "veneerColor" : "GRAPHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "WREATH_NAME",
+    "veneerEdgeLabel" : "front",
+    "totalPrice" : 62.39,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 758,
+    "sideY" : 536,
+    "boardThickness" : 18,
+    "veneerX" : 1,
+    "veneerY" : 2,
+    "boardName" : "SIDE_NAME",
+    "color" : "GRAPHITE",
+    "veneerColor" : "GRAPHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "SIDE_NAME",
+    "veneerEdgeLabel" : "front, top, bottom",
+    "totalPrice" : 81.26,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 756,
+    "sideY" : 1196,
+    "boardThickness" : 3,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "HDF_NAME",
+    "color" : "WHITE",
+    "veneerColor" : null,
+    "material" : "HDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "HDF_NAME",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 90.42,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 752,
+    "sideY" : 594,
+    "boardThickness" : 18,
+    "veneerX" : 2,
+    "veneerY" : 2,
+    "boardName" : "FRONT_NAME",
+    "color" : "SAGE",
+    "veneerColor" : "SAGE_ABS",
+    "material" : "MDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "FRONT_NAME",
+    "veneerEdgeLabel" : "front, back, top, bottom",
+    "totalPrice" : 89.34,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  } ],
+  "boardTotalCost" : 595.09,
+  "components" : [ {
+    "category" : "HINGE",
+    "model" : "BLUM_STANDARD_QUIET",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 4.0,
+    "totalPrice" : 40.0
+  }, {
+    "category" : "OPENING",
+    "model" : "MILLED",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 1.19,
+    "totalPrice" : 11.9
+  }, {
+    "category" : "SHELF_SUPPORT",
+    "model" : "STANDARD",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 16.0,
+    "totalPrice" : 160.0
+  }, {
+    "category" : "VENEER",
+    "model" : "GRAPHITE_ABS_18",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 14.13,
+    "totalPrice" : 141.3
+  }, {
+    "category" : "VENEER",
+    "model" : "SAGE_ABS_18",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 5.38,
+    "totalPrice" : 53.8
+  } ],
+  "componentTotalCost" : 407.0,
+  "jobs" : [ {
+    "category" : "EDGE_BANDING",
+    "type" : "EDGE_BANDING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 20.0,
+    "totalPrice" : 100.0
+  }, {
+    "category" : "MILLING",
+    "type" : "HINGE_MILLING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 4.0,
+    "totalPrice" : 20.0
+  } ],
+  "jobTotalCost" : 120.0,
+  "wasteTotalCost" : 0.0,
+  "summaryCosts" : 1122.09
+}

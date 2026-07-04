@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_TWO_DOOR",
+  "openingType": "NONE",
+  "width": 900,
+  "height": 720,
+  "depth": 540,
+  "shelfQuantity": 2,
+  "varnishedFront": true,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WARM_GREY",
+    "boxVeneerColor": "WARM_GREY_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "RAL_9010",
+    "frontVeneerColor": "RAL_9010_ABS"
+  }
+}

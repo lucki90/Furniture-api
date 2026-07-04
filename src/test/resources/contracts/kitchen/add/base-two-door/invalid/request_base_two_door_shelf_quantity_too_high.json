@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_TWO_DOOR",
+  "openingType": "HANDLE",
+  "width": 800,
+  "height": 720,
+  "depth": 560,
+  "shelfQuantity": 5,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

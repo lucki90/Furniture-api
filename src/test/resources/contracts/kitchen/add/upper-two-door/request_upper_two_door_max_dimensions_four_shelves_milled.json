@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "UPPER_TWO_DOOR",
+  "openingType": "MILLED",
+  "width": 1000,
+  "height": 1200,
+  "depth": 400,
+  "shelfQuantity": 4,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "NAVY",
+    "boxVeneerColor": "NAVY_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "OAK_DARK",
+    "frontVeneerColor": "OAK_DARK_ABS"
+  }
+}

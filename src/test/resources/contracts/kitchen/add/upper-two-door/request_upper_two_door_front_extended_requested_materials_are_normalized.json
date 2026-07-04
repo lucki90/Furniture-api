@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "UPPER_TWO_DOOR",
+  "openingType": "HANDLE",
+  "width": 900,
+  "height": 850,
+  "depth": 350,
+  "shelfQuantity": 1,
+  "varnishedFront": false,
+  "isFrontExtended": true,
+  "materialRequest": {
+    "boxMaterial": "MDF",
+    "boxBoardThickness": 25,
+    "boxColor": "CLAY",
+    "boxVeneerColor": "CLAY_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 28,
+    "frontColor": "TERRACOTTA",
+    "frontVeneerColor": "TERRACOTTA_ABS"
+  }
+}

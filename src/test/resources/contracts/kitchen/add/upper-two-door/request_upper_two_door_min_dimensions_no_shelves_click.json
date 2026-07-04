@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "UPPER_TWO_DOOR",
+  "openingType": "CLICK",
+  "width": 600,
+  "height": 600,
+  "depth": 250,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}
