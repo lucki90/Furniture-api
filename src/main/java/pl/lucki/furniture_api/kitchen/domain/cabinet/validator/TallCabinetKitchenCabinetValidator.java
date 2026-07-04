@@ -67,6 +67,9 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String MSG_SEGMENT_APPLIANCE_SHELVES = "Segment %d (%s): shelf quantity must be 0 for appliance slot|shelfQuantity=%d";
     private static final String MSG_SEGMENT_DRAWER_NOT_ALLOWED = "Segment %d (%s): drawer configuration is not allowed|drawerRequest=present";
     private static final String MSG_SEGMENT_INVALID_FRONT_TYPE = "Segment %d (%s): invalid front type %s";
+    private static final String MSG_SEGMENT_FRIDGE_BUILT_IN_NOT_ALLOWED =
+            "Segment %d (FRIDGE_BUILT_IN): built-in fridge section is not allowed in a tall cabinet - "
+                    + "use the dedicated BASE_FRIDGE cabinet type|segmentType=FRIDGE_BUILT_IN";
     private static final String MSG_SEGMENT_OVEN_HEIGHT_TOO_SMALL =
             "Segment %d (OVEN): height %dmm is smaller than required oven slot %dmm (ovenHeightType=%s)";
     private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
@@ -161,7 +164,7 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
             }
             case MICROWAVE -> validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
                     errors);
-            case FRIDGE_BUILT_IN -> validateFridgeBuiltInSegment(segment, segmentNumber, errors);
+            case FRIDGE_BUILT_IN -> rejectFridgeBuiltInSegment(segmentNumber, errors);
         }
     }
 
@@ -260,15 +263,15 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         }
     }
 
-    private void validateFridgeBuiltInSegment(SegmentRequest segment, int segmentNumber, List<String> errors) {
-        // TODO: Ustalic na code review, czy TALL_CABINET powinien w ogole dopuszczac FRIDGE_BUILT_IN.
-        // Na razie walidujemy ten segment defensywnie, bo wspoldzielony model segmentow i strategie frontow go wspieraja.
-        validateApplianceSegment(segment, segmentNumber, "FRIDGE_BUILT_IN", null, errors);
-
-        FrontTypeEnum frontType = segment.getFrontType();
-        if (frontType != null && frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.FRIDGE_TWO_DOORS) {
-            errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE, segmentNumber, "FRIDGE_BUILT_IN", frontType));
-        }
+    /**
+     * Odrzuca segment {@code FRIDGE_BUILT_IN} w szafce słupkowej. Sekcja lodówki w zabudowie jest wewnętrznym
+     * artefaktem typu {@code BASE_FRIDGE} (generowanym automatycznie przez {@code BaseFridgeKitchenCabinetPreparer}
+     * dla sekcji nad lodówką) i nie pojawia się w UI szafki słupkowej. Słupek nie ma własnej obsługi chłodzenia ani
+     * dedykowanej konstrukcji korpusu lodówki, więc taki segment jest tu niedozwolony — użytkownik powinien wybrać
+     * dedykowany typ „Lodówka w zabudowie" ({@code BASE_FRIDGE}).
+     */
+    private void rejectFridgeBuiltInSegment(int segmentNumber, List<String> errors) {
+        errors.add(String.format(MSG_SEGMENT_FRIDGE_BUILT_IN_NOT_ALLOWED, segmentNumber));
     }
 
     private void validateVarnishedFront(CabinetRequest request, List<String> errors) {

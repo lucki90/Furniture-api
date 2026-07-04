@@ -478,8 +478,11 @@ class TallCabinetKitchenCabinetPreparerTest {
         }
 
         @Test
-        @DisplayName("Should defensively clear shelves for fridge built in segment")
-        void shouldDefensivelyClearShelvesForFridgeBuiltInSegment() {
+        @DisplayName("Should not mutate shelves for fridge built in segment (rejected later by validator)")
+        void shouldLeaveFridgeBuiltInSegmentForValidatorToReject() {
+            // FRIDGE_BUILT_IN to wewnętrzny artefakt BASE_FRIDGE — preparer nie zeruje już defensywnie półek
+            // (martwa gałąź usunięta); segment jest odrzucany w TallCabinetKitchenCabinetValidator. Preparer
+            // ustawia tylko domyślny typ frontu z wyczerpującego switcha i zostawia półki bez zmian.
             CabinetRequest request = createInputRequestWithSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.FRIDGE_BUILT_IN)
@@ -493,7 +496,7 @@ class TallCabinetKitchenCabinetPreparerTest {
 
             assertThat(result.getSegments().get(0))
                     .extracting(SegmentRequest::getFrontType, SegmentRequest::getShelfQuantity)
-                    .containsExactly(FrontTypeEnum.FRIDGE_TWO_DOORS, 0);
+                    .containsExactly(FrontTypeEnum.FRIDGE_TWO_DOORS, 2);
         }
     }
 

@@ -814,8 +814,8 @@ class TallCabinetKitchenCabinetValidatorTest {
     class FridgeBuiltInSegmentValidationTests {
 
         @Test
-        @DisplayName("Should pass validation for fridge built in segment with fridge fronts")
-        void shouldPassValidationForFridgeBuiltInSegmentWithSupportedFrontType() {
+        @DisplayName("Should reject fridge built in segment even with a fridge front type")
+        void shouldRejectFridgeBuiltInSegmentWithFridgeFrontType() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
                     SegmentRequest.builder()
@@ -826,14 +826,16 @@ class TallCabinetKitchenCabinetValidatorTest {
                             .build()
             ));
 
-            validator.validate(request, errors);
+            KitchenServiceValidationException exception = assertValidationFailure(request);
 
-            assertThat(errors).isEmpty();
+            assertThat(exception.getLogMessage()).contains("is not allowed in a tall cabinet");
+            assertThat(errors).anyMatch(error -> error.contains("is not allowed in a tall cabinet"));
+            assertThat(errors).anyMatch(error -> error.contains("BASE_FRIDGE"));
         }
 
         @Test
-        @DisplayName("Should fail validation when fridge built in segment has unsupported front type")
-        void shouldFailValidationWhenFridgeBuiltInSegmentHasUnsupportedFrontType() {
+        @DisplayName("Should reject fridge built in segment regardless of front type")
+        void shouldRejectFridgeBuiltInSegmentRegardlessOfFrontType() {
             CabinetRequest request = createValidRequest();
             request.setSegments(List.of(
                     SegmentRequest.builder()
@@ -846,8 +848,8 @@ class TallCabinetKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request);
 
-            assertThat(exception.getLogMessage()).contains("invalid front type");
-            assertThat(errors).anyMatch(error -> error.contains("invalid front type"));
+            assertThat(exception.getLogMessage()).contains("is not allowed in a tall cabinet");
+            assertThat(errors).anyMatch(error -> error.contains("segmentType=FRIDGE_BUILT_IN"));
         }
     }
 

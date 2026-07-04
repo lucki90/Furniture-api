@@ -134,12 +134,6 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
         if (segmentType == SegmentTypeEnum.OVEN || segmentType == SegmentTypeEnum.MICROWAVE) {
             segment.setShelfQuantity(0);
         }
-
-        // TODO: Ustalic na code review, czy FRIDGE_BUILT_IN powinien byc w ogole akceptowany w TALL_CABINET.
-        // Jesli tak, segment powinien pozostac bez polek i byc obslugiwany podobnie do BASE_FRIDGE z sekcjami gornymi.
-        if (segmentType == SegmentTypeEnum.FRIDGE_BUILT_IN) {
-            segment.setShelfQuantity(0);
-        }
     }
 
     private void prepareDrawerSegment(SegmentRequest segment) {
@@ -168,7 +162,9 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
             case DRAWER -> FrontTypeEnum.DRAWER;
             case DOOR -> FrontTypeEnum.ONE_DOOR;
             case OPEN_SHELF, OVEN, MICROWAVE -> FrontTypeEnum.OPEN;
-            case FRIDGE_BUILT_IN -> FrontTypeEnum.FRIDGE_TWO_DOORS; // internal type — nie pojawia się w TALL_CABINET
+            // FRIDGE_BUILT_IN to wewnętrzny artefakt BASE_FRIDGE — w słupku jest odrzucany przez walidator
+            // (TallCabinetKitchenCabinetValidator); gałąź istnieje tylko dla wyczerpującego switcha.
+            case FRIDGE_BUILT_IN -> FrontTypeEnum.FRIDGE_TWO_DOORS;
         };
     }
 }
