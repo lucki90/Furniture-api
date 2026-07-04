@@ -1,0 +1,28 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "HANDLE",
+  "width": 1200,
+  "height": 760,
+  "depth": 510,
+  "shelfQuantity": 0,
+  "varnishedFront": true,
+  "cornerRequest": {
+    "widthA": 1200,
+    "widthB": 900,
+    "mechanism": "CAROUSEL_270",
+    "shelfQuantity": 0,
+    "upperCabinet": false,
+    "cornerOpeningType": "BIFOLD",
+    "wreathConstructionType": "SPLIT_RECTANGLES"
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "BLACK",
+    "boxVeneerColor": "BLACK_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "RAL_7021",
+    "frontVeneerColor": "RAL_7021_ABS"
+  }
+}

@@ -1,0 +1,220 @@
+package pl.lucki.furniture_api.kitchen.api.contract;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.http.MediaType;
+
+@DisplayName("POST /kitchen/add validation contract")
+class KitchenAddCabinetValidationContractTest {
+
+    private static final KitchenContractTestSupport SUPPORT = new KitchenContractTestSupport();
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseOneDoorValidationContracts")
+    void shouldMatchBaseOneDoorValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseDrawersValidationContracts")
+    void shouldMatchBaseDrawersValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("cornerCabinetValidationContracts")
+    void shouldMatchCornerCabinetValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("tallCabinetValidationContracts")
+    void shouldMatchTallCabinetValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("upperOneDoorValidationContracts")
+    void shouldMatchUpperOneDoorValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    private static void assertBadRequestMatchesFixture(String requestFixture, String responseFixture)
+            throws Exception {
+        String actualResponse = SUPPORT.mockMvc()
+                .perform(post("/kitchen/add")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SUPPORT.readFixture(requestFixture)))
+                .andExpect(status().isBadRequest())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        SUPPORT.assertErrorResponseMatchesFixture(responseFixture, actualResponse);
+    }
+
+    private static Stream<Arguments> baseOneDoorValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_one_door_height_too_low",
+                        "contracts/kitchen/add/base-one-door/invalid/request_base_one_door_height_too_low.json",
+                        "contracts/kitchen/add/base-one-door/invalid/response_base_one_door_height_too_low.json"),
+                Arguments.of(
+                        "base_one_door_width_too_high",
+                        "contracts/kitchen/add/base-one-door/invalid/request_base_one_door_width_too_high.json",
+                        "contracts/kitchen/add/base-one-door/invalid/response_base_one_door_width_too_high.json"),
+                Arguments.of(
+                        "base_one_door_depth_too_low",
+                        "contracts/kitchen/add/base-one-door/invalid/request_base_one_door_depth_too_low.json",
+                        "contracts/kitchen/add/base-one-door/invalid/response_base_one_door_depth_too_low.json"),
+                Arguments.of(
+                        "base_one_door_shelf_quantity_too_high",
+                        "contracts/kitchen/add/base-one-door/invalid/request_base_one_door_shelf_quantity_too_high.json",
+                        "contracts/kitchen/add/base-one-door/invalid/response_base_one_door_shelf_quantity_too_high.json"),
+                Arguments.of(
+                        "base_one_door_varnished_front_wrong_material",
+                        "contracts/kitchen/add/base-one-door/invalid/request_base_one_door_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/base-one-door/invalid/response_base_one_door_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> baseDrawersValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_with_drawers_height_too_low",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_height_too_low.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_height_too_low.json"),
+                Arguments.of(
+                        "base_with_drawers_drawer_request_missing",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_drawer_request_missing.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_drawer_request_missing.json"),
+                Arguments.of(
+                        "base_with_drawers_drawer_model_missing",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_drawer_model_missing.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_drawer_model_missing.json"),
+                Arguments.of(
+                        "base_with_drawers_drawer_quantity_too_low",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_drawer_quantity_too_low.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_drawer_quantity_too_low.json"),
+                Arguments.of(
+                        "base_with_drawers_drawer_quantity_too_high",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_drawer_quantity_too_high.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_drawer_quantity_too_high.json"),
+                Arguments.of(
+                        "base_with_drawers_custom_details_missing",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_custom_details_missing.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_custom_details_missing.json"),
+                Arguments.of(
+                        "base_with_drawers_custom_details_count_mismatch",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_custom_details_count_mismatch.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_custom_details_count_mismatch.json"),
+                Arguments.of(
+                        "base_with_drawers_custom_front_height_too_low",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_custom_front_height_too_low.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_custom_front_height_too_low.json"),
+                Arguments.of(
+                        "base_with_drawers_varnished_front_wrong_material",
+                        "contracts/kitchen/add/base-drawers/invalid/request_base_with_drawers_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/base-drawers/invalid/response_base_with_drawers_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> cornerCabinetValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "corner_cabinet_l_shape_corner_request_missing",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/request_corner_cabinet_l_shape_corner_request_missing.json",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/response_corner_cabinet_l_shape_corner_request_missing.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_mechanism_missing",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/request_corner_cabinet_l_shape_mechanism_missing.json",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/response_corner_cabinet_l_shape_mechanism_missing.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_width_a_too_low",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/request_corner_cabinet_l_shape_width_a_too_low.json",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/response_corner_cabinet_l_shape_width_a_too_low.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_width_b_too_high",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/request_corner_cabinet_l_shape_width_b_too_high.json",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/response_corner_cabinet_l_shape_width_b_too_high.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_shelf_quantity_too_high",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/request_corner_cabinet_l_shape_shelf_quantity_too_high.json",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/response_corner_cabinet_l_shape_shelf_quantity_too_high.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_varnished_front_wrong_material",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/request_corner_cabinet_l_shape_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/response_corner_cabinet_l_shape_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> tallCabinetValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "tall_cabinet_no_segments",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_no_segments.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_no_segments.json"),
+                Arguments.of(
+                        "tall_cabinet_segment_height_sum_mismatch",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_segment_height_sum_mismatch.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_segment_height_sum_mismatch.json"),
+                Arguments.of(
+                        "tall_cabinet_drawer_segment_missing_drawer_request",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_drawer_segment_missing_drawer_request.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_drawer_segment_missing_drawer_request.json"),
+                Arguments.of(
+                        "tall_cabinet_drawer_quantity_too_high",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_drawer_quantity_too_high.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_drawer_quantity_too_high.json"),
+                Arguments.of(
+                        "tall_cabinet_appliance_shelf_quantity_not_zero",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_appliance_shelf_quantity_not_zero.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_appliance_shelf_quantity_not_zero.json"),
+                Arguments.of(
+                        "tall_cabinet_varnished_front_wrong_material",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> upperOneDoorValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "upper_one_door_height_too_low",
+                        "contracts/kitchen/add/upper-one-door/invalid/request_upper_one_door_height_too_low.json",
+                        "contracts/kitchen/add/upper-one-door/invalid/response_upper_one_door_height_too_low.json"),
+                Arguments.of(
+                        "upper_one_door_width_too_high",
+                        "contracts/kitchen/add/upper-one-door/invalid/request_upper_one_door_width_too_high.json",
+                        "contracts/kitchen/add/upper-one-door/invalid/response_upper_one_door_width_too_high.json"),
+                Arguments.of(
+                        "upper_one_door_depth_too_low",
+                        "contracts/kitchen/add/upper-one-door/invalid/request_upper_one_door_depth_too_low.json",
+                        "contracts/kitchen/add/upper-one-door/invalid/response_upper_one_door_depth_too_low.json"),
+                Arguments.of(
+                        "upper_one_door_shelf_quantity_too_high",
+                        "contracts/kitchen/add/upper-one-door/invalid/request_upper_one_door_shelf_quantity_too_high.json",
+                        "contracts/kitchen/add/upper-one-door/invalid/response_upper_one_door_shelf_quantity_too_high.json"),
+                Arguments.of(
+                        "upper_one_door_varnished_front_wrong_material",
+                        "contracts/kitchen/add/upper-one-door/invalid/request_upper_one_door_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/upper-one-door/invalid/response_upper_one_door_varnished_front_wrong_material.json"));
+    }
+}

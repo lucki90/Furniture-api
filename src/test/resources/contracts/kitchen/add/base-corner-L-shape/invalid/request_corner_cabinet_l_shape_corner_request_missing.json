@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "HANDLE",
+  "width": 900,
+  "height": 720,
+  "depth": 510,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "roomWidthMm": 3600,
+  "roomDepthMm": 2800,
+  "connections": [
+    {
+      "wallIndexA": 0,
+      "wallIndexB": 1,
+      "connectionType": "L_CORNER_LEFT",
+      "cornerJointType": "MITER_JOINT"
+    }
+  ],
+  "walls": [
+    {
+      "wallType": "MAIN",
+      "widthMm": 3000,
+      "heightMm": 2600,
+      "countertop": {
+        "enabled": true,
+        "materialType": "LAMINATE",
+        "thicknessMm": 38,
+        "frontOverhangMm": 30,
+        "backOverhangMm": 0,
+        "leftOverhangMm": 0,
+        "rightOverhangMm": 0,
+        "jointType": "NONE",
+        "frontEdgeType": "ABS_EDGE",
+        "leftEdgeType": "NONE",
+        "rightEdgeType": "NONE",
+        "backEdgeType": "NONE"
+      },
+      "plinth": {
+        "enabled": true,
+        "heightMm": 100,
+        "materialType": "PVC",
+        "setbackMm": 40
+      },
+      "cabinets": [
+        {
+          "cabinetId": "main-base-1",
+          "kitchenCabinetType": "BASE_ONE_DOOR",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 720,
+          "depth": 560,
+          "positionX": 0,
+          "positionY": 0,
+          "shelfQuantity": 1,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        },
+        {
+          "cabinetId": "main-base-2",
+          "kitchenCabinetType": "BASE_TWO_DOOR",
+          "openingType": "HANDLE",
+          "width": 800,
+          "height": 720,
+          "depth": 560,
+          "positionX": 600,
+          "positionY": 0,
+          "shelfQuantity": 1,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        }
+      ]
+    },
+    {
+      "wallType": "LEFT",
+      "widthMm": 2400,
+      "heightMm": 2600,
+      "countertop": {
+        "enabled": true,
+        "materialType": "LAMINATE",
+        "thicknessMm": 38,
+        "frontOverhangMm": 30,
+        "backOverhangMm": 0,
+        "leftOverhangMm": 0,
+        "rightOverhangMm": 0,
+        "jointType": "NONE",
+        "frontEdgeType": "ABS_EDGE",
+        "leftEdgeType": "NONE",
+        "rightEdgeType": "NONE",
+        "backEdgeType": "NONE"
+      },
+      "plinth": {
+        "enabled": true,
+        "heightMm": 100,
+        "materialType": "PVC",
+        "setbackMm": 40
+      },
+      "cabinets": [
+        {
+          "cabinetId": "left-base-1",
+          "kitchenCabinetType": "BASE_ONE_DOOR",
+          "openingType": "HANDLE",
+          "width": 500,
+          "height": 720,
+          "depth": 560,
+          "positionX": 0,
+          "positionY": 0,
+          "shelfQuantity": 1,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        }
+      ]
+    }
+  ]
+}

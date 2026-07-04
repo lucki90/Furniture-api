@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "BASE_ONE_DOOR",
+  "openingType": "CLICK",
+  "width": 500,
+  "height": 700,
+  "depth": 520,
+  "shelfQuantity": 2,
+  "varnishedFront": false,
+  "bottomWreathOnFloor": true,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "NAVY",
+    "boxVeneerColor": "NAVY_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "SAGE",
+    "frontVeneerColor": "SAGE_ABS"
+  }
+}

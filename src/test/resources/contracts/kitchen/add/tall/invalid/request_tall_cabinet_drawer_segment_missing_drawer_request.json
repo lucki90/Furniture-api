@@ -1,0 +1,26 @@
+{
+  "kitchenCabinetType": "TALL_CABINET",
+  "openingType": "HANDLE",
+  "width": 450,
+  "height": 1700,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "segments": [
+    {
+      "segmentType": "DRAWER",
+      "height": 1700,
+      "frontType": "DRAWER"
+    }
+  ],
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

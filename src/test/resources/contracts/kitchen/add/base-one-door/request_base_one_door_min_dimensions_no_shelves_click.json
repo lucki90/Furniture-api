@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_ONE_DOOR",
+  "openingType": "CLICK",
+  "width": 300,
+  "height": 680,
+  "depth": 500,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "OAK_NATURAL",
+    "boxVeneerColor": "OAK_NATURAL_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

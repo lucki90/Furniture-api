@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -95,7 +96,7 @@ public class BoardService {
             enrichLabels(merged);
 
             log.info("Wygenerowano {} płyt dla szafki {}.", merged.size(), cabinetRequest.getCabinetType());
-            return Set.copyOf(merged);
+            return new TreeSet<>(merged);
         } catch (RuntimeException e) {
             if (e instanceof BoardServiceException) {
                 throw e;

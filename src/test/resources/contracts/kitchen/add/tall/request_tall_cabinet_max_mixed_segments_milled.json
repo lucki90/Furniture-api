@@ -1,0 +1,56 @@
+{
+  "kitchenCabinetType": "TALL_CABINET",
+  "openingType": "MILLED",
+  "width": 600,
+  "height": 2500,
+  "depth": 600,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "segments": [
+    {
+      "segmentType": "OPEN_SHELF",
+      "height": 300,
+      "frontType": "OPEN",
+      "shelfQuantity": 2
+    },
+    {
+      "segmentType": "OVEN",
+      "height": 600,
+      "frontType": "OPEN",
+      "shelfQuantity": 0,
+      "ovenHeightType": "STANDARD"
+    },
+    {
+      "segmentType": "MICROWAVE",
+      "height": 450,
+      "frontType": "OPEN",
+      "shelfQuantity": 0
+    },
+    {
+      "segmentType": "DRAWER",
+      "height": 500,
+      "frontType": "DRAWER",
+      "drawerRequest": {
+        "drawerModel": "SEVROLL_BALL",
+        "drawerQuantity": 2,
+        "drawerBaseHdf": true
+      }
+    },
+    {
+      "segmentType": "DOOR",
+      "height": 650,
+      "frontType": "TWO_DOORS",
+      "shelfQuantity": 3
+    }
+  ],
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "GRAPHITE",
+    "boxVeneerColor": "GRAPHITE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WALNUT",
+    "frontVeneerColor": "WALNUT_ABS"
+  }
+}

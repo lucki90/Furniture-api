@@ -1,0 +1,27 @@
+{
+  "kitchenCabinetType": "TALL_CABINET",
+  "openingType": "CLICK",
+  "width": 300,
+  "height": 1700,
+  "depth": 500,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "segments": [
+    {
+      "segmentType": "DOOR",
+      "height": 1700,
+      "frontType": "ONE_DOOR",
+      "shelfQuantity": 0
+    }
+  ],
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "OAK_NATURAL",
+    "boxVeneerColor": "OAK_NATURAL_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

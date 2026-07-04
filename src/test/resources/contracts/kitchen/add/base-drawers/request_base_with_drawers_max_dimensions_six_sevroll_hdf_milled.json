@@ -1,0 +1,25 @@
+{
+  "kitchenCabinetType": "BASE_WITH_DRAWERS",
+  "openingType": "MILLED",
+  "width": 1200,
+  "height": 760,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "drawerLayoutType": "EQUAL",
+  "drawerRequest": {
+    "drawerModel": "SEVROLL_BALL",
+    "drawerQuantity": 6,
+    "drawerBaseHdf": true
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "NAVY",
+    "boxVeneerColor": "NAVY_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "SAGE",
+    "frontVeneerColor": "SAGE_ABS"
+  }
+}

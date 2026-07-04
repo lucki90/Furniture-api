@@ -1,0 +1,27 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "HANDLE",
+  "width": 900,
+  "height": 720,
+  "depth": 510,
+  "shelfQuantity": 0,
+  "varnishedFront": true,
+  "cornerRequest": {
+    "widthA": 900,
+    "widthB": 900,
+    "mechanism": "FIXED_SHELVES",
+    "shelfQuantity": 2,
+    "upperCabinet": false,
+    "cornerOpeningType": "TWO_DOORS"
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "field" : "cornerRequest.mechanism",
+    "code" : "ex.corner.mechanism.required",
+    "message" : "Corner cabinet mechanism is required."
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

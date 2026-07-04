@@ -1,0 +1,27 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "CLICK",
+  "width": 600,
+  "height": 680,
+  "depth": 510,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "cornerRequest": {
+    "widthA": 600,
+    "widthB": 600,
+    "mechanism": "NONE",
+    "shelfQuantity": 0,
+    "upperCabinet": false,
+    "cornerOpeningType": "BLIND"
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "LIGHT_GREY",
+    "boxVeneerColor": "LIGHT_GREY_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "LIGHT_GREY",
+    "frontVeneerColor": "LIGHT_GREY_ABS"
+  }
+}

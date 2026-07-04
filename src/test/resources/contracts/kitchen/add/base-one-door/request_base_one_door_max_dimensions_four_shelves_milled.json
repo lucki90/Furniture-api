@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_ONE_DOOR",
+  "openingType": "MILLED",
+  "width": 600,
+  "height": 760,
+  "depth": 560,
+  "shelfQuantity": 4,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "GRAPHITE",
+    "boxVeneerColor": "BLACK_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "BLACK_MAT",
+    "frontVeneerColor": "BLACK_ABS"
+  }
+}

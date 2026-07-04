@@ -1,0 +1,146 @@
+package pl.lucki.furniture_api.kitchen.api.contract;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.http.MediaType;
+
+@DisplayName("POST /kitchen/add contract")
+class KitchenAddCabinetContractTest {
+
+    private static final KitchenContractTestSupport SUPPORT = new KitchenContractTestSupport();
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("cabinetContracts")
+    void shouldMatchAddCabinetContract(String caseName, String requestFixture, String responseFixture)
+            throws Exception {
+        String actualResponse = SUPPORT.mockMvc()
+                .perform(post("/kitchen/add")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SUPPORT.readFixture(requestFixture)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        SUPPORT.assertResponseMatchesFixture(responseFixture, actualResponse);
+    }
+
+    private static Stream<Arguments> cabinetContracts() {
+        return Stream.of(
+                //base-one-door
+                Arguments.of(
+                        "base_one_door_standard",
+                        "contracts/kitchen/add/base-one-door/request_base_one_door_standard.json",
+                        "contracts/kitchen/add/base-one-door/response_base_one_door_standard.json"),
+                Arguments.of(
+                        "base_one_door_min_dimensions_no_shelves_click",
+                        "contracts/kitchen/add/base-one-door/request_base_one_door_min_dimensions_no_shelves_click.json",
+                        "contracts/kitchen/add/base-one-door/response_base_one_door_min_dimensions_no_shelves_click.json"),
+                Arguments.of(
+                        "base_one_door_max_dimensions_four_shelves_milled",
+                        "contracts/kitchen/add/base-one-door/request_base_one_door_max_dimensions_four_shelves_milled.json",
+                        "contracts/kitchen/add/base-one-door/response_base_one_door_max_dimensions_four_shelves_milled.json"),
+                Arguments.of(
+                        "base_one_door_varnished_front_mdf_no_opening",
+                        "contracts/kitchen/add/base-one-door/request_base_one_door_varnished_front_mdf_no_opening.json",
+                        "contracts/kitchen/add/base-one-door/response_base_one_door_varnished_front_mdf_no_opening.json"),
+                Arguments.of(
+                        "base_one_door_requested_materials_are_normalized",
+                        "contracts/kitchen/add/base-one-door/request_base_one_door_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/base-one-door/response_base_one_door_requested_materials_are_normalized.json"),
+                Arguments.of(
+                        "base_one_door_bottom_wreath_on_floor_click",
+                        "contracts/kitchen/add/base-one-door/request_base_one_door_bottom_wreath_on_floor_click.json",
+                        "contracts/kitchen/add/base-one-door/response_base_one_door_bottom_wreath_on_floor_click.json"),
+
+                //base-drawers
+                Arguments.of(
+                        "base_with_drawers_antaro_equal",
+                        "contracts/kitchen/add/base-drawers/request_base_with_drawers_antaro_equal.json",
+                        "contracts/kitchen/add/base-drawers/response_base_with_drawers_antaro_equal.json"),
+                Arguments.of(
+                        "base_with_drawers_min_dimensions_two_antaro_click",
+                        "contracts/kitchen/add/base-drawers/request_base_with_drawers_min_dimensions_two_antaro_click.json",
+                        "contracts/kitchen/add/base-drawers/response_base_with_drawers_min_dimensions_two_antaro_click.json"),
+                Arguments.of(
+                        "base_with_drawers_four_mixed_low_top_antaro",
+                        "contracts/kitchen/add/base-drawers/request_base_with_drawers_four_mixed_low_top_antaro.json",
+                        "contracts/kitchen/add/base-drawers/response_base_with_drawers_four_mixed_low_top_antaro.json"),
+                Arguments.of(
+                        "base_with_drawers_five_custom_varnished_antaro",
+                        "contracts/kitchen/add/base-drawers/request_base_with_drawers_five_custom_varnished_antaro.json",
+                        "contracts/kitchen/add/base-drawers/response_base_with_drawers_five_custom_varnished_antaro.json"),
+                Arguments.of(
+                        "base_with_drawers_max_dimensions_six_sevroll_hdf_milled",
+                        "contracts/kitchen/add/base-drawers/request_base_with_drawers_max_dimensions_six_sevroll_hdf_milled.json",
+                        "contracts/kitchen/add/base-drawers/response_base_with_drawers_max_dimensions_six_sevroll_hdf_milled.json"),
+                Arguments.of(
+                        "base_with_drawers_bottom_wreath_on_floor_sevroll_handle",
+                        "contracts/kitchen/add/base-drawers/request_base_with_drawers_bottom_wreath_on_floor_sevroll_handle.json",
+                        "contracts/kitchen/add/base-drawers/response_base_with_drawers_bottom_wreath_on_floor_sevroll_handle.json"),
+
+                //tall
+                Arguments.of(
+                        "tall_cabinet_segmented",
+                        "contracts/kitchen/add/tall/request_tall_cabinet_segmented.json",
+                        "contracts/kitchen/add/tall/response_tall_cabinet_segmented.json"),
+                Arguments.of(
+                        "tall_cabinet_min_single_door_click",
+                        "contracts/kitchen/add/tall/request_tall_cabinet_min_single_door_click.json",
+                        "contracts/kitchen/add/tall/response_tall_cabinet_min_single_door_click.json"),
+                Arguments.of(
+                        "tall_cabinet_max_mixed_segments_milled",
+                        "contracts/kitchen/add/tall/request_tall_cabinet_max_mixed_segments_milled.json",
+                        "contracts/kitchen/add/tall/response_tall_cabinet_max_mixed_segments_milled.json"),
+                Arguments.of(
+                        "tall_cabinet_varnished_two_door_and_drawers",
+                        "contracts/kitchen/add/tall/request_tall_cabinet_varnished_two_door_and_drawers.json",
+                        "contracts/kitchen/add/tall/response_tall_cabinet_varnished_two_door_and_drawers.json"),
+
+                //base-corner-L-shape
+                Arguments.of(
+                        "corner_cabinet_l_shape_fixed_shelves",
+                        "contracts/kitchen/add/base-corner-L-shape/request_corner_cabinet_l_shape_fixed_shelves.json",
+                        "contracts/kitchen/add/base-corner-L-shape/response_corner_cabinet_l_shape_fixed_shelves.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_min_none_blind_click",
+                        "contracts/kitchen/add/base-corner-L-shape/request_corner_cabinet_l_shape_min_none_blind_click.json",
+                        "contracts/kitchen/add/base-corner-L-shape/response_corner_cabinet_l_shape_min_none_blind_click.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_carousel_bifold_varnished",
+                        "contracts/kitchen/add/base-corner-L-shape/request_corner_cabinet_l_shape_carousel_bifold_varnished.json",
+                        "contracts/kitchen/add/base-corner-L-shape/response_corner_cabinet_l_shape_carousel_bifold_varnished.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_cnc_asymmetric_four_shelves",
+                        "contracts/kitchen/add/base-corner-L-shape/request_corner_cabinet_l_shape_cnc_asymmetric_four_shelves.json",
+                        "contracts/kitchen/add/base-corner-L-shape/response_corner_cabinet_l_shape_cnc_asymmetric_four_shelves.json"),
+
+                //upper-one-door
+                Arguments.of(
+                        "upper_one_door_standard",
+                        "contracts/kitchen/add/upper-one-door/request_upper_one_door_standard.json",
+                        "contracts/kitchen/add/upper-one-door/response_upper_one_door_standard.json"),
+                Arguments.of(
+                        "upper_one_door_min_dimensions_no_shelves_click",
+                        "contracts/kitchen/add/upper-one-door/request_upper_one_door_min_dimensions_no_shelves_click.json",
+                        "contracts/kitchen/add/upper-one-door/response_upper_one_door_min_dimensions_no_shelves_click.json"),
+                Arguments.of(
+                        "upper_one_door_max_dimensions_four_shelves_milled",
+                        "contracts/kitchen/add/upper-one-door/request_upper_one_door_max_dimensions_four_shelves_milled.json",
+                        "contracts/kitchen/add/upper-one-door/response_upper_one_door_max_dimensions_four_shelves_milled.json"),
+                Arguments.of(
+                        "upper_one_door_lift_up_varnished_mdf",
+                        "contracts/kitchen/add/upper-one-door/request_upper_one_door_lift_up_varnished_mdf.json",
+                        "contracts/kitchen/add/upper-one-door/response_upper_one_door_lift_up_varnished_mdf.json"),
+                Arguments.of(
+                        "upper_one_door_front_extended_requested_materials_are_normalized",
+                        "contracts/kitchen/add/upper-one-door/request_upper_one_door_front_extended_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/upper-one-door/response_upper_one_door_front_extended_requested_materials_are_normalized.json"));
+    }
+}

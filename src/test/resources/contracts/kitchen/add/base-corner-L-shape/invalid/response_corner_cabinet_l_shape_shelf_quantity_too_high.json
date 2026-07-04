@@ -1,0 +1,15 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "field" : "cornerRequest.shelfQuantity",
+    "code" : "ex.validation.error",
+    "message" : "Validation failed.",
+    "arguments" : {
+      "max" : "4"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

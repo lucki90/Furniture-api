@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "UPPER_ONE_DOOR",
+  "openingType": "HANDLE",
+  "width": 450,
+  "height": 900,
+  "depth": 350,
+  "shelfQuantity": 1,
+  "varnishedFront": false,
+  "isFrontExtended": true,
+  "isLiftUp": false,
+  "materialRequest": {
+    "boxMaterial": "MDF",
+    "boxBoardThickness": 25,
+    "boxColor": "CLAY",
+    "boxVeneerColor": "CLAY_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 28,
+    "frontColor": "TERRACOTTA",
+    "frontVeneerColor": "TERRACOTTA_ABS"
+  }
+}

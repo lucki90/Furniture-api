@@ -1,0 +1,47 @@
+{
+  "kitchenCabinetType": "BASE_WITH_DRAWERS",
+  "openingType": "NONE",
+  "width": 900,
+  "height": 740,
+  "depth": 540,
+  "shelfQuantity": 0,
+  "varnishedFront": true,
+  "drawerLayoutType": "CUSTOM",
+  "drawerRequest": {
+    "drawerModel": "ANTARO_TANDEMBOX",
+    "drawerQuantity": 5,
+    "drawerBaseHdf": false,
+    "drawerFrontDetails": [
+      {
+        "name": "cutlery",
+        "height": 100
+      },
+      {
+        "name": "tools",
+        "height": 120
+      },
+      {
+        "name": "plates",
+        "height": 140
+      },
+      {
+        "name": "pots",
+        "height": 160
+      },
+      {
+        "name": "storage",
+        "height": 180
+      }
+    ]
+  },
+  "materialRequest": {
+    "boxMaterial": "PLYWOOD",
+    "boxBoardThickness": 16,
+    "boxColor": "WALNUT",
+    "boxVeneerColor": "WALNUT_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 22,
+    "frontColor": "RAL_9010",
+    "frontVeneerColor": "RAL_9010_ABS"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "field" : "cornerRequest.widthA",
+    "code" : "ex.validation.error",
+    "message" : "Validation failed.",
+    "arguments" : {
+      "min" : "600"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

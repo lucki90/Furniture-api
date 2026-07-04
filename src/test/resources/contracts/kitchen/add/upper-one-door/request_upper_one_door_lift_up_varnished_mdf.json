@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "UPPER_ONE_DOOR",
+  "openingType": "NONE",
+  "width": 500,
+  "height": 800,
+  "depth": 320,
+  "shelfQuantity": 2,
+  "varnishedFront": true,
+  "isLiftUp": true,
+  "liftMechanismType": "AVENTOS_HK_TOP",
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "RAL_9016",
+    "frontVeneerColor": "RAL_9016_ABS"
+  }
+}

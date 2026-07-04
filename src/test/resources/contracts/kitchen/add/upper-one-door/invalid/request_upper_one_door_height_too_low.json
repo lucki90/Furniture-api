@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "UPPER_ONE_DOOR",
+  "openingType": "HANDLE",
+  "width": 400,
+  "height": 599,
+  "depth": 300,
+  "shelfQuantity": 1,
+  "varnishedFront": false,
+  "isLiftUp": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

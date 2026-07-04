@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_ONE_DOOR",
+  "openingType": "HANDLE",
+  "width": 400,
+  "height": 679,
+  "depth": 520,
+  "shelfQuantity": 1,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

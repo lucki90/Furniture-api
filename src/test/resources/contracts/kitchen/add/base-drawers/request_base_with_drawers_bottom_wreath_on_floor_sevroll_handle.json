@@ -1,0 +1,26 @@
+{
+  "kitchenCabinetType": "BASE_WITH_DRAWERS",
+  "openingType": "HANDLE",
+  "width": 700,
+  "height": 700,
+  "depth": 520,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "bottomWreathOnFloor": true,
+  "drawerLayoutType": "EQUAL",
+  "drawerRequest": {
+    "drawerModel": "SEVROLL_BALL",
+    "drawerQuantity": 2,
+    "drawerBaseHdf": false
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "STONE_GREY",
+    "boxVeneerColor": "STONE_GREY_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "TERRACOTTA",
+    "frontVeneerColor": "TERRACOTTA_ABS"
+  }
+}

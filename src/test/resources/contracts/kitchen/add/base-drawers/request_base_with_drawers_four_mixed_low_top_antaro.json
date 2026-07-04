@@ -1,0 +1,25 @@
+{
+  "kitchenCabinetType": "BASE_WITH_DRAWERS",
+  "openingType": "HANDLE",
+  "width": 800,
+  "height": 720,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "drawerLayoutType": "MIXED_LOW_TOP",
+  "drawerRequest": {
+    "drawerModel": "ANTARO_TANDEMBOX",
+    "drawerQuantity": 4,
+    "drawerBaseHdf": false
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "GRAPHITE",
+    "boxVeneerColor": "BLACK_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "BLACK_MAT",
+    "frontVeneerColor": "BLACK_ABS"
+  }
+}
