@@ -1,0 +1,23 @@
+{
+  "kitchenCabinetType": "BASE_OVEN",
+  "openingType": "HANDLE",
+  "width": 600,
+  "height": 720,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "ovenHeightType": "COMPACT",
+  "ovenLowerSectionType": "HINGED_DOOR",
+  "ovenApronEnabled": true,
+  "ovenApronHeightMm": 29,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

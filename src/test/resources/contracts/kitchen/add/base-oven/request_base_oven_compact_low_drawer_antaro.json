@@ -1,0 +1,26 @@
+{
+  "kitchenCabinetType": "BASE_OVEN",
+  "openingType": "CLICK",
+  "width": 600,
+  "height": 650,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "ovenHeightType": "COMPACT",
+  "ovenLowerSectionType": "LOW_DRAWER",
+  "drawerRequest": {
+    "drawerModel": "ANTARO_TANDEMBOX",
+    "drawerQuantity": 1,
+    "drawerBaseHdf": false
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "TERRACOTTA",
+    "frontVeneerColor": "TERRACOTTA_ABS"
+  }
+}

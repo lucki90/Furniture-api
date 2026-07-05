@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_DISHWASHER",
+  "openingType": "MILLED",
+  "width": 600,
+  "height": 820,
+  "depth": 570,
+  "shelfQuantity": 4,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "PLYWOOD",
+    "boxBoardThickness": 25,
+    "boxColor": "WALNUT",
+    "boxVeneerColor": "WALNUT_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 28,
+    "frontColor": "GREEN",
+    "frontVeneerColor": "GREEN_ABS"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "boards" : [ {
+    "quantity" : 1,
+    "sideX" : 592,
+    "sideY" : 444,
+    "boardThickness" : 18,
+    "veneerX" : 2,
+    "veneerY" : 2,
+    "boardName" : "FRONT_NAME",
+    "color" : "CASHMERE",
+    "veneerColor" : "CASHMERE_ABS",
+    "material" : "MDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "FRONT_NAME",
+    "veneerEdgeLabel" : "front, back, top, bottom",
+    "totalPrice" : 26.28,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  } ],
+  "boardTotalCost" : 26.28,
+  "components" : [ {
+    "category" : "OPENING",
+    "model" : "CLICK",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 1.0,
+    "totalPrice" : 10.0
+  }, {
+    "category" : "VENEER",
+    "model" : "CASHMERE_ABS_18",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 2.07,
+    "totalPrice" : 20.7
+  } ],
+  "componentTotalCost" : 30.7,
+  "jobs" : [ {
+    "category" : "EDGE_BANDING",
+    "type" : "EDGE_BANDING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 3.0,
+    "totalPrice" : 15.0
+  } ],
+  "jobTotalCost" : 15.0,
+  "wasteTotalCost" : 0.0,
+  "summaryCosts" : 71.98
+}

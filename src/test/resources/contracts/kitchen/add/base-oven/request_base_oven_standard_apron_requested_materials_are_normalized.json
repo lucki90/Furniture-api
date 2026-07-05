@@ -1,0 +1,23 @@
+{
+  "kitchenCabinetType": "BASE_OVEN",
+  "openingType": "MILLED",
+  "width": 710,
+  "height": 850,
+  "depth": 650,
+  "shelfQuantity": 2,
+  "varnishedFront": true,
+  "ovenHeightType": "STANDARD",
+  "ovenLowerSectionType": "HINGED_DOOR",
+  "ovenApronEnabled": true,
+  "ovenApronHeightMm": 100,
+  "materialRequest": {
+    "boxMaterial": "PLYWOOD",
+    "boxBoardThickness": 25,
+    "boxColor": "WALNUT",
+    "boxVeneerColor": "WALNUT_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 28,
+    "frontColor": "RAL_9016",
+    "frontVeneerColor": "RAL_9016_ABS"
+  }
+}

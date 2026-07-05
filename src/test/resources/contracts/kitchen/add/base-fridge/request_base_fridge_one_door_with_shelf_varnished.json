@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "BASE_FRIDGE",
+  "openingType": "NONE",
+  "width": 600,
+  "height": 2000,
+  "depth": 560,
+  "shelfQuantity": 1,
+  "varnishedFront": true,
+  "fridgeSectionType": "ONE_DOOR",
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "RAL_9016",
+    "frontVeneerColor": "RAL_9016_ABS"
+  }
+}

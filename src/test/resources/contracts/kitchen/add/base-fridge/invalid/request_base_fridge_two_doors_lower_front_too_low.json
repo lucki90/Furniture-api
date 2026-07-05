@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "BASE_FRIDGE",
+  "openingType": "HANDLE",
+  "width": 600,
+  "height": 2000,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "fridgeSectionType": "TWO_DOORS",
+  "lowerFrontHeightMm": 499,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

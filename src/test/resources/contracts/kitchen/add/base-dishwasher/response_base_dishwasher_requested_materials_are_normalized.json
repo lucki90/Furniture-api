@@ -1,0 +1,83 @@
+{
+  "boards" : [ {
+    "quantity" : 1,
+    "sideX" : 812,
+    "sideY" : 594,
+    "boardThickness" : 18,
+    "veneerX" : 2,
+    "veneerY" : 2,
+    "boardName" : "FRONT_NAME",
+    "color" : "GREEN",
+    "veneerColor" : "GREEN_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "FRONT_NAME",
+    "veneerEdgeLabel" : "front, back, top, bottom",
+    "totalPrice" : 48.23,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  } ],
+  "boardTotalCost" : 48.23,
+  "components" : [ {
+    "category" : "OPENING",
+    "model" : "MILLED",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 0.6,
+    "totalPrice" : 6.0
+  }, {
+    "category" : "VENEER",
+    "model" : "GREEN_ABS_18",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 2.81,
+    "totalPrice" : 28.1
+  } ],
+  "componentTotalCost" : 34.1,
+  "jobs" : [ {
+    "category" : "EDGE_BANDING",
+    "type" : "EDGE_BANDING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 3.0,
+    "totalPrice" : 15.0
+  } ],
+  "jobTotalCost" : 15.0,
+  "wasteTotalCost" : 0.0,
+  "summaryCosts" : 97.33
+}

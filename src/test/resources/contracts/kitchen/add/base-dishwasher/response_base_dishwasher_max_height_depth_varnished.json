@@ -1,0 +1,36 @@
+{
+  "boards" : [ {
+    "quantity" : 1,
+    "sideX" : 894,
+    "sideY" : 596,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "FRONT_NAME",
+    "color" : "RAL_9016",
+    "veneerColor" : null,
+    "material" : "MDF",
+    "varnished" : true,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "FRONT_NAME",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 53.28,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  } ],
+  "boardTotalCost" : 53.28,
+  "components" : [ ],
+  "componentTotalCost" : 0.0,
+  "jobs" : [ ],
+  "jobTotalCost" : 0.0,
+  "wasteTotalCost" : 0.0,
+  "summaryCosts" : 53.28
+}

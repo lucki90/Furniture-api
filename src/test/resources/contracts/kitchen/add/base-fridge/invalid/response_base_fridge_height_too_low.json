@@ -1,0 +1,14 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "code" : "ex.validation.error",
+    "message" : "Validation failed.",
+    "arguments" : {
+      "errors" : "WysokoÅÄ szafki na lodÃ³wkÄ musi byÄ miÄdzy 1600 a 2600 mm"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

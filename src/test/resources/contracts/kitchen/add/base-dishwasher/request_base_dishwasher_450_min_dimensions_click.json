@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_DISHWASHER",
+  "openingType": "CLICK",
+  "width": 450,
+  "height": 600,
+  "depth": 400,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

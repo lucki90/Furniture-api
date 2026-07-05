@@ -1,0 +1,14 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "code" : "ex.validation.error",
+    "message" : "Validation failed.",
+    "arguments" : {
+      "errors" : "WysokoÅÄ frontu zamraÅ¼arki musi byÄ miÄdzy 500 a 900 mm"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

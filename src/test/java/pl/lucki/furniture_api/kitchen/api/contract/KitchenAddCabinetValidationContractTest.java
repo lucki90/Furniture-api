@@ -61,6 +61,33 @@ class KitchenAddCabinetValidationContractTest {
     }
 
     @ParameterizedTest(name = "{0}")
+    @MethodSource("baseDishwasherValidationContracts")
+    void shouldMatchBaseDishwasherValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseOvenValidationContracts")
+    void shouldMatchBaseOvenValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseFridgeValidationContracts")
+    void shouldMatchBaseFridgeValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
     @MethodSource("cornerCabinetValidationContracts")
     void shouldMatchCornerCabinetValidationErrorContract(
             String caseName,
@@ -262,6 +289,74 @@ class KitchenAddCabinetValidationContractTest {
                         "base_sink_varnished_front_wrong_material",
                         "contracts/kitchen/add/base-sink/invalid/request_base_sink_varnished_front_wrong_material.json",
                         "contracts/kitchen/add/base-sink/invalid/response_base_sink_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> baseDishwasherValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_dishwasher_height_too_low",
+                        "contracts/kitchen/add/base-dishwasher/invalid/request_base_dishwasher_height_too_low.json",
+                        "contracts/kitchen/add/base-dishwasher/invalid/response_base_dishwasher_height_too_low.json"),
+                Arguments.of(
+                        "base_dishwasher_height_too_high",
+                        "contracts/kitchen/add/base-dishwasher/invalid/request_base_dishwasher_height_too_high.json",
+                        "contracts/kitchen/add/base-dishwasher/invalid/response_base_dishwasher_height_too_high.json"),
+                Arguments.of(
+                        "base_dishwasher_width_invalid",
+                        "contracts/kitchen/add/base-dishwasher/invalid/request_base_dishwasher_width_invalid.json",
+                        "contracts/kitchen/add/base-dishwasher/invalid/response_base_dishwasher_width_invalid.json"),
+                Arguments.of(
+                        "base_dishwasher_depth_too_high",
+                        "contracts/kitchen/add/base-dishwasher/invalid/request_base_dishwasher_depth_too_high.json",
+                        "contracts/kitchen/add/base-dishwasher/invalid/response_base_dishwasher_depth_too_high.json"));
+    }
+
+    private static Stream<Arguments> baseOvenValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_oven_width_too_low",
+                        "contracts/kitchen/add/base-oven/invalid/request_base_oven_width_too_low.json",
+                        "contracts/kitchen/add/base-oven/invalid/response_base_oven_width_too_low.json"),
+                Arguments.of(
+                        "base_oven_depth_too_high",
+                        "contracts/kitchen/add/base-oven/invalid/request_base_oven_depth_too_high.json",
+                        "contracts/kitchen/add/base-oven/invalid/response_base_oven_depth_too_high.json"),
+                Arguments.of(
+                        "base_oven_apron_height_too_low",
+                        "contracts/kitchen/add/base-oven/invalid/request_base_oven_apron_height_too_low.json",
+                        "contracts/kitchen/add/base-oven/invalid/response_base_oven_apron_height_too_low.json"),
+                Arguments.of(
+                        "base_oven_standard_slot_lower_section_too_low",
+                        "contracts/kitchen/add/base-oven/invalid/request_base_oven_standard_slot_lower_section_too_low.json",
+                        "contracts/kitchen/add/base-oven/invalid/response_base_oven_standard_slot_lower_section_too_low.json"),
+                Arguments.of(
+                        "base_oven_low_drawer_model_missing",
+                        "contracts/kitchen/add/base-oven/invalid/request_base_oven_low_drawer_model_missing.json",
+                        "contracts/kitchen/add/base-oven/invalid/response_base_oven_low_drawer_model_missing.json"));
+    }
+
+    private static Stream<Arguments> baseFridgeValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_fridge_width_too_low",
+                        "contracts/kitchen/add/base-fridge/invalid/request_base_fridge_width_too_low.json",
+                        "contracts/kitchen/add/base-fridge/invalid/response_base_fridge_width_too_low.json"),
+                Arguments.of(
+                        "base_fridge_height_too_low",
+                        "contracts/kitchen/add/base-fridge/invalid/request_base_fridge_height_too_low.json",
+                        "contracts/kitchen/add/base-fridge/invalid/response_base_fridge_height_too_low.json"),
+                Arguments.of(
+                        "base_fridge_depth_too_low",
+                        "contracts/kitchen/add/base-fridge/invalid/request_base_fridge_depth_too_low.json",
+                        "contracts/kitchen/add/base-fridge/invalid/response_base_fridge_depth_too_low.json"),
+                Arguments.of(
+                        "base_fridge_two_doors_lower_front_too_low",
+                        "contracts/kitchen/add/base-fridge/invalid/request_base_fridge_two_doors_lower_front_too_low.json",
+                        "contracts/kitchen/add/base-fridge/invalid/response_base_fridge_two_doors_lower_front_too_low.json"),
+                Arguments.of(
+                        "base_fridge_two_doors_lower_front_too_high",
+                        "contracts/kitchen/add/base-fridge/invalid/request_base_fridge_two_doors_lower_front_too_high.json",
+                        "contracts/kitchen/add/base-fridge/invalid/response_base_fridge_two_doors_lower_front_too_high.json"));
     }
 
     private static Stream<Arguments> cornerCabinetValidationContracts() {

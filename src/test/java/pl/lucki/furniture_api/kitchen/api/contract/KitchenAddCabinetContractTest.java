@@ -183,6 +183,60 @@ class KitchenAddCabinetContractTest {
                         "contracts/kitchen/add/base-sink/request_base_sink_null_front_type_defaults_to_two_doors_apron.json",
                         "contracts/kitchen/add/base-sink/response_base_sink_null_front_type_defaults_to_two_doors_apron.json"),
 
+                //base-dishwasher
+                Arguments.of(
+                        "base_dishwasher_600_standard",
+                        "contracts/kitchen/add/base-dishwasher/request_base_dishwasher_600_standard.json",
+                        "contracts/kitchen/add/base-dishwasher/response_base_dishwasher_600_standard.json"),
+                Arguments.of(
+                        "base_dishwasher_450_min_dimensions_click",
+                        "contracts/kitchen/add/base-dishwasher/request_base_dishwasher_450_min_dimensions_click.json",
+                        "contracts/kitchen/add/base-dishwasher/response_base_dishwasher_450_min_dimensions_click.json"),
+                Arguments.of(
+                        "base_dishwasher_max_height_depth_varnished",
+                        "contracts/kitchen/add/base-dishwasher/request_base_dishwasher_max_height_depth_varnished.json",
+                        "contracts/kitchen/add/base-dishwasher/response_base_dishwasher_max_height_depth_varnished.json"),
+                Arguments.of(
+                        "base_dishwasher_requested_materials_are_normalized",
+                        "contracts/kitchen/add/base-dishwasher/request_base_dishwasher_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/base-dishwasher/response_base_dishwasher_requested_materials_are_normalized.json"),
+
+                //base-oven
+                Arguments.of(
+                        "base_oven_standard_hinged_door",
+                        "contracts/kitchen/add/base-oven/request_base_oven_standard_hinged_door.json",
+                        "contracts/kitchen/add/base-oven/response_base_oven_standard_hinged_door.json"),
+                Arguments.of(
+                        "base_oven_compact_low_drawer_antaro",
+                        "contracts/kitchen/add/base-oven/request_base_oven_compact_low_drawer_antaro.json",
+                        "contracts/kitchen/add/base-oven/response_base_oven_compact_low_drawer_antaro.json"),
+                Arguments.of(
+                        "base_oven_compact_none_with_apron",
+                        "contracts/kitchen/add/base-oven/request_base_oven_compact_none_with_apron.json",
+                        "contracts/kitchen/add/base-oven/response_base_oven_compact_none_with_apron.json"),
+                Arguments.of(
+                        "base_oven_standard_apron_requested_materials_are_normalized",
+                        "contracts/kitchen/add/base-oven/request_base_oven_standard_apron_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/base-oven/response_base_oven_standard_apron_requested_materials_are_normalized.json"),
+
+                //base-fridge
+                Arguments.of(
+                        "base_fridge_two_doors_standard",
+                        "contracts/kitchen/add/base-fridge/request_base_fridge_two_doors_standard.json",
+                        "contracts/kitchen/add/base-fridge/response_base_fridge_two_doors_standard.json"),
+                Arguments.of(
+                        "base_fridge_one_door_with_shelf_varnished",
+                        "contracts/kitchen/add/base-fridge/request_base_fridge_one_door_with_shelf_varnished.json",
+                        "contracts/kitchen/add/base-fridge/response_base_fridge_one_door_with_shelf_varnished.json"),
+                Arguments.of(
+                        "base_fridge_min_dimensions_two_doors_click",
+                        "contracts/kitchen/add/base-fridge/request_base_fridge_min_dimensions_two_doors_click.json",
+                        "contracts/kitchen/add/base-fridge/response_base_fridge_min_dimensions_two_doors_click.json"),
+                Arguments.of(
+                        "base_fridge_with_upper_open_section",
+                        "contracts/kitchen/add/base-fridge/request_base_fridge_with_upper_open_section.json",
+                        "contracts/kitchen/add/base-fridge/response_base_fridge_with_upper_open_section.json"),
+
                 //upper-one-door
                 Arguments.of(
                         "upper_one_door_standard",

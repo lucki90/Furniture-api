@@ -1,0 +1,11 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "code" : "ex.validation.failed",
+    "message" : "Validation failed."
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

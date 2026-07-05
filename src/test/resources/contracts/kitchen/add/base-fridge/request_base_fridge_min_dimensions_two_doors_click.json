@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "BASE_FRIDGE",
+  "openingType": "CLICK",
+  "width": 450,
+  "height": 1600,
+  "depth": 450,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "fridgeSectionType": "TWO_DOORS",
+  "lowerFrontHeightMm": 500,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CLAY",
+    "boxVeneerColor": "CLAY_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "CLAY",
+    "frontVeneerColor": "CLAY_ABS"
+  }
+}

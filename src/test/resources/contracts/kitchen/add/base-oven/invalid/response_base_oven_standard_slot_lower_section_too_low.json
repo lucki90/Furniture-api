@@ -1,0 +1,14 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "code" : "ex.validation.error",
+    "message" : "Validation failed.",
+    "arguments" : {
+      "errors" : "Szafka za niska dla wybranego typu piekarnika. Sekcja dolna: -34mm (minimum 50mm). ZwiÄksz wysokoÅÄ lub wybierz kompaktowy typ piekarnika."
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}
