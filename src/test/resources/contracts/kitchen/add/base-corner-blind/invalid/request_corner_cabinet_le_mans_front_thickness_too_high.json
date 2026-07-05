@@ -1,0 +1,32 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "HANDLE",
+  "width": 1100,
+  "height": 760,
+  "depth": 510,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "cornerRequest": {
+    "widthA": 1100,
+    "mechanism": "LE_MANS_II",
+    "shelfQuantity": 0,
+    "upperCabinet": false,
+    "frontUchylnyWidthMm": 550,
+    "handedness": "RIGHT",
+    "openingAngleDeg": 95,
+    "frontThicknessMm": 20,
+    "systemLine": "LINE_550",
+    "cornerHandleType": "SCREWED",
+    "blindPanelVisibleWidthMm": 120
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 20,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

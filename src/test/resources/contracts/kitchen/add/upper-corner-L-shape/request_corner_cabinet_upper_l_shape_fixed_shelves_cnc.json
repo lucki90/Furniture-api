@@ -1,0 +1,28 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "HANDLE",
+  "width": 800,
+  "height": 720,
+  "depth": 320,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "cornerRequest": {
+    "widthA": 800,
+    "widthB": 700,
+    "mechanism": "FIXED_SHELVES",
+    "shelfQuantity": 3,
+    "upperCabinet": true,
+    "cornerOpeningType": "TWO_DOORS",
+    "wreathConstructionType": "L_SHAPE_CNC"
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WALNUT",
+    "boxVeneerColor": "WALNUT_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "SAGE",
+    "frontVeneerColor": "SAGE_ABS"
+  }
+}

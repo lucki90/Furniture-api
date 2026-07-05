@@ -1,0 +1,29 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "HANDLE",
+  "width": 799,
+  "height": 720,
+  "depth": 510,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "cornerRequest": {
+    "widthA": 799,
+    "mechanism": "BLIND_CORNER",
+    "shelfQuantity": 1,
+    "upperCabinet": false,
+    "frontUchylnyWidthMm": 400,
+    "frontThicknessMm": 18,
+    "cornerHandleType": "SCREWED",
+    "blindPanelVisibleWidthMm": 80
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

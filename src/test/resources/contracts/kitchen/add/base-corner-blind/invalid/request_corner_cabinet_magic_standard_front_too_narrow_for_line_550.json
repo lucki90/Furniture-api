@@ -1,0 +1,33 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "CLICK",
+  "width": 950,
+  "height": 720,
+  "depth": 510,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "cornerRequest": {
+    "widthA": 950,
+    "mechanism": "MAGIC_CORNER_STANDARD",
+    "shelfQuantity": 0,
+    "upperCabinet": false,
+    "frontUchylnyWidthMm": 500,
+    "magicCornerFrontOnHinges": false,
+    "handedness": "RIGHT",
+    "openingAngleDeg": 75,
+    "frontThicknessMm": 18,
+    "systemLine": "LINE_550",
+    "cornerHandleType": "PUSH_TO_OPEN",
+    "blindPanelVisibleWidthMm": 20
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

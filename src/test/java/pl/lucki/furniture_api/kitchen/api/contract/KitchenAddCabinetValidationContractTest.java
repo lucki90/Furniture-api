@@ -553,7 +553,63 @@ class KitchenAddCabinetValidationContractTest {
                 Arguments.of(
                         "corner_cabinet_l_shape_varnished_front_wrong_material",
                         "contracts/kitchen/add/base-corner-L-shape/invalid/request_corner_cabinet_l_shape_varnished_front_wrong_material.json",
-                        "contracts/kitchen/add/base-corner-L-shape/invalid/response_corner_cabinet_l_shape_varnished_front_wrong_material.json"));
+                        "contracts/kitchen/add/base-corner-L-shape/invalid/response_corner_cabinet_l_shape_varnished_front_wrong_material.json"),
+                Arguments.of(
+                        "corner_cabinet_upper_l_shape_carousel_360_not_allowed",
+                        "contracts/kitchen/add/upper-corner-L-shape/invalid/request_corner_cabinet_upper_l_shape_carousel_360_not_allowed.json",
+                        "contracts/kitchen/add/upper-corner-L-shape/invalid/response_corner_cabinet_upper_l_shape_carousel_360_not_allowed.json"),
+                Arguments.of(
+                        "corner_cabinet_upper_l_shape_shelf_quantity_too_high",
+                        "contracts/kitchen/add/upper-corner-L-shape/invalid/request_corner_cabinet_upper_l_shape_shelf_quantity_too_high.json",
+                        "contracts/kitchen/add/upper-corner-L-shape/invalid/response_corner_cabinet_upper_l_shape_shelf_quantity_too_high.json"),
+                Arguments.of(
+                        "corner_cabinet_blind_width_a_too_low",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_blind_width_a_too_low.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_blind_width_a_too_low.json"),
+                Arguments.of(
+                        "corner_cabinet_blind_front_uchylny_missing",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_blind_front_uchylny_missing.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_blind_front_uchylny_missing.json"),
+                Arguments.of(
+                        "corner_cabinet_blind_shelf_quantity_too_high",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_blind_shelf_quantity_too_high.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_blind_shelf_quantity_too_high.json"),
+                Arguments.of(
+                        "corner_cabinet_blind_panel_visible_too_narrow_for_screwed_handle",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_blind_panel_visible_too_narrow_for_screwed_handle.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_blind_panel_visible_too_narrow_for_screwed_handle.json"),
+                Arguments.of(
+                        "corner_cabinet_upper_blind_depth_wrong",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_upper_blind_depth_wrong.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_upper_blind_depth_wrong.json"),
+                Arguments.of(
+                        "corner_cabinet_upper_magic_comfort_not_allowed",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_upper_magic_comfort_not_allowed.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_upper_magic_comfort_not_allowed.json"),
+                Arguments.of(
+                        "corner_cabinet_magic_comfort_line_400_not_allowed",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_magic_comfort_line_400_not_allowed.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_magic_comfort_line_400_not_allowed.json"),
+                Arguments.of(
+                        "corner_cabinet_magic_comfort_angle_too_high",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_magic_comfort_angle_too_high.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_magic_comfort_angle_too_high.json"),
+                Arguments.of(
+                        "corner_cabinet_magic_standard_angle_too_high",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_magic_standard_angle_too_high.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_magic_standard_angle_too_high.json"),
+                Arguments.of(
+                        "corner_cabinet_magic_standard_front_too_narrow_for_line_550",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_magic_standard_front_too_narrow_for_line_550.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_magic_standard_front_too_narrow_for_line_550.json"),
+                Arguments.of(
+                        "corner_cabinet_le_mans_angle_too_low",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_le_mans_angle_too_low.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_le_mans_angle_too_low.json"),
+                Arguments.of(
+                        "corner_cabinet_le_mans_front_thickness_too_high",
+                        "contracts/kitchen/add/base-corner-blind/invalid/request_corner_cabinet_le_mans_front_thickness_too_high.json",
+                        "contracts/kitchen/add/base-corner-blind/invalid/response_corner_cabinet_le_mans_front_thickness_too_high.json"));
     }
 
     private static Stream<Arguments> tallCabinetValidationContracts() {

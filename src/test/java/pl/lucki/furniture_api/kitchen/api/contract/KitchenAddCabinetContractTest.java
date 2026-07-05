@@ -172,6 +172,50 @@ class KitchenAddCabinetContractTest {
                         "corner_cabinet_l_shape_cnc_asymmetric_four_shelves",
                         "contracts/kitchen/add/base-corner-L-shape/request_corner_cabinet_l_shape_cnc_asymmetric_four_shelves.json",
                         "contracts/kitchen/add/base-corner-L-shape/response_corner_cabinet_l_shape_cnc_asymmetric_four_shelves.json"),
+                Arguments.of(
+                        "corner_cabinet_l_shape_carousel_360_split_rectangles",
+                        "contracts/kitchen/add/base-corner-L-shape/request_corner_cabinet_l_shape_carousel_360_split_rectangles.json",
+                        "contracts/kitchen/add/base-corner-L-shape/response_corner_cabinet_l_shape_carousel_360_split_rectangles.json"),
+
+                //upper-corner-L-shape
+                Arguments.of(
+                        "corner_cabinet_upper_l_shape_fixed_shelves_cnc",
+                        "contracts/kitchen/add/upper-corner-L-shape/request_corner_cabinet_upper_l_shape_fixed_shelves_cnc.json",
+                        "contracts/kitchen/add/upper-corner-L-shape/response_corner_cabinet_upper_l_shape_fixed_shelves_cnc.json"),
+                Arguments.of(
+                        "corner_cabinet_upper_l_shape_none_blind_click",
+                        "contracts/kitchen/add/upper-corner-L-shape/request_corner_cabinet_upper_l_shape_none_blind_click.json",
+                        "contracts/kitchen/add/upper-corner-L-shape/response_corner_cabinet_upper_l_shape_none_blind_click.json"),
+
+                //base-corner-blind
+                Arguments.of(
+                        "corner_cabinet_blind_base_screwed_split_panel_two_shelves",
+                        "contracts/kitchen/add/base-corner-blind/request_corner_cabinet_blind_base_screwed_split_panel_two_shelves.json",
+                        "contracts/kitchen/add/base-corner-blind/response_corner_cabinet_blind_base_screwed_split_panel_two_shelves.json"),
+                Arguments.of(
+                        "corner_cabinet_blind_base_push_to_open_no_split",
+                        "contracts/kitchen/add/base-corner-blind/request_corner_cabinet_blind_base_push_to_open_no_split.json",
+                        "contracts/kitchen/add/base-corner-blind/response_corner_cabinet_blind_base_push_to_open_no_split.json"),
+                Arguments.of(
+                        "corner_cabinet_upper_blind_milled_front_extended",
+                        "contracts/kitchen/add/base-corner-blind/request_corner_cabinet_upper_blind_milled_front_extended.json",
+                        "contracts/kitchen/add/base-corner-blind/response_corner_cabinet_upper_blind_milled_front_extended.json"),
+                Arguments.of(
+                        "corner_cabinet_magic_comfort_line_450_left",
+                        "contracts/kitchen/add/base-corner-blind/request_corner_cabinet_magic_comfort_line_450_left.json",
+                        "contracts/kitchen/add/base-corner-blind/response_corner_cabinet_magic_comfort_line_450_left.json"),
+                Arguments.of(
+                        "corner_cabinet_magic_standard_line_400_right",
+                        "contracts/kitchen/add/base-corner-blind/request_corner_cabinet_magic_standard_line_400_right.json",
+                        "contracts/kitchen/add/base-corner-blind/response_corner_cabinet_magic_standard_line_400_right.json"),
+                Arguments.of(
+                        "corner_cabinet_le_mans_i_line_400_milled",
+                        "contracts/kitchen/add/base-corner-blind/request_corner_cabinet_le_mans_i_line_400_milled.json",
+                        "contracts/kitchen/add/base-corner-blind/response_corner_cabinet_le_mans_i_line_400_milled.json"),
+                Arguments.of(
+                        "corner_cabinet_le_mans_ii_line_550_varnished",
+                        "contracts/kitchen/add/base-corner-blind/request_corner_cabinet_le_mans_ii_line_550_varnished.json",
+                        "contracts/kitchen/add/base-corner-blind/response_corner_cabinet_le_mans_ii_line_550_varnished.json"),
 
                 //base-sink
                 Arguments.of(

@@ -1,0 +1,29 @@
+{
+  "kitchenCabinetType": "CORNER_CABINET",
+  "openingType": "CLICK",
+  "width": 800,
+  "height": 680,
+  "depth": 510,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "cornerRequest": {
+    "widthA": 800,
+    "mechanism": "BLIND_CORNER",
+    "shelfQuantity": 0,
+    "upperCabinet": false,
+    "frontUchylnyWidthMm": 400,
+    "handedness": "LEFT",
+    "frontThicknessMm": 18,
+    "cornerHandleType": "PUSH_TO_OPEN"
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "TERRACOTTA",
+    "boxVeneerColor": "TERRACOTTA_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "TERRACOTTA",
+    "frontVeneerColor": "TERRACOTTA_ABS"
+  }
+}
