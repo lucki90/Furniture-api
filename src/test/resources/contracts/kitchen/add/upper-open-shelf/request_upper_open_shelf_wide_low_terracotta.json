@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "UPPER_OPEN_SHELF",
+  "openingType": "CLICK",
+  "width": 900,
+  "height": 300,
+  "depth": 400,
+  "shelfQuantity": 2,
+  "varnishedFront": false,
+  "isFrontExtended": true,
+  "materialRequest": {
+    "boxMaterial": "PLYWOOD",
+    "boxBoardThickness": 25,
+    "boxColor": "TERRACOTTA",
+    "boxVeneerColor": "TERRACOTTA_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 28,
+    "frontColor": "GREEN",
+    "frontVeneerColor": "GREEN_ABS"
+  }
+}

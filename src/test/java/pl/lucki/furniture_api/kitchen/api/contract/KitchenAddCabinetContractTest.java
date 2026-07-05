@@ -98,6 +98,18 @@ class KitchenAddCabinetContractTest {
                         "base_open_bottom_wreath_on_floor_requested_materials_are_normalized",
                         "contracts/kitchen/add/base-open/request_base_open_bottom_wreath_on_floor_requested_materials_are_normalized.json",
                         "contracts/kitchen/add/base-open/response_base_open_bottom_wreath_on_floor_requested_materials_are_normalized.json"),
+                Arguments.of(
+                        "base_open_no_front_even_when_varnished",
+                        "contracts/kitchen/add/base-open/request_base_open_no_front_even_when_varnished.json",
+                        "contracts/kitchen/add/base-open/response_base_open_no_front_even_when_varnished.json"),
+                Arguments.of(
+                        "base_open_three_shelves_walnut_veneer",
+                        "contracts/kitchen/add/base-open/request_base_open_three_shelves_walnut_veneer.json",
+                        "contracts/kitchen/add/base-open/response_base_open_three_shelves_walnut_veneer.json"),
+                Arguments.of(
+                        "base_open_zero_shelves_terracotta_narrow",
+                        "contracts/kitchen/add/base-open/request_base_open_zero_shelves_terracotta_narrow.json",
+                        "contracts/kitchen/add/base-open/response_base_open_zero_shelves_terracotta_narrow.json"),
 
                 //base-drawers
                 Arguments.of(
@@ -405,6 +417,18 @@ class KitchenAddCabinetContractTest {
                 Arguments.of(
                         "upper_open_shelf_requested_materials_are_normalized",
                         "contracts/kitchen/add/upper-open-shelf/request_upper_open_shelf_requested_materials_are_normalized.json",
-                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_requested_materials_are_normalized.json"));
+                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_requested_materials_are_normalized.json"),
+                Arguments.of(
+                        "upper_open_shelf_no_front_even_when_varnished",
+                        "contracts/kitchen/add/upper-open-shelf/request_upper_open_shelf_no_front_even_when_varnished.json",
+                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_no_front_even_when_varnished.json"),
+                Arguments.of(
+                        "upper_open_shelf_seven_shelves_walnut_narrow",
+                        "contracts/kitchen/add/upper-open-shelf/request_upper_open_shelf_seven_shelves_walnut_narrow.json",
+                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_seven_shelves_walnut_narrow.json"),
+                Arguments.of(
+                        "upper_open_shelf_wide_low_terracotta",
+                        "contracts/kitchen/add/upper-open-shelf/request_upper_open_shelf_wide_low_terracotta.json",
+                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_wide_low_terracotta.json"));
     }
 }

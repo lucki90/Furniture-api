@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_OPEN",
+  "openingType": "NONE",
+  "width": 360,
+  "height": 720,
+  "depth": 520,
+  "shelfQuantity": 3,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WALNUT",
+    "boxVeneerColor": "WALNUT_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 22,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_OPEN",
+  "openingType": "HANDLE",
+  "width": 480,
+  "height": 720,
+  "depth": 540,
+  "shelfQuantity": 2,
+  "varnishedFront": true,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "GREEN",
+    "frontVeneerColor": "GREEN_ABS"
+  }
+}
