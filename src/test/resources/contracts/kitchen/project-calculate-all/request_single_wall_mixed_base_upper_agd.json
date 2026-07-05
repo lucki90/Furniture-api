@@ -1,0 +1,255 @@
+{
+  "roomWidthMm": 4200,
+  "roomDepthMm": 3000,
+  "walls": [
+    {
+      "wallType": "MAIN",
+      "widthMm": 3800,
+      "heightMm": 2600,
+      "countertop": {
+        "enabled": true,
+        "materialType": "SOLID_WOOD",
+        "colorCode": "OAK_NATURAL",
+        "thicknessMm": 40,
+        "frontOverhangMm": 35,
+        "backOverhangMm": 0,
+        "leftOverhangMm": 20,
+        "rightOverhangMm": 20,
+        "jointType": "NONE",
+        "frontEdgeType": "WOOD_EDGE",
+        "leftEdgeType": "WOOD_EDGE",
+        "rightEdgeType": "WOOD_EDGE",
+        "backEdgeType": "NONE"
+      },
+      "plinth": {
+        "enabled": true,
+        "heightMm": 120,
+        "materialType": "MDF_LAMINATED",
+        "colorCode": "CASHMERE",
+        "setbackMm": 45
+      },
+      "fillerPanels": [
+        {
+          "fillerType": "SIDE_FILLER",
+          "widthMm": 50,
+          "heightMm": 720,
+          "thicknessMm": 18,
+          "positionX": 3200,
+          "positionY": 0,
+          "adjacentCabinetId": "main-fridge",
+          "leftSide": false,
+          "materialCode": "CHIPBOARD",
+          "colorCode": "CASHMERE",
+          "veneerShortEdges": 2,
+          "veneerLongEdges": 1
+        }
+      ],
+      "cabinets": [
+        {
+          "cabinetId": "main-sink",
+          "kitchenCabinetType": "BASE_SINK",
+          "openingType": "HANDLE",
+          "width": 800,
+          "height": 720,
+          "depth": 560,
+          "positionX": 0,
+          "positionY": 0,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "sinkFrontType": "TWO_DOORS",
+          "sinkApronEnabled": true,
+          "sinkApronHeightMm": 150,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        },
+        {
+          "cabinetId": "main-dishwasher",
+          "kitchenCabinetType": "BASE_DISHWASHER",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 720,
+          "depth": 570,
+          "positionX": 800,
+          "positionY": 0,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        },
+        {
+          "cabinetId": "main-drawers",
+          "kitchenCabinetType": "BASE_WITH_DRAWERS",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 720,
+          "depth": 560,
+          "positionX": 1400,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": true,
+          "drawerLayoutType": "EQUAL",
+          "drawerRequest": {
+            "drawerModel": "ANTARO_TANDEMBOX",
+            "drawerQuantity": 3,
+            "drawerBaseHdf": false
+          },
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "CASHMERE",
+            "boxVeneerColor": "CASHMERE_ABS",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "TERRACOTTA",
+            "frontVeneerColor": "TERRACOTTA_ABS"
+          }
+        },
+        {
+          "cabinetId": "main-oven",
+          "kitchenCabinetType": "BASE_OVEN",
+          "openingType": "CLICK",
+          "width": 600,
+          "height": 650,
+          "depth": 560,
+          "positionX": 2000,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "ovenHeightType": "COMPACT",
+          "ovenLowerSectionType": "LOW_DRAWER",
+          "drawerRequest": {
+            "drawerModel": "ANTARO_TANDEMBOX",
+            "drawerQuantity": 1,
+            "drawerBaseHdf": false
+          },
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "CASHMERE",
+            "boxVeneerColor": "CASHMERE_ABS",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "TERRACOTTA",
+            "frontVeneerColor": "TERRACOTTA_ABS"
+          }
+        },
+        {
+          "cabinetId": "main-fridge",
+          "kitchenCabinetType": "BASE_FRIDGE",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 2000,
+          "depth": 560,
+          "positionX": 2600,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "fridgeSectionType": "TWO_DOORS",
+          "lowerFrontHeightMm": 713,
+          "distanceFromWallMm": 560,
+          "rightEnclosure": {
+            "type": "SIDE_PLATE_TO_FLOOR",
+            "supportPlate": false
+          },
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        },
+        {
+          "cabinetId": "main-upper-hood",
+          "kitchenCabinetType": "UPPER_HOOD",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 360,
+          "depth": 320,
+          "positionX": 0,
+          "positionY": 1500,
+          "shelfQuantity": 3,
+          "varnishedFront": false,
+          "hoodFrontType": "FLAP",
+          "hoodScreenEnabled": true,
+          "hoodScreenHeightMm": 100,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        },
+        {
+          "cabinetId": "main-upper-lift",
+          "kitchenCabinetType": "UPPER_LIFT_UP",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 720,
+          "depth": 340,
+          "positionX": 600,
+          "positionY": 1500,
+          "shelfQuantity": 1,
+          "varnishedFront": false,
+          "isLiftUp": true,
+          "liftMechanismType": "GAS_GTV",
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "CASHMERE",
+            "boxVeneerColor": "CASHMERE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "CASHMERE",
+            "frontVeneerColor": "CASHMERE_ABS"
+          }
+        },
+        {
+          "cabinetId": "main-upper-open",
+          "kitchenCabinetType": "UPPER_OPEN_SHELF",
+          "openingType": "NONE",
+          "width": 600,
+          "height": 720,
+          "depth": 300,
+          "positionX": 1200,
+          "positionY": 1500,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        }
+      ]
+    }
+  ]
+}

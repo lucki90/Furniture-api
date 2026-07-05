@@ -1,0 +1,249 @@
+{
+  "roomWidthMm": 3900,
+  "roomDepthMm": 3200,
+  "connections": [
+    {
+      "wallIndexA": 0,
+      "wallIndexB": 1,
+      "connectionType": "L_CORNER_LEFT",
+      "cornerJointType": "MITER_JOINT"
+    }
+  ],
+  "walls": [
+    {
+      "wallType": "MAIN",
+      "widthMm": 3200,
+      "heightMm": 2600,
+      "countertop": {
+        "enabled": true,
+        "materialType": "LAMINATE",
+        "thicknessMm": 38,
+        "frontOverhangMm": 30,
+        "backOverhangMm": 0,
+        "leftOverhangMm": 0,
+        "rightOverhangMm": 20,
+        "jointType": "MITER_JOINT",
+        "frontEdgeType": "ABS_EDGE",
+        "leftEdgeType": "NONE",
+        "rightEdgeType": "ABS_EDGE",
+        "backEdgeType": "NONE"
+      },
+      "plinth": {
+        "enabled": true,
+        "heightMm": 100,
+        "materialType": "PVC",
+        "setbackMm": 40
+      },
+      "cabinets": [
+        {
+          "cabinetId": "main-l-corner",
+          "kitchenCabinetType": "CORNER_CABINET",
+          "openingType": "HANDLE",
+          "width": 900,
+          "height": 720,
+          "depth": 510,
+          "positionX": 0,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "cornerRequest": {
+            "widthA": 900,
+            "widthB": 900,
+            "mechanism": "FIXED_SHELVES",
+            "shelfQuantity": 2,
+            "upperCabinet": false,
+            "cornerOpeningType": "TWO_DOORS"
+          },
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        },
+        {
+          "cabinetId": "main-base-open",
+          "kitchenCabinetType": "BASE_OPEN",
+          "openingType": "NONE",
+          "width": 600,
+          "height": 720,
+          "depth": 560,
+          "positionX": 900,
+          "positionY": 0,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        },
+        {
+          "cabinetId": "main-upper-one",
+          "kitchenCabinetType": "UPPER_ONE_DOOR",
+          "openingType": "HANDLE",
+          "width": 500,
+          "height": 720,
+          "depth": 320,
+          "positionX": 900,
+          "positionY": 1500,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        },
+        {
+          "cabinetId": "main-upper-lift",
+          "kitchenCabinetType": "UPPER_LIFT_UP",
+          "openingType": "CLICK",
+          "width": 700,
+          "height": 600,
+          "depth": 340,
+          "positionX": 1500,
+          "positionY": 1500,
+          "shelfQuantity": 1,
+          "varnishedFront": false,
+          "isLiftUp": true,
+          "liftMechanismType": "AVENTOS_HK_TOP",
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        }
+      ]
+    },
+    {
+      "wallType": "LEFT",
+      "widthMm": 2600,
+      "heightMm": 2600,
+      "countertop": {
+        "enabled": true,
+        "materialType": "LAMINATE",
+        "thicknessMm": 38,
+        "frontOverhangMm": 30,
+        "backOverhangMm": 0,
+        "leftOverhangMm": 0,
+        "rightOverhangMm": 0,
+        "jointType": "MITER_JOINT",
+        "frontEdgeType": "ABS_EDGE",
+        "leftEdgeType": "NONE",
+        "rightEdgeType": "NONE",
+        "backEdgeType": "NONE"
+      },
+      "plinth": {
+        "enabled": true,
+        "heightMm": 100,
+        "materialType": "PVC",
+        "setbackMm": 40
+      },
+      "cabinets": [
+        {
+          "cabinetId": "left-blind-corner",
+          "kitchenCabinetType": "CORNER_CABINET",
+          "openingType": "HANDLE",
+          "width": 1000,
+          "height": 720,
+          "depth": 510,
+          "positionX": 0,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "cornerRequest": {
+            "widthA": 1000,
+            "mechanism": "BLIND_CORNER",
+            "shelfQuantity": 2,
+            "upperCabinet": false,
+            "frontUchylnyWidthMm": 450,
+            "handedness": "RIGHT",
+            "frontThicknessMm": 18,
+            "cornerHandleType": "SCREWED",
+            "blindPanelVisibleWidthMm": 150
+          },
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "ANTHRACITE",
+            "boxVeneerColor": "ANTHRACITE_ABS",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        },
+        {
+          "cabinetId": "left-drawers",
+          "kitchenCabinetType": "BASE_WITH_DRAWERS",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 720,
+          "depth": 560,
+          "positionX": 1000,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "drawerLayoutType": "EQUAL",
+          "drawerRequest": {
+            "drawerModel": "ANTARO_TANDEMBOX",
+            "drawerQuantity": 3,
+            "drawerBaseHdf": false
+          },
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        },
+        {
+          "cabinetId": "left-upper-open",
+          "kitchenCabinetType": "UPPER_OPEN_SHELF",
+          "openingType": "NONE",
+          "width": 600,
+          "height": 720,
+          "depth": 300,
+          "positionX": 1000,
+          "positionY": 1500,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        }
+      ]
+    }
+  ]
+}

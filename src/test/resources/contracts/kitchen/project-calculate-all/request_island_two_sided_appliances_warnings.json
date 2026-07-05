@@ -1,0 +1,165 @@
+{
+  "roomWidthMm": 5400,
+  "roomDepthMm": 3000,
+  "walls": [
+    {
+      "wallType": "ISLAND",
+      "widthMm": 3600,
+      "heightMm": 900,
+      "islandDepthMm": 1100,
+      "adjacentToWall": "NONE",
+      "leftSidePanelEnabled": true,
+      "rightSidePanelEnabled": false,
+      "backBlendaEnabled": false,
+      "countertop": {
+        "enabled": true,
+        "materialType": "QUARTZ_COMPOSITE",
+        "colorCode": "ANTHRACITE",
+        "thicknessMm": 38,
+        "frontOverhangMm": 40,
+        "backOverhangMm": 30,
+        "leftOverhangMm": 20,
+        "rightOverhangMm": 20,
+        "jointType": "NONE",
+        "frontEdgeType": "PROFILED",
+        "leftEdgeType": "PROFILED",
+        "rightEdgeType": "PROFILED",
+        "backEdgeType": "PROFILED"
+      },
+      "plinth": {
+        "enabled": true,
+        "heightMm": 120,
+        "materialType": "ALUMINUM",
+        "colorCode": "ANTHRACITE",
+        "setbackMm": 50
+      },
+      "cabinets": [
+        {
+          "cabinetId": "island-front-sink",
+          "cabinetSide": "FRONT",
+          "kitchenCabinetType": "BASE_SINK",
+          "openingType": "HANDLE",
+          "width": 800,
+          "height": 720,
+          "depth": 560,
+          "positionX": 0,
+          "positionY": 0,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "sinkFrontType": "TWO_DOORS",
+          "sinkApronEnabled": true,
+          "sinkApronHeightMm": 150,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        },
+        {
+          "cabinetId": "island-front-cooktop",
+          "cabinetSide": "FRONT",
+          "kitchenCabinetType": "BASE_COOKTOP",
+          "openingType": "HANDLE",
+          "width": 800,
+          "height": 720,
+          "depth": 560,
+          "positionX": 800,
+          "positionY": 0,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "cooktopType": "GAS",
+          "cooktopFrontType": "DRAWERS",
+          "drawerRequest": {
+            "drawerModel": "ANTARO_TANDEMBOX",
+            "drawerQuantity": 3,
+            "drawerBaseHdf": false
+          },
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        },
+        {
+          "cabinetId": "island-front-dishwasher",
+          "cabinetSide": "FRONT",
+          "kitchenCabinetType": "BASE_DISHWASHER",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 720,
+          "depth": 570,
+          "positionX": 1600,
+          "positionY": 0,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        },
+        {
+          "cabinetId": "island-back-open",
+          "cabinetSide": "BACK",
+          "kitchenCabinetType": "BASE_OPEN",
+          "openingType": "NONE",
+          "width": 900,
+          "height": 720,
+          "depth": 500,
+          "positionX": 0,
+          "positionY": 0,
+          "shelfQuantity": 2,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE_ABS",
+            "frontMaterial": "CHIPBOARD",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE_ABS"
+          }
+        },
+        {
+          "cabinetId": "island-back-one-door",
+          "cabinetSide": "BACK",
+          "kitchenCabinetType": "BASE_ONE_DOOR",
+          "openingType": "CLICK",
+          "width": 300,
+          "height": 680,
+          "depth": 500,
+          "positionX": 900,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "OAK_NATURAL",
+            "boxVeneerColor": "OAK_NATURAL_ABS",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "CASHMERE",
+            "frontVeneerColor": "CASHMERE_ABS"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -32,9 +32,22 @@ class KitchenProjectCalculateAllContractTest {
     }
 
     private static Stream<Arguments> projectContracts() {
-        return Stream.of(Arguments.of(
-                "l_shape_basic",
-                "contracts/kitchen/project-calculate-all/request_l_shape_basic.json",
-                "contracts/kitchen/project-calculate-all/response_l_shape_basic.json"));
+        return Stream.of(
+                Arguments.of(
+                        "l_shape_basic",
+                        "contracts/kitchen/project-calculate-all/request_l_shape_basic.json",
+                        "contracts/kitchen/project-calculate-all/response_l_shape_basic.json"),
+                Arguments.of(
+                        "single_wall_mixed_base_upper_agd",
+                        "contracts/kitchen/project-calculate-all/request_single_wall_mixed_base_upper_agd.json",
+                        "contracts/kitchen/project-calculate-all/response_single_wall_mixed_base_upper_agd.json"),
+                Arguments.of(
+                        "l_shape_with_corner_cabinets",
+                        "contracts/kitchen/project-calculate-all/request_l_shape_with_corner_cabinets.json",
+                        "contracts/kitchen/project-calculate-all/response_l_shape_with_corner_cabinets.json"),
+                Arguments.of(
+                        "island_two_sided_appliances_warnings",
+                        "contracts/kitchen/project-calculate-all/request_island_two_sided_appliances_warnings.json",
+                        "contracts/kitchen/project-calculate-all/response_island_two_sided_appliances_warnings.json"));
     }
 }
