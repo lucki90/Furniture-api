@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "UPPER_CASCADE",
+  "openingType": "HANDLE",
+  "width": 600,
+  "height": 700,
+  "depth": 500,
+  "shelfQuantity": 7,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

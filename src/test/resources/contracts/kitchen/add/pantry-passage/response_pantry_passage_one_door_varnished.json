@@ -1,0 +1,233 @@
+{
+  "boards" : [ {
+    "quantity" : 1,
+    "sideX" : 120,
+    "sideY" : 562,
+    "boardThickness" : 19,
+    "veneerX" : 0,
+    "veneerY" : 1,
+    "boardName" : "WREATH_NAME",
+    "color" : "CASHMERE",
+    "veneerColor" : "CASHMERE_ABS",
+    "material" : "MDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "WREATH_NAME",
+    "veneerEdgeLabel" : "front",
+    "totalPrice" : 6.74,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 2398,
+    "sideY" : 120,
+    "boardThickness" : 19,
+    "veneerX" : 1,
+    "veneerY" : 2,
+    "boardName" : "SIDE_NAME",
+    "color" : "CASHMERE",
+    "veneerColor" : "CASHMERE_ABS",
+    "material" : "MDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "SIDE_NAME",
+    "veneerEdgeLabel" : "front, top, bottom",
+    "totalPrice" : 57.56,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 60,
+    "sideY" : 596,
+    "boardThickness" : 19,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "PASSAGE_PLINTH_FACE",
+    "color" : "CASHMERE",
+    "veneerColor" : null,
+    "material" : "MDF",
+    "varnished" : true,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "PASSAGE_PLINTH_FACE",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 3.58,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 120,
+    "sideY" : 596,
+    "boardThickness" : 19,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "PASSAGE_PLINTH_RECESSED",
+    "color" : "CASHMERE",
+    "veneerColor" : null,
+    "material" : "MDF",
+    "varnished" : true,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "PASSAGE_PLINTH_RECESSED",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 7.15,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 2394,
+    "sideY" : 596,
+    "boardThickness" : 19,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "FRONT_NAME",
+    "color" : "CASHMERE",
+    "veneerColor" : null,
+    "material" : "MDF",
+    "varnished" : true,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "FRONT_NAME",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 142.68,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  } ],
+  "boardTotalCost" : 217.71,
+  "components" : [ {
+    "category" : "HINGE",
+    "model" : "BLUM_STANDARD_QUIET",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 2.0,
+    "totalPrice" : 20.0
+  }, {
+    "category" : "OPENING",
+    "model" : "CLICK",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 1.0,
+    "totalPrice" : 10.0
+  }, {
+    "category" : "VENEER",
+    "model" : "CASHMERE_ABS_19",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 5.84,
+    "totalPrice" : 58.4
+  } ],
+  "componentTotalCost" : 88.4,
+  "jobs" : [ {
+    "category" : "ASSEMBLY",
+    "type" : "ATTACHED_PLINTH_TO_DOOR",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 1.0,
+    "totalPrice" : 5.0
+  }, {
+    "category" : "EDGE_BANDING",
+    "type" : "EDGE_BANDING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 6.0,
+    "totalPrice" : 30.0
+  }, {
+    "category" : "MILLING",
+    "type" : "HINGE_MILLING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 2.0,
+    "totalPrice" : 10.0
+  } ],
+  "jobTotalCost" : 45.0,
+  "wasteTotalCost" : 0.0,
+  "summaryCosts" : 351.11
+}

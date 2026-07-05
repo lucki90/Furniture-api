@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "BASE_FRIDGE_FREESTANDING",
+  "openingType": "HANDLE",
+  "width": 600,
+  "height": 199,
+  "depth": 650,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "fridgeFreestandingType": "TWO_DOORS",
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

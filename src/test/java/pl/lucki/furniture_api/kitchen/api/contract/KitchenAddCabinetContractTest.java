@@ -237,6 +237,96 @@ class KitchenAddCabinetContractTest {
                         "contracts/kitchen/add/base-fridge/request_base_fridge_with_upper_open_section.json",
                         "contracts/kitchen/add/base-fridge/response_base_fridge_with_upper_open_section.json"),
 
+                //base-cargo
+                Arguments.of(
+                        "base_cargo_mechanism_blum_standard",
+                        "contracts/kitchen/add/base-cargo/request_base_cargo_mechanism_blum_standard.json",
+                        "contracts/kitchen/add/base-cargo/response_base_cargo_mechanism_blum_standard.json"),
+                Arguments.of(
+                        "base_cargo_drawers_antaro_varnished",
+                        "contracts/kitchen/add/base-cargo/request_base_cargo_drawers_antaro_varnished.json",
+                        "contracts/kitchen/add/base-cargo/response_base_cargo_drawers_antaro_varnished.json"),
+
+                //base-cooktop
+                Arguments.of(
+                        "base_cooktop_gas_drawers_standard",
+                        "contracts/kitchen/add/base-cooktop/request_base_cooktop_gas_drawers_standard.json",
+                        "contracts/kitchen/add/base-cooktop/response_base_cooktop_gas_drawers_standard.json"),
+                Arguments.of(
+                        "base_cooktop_induction_two_doors_varnished",
+                        "contracts/kitchen/add/base-cooktop/request_base_cooktop_induction_two_doors_varnished.json",
+                        "contracts/kitchen/add/base-cooktop/response_base_cooktop_induction_two_doors_varnished.json"),
+
+                //base-dishwasher-freestanding
+                Arguments.of(
+                        "base_dishwasher_freestanding_standard",
+                        "contracts/kitchen/add/base-dishwasher-freestanding/request_base_dishwasher_freestanding_standard.json",
+                        "contracts/kitchen/add/base-dishwasher-freestanding/response_base_dishwasher_freestanding_standard.json"),
+                Arguments.of(
+                        "base_dishwasher_freestanding_wide",
+                        "contracts/kitchen/add/base-dishwasher-freestanding/request_base_dishwasher_freestanding_wide.json",
+                        "contracts/kitchen/add/base-dishwasher-freestanding/response_base_dishwasher_freestanding_wide.json"),
+
+                //base-oven-freestanding
+                Arguments.of(
+                        "base_oven_freestanding_standard",
+                        "contracts/kitchen/add/base-oven-freestanding/request_base_oven_freestanding_standard.json",
+                        "contracts/kitchen/add/base-oven-freestanding/response_base_oven_freestanding_standard.json"),
+                Arguments.of(
+                        "base_oven_freestanding_wide_range",
+                        "contracts/kitchen/add/base-oven-freestanding/request_base_oven_freestanding_wide_range.json",
+                        "contracts/kitchen/add/base-oven-freestanding/response_base_oven_freestanding_wide_range.json"),
+
+                //base-fridge-freestanding
+                Arguments.of(
+                        "base_fridge_freestanding_single_door",
+                        "contracts/kitchen/add/base-fridge-freestanding/request_base_fridge_freestanding_single_door.json",
+                        "contracts/kitchen/add/base-fridge-freestanding/response_base_fridge_freestanding_single_door.json"),
+                Arguments.of(
+                        "base_fridge_freestanding_side_by_side",
+                        "contracts/kitchen/add/base-fridge-freestanding/request_base_fridge_freestanding_side_by_side.json",
+                        "contracts/kitchen/add/base-fridge-freestanding/response_base_fridge_freestanding_side_by_side.json"),
+
+                //pantry-passage
+                Arguments.of(
+                        "pantry_passage_two_doors_standard",
+                        "contracts/kitchen/add/pantry-passage/request_pantry_passage_two_doors_standard.json",
+                        "contracts/kitchen/add/pantry-passage/response_pantry_passage_two_doors_standard.json"),
+                Arguments.of(
+                        "pantry_passage_one_door_varnished",
+                        "contracts/kitchen/add/pantry-passage/request_pantry_passage_one_door_varnished.json",
+                        "contracts/kitchen/add/pantry-passage/response_pantry_passage_one_door_varnished.json"),
+
+                //upper-cascade
+                Arguments.of(
+                        "upper_cascade_segmented_standard",
+                        "contracts/kitchen/add/upper-cascade/request_upper_cascade_segmented_standard.json",
+                        "contracts/kitchen/add/upper-cascade/response_upper_cascade_segmented_standard.json"),
+                Arguments.of(
+                        "upper_cascade_lift_up_varnished",
+                        "contracts/kitchen/add/upper-cascade/request_upper_cascade_lift_up_varnished.json",
+                        "contracts/kitchen/add/upper-cascade/response_upper_cascade_lift_up_varnished.json"),
+
+                //upper-hood
+                Arguments.of(
+                        "upper_hood_flap_screen_standard",
+                        "contracts/kitchen/add/upper-hood/request_upper_hood_flap_screen_standard.json",
+                        "contracts/kitchen/add/upper-hood/response_upper_hood_flap_screen_standard.json"),
+                Arguments.of(
+                        "upper_hood_two_doors_no_screen",
+                        "contracts/kitchen/add/upper-hood/request_upper_hood_two_doors_no_screen.json",
+                        "contracts/kitchen/add/upper-hood/response_upper_hood_two_doors_no_screen.json"),
+
+                //upper-drainer
+                Arguments.of(
+                        "upper_drainer_open_standard",
+                        "contracts/kitchen/add/upper-drainer/request_upper_drainer_open_standard.json",
+                        "contracts/kitchen/add/upper-drainer/response_upper_drainer_open_standard.json"),
+                Arguments.of(
+                        "upper_drainer_two_doors_wide",
+                        "contracts/kitchen/add/upper-drainer/request_upper_drainer_two_doors_wide.json",
+                        "contracts/kitchen/add/upper-drainer/response_upper_drainer_two_doors_wide.json"),
+
                 //upper-one-door
                 Arguments.of(
                         "upper_one_door_standard",

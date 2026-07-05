@@ -1,0 +1,10 @@
+{
+  "boards" : [ ],
+  "boardTotalCost" : 0.0,
+  "components" : [ ],
+  "componentTotalCost" : 0.0,
+  "jobs" : [ ],
+  "jobTotalCost" : 0.0,
+  "wasteTotalCost" : 0.0,
+  "summaryCosts" : 0.0
+}

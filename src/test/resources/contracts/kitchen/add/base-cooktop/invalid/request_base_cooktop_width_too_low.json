@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "BASE_COOKTOP",
+  "openingType": "HANDLE",
+  "width": 449,
+  "height": 720,
+  "depth": 560,
+  "shelfQuantity": 1,
+  "varnishedFront": false,
+  "cooktopType": "INDUCTION",
+  "cooktopFrontType": "TWO_DOORS",
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

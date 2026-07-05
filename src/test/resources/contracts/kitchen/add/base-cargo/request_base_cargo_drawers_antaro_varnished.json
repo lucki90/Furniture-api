@@ -1,0 +1,25 @@
+{
+  "kitchenCabinetType": "BASE_CARGO",
+  "openingType": "HANDLE",
+  "width": 450,
+  "height": 740,
+  "depth": 500,
+  "shelfQuantity": 0,
+  "varnishedFront": true,
+  "cargoVariant": "DRAWERS",
+  "drawerRequest": {
+    "drawerModel": "ANTARO_TANDEMBOX",
+    "drawerQuantity": 2,
+    "drawerBaseHdf": true
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

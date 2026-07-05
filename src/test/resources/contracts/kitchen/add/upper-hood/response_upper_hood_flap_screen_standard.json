@@ -1,0 +1,218 @@
+{
+  "boards" : [ {
+    "quantity" : 1,
+    "sideX" : 100,
+    "sideY" : 563,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 1,
+    "boardName" : "HOOD_SCREEN",
+    "color" : "WHITE",
+    "veneerColor" : "WHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "HOOD_SCREEN",
+    "veneerEdgeLabel" : "front",
+    "totalPrice" : 5.63,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 279,
+    "sideY" : 564,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 1,
+    "boardName" : "WREATH_NAME",
+    "color" : "WHITE",
+    "veneerColor" : "WHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "WREATH_NAME",
+    "veneerEdgeLabel" : "front",
+    "totalPrice" : 31.48,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 352,
+    "sideY" : 594,
+    "boardThickness" : 18,
+    "veneerX" : 2,
+    "veneerY" : 2,
+    "boardName" : "FRONT_NAME",
+    "color" : "WHITE",
+    "veneerColor" : "WHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "FRONT_NAME",
+    "veneerEdgeLabel" : "front, back, top, bottom",
+    "totalPrice" : 20.91,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 358,
+    "sideY" : 299,
+    "boardThickness" : 18,
+    "veneerX" : 1,
+    "veneerY" : 2,
+    "boardName" : "SIDE_NAME",
+    "color" : "WHITE",
+    "veneerColor" : "WHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "SIDE_NAME",
+    "veneerEdgeLabel" : "front, top, bottom",
+    "totalPrice" : 21.4,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 356,
+    "sideY" : 581,
+    "boardThickness" : 3,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "HDF_NAME",
+    "color" : "WHITE",
+    "veneerColor" : null,
+    "material" : "HDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "HDF_NAME",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 20.68,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  } ],
+  "boardTotalCost" : 100.1,
+  "components" : [ {
+    "category" : "HANGER",
+    "model" : "BLUM_STANDARD",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 2.0,
+    "totalPrice" : 20.0
+  }, {
+    "category" : "OPENING",
+    "model" : "HANDLE",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 1.0,
+    "totalPrice" : 10.0
+  }, {
+    "category" : "VENEER",
+    "model" : "WHITE_ABS_18",
+    "info" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 10.0,
+      "unit" : "pcs",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "quantity" : 5.5,
+    "totalPrice" : 55.0
+  } ],
+  "componentTotalCost" : 85.0,
+  "jobs" : [ {
+    "category" : "EDGE_BANDING",
+    "type" : "EDGE_BANDING",
+    "translationKey" : null,
+    "additionalInfo" : null,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 6.0,
+    "totalPrice" : 30.0
+  }, {
+    "category" : "MILLING",
+    "type" : "GROOVE_FOR_HDF",
+    "translationKey" : null,
+    "additionalInfo" : [ "kind=back_panel_groove", "sides=2", "sideHeightMm=358" ],
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 5.0,
+      "unit" : "m",
+      "currency" : "PLN"
+    },
+    "quantity" : 1.0,
+    "totalPrice" : 5.0
+  } ],
+  "jobTotalCost" : 35.0,
+  "wasteTotalCost" : 0.0,
+  "summaryCosts" : 220.1
+}

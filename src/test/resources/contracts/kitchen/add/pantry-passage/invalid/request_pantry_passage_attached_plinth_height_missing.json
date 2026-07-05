@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "PANTRY_PASSAGE",
+  "openingType": "HANDLE",
+  "frontType": "TWO_DOORS",
+  "width": 900,
+  "height": 2200,
+  "depth": 120,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "attachedPlinthSetbackMm": 50,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

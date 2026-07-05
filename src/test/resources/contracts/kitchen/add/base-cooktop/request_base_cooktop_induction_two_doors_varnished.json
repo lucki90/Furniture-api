@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "BASE_COOKTOP",
+  "openingType": "CLICK",
+  "width": 900,
+  "height": 760,
+  "depth": 600,
+  "shelfQuantity": 1,
+  "varnishedFront": true,
+  "cooktopType": "INDUCTION",
+  "cooktopFrontType": "TWO_DOORS",
+  "materialRequest": {
+    "boxMaterial": "MDF",
+    "boxBoardThickness": 22,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 22,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

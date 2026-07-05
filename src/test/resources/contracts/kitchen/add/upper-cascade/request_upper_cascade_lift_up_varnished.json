@@ -1,0 +1,39 @@
+{
+  "kitchenCabinetType": "UPPER_CASCADE",
+  "openingType": "HANDLE",
+  "width": 500,
+  "height": 600,
+  "depth": 460,
+  "shelfQuantity": 1,
+  "varnishedFront": true,
+  "cascadeSegments": [
+    {
+      "orderIndex": 0,
+      "height": 360,
+      "depth": 460,
+      "frontType": "ONE_DOOR",
+      "shelfQuantity": 1,
+      "isLiftUp": true,
+      "isFrontExtended": true
+    },
+    {
+      "orderIndex": 1,
+      "height": 240,
+      "depth": 300,
+      "frontType": "ONE_DOOR",
+      "shelfQuantity": 0,
+      "isLiftUp": true,
+      "isFrontExtended": false
+    }
+  ],
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

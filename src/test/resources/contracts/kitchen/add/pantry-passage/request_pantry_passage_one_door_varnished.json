@@ -1,0 +1,22 @@
+{
+  "kitchenCabinetType": "PANTRY_PASSAGE",
+  "openingType": "CLICK",
+  "frontType": "ONE_DOOR",
+  "width": 600,
+  "height": 2400,
+  "depth": 120,
+  "shelfQuantity": 0,
+  "varnishedFront": true,
+  "attachedPlinthHeightMm": 120,
+  "attachedPlinthSetbackMm": 60,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 19,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

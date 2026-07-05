@@ -1,0 +1,22 @@
+{
+  "kitchenCabinetType": "UPPER_HOOD",
+  "openingType": "CLICK",
+  "width": 900,
+  "height": 700,
+  "depth": 380,
+  "shelfQuantity": 2,
+  "varnishedFront": true,
+  "hoodFrontType": "TWO_DOORS",
+  "hoodScreenEnabled": false,
+  "hoodScreenHeightMm": 0,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kitchenCabinetType": "BASE_COOKTOP",
+  "openingType": "HANDLE",
+  "width": 800,
+  "height": 720,
+  "depth": 560,
+  "shelfQuantity": 2,
+  "varnishedFront": false,
+  "cooktopType": "GAS",
+  "cooktopFrontType": "DRAWERS",
+  "drawerRequest": {
+    "drawerModel": "ANTARO_TANDEMBOX",
+    "drawerQuantity": 3,
+    "drawerBaseHdf": false
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "kitchenCabinetType": "BASE_CARGO",
+  "openingType": "HANDLE",
+  "width": 300,
+  "height": 720,
+  "depth": 520,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "cargoVariant": "MECHANISM",
+  "drawerRequest": {
+    "drawerQuantity": 3,
+    "drawerBaseHdf": false
+  },
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

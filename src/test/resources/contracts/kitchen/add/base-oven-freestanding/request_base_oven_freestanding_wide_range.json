@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "BASE_OVEN_FREESTANDING",
+  "openingType": "CLICK",
+  "width": 1200,
+  "height": 1600,
+  "depth": 800,
+  "shelfQuantity": 6,
+  "varnishedFront": true,
+  "materialRequest": {
+    "boxMaterial": "MDF",
+    "boxBoardThickness": 22,
+    "boxColor": "CASHMERE",
+    "boxVeneerColor": "CASHMERE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 22,
+    "frontColor": "CASHMERE",
+    "frontVeneerColor": "CASHMERE_ABS"
+  }
+}

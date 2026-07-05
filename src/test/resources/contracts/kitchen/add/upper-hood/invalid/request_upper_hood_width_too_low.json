@@ -1,0 +1,22 @@
+{
+  "kitchenCabinetType": "UPPER_HOOD",
+  "openingType": "HANDLE",
+  "width": 449,
+  "height": 360,
+  "depth": 320,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "hoodFrontType": "FLAP",
+  "hoodScreenEnabled": true,
+  "hoodScreenHeightMm": 100,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

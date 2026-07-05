@@ -1,0 +1,14 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "code" : "ex.validation.error",
+    "message" : "Validation failed.",
+    "arguments" : {
+      "hoodScreenHeightMm" : "49"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

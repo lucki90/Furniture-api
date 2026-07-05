@@ -88,6 +88,60 @@ class KitchenAddCabinetValidationContractTest {
     }
 
     @ParameterizedTest(name = "{0}")
+    @MethodSource("baseCargoValidationContracts")
+    void shouldMatchBaseCargoValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseCooktopValidationContracts")
+    void shouldMatchBaseCooktopValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseDishwasherFreestandingValidationContracts")
+    void shouldMatchBaseDishwasherFreestandingValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseOvenFreestandingValidationContracts")
+    void shouldMatchBaseOvenFreestandingValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("baseFridgeFreestandingValidationContracts")
+    void shouldMatchBaseFridgeFreestandingValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("pantryPassageValidationContracts")
+    void shouldMatchPantryPassageValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
     @MethodSource("cornerCabinetValidationContracts")
     void shouldMatchCornerCabinetValidationErrorContract(
             String caseName,
@@ -135,6 +189,33 @@ class KitchenAddCabinetValidationContractTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("upperOpenShelfValidationContracts")
     void shouldMatchUpperOpenShelfValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("upperCascadeValidationContracts")
+    void shouldMatchUpperCascadeValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("upperHoodValidationContracts")
+    void shouldMatchUpperHoodValidationErrorContract(
+            String caseName,
+            String requestFixture,
+            String responseFixture) throws Exception {
+        assertBadRequestMatchesFixture(requestFixture, responseFixture);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("upperDrainerValidationContracts")
+    void shouldMatchUpperDrainerValidationErrorContract(
             String caseName,
             String requestFixture,
             String responseFixture) throws Exception {
@@ -359,6 +440,94 @@ class KitchenAddCabinetValidationContractTest {
                         "contracts/kitchen/add/base-fridge/invalid/response_base_fridge_two_doors_lower_front_too_high.json"));
     }
 
+    private static Stream<Arguments> baseCargoValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_cargo_mechanism_brand_missing",
+                        "contracts/kitchen/add/base-cargo/invalid/request_base_cargo_mechanism_brand_missing.json",
+                        "contracts/kitchen/add/base-cargo/invalid/response_base_cargo_mechanism_brand_missing.json"),
+                Arguments.of(
+                        "base_cargo_mechanism_depth_too_low",
+                        "contracts/kitchen/add/base-cargo/invalid/request_base_cargo_mechanism_depth_too_low.json",
+                        "contracts/kitchen/add/base-cargo/invalid/response_base_cargo_mechanism_depth_too_low.json"),
+                Arguments.of(
+                        "base_cargo_drawers_model_missing",
+                        "contracts/kitchen/add/base-cargo/invalid/request_base_cargo_drawers_model_missing.json",
+                        "contracts/kitchen/add/base-cargo/invalid/response_base_cargo_drawers_model_missing.json"),
+                Arguments.of(
+                        "base_cargo_drawer_quantity_too_high",
+                        "contracts/kitchen/add/base-cargo/invalid/request_base_cargo_drawer_quantity_too_high.json",
+                        "contracts/kitchen/add/base-cargo/invalid/response_base_cargo_drawer_quantity_too_high.json"));
+    }
+
+    private static Stream<Arguments> baseCooktopValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_cooktop_width_too_low",
+                        "contracts/kitchen/add/base-cooktop/invalid/request_base_cooktop_width_too_low.json",
+                        "contracts/kitchen/add/base-cooktop/invalid/response_base_cooktop_width_too_low.json"),
+                Arguments.of(
+                        "base_cooktop_drawers_quantity_too_low",
+                        "contracts/kitchen/add/base-cooktop/invalid/request_base_cooktop_drawers_quantity_too_low.json",
+                        "contracts/kitchen/add/base-cooktop/invalid/response_base_cooktop_drawers_quantity_too_low.json"),
+                Arguments.of(
+                        "base_cooktop_varnished_front_wrong_material",
+                        "contracts/kitchen/add/base-cooktop/invalid/request_base_cooktop_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/base-cooktop/invalid/response_base_cooktop_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> baseDishwasherFreestandingValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_dishwasher_freestanding_height_too_low",
+                        "contracts/kitchen/add/base-dishwasher-freestanding/invalid/request_base_dishwasher_freestanding_height_too_low.json",
+                        "contracts/kitchen/add/base-dishwasher-freestanding/invalid/response_base_dishwasher_freestanding_height_too_low.json"),
+                Arguments.of(
+                        "base_dishwasher_freestanding_width_too_high",
+                        "contracts/kitchen/add/base-dishwasher-freestanding/invalid/request_base_dishwasher_freestanding_width_too_high.json",
+                        "contracts/kitchen/add/base-dishwasher-freestanding/invalid/response_base_dishwasher_freestanding_width_too_high.json"));
+    }
+
+    private static Stream<Arguments> baseOvenFreestandingValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_oven_freestanding_height_too_low",
+                        "contracts/kitchen/add/base-oven-freestanding/invalid/request_base_oven_freestanding_height_too_low.json",
+                        "contracts/kitchen/add/base-oven-freestanding/invalid/response_base_oven_freestanding_height_too_low.json"),
+                Arguments.of(
+                        "base_oven_freestanding_width_too_low",
+                        "contracts/kitchen/add/base-oven-freestanding/invalid/request_base_oven_freestanding_width_too_low.json",
+                        "contracts/kitchen/add/base-oven-freestanding/invalid/response_base_oven_freestanding_width_too_low.json"));
+    }
+
+    private static Stream<Arguments> baseFridgeFreestandingValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "base_fridge_freestanding_height_too_low",
+                        "contracts/kitchen/add/base-fridge-freestanding/invalid/request_base_fridge_freestanding_height_too_low.json",
+                        "contracts/kitchen/add/base-fridge-freestanding/invalid/response_base_fridge_freestanding_height_too_low.json"),
+                Arguments.of(
+                        "base_fridge_freestanding_width_too_high",
+                        "contracts/kitchen/add/base-fridge-freestanding/invalid/request_base_fridge_freestanding_width_too_high.json",
+                        "contracts/kitchen/add/base-fridge-freestanding/invalid/response_base_fridge_freestanding_width_too_high.json"));
+    }
+
+    private static Stream<Arguments> pantryPassageValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "pantry_passage_attached_plinth_height_missing",
+                        "contracts/kitchen/add/pantry-passage/invalid/request_pantry_passage_attached_plinth_height_missing.json",
+                        "contracts/kitchen/add/pantry-passage/invalid/response_pantry_passage_attached_plinth_height_missing.json"),
+                Arguments.of(
+                        "pantry_passage_single_door_too_wide",
+                        "contracts/kitchen/add/pantry-passage/invalid/request_pantry_passage_single_door_too_wide.json",
+                        "contracts/kitchen/add/pantry-passage/invalid/response_pantry_passage_single_door_too_wide.json"),
+                Arguments.of(
+                        "pantry_passage_depth_invalid",
+                        "contracts/kitchen/add/pantry-passage/invalid/request_pantry_passage_depth_invalid.json",
+                        "contracts/kitchen/add/pantry-passage/invalid/response_pantry_passage_depth_invalid.json"));
+    }
+
     private static Stream<Arguments> cornerCabinetValidationContracts() {
         return Stream.of(
                 Arguments.of(
@@ -517,5 +686,45 @@ class KitchenAddCabinetValidationContractTest {
                         "upper_open_shelf_shelf_quantity_too_high",
                         "contracts/kitchen/add/upper-open-shelf/invalid/request_upper_open_shelf_shelf_quantity_too_high.json",
                         "contracts/kitchen/add/upper-open-shelf/invalid/response_upper_open_shelf_shelf_quantity_too_high.json"));
+    }
+
+    private static Stream<Arguments> upperCascadeValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "upper_cascade_height_too_low",
+                        "contracts/kitchen/add/upper-cascade/invalid/request_upper_cascade_height_too_low.json",
+                        "contracts/kitchen/add/upper-cascade/invalid/response_upper_cascade_height_too_low.json"),
+                Arguments.of(
+                        "upper_cascade_shelf_quantity_too_high",
+                        "contracts/kitchen/add/upper-cascade/invalid/request_upper_cascade_shelf_quantity_too_high.json",
+                        "contracts/kitchen/add/upper-cascade/invalid/response_upper_cascade_shelf_quantity_too_high.json"),
+                Arguments.of(
+                        "upper_cascade_varnished_front_wrong_material",
+                        "contracts/kitchen/add/upper-cascade/invalid/request_upper_cascade_varnished_front_wrong_material.json",
+                        "contracts/kitchen/add/upper-cascade/invalid/response_upper_cascade_varnished_front_wrong_material.json"));
+    }
+
+    private static Stream<Arguments> upperHoodValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "upper_hood_width_too_low",
+                        "contracts/kitchen/add/upper-hood/invalid/request_upper_hood_width_too_low.json",
+                        "contracts/kitchen/add/upper-hood/invalid/response_upper_hood_width_too_low.json"),
+                Arguments.of(
+                        "upper_hood_screen_height_too_low",
+                        "contracts/kitchen/add/upper-hood/invalid/request_upper_hood_screen_height_too_low.json",
+                        "contracts/kitchen/add/upper-hood/invalid/response_upper_hood_screen_height_too_low.json"));
+    }
+
+    private static Stream<Arguments> upperDrainerValidationContracts() {
+        return Stream.of(
+                Arguments.of(
+                        "upper_drainer_width_non_standard",
+                        "contracts/kitchen/add/upper-drainer/invalid/request_upper_drainer_width_non_standard.json",
+                        "contracts/kitchen/add/upper-drainer/invalid/response_upper_drainer_width_non_standard.json"),
+                Arguments.of(
+                        "upper_drainer_depth_too_high",
+                        "contracts/kitchen/add/upper-drainer/invalid/request_upper_drainer_depth_too_high.json",
+                        "contracts/kitchen/add/upper-drainer/invalid/response_upper_drainer_depth_too_high.json"));
     }
 }
