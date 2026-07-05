@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "UPPER_OPEN_SHELF",
+  "openingType": "NONE",
+  "width": 450,
+  "height": 600,
+  "depth": 350,
+  "shelfQuantity": 3,
+  "varnishedFront": false,
+  "isFrontExtended": true,
+  "materialRequest": {
+    "boxMaterial": "PLYWOOD",
+    "boxBoardThickness": 25,
+    "boxColor": "TERRACOTTA",
+    "boxVeneerColor": "TERRACOTTA_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 28,
+    "frontColor": "GREEN",
+    "frontVeneerColor": "GREEN_ABS"
+  }
+}

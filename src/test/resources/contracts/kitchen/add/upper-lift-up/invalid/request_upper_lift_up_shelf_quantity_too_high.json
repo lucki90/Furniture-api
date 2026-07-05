@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "UPPER_LIFT_UP",
+  "openingType": "HANDLE",
+  "width": 600,
+  "height": 720,
+  "depth": 340,
+  "shelfQuantity": 5,
+  "varnishedFront": false,
+  "isLiftUp": true,
+  "liftMechanismType": "GAS_GTV",
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

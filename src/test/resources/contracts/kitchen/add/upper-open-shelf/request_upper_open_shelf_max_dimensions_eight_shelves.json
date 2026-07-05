@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "UPPER_OPEN_SHELF",
+  "openingType": "NONE",
+  "width": 900,
+  "height": 900,
+  "depth": 400,
+  "shelfQuantity": 8,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WALNUT",
+    "boxVeneerColor": "WALNUT_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WALNUT",
+    "frontVeneerColor": "WALNUT_ABS"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "kitchenCabinetType": "UPPER_OPEN_SHELF",
+  "openingType": "NONE",
+  "width": 600,
+  "height": 299,
+  "depth": 300,
+  "shelfQuantity": 2,
+  "varnishedFront": false,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

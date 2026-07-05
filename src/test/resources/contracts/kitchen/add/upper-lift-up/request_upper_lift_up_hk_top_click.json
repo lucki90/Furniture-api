@@ -1,0 +1,21 @@
+{
+  "kitchenCabinetType": "UPPER_LIFT_UP",
+  "openingType": "CLICK",
+  "width": 700,
+  "height": 500,
+  "depth": 320,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "isLiftUp": true,
+  "liftMechanismType": "AVENTOS_HK_TOP",
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "CLAY",
+    "boxVeneerColor": "CLAY_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "TERRACOTTA",
+    "frontVeneerColor": "TERRACOTTA_ABS"
+  }
+}

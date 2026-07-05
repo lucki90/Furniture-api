@@ -81,6 +81,24 @@ class KitchenAddCabinetContractTest {
                         "contracts/kitchen/add/base-two-door/request_base_two_door_bottom_wreath_on_floor_requested_materials_are_normalized.json",
                         "contracts/kitchen/add/base-two-door/response_base_two_door_bottom_wreath_on_floor_requested_materials_are_normalized.json"),
 
+                //base-open
+                Arguments.of(
+                        "base_open_standard",
+                        "contracts/kitchen/add/base-open/request_base_open_standard.json",
+                        "contracts/kitchen/add/base-open/response_base_open_standard.json"),
+                Arguments.of(
+                        "base_open_min_dimensions_no_shelves",
+                        "contracts/kitchen/add/base-open/request_base_open_min_dimensions_no_shelves.json",
+                        "contracts/kitchen/add/base-open/response_base_open_min_dimensions_no_shelves.json"),
+                Arguments.of(
+                        "base_open_max_dimensions_four_shelves",
+                        "contracts/kitchen/add/base-open/request_base_open_max_dimensions_four_shelves.json",
+                        "contracts/kitchen/add/base-open/response_base_open_max_dimensions_four_shelves.json"),
+                Arguments.of(
+                        "base_open_bottom_wreath_on_floor_requested_materials_are_normalized",
+                        "contracts/kitchen/add/base-open/request_base_open_bottom_wreath_on_floor_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/base-open/response_base_open_bottom_wreath_on_floor_requested_materials_are_normalized.json"),
+
                 //base-drawers
                 Arguments.of(
                         "base_with_drawers_antaro_equal",
@@ -187,6 +205,24 @@ class KitchenAddCabinetContractTest {
                         "contracts/kitchen/add/upper-one-door/request_upper_one_door_front_extended_requested_materials_are_normalized.json",
                         "contracts/kitchen/add/upper-one-door/response_upper_one_door_front_extended_requested_materials_are_normalized.json"),
 
+                //upper-lift-up
+                Arguments.of(
+                        "upper_lift_up_gas_standard",
+                        "contracts/kitchen/add/upper-lift-up/request_upper_lift_up_gas_standard.json",
+                        "contracts/kitchen/add/upper-lift-up/response_upper_lift_up_gas_standard.json"),
+                Arguments.of(
+                        "upper_lift_up_hk_top_click",
+                        "contracts/kitchen/add/upper-lift-up/request_upper_lift_up_hk_top_click.json",
+                        "contracts/kitchen/add/upper-lift-up/response_upper_lift_up_hk_top_click.json"),
+                Arguments.of(
+                        "upper_lift_up_hk_s_front_extended_requested_materials_are_normalized",
+                        "contracts/kitchen/add/upper-lift-up/request_upper_lift_up_hk_s_front_extended_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/upper-lift-up/response_upper_lift_up_hk_s_front_extended_requested_materials_are_normalized.json"),
+                Arguments.of(
+                        "upper_lift_up_hf_top_asymmetric_varnished",
+                        "contracts/kitchen/add/upper-lift-up/request_upper_lift_up_hf_top_asymmetric_varnished.json",
+                        "contracts/kitchen/add/upper-lift-up/response_upper_lift_up_hf_top_asymmetric_varnished.json"),
+
                 //upper-two-door
                 Arguments.of(
                         "upper_two_door_standard",
@@ -207,6 +243,24 @@ class KitchenAddCabinetContractTest {
                 Arguments.of(
                         "upper_two_door_front_extended_requested_materials_are_normalized",
                         "contracts/kitchen/add/upper-two-door/request_upper_two_door_front_extended_requested_materials_are_normalized.json",
-                        "contracts/kitchen/add/upper-two-door/response_upper_two_door_front_extended_requested_materials_are_normalized.json"));
+                        "contracts/kitchen/add/upper-two-door/response_upper_two_door_front_extended_requested_materials_are_normalized.json"),
+
+                //upper-open-shelf
+                Arguments.of(
+                        "upper_open_shelf_standard",
+                        "contracts/kitchen/add/upper-open-shelf/request_upper_open_shelf_standard.json",
+                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_standard.json"),
+                Arguments.of(
+                        "upper_open_shelf_min_dimensions_one_shelf",
+                        "contracts/kitchen/add/upper-open-shelf/request_upper_open_shelf_min_dimensions_one_shelf.json",
+                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_min_dimensions_one_shelf.json"),
+                Arguments.of(
+                        "upper_open_shelf_max_dimensions_eight_shelves",
+                        "contracts/kitchen/add/upper-open-shelf/request_upper_open_shelf_max_dimensions_eight_shelves.json",
+                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_max_dimensions_eight_shelves.json"),
+                Arguments.of(
+                        "upper_open_shelf_requested_materials_are_normalized",
+                        "contracts/kitchen/add/upper-open-shelf/request_upper_open_shelf_requested_materials_are_normalized.json",
+                        "contracts/kitchen/add/upper-open-shelf/response_upper_open_shelf_requested_materials_are_normalized.json"));
     }
 }

@@ -1,0 +1,22 @@
+{
+  "kitchenCabinetType": "UPPER_LIFT_UP",
+  "openingType": "NONE",
+  "width": 600,
+  "height": 700,
+  "depth": 340,
+  "shelfQuantity": 1,
+  "varnishedFront": false,
+  "isLiftUp": true,
+  "liftMechanismType": "AVENTOS_HF_TOP",
+  "hfUpperFrontHeightMm": 700,
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE_ABS",
+    "frontMaterial": "CHIPBOARD",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE_ABS"
+  }
+}

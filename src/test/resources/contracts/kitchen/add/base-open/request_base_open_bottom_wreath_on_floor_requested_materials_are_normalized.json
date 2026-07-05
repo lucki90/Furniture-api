@@ -1,0 +1,20 @@
+{
+  "kitchenCabinetType": "BASE_OPEN",
+  "openingType": "NONE",
+  "width": 520,
+  "height": 740,
+  "depth": 550,
+  "shelfQuantity": 1,
+  "varnishedFront": false,
+  "bottomWreathOnFloor": true,
+  "materialRequest": {
+    "boxMaterial": "PLYWOOD",
+    "boxBoardThickness": 16,
+    "boxColor": "WALNUT",
+    "boxVeneerColor": "WALNUT_ABS",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 22,
+    "frontColor": "GREEN",
+    "frontVeneerColor": "GREEN_ABS"
+  }
+}
