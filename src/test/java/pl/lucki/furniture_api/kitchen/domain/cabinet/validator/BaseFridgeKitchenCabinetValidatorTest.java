@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
@@ -49,6 +50,17 @@ class BaseFridgeKitchenCabinetValidatorTest {
 
     private ArrayList<String> emptyErrors() {
         return new ArrayList<>();
+    }
+
+    private CabinetRequest buildVarnishedRequest(String frontMaterial) {
+        return CabinetRequest.builder()
+                .width(600)
+                .height(2000)
+                .depth(560)
+                .fridgeSectionType(FridgeSectionTypeEnum.ONE_DOOR)
+                .varnishedFront(true)
+                .materialRequest(MaterialRequest.builder().frontMaterial(frontMaterial).build())
+                .build();
     }
 
     @Nested
@@ -249,6 +261,29 @@ class BaseFridgeKitchenCabinetValidatorTest {
             assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
             assertThat(errors).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("Varnished front material validation")
+    class VarnishedFrontTests {
+
+        @Test
+        @DisplayName("Should pass when varnished fridge front uses MDF")
+        void shouldPassWhenVarnishedFrontUsesMdf() {
+            CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_MDF);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when varnished fridge front does not use MDF")
+        void shouldFailWhenVarnishedFrontDoesNotUseMdf() {
+            CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_CHIPBOARD);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
 }

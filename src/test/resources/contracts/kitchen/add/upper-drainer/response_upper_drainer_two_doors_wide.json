@@ -52,32 +52,6 @@
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
-    "quantity" : 2,
-    "sideX" : 894,
-    "sideY" : 396,
-    "boardThickness" : 18,
-    "veneerX" : 0,
-    "veneerY" : 0,
-    "boardName" : "FRONT_NAME",
-    "color" : "CASHMERE",
-    "veneerColor" : null,
-    "material" : "CHIPBOARD",
-    "varnished" : true,
-    "priceEntry" : {
-      "id" : null,
-      "name" : null,
-      "description" : null,
-      "price" : 100.0,
-      "unit" : "m2",
-      "currency" : "PLN"
-    },
-    "translationKey" : null,
-    "boardNameLabel" : "FRONT_NAME",
-    "veneerEdgeLabel" : "",
-    "totalPrice" : 70.8,
-    "lshapeCutoutLengthBMm" : null,
-    "lshapeCutoutLengthAMm" : null
-  }, {
     "quantity" : 1,
     "sideX" : 896,
     "sideY" : 781,
@@ -101,6 +75,32 @@
     "boardNameLabel" : "HDF_NAME",
     "veneerEdgeLabel" : "",
     "totalPrice" : 69.98,
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 2,
+    "sideX" : 894,
+    "sideY" : 396,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "FRONT_NAME",
+    "color" : "CASHMERE",
+    "veneerColor" : null,
+    "material" : "MDF",
+    "varnished" : true,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "FRONT_NAME",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 70.8,
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   } ],

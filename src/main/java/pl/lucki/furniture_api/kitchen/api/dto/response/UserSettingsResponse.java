@@ -74,6 +74,7 @@ public class UserSettingsResponse {
     private Integer defaultBackBoardThickness;
     private String defaultSheetSizeMode;
     private Boolean defaultVarnishedFront;
+    private String defaultMaterialPresetCode;
 
     // Dane firmy (dla ofert PDF)
     private String companyName;

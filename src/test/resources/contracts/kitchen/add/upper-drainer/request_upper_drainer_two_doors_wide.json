@@ -12,7 +12,7 @@
     "boxBoardThickness": 22,
     "boxColor": "CASHMERE",
     "boxVeneerColor": "CASHMERE_ABS",
-    "frontMaterial": "CHIPBOARD",
+    "frontMaterial": "MDF",
     "frontBoardThickness": 22,
     "frontColor": "CASHMERE",
     "frontVeneerColor": "CASHMERE_ABS"

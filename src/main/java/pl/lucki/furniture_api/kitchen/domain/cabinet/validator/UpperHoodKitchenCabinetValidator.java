@@ -5,8 +5,8 @@ import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 
 /**
- * Validator for UPPER_HOOD kitchen cabinet (H:300–720, W:450–1200, D:280–400). Also validates optional hood-screen
- * height (50–200mm when enabled).
+ * Validator for UPPER_HOOD kitchen cabinet (H:300-720, W:450-1200, D:280-400). Also validates optional hood-screen
+ * height (50-200mm when enabled).
  */
 @Component
 public class UpperHoodKitchenCabinetValidator extends AbstractKitchenCabinetValidator {
@@ -45,8 +45,12 @@ public class UpperHoodKitchenCabinetValidator extends AbstractKitchenCabinetVali
     protected int getDepthMax() {
         return 400;
     }
-    // No shelf validation — hood cabinet has no shelves (interior used by the hood)
-    // No varnished-front validation — no structural front board
+
+    // No shelf validation - hood cabinet has no shelves (interior used by the hood).
+    @Override
+    protected boolean hasVarnishedFrontValidation() {
+        return true;
+    }
 
     @Override
     protected void additionalValidations(CabinetRequest request, List<String> errors) {

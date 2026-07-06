@@ -6,28 +6,13 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-class LiquibaseSeedSanityIT extends AbstractLiquibaseMigrationIT {
-
-    private static MigrationDatabaseTarget databaseTarget;
-
-    @BeforeAll
-    static void migrate() throws Exception {
-        databaseTarget = startDatabase("liquibase_seed_sanity");
-        applyLiquibase(databaseTarget);
-    }
-
-    @AfterAll
-    static void cleanup() {
-        closeQuietly(databaseTarget);
-    }
+public class LiquibaseSeedSanityTest {
 
     @Test
-    void shouldSeedAventosCatalogVariantsTranslationsAndPrices() throws Exception {
-        try (Connection connection = openConnection(databaseTarget)) {
+    public void shouldSeedAventosCatalogVariantsTranslationsAndPrices() throws Exception {
+        LiquibaseMigrationTestSupport.withMigratedDatabase("liquibase_seed_sanity", connection -> {
             assertThat(queryForLong(
                     connection,
                     "SELECT COUNT(*) FROM component_variant WHERE model_code IN ("
@@ -93,7 +78,7 @@ class LiquibaseSeedSanityIT extends AbstractLiquibaseMigrationIT {
                             + "'HINGE_TYPE.BLUM_CENTER_FINGER_SAFETY')"))
                     .isEqualTo(54L);
 
-            // Slownik wyboru rodziny mechanizmu podnosnika klapy (LIFT_MECHANISM_TYPE) — 4 kody x PL/EN = 8
+            // Słownik wyboru rodziny mechanizmu podnośnika klapy (LIFT_MECHANISM_TYPE): 4 kody x PL/EN = 8.
             assertThat(queryForLong(
                     connection,
                     "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
@@ -103,17 +88,44 @@ class LiquibaseSeedSanityIT extends AbstractLiquibaseMigrationIT {
                             + "'LIFT_MECHANISM_TYPE.AVENTOS_HF_TOP')"))
                     .isEqualTo(8L);
 
-            // Ceny katalogu Aventos są już realne (orientacyjne, 2026-06-12) — żaden wpis nie może zostać na 0.00
+            // Ceny katalogu Aventos są już realne (orientacyjne, 2026-06-12): żaden wpis nie może zostać na 0.00.
             assertThat(queryForLong(
                     connection,
                     "SELECT COUNT(*) FROM price_entry WHERE id BETWEEN 300 AND 326 AND current_price > 0.00"))
                     .isEqualTo(27L);
-        }
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM material_preset WHERE code IN ("
+                            + "'WHITE_STANDARD','BLACK_CONTRAST','WHITE_LACQUER_PREMIUM')"))
+                    .isEqualTo(3L);
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM material_preset WHERE code = 'WHITE_STANDARD' AND is_default = true"))
+                    .isEqualTo(1L);
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'MATERIAL_PRESET.WHITE_STANDARD',"
+                            + "'MATERIAL_PRESET.BLACK_CONTRAST',"
+                            + "'MATERIAL_PRESET.WHITE_LACQUER_PREMIUM')"))
+                    .isEqualTo(6L);
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM board_variant bv "
+                            + "JOIN material m ON m.id = bv.material_id "
+                            + "WHERE m.code = 'MDF' AND bv.thickness_mm = 18 "
+                            + "AND bv.color_code IN ('WHITE','BLACK','RED') AND bv.is_varnished = true"))
+                    .isGreaterThanOrEqualTo(3L);
+        });
     }
 
     @Test
-    void shouldAdvanceExplicitIdSequencesBeyondSeededCatalogRecords() throws Exception {
-        try (Connection connection = openConnection(databaseTarget)) {
+    public void shouldAdvanceExplicitIdSequencesBeyondSeededCatalogRecords() throws Exception {
+        LiquibaseMigrationTestSupport.withMigratedDatabase("liquibase_sequence_sanity", connection -> {
             long nextPriceEntryId = queryForLong(connection, "SELECT nextval('price_entry_id_seq')");
             long maxPriceEntryId = queryForLong(connection, "SELECT MAX(id) FROM price_entry");
             assertThat(nextPriceEntryId).isGreaterThan(maxPriceEntryId);
@@ -122,7 +134,7 @@ class LiquibaseSeedSanityIT extends AbstractLiquibaseMigrationIT {
                     queryForLong(connection, "SELECT nextval('component_variant_id_seq')");
             long maxComponentVariantId = queryForLong(connection, "SELECT MAX(id) FROM component_variant");
             assertThat(nextComponentVariantId).isGreaterThan(maxComponentVariantId);
-        }
+        });
     }
 
     private long queryForLong(Connection connection, String sql) throws SQLException {

@@ -110,6 +110,13 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.cabinets.overlap", "Cabinets overlap each other."),
             Map.entry("ex.cabinet.position.invalid", "Cabinet position is invalid."),
             Map.entry("ex.cabinet.id.required", "Cabinet ID is required."),
+            // --- tall cabinet validation ---
+            Map.entry("ex.tall.request.required", "Tall cabinet request is required."),
+            Map.entry("ex.tall.height.range", "Tall cabinet height is out of allowed range."),
+            Map.entry("ex.tall.width.range", "Tall cabinet width is out of allowed range."),
+            Map.entry("ex.tall.depth.range", "Tall cabinet depth is out of allowed range."),
+            Map.entry("ex.front.material.required", "Varnished front requires front material."),
+            Map.entry("ex.front.material.mdf.required", "Varnished front must use MDF material."),
             // --- drawer validation ---
             Map.entry("ex.drawer.model.required", "Drawer model is required."),
             Map.entry("ex.drawer.quantity.min", "Drawer quantity is below minimum allowed."),
@@ -124,6 +131,18 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.segment.height.min", "Segment height is below minimum allowed."),
             Map.entry("ex.segment.height.max", "Segment height exceeds maximum allowed."),
             Map.entry("ex.segment.type.required", "Segment type is required."),
+            Map.entry("ex.segment.no.segments", "Tall cabinet requires at least one segment."),
+            Map.entry("ex.segment.height.mismatch", "Sum of segment heights does not match cabinet height."),
+            Map.entry("ex.segment.drawer.request.required", "Segment drawer configuration is required."),
+            Map.entry("ex.segment.drawer.model.required", "Segment drawer model is required."),
+            Map.entry("ex.segment.drawer.quantity", "Segment drawer quantity is out of allowed range."),
+            Map.entry("ex.segment.shelf.quantity", "Segment shelf quantity is out of allowed range."),
+            Map.entry("ex.segment.appliance.shelves", "Appliance segment cannot have shelves."),
+            Map.entry("ex.segment.drawer.not.allowed", "Drawer configuration is not allowed for this segment."),
+            Map.entry("ex.segment.invalid.front.type", "Segment front type is invalid."),
+            Map.entry("ex.segment.fridge.built.in.not.allowed",
+                    "Built-in fridge segment is not allowed in a tall cabinet."),
+            Map.entry("ex.segment.oven.height.too.small", "Oven segment height is below required oven slot height."),
             // --- corner validation ---
             Map.entry("ex.corner.mechanism.required", "Corner cabinet mechanism is required."),
             // --- dimension validation ---

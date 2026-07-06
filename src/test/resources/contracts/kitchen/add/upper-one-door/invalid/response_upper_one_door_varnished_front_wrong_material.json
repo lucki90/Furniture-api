@@ -3,8 +3,8 @@
   "status" : 400,
   "path" : "/kitchen/add",
   "errors" : [ {
-    "code" : "ex.validation.error",
-    "message" : "Validation failed.",
+    "code" : "ex.front.material.mdf.required",
+    "message" : "Varnished front must use MDF material.",
     "arguments" : {
       "frontMaterial" : "CHIPBOARD"
     }

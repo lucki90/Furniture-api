@@ -12,6 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 @DisplayName("UpperHoodKitchenCabinetValidator Tests")
@@ -48,6 +49,16 @@ class UpperHoodKitchenCabinetValidatorTest {
 
     private ArrayList<String> emptyErrors() {
         return new ArrayList<>();
+    }
+
+    private CabinetRequest buildVarnishedRequest(String frontMaterial) {
+        return CabinetRequest.builder()
+                .width(600)
+                .height(500)
+                .depth(350)
+                .varnishedFront(true)
+                .materialRequest(MaterialRequest.builder().frontMaterial(frontMaterial).build())
+                .build();
     }
 
     @Nested
@@ -208,6 +219,29 @@ class UpperHoodKitchenCabinetValidatorTest {
             ArrayList<String> errors = emptyErrors();
             assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("Varnished front material validation")
+    class VarnishedFrontTests {
+
+        @Test
+        @DisplayName("Should pass when varnished hood front uses MDF")
+        void shouldPassWhenVarnishedFrontUsesMdf() {
+            CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_MDF);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when varnished hood front does not use MDF")
+        void shouldFailWhenVarnishedFrontDoesNotUseMdf() {
+            CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_CHIPBOARD);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
         }
     }
 }

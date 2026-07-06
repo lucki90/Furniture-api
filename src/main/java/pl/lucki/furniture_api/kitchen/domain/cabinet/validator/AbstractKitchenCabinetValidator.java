@@ -1,9 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
 import java.util.List;
-import java.util.Objects;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -31,8 +29,10 @@ public abstract class AbstractKitchenCabinetValidator implements KitchenCabinetV
     protected static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
     protected static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
     protected static final String MSG_SHELF_Q = "Shelf quantity must be between %d and %d|shelfQuantity=%s";
-    protected static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
-    protected static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
+    protected static final String MSG_FRONT_MATERIAL_NULL =
+            VarnishedFrontMaterialValidator.MSG_FRONT_MATERIAL_NULL;
+    protected static final String MSG_FRONT_MATERIAL_WRONG =
+            VarnishedFrontMaterialValidator.MSG_FRONT_MATERIAL_WRONG;
 
     /**
      * Template method — defines validation order.
@@ -134,13 +134,6 @@ public abstract class AbstractKitchenCabinetValidator implements KitchenCabinetV
     }
 
     private void doValidateVarnishedFront(CabinetRequest request, List<String> errors) {
-        if (!request.isVarnishedFront()) {
-            return;
-        }
-        if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
-            errors.add(MSG_FRONT_MATERIAL_NULL);
-        } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
-            errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
-        }
+        VarnishedFrontMaterialValidator.validate(request, errors);
     }
 }

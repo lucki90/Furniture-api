@@ -3,8 +3,8 @@
   "status" : 400,
   "path" : "/kitchen/add",
   "errors" : [ {
-    "code" : "ex.validation.error",
-    "message" : "Validation failed.",
+    "code" : "ex.segment.no.segments",
+    "message" : "Tall cabinet requires at least one segment.",
     "arguments" : {
       "segments" : "empty"
     }

@@ -12,6 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 @DisplayName("BaseDishwasherKitchenCabinetValidator Tests")
@@ -35,6 +36,16 @@ class BaseDishwasherKitchenCabinetValidatorTest {
 
     private ArrayList<String> emptyErrors() {
         return new ArrayList<>();
+    }
+
+    private CabinetRequest buildVarnishedRequest(String frontMaterial) {
+        return CabinetRequest.builder()
+                .width(600)
+                .height(720)
+                .depth(570)
+                .varnishedFront(true)
+                .materialRequest(MaterialRequest.builder().frontMaterial(frontMaterial).build())
+                .build();
     }
 
     @Nested
@@ -119,6 +130,29 @@ class BaseDishwasherKitchenCabinetValidatorTest {
         @DisplayName("Should fail for out-of-range depths")
         void shouldFailForInvalidDepths(int depth) {
             CabinetRequest request = buildRequest(600, 720, depth);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("Varnished front material validation")
+    class VarnishedFrontTests {
+
+        @Test
+        @DisplayName("Should pass when varnished dishwasher front uses MDF")
+        void shouldPassWhenVarnishedFrontUsesMdf() {
+            CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_MDF);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when varnished dishwasher front does not use MDF")
+        void shouldFailWhenVarnishedFrontDoesNotUseMdf() {
+            CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_CHIPBOARD);
             ArrayList<String> errors = emptyErrors();
             assertThatThrownBy(() -> validator.validate(request, errors))
                     .isInstanceOf(KitchenServiceValidationException.class);

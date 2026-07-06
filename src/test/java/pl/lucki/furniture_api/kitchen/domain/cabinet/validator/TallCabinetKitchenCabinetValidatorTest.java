@@ -70,6 +70,13 @@ class TallCabinetKitchenCabinetValidatorTest {
         return exception;
     }
 
+    private void assertError(String code, String... expectedFragments) {
+        assertThat(errors).anySatisfy(error -> {
+            assertThat(error).startsWith(code);
+            assertThat(error).contains(expectedFragments);
+        });
+    }
+
     @Nested
     @DisplayName("Null request validation")
     class NullRequestValidationTests {
@@ -90,7 +97,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).contains("Request must not be null|request=null");
+            assertThat(errors).contains("ex.tall.request.required|request=null");
         }
     }
 
@@ -138,7 +145,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("height must be in the range 1700-2500"));
+            assertError("ex.tall.height.range", "min=1700", "max=2500", "height=1699");
         }
 
         @Test
@@ -152,7 +159,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("height must be in the range 1700-2500"));
+            assertError("ex.tall.height.range", "min=1700", "max=2500", "height=2501");
         }
     }
 
@@ -183,7 +190,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("Width must be between 300 and 600"));
+            assertError("ex.tall.width.range", "min=300", "max=600", "width=299");
         }
 
         @Test
@@ -197,7 +204,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("Width must be between 300 and 600"));
+            assertError("ex.tall.width.range", "min=300", "max=600", "width=601");
         }
 
     }
@@ -229,7 +236,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("Depth must be between 500 and 600"));
+            assertError("ex.tall.depth.range", "min=500", "max=600", "depth=499");
         }
 
         @Test
@@ -243,7 +250,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("Depth must be between 500 and 600"));
+            assertError("ex.tall.depth.range", "min=500", "max=600", "depth=601");
         }
     }
 
@@ -262,7 +269,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("requires at least one segment"));
+            assertError("ex.segment.no.segments", "segments=empty");
         }
 
         @Test
@@ -276,7 +283,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("requires at least one segment"));
+            assertError("ex.segment.no.segments", "segments=empty");
         }
 
         @Test
@@ -306,7 +313,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("Sum of segment heights"));
+            assertError("ex.segment.height.mismatch", "actual=1500", "expected=2000", "tolerance=5");
         }
 
         @Test
@@ -363,7 +370,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("minimum height is 100 mm"));
+            assertError("ex.segment.height.min", "segmentNumber=1", "min=100", "segmentHeight=99");
         }
     }
 
@@ -394,7 +401,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("drawer configuration required"));
+            assertError("ex.segment.drawer.request.required", "segmentNumber=1", "drawerRequest=null");
         }
 
         @Test
@@ -423,7 +430,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("drawer model must be specified"));
+            assertError("ex.segment.drawer.model.required", "segmentNumber=1", "drawerModel=null");
         }
 
         @ParameterizedTest
@@ -480,7 +487,8 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("drawer quantity must be between 1 and 6"));
+            assertError("ex.segment.drawer.quantity",
+                    "segmentNumber=1", "min=1", "max=6", "drawerQuantity=" + quantity);
         }
 
         @Test
@@ -509,7 +517,8 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("invalid front type"));
+            assertError("ex.segment.invalid.front.type",
+                    "segmentNumber=1", "segmentType=DRAWER", "frontType=ONE_DOOR");
         }
     }
 
@@ -573,7 +582,8 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("shelf quantity must be between 0 and 6"));
+            assertError("ex.segment.shelf.quantity",
+                    "segmentNumber=2", "min=0", "max=6", "shelfQuantity=" + shelfQuantity);
         }
 
         @Test
@@ -627,7 +637,8 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("invalid front type"));
+            assertError("ex.segment.invalid.front.type",
+                    "segmentNumber=1", "segmentType=DOOR", "frontType=DRAWER");
         }
     }
 
@@ -670,7 +681,8 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("invalid front type"));
+            assertError("ex.segment.invalid.front.type",
+                    "segmentNumber=1", "segmentType=OPEN_SHELF", "frontType=ONE_DOOR");
         }
 
         @ParameterizedTest
@@ -692,7 +704,8 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("shelf quantity must be between 0 and 6"));
+            assertError("ex.segment.shelf.quantity",
+                    "segmentNumber=1", "min=0", "max=6", "shelfQuantity=" + shelfQuantity);
         }
     }
 
@@ -748,8 +761,9 @@ class TallCabinetKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request);
 
-            assertThat(exception.getLogMessage()).contains("shelf quantity must be 0 for appliance slot");
-            assertThat(errors).anyMatch(error -> error.contains("shelf quantity must be 0 for appliance slot"));
+            assertThat(exception.getLogMessage()).contains("ex.segment.appliance.shelves");
+            assertError("ex.segment.appliance.shelves",
+                    "segmentNumber=1", "segmentType=" + segmentTypeName, "shelfQuantity=1");
         }
 
         @ParameterizedTest
@@ -774,8 +788,9 @@ class TallCabinetKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request);
 
-            assertThat(exception.getLogMessage()).contains("invalid front type");
-            assertThat(errors).anyMatch(error -> error.contains("invalid front type"));
+            assertThat(exception.getLogMessage()).contains("ex.segment.invalid.front.type");
+            assertError("ex.segment.invalid.front.type",
+                    "segmentNumber=1", "segmentType=" + segmentTypeName, "frontType=ONE_DOOR");
         }
 
         @ParameterizedTest
@@ -804,8 +819,9 @@ class TallCabinetKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request);
 
-            assertThat(exception.getLogMessage()).contains("drawer configuration is not allowed");
-            assertThat(errors).anyMatch(error -> error.contains("drawer configuration is not allowed"));
+            assertThat(exception.getLogMessage()).contains("ex.segment.drawer.not.allowed");
+            assertError("ex.segment.drawer.not.allowed",
+                    "segmentNumber=1", "segmentType=" + segmentTypeName, "drawerRequest=present");
         }
     }
 
@@ -828,9 +844,9 @@ class TallCabinetKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request);
 
-            assertThat(exception.getLogMessage()).contains("is not allowed in a tall cabinet");
-            assertThat(errors).anyMatch(error -> error.contains("is not allowed in a tall cabinet"));
-            assertThat(errors).anyMatch(error -> error.contains("BASE_FRIDGE"));
+            assertThat(exception.getLogMessage()).contains("ex.segment.fridge.built.in.not.allowed");
+            assertError("ex.segment.fridge.built.in.not.allowed",
+                    "segmentNumber=1", "segmentType=FRIDGE_BUILT_IN");
         }
 
         @Test
@@ -848,8 +864,9 @@ class TallCabinetKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request);
 
-            assertThat(exception.getLogMessage()).contains("is not allowed in a tall cabinet");
-            assertThat(errors).anyMatch(error -> error.contains("segmentType=FRIDGE_BUILT_IN"));
+            assertThat(exception.getLogMessage()).contains("ex.segment.fridge.built.in.not.allowed");
+            assertError("ex.segment.fridge.built.in.not.allowed",
+                    "segmentNumber=1", "segmentType=FRIDGE_BUILT_IN");
         }
     }
 
@@ -892,7 +909,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("front material"));
+            assertError("ex.front.material.required", "frontMaterial=null");
         }
 
         @Test
@@ -907,7 +924,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("front material"));
+            assertError("ex.front.material.required", "frontMaterial=null");
         }
 
         @Test
@@ -922,7 +939,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertThat(errors).anyMatch(e -> e.contains("Varnished front must use MDF material"));
+            assertError("ex.front.material.mdf.required", "frontMaterial=CHIPBOARD");
         }
     }
 
@@ -1053,8 +1070,8 @@ class TallCabinetKitchenCabinetValidatorTest {
 
             assertValidationFailure(req);
 
-            assertThat(errors).anyMatch(e ->
-                    e.contains("OVEN") && e.contains("smaller than required oven slot 600"));
+            assertError("ex.segment.oven.height.too.small",
+                    "segmentNumber=1", "segmentHeight=550", "requiredSlot=600", "ovenHeightType=STANDARD");
         }
 
         @Test
@@ -1074,8 +1091,8 @@ class TallCabinetKitchenCabinetValidatorTest {
 
             assertValidationFailure(req);
 
-            assertThat(errors).anyMatch(e ->
-                    e.contains("OVEN") && e.contains("smaller than required oven slot 455"));
+            assertError("ex.segment.oven.height.too.small",
+                    "segmentNumber=1", "segmentHeight=400", "requiredSlot=455", "ovenHeightType=COMPACT");
         }
 
         @Test

@@ -14,6 +14,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenW
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
@@ -645,6 +646,8 @@ public class KitchenProjectManagementService {
                 .frontMaterialCode(entity.getFrontMaterialCode())
                 .frontThicknessMm(entity.getFrontThicknessMm())
                 .frontColorCode(entity.getFrontColorCode())
+                .materialRequest(materialRequestFromEntity(entity))
+                .materialPresetCode(null)
                 .openingType(entity.getOpeningType())
                 .boardsCost(entity.getBoardsCost())
                 .componentsCost(entity.getComponentsCost())
@@ -718,6 +721,8 @@ public class KitchenProjectManagementService {
         builder.shelfQuantity(config.getShelfQuantity());
         builder.bottomWreathOnFloor(config.isBottomWreathOnFloor());
         builder.varnishedFront(config.isVarnishedFront());
+        builder.materialRequest(config.getMaterialRequest());
+        builder.materialPresetCode(config.getMaterialPresetCode());
         builder.liftUp(config.isLiftUp());
         builder.liftMechanismType(resolveResponseLiftMechanism(config));
         builder.allowThirdLiftMechanism(config.isAllowThirdLiftMechanism());
@@ -736,6 +741,29 @@ public class KitchenProjectManagementService {
         return settings != null && settings.getDefaultFillerWidthMm() != null
                 ? settings.getDefaultFillerWidthMm()
                 : DEFAULT_FILLER_WIDTH_MM;
+    }
+
+    private MaterialRequest materialRequestFromEntity(KitchenCabinetPlacementEntity entity) {
+        String frontMaterial = entity.getFrontMaterialCode() != null
+                ? entity.getFrontMaterialCode()
+                : entity.getBoxMaterialCode();
+        Integer frontThickness = entity.getFrontThicknessMm() != null
+                ? entity.getFrontThicknessMm()
+                : entity.getBoxThicknessMm();
+        String frontColor = entity.getFrontColorCode() != null
+                ? entity.getFrontColorCode()
+                : entity.getBoxColorCode();
+
+        return MaterialRequest.builder()
+                .boxMaterial(entity.getBoxMaterialCode())
+                .boxBoardThickness(entity.getBoxThicknessMm())
+                .boxColor(entity.getBoxColorCode())
+                .boxVeneerColor(entity.getBoxColorCode())
+                .frontMaterial(frontMaterial)
+                .frontBoardThickness(frontThickness)
+                .frontColor(frontColor)
+                .frontVeneerColor(frontColor)
+                .build();
     }
 
     private void applyDrawerConfiguration(

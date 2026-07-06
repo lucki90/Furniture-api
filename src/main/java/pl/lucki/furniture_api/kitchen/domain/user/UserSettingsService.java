@@ -143,6 +143,7 @@ public class UserSettingsService {
         entity.setDefaultBackBoardThickness(request.getDefaultBackBoardThickness());
         entity.setDefaultSheetSizeMode(request.getDefaultSheetSizeMode());
         entity.setDefaultVarnishedFront(Boolean.TRUE.equals(request.getDefaultVarnishedFront()));
+        entity.setDefaultMaterialPresetCode(request.getDefaultMaterialPresetCode());
         // Dane firmy
         entity.setCompanyName(request.getCompanyName());
         entity.setCompanyAddress(request.getCompanyAddress());
@@ -244,6 +245,7 @@ public class UserSettingsService {
                             .defaultPlinthHeightMm(100)
                             .defaultCountertopThicknessMm(38)
                             .defaultUpperFillerHeightMm(100)
+                            .defaultMaterialPresetCode("WHITE_STANDARD")
                             .build();
                     return userSettingsRepository.save(defaults);
                 });
@@ -319,6 +321,7 @@ public class UserSettingsService {
                 .defaultBackBoardThickness(entity.getDefaultBackBoardThickness())
                 .defaultSheetSizeMode(entity.getDefaultSheetSizeMode())
                 .defaultVarnishedFront(entity.getDefaultVarnishedFront())
+                .defaultMaterialPresetCode(entity.getDefaultMaterialPresetCode())
                 // Dane firmy
                 .companyName(entity.getCompanyName())
                 .companyAddress(entity.getCompanyAddress())

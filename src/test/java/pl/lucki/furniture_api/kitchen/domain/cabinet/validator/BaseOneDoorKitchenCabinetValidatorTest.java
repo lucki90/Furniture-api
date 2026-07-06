@@ -210,7 +210,7 @@ class BaseOneDoorKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request, errors);
 
-            assertThat(exception.getLogMessage()).contains("Varnished front requires specifying front material");
+            assertThat(exception.getLogMessage()).contains("ex.front.material.required", "frontMaterial=null");
         }
 
         @Test
@@ -225,7 +225,7 @@ class BaseOneDoorKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request, errors);
 
-            assertThat(exception.getLogMessage()).contains("Varnished front requires specifying front material");
+            assertThat(exception.getLogMessage()).contains("ex.front.material.required", "frontMaterial=null");
         }
 
         @Test
@@ -240,7 +240,7 @@ class BaseOneDoorKitchenCabinetValidatorTest {
 
             KitchenServiceValidationException exception = assertValidationFailure(request, errors);
 
-            assertThat(exception.getLogMessage()).contains("Varnished front must use MDF material");
+            assertThat(exception.getLogMessage()).contains("ex.front.material.mdf.required", "frontMaterial=CHIPBOARD");
         }
 
         @Test

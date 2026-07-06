@@ -3,9 +3,12 @@
   "status" : 400,
   "path" : "/kitchen/add",
   "errors" : [ {
-    "code" : "ex.validation.error",
-    "message" : "Validation failed.",
+    "code" : "ex.segment.drawer.quantity",
+    "message" : "Segment drawer quantity is out of allowed range.",
     "arguments" : {
+      "segmentNumber" : "1",
+      "min" : "1",
+      "max" : "6",
       "drawerQuantity" : "7"
     }
   } ],

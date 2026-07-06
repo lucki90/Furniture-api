@@ -1,14 +1,12 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
 import java.util.List;
-import java.util.Objects;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerHandleTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerSystemLineEnum;
-import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -123,9 +121,6 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     private static final String MSG_LE_MANS_THICKNESS = "Le Mans front thickness must be between %d and %d mm|frontThicknessMm=%s";
     private static final String MSG_MAGIC_ANGLE_MAX = "%s opening angle must be at most %d degrees|openingAngleDeg=%s";
     private static final String MSG_MAGIC_LINE_NOT_ALLOWED = "%s line is not available for %s|systemLine=%s";
-
-    private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
-    private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
 
     @Override
     public void validate(CabinetRequest request, List<String> errors) {
@@ -380,12 +375,6 @@ public class CornerCabinetKitchenCabinetValidator implements KitchenCabinetValid
     // ==================== COMMON ====================
 
     private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
-        if (request.isVarnishedFront()) {
-            if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
-                errors.add(MSG_FRONT_MATERIAL_NULL);
-            } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
-                errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
-            }
-        }
+        VarnishedFrontMaterialValidator.validate(request, errors);
     }
 }

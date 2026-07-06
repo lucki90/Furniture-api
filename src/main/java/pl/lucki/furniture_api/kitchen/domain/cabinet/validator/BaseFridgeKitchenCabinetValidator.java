@@ -84,6 +84,8 @@ public class BaseFridgeKitchenCabinetValidator implements KitchenCabinetValidato
             }
         }
 
+        VarnishedFrontMaterialValidator.validate(request, errors);
+
         if (!errors.isEmpty()) {
             throw new KitchenServiceValidationException(errors);
         }

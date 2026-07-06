@@ -242,6 +242,9 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "default_varnished_front", nullable = false)
     private Boolean defaultVarnishedFront = false;
 
+    @Column(name = "default_material_preset_code", length = 100)
+    private String defaultMaterialPresetCode;
+
     // ── Logo firmy (opcjonalne, max 500KB, PNG/JPEG) ──────────────────────────
 
     @Column(name = "company_logo", columnDefinition = "BYTEA")

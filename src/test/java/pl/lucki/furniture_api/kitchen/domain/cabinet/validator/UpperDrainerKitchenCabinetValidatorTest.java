@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -12,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 @DisplayName("UpperDrainerKitchenCabinetValidator Tests")
@@ -35,6 +37,16 @@ class UpperDrainerKitchenCabinetValidatorTest {
 
     private ArrayList<String> emptyErrors() {
         return new ArrayList<>();
+    }
+
+    private CabinetRequest buildVarnishedRequest(String frontMaterial) {
+        return CabinetRequest.builder()
+                .width(600)
+                .height(720)
+                .depth(300)
+                .varnishedFront(true)
+                .materialRequest(MaterialRequest.builder().frontMaterial(frontMaterial).build())
+                .build();
     }
 
     @Nested
@@ -154,6 +166,31 @@ class UpperDrainerKitchenCabinetValidatorTest {
             ArrayList<String> errors = emptyErrors();
             assertThatCode(() -> validator.validate(request, errors))
                     .doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
+    @DisplayName("Varnished front material validation")
+    class VarnishedFrontTests {
+
+        @Test
+        @DisplayName("Should pass when varnished drainer front uses MDF")
+        void shouldPassWhenVarnishedFrontUsesMdf() {
+            CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_MDF);
+            ArrayList<String> errors = emptyErrors();
+            assertThatCode(() -> validator.validate(request, errors))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Should fail when varnished drainer front does not use MDF")
+        void shouldFailWhenVarnishedFrontDoesNotUseMdf() {
+            CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_CHIPBOARD);
+            ArrayList<String> errors = emptyErrors();
+            assertThatThrownBy(() -> validator.validate(request, errors))
+                    .isInstanceOf(KitchenServiceValidationException.class)
+                    .satisfies(ex -> assertThat(((KitchenServiceValidationException) ex).getLogMessage())
+                            .contains("ex.front.material.mdf.required", "frontMaterial=CHIPBOARD"));
         }
     }
 }

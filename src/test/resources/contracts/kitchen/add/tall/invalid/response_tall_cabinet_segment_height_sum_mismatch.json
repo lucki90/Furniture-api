@@ -3,10 +3,12 @@
   "status" : 400,
   "path" : "/kitchen/add",
   "errors" : [ {
-    "code" : "ex.validation.error",
-    "message" : "Validation failed.",
+    "code" : "ex.segment.height.mismatch",
+    "message" : "Sum of segment heights does not match cabinet height.",
     "arguments" : {
-      "tolerance" : "5 mm"
+      "actual" : "1800",
+      "expected" : "2000",
+      "tolerance" : "5"
     }
   } ],
   "code" : "ex.validation.failed",

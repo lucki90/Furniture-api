@@ -3,10 +3,12 @@
   "status" : 400,
   "path" : "/kitchen/add",
   "errors" : [ {
-    "code" : "ex.validation.error",
-    "message" : "Validation failed.",
+    "code" : "ex.segment.appliance.shelves",
+    "message" : "Appliance segment cannot have shelves.",
     "arguments" : {
-      "shelfQuantity" : "1"
+      "segmentNumber" : "1",
+      "shelfQuantity" : "1",
+      "segmentType" : "OVEN"
     }
   } ],
   "code" : "ex.validation.failed",

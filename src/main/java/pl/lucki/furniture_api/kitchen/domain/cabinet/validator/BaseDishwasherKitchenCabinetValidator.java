@@ -63,6 +63,7 @@ public class BaseDishwasherKitchenCabinetValidator implements KitchenCabinetVali
         validateHeight(request, errors);
         validateWidth(request, errors);
         validateDepth(request, errors);
+        VarnishedFrontMaterialValidator.validate(request, errors);
 
         if (!errors.isEmpty()) {
             throw new KitchenServiceValidationException(errors);

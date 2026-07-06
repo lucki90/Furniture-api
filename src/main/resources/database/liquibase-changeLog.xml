@@ -40,5 +40,7 @@
   <include file="database/changelog/38-blind-corner-fillers.sql"/>
   <include file="database/changelog/39-wall-addon-config.sql"/>
   <include file="database/changelog/40-aventos-component-catalog.sql"/>
+  <include file="database/changelog/41-material-presets.sql"/>
+  <include file="database/changelog/42-tall-cabinet-error-codes.sql"/>
 
 </databaseChangeLog>

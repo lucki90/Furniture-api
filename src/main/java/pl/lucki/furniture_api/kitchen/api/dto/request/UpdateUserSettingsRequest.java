@@ -222,6 +222,9 @@ public class UpdateUserSettingsRequest {
 
     private Boolean defaultVarnishedFront;
 
+    @Size(max = 100)
+    private String defaultMaterialPresetCode;
+
     // === Dane firmy (dla ofert PDF) ===
 
     @jakarta.validation.constraints.Size(max = 255)

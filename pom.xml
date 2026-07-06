@@ -39,6 +39,9 @@
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
+          <excludes>
+            <exclude>**/infrastructure/database/migration/*Test.java</exclude>
+          </excludes>
           <forkCount>0</forkCount>
           <skipTests>${skip.unit.tests}</skipTests>
         </configuration>
@@ -199,7 +202,7 @@
             <configuration>
               <forkCount>1</forkCount>
               <includes>
-                <include>**/*IT.java</include>
+                <include>**/infrastructure/database/migration/*Test.java</include>
               </includes>
             </configuration>
             <executions>
@@ -238,7 +241,7 @@
             <configuration>
               <forkCount>1</forkCount>
               <includes>
-                <include>**/*IT.java</include>
+                <include>**/infrastructure/database/migration/*Test.java</include>
               </includes>
               <systemPropertyVariables>
                 <db.migration.local.admin.url>${db.migration.local.admin.url}</db.migration.local.admin.url>
@@ -268,7 +271,7 @@
 
   <properties>
     <db.migration.local.admin.url>jdbc:postgresql://localhost:5432/postgres</db.migration.local.admin.url>
-    <db.migration.local.url>jdbc:postgresql://localhost:5432/furniture-db-migration</db.migration.local.url>
+    <db.migration.local.url>jdbc:postgresql://localhost:5432/furnitio_db-migration</db.migration.local.url>
     <java.version>17</java.version>
     <jsoup.version>1.18.2</jsoup.version>
     <lombok.version>1.18.30</lombok.version>

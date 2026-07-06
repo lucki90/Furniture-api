@@ -48,6 +48,11 @@ public class UpperDrainerKitchenCabinetValidator extends AbstractKitchenCabinetV
     }
 
     @Override
+    protected boolean hasVarnishedFrontValidation() {
+        return true;
+    }
+
+    @Override
     protected void additionalValidations(CabinetRequest request, List<String> errors) {
         if (!VALID_WIDTHS.contains(request.getWidth())) {
             errors.add(String.format(

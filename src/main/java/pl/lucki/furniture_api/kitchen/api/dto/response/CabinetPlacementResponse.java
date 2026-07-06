@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
@@ -53,6 +54,8 @@ public class CabinetPlacementResponse {
     private String frontMaterialCode;
     private Integer frontThicknessMm;
     private String frontColorCode;
+    private MaterialRequest materialRequest;
+    private String materialPresetCode;
 
     // Opening
     private String openingType;

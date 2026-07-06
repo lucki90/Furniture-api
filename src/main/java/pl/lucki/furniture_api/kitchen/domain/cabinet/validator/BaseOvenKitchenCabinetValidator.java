@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
+import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
  * Validator for BASE_OVEN (built-in oven base cabinet).
@@ -74,6 +75,11 @@ public class BaseOvenKitchenCabinetValidator implements KitchenCabinetValidator 
                     "Szafka za niska dla wybranego typu piekarnika. Sekcja dolna: %dmm (minimum %dmm). "
                             + "Zwiększ wysokość lub wybierz kompaktowy typ piekarnika.",
                     lowerSection, LOWER_SECTION_MIN));
+        }
+        VarnishedFrontMaterialValidator.validate(request, errors);
+
+        if (!errors.isEmpty()) {
+            throw new KitchenServiceValidationException(errors);
         }
     }
 }

@@ -3,9 +3,10 @@
   "status" : 400,
   "path" : "/kitchen/add",
   "errors" : [ {
-    "code" : "ex.validation.error",
-    "message" : "Validation failed.",
+    "code" : "ex.segment.drawer.request.required",
+    "message" : "Segment drawer configuration is required.",
     "arguments" : {
+      "segmentNumber" : "1",
       "drawerRequest" : "null"
     }
   } ],

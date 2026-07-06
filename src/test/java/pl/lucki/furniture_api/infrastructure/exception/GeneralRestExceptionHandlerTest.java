@@ -66,6 +66,12 @@ class GeneralRestExceptionHandlerTest {
                     java.util.List.of("ex.cabinets.overlap", "ex.cabinet.position.invalid"));
         }
 
+        @GetMapping("/test/exceptions/kitchen-validation-with-arguments")
+        void kitchenValidationWithArguments() {
+            throw new KitchenServiceValidationException(
+                    java.util.List.of("ex.segment.height.mismatch|actual=1500|expected=2000|tolerance=5"));
+        }
+
         @GetMapping("/test/exceptions/not-found-code")
         void notFoundCode() {
             throw new BaseNotFoundException("ex.project.not.found", "Project with id 1 not found");
@@ -138,6 +144,19 @@ class GeneralRestExceptionHandlerTest {
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errors[0].code").value("ex.cabinets.overlap"))
                     .andExpect(jsonPath("$.errors[1].code").value("ex.cabinet.position.invalid"));
+        }
+
+        @Test
+        void shouldReturnKitchenValidationErrorArgumentsFromPipeMessage() throws Exception {
+            // arrange / act / assert
+            mockMvc.perform(get("/test/exceptions/kitchen-validation-with-arguments"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.segment.height.mismatch"))
+                    .andExpect(jsonPath("$.errors[0].message")
+                            .value("Sum of segment heights does not match cabinet height."))
+                    .andExpect(jsonPath("$.errors[0].arguments.actual").value("1500"))
+                    .andExpect(jsonPath("$.errors[0].arguments.expected").value("2000"))
+                    .andExpect(jsonPath("$.errors[0].arguments.tolerance").value("5"));
         }
     }
 

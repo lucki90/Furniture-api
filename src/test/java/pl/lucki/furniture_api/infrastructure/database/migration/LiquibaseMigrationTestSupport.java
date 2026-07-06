@@ -17,11 +17,11 @@ import liquibase.resource.ClassLoaderResourceAccessor;
 import org.opentest4j.TestAbortedException;
 import org.testcontainers.containers.PostgreSQLContainer;
 
-abstract class AbstractLiquibaseMigrationIT {
+final class LiquibaseMigrationTestSupport {
 
     private static final String CHANGELOG_PATH = "database/liquibase-changeLog.xml";
     private static final String DEFAULT_LOCAL_ADMIN_URL = "jdbc:postgresql://localhost:5432/postgres";
-    private static final String DEFAULT_LOCAL_TARGET_URL = "jdbc:postgresql://localhost:5432/furniture-db-migration";
+    private static final String DEFAULT_LOCAL_TARGET_URL = "jdbc:postgresql://localhost:5432/furnitio_db-migration";
     // Local-dev fallbacks for the db-migration-local profile only. No real secret: this targets a
     // throwaway, resettable migration database on the developer's own machine. Override per environment
     // via system properties (-Ddb.migration.local.username / -Ddb.migration.local.password) or env vars
@@ -29,7 +29,10 @@ abstract class AbstractLiquibaseMigrationIT {
     private static final String DEFAULT_LOCAL_USERNAME = "postgres";
     private static final String DEFAULT_LOCAL_PASSWORD = "root";
 
-    protected static MigrationDatabaseTarget startDatabase(String containerDatabaseName) {
+    private LiquibaseMigrationTestSupport() {
+    }
+
+    static MigrationDatabaseTarget startDatabase(String containerDatabaseName) {
         if (Boolean.getBoolean("db.migration.local.enabled")) {
             return startLocalDatabase();
         }
@@ -47,27 +50,40 @@ abstract class AbstractLiquibaseMigrationIT {
         }
     }
 
-    protected static Connection openConnection(MigrationDatabaseTarget databaseTarget) throws SQLException {
+    static Connection openConnection(MigrationDatabaseTarget databaseTarget) throws SQLException {
         return DriverManager.getConnection(
                 databaseTarget.jdbcUrl(),
                 databaseTarget.username(),
                 databaseTarget.password());
     }
 
-    protected static void applyLiquibase(MigrationDatabaseTarget databaseTarget)
+    static void withMigratedDatabase(String databaseName, MigrationAssertion assertion) throws Exception {
+        MigrationDatabaseTarget databaseTarget = null;
+        try {
+            databaseTarget = startDatabase(databaseName);
+            applyLiquibase(databaseTarget);
+            try (Connection connection = openConnection(databaseTarget)) {
+                assertion.verify(connection);
+            }
+        } finally {
+            closeQuietly(databaseTarget);
+        }
+    }
+
+    static void applyLiquibase(MigrationDatabaseTarget databaseTarget)
             throws SQLException, LiquibaseException {
         try (Connection connection = openConnection(databaseTarget)) {
             Database database = DatabaseFactory.getInstance()
                     .findCorrectDatabaseImplementation(new JdbcConnection(connection));
             Liquibase liquibase = new Liquibase(
                     CHANGELOG_PATH,
-                    new ClassLoaderResourceAccessor(AbstractLiquibaseMigrationIT.class.getClassLoader()),
+                    new ClassLoaderResourceAccessor(LiquibaseMigrationTestSupport.class.getClassLoader()),
                     database);
             liquibase.update(new Contexts(), new LabelExpression());
         }
     }
 
-    protected static void closeQuietly(MigrationDatabaseTarget databaseTarget) {
+    static void closeQuietly(MigrationDatabaseTarget databaseTarget) {
         if (databaseTarget == null) {
             return;
         }
@@ -158,7 +174,7 @@ abstract class AbstractLiquibaseMigrationIT {
         return queryIndex >= 0 ? tail.substring(0, queryIndex) : tail;
     }
 
-    protected record MigrationDatabaseTarget(
+    record MigrationDatabaseTarget(
             PostgreSQLContainer<?> container,
             String jdbcUrl,
             String username,
@@ -170,5 +186,10 @@ abstract class AbstractLiquibaseMigrationIT {
                 container.stop();
             }
         }
+    }
+
+    @FunctionalInterface
+    interface MigrationAssertion {
+        void verify(Connection connection) throws Exception;
     }
 }

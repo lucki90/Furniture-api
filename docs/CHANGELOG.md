@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.23.9 — 2026-07-05
+
+### CR-fix walidacji segmentów słupka
+
+- `TallCabinetKitchenCabinetValidator` zwraca teraz kody `ex.*|key=value` zamiast angielskiej prozy przed `|`.
+- Wszystkie dynamiczne wartości segmentów są argumentami błędu: m.in. `segmentNumber`, `actual`, `expected`,
+  `min`, `max`, `segmentType`, `frontType`, `requiredSlot`.
+- Dodano tłumaczenia PL/EN w changesecie `42-tall-cabinet-error-codes.sql` oraz fallbacki EN w
+  `ErrorMessageCatalog`.
+- Testy walidatora słupka sprawdzają kody i argumenty, a `GeneralRestExceptionHandlerTest` potwierdza, że argumenty
+  z formatu pipe trafiają do odpowiedzi JSON.
+
+Weryfikacja: `TallCabinetKitchenCabinetValidatorTest,GeneralRestExceptionHandlerTest` — 100 PASS.
+
 ## v0.23.8 — 2026-06-20
 
 ### Domknięcie TODO BE-18 — PricingBreakdown jako źródło danych PDF
@@ -23,7 +37,7 @@ nieprodukcyjna, jawny credential w build-config to zbędny zapach.
 
 - usunięte z `pom.xml` jawne `db.migration.local.username` / `db.migration.local.password` (zostały tylko
   niewrażliwe URL-e połączenia),
-- `AbstractLiquibaseMigrationIT` rozwiązuje teraz login/hasło w kolejności: system property
+- `LiquibaseMigrationTestSupport` rozwiązuje teraz login/hasło w kolejności: system property
   (`-Ddb.migration.local.username/password`) → zmienna środowiskowa (`DB_MIGRATION_LOCAL_USERNAME` /
   `DB_MIGRATION_LOCAL_PASSWORD`) → udokumentowany lokalny fallback dev (`postgres`/`root`),
 - nierozwinięte placeholdery Mavena (`${...}`) i wartości puste są traktowane jak „brak" → fallback nadal działa,
@@ -45,8 +59,8 @@ Dodany został mały, odseparowany lane testowy dla budowania bazy danych z chan
 - zwykłe `mvn test` pozostaje szybkie i nie uruchamia testów bazy
 - profil `db-migration` wyłącza unit testy (`skip.unit.tests=true`) i odpala tylko failsafe `*IT`
 - nowe testy:
-  - `LiquibaseMigrationSmokeIT` — czy czysta baza PostgreSQL składa się z pełnego changelogu i zawiera wpis `DATABASECHANGELOG` dla changesetu `40`
-  - `LiquibaseSeedSanityIT` — czy krytyczne seedy katalogowe (Aventos `component_variant`, `translation`, `price_entry`) oraz sekwencje po explicit-id insertach są poprawne
+  - `LiquibaseMigrationSmokeTest` — czy czysta baza PostgreSQL składa się z pełnego changelogu i zawiera wpis `DATABASECHANGELOG` dla changesetu `40`
+  - `LiquibaseSeedSanityTest` — czy krytyczne seedy katalogowe (Aventos `component_variant`, `translation`, `price_entry`) oraz sekwencje po explicit-id insertach są poprawne
 
 Na tej maszynie walidacja profilu zakończyła się sukcesem, ale same IT zostały `skipped`, bo lokalnie nie ma aktywnego środowiska Docker/Testcontainers.
 
@@ -56,7 +70,7 @@ Dodany został drugi wariant uruchamiania tych samych testów: `db-migration-loc
 
 - komenda: `cd furniture-api && mvn verify -Pdb-migration-local`
 - backend używa lokalnego PostgreSQL zamiast Testcontainers
-- domyślna baza testowa: `furniture-db-migration`
+- domyślna baza testowa: `furnitio_db-migration`
 - profil sam:
   - tworzy bazę, jeśli nie istnieje,
   - resetuje schema `public`,

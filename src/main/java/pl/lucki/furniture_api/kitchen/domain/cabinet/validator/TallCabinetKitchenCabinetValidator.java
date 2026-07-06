@@ -1,7 +1,6 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
 import java.util.List;
-import java.util.Objects;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
@@ -9,7 +8,6 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
 import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
-import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
@@ -53,27 +51,33 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     private static final int SHELF_Q_MAX = 6;
 
     // Error messages
-    private static final String REQ_NULL = "Request must not be null|request=null";
-    private static final String MSG_HEIGHT = "Tall cabinet height must be in the range %d-%d mm|height=%s";
-    private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
-    private static final String MSG_DEPTH = "Depth must be between %d and %d mm|depth=%s";
-    private static final String MSG_NO_SEGMENTS = "Tall cabinet requires at least one segment|segments=empty";
-    private static final String MSG_SEGMENT_HEIGHT_MISMATCH = "Sum of segment heights (%d mm) must equal net cabinet height (%d mm)|tolerance=%d mm";
-    private static final String MSG_SEGMENT_MIN_HEIGHT = "Segment %d: minimum height is %d mm|segmentHeight=%d";
-    private static final String MSG_SEGMENT_DRAWER_REQUEST_NULL = "Segment %d (DRAWER): drawer configuration required|drawerRequest=null";
-    private static final String MSG_SEGMENT_DRAWER_MODEL_NULL = "Segment %d (DRAWER): drawer model must be specified|drawerModel=null";
-    private static final String MSG_SEGMENT_DRAWER_QUANTITY = "Segment %d: drawer quantity must be between %d and %d|drawerQuantity=%d";
-    private static final String MSG_SEGMENT_SHELF_QUANTITY = "Segment %d: shelf quantity must be between 0 and %d|shelfQuantity=%d";
-    private static final String MSG_SEGMENT_APPLIANCE_SHELVES = "Segment %d (%s): shelf quantity must be 0 for appliance slot|shelfQuantity=%d";
-    private static final String MSG_SEGMENT_DRAWER_NOT_ALLOWED = "Segment %d (%s): drawer configuration is not allowed|drawerRequest=present";
-    private static final String MSG_SEGMENT_INVALID_FRONT_TYPE = "Segment %d (%s): invalid front type %s";
+    private static final String REQ_NULL = "ex.tall.request.required|request=null";
+    private static final String MSG_HEIGHT = "ex.tall.height.range|min=%d|max=%d|height=%s";
+    private static final String MSG_WIDTH_RANGE = "ex.tall.width.range|min=%d|max=%d|width=%s";
+    private static final String MSG_DEPTH = "ex.tall.depth.range|min=%d|max=%d|depth=%s";
+    private static final String MSG_NO_SEGMENTS = "ex.segment.no.segments|segments=empty";
+    private static final String MSG_SEGMENT_HEIGHT_MISMATCH =
+            "ex.segment.height.mismatch|actual=%d|expected=%d|tolerance=%d";
+    private static final String MSG_SEGMENT_MIN_HEIGHT =
+            "ex.segment.height.min|segmentNumber=%d|min=%d|segmentHeight=%d";
+    private static final String MSG_SEGMENT_DRAWER_REQUEST_NULL =
+            "ex.segment.drawer.request.required|segmentNumber=%d|drawerRequest=null";
+    private static final String MSG_SEGMENT_DRAWER_MODEL_NULL =
+            "ex.segment.drawer.model.required|segmentNumber=%d|drawerModel=null";
+    private static final String MSG_SEGMENT_DRAWER_QUANTITY =
+            "ex.segment.drawer.quantity|segmentNumber=%d|min=%d|max=%d|drawerQuantity=%d";
+    private static final String MSG_SEGMENT_SHELF_QUANTITY =
+            "ex.segment.shelf.quantity|segmentNumber=%d|min=0|max=%d|shelfQuantity=%d";
+    private static final String MSG_SEGMENT_APPLIANCE_SHELVES =
+            "ex.segment.appliance.shelves|segmentNumber=%d|segmentType=%s|shelfQuantity=%d";
+    private static final String MSG_SEGMENT_DRAWER_NOT_ALLOWED =
+            "ex.segment.drawer.not.allowed|segmentNumber=%d|segmentType=%s|drawerRequest=present";
+    private static final String MSG_SEGMENT_INVALID_FRONT_TYPE =
+            "ex.segment.invalid.front.type|segmentNumber=%d|segmentType=%s|frontType=%s";
     private static final String MSG_SEGMENT_FRIDGE_BUILT_IN_NOT_ALLOWED =
-            "Segment %d (FRIDGE_BUILT_IN): built-in fridge section is not allowed in a tall cabinet - "
-                    + "use the dedicated BASE_FRIDGE cabinet type|segmentType=FRIDGE_BUILT_IN";
+            "ex.segment.fridge.built.in.not.allowed|segmentNumber=%d|segmentType=FRIDGE_BUILT_IN";
     private static final String MSG_SEGMENT_OVEN_HEIGHT_TOO_SMALL =
-            "Segment %d (OVEN): height %dmm is smaller than required oven slot %dmm (ovenHeightType=%s)";
-    private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
-    private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
+            "ex.segment.oven.height.too.small|segmentNumber=%d|segmentHeight=%d|requiredSlot=%d|ovenHeightType=%s";
 
     private static void validateDepth(CabinetRequest request, List<String> errors) {
         int depth = request.getDepth();
@@ -275,12 +279,6 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     }
 
     private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
-        if (request.isVarnishedFront()) {
-            if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
-                errors.add(MSG_FRONT_MATERIAL_NULL);
-            } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
-                errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
-            }
-        }
+        VarnishedFrontMaterialValidator.validate(request, errors);
     }
 }

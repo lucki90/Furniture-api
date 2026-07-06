@@ -1,10 +1,8 @@
 package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 
 import java.util.List;
-import java.util.Objects;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
-import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -36,8 +34,6 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
     private static final String MSG_WIDTH_RANGE = "Width must be between %d and %d mm|width=%s";
     private static final String MSG_DEPTH = "Depth (upper, deeper segment) must be between %d and %d mm|depth=%s";
     private static final String MSG_SHELF_Q = "Shelf quantity must be between %d and %d|shelfQuantity=%s";
-    private static final String MSG_FRONT_MATERIAL_NULL = "Varnished front requires specifying front material (MDF)|frontMaterial=null";
-    private static final String MSG_FRONT_MATERIAL_WRONG = "Varnished front must use MDF material|frontMaterial=%s";
 
     private static void validateShelfs(CabinetRequest request, List<String> errors) {
         int shelfQuantity = request.getShelfQuantity();
@@ -86,12 +82,6 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
     }
 
     private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
-        if (request.isVarnishedFront()) {
-            if (request.getMaterialRequest() == null || request.getMaterialRequest().getFrontMaterial() == null) {
-                errors.add(MSG_FRONT_MATERIAL_NULL);
-            } else if (!Objects.equals(request.getMaterialRequest().getFrontMaterial(), MaterialCode.BOARD_MDF)) {
-                errors.add(String.format(MSG_FRONT_MATERIAL_WRONG, request.getMaterialRequest().getFrontMaterial()));
-            }
-        }
+        VarnishedFrontMaterialValidator.validate(request, errors);
     }
 }
