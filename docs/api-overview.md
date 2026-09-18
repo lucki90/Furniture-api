@@ -85,11 +85,13 @@ Odpowiedzialność:
 - `GET /kitchen/projects/{projectId}/pricing`
 - `PUT /kitchen/projects/{projectId}/pricing`
 - `POST /kitchen/projects/{projectId}/offer/pdf`
+- `GET /kitchen/projects/{projectId}/offer/pdf/latest`
 
 Odpowiedzialność:
 - breakdown pricingu projektu,
 - aktualizacja ustawień pricingu projektu,
-- generowanie PDF oferty.
+- generowanie, zapis i pobieranie PDF oferty,
+- pobranie ostatniej zapisanej oferty bez ponownego generowania.
 
 ### 6. Dictionaries i translations
 

@@ -42,5 +42,6 @@
   <include file="database/changelog/40-aventos-component-catalog.sql"/>
   <include file="database/changelog/41-material-presets.sql"/>
   <include file="database/changelog/42-tall-cabinet-error-codes.sql"/>
+  <include file="database/changelog/43-project-offer-pdf.sql"/>
 
 </databaseChangeLog>

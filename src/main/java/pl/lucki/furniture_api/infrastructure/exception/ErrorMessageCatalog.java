@@ -161,6 +161,7 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.validation.hinge.not.found", "No hinge configuration matches provided dimensions/weight."),
             // --- project ---
             Map.entry("ex.project.status.transition.invalid", "Invalid project status transition."),
+            Map.entry("ex.project.offer.pdf.not.found", "No offer PDF has been saved for this project."),
             // --- user ---
             Map.entry("ex.user.role.invalid", "User role is invalid."),
             // --- material ---

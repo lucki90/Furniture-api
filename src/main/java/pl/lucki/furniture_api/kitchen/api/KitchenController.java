@@ -43,6 +43,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectOfferPdfArchiveService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectOfferPdfArchiveService.ProjectOfferPdfSnapshot;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 
 /**
@@ -59,6 +61,7 @@ public class KitchenController {
     private final KitchenProjectService kitchenProjectService;
     private final KitchenProjectManagementService projectManagementService;
     private final ProjectPricingService projectPricingService;
+    private final ProjectOfferPdfArchiveService offerPdfArchiveService;
     private final CurrentUserProvider currentUserProvider;
 
     /**
@@ -237,8 +240,8 @@ public class KitchenController {
     }
 
     /**
-     * Generuje i zwraca plik PDF z ofertą dla projektu. Opcje dokumentu są opcjonalne, a nazwa pliku jest budowana z
-     * nazwy projektu i daty.
+     * Generuje, zapisuje przy projekcie i zwraca plik PDF z ofertą. Opcje dokumentu są opcjonalne, a nazwa pliku jest
+     * budowana z nazwy projektu i daty.
      *
      * @param projectId identyfikator projektu
      * @param options   opcjonalne ustawienia zawartości oferty
@@ -255,24 +258,25 @@ public class KitchenController {
 
         ProjectPricingService.ProjectOfferPdfDocument pdfDocument =
                 projectPricingService.generateOfferPdfDocument(projectId, userId, options);
-        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+        String filename = buildOfferPdfFilename(pdfDocument.projectName());
+        ProjectOfferPdfSnapshot snapshot =
+                offerPdfArchiveService.saveLatest(projectId, userId, filename, pdfDocument.pdfBytes());
 
-        // Build filename from project name (sanitized) + date
-        String rawName = pdfDocument.projectName();
-        String safeName = Normalizer.normalize(rawName, Normalizer.Form.NFD)
-                .replaceAll("\\p{InCombiningDiacriticalMarks}", "")
-                .replaceAll("[^A-Za-z0-9_\\- ]", "")
-                .trim()
-                .replaceAll("\\s+", "_");
-        if (safeName.isEmpty()) {
-            safeName = "projekt";
-        }
-        String filename = safeName + "_oferta_" + dateStr + ".pdf";
+        return offerPdfResponse(snapshot);
+    }
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .contentType(MediaType.APPLICATION_PDF)
-                .body(new ByteArrayResource(pdfDocument.pdfBytes()));
+    /**
+     * Pobiera ostatni PDF oferty zapisany przy projekcie bez ponownego generowania dokumentu.
+     *
+     * @param projectId identyfikator projektu
+     * @return ostatni zapisany PDF oferty
+     */
+    @GetMapping(value = "/projects/{projectId}/offer/pdf/latest")
+    public ResponseEntity<ByteArrayResource> downloadLatestOfferPdf(@PathVariable Long projectId) {
+        Long userId = currentUserProvider.getCurrentUserId();
+        log.debug("Downloading latest saved offer PDF for project {} and user {}", projectId, userId);
+
+        return offerPdfResponse(offerPdfArchiveService.getLatest(projectId, userId));
     }
 
     /**
@@ -291,6 +295,28 @@ public class KitchenController {
         log.info("Updating pricing for project {} and user {}", projectId, userId);
 
         return ResponseEntity.ok(projectPricingService.updatePricingSettings(projectId, request, userId));
+    }
+
+    private ResponseEntity<ByteArrayResource> offerPdfResponse(ProjectOfferPdfSnapshot snapshot) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + snapshot.filename() + "\"")
+                .header("X-Offer-Pdf-Generated-At", snapshot.generatedAt().toString())
+                .header("X-Offer-Pdf-Size", String.valueOf(snapshot.fileSizeBytes()))
+                .contentType(MediaType.parseMediaType(snapshot.contentType()))
+                .body(new ByteArrayResource(snapshot.pdfBytes()));
+    }
+
+    private String buildOfferPdfFilename(String projectName) {
+        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+        String safeName = Normalizer.normalize(projectName, Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}", "")
+                .replaceAll("[^A-Za-z0-9_\\- ]", "")
+                .trim()
+                .replaceAll("\\s+", "_");
+        if (safeName.isEmpty()) {
+            safeName = "projekt";
+        }
+        return safeName + "_oferta_" + dateStr + ".pdf";
     }
 
     /**

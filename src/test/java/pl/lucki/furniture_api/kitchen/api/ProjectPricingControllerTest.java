@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -34,6 +35,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectOfferPdfArchiveService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectOfferPdfArchiveService.ProjectOfferPdfSnapshot;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService.ProjectOfferPdfDocument;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
@@ -51,6 +54,8 @@ class ProjectPricingControllerTest {
     @Mock
     private ProjectPricingService projectPricingService;
     @Mock
+    private ProjectOfferPdfArchiveService offerPdfArchiveService;
+    @Mock
     private CurrentUserProvider currentUserProvider;
 
     private MockMvc mockMvc;
@@ -65,6 +70,7 @@ class ProjectPricingControllerTest {
                 kitchenProjectService,
                 projectManagementService,
                 projectPricingService,
+                offerPdfArchiveService,
                 currentUserProvider
         );
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
@@ -218,8 +224,11 @@ class ProjectPricingControllerTest {
         @Test
         void shouldReturnPdfResponseWithAttachmentHeaders() throws Exception {
             // arrange
+            byte[] pdfBytes = samplePdfBytes();
             when(projectPricingService.generateOfferPdfDocument(eq(1L), eq(1L), any()))
-                    .thenReturn(new ProjectOfferPdfDocument("Kuchnia testowa", samplePdfBytes()));
+                    .thenReturn(new ProjectOfferPdfDocument("Kuchnia testowa", pdfBytes));
+            when(offerPdfArchiveService.saveLatest(eq(1L), eq(1L), any(), eq(pdfBytes)))
+                    .thenReturn(sampleSnapshot("Kuchnia_testowa_oferta_08-07-2026.pdf", pdfBytes));
 
             // act / assert
             mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
@@ -230,14 +239,19 @@ class ProjectPricingControllerTest {
                     .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
                             org.hamcrest.Matchers.containsString("attachment")))
                     .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
-                            org.hamcrest.Matchers.containsString("oferta_")));
+                            org.hamcrest.Matchers.containsString("oferta_")))
+                    .andExpect(header().string("X-Offer-Pdf-Generated-At", "2026-07-08T12:30"))
+                    .andExpect(header().string("X-Offer-Pdf-Size", String.valueOf(pdfBytes.length)));
         }
 
         @Test
         void shouldPassProjectIdAndCurrentUserIdToPdfService() throws Exception {
             // arrange
+            byte[] pdfBytes = samplePdfBytes();
             when(projectPricingService.generateOfferPdfDocument(eq(42L), eq(1L), any()))
-                    .thenReturn(new ProjectOfferPdfDocument("Projekt", samplePdfBytes()));
+                    .thenReturn(new ProjectOfferPdfDocument("Projekt", pdfBytes));
+            when(offerPdfArchiveService.saveLatest(eq(42L), eq(1L), any(), eq(pdfBytes)))
+                    .thenReturn(sampleSnapshot("Projekt_oferta_08-07-2026.pdf", pdfBytes));
 
             // act
             mockMvc.perform(post("/kitchen/projects/42/offer/pdf")
@@ -247,13 +261,17 @@ class ProjectPricingControllerTest {
 
             // assert
             verify(projectPricingService).generateOfferPdfDocument(eq(42L), eq(1L), any());
+            verify(offerPdfArchiveService).saveLatest(eq(42L), eq(1L), any(), eq(pdfBytes));
         }
 
         @Test
         void shouldAcceptMissingRequestBody() throws Exception {
             // arrange
+            byte[] pdfBytes = samplePdfBytes();
             when(projectPricingService.generateOfferPdfDocument(eq(1L), eq(1L), any()))
-                    .thenReturn(new ProjectOfferPdfDocument("Projekt", samplePdfBytes()));
+                    .thenReturn(new ProjectOfferPdfDocument("Projekt", pdfBytes));
+            when(offerPdfArchiveService.saveLatest(eq(1L), eq(1L), any(), eq(pdfBytes)))
+                    .thenReturn(sampleSnapshot("Projekt_oferta_08-07-2026.pdf", pdfBytes));
 
             // act / assert
             mockMvc.perform(post("/kitchen/projects/1/offer/pdf"))
@@ -284,6 +302,8 @@ class ProjectPricingControllerTest {
             byte[] pdfBytes = samplePdfBytes();
             when(projectPricingService.generateOfferPdfDocument(eq(1L), eq(1L), any()))
                     .thenReturn(new ProjectOfferPdfDocument("Projekt", pdfBytes));
+            when(offerPdfArchiveService.saveLatest(eq(1L), eq(1L), any(), eq(pdfBytes)))
+                    .thenReturn(sampleSnapshot("Projekt_oferta_08-07-2026.pdf", pdfBytes));
 
             // act
             byte[] body = mockMvc.perform(post("/kitchen/projects/1/offer/pdf")
@@ -298,8 +318,49 @@ class ProjectPricingControllerTest {
             assertThat(body).isNotEmpty().hasSize(pdfBytes.length);
         }
 
+        @Test
+        void shouldDownloadLatestSavedOfferPdfWithoutRegeneratingDocument() throws Exception {
+            // arrange
+            byte[] pdfBytes = samplePdfBytes();
+            when(offerPdfArchiveService.getLatest(7L, 1L))
+                    .thenReturn(sampleSnapshot("ostatnia_oferta.pdf", pdfBytes));
+
+            // act / assert
+            mockMvc.perform(get("/kitchen/projects/7/offer/pdf/latest"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentType("application/pdf"))
+                    .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                            org.hamcrest.Matchers.containsString("ostatnia_oferta.pdf")))
+                    .andExpect(content().bytes(pdfBytes));
+        }
+
+        @Test
+        void shouldReturnValidationErrorWhenLatestOfferPdfDoesNotExist() throws Exception {
+            // arrange
+            when(offerPdfArchiveService.getLatest(7L, 1L))
+                    .thenThrow(new KitchenLayoutException(
+                            "ex.project.offer.pdf.not.found",
+                            "Offer PDF not found for projectId=7, ownerId=1"));
+
+            // act / assert
+            mockMvc.perform(get("/kitchen/projects/7/offer/pdf/latest"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("VALIDATION_ERROR"))
+                    .andExpect(jsonPath("$.code").value("ex.validation.failed"))
+                    .andExpect(jsonPath("$.errors[0].code").value("ex.project.offer.pdf.not.found"));
+        }
+
         private byte[] samplePdfBytes() {
             return "%PDF-1.4 fake content".getBytes();
+        }
+
+        private ProjectOfferPdfSnapshot sampleSnapshot(String filename, byte[] pdfBytes) {
+            return new ProjectOfferPdfSnapshot(
+                    filename,
+                    "application/pdf",
+                    pdfBytes,
+                    (long) pdfBytes.length,
+                    LocalDateTime.of(2026, 7, 8, 12, 30));
         }
     }
 }

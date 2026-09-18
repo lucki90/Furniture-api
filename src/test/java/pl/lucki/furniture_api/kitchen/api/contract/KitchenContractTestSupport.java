@@ -85,6 +85,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.IslandClearanceValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
 import pl.lucki.furniture_api.kitchen.domain.project.PlacementValidator;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectOfferPdfArchiveService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionValidator;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
@@ -193,6 +194,7 @@ final class KitchenContractTestSupport {
                 kitchenProjectService,
                 mock(KitchenProjectManagementService.class),
                 mock(ProjectPricingService.class),
+                mock(ProjectOfferPdfArchiveService.class),
                 mock(CurrentUserProvider.class));
 
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller)

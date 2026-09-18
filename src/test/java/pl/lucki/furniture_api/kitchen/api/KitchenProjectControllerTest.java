@@ -43,6 +43,7 @@ import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectManagementService;
 import pl.lucki.furniture_api.kitchen.domain.project.KitchenProjectService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectOfferPdfArchiveService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
@@ -71,6 +72,8 @@ class KitchenProjectControllerTest {
     @Mock
     private ProjectPricingService projectPricingService;
     @Mock
+    private ProjectOfferPdfArchiveService offerPdfArchiveService;
+    @Mock
     private CurrentUserProvider currentUserProvider;
     // Test data
     private CreateKitchenProjectRequest validCreateRequest;
@@ -86,6 +89,7 @@ class KitchenProjectControllerTest {
                 kitchenProjectService,
                 projectManagementService,
                 projectPricingService,
+                offerPdfArchiveService,
                 currentUserProvider
         );
 

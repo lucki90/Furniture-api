@@ -159,7 +159,6 @@ public class KitchenProjectEntity extends BaseEntity {
     /**
      * Ręczne nadpisanie ceny końcowej. Gdy ustawione — zastępuje wyliczoną cenę po marżach i rabacie. null = brak
      * nadpisania, używana cena wyliczona.
-     * TODO PDF: dodać offer_pdf_path gdy będzie generowanie ofert PDF.
      */
     @Column(name = "manual_price_override", precision = 12, scale = 2)
     private BigDecimal manualPriceOverride;
