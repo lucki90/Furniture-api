@@ -97,6 +97,9 @@ class UserSettingsServiceTest {
             assertThat(result.getDefaultPlinthHeightMm()).isEqualTo(100);
             assertThat(result.getDefaultCountertopThicknessMm()).isEqualTo(38);
             assertThat(result.getDefaultUpperFillerHeightMm()).isEqualTo(100);
+            // Parametry rozkroju pochodzą z @Builder.Default encji — nowy użytkownik dostaje typową tarczę
+            assertThat(result.getCuttingKerfMm()).isEqualTo(3);
+            assertThat(result.getCuttingOptimizationPriority()).isEqualTo("LEAST_WASTE");
 
             verify(userSettingsRepository).save(entityCaptor.capture());
             UserSettingsEntity saved = entityCaptor.getValue();
@@ -310,6 +313,34 @@ class UserSettingsServiceTest {
 
             // then
             assertThat(result.getDefaultDistanceFromWallMm()).isEqualTo(620);
+        }
+
+        @Test
+        @DisplayName("Should update cutting kerf and optimization priority")
+        void shouldUpdateCuttingKerfAndPriority() {
+            // given
+            when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.of(existingEntity));
+            when(userSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                    .cuttingKerfMm(5)
+                    .cuttingOptimizationPriority("FEWEST_CUTS")
+                    .build();
+
+            // when
+            UserSettingsResponse result = userSettingsService.updateSettings(request);
+
+            // then
+            assertThat(result.getCuttingKerfMm()).isEqualTo(5);
+            assertThat(result.getCuttingOptimizationPriority()).isEqualTo("FEWEST_CUTS");
+
+            verify(userSettingsRepository).save(entityCaptor.capture());
+            UserSettingsEntity saved = entityCaptor.getValue();
+            assertThat(saved.getCuttingKerfMm()).isEqualTo(5);
+            assertThat(saved.getCuttingOptimizationPriority()).isEqualTo("FEWEST_CUTS");
         }
     }
 }

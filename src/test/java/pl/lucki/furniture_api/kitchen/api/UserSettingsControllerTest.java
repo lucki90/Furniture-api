@@ -13,6 +13,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -40,7 +42,8 @@ class UserSettingsControllerTest {
     private UserSettingsResponse defaultResponse;
 
     /**
-     * Returns a builder pre-filled with all required fields (including new material defaults).
+     * Zwraca builder wypełniony wszystkimi wymaganymi polami — domyślnymi materiałami
+     * i parametrami rozkroju gilotynowego włącznie.
      */
     private UpdateUserSettingsRequest.UpdateUserSettingsRequestBuilder fullValidRequestBuilder() {
         return UpdateUserSettingsRequest.builder()
@@ -61,7 +64,8 @@ class UserSettingsControllerTest {
                 .defaultBoxMaterial("CHIPBOARD").defaultBoxBoardThickness(18).defaultBoxColor("WHITE")
                 .defaultFrontMaterial("CHIPBOARD").defaultFrontBoardThickness(18).defaultFrontColor("WHITE")
                 .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
-                .defaultSheetSizeMode("FULL");
+                .defaultSheetSizeMode("FULL")
+                .cuttingKerfMm(3).cuttingOptimizationPriority("LEAST_WASTE");
     }
 
     @BeforeEach
@@ -477,6 +481,54 @@ class UserSettingsControllerTest {
         @DisplayName("Should return 400 when defaultSheetSizeMode is blank")
         void shouldReturn400WhenSheetSizeModeBlank() throws Exception {
             UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultSheetSizeMode("").build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        // ── Parametry rozkroju gilotynowego — walidacja ────────────────────────
+
+        @Test
+        @DisplayName("Should return 200 with custom kerf and optimization priority")
+        void shouldReturn200WithCustomCuttingParams() throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder()
+                    .cuttingKerfMm(5).cuttingOptimizationPriority("FEWEST_CUTS").build();
+            UserSettingsResponse cuttingResponse = defaultResponse;
+            cuttingResponse.setCuttingKerfMm(5);
+            cuttingResponse.setCuttingOptimizationPriority("FEWEST_CUTS");
+            when(userSettingsService.updateSettings(any())).thenReturn(cuttingResponse);
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.cuttingKerfMm").value(5))
+                    .andExpect(jsonPath("$.cuttingOptimizationPriority").value("FEWEST_CUTS"));
+        }
+
+        /**
+         * Rzaz zero znaczyłby cięcie bez ubytku materiału — domena to dopuszcza, ale warsztat nie,
+         * bo każda tarcza ma jakąś grubość.
+         */
+        @ParameterizedTest
+        @ValueSource(ints = {0, -1, 11, 50})
+        @DisplayName("Should return 400 when kerf is outside 1–10 mm")
+        void shouldReturn400WhenKerfOutOfRange(int kerfMm) throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().cuttingKerfMm(kerfMm).build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("Should return 400 when cuttingOptimizationPriority is blank")
+        void shouldReturn400WhenOptimizationPriorityBlank() throws Exception {
+            UpdateUserSettingsRequest request =
+                    fullValidRequestBuilder().cuttingOptimizationPriority("").build();
 
             mockMvc.perform(put(BASE_URL)
                             .contentType(MediaType.APPLICATION_JSON)

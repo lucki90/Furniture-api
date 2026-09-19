@@ -57,6 +57,16 @@ public class UserSettingsResponse {
     private Boolean wasteMdfEnabled;
     private Boolean grainContinuityEnabled;
 
+    // Parametry rozkroju gilotynowego
+    /**
+     * Rzaz, czyli grubość tarczy piły (mm).
+     */
+    private Integer cuttingKerfMm;
+    /**
+     * Nazwa wartości {@code OptimizationPriority} — czego pilnujemy przy wyborze zwycięskiego rozkroju.
+     */
+    private String cuttingOptimizationPriority;
+
     // Marże i rabaty
     private java.math.BigDecimal markupMaterialsPct;
     private java.math.BigDecimal markupComponentsPct;

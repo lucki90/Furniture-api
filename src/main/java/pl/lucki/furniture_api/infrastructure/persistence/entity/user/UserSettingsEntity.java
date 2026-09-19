@@ -182,6 +182,18 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "grain_continuity_enabled", nullable = false)
     private Boolean grainContinuityEnabled = false;
 
+    // --- Parametry rozkroju gilotynowego ---
+
+    /** Rzaz, czyli grubość tarczy piły — własność warsztatu, nie pojedynczego projektu. */
+    @Builder.Default
+    @Column(name = "cutting_kerf_mm", nullable = false)
+    private Integer cuttingKerfMm = 3;
+
+    /** Nazwa wartości {@code OptimizationPriority} — czego pilnujemy przy wyborze zwycięskiego rozkroju. */
+    @Builder.Default
+    @Column(name = "cutting_optimization_priority", nullable = false, length = 30)
+    private String cuttingOptimizationPriority = "LEAST_WASTE";
+
     // ============ DANE FIRMY (używane w ofercie PDF) ============
 
     @Column(name = "company_name", length = 255)

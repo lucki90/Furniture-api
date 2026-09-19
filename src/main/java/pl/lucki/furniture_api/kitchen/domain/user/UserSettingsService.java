@@ -127,6 +127,9 @@ public class UserSettingsService {
         entity.setWasteHdfEnabled(request.getWasteHdfEnabled());
         entity.setWasteMdfEnabled(request.getWasteMdfEnabled());
         entity.setGrainContinuityEnabled(request.getGrainContinuityEnabled());
+        // Parametry rozkroju gilotynowego
+        entity.setCuttingKerfMm(request.getCuttingKerfMm());
+        entity.setCuttingOptimizationPriority(request.getCuttingOptimizationPriority());
         // Marże i rabaty
         entity.setMarkupMaterialsPct(request.getMarkupMaterialsPct());
         entity.setMarkupComponentsPct(request.getMarkupComponentsPct());
@@ -305,6 +308,9 @@ public class UserSettingsService {
                 .wasteHdfEnabled(entity.getWasteHdfEnabled())
                 .wasteMdfEnabled(entity.getWasteMdfEnabled())
                 .grainContinuityEnabled(entity.getGrainContinuityEnabled())
+                // Parametry rozkroju gilotynowego
+                .cuttingKerfMm(entity.getCuttingKerfMm())
+                .cuttingOptimizationPriority(entity.getCuttingOptimizationPriority())
                 // Marże i rabaty
                 .markupMaterialsPct(entity.getMarkupMaterialsPct())
                 .markupComponentsPct(entity.getMarkupComponentsPct())

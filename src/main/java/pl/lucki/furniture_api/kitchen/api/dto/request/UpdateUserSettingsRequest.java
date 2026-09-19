@@ -157,6 +157,24 @@ public class UpdateUserSettingsRequest {
     @NotNull
     private Boolean grainContinuityEnabled;
 
+    // === Parametry rozkroju gilotynowego ===
+
+    /**
+     * Rzaz, czyli grubość tarczy piły. Zakres 1–10 mm obejmuje zarówno cienkie tarcze do formatówek, jak i grube
+     * piły warsztatowe; zera nie dopuszczamy, bo każde cięcie mechaniczne zabiera materiał.
+     */
+    @NotNull
+    @Min(1)
+    @Max(10)
+    private Integer cuttingKerfMm;
+
+    /**
+     * Nazwa wartości {@code OptimizationPriority} — czego pilnujemy przy wyborze zwycięskiego rozkroju.
+     */
+    @NotBlank
+    @Size(max = 30)
+    private String cuttingOptimizationPriority;
+
     // === Marże i rabaty ===
 
     @NotNull

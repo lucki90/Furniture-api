@@ -20,6 +20,7 @@ import pl.lucki.furniture_api.domain.job.cutting.CuttingCalculationResult;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingSettings;
 import pl.lucki.furniture_api.domain.job.cutting.OptimalCuttingCalculator;
+import pl.lucki.furniture_api.domain.job.cutting.OptimizationPriority;
 import pl.lucki.furniture_api.domain.job.cutting.SheetWasteDto;
 import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
@@ -586,7 +587,9 @@ public class KitchenProjectService {
                 Boolean.TRUE.equals(settings.getWasteHdfEnabled()),
                 Boolean.TRUE.equals(settings.getWasteMdfEnabled()),
                 Boolean.TRUE.equals(settings.getGrainContinuityEnabled()),
-                WasteSheetSizeMode.fromString(settings.getDefaultSheetSizeMode()));
+                WasteSheetSizeMode.fromString(settings.getDefaultSheetSizeMode()),
+                CuttingSettings.resolveKerfMm(settings.getCuttingKerfMm()),
+                OptimizationPriority.fromString(settings.getCuttingOptimizationPriority()));
     }
 
     private BigDecimal sumTotalPrices(java.util.stream.Stream<BigDecimal> prices) {
