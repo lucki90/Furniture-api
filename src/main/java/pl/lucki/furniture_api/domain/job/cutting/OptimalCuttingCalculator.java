@@ -280,10 +280,6 @@ public class OptimalCuttingCalculator {
     }
 }
 
-record BoardGroupingKey(int boardThickness, String color, String material) {
-
-}
-
 /**
  * Type-safe display info for cutting jobs. Generates translation keys for frontend display.
  */
