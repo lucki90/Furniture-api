@@ -252,7 +252,7 @@ class AloneStandingCabinetServiceTest {
                     .thenReturn(new TreeSet<>(Set.of(firstJob, firstCutting)),
                             new TreeSet<>(Set.of(secondJob, secondCutting)));
             when(optimalCuttingCalculator.calculate(any(), any()))
-                    .thenReturn(new CuttingCalculationResult(List.of(globalCutting), List.of(globalWaste)));
+                    .thenReturn(new CuttingCalculationResult(List.of(globalCutting), List.of(globalWaste), List.of()));
 
             CabinetResponse result = service.calculate(List.of(basicRequest(), basicRequest()));
 

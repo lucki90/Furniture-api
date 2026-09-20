@@ -256,7 +256,8 @@ class KitchenProjectServiceTest {
                         .additionalInfo(List.of("18 mm", "COLOR.WHITE"))
                         .quantity(1.04)
                         .totalPrice(new BigDecimal("50.00"))
-                        .build())));
+                        .build()),
+                List.of()));
         doAnswer(invocation -> {
             Set<?> jobs = invocation.getArgument(0);
             jobs.stream()

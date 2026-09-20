@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,17 +15,22 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
+import pl.lucki.furniture_api.domain.job.cutting.engine.CuttingOptimizationResult;
+import pl.lucki.furniture_api.domain.job.cutting.engine.CuttingOptimizer;
+import pl.lucki.furniture_api.domain.job.cutting.model.PanelSpec;
+import pl.lucki.furniture_api.domain.job.cutting.model.SheetLayout;
+import pl.lucki.furniture_api.domain.job.cutting.supplier.StockSheetSupplier;
 import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
 import pl.lucki.furniture_api.infrastructure.service.job.JobCatalogService;
 
 /**
- * Optimized cutting calculator using Shelf-based bin packing algorithm.
- * <p>
- * Performance optimizations: - Shelf algorithm for rectangle placement: O(shelves) instead of O(width × height) -
- * Single packing strategy (area-descending) - best balance of speed and quality - Simplified cutting length estimation
- * - No redundant cutting length recalculations in optimizeSheetSize()
+ * Fasada kalkulacji rozkroju płyt.
+ *
+ * <p>Grupuje formatki po materiale, pobiera dostępne arkusze, uruchamia deterministyczny silnik gilotynowy i mapuje
+ * jego wynik na dotychczasowe DTO wyceny. Surowe układy arkuszy są zwracane razem z wyceną, dzięki czemu kolejne
+ * warstwy mogą je wizualizować bez ponownego liczenia rozkroju.</p>
  */
 @Slf4j
 @Component
@@ -38,31 +42,31 @@ public class OptimalCuttingCalculator {
     private static final int DISPLAY_SCALE = 2;
     private final SheetConfigProvider sheetConfigProvider;
     private final JobCatalogService jobCatalogService;
+    private final StockSheetSupplier stockSheetSupplier;
+    private final CuttingOptimizer cuttingOptimizer = new CuttingOptimizer();
 
     /**
-     * Calculates cutting jobs and waste components for the given board set with default settings.
+     * Oblicza prace cięcia i odpady dla podanego zestawu formatek z ustawieniami domyślnymi.
      *
-     * @param boardSet set of boards to cut
-     * @return CuttingCalculationResult containing cutting jobs and waste components
+     * @param boardSet zestaw formatek do wycięcia
+     * @return wynik zawierający prace cięcia, odpady i układy arkuszy
      */
     public CuttingCalculationResult calculate(Set<BoardDto> boardSet) {
         return calculate(boardSet, CuttingSettings.DEFAULT);
     }
 
     /**
-     * Calculates cutting jobs and waste components for the given board set.
+     * Oblicza prace cięcia, odpady i układy arkuszy dla podanego zestawu formatek.
      *
-     * <p>Waste filtering: only materials enabled in {@code settings.wasteFilter()} produce a
-     * {@link SheetWasteDto} entry. Cutting jobs are always generated regardless of waste settings (the supplier always
-     * performs the cuts).</p>
+     * <p>Filtrowanie odpadu dotyczy wyłącznie wpisów {@link SheetWasteDto}. Praca cięcia i sam rozkrój powstają
+     * zawsze, niezależnie od ustawień naliczania odpadu.</p>
      *
-     * <p>Grain continuity: when {@code settings.grainContinuityEnabled()} is true, boards whose
-     * {@link BoardNameEnum#isGrainDirectionSensitive()} returns true are placed without rotation, preserving the visual
-     * grain direction across all sheets.</p>
+     * <p>Przy włączonej ciągłości słojów formatki wrażliwe na kierunek są przekazywane do silnika z zakazem
+     * obrotu.</p>
      *
-     * @param boardSet set of boards to cut
-     * @param settings user-configured cutting settings
-     * @return CuttingCalculationResult containing cutting jobs and (filtered) waste components
+     * @param boardSet zestaw formatek do wycięcia
+     * @param settings ustawienia rozkroju użytkownika
+     * @return wynik zawierający prace cięcia, przefiltrowane odpady i układy arkuszy
      */
     public CuttingCalculationResult calculate(Set<BoardDto> boardSet, CuttingSettings settings) {
         if (boardSet == null || boardSet.isEmpty()) {
@@ -71,6 +75,7 @@ public class OptimalCuttingCalculator {
 
         List<CuttingDto> cuttingJobs = new ArrayList<>();
         List<SheetWasteDto> wasteComponents = new ArrayList<>();
+        List<SheetLayout> sheetLayouts = new ArrayList<>();
 
         Map<BoardGroupingKey, List<BoardDto>> boardsMap = boardSet.stream()
                 .flatMap(board -> Collections.nCopies(board.getQuantity(), board).stream())
@@ -79,26 +84,59 @@ public class OptimalCuttingCalculator {
                 ));
 
         boardsMap.forEach((key, boardDtoList) -> {
-            List<Sheet> usedSheets = packRectanglesOptimized(boardDtoList, settings.grainContinuityEnabled(),
-                    settings.sheetSizeMode());
+            validateMetadata(key);
+            List<PanelSpec> panels = boardDtoList.stream()
+                    .map(board -> toPanelSpec(board, settings.grainContinuityEnabled()))
+                    .toList();
+            CuttingOptimizationResult optimization = cuttingOptimizer.optimize(
+                    stockSheetSupplier.sheetsFor(key, settings.sheetSizeMode()),
+                    panels,
+                    settings.kerfMm(),
+                    settings.optimizationPriority());
+            ensureAllPanelsPlaced(optimization);
+            List<SheetLayout> layouts = optimization.layout().layouts();
 
-            CuttingDto cuttingDto = createCuttingDto(key, usedSheets);
+            CuttingDto cuttingDto = createCuttingDto(key, layouts);
             cuttingJobs.add(cuttingDto);
 
-            // Respect waste filter — only create waste entry when the material is enabled
             if (settings.wasteFilter().shouldCalculateWasteFor(key.material())) {
-                SheetWasteDto wasteDto = createWasteDto(key, boardDtoList, usedSheets);
+                SheetWasteDto wasteDto = createWasteDto(key, boardDtoList, layouts);
                 wasteComponents.add(wasteDto);
             }
+            sheetLayouts.addAll(layouts);
         });
 
-        return new CuttingCalculationResult(cuttingJobs, wasteComponents);
+        return new CuttingCalculationResult(cuttingJobs, wasteComponents, sheetLayouts);
     }
 
-    private CuttingDto createCuttingDto(BoardGroupingKey key, List<Sheet> usedSheets) {
-        int totalCuttingLength = calculateTotalCuttingLength(usedSheets);
-        // zaokrąglenie w gore do pełnego metra-tak liczą hurtownie
+    private void validateMetadata(BoardGroupingKey key) {
+        new CuttingDisplayInfo(key.boardThickness(), key.color(), key.material()).toTranslationKeys();
+    }
+
+    private PanelSpec toPanelSpec(BoardDto board, boolean grainContinuityEnabled) {
+        boolean rotatable = !grainContinuityEnabled || !isGrainSensitive(board);
+        String boardRef = board.getBoardName() == null ? "BOARD" : board.getBoardName();
+        String label = board.getBoardNameLabel() == null ? boardRef : board.getBoardNameLabel();
+        return new PanelSpec(board.getSideX(), board.getSideY(), rotatable, boardRef, label);
+    }
+
+    private void ensureAllPanelsPlaced(CuttingOptimizationResult optimization) {
+        if (optimization.allPlaced()) {
+            return;
+        }
+        PanelSpec panel = optimization.layout().unplaced().get(0);
+        log.error("Formatka {} jest zbyt duża, żeby zmieścić się na dostępnym arkuszu", panel);
+        throw new JobServiceException(
+                "ex.calculation.job.rectangle.too.large",
+                "Rectangle %s is too large to fit on a single sheet.".formatted(panel),
+                Map.of("rectangle", panel.toString()));
+    }
+
+    private CuttingDto createCuttingDto(BoardGroupingKey key, List<SheetLayout> layouts) {
+        long totalCuttingLength = layouts.stream().mapToLong(SheetLayout::cutLength).sum();
+        // Hurtownie rozliczają rozpoczęty metr; mnożnik pozwala skalibrować ich narzut technologiczny.
         double totalCuttingInMeters = BigDecimal.valueOf(totalCuttingLength)
+                .multiply(BigDecimal.valueOf(sheetConfigProvider.getCuttingLengthFactor()))
                 .divide(BigDecimal.valueOf(sheetConfigProvider.getMmInMeter()), 0, RoundingMode.CEILING)
                 .doubleValue();
 
@@ -124,15 +162,17 @@ public class OptimalCuttingCalculator {
                 .build();
     }
 
-    private SheetWasteDto createWasteDto(BoardGroupingKey key, List<BoardDto> boardDtoList, List<Sheet> usedSheets) {
-        // cena odpadu z pierwszej znalezionej płyty z ceną (jeśli jest)
+    private SheetWasteDto createWasteDto(BoardGroupingKey key, List<BoardDto> boardDtoList,
+                                         List<SheetLayout> layouts) {
+        // Cena odpadu z pierwszej znalezionej płyty z ceną (jeśli jest).
         BigDecimal sheetWastePrice = boardDtoList.stream()
                 .filter(boardDto -> boardDto.getPriceEntry() != null && boardDto.getPriceEntry().hasPrice())
                 .map(boardDto -> boardDto.getPriceEntry().getPrice())
                 .findFirst()
                 .orElse(BigDecimal.ZERO);
 
-        double wasteArea = BigDecimal.valueOf(calculateTotalWasteArea(usedSheets))
+        long totalWasteArea = layouts.stream().mapToLong(SheetLayout::freeArea).sum();
+        double wasteArea = BigDecimal.valueOf(totalWasteArea)
                 .divide(new BigDecimal(SQ_MM_IN_SQ_METER), PRICE_SCALE, RoundingMode.HALF_UP)
                 .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP)
                 .doubleValue();
@@ -152,44 +192,7 @@ public class OptimalCuttingCalculator {
                 .build();
     }
 
-    /**
-     * Fast packing using single strategy (area-descending). This provides good results for typical furniture board
-     * layouts with much better performance than testing multiple strategies.
-     */
-    private List<Sheet> packRectanglesOptimized(List<BoardDto> boardDtoList, boolean grainContinuityEnabled,
-            WasteSheetSizeMode sheetSizeMode) {
-        if (boardDtoList.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        // Sort by area descending (largest first) - best general-purpose heuristic
-        List<Rectangle> rectangles = buildRectanglesSortedByArea(boardDtoList, grainContinuityEnabled);
-        return placeRectangles(rectangles, sheetSizeMode);
-    }
-
-    /**
-     * Builds rectangle list sorted by area (descending). When {@code grainContinuityEnabled} is true, grain-sensitive
-     * boards receive {@code canRotate=false} so their orientation is preserved during bin-packing.
-     */
-    private List<Rectangle> buildRectanglesSortedByArea(List<BoardDto> boards, boolean grainContinuityEnabled) {
-        // Sort by area descending, then by max side descending for tie-breaking
-        Comparator<BoardDto> cmp = Comparator
-                .<BoardDto>comparingInt(b -> b.getSideX() * b.getSideY()).reversed()
-                .thenComparingInt(b -> Math.max(b.getSideX(), b.getSideY())).reversed();
-
-        return boards.stream()
-                .sorted(cmp)
-                .map(b -> {
-                    boolean canRotate = !grainContinuityEnabled || !isGrainSensitive(b);
-                    return new Rectangle(b.getSideX(), b.getSideY(), canRotate);
-                })
-                .toList();
-    }
-
-    /**
-     * Returns true when the board's grain direction must be preserved (i.e. it should not be rotated during cutting
-     * optimization).
-     */
+    /** Czy kierunek słojów formatki musi zostać zachowany. */
     private boolean isGrainSensitive(BoardDto board) {
         if (board.getBoardName() == null) {
             return false;
@@ -197,92 +200,12 @@ public class OptimalCuttingCalculator {
         try {
             return BoardNameEnum.valueOf(board.getBoardName()).isGrainDirectionSensitive();
         } catch (IllegalArgumentException e) {
-            return false; // unknown board name — allow rotation
+            return false;
         }
-    }
-
-    /**
-     * Places rectangles on sheets using first-fit algorithm. Creates new sheets when rectangles don't fit on existing
-     * ones. Optimizes sheet sizes after all rectangles are placed.
-     */
-    private List<Sheet> placeRectangles(List<Rectangle> rectangles, WasteSheetSizeMode sheetSizeMode) {
-        List<Sheet> usedSheets = new ArrayList<>();
-
-        for (Rectangle rectangle : rectangles) {
-            boolean placed = tryPlaceOnExistingSheets(rectangle, usedSheets);
-
-            if (!placed) {
-                placed = createNewSheetAndPlace(rectangle, usedSheets, sheetSizeMode);
-            }
-
-            if (!placed) {
-                log.error("Rectangle {} is too large to fit on a single sheet", rectangle);
-                throw new JobServiceException(
-                        "ex.calculation.job.rectangle.too.large",
-                        "Rectangle %s is too large to fit on a single sheet.".formatted(rectangle),
-                        Map.of("rectangle", rectangle.toString()));
-            }
-        }
-
-        usedSheets.forEach(Sheet::optimizeSheetSize);
-        return usedSheets;
-    }
-
-    private boolean tryPlaceOnExistingSheets(Rectangle rectangle, List<Sheet> sheets) {
-        for (Sheet sheet : sheets) {
-            if (sheet.placeRectangle(rectangle)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean createNewSheetAndPlace(Rectangle rectangle, List<Sheet> sheets, WasteSheetSizeMode mode) {
-        Sheet newSheet = Sheet.create(
-                sheetConfigProvider.getMaxSheetWidth(mode),
-                sheetConfigProvider.getMaxSheetLength(mode),
-                sheetConfigProvider.getAvailableSheetSizes(mode),
-                sheetConfigProvider.getCuttingLengthFactor());
-        if (newSheet.placeRectangle(rectangle)) {
-            sheets.add(newSheet);
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * Calculates total cutting length for all sheets.
-     */
-    public int calculateTotalCuttingLength(List<Sheet> sheets) {
-        int total = 0;
-        for (Sheet sheet : sheets) {
-            total += sheet.calculateCuttingLength();
-        }
-        return total;
-    }
-
-    /**
-     * Packs boards into sheets and returns the list of used sheets (no grain continuity, full sheet size).
-     */
-    public List<Sheet> packRectangles(List<BoardDto> boardDtoList) {
-        return packRectanglesOptimized(boardDtoList, false, WasteSheetSizeMode.FULL);
-    }
-
-    /**
-     * Calculates total waste area for all sheets.
-     */
-    public int calculateTotalWasteArea(List<Sheet> sheets) {
-        int total = 0;
-        for (Sheet sheet : sheets) {
-            total += sheet.calculateWasteArea();
-        }
-        return total;
     }
 }
 
-/**
- * Type-safe display info for cutting jobs. Generates translation keys for frontend display.
- */
+/** Metadane prezentacyjne pracy cięcia; generują klucze tłumaczeń dla frontendu. */
 record CuttingDisplayInfo(int thicknessMm, String color, String material) {
 
     private static final String MM_SUFFIX = " mm";
@@ -308,9 +231,7 @@ record CuttingDisplayInfo(int thicknessMm, String color, String material) {
     }
 }
 
-/**
- * Type-safe display info for sheet waste. Generates translation keys and model key for frontend display.
- */
+/** Metadane prezentacyjne odpadu arkuszowego; generują klucze tłumaczeń i klucz modelu dla frontendu. */
 record WasteDisplayInfo(int thicknessMm, String color, String material) {
 
     private static final String MM_SUFFIX = " mm";

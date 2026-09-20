@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.domain.job.cutting.supplier;
 
 import pl.lucki.furniture_api.domain.job.cutting.BoardGroupingKey;
+import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.domain.job.cutting.model.StockSheetSpec;
 
 import java.util.List;
@@ -24,8 +25,12 @@ public interface StockSheetSupplier {
      * prostu nie pojawia się na liście, bo {@link StockSheetSpec} zabrania zerowej liczby sztuk. Pusta lista jest
      * poprawną odpowiedzią i oznacza brak materiału, a nie błąd.</p>
      *
-     * @param key grubość, kolor i materiał płyty
+     * <p>Tryb arkusza jest parametrem, a nie ustawieniem dostawcy, bo to klient decyduje, czy godzi się na format
+     * docinany „na żądanie”, czy chce wyłącznie pełne płyty handlowe. Katalog formatów zależy od tej decyzji.</p>
+     *
+     * @param key           grubość, kolor i materiał płyty
+     * @param sheetSizeMode pełny arkusz czy format „na żądanie”
      * @return lista dostępnych arkuszy, możliwie pusta
      */
-    List<StockSheetSpec> sheetsFor(BoardGroupingKey key);
+    List<StockSheetSpec> sheetsFor(BoardGroupingKey key, WasteSheetSizeMode sheetSizeMode);
 }

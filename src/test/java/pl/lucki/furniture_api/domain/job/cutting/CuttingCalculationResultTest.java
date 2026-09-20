@@ -6,6 +6,10 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import pl.lucki.furniture_api.domain.job.cutting.model.CutNode;
+import pl.lucki.furniture_api.domain.job.cutting.model.SheetLayout;
+import pl.lucki.furniture_api.domain.job.cutting.model.SheetOrigin;
+import pl.lucki.furniture_api.domain.job.cutting.model.StockSheetSpec;
 
 class CuttingCalculationResultTest {
 
@@ -33,6 +37,11 @@ class CuttingCalculationResultTest {
                 .build();
     }
 
+    private SheetLayout createSheetLayout() {
+        StockSheetSpec spec = new StockSheetSpec(2800, 2070, "CHIPBOARD", "WHITE", 18, 1, SheetOrigin.NEW_SHEET);
+        return new SheetLayout(spec, CutNode.root(spec.width(), spec.height()), List.of(), List.of(), 3);
+    }
+
     @Nested
     class RecordBasics {
 
@@ -45,7 +54,8 @@ class CuttingCalculationResultTest {
             // when
             CuttingCalculationResult result = new CuttingCalculationResult(
                     List.of(cuttingDto),
-                    List.of(wasteDto)
+                    List.of(wasteDto),
+                    List.of()
             );
 
             // then
@@ -63,17 +73,35 @@ class CuttingCalculationResultTest {
 
             CuttingCalculationResult result1 = new CuttingCalculationResult(
                     List.of(cuttingDto),
-                    List.of(wasteDto)
+                    List.of(wasteDto),
+                    List.of()
             );
             CuttingCalculationResult result2 = new CuttingCalculationResult(
                     List.of(cuttingDto),
-                    List.of(wasteDto)
+                    List.of(wasteDto),
+                    List.of()
             );
 
             // then
             assertThat(result1)
                     .isEqualTo(result2)
                     .hasSameHashCodeAs(result2);
+        }
+
+        @Test
+        void shouldCarrySheetLayoutsAlongsideJobsAndWaste() {
+            // given
+            SheetLayout layout = createSheetLayout();
+
+            // when
+            CuttingCalculationResult result = new CuttingCalculationResult(
+                    List.of(createCuttingDto()),
+                    List.of(createWasteDto()),
+                    List.of(layout)
+            );
+
+            // then
+            assertThat(result.sheetLayouts()).containsExactly(layout);
         }
 
         @Test
@@ -87,7 +115,8 @@ class CuttingCalculationResultTest {
             // when
             CuttingCalculationResult result = new CuttingCalculationResult(
                     List.of(cutting1, cutting2),
-                    List.of(waste1, waste2)
+                    List.of(waste1, waste2),
+                    List.of()
             );
 
             // then
@@ -107,6 +136,7 @@ class CuttingCalculationResultTest {
             // then
             assertThat(result.cuttingJobs()).isEmpty();
             assertThat(result.wasteComponents()).isEmpty();
+            assertThat(result.sheetLayouts()).isEmpty();
         }
 
         @Test
@@ -117,6 +147,7 @@ class CuttingCalculationResultTest {
             // then
             assertThat(result.cuttingJobs()).isUnmodifiable();
             assertThat(result.wasteComponents()).isUnmodifiable();
+            assertThat(result.sheetLayouts()).isUnmodifiable();
         }
 
         @Test
@@ -154,6 +185,7 @@ class CuttingCalculationResultTest {
             // when
             CuttingCalculationResult result = new CuttingCalculationResult(
                     List.of(cutting1, cutting2, cutting3),
+                    List.of(),
                     List.of()
             );
 
@@ -178,7 +210,8 @@ class CuttingCalculationResultTest {
             // when
             CuttingCalculationResult result = new CuttingCalculationResult(
                     List.of(),
-                    List.of(waste1, waste2)
+                    List.of(waste1, waste2),
+                    List.of()
             );
 
             // then

@@ -14,11 +14,10 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
+import pl.lucki.furniture_api.domain.job.cutting.supplier.ConfigStockSheetSupplier;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
 
-/**
- * Integration tests for waste filtering and grain-continuity in OptimalCuttingCalculator.
- */
+/** Testy integracyjne filtrowania odpadu i ciągłości słojów w {@link OptimalCuttingCalculator}. */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class WasteFilterIntegrationTest {
@@ -49,13 +48,16 @@ class WasteFilterIntegrationTest {
         when(sheetConfigProvider.getHalfSheetWidth()).thenReturn(HALF_SHEET_WIDTH);
         when(sheetConfigProvider.getHalfSheetLength()).thenReturn(HALF_SHEET_LENGTH);
         when(sheetConfigProvider.getMmInMeter()).thenReturn(1000);
-        when(sheetConfigProvider.getCuttingLengthFactor()).thenReturn(0.55);
+        when(sheetConfigProvider.getCuttingLengthFactor()).thenReturn(1.0);
         when(sheetConfigProvider.getAvailableSheetSizes()).thenReturn(AVAILABLE_SHEET_SIZES);
         when(sheetConfigProvider.getCuttingThicknessThreshold()).thenReturn(20);
         when(sheetConfigProvider.getMaxSheetWidth(WasteSheetSizeMode.FULL)).thenReturn(MAX_SHEET_WIDTH);
         when(sheetConfigProvider.getMaxSheetLength(WasteSheetSizeMode.FULL)).thenReturn(MAX_SHEET_LENGTH);
         when(sheetConfigProvider.getAvailableSheetSizes(WasteSheetSizeMode.FULL)).thenReturn(AVAILABLE_SHEET_SIZES);
-        calculator = new OptimalCuttingCalculator(sheetConfigProvider, jobCatalogService);
+        calculator = new OptimalCuttingCalculator(
+                sheetConfigProvider,
+                jobCatalogService,
+                new ConfigStockSheetSupplier(sheetConfigProvider));
     }
 
     private BoardDto board(String material, String boardName, int sideX, int sideY) {
@@ -81,6 +83,7 @@ class WasteFilterIntegrationTest {
             CuttingCalculationResult result = calculator.calculate(boards, settings);
 
             assertThat(result.wasteComponents()).hasSize(1);
+            assertThat(result.wasteComponents().get(0).getQuantity()).isEqualTo(5.38d);
             assertThat(result.cuttingJobs()).hasSize(1);
         }
 
@@ -92,7 +95,7 @@ class WasteFilterIntegrationTest {
             CuttingCalculationResult result = calculator.calculate(boards, settings);
 
             assertThat(result.wasteComponents()).isEmpty();
-            // Cutting job still generated regardless
+            // Praca cięcia powstaje niezależnie od naliczania odpadu.
             assertThat(result.cuttingJobs()).hasSize(1);
         }
 
@@ -114,11 +117,12 @@ class WasteFilterIntegrationTest {
             CuttingCalculationResult result = calculator.calculate(boards, settings);
 
             assertThat(result.wasteComponents()).hasSize(1);
+            assertThat(result.wasteComponents().get(0).getQuantity()).isEqualTo(5.41d);
         }
 
         @Test
         void mixedMaterialsShouldFilterSelectively() {
-            // chipboard: enabled, HDF: disabled
+            // Płyta wiórowa: włączona, HDF: wyłączona.
             Set<BoardDto> boards = Set.of(
                     board("CHIPBOARD", BoardNameEnum.SIDE_NAME.name(), 720, 560),
                     board("HDF", BoardNameEnum.HDF_NAME.name(), 700, 540)
@@ -127,8 +131,9 @@ class WasteFilterIntegrationTest {
 
             CuttingCalculationResult result = calculator.calculate(boards, settings);
 
-            // 1 waste (chipboard only), 2 cutting jobs
+            // Jeden odpad (tylko płyta wiórowa), dwie prace cięcia.
             assertThat(result.wasteComponents()).hasSize(1);
+            assertThat(result.wasteComponents().get(0).getQuantity()).isEqualTo(5.38d);
             assertThat(result.cuttingJobs()).hasSize(2);
         }
     }
@@ -138,21 +143,19 @@ class WasteFilterIntegrationTest {
 
         @Test
         void grainSensitiveBoardShouldGetCanRotateFalseWhenEnabled() {
-            // When grain continuity is on, fronts (FRONT_NAME) should not be rotated.
-            // We test this indirectly: a board that can only fit in one orientation should
-            // still be packed successfully.
+            // Przy włączonej ciągłości słojów front nie może zostać obrócony.
             BoardDto front = board("CHIPBOARD", BoardNameEnum.FRONT_NAME.name(), 400, 700);
             Set<BoardDto> boards = Set.of(front);
             CuttingSettings settings = new CuttingSettings(WasteFilterSettings.DEFAULT, true);
 
-            // Should not throw — board can fit in original orientation
+            // Płyta mieści się w pierwotnej orientacji, więc obliczenie nie powinno rzucić wyjątku.
             CuttingCalculationResult result = calculator.calculate(boards, settings);
             assertThat(result.cuttingJobs()).hasSize(1);
         }
 
         @Test
         void nonGrainSensitiveBoardCanBeRotatedEvenWhenGrainEnabled() {
-            // HDF board with grain continuity enabled — HDF is not grain sensitive → can rotate
+            // HDF nie jest wrażliwy na kierunek słojów, więc może zostać obrócony.
             BoardDto hdf = board("HDF", BoardNameEnum.HDF_NAME.name(), 540, 700);
             Set<BoardDto> boards = Set.of(hdf);
             CuttingSettings settings = new CuttingSettings(WasteFilterSettings.ALL_ENABLED, true);

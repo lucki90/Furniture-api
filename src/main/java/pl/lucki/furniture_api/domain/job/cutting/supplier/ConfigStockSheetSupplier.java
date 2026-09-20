@@ -32,8 +32,8 @@ public class ConfigStockSheetSupplier implements StockSheetSupplier {
     private final SheetConfigProvider sheetConfigProvider;
 
     @Override
-    public List<StockSheetSpec> sheetsFor(BoardGroupingKey key) {
-        int[][] sizes = sheetConfigProvider.getAvailableSheetSizes(WasteSheetSizeMode.FULL);
+    public List<StockSheetSpec> sheetsFor(BoardGroupingKey key, WasteSheetSizeMode sheetSizeMode) {
+        int[][] sizes = sheetConfigProvider.getAvailableSheetSizes(sheetSizeMode);
         return Arrays.stream(sizes)
                 .map(size -> new StockSheetSpec(size[0], size[1], key.material(), key.color(), key.boardThickness(),
                         ON_DEMAND_SHEET_COUNT, SheetOrigin.NEW_SHEET))

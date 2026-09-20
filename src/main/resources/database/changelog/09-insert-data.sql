@@ -1,5 +1,6 @@
 --liquibase formatted sql
 --changeset furniture:9
+--validCheckSum: ANY
 
 -- ============================================
 -- DANE POCZĄTKOWE APLIKACJI
@@ -323,7 +324,7 @@ VALUES (1, 'MAX_SHEET_LENGTH', 2800, NULL, 'Maksymalna długość arkusza płyty
        (3, 'HALF_SHEET_LENGTH', 1400, NULL, 'Połowa długości arkusza w mm'),
        (4, 'HALF_SHEET_WIDTH', 1035, NULL, 'Połowa szerokości arkusza w mm'),
        (5, 'MM_IN_METER', 1000, NULL, 'Milimetry w metrze (stała konwersji)'),
-       (6, 'CUTTING_LENGTH_FACTOR', NULL, 0.55, 'Współczynnik długości cięcia uwzględniający wspólne krawędzie');
+       (6, 'CUTTING_LENGTH_FACTOR', NULL, 1.0, 'Mnożnik kalibracyjny narzutu hurtowni dla długości cięcia');
 
 
 -- Reset sequences to continue after our explicit IDs
