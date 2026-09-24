@@ -44,5 +44,6 @@
   <include file="database/changelog/42-tall-cabinet-error-codes.sql"/>
   <include file="database/changelog/43-project-offer-pdf.sql"/>
   <include file="database/changelog/44-cutting-kerf.sql"/>
+  <include file="database/changelog/45-cutting-length-factor.sql"/>
 
 </databaseChangeLog>

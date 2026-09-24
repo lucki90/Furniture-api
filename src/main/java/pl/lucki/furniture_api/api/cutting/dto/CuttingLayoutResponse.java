@@ -11,7 +11,8 @@ import java.util.List;
  * @param totalCutCount     łączna liczba cięć
  * @param totalSheetAreaMm2 łączne pole arkuszy w milimetrach kwadratowych
  * @param totalUsedAreaMm2  łączne pole formatek w milimetrach kwadratowych
- * @param totalWasteAreaMm2 łączne pole rzeczywistych resztek w milimetrach kwadratowych
+ * @param totalWasteAreaMm2 łączne pole wolnych resztek w milimetrach kwadratowych; nie obejmuje pola rzazu,
+ *                          które raportuje osobno {@code totalKerfAreaMm2}
  * @param totalKerfAreaMm2  łączne pole materiału usuniętego przez rzaz
  * @param utilization       wykorzystanie arkuszy w zakresie {@code 0.0}–{@code 1.0}
  */
@@ -31,7 +32,12 @@ public record CuttingLayoutResponse(
         sheets = List.copyOf(sheets);
     }
 
-    /** Rozkrój pojedynczego arkusza wraz z metrykami. */
+    /**
+     * Rozkrój pojedynczego arkusza wraz z metrykami.
+     *
+     * @param wasteAreaMm2 pole wolnych prostokątów z {@code offcuts}; nie obejmuje pola rzazu
+     * @param kerfAreaMm2  pole materiału usuniętego przez wszystkie cięcia na tym arkuszu
+     */
     public record SheetDto(
             int index,
             int width,

@@ -22,6 +22,8 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 /**
  * Buduje odpowiedź wizualizacji na podstawie tego samego wyniku rozkroju, którego używa wycena inline.
+ * Pole nazwane w kontrakcie JSON odpadem oznacza sumę wolnych prostokątów ({@link SheetLayout#freeArea()});
+ * materiał zabrany przez rzaz jest raportowany niezależnie i nie jest doliczany do tej wartości.
  */
 @Service
 @RequiredArgsConstructor

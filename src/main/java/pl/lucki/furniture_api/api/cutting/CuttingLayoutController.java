@@ -13,7 +13,7 @@ import pl.lucki.furniture_api.domain.job.cutting.CuttingLayoutService;
 
 /** Udostępnia obliczany na żądanie layout rozkroju formatek z BOM-u. */
 @RestController
-@RequestMapping("/api/furniture/cutting")
+@RequestMapping("/cutting")
 @RequiredArgsConstructor
 public class CuttingLayoutController {
 

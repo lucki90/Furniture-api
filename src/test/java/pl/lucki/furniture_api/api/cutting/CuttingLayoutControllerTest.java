@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.api.cutting;
 
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -24,6 +25,7 @@ import pl.lucki.furniture_api.api.cutting.dto.CuttingLayoutResponse.PlacementDto
 import pl.lucki.furniture_api.api.cutting.dto.CuttingLayoutResponse.SheetDto;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.job.cutting.CuttingLayoutService;
+import pl.lucki.furniture_api.domain.job.exception.JobServiceException;
 import pl.lucki.furniture_api.infrastructure.security.JwtService;
 
 @WebMvcTest(CuttingLayoutController.class)
@@ -59,7 +61,7 @@ class CuttingLayoutControllerTest {
         when(cuttingLayoutService.calculate(argThat(boards -> boards.size() == 1)))
                 .thenReturn(response());
 
-        mockMvc.perform(post("/api/furniture/cutting/layout")
+        mockMvc.perform(post("/cutting/layout")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(List.of(board))))
                 .andExpect(status().isOk())
@@ -76,10 +78,51 @@ class CuttingLayoutControllerTest {
 
     @Test
     void shouldRejectMalformedJson() throws Exception {
-        mockMvc.perform(post("/api/furniture/cutting/layout")
+        mockMvc.perform(post("/cutting/layout")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{not-json}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldExposeLayoutUnderApplicationContextPathExactlyOnce() throws Exception {
+        when(cuttingLayoutService.calculate(argThat(List::isEmpty)))
+                .thenReturn(new CuttingLayoutResponse(
+                        List.of(), 0, 0, 0, 0, 0, 0, 0, 0.0));
+
+        mockMvc.perform(post("/api/furniture/cutting/layout")
+                        .contextPath("/api/furniture")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sheetCount").value(0));
+
+        verify(cuttingLayoutService).calculate(argThat(List::isEmpty));
+    }
+
+    @Test
+    void shouldReturnBadRequestWithDomainCodeForOversizedBoard() throws Exception {
+        BoardDto oversized = BoardDto.builder()
+                .boardName("SIDE_NAME")
+                .sideX(3000)
+                .sideY(1000)
+                .quantity(1)
+                .boardThickness(18)
+                .color("WHITE")
+                .material("CHIPBOARD")
+                .build();
+        when(cuttingLayoutService.calculate(any()))
+                .thenThrow(new JobServiceException(
+                        "ex.calculation.job.rectangle.too.large",
+                        "Board does not fit any available stock sheet"));
+
+        mockMvc.perform(post("/cutting/layout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(List.of(oversized))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ex.validation.failed"))
+                .andExpect(jsonPath("$.errors[0].code")
+                        .value("ex.calculation.job.rectangle.too.large"));
     }
 
     private CuttingLayoutResponse response() {

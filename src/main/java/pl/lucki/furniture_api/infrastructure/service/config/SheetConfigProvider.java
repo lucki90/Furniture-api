@@ -18,7 +18,7 @@ import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
  *   <li>HALF_SHEET_LENGTH - half sheet length in mm (e.g., 1400)</li>
  *   <li>HALF_SHEET_WIDTH - half sheet width in mm (e.g., 1035)</li>
  *   <li>MM_IN_METER - millimeters in meter, always 1000</li>
- *   <li>CUTTING_LENGTH_FACTOR - factor for cutting length estimation (e.g., 0.55)</li>
+ *   <li>CUTTING_LENGTH_FACTOR - factor for cutting length estimation (e.g., 1.0)</li>
  *   <li>CUTTING_THICKNESS_THRESHOLD - board thickness threshold for cutting type (e.g., 20mm)</li>
  * </ul>
  */
@@ -41,7 +41,7 @@ public class SheetConfigProvider {
     private static final int DEFAULT_HALF_SHEET_LENGTH = 1400;
     private static final int DEFAULT_HALF_SHEET_WIDTH = 1035;
     private static final int DEFAULT_MM_IN_METER = 1000;
-    private static final double DEFAULT_CUTTING_LENGTH_FACTOR = 0.55;
+    private static final double DEFAULT_CUTTING_LENGTH_FACTOR = 1.0;
     private static final int DEFAULT_CUTTING_THICKNESS_THRESHOLD = 20;
 
     private final DomainConfigService domainConfigService;

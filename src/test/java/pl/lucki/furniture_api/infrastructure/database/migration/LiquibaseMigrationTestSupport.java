@@ -73,14 +73,18 @@ final class LiquibaseMigrationTestSupport {
     static void applyLiquibase(MigrationDatabaseTarget databaseTarget)
             throws SQLException, LiquibaseException {
         try (Connection connection = openConnection(databaseTarget)) {
-            Database database = DatabaseFactory.getInstance()
-                    .findCorrectDatabaseImplementation(new JdbcConnection(connection));
-            Liquibase liquibase = new Liquibase(
-                    CHANGELOG_PATH,
-                    new ClassLoaderResourceAccessor(LiquibaseMigrationTestSupport.class.getClassLoader()),
-                    database);
-            liquibase.update(new Contexts(), new LabelExpression());
+            applyLiquibase(connection);
         }
+    }
+
+    static void applyLiquibase(Connection connection) throws LiquibaseException {
+        Database database = DatabaseFactory.getInstance()
+                .findCorrectDatabaseImplementation(new JdbcConnection(connection));
+        Liquibase liquibase = new Liquibase(
+                CHANGELOG_PATH,
+                new ClassLoaderResourceAccessor(LiquibaseMigrationTestSupport.class.getClassLoader()),
+                database);
+        liquibase.update(new Contexts(), new LabelExpression());
     }
 
     static void closeQuietly(MigrationDatabaseTarget databaseTarget) {

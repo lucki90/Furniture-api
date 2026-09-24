@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.infrastructure.database.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -120,6 +121,11 @@ public class LiquibaseSeedSanityTest {
                             + "WHERE m.code = 'MDF' AND bv.thickness_mm = 18 "
                             + "AND bv.color_code IN ('WHITE','BLACK','RED') AND bv.is_varnished = true"))
                     .isGreaterThanOrEqualTo(3L);
+
+            assertThat(queryForDecimal(
+                    connection,
+                    "SELECT value_decimal FROM sheet_config WHERE config_key = 'CUTTING_LENGTH_FACTOR'"))
+                    .isEqualByComparingTo("1.0");
         });
     }
 
@@ -142,6 +148,14 @@ public class LiquibaseSeedSanityTest {
                 ResultSet resultSet = statement.executeQuery(sql)) {
             resultSet.next();
             return resultSet.getLong(1);
+        }
+    }
+
+    private BigDecimal queryForDecimal(Connection connection, String sql) throws SQLException {
+        try (Statement statement = connection.createStatement();
+                ResultSet resultSet = statement.executeQuery(sql)) {
+            resultSet.next();
+            return resultSet.getBigDecimal(1);
         }
     }
 }
