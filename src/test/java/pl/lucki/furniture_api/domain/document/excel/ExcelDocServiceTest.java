@@ -6,6 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.IndexedColors;
+import org.apache.poi.ss.usermodel.PrintSetup;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
@@ -60,12 +65,15 @@ class ExcelDocServiceTest {
             XSSFSheet sheet = readFirstSheet(bytes);
 
             // assert
-            assertThat(getCellValue(sheet, 0, 0)).isEqualTo("Lp");
-            assertThat(getCellValue(sheet, 0, 1)).isEqualTo("Ilość");
-            assertThat(getCellValue(sheet, 0, 2)).isEqualTo("Symbol płyty laminowanej");
-            assertThat(getCellValue(sheet, 0, 3)).isEqualTo("Grubość mm");
-            assertThat(getCellValue(sheet, 0, 10)).isEqualTo("Uwagi");
-            assertThat(getCellValue(sheet, 0, 11)).isEqualTo("Krawędzie okleiny");
+            assertThat(getCellValue(sheet, 0, 0)).isEqualTo("Lp.");
+            assertThat(getCellValue(sheet, 0, 1)).isEqualTo("Ilość (szt.)");
+            assertThat(getCellValue(sheet, 0, 2)).isEqualTo("Symbol / dekor płyty");
+            assertThat(getCellValue(sheet, 0, 3)).isEqualTo("Grubość (mm)");
+            assertThat(getCellValue(sheet, 0, 4)).isEqualTo("Długość – kierunek słoja (mm)");
+            assertThat(getCellValue(sheet, 0, 5)).isEqualTo("Okleina na długości (krawędzie)");
+            assertThat(getCellValue(sheet, 0, 6)).isEqualTo("Szerokość (mm)");
+            assertThat(getCellValue(sheet, 0, 10)).isEqualTo("Uwagi produkcyjne");
+            assertThat(getCellValue(sheet, 0, 11)).isEqualTo("Okleinowane krawędzie");
         }
 
         @Test
@@ -77,7 +85,7 @@ class ExcelDocServiceTest {
             XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes));
 
             // assert
-            assertThat(workbook.getSheetName(0)).isEqualTo("Plyty_meblowe_zamowienie");
+            assertThat(workbook.getSheetName(0)).isEqualTo("Zamówienie płyt");
         }
     }
 
@@ -95,11 +103,14 @@ class ExcelDocServiceTest {
 
             // assert
             assertThat(getCellValue(sheet, 0, 0)).isEqualTo("No.");
-            assertThat(getCellValue(sheet, 0, 1)).isEqualTo("Qty");
-            assertThat(getCellValue(sheet, 0, 2)).isEqualTo("Board symbol");
-            assertThat(getCellValue(sheet, 0, 3)).isEqualTo("Thickness mm");
-            assertThat(getCellValue(sheet, 0, 10)).isEqualTo("Remarks");
-            assertThat(getCellValue(sheet, 0, 11)).isEqualTo("Veneered edges");
+            assertThat(getCellValue(sheet, 0, 1)).isEqualTo("Quantity (pcs)");
+            assertThat(getCellValue(sheet, 0, 2)).isEqualTo("Board code / decor");
+            assertThat(getCellValue(sheet, 0, 3)).isEqualTo("Thickness (mm)");
+            assertThat(getCellValue(sheet, 0, 4)).isEqualTo("Length – grain direction (mm)");
+            assertThat(getCellValue(sheet, 0, 5)).isEqualTo("Edging on length (edges)");
+            assertThat(getCellValue(sheet, 0, 6)).isEqualTo("Width (mm)");
+            assertThat(getCellValue(sheet, 0, 10)).isEqualTo("Production notes");
+            assertThat(getCellValue(sheet, 0, 11)).isEqualTo("Edgebanded edges");
         }
 
         @Test
@@ -111,7 +122,19 @@ class ExcelDocServiceTest {
             XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes));
 
             // assert
-            assertThat(workbook.getSheetName(0)).isEqualTo("Board_order");
+            assertThat(workbook.getSheetName(0)).isEqualTo("Board order");
+        }
+
+        @Test
+        void shouldRecognizeEnglishAcceptLanguageHeader() throws IOException {
+            // arrange
+            byte[] bytes = service.generateExcel(List.of(sampleRow()), "en-US,en;q=0.9,pl;q=0.8");
+
+            // act
+            XSSFSheet sheet = readFirstSheet(bytes);
+
+            // assert
+            assertThat(getCellValue(sheet, 0, 1)).isEqualTo("Quantity (pcs)");
         }
     }
 
@@ -128,7 +151,7 @@ class ExcelDocServiceTest {
             XSSFSheet sheet = readFirstSheet(bytes);
 
             // assert
-            assertThat(getCellValue(sheet, 0, 0)).isEqualTo("Lp");
+            assertThat(getCellValue(sheet, 0, 0)).isEqualTo("Lp.");
         }
 
         @Test
@@ -157,6 +180,71 @@ class ExcelDocServiceTest {
         }
 
         @Test
+        void shouldCreateSequentialPositionNumbersFromRowOrder() throws IOException {
+            // arrange
+            ExcelRowRequest first = sampleRow();
+            ExcelRowRequest second = sampleRow();
+            first.setLp(7);
+            second.setLp(7);
+
+            // act
+            XSSFSheet sheet = readFirstSheet(service.generateExcel(List.of(first, second), "pl"));
+
+            // assert
+            assertThat(sheet.getRow(1).getCell(0).getNumericCellValue()).isEqualTo(1);
+            assertThat(sheet.getRow(2).getCell(0).getNumericCellValue()).isEqualTo(2);
+        }
+
+        @Test
+        void shouldApplyReadableTableAndPrintLayout() throws IOException {
+            // arrange
+            byte[] bytes = service.generateExcel(List.of(sampleRow(), sampleRow()), "pl");
+
+            // act
+            try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes))) {
+                XSSFSheet sheet = workbook.getSheetAt(0);
+                var headerStyle = sheet.getRow(0).getCell(0).getCellStyle();
+                var headerFont = workbook.getFontAt(headerStyle.getFontIndex());
+                var innerCellStyle = sheet.getRow(1).getCell(5).getCellStyle();
+                var bottomLeftStyle = sheet.getRow(2).getCell(0).getCellStyle();
+                var bottomRightStyle = sheet.getRow(2).getCell(11).getCellStyle();
+
+                // assert
+                assertThat(sheet.isDisplayGridlines()).isTrue();
+                assertThat(sheet.getPaneInformation()).isNotNull();
+                assertThat(sheet.getPaneInformation().getHorizontalSplitPosition()).isEqualTo((short) 1);
+                assertThat(sheet.getCTWorksheet().getAutoFilter().getRef()).isEqualTo("A1:L3");
+                assertThat(sheet.getColumnWidth(4)).isEqualTo(30 * 256);
+                assertThat(sheet.getRow(0).getHeightInPoints()).isEqualTo(36);
+                assertThat(sheet.getRow(1).getHeightInPoints()).isEqualTo(22);
+                assertThat(sheet.getRow(1).getCell(1).getCellStyle().getAlignment())
+                        .isEqualTo(HorizontalAlignment.CENTER);
+                assertThat(headerStyle.getFillForegroundXSSFColor().getARGBHex()).isEqualTo("FFA6A6A6");
+                assertThat(headerFont.getBold()).isTrue();
+                assertThat(headerFont.getColor()).isEqualTo(IndexedColors.BLACK.getIndex());
+                assertThat(headerStyle.getBorderTop()).isEqualTo(BorderStyle.MEDIUM);
+                assertThat(headerStyle.getBorderBottom()).isEqualTo(BorderStyle.MEDIUM);
+                assertThat(headerStyle.getBorderLeft()).isEqualTo(BorderStyle.MEDIUM);
+                assertThat(headerStyle.getBorderRight()).isEqualTo(BorderStyle.MEDIUM);
+                assertThat(headerStyle.getTopBorderColor()).isEqualTo(IndexedColors.BLACK.getIndex());
+                assertThat(innerCellStyle.getBorderTop()).isEqualTo(BorderStyle.THIN);
+                assertThat(innerCellStyle.getBorderBottom()).isEqualTo(BorderStyle.THIN);
+                assertThat(innerCellStyle.getBorderLeft()).isEqualTo(BorderStyle.THIN);
+                assertThat(innerCellStyle.getBorderRight()).isEqualTo(BorderStyle.THIN);
+                assertThat(innerCellStyle.getTopBorderColor()).isEqualTo(IndexedColors.BLACK.getIndex());
+                assertThat(bottomLeftStyle.getBorderBottom()).isEqualTo(BorderStyle.MEDIUM);
+                assertThat(bottomLeftStyle.getBorderLeft()).isEqualTo(BorderStyle.MEDIUM);
+                assertThat(bottomLeftStyle.getFillPattern()).isEqualTo(FillPatternType.NO_FILL);
+                assertThat(bottomRightStyle.getBorderBottom()).isEqualTo(BorderStyle.MEDIUM);
+                assertThat(bottomRightStyle.getBorderRight()).isEqualTo(BorderStyle.MEDIUM);
+                assertThat(bottomRightStyle.getFillPattern()).isEqualTo(FillPatternType.NO_FILL);
+                assertThat(sheet.getPrintSetup().getLandscape()).isTrue();
+                assertThat(sheet.getPrintSetup().getFitWidth()).isEqualTo((short) 1);
+                assertThat(sheet.getPrintSetup().getPaperSize()).isEqualTo(PrintSetup.A4_PAPERSIZE);
+            }
+        }
+
+        @Test
         void shouldDefaultToPolishForNoLangOverload() throws IOException {
             // arrange
             byte[] bytes = service.generateExcel(List.of(sampleRow()));
@@ -165,7 +253,7 @@ class ExcelDocServiceTest {
             XSSFSheet sheet = readFirstSheet(bytes);
 
             // assert
-            assertThat(getCellValue(sheet, 0, 0)).isEqualTo("Lp");
+            assertThat(getCellValue(sheet, 0, 0)).isEqualTo("Lp.");
         }
 
         @Test
