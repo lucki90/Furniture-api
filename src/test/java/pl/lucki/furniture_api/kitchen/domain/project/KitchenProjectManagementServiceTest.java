@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -34,6 +35,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CornerHandleTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenWallEntity;
@@ -278,6 +280,34 @@ class KitchenProjectManagementServiceTest {
         }
 
         @Test
+        @DisplayName("Should persist and return inset front mounting")
+        void shouldPersistAndReturnInsetFrontMounting() throws Exception {
+            createRequest.getWalls().get(0).getCabinets().get(0)
+                    .setFrontMountingType(FrontMountingTypeEnum.INSET);
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
+            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity project = invocation.getArgument(0);
+                project.setId(PROJECT_ID);
+                project.setCreatedAt(LocalDateTime.now());
+                project.setUpdatedAt(LocalDateTime.now());
+                return project;
+            });
+
+            KitchenProjectDetailResponse response = managementService.createProject(createRequest, USER_ID);
+
+            verify(projectRepository).save(projectCaptor.capture());
+            KitchenCabinetPlacementEntity savedCabinet = projectCaptor.getValue().getWalls().iterator().next()
+                    .getCabinetPlacements().iterator().next();
+            ProjectCabinetRequest savedConfig = objectMapper.readValue(
+                    savedCabinet.getConfigurationJson(), ProjectCabinetRequest.class);
+            assertThat(savedConfig.getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.INSET);
+            assertThat(response.getWalls().get(0).getCabinets().get(0).getFrontMountingType())
+                    .isEqualTo(FrontMountingTypeEnum.INSET);
+        }
+
+        @Test
         @DisplayName("Should create project with multiple walls")
         void shouldCreateProjectWithMultipleWalls() {
             // given
@@ -437,6 +467,29 @@ class KitchenProjectManagementServiceTest {
             assertThat(response.getName()).isEqualTo("Test Kitchen");
             assertThat(response.getWalls()).hasSize(1);
             assertThat(response.getWalls().get(0).getCabinets()).hasSize(2);
+        }
+
+        @Test
+        @DisplayName("Should default a legacy project without front mounting to overlay")
+        void shouldDefaultLegacyProjectWithoutFrontMountingToOverlay() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            KitchenCabinetPlacementEntity legacyCabinet = project.getWalls().iterator().next()
+                    .getCabinetPlacements().iterator().next();
+            ProjectCabinetRequest legacyConfig = createCabinetRequest("legacy-overlay", legacyCabinet.getPositionX());
+            ObjectNode legacyJson = objectMapper.valueToTree(legacyConfig);
+            legacyJson.remove("frontMountingType");
+            legacyCabinet.setConfigurationJson(objectMapper.writeValueAsString(legacyJson));
+
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            var loaded = response.getWalls().get(0).getCabinets().stream()
+                    .filter(cabinet -> "legacy-overlay".equals(cabinet.getCabinetId()))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(loaded.getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.OVERLAY);
         }
 
         @Test

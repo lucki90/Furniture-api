@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
@@ -62,6 +63,7 @@ public class CabinetPlacementResponse {
 
     // General options
     private Boolean bottomWreathOnFloor;
+    private FrontMountingTypeEnum frontMountingType;
     private Boolean varnishedFront;
 
     // Additional configuration - drawers

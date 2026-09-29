@@ -18,6 +18,7 @@ public class AllDictionariesResponse {
     private List<DictionaryItemResponse> fridgeFreestandingTypes;
     private List<DictionaryItemResponse> drawerModels;
     private List<DictionaryItemResponse> openingTypes;
+    private List<DictionaryItemResponse> frontMountingTypes;
     private List<DictionaryItemResponse> countertopMaterials;
     private List<DictionaryItemResponse> countertopJoints;
     private List<DictionaryItemResponse> countertopEdges;

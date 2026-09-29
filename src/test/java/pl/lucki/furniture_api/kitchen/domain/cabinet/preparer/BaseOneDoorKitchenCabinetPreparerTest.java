@@ -12,6 +12,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 
 @DisplayName("BaseOneDoorKitchenCabinetPreparer Tests")
@@ -56,6 +57,17 @@ class BaseOneDoorKitchenCabinetPreparerTest {
             CabinetRequest result = preparer.prepare(request);
 
             assertThat(result.getFrontType()).isEqualTo(FrontTypeEnum.ONE_DOOR);
+        }
+
+        @Test
+        @DisplayName("Should preserve inset front mounting")
+        void shouldPreserveInsetFrontMounting() {
+            CabinetRequest request = createInputRequest(720);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.INSET);
         }
     }
 

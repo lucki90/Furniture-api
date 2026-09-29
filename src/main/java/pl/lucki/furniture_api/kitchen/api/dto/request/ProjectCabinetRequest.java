@@ -17,6 +17,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
@@ -213,6 +214,11 @@ public class ProjectCabinetRequest {
      * BASE_TWO_DOOR, BASE_WITH_DRAWERS, BASE_SINK.
      */
     private boolean bottomWreathOnFloor;
+
+    /**
+     * Sposób osadzenia frontu względem korpusu. Brak wartości w starszym JSON-ie projektu oznacza OVERLAY.
+     */
+    private FrontMountingTypeEnum frontMountingType;
 
     // ============ Sink cabinet (BASE_SINK) specific fields ============
 

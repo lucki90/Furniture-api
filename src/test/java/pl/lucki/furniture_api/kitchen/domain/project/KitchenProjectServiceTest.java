@@ -27,6 +27,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.JobService;
@@ -586,6 +587,18 @@ class KitchenProjectServiceTest {
         assertThat(captor.getValue().getAttachedPlinthHeightMm()).isEqualTo(120);
         assertThat(captor.getValue().getAttachedPlinthSetbackMm()).isEqualTo(55);
         assertThat(captor.getValue().getFrontType()).isEqualTo(FrontTypeEnum.ONE_DOOR);
+    }
+
+    @Test
+    void shouldMapFrontMountingTypeIntoCalculationCabinetRequest() {
+        request.getCabinets().get(0).setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+        service.calculateProject(request);
+
+        ArgumentCaptor<pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest> captor =
+                ArgumentCaptor.forClass(pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest.class);
+        verify(kitchenService).calculate(captor.capture());
+        assertThat(captor.getValue().getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.INSET);
     }
 
     @Test

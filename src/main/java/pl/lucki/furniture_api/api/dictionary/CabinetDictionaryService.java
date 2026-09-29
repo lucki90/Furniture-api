@@ -36,6 +36,7 @@ public class CabinetDictionaryService {
                         items("FRIDGE_FREESTANDING_TYPE", normalizedLang, "SINGLE_DOOR", TWO_DOORS, "SIDE_BY_SIDE"))
                 .drawerModels(items("DRAWER_MODEL", normalizedLang, "ANTARO_TANDEMBOX", "SEVROLL_BALL"))
                 .openingTypes(items("OPENING_MODEL", normalizedLang, "HANDLE", "CLICK", "MILLED", "NONE"))
+                .frontMountingTypes(items("FRONT_MOUNTING_TYPE", normalizedLang, "OVERLAY", "INSET"))
                 .countertopMaterials(items("COUNTERTOP_MATERIAL", normalizedLang, "LAMINATE", "SOLID_WOOD", "STONE",
                         "QUARTZ_COMPOSITE", "COMPACT"))
                 .countertopJoints(

@@ -100,7 +100,7 @@ class CabinetDictionaryServiceTest {
         }
 
         @Test
-        @DisplayName("Wszystkie 20 pól słownikowych nie są null")
+        @DisplayName("Wszystkie 21 pól słownikowych nie są null")
         void allDictionaryFields_notNull() {
             AllDictionariesResponse resp = service.buildAll("pl");
 
@@ -114,6 +114,7 @@ class CabinetDictionaryServiceTest {
             assertThat(resp.getFridgeFreestandingTypes()).isNotNull();
             assertThat(resp.getDrawerModels()).isNotNull();
             assertThat(resp.getOpeningTypes()).isNotNull();
+            assertThat(resp.getFrontMountingTypes()).isNotNull();
             assertThat(resp.getCountertopMaterials()).isNotNull();
             assertThat(resp.getCountertopJoints()).isNotNull();
             assertThat(resp.getCountertopEdges()).isNotNull();
@@ -140,6 +141,14 @@ class CabinetDictionaryServiceTest {
         void openingTypes_fourElements() {
             AllDictionariesResponse resp = service.buildAll("pl");
             assertThat(resp.getOpeningTypes()).hasSize(4);
+        }
+
+        @Test
+        @DisplayName("frontMountingTypes: OVERLAY, INSET")
+        void frontMountingTypes_correctCodes() {
+            AllDictionariesResponse resp = service.buildAll("pl");
+            assertThat(resp.getFrontMountingTypes().stream().map(DictionaryItemResponse::code).toList())
+                    .containsExactly("OVERLAY", "INSET");
         }
 
         @Test

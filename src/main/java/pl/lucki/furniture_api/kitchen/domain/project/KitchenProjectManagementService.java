@@ -15,6 +15,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEnti
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
@@ -649,6 +650,7 @@ public class KitchenProjectManagementService {
                 .materialRequest(materialRequestFromEntity(entity))
                 .materialPresetCode(null)
                 .openingType(entity.getOpeningType())
+                .frontMountingType(FrontMountingTypeEnum.OVERLAY)
                 .boardsCost(entity.getBoardsCost())
                 .componentsCost(entity.getComponentsCost())
                 .jobsCost(entity.getJobsCost())
@@ -720,6 +722,9 @@ public class KitchenProjectManagementService {
         builder.cabinetId(config.getCabinetId());
         builder.shelfQuantity(config.getShelfQuantity());
         builder.bottomWreathOnFloor(config.isBottomWreathOnFloor());
+        builder.frontMountingType(config.getFrontMountingType() != null
+                ? config.getFrontMountingType()
+                : FrontMountingTypeEnum.OVERLAY);
         builder.varnishedFront(config.isVarnishedFront());
         builder.materialRequest(config.getMaterialRequest());
         builder.materialPresetCode(config.getMaterialPresetCode());

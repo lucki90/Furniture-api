@@ -192,6 +192,7 @@ public class KitchenProjectService {
                 .kitchenCabinetType(pcr.getKitchenCabinetType())
                 .openingType(pcr.getOpeningType())
                 .frontType(resolveProjectFrontType(pcr))
+                .frontMountingType(pcr.getFrontMountingType())
                 .height(pcr.getHeight())
                 .width(pcr.getWidth())
                 .depth(pcr.getDepth())
