@@ -18,7 +18,10 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.component.hinge.HingeModelResolver;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.assembly.AssemblyDto;
 import pl.lucki.furniture_api.domain.job.assembly.AssemblyTypeEnum;
@@ -54,6 +57,7 @@ public class JobService {
     private final OptimalCuttingCalculator optimalCuttingCalculator;
     private final SheetConfigProvider sheetConfigProvider;
     private final JobCatalogService jobCatalogService;
+    private final CabinetCalculationProfileResolver profileResolver;
 
     /**
      * Generates a set of jobs for a given cabinet request, including cutting, milling, and price assignment.
@@ -80,7 +84,7 @@ public class JobService {
             log.info("Starting job generation for cabinet|summary={}", summarizeRequest(cabinetRequest));
             jobList.addAll(generateCuttingJobs(boardSet, componentSet, cuttingSettings));
             jobList.addAll(generateGrooveMillingJobs(cabinetRequest));
-            jobList.addAll(generateHingeMillingJobs(componentSet));
+            jobList.addAll(generateHingeMillingJobs(cabinetRequest, componentSet));
             jobList.addAll(generateAssemblyJobs(cabinetRequest));
             jobList.addAll(generateVeneerJobs(boardSet));
 
@@ -96,6 +100,10 @@ public class JobService {
     }
 
     List<JobDto> generateHingeMillingJobs(Set<ComponentDto> componentSet) {
+        return generateHingeMillingJobs(null, componentSet);
+    }
+
+    List<JobDto> generateHingeMillingJobs(CabinetRequest cabinetRequest, Set<ComponentDto> componentSet) {
         List<JobDto> jobs = new ArrayList<>();
         double quantity = componentSet.stream()
                 .filter(HingeComponent.class::isInstance)
@@ -103,14 +111,20 @@ public class JobService {
                 .sum();
         if (quantity > 0) {
             String jobCode = JobCategoryEnum.MILLING.name();
-            String variantCode = MillingTypeEnum.HINGE_MILLING.name();
-            jobs.add(
-                    MillingDto.builder()
-                            .category(jobCode)
-                            .type(variantCode)
-                            .translationKey(getJobTranslationKey(jobCode, variantCode))
-                            .quantity(quantity)
-                            .build());
+            boolean inset = cabinetRequest != null
+                    && profileResolver.resolve(cabinetRequest).frontMountingType() == FrontMountingTypeEnum.INSET;
+            String variantCode = inset
+                    ? MillingTypeEnum.HINGE_MILLING_INSET.name()
+                    : MillingTypeEnum.HINGE_MILLING.name();
+            MillingDto.MillingDtoBuilder<?, ?> builder = MillingDto.builder()
+                    .category(jobCode)
+                    .type(variantCode)
+                    .translationKey(getJobTranslationKey(jobCode, variantCode))
+                    .quantity(quantity);
+            if (inset) {
+                builder.additionalInfo(buildInsetHingeMillingInfo(cabinetRequest));
+            }
+            jobs.add(builder.build());
             log.debug("Added hinge milling: quantity={}", quantity);
         }
         return jobs;
@@ -127,10 +141,8 @@ public class JobService {
                 );
             }
 
-            CabinetTypeCalcFormulaInterface boardCalculator = cabinetRequest.getCabinetType()
-                    .createCalculator(cabinetRequest.getDimensionSettings() != null
-                            ? cabinetRequest.getDimensionSettings()
-                            : pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings.defaults());
+            CabinetTypeCalcFormulaInterface boardCalculator = profileResolver.resolve(cabinetRequest)
+                    .createCalculator(cabinetRequest.getDimensionSettings());
             int sideHeightMm = boardCalculator.sideHeight(cabinetRequest);
             double grooveLengthMeters = calculateGrooveLengthMeters(sideHeightMm);
             if (grooveLengthMeters <= 0) {
@@ -192,6 +204,19 @@ public class JobService {
                 GROOVE_DETAIL_SIDES,
                 "sideHeightMm=" + sideHeightMm
         );
+    }
+
+    private List<String> buildInsetHingeMillingInfo(CabinetRequest cabinetRequest) {
+        int frontThicknessMm = cabinetRequest.getMaterialRequest().getFrontBoardThickness();
+        String setbackMm = BigDecimal.valueOf(frontThicknessMm)
+                .add(new BigDecimal("1.5"))
+                .stripTrailingZeros()
+                .toPlainString();
+        return List.of(
+                "application=INSET",
+                "frontThicknessMm=" + frontThicknessMm,
+                "mountingPlateSetbackMm=" + setbackMm,
+                "hingeSetCode=" + HingeModelResolver.INSET_MODEL);
     }
 
     private List<JobDto> generateVeneerJobs(Set<BoardDto> boardSet) {

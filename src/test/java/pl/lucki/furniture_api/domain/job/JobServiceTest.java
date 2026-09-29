@@ -20,9 +20,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.job.assembly.AssemblyDto;
@@ -65,7 +68,11 @@ class JobServiceTest {
     @BeforeEach
     void setUp() {
         lenient().when(sheetConfigProvider.getMmInMeter()).thenReturn(1000);
-        jobService = new JobService(optimalCuttingCalculator, sheetConfigProvider, jobCatalogService);
+        jobService = new JobService(
+                optimalCuttingCalculator,
+                sheetConfigProvider,
+                jobCatalogService,
+                new CabinetCalculationProfileResolver());
     }
 
     private PriceEntryDto priceEntry(BigDecimal price) {
@@ -276,6 +283,30 @@ class JobServiceTest {
             assertThat(jobs).singleElement()
                     .extracting(JobDto::getCategory, JobDto::getType, JobDto::getQuantity)
                     .containsExactly(JobCategoryEnum.MILLING.name(), MillingTypeEnum.HINGE_MILLING.name(), 5.0);
+        }
+
+        @Test
+        void shouldGenerateInsetHingeMillingWithMountingPlateSetback() {
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontMountingType(FrontMountingTypeEnum.INSET)
+                    .frontType(FrontTypeEnum.ONE_DOOR)
+                    .materialRequest(MaterialRequest.builder().frontBoardThickness(18).build())
+                    .build();
+
+            List<JobDto> jobs = jobService.generateHingeMillingJobs(
+                    request,
+                    Set.of(hinge("BLUM_CLIP_TOP_BLUMOTION_110_INSET_SET", 2)));
+
+            assertThat(jobs).singleElement().satisfies(job -> {
+                assertThat(job.getType()).isEqualTo(MillingTypeEnum.HINGE_MILLING_INSET.name());
+                assertThat(job.getQuantity()).isEqualTo(2);
+                assertThat(job.getAdditionalInfo()).containsExactly(
+                        "application=INSET",
+                        "frontThicknessMm=18",
+                        "mountingPlateSetbackMm=19.5",
+                        "hingeSetCode=BLUM_CLIP_TOP_BLUMOTION_110_INSET_SET");
+            });
         }
 
         @Test

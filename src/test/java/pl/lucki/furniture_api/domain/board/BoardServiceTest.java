@@ -46,6 +46,8 @@ import pl.lucki.furniture_api.domain.board.structure.WreathCalculator;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
 import pl.lucki.furniture_api.domain.board.veneer.VeneerEdgeResolver;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.domain.pricing.key.BoardPriceKey;
@@ -108,7 +110,8 @@ class BoardServiceTest {
                 drawerCalcFactory,
                 componentCatalogService,
                 veneerEdgeResolver,
-                translationService
+                translationService,
+                new CabinetCalculationProfileResolver()
         );
         LocaleContextHolder.resetLocaleContext();
     }
@@ -178,6 +181,68 @@ class BoardServiceTest {
             assertThat(board.getBoardNameLabel()).isNotBlank();
             assertThat(board.getVeneerEdgeLabel()).isNotNull();
         });
+    }
+
+    @Test
+    void shouldKeepSingleCorpusAndMatchLegacyInternalGeometryForInsetFront() {
+        CabinetRequest inset = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.STANDARD)
+                .frontMountingType(FrontMountingTypeEnum.INSET)
+                .height(720)
+                .width(600)
+                .depth(500)
+                .frontType(ONE_DOOR)
+                .varnishedFront(true)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("MDF")
+                        .frontColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+        CabinetRequest legacy = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.INTERNAL)
+                .height(720)
+                .width(600)
+                .depth(500)
+                .frontType(ONE_DOOR)
+                .varnishedFront(true)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("MDF")
+                        .frontColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+        PriceEntryDto price = PriceEntryDto.builder().price(BigDecimal.TEN).unit("m2").build();
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(price));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> insetBoards = boardService.getAllBoards(inset, new ArrayList<>(), priceCatalogFacade);
+        Set<BoardDto> legacyBoards = boardService.getAllBoards(legacy, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(insetBoards).containsExactlyElementsOf(legacyBoards);
+        assertThat(insetBoards)
+                .filteredOn(board -> "SIDE_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getQuantity)
+                .isEqualTo(2);
+        assertThat(insetBoards)
+                .filteredOn(board -> "WREATH_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getQuantity)
+                .isEqualTo(2);
+        assertThat(insetBoards)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getSideY, BoardDto::getSideX)
+                .containsExactly(560, 678);
     }
 
     @Test

@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.api.cabinet;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -26,6 +27,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.cabinet.AloneCabinetFacade;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.support.TestCabinetRequestFactory;
 
 /**
@@ -90,6 +93,24 @@ class AloneCabinetControllerTest {
                     .andExpect(status().isOk());
 
             verify(facade).calculate(any(CabinetRequest.class));
+        }
+
+        @Test
+        @DisplayName("Deserializuje osobne osadzenie frontu INSET")
+        void insetRequest_deserializesSeparateFrontMountingType() throws Exception {
+            when(facade.calculate(any(CabinetRequest.class))).thenReturn(sampleResponse());
+            CabinetRequest request = TestCabinetRequestFactory.baseOneDoor();
+            request.setCabinetType(CabinetTypeEnum.STANDARD);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+            mockMvc.perform(post("/alone/calculate")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk());
+
+            verify(facade).calculate(argThat((CabinetRequest actual) ->
+                    actual.getCabinetType() == CabinetTypeEnum.STANDARD
+                            && actual.getFrontMountingType() == FrontMountingTypeEnum.INSET));
         }
 
         @Test

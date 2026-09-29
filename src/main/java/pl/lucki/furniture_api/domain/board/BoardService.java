@@ -23,6 +23,7 @@ import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
 import pl.lucki.furniture_api.domain.board.veneer.VeneerEdgeResolver;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
+import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
 import pl.lucki.furniture_api.infrastructure.aspect.LogExecutionTime;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -46,6 +47,7 @@ public class BoardService {
     private final ComponentCatalogService componentCatalogService;
     private final VeneerEdgeResolver veneerEdgeResolver;
     private final TranslationService translationService;
+    private final CabinetCalculationProfileResolver profileResolver;
 
     /**
      * Calculates all boards needed for a cabinet based on the request.
@@ -65,10 +67,8 @@ public class BoardService {
 
         try {
             log.info("Rozpoczynam generowanie płyt dla szafki|summary={}", summarizeRequest(cabinetRequest));
-            CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType()
-                    .createCalculator(cabinetRequest.getDimensionSettings() != null
-                            ? cabinetRequest.getDimensionSettings()
-                            : pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings.defaults());
+            CabinetTypeCalcFormulaInterface calculator = profileResolver.resolve(cabinetRequest)
+                    .createCalculator(cabinetRequest.getDimensionSettings());
             List<BoardDto> boards = new ArrayList<>();
 
             BoardCalculationContext context = BoardCalculationContext.builder()

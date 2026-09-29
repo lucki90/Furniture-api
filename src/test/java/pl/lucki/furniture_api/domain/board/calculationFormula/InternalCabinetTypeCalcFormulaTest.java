@@ -14,8 +14,8 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
 
 /**
- * Tests for InternalCabinetTypeCalcFormula. Internal cabinets are built into a niche with sides not visible from
- * outside.
+ * Testy kompatybilności adaptera legacy. Dawny typ INTERNAL korzysta z tej samej,
+ * poprawionej geometrii co profil STANDARD + INSET.
  */
 class InternalCabinetTypeCalcFormulaTest {
 
@@ -287,9 +287,9 @@ class InternalCabinetTypeCalcFormulaTest {
 
         @ParameterizedTest
         @CsvSource({
-                "600, 0, 278",   // (600 - 36 - 4 - 2 - 0) / 2 = 558 / 2 = 279 -> po odjęciu luzu/front-shift = 278
-                "600, 2, 276",   // (600 - 36 - 4 - 2 - 4) / 2 = 554 / 2 = 277 -> po odjęciu luzu/front-shift = 276
-                "800, 0, 378",   // (800 - 36 - 4 - 2 - 0) / 2 = 758 / 2 = 379 -> po odjęciu luzu/front-shift = 378
+                "600, 0, 278",   // (600 - 36 - 4 - 4) / 2 = 278
+                "600, 2, 276",   // 278 - 2 mm korekty okleiny na każdy front
+                "800, 0, 378",   // (800 - 36 - 4 - 4) / 2 = 378
         })
         void doubleFrontWidth_shouldIncludeBoardThicknessDeduction(int width, int veneers, int expected) {
             // Arrange
@@ -311,16 +311,15 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void drawerXEqualsFrontHeight_withSingleDrawer_shouldIncludeBoardThicknessDeduction() {
             // Arrange - 1 drawer
-            // height=720, boardThickness=18, SPACE_BETWEEN_SIDE_AND_FRONT=2
-            // (720 - (2*18) - (2*2) - 0*3) / 1 - veneerAdjustment
-            // = (720 - 36 - 4) / 1 = 680
+            // height=720, boardThickness=18, SPACE_BETWEEN_WREATH_AND_FRONT=3
+            // (720 - (2*18) - (2*3)) / 1 = 678
             CabinetRequest request = createRequestWithDrawers(1);
 
             // Act
             int result = formula.drawerXEqualsFrontHeight(request, 0);
 
             // Assert
-            assertEquals(680, result);
+            assertEquals(678, result);
         }
 
         @Test
@@ -340,16 +339,15 @@ class InternalCabinetTypeCalcFormulaTest {
         @Test
         void drawerXEqualsFrontHeight_withVeneer_shouldSubtractVeneerAdjustment() {
             // Arrange - 2 drawers, veneerQuantity = 2
-            // base = (720 - 36 - 4 - 3) / 2 = 677/2 = 338
-            // veneerAdjustment = 2 * 2 = 4
-            // result = 338 - 4 = 334
+            // finishedTotal = 720 - 36 - 6 - 3 = 675; pierwszy front otrzymuje
+            // nieparzysty milimetr: 338 - 2 mm korekty okleiny = 336
             CabinetRequest request = createRequestWithDrawers(2);
 
             // Act
             int result = formula.drawerXEqualsFrontHeight(request, 2);
 
             // Assert
-            assertEquals(334, result);
+            assertEquals(336, result);
         }
 
         @Test

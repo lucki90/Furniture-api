@@ -5,6 +5,8 @@ import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.DRAWER;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -15,6 +17,12 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
+import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.ResolvedCabinetProfile;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 /**
  * Validates CabinetRequest before board calculations. Collects all validation errors and throws a single exception with
@@ -27,6 +35,24 @@ public class CabinetRequestValidator {
     private static final int MIN_DIMENSION = CabinetConstraints.HEIGHT_MIN;
     private static final int MAX_SHELF_QUANTITY = CabinetConstraints.SHELF_QUANTITY_MAX;
     private static final int MAX_DRAWER_QUANTITY = CabinetConstraints.DRAWER_QUANTITY_MAX;
+    private static final int MIN_INSET_SIDE_GAP_MM = 2;
+    private static final int MIN_INSET_FRONT_THICKNESS_MM = 16;
+    private static final int MAX_INSET_FRONT_THICKNESS_MM = 20;
+    private static final Set<pl.lucki.furniture_api.domain.board.front.FrontTypeEnum> INSET_FRONT_TYPES = Set.of(
+            pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.ONE_DOOR,
+            pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.TWO_DOORS,
+            DRAWER);
+
+    private final CabinetCalculationProfileResolver profileResolver;
+
+    public CabinetRequestValidator() {
+        this(new CabinetCalculationProfileResolver());
+    }
+
+    @Autowired
+    public CabinetRequestValidator(CabinetCalculationProfileResolver profileResolver) {
+        this.profileResolver = profileResolver;
+    }
 
     /**
      * Validates the cabinet request and throws an exception if validation fails.
@@ -49,6 +75,74 @@ public class CabinetRequestValidator {
             String errorMessage = String.join("; ", errors);
             log.warn("Validation failed for CabinetRequest: {}", errorMessage);
             throw new BoardServiceException("ex.validation.failed", "Validation failed: " + errorMessage);
+        }
+
+        validateFrontMounting(request);
+    }
+
+    private void validateFrontMounting(CabinetRequest request) {
+        ResolvedCabinetProfile profile = profileResolver.resolve(request);
+        if (profile.frontMountingType() != FrontMountingTypeEnum.INSET) {
+            return;
+        }
+        if (profile.carcassType() != CabinetTypeEnum.STANDARD) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.carcass.unsupported",
+                    "INSET is supported only for the STANDARD carcass profile in iteration 1");
+        }
+        if (SegmentCalculator.hasSegments(request)) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.segments.unsupported",
+                    "INSET is not supported for segmented cabinets in iteration 1");
+        }
+        if (!INSET_FRONT_TYPES.contains(request.getFrontType())) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.front.type.unsupported",
+                    "INSET supports only ONE_DOOR, TWO_DOORS and DRAWER in iteration 1");
+        }
+        if (request.isFrontExtended()) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.extended.unsupported",
+                    "Extended front cannot be combined with INSET mounting");
+        }
+        validateInsetGap(request);
+        validateInsetFrontThickness(request);
+        validateInsetDrawerLayout(request);
+    }
+
+    private void validateInsetGap(CabinetRequest request) {
+        UserDimensionSettings settings = request.getDimensionSettings() != null
+                ? request.getDimensionSettings()
+                : UserDimensionSettings.defaults();
+        if (settings.getSpaceBetweenSideAndFrontMm() < MIN_INSET_SIDE_GAP_MM) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.gap.too.small",
+                    "INSET side gap must be at least " + MIN_INSET_SIDE_GAP_MM + " mm");
+        }
+    }
+
+    private void validateInsetFrontThickness(CabinetRequest request) {
+        MaterialRequest material = request.getMaterialRequest();
+        if (material == null) {
+            return;
+        }
+        int thickness = material.getFrontBoardThickness();
+        if (thickness < MIN_INSET_FRONT_THICKNESS_MM || thickness > MAX_INSET_FRONT_THICKNESS_MM) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.thickness.unsupported",
+                    "INSET front thickness must be between 16 and 20 mm in iteration 1");
+        }
+    }
+
+    private void validateInsetDrawerLayout(CabinetRequest request) {
+        DrawerRequest drawer = request.getDrawerRequest();
+        boolean customDetailsPresent = drawer != null
+                && drawer.getDrawerFrontDetails() != null
+                && !drawer.getDrawerFrontDetails().isEmpty();
+        if (request.getDrawerLayoutType() == DrawerLayoutTypeEnum.CUSTOM || customDetailsPresent) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.drawer.custom.unsupported",
+                    "CUSTOM drawer fronts are not supported for INSET in iteration 1");
         }
     }
 

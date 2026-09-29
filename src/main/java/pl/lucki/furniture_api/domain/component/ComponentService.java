@@ -24,11 +24,14 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFor
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.corner.CornerMechanismComponent;
 import pl.lucki.furniture_api.domain.component.drainer.DrainerSystemComponent;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.component.hinge.HingeModelResolver;
 import pl.lucki.furniture_api.domain.component.lift.LiftCalculationInput;
 import pl.lucki.furniture_api.domain.component.lift.LiftMechanismResolver;
 import pl.lucki.furniture_api.domain.component.lift.LiftMechanismStrategy;
@@ -68,7 +71,6 @@ public class ComponentService {
     private static final RoundingMode ROUND_UP = RoundingMode.CEILING;
 
     private static final String DRAINER_SYSTEM_MODEL_PREFIX = "DRAINER_SYSTEM_";
-    private static final String HINGE_MODEL_BLUM_STANDARD_QUIET = "BLUM_STANDARD_QUIET";
     private static final String HINGE_MODEL_BLUM_BIFOLD_170 = "BLUM_BIFOLD_170";
     private static final int BIFOLD_HINGE_QTY = 2;
     private static final String HANGER_MODEL_BLUM_STANDARD = "BLUM_STANDARD";
@@ -77,6 +79,8 @@ public class ComponentService {
     private final HingeCalculator hingeCalculator;
     private final LiftMechanismResolver liftMechanismResolver;
     private final ComponentCatalogService componentCatalogService;
+    private final CabinetCalculationProfileResolver profileResolver;
+    private final HingeModelResolver hingeModelResolver;
 
     private static BigDecimal getFrontMillingLengthMeters(CabinetRequest cabinetRequest, BoardDto boardDto) {
         long millimeters = (long) (UPWARDS.equals(cabinetRequest.getFrontType())
@@ -225,7 +229,9 @@ public class ComponentService {
         UserDimensionSettings dimensionSettings = cabinetRequest.getDimensionSettings() != null
                 ? cabinetRequest.getDimensionSettings()
                 : UserDimensionSettings.defaults();
-        return cabinetRequest.getCabinetType().createCalculator(dimensionSettings).horizontallySpaceBetweenTwoFronts();
+        return profileResolver.resolve(cabinetRequest)
+                .createCalculator(dimensionSettings)
+                .horizontallySpaceBetweenTwoFronts();
     }
 
     /**
@@ -240,7 +246,7 @@ public class ComponentService {
         UserDimensionSettings dimensionSettings = cabinetRequest.getDimensionSettings() != null
                 ? cabinetRequest.getDimensionSettings()
                 : UserDimensionSettings.defaults();
-        CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType()
+        CabinetTypeCalcFormulaInterface calculator = profileResolver.resolve(cabinetRequest)
                 .createCalculator(dimensionSettings);
         int veneerQ = cabinetRequest.isVarnishedFront() ? 0 : 2;
         int totalBoardHeightMm = calculator.frontHeight(cabinetRequest, veneerQ);
@@ -260,7 +266,7 @@ public class ComponentService {
         UserDimensionSettings dimensionSettings = cabinetRequest.getDimensionSettings() != null
                 ? cabinetRequest.getDimensionSettings()
                 : UserDimensionSettings.defaults();
-        CabinetTypeCalcFormulaInterface calculator = cabinetRequest.getCabinetType()
+        CabinetTypeCalcFormulaInterface calculator = profileResolver.resolve(cabinetRequest)
                 .createCalculator(dimensionSettings);
         return calculator.internalDepth(cabinetRequest);
     }
@@ -476,13 +482,30 @@ public class ComponentService {
                 cabinetRequest.getMaterialRequest().getFrontBoardThickness(),
                 cabinetRequest.getMaterialRequest().getFrontMaterial());
         int totalHingeQuantity = Math.multiplyExact(boardDto.getQuantity(), hingeQuantityPerFront);
+        FrontMountingTypeEnum mountingType = resolveFrontMountingType(cabinetRequest);
+        String hingeModel = hingeModelResolver.resolve(mountingType);
 
-        return HingeComponent.builder()
+        HingeComponent.HingeComponentBuilder<?, ?> builder = HingeComponent.builder()
                 .category(ComponentCategoryEnum.HINGE.name())
-                .model(HINGE_MODEL_BLUM_STANDARD_QUIET)
-                .translationKey(getTranslationKey(ComponentCategoryEnum.HINGE.name(), HINGE_MODEL_BLUM_STANDARD_QUIET))
-                .quantity(totalHingeQuantity)
-                .build();
+                .model(hingeModel)
+                .translationKey(getTranslationKey(ComponentCategoryEnum.HINGE.name(), hingeModel))
+                .quantity(totalHingeQuantity);
+        if (mountingType == FrontMountingTypeEnum.INSET) {
+            builder.additionalInfo(List.of(
+                    "application=INSET",
+                    "manufacturerCode=" + HingeModelResolver.INSET_MANUFACTURER_CODE,
+                    "includesMountingPlate=true"));
+        }
+        return builder.build();
+    }
+
+    private FrontMountingTypeEnum resolveFrontMountingType(CabinetRequest cabinetRequest) {
+        if (cabinetRequest.getCabinetType() == null) {
+            return cabinetRequest.getFrontMountingType() != null
+                    ? cabinetRequest.getFrontMountingType()
+                    : FrontMountingTypeEnum.OVERLAY;
+        }
+        return profileResolver.resolve(cabinetRequest).frontMountingType();
     }
 
     public void assignPriceInfoToComponents(Set<ComponentDto> componentSet, PriceCatalogFacade priceCatalogFacade) {

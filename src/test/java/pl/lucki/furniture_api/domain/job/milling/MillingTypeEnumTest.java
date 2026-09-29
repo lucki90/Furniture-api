@@ -16,12 +16,12 @@ class MillingTypeEnumTest {
     class EnumValues {
 
         @Test
-        void shouldHaveExactlyTwoValues() {
+        void shouldHaveExactlyThreeValues() {
             // when
             MillingTypeEnum[] values = MillingTypeEnum.values();
 
             // then
-            assertThat(values).hasSize(2);
+            assertThat(values).hasSize(3);
         }
 
         @Test
@@ -39,10 +39,16 @@ class MillingTypeEnumTest {
         }
 
         @Test
+        void shouldContainInsetHingeMilling() {
+            assertThat(MillingTypeEnum.HINGE_MILLING_INSET.name()).isEqualTo("HINGE_MILLING_INSET");
+        }
+
+        @Test
         void shouldHaveCorrectOrdinalValues() {
             // then
             assertThat(MillingTypeEnum.GROOVE_FOR_HDF.ordinal()).isZero();
             assertThat(MillingTypeEnum.HINGE_MILLING.ordinal()).isEqualTo(1);
+            assertThat(MillingTypeEnum.HINGE_MILLING_INSET.ordinal()).isEqualTo(2);
         }
     }
 
@@ -86,6 +92,7 @@ class MillingTypeEnumTest {
             // then
             assertThat(values[0]).isEqualTo(MillingTypeEnum.GROOVE_FOR_HDF);
             assertThat(values[1]).isEqualTo(MillingTypeEnum.HINGE_MILLING);
+            assertThat(values[2]).isEqualTo(MillingTypeEnum.HINGE_MILLING_INSET);
         }
 
         @Test

@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.front.strategy;
 
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_NAME;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
@@ -21,7 +20,7 @@ import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
  * <ul>
  *   <li>{@link #calculateFrontWidth} - must be implemented to define single or double front width</li>
  *   <li>{@link #calculateFrontHeight} - can be overridden to customize height calculation</li>
- *   <li>{@link #createFrontsList} - can be overridden to return multiple fronts</li>
+ *   <li>{@link #calculateFrontWidths} - can return one or multiple front widths</li>
  * </ul>
  *
  * <p>Example implementations:</p>
@@ -44,7 +43,7 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
      *   <li>Determines veneer quantity based on whether the front is varnished</li>
      *   <li>Calculates front height and width using hook methods</li>
      *   <li>Builds the front board with calculated dimensions</li>
-     *   <li>Creates the fronts list (single or multiple boards)</li>
+     *   <li>Creates one board for every calculated front width</li>
      *   <li>Adds all fronts to the result board list</li>
      * </ol>
      *
@@ -57,11 +56,10 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
 
         int frontHeight = calculateFrontHeight(context, veneerQuantity);
-        int frontWidth = calculateFrontWidth(context, veneerQuantity);
-
-        BoardDto frontBoard = buildFrontBoard(cabinetRequest, frontHeight, frontWidth, veneerQuantity);
-
-        List<BoardDto> fronts = createFrontsList(frontBoard);
+        List<Integer> frontWidths = calculateFrontWidths(context, veneerQuantity);
+        List<BoardDto> fronts = frontWidths.stream()
+                .map(frontWidth -> buildFrontBoard(cabinetRequest, frontHeight, frontWidth, veneerQuantity))
+                .toList();
         context.addAllBoards(fronts);
 
         return fronts;
@@ -100,19 +98,11 @@ public abstract class AbstractFrontCalcStrategy implements FrontCalcInterface {
     protected abstract int calculateFrontWidth(BoardCalculationContext context, int veneerQuantity);
 
     /**
-     * Creates the list of front boards from a single front board template. Override this method to return multiple
-     * fronts (e.g., for two-door cabinets).
-     *
-     * <p>The default implementation returns a list containing only the provided board.
-     * Two-door strategies should override this to return two copies of the board.</p>
-     *
-     * @param frontBoard the template front board with calculated dimensions
-     * @return list of front boards to add to the cabinet
+     * Zwraca szerokości wszystkich skrzydeł. Domyślnie jest to jedno skrzydło; wariant dwudrzwiowy może zachować
+     * różnicę 1 mm wynikającą z nieparzystego podziału.
      */
-    protected List<BoardDto> createFrontsList(BoardDto frontBoard) {
-        List<BoardDto> fronts = new ArrayList<>();
-        fronts.add(frontBoard);
-        return fronts;
+    protected List<Integer> calculateFrontWidths(BoardCalculationContext context, int veneerQuantity) {
+        return List.of(calculateFrontWidth(context, veneerQuantity));
     }
 
     /**

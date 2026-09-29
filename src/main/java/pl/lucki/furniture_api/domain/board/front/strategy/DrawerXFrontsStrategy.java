@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.domain.board.front.strategy;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
@@ -59,8 +58,6 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
         }
 
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
-        int drawerQuantity = cabinetRequest.getDrawerRequest().getDrawerQuantity();
-
         // MIXED_LOW_TOP — 1 narrow (141mm) + N tall (equal-height)
         if (cabinetRequest.getDrawerLayoutType() == DrawerLayoutTypeEnum.MIXED_LOW_TOP) {
             return boardCalculator.drawerMixedLowTopFrontHeights(
@@ -68,11 +65,7 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
         }
 
         // EQUAL (default) — all drawers equal-height
-        final int singleFrontHeight = boardCalculator.drawerXEqualsFrontHeight(cabinetRequest, veneerQuantity);
-        return IntStream.range(0, drawerQuantity)
-                .map(i -> singleFrontHeight)
-                .boxed()
-                .toList();
+        return boardCalculator.drawerEqualFrontHeights(cabinetRequest, veneerQuantity);
     }
 
     protected List<BoardDto> addFrontBoards(BoardCalculationContext context, List<Integer> frontHeights) {

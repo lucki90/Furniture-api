@@ -28,12 +28,15 @@ import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.drainer.DrainerSystemComponent;
 import pl.lucki.furniture_api.domain.component.feet.FeetComponent;
 import pl.lucki.furniture_api.domain.component.gasLift.LiftComponent;
 import pl.lucki.furniture_api.domain.component.hanger.HangerComponent;
 import pl.lucki.furniture_api.domain.component.hinge.HingeCalculator;
 import pl.lucki.furniture_api.domain.component.hinge.HingeComponent;
+import pl.lucki.furniture_api.domain.component.hinge.HingeModelResolver;
 import pl.lucki.furniture_api.domain.component.lift.AbstractAventosLiftMechanismStrategy;
 import pl.lucki.furniture_api.domain.component.lift.AventosHfTopLiftMechanismStrategy;
 import pl.lucki.furniture_api.domain.component.lift.AventosHkSLiftMechanismStrategy;
@@ -81,7 +84,12 @@ class ComponentServiceTest {
 
     @BeforeEach
     void setUp() {
-        componentService = new ComponentService(hingeCalculator, liftMechanismResolver, componentCatalogService);
+        componentService = new ComponentService(
+                hingeCalculator,
+                liftMechanismResolver,
+                componentCatalogService,
+                new CabinetCalculationProfileResolver(),
+                new HingeModelResolver());
     }
 
     @Nested
@@ -752,6 +760,44 @@ class ComponentServiceTest {
         }
 
         @Test
+        void shouldUseInsetHingeSetWithoutChangingCalculatedQuantity() {
+            MaterialRequest materialRequest = MaterialRequest.builder()
+                    .frontBoardThickness(18)
+                    .frontMaterial("CHIPBOARD")
+                    .build();
+            CabinetRequest request = CabinetRequest.builder()
+                    .cabinetType(CabinetTypeEnum.STANDARD)
+                    .frontMountingType(FrontMountingTypeEnum.INSET)
+                    .frontType(FrontTypeEnum.ONE_DOOR)
+                    .openingType(OpeningModelEnum.NONE)
+                    .materialRequest(materialRequest)
+                    .build();
+            BoardDto frontBoard = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(676)
+                    .sideY(558)
+                    .quantity(1)
+                    .build();
+            when(hingeCalculator.hingeQuantityCalc(anyInt(), anyInt(), anyInt(), anyString()))
+                    .thenReturn(2);
+
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, Set.of(frontBoard), new ArrayList<>(), priceCatalogFacade);
+
+            assertThat(result)
+                    .filteredOn(HingeComponent.class::isInstance)
+                    .singleElement()
+                    .satisfies(hinge -> {
+                        assertThat(hinge.getModel()).isEqualTo(HingeModelResolver.INSET_MODEL);
+                        assertThat(hinge.getQuantity()).isEqualTo(2);
+                        assertThat(hinge.getAdditionalInfo()).containsExactly(
+                                "application=INSET",
+                                "manufacturerCode=71B3750",
+                                "includesMountingPlate=true");
+                    });
+        }
+
+        @Test
         void shouldAddBifoldHingesForInnerBifoldFront() {
             // given
             CabinetRequest request = CabinetRequest.builder()
@@ -1141,7 +1187,12 @@ class ComponentServiceTest {
                     new AventosHkTopLiftMechanismStrategy(calculator, componentCatalogService),
                     new AventosHkSLiftMechanismStrategy(calculator, componentCatalogService),
                     new AventosHfTopLiftMechanismStrategy(calculator, componentCatalogService)));
-            realFlowService = new ComponentService(hingeCalculator, realResolver, componentCatalogService);
+            realFlowService = new ComponentService(
+                    hingeCalculator,
+                    realResolver,
+                    componentCatalogService,
+                    new CabinetCalculationProfileResolver(),
+                    new HingeModelResolver());
         }
 
         @Test

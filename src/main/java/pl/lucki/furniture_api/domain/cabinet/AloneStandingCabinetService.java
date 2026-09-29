@@ -32,6 +32,7 @@ import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 @Slf4j
@@ -58,6 +59,7 @@ public class AloneStandingCabinetService {
 
     public CabinetResponse calculate(CabinetRequest cabinetRequest) {
         Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
+        cabinetRequest.setDimensionSettings(loadDimensionSettingsOrDefault());
         cabinetRequestValidator.validate(cabinetRequest);
 
         List<ComponentDto> componentList = new ArrayList<>();
@@ -181,6 +183,19 @@ public class AloneStandingCabinetService {
             log.warn("Could not load user settings for cutting - using defaults: {}", e.getMessage());
             return defaultUserSettings();
         }
+    }
+
+    private UserDimensionSettings loadDimensionSettingsOrDefault() {
+        try {
+            UserDimensionSettings settings = userSettingsService.getDimensionSettings();
+            if (settings != null) {
+                return settings;
+            }
+            log.warn("Could not load dimension settings because settings are null - using defaults");
+        } catch (RuntimeException e) {
+            log.warn("Could not load dimension settings - using defaults: {}", e.getMessage());
+        }
+        return UserDimensionSettings.defaults();
     }
 
     private UserSettingsResponse defaultUserSettings() {

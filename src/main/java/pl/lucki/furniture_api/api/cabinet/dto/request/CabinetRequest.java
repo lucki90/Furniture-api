@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
@@ -45,7 +46,16 @@ public class CabinetRequest {
     private KitchenCabinetTypeEnum kitchenCabinetType;
 
     //universal section
-    private CabinetTypeEnum cabinetType;//TODO jest bez sensu w ogole ...  nikt nie robi podwójnych płyt, lepiej dac zawias wpuszczany, wiec ma to sens ale mocn odo przerobienia
+    /**
+     * Profil konstrukcyjny korpusu, niezależny od sposobu osadzenia frontu.
+     */
+    private CabinetTypeEnum cabinetType;
+
+    /**
+     * Położenie frontu względem korpusu. Brak pola w starszym JSON-ie oznacza {@code OVERLAY}; legacy
+     * {@code cabinetType=INTERNAL} jest rozwiązywane centralnie jako {@code STANDARD + INSET}.
+     */
+    private FrontMountingTypeEnum frontMountingType;
     private OpeningModelEnum openingType;
 
     // wymiary zewnętrzne

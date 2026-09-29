@@ -21,7 +21,12 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTyp
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 public enum CabinetTypeEnum {
+    /** Standardowy profil konstrukcyjny korpusu; nie określa sposobu osadzenia frontu. */
     STANDARD(StandardCabinetTypeCalcFormula::new),
+    /**
+     * Legacy alias dla {@code STANDARD + INSET}. Pozostaje wyłącznie dla zgodności deserializacji starszych żądań.
+     */
+    @Deprecated(forRemoval = false)
     INTERNAL(InternalCabinetTypeCalcFormula::new),
     /**
      * L-shaped (Type A) corner cabinet: FIXED_SHELVES, NONE, CAROUSEL_270, CAROUSEL_360. Two widths (widthA + widthB),

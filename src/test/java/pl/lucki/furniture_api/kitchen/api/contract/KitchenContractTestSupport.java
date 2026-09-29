@@ -45,6 +45,8 @@ import pl.lucki.furniture_api.domain.board.structure.ShelfCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SideCalculator;
 import pl.lucki.furniture_api.domain.board.structure.WreathCalculator;
 import pl.lucki.furniture_api.domain.board.validation.CabinetRequestValidator;
+import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
+import pl.lucki.furniture_api.domain.component.hinge.HingeModelResolver;
 import pl.lucki.furniture_api.domain.board.veneer.VeneerEdgeResolver;
 import pl.lucki.furniture_api.domain.cabinet.AloneCabinetFacade;
 import pl.lucki.furniture_api.domain.cabinet.AloneStandingCabinetService;
@@ -141,7 +143,8 @@ final class KitchenContractTestSupport {
 
         BoardMergeService boardMergeService = new BoardMergeService();
         BoardPricingService boardPricingService = new BoardPricingService();
-        CabinetRequestValidator cabinetRequestValidator = new CabinetRequestValidator();
+        CabinetCalculationProfileResolver profileResolver = new CabinetCalculationProfileResolver();
+        CabinetRequestValidator cabinetRequestValidator = new CabinetRequestValidator(profileResolver);
         BoardService boardService = new BoardService(
                 structureCalculator(componentCatalogService, drawerCalcFactory),
                 boardPricingService,
@@ -150,11 +153,21 @@ final class KitchenContractTestSupport {
                 drawerCalcFactory,
                 componentCatalogService,
                 new VeneerEdgeResolver(),
-                translationService);
+                translationService,
+                profileResolver);
 
         ComponentService componentService =
-                new ComponentService(hingeCalculator, liftMechanismResolver, componentCatalogService);
-        JobService jobService = new JobService(optimalCuttingCalculator, sheetConfigProvider, jobCatalogService);
+                new ComponentService(
+                        hingeCalculator,
+                        liftMechanismResolver,
+                        componentCatalogService,
+                        profileResolver,
+                        new HingeModelResolver());
+        JobService jobService = new JobService(
+                optimalCuttingCalculator,
+                sheetConfigProvider,
+                jobCatalogService,
+                profileResolver);
         AloneStandingCabinetService aloneStandingCabinetService = new AloneStandingCabinetService(
                 priceCatalogFacade,
                 boardService,

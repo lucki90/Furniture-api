@@ -62,8 +62,26 @@ public interface CabinetTypeCalcFormulaInterface {
     // 2 fronty
     int doubleFrontWidth(CabinetRequest request, int veneersNumber);
 
+    /**
+     * Szerokości dwóch frontów. Domyślnie zachowuje legacy dwa równe skrzydła; formuła wpuszczana rozdziela resztę
+     * dzielenia tak, aby nie zgubić 1 mm.
+     */
+    default List<Integer> doubleFrontWidths(CabinetRequest request, int veneersNumber) {
+        int width = doubleFrontWidth(request, veneersNumber);
+        return List.of(width, width);
+    }
+
     // szuflada
     int drawerXEqualsFrontHeight(CabinetRequest request, int veneerQuantity);
+
+    /**
+     * Wysokości równych frontów szuflad. Domyślna implementacja zachowuje dotychczasową geometrię profili nakładanych.
+     */
+    default List<Integer> drawerEqualFrontHeights(CabinetRequest request, int veneerQuantity) {
+        int quantity = request.getDrawerRequest().getDrawerQuantity();
+        int height = drawerXEqualsFrontHeight(request, veneerQuantity);
+        return java.util.Collections.nCopies(quantity, height);
+    }
 
     /**
      * Front heights for the MIXED_LOW_TOP drawer layout: 1 narrow front on top (default 141mm, per book Wasiak v.2.3

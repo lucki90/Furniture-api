@@ -1,8 +1,6 @@
 package pl.lucki.furniture_api.domain.board.front.strategy;
 
-import java.util.ArrayList;
 import java.util.List;
-import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 
 /**
@@ -17,10 +15,7 @@ public class TwoFrontCalcStrategy extends AbstractFrontCalcStrategy {
     }
 
     @Override
-    protected List<BoardDto> createFrontsList(BoardDto frontBoard) {
-        List<BoardDto> fronts = new ArrayList<>();
-        fronts.add(frontBoard);
-        fronts.add(frontBoard.copy());
-        return fronts;
+    protected List<Integer> calculateFrontWidths(BoardCalculationContext context, int veneerQuantity) {
+        return context.boardCalculator().doubleFrontWidths(context.cabinetRequest(), veneerQuantity);
     }
 }

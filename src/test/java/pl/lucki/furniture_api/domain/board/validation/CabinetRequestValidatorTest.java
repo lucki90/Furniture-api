@@ -21,6 +21,8 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
+import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 @DisplayName("CabinetRequestValidator Tests")
 class CabinetRequestValidatorTest {
@@ -447,6 +449,81 @@ class CabinetRequestValidatorTest {
             assertEquals(
                     "Validation failed: CabinetType is required; FrontType is required; Height must be at least 100 mm (was 50)",
                     exception.getLogMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("Inset front mounting validation")
+    class InsetFrontMountingTests {
+
+        @Test
+        void shouldAcceptStandardInsetDoor() {
+            CabinetRequest request = validRequest();
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+            assertThatCode(() -> validator.validate(request)).doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldRejectInsetForUnsupportedCarcassProfile() {
+            CabinetRequest request = validRequest();
+            request.setCabinetType(CabinetTypeEnum.SINK);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(request));
+
+            assertEquals("ex.cabinet.front.mounting.carcass.unsupported", exception.getCode());
+        }
+
+        @Test
+        void shouldRejectInsetUpwardsFront() {
+            CabinetRequest request = validRequest();
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+            request.setFrontType(FrontTypeEnum.UPWARDS);
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(request));
+
+            assertEquals("ex.cabinet.front.mounting.front.type.unsupported", exception.getCode());
+        }
+
+        @Test
+        void shouldRejectExtendedInsetFront() {
+            CabinetRequest request = validRequest();
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+            request.setFrontExtended(true);
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(request));
+
+            assertEquals("ex.cabinet.front.mounting.extended.unsupported", exception.getCode());
+        }
+
+        @Test
+        void shouldRejectInsetSideGapBelowTwoMillimeters() {
+            CabinetRequest request = validRequest();
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+            request.setDimensionSettings(UserDimensionSettings.builder()
+                    .spaceBetweenSideAndFrontMm(1)
+                    .build());
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(request));
+
+            assertEquals("ex.cabinet.front.mounting.gap.too.small", exception.getCode());
+        }
+
+        @Test
+        void shouldRejectLegacyInternalWithOverlay() {
+            CabinetRequest request = validRequest();
+            request.setCabinetType(CabinetTypeEnum.INTERNAL);
+            request.setFrontMountingType(FrontMountingTypeEnum.OVERLAY);
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(request));
+
+            assertEquals("ex.cabinet.front.mounting.legacy.conflict", exception.getCode());
         }
     }
 }

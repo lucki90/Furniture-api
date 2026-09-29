@@ -126,6 +126,49 @@ public class LiquibaseSeedSanityTest {
                     connection,
                     "SELECT value_decimal FROM sheet_config WHERE config_key = 'CUTTING_LENGTH_FACTOR'"))
                     .isEqualByComparingTo("1.0");
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM component_variant cv "
+                            + "JOIN component c ON c.id = cv.component_id "
+                            + "WHERE c.code = 'HINGE' "
+                            + "AND cv.model_code = 'BLUM_CLIP_TOP_BLUMOTION_110_INSET_SET' "
+                            + "AND cv.price_entry_id = 330"))
+                    .isEqualTo(1L);
+
+            // Cena jest sprawdzana przez klucz obcy wariantu, a nie po stałym identyfikatorze wpisu cenowego.
+            // Dzięki temu wskazanie zestawu zawiasu na cudzy wpis (np. preset płyty MDF za 120,00 PLN/m²)
+            // wywróci test zamiast po cichu zawyżyć wycenę.
+            assertThat(queryForDecimal(
+                    connection,
+                    "SELECT pe.current_price FROM price_entry pe "
+                            + "JOIN component_variant cv ON cv.price_entry_id = pe.id "
+                            + "WHERE cv.model_code = 'BLUM_CLIP_TOP_BLUMOTION_110_INSET_SET'"))
+                    .isEqualByComparingTo("15.05");
+
+            assertThat(queryForString(
+                    connection,
+                    "SELECT pe.unit FROM price_entry pe "
+                            + "JOIN component_variant cv ON cv.price_entry_id = pe.id "
+                            + "WHERE cv.model_code = 'BLUM_CLIP_TOP_BLUMOTION_110_INSET_SET'"))
+                    .isEqualTo("GENERAL.UNIT_PIECE");
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM job_variant inset_variant "
+                            + "JOIN job_variant overlay_variant ON overlay_variant.variant_code = 'HINGE_MILLING' "
+                            + "WHERE inset_variant.variant_code = 'HINGE_MILLING_INSET' "
+                            + "AND inset_variant.price_entry_id = overlay_variant.price_entry_id"))
+                    .isEqualTo(1L);
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'HINGE_TYPE.BLUM_CLIP_TOP_BLUMOTION_110_INSET_SET',"
+                            + "'MILLING_TYPE.HINGE_MILLING_INSET',"
+                            + "'FRONT_MOUNTING_TYPE.OVERLAY',"
+                            + "'FRONT_MOUNTING_TYPE.INSET')"))
+                    .isEqualTo(8L);
         });
     }
 
@@ -156,6 +199,14 @@ public class LiquibaseSeedSanityTest {
                 ResultSet resultSet = statement.executeQuery(sql)) {
             resultSet.next();
             return resultSet.getBigDecimal(1);
+        }
+    }
+
+    private String queryForString(Connection connection, String sql) throws SQLException {
+        try (Statement statement = connection.createStatement();
+                ResultSet resultSet = statement.executeQuery(sql)) {
+            resultSet.next();
+            return resultSet.getString(1);
         }
     }
 }
