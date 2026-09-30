@@ -465,6 +465,15 @@ class CabinetRequestValidatorTest {
         }
 
         @Test
+        void shouldAcceptBottomWreathOnFloorInsetDoor() {
+            CabinetRequest request = validRequest();
+            request.setCabinetType(CabinetTypeEnum.BOTTOM_ON_FLOOR);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+            assertThatCode(() -> validator.validate(request)).doesNotThrowAnyException();
+        }
+
+        @Test
         void shouldRejectInsetForUnsupportedCarcassProfile() {
             CabinetRequest request = validRequest();
             request.setCabinetType(CabinetTypeEnum.SINK);

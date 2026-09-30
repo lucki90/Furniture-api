@@ -25,11 +25,12 @@ public record ResolvedCabinetProfile(
         UserDimensionSettings effectiveSettings = dimensionSettings != null
                 ? dimensionSettings
                 : UserDimensionSettings.defaults();
+        CabinetTypeCalcFormulaInterface carcassFormula = carcassType.createCalculator(effectiveSettings);
         if (frontMountingType == FrontMountingTypeEnum.INSET) {
-            InsetFrontCabinetCalcFormula formula = new InsetFrontCabinetCalcFormula();
+            InsetFrontCabinetCalcFormula formula = new InsetFrontCabinetCalcFormula(carcassFormula);
             formula.setSettings(effectiveSettings);
             return formula;
         }
-        return carcassType.createCalculator(effectiveSettings);
+        return carcassFormula;
     }
 }

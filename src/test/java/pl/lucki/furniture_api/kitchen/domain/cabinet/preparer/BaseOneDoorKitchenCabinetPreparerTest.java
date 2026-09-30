@@ -69,6 +69,19 @@ class BaseOneDoorKitchenCabinetPreparerTest {
 
             assertThat(result.getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.INSET);
         }
+
+        @Test
+        @DisplayName("Should combine bottom wreath on floor with inset front mounting")
+        void shouldCombineBottomWreathOnFloorWithInsetFrontMounting() {
+            CabinetRequest request = createInputRequest(720);
+            request.setBottomWreathOnFloor(true);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.getCabinetType()).isEqualTo(CabinetTypeEnum.BOTTOM_ON_FLOOR);
+            assertThat(result.getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.INSET);
+        }
     }
 
     @Nested

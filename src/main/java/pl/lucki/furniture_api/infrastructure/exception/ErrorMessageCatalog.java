@@ -113,7 +113,7 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.cabinet.front.mounting.legacy.conflict",
                     "Legacy INTERNAL type cannot be combined with overlay mounting."),
             Map.entry("ex.cabinet.front.mounting.carcass.unsupported",
-                    "Inset mounting is currently supported only for the standard carcass profile."),
+                    "Inset mounting is currently supported only for standard and bottom-on-floor carcass profiles."),
             Map.entry("ex.cabinet.front.mounting.segments.unsupported",
                     "Inset mounting is not yet supported for segmented cabinets."),
             Map.entry("ex.cabinet.front.mounting.front.type.unsupported",

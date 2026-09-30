@@ -46,5 +46,6 @@
   <include file="database/changelog/44-cutting-kerf.sql"/>
   <include file="database/changelog/45-cutting-length-factor.sql"/>
   <include file="database/changelog/46-inset-front-mounting.sql"/>
+  <include file="database/changelog/47-inset-bottom-on-floor.sql"/>
 
 </databaseChangeLog>

@@ -1,6 +1,5 @@
 package pl.lucki.furniture_api.domain.board.calculationFormula;
 
-import lombok.Setter;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
@@ -18,8 +17,14 @@ public abstract class AbstractCabinetTypeCalcFormula implements CabinetTypeCalcF
     /**
      * Konfigurowalne wymiary techniczne szafek.
      */
-    @Setter
     private UserDimensionSettings settings = UserDimensionSettings.defaults();
+
+    /**
+     * Ustawia wymiary techniczne używane przez formułę.
+     */
+    public void setSettings(UserDimensionSettings settings) {
+        this.settings = settings != null ? settings : UserDimensionSettings.defaults();
+    }
 
     // ==================== INTERNAL DIMENSIONS ====================
 

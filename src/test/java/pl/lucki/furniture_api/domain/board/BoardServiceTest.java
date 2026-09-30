@@ -246,6 +246,50 @@ class BoardServiceTest {
     }
 
     @Test
+    void shouldKeepBottomOnFloorCarcassGeometryWithInsetFront() {
+        CabinetRequest request = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.BOTTOM_ON_FLOOR)
+                .frontMountingType(FrontMountingTypeEnum.INSET)
+                .height(720)
+                .width(600)
+                .depth(500)
+                .frontType(ONE_DOOR)
+                .isCoveredWithCounterTop(true)
+                .varnishedFront(true)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("MDF")
+                        .frontColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .build();
+        PriceEntryDto price = PriceEntryDto.builder().price(BigDecimal.TEN).unit("m2").build();
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(price));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Set<BoardDto> boards = boardService.getAllBoards(request, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(boards)
+                .filteredOn(board -> "SIDE_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getQuantity, BoardDto::getSideX, BoardDto::getSideY, BoardDto::getVeneerY)
+                .containsExactly(2, 700, 499, 1);
+        assertThat(boards)
+                .filteredOn(board -> "WREATH_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getQuantity, BoardDto::getSideX, BoardDto::getSideY, BoardDto::getVeneerX)
+                .containsExactly(1, 499, 598, 2);
+        assertThat(boards)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getQuantity, BoardDto::getSideY, BoardDto::getSideX)
+                .containsExactly(1, 560, 678);
+    }
+
+    @Test
     @DisplayName("should use locale-aware board and veneer labels")
     void shouldUseLocaleAwareLabels() {
         LocaleContextHolder.setLocale(Locale.ENGLISH);

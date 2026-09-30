@@ -2,15 +2,107 @@ package pl.lucki.furniture_api.domain.board.calculationFormula;
 
 import java.util.ArrayList;
 import java.util.List;
-import lombok.NoArgsConstructor;
+import java.util.Objects;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 /**
- * Geometria standardowego korpusu z frontem wpuszczanym pomiędzy boki i wieńce.
+ * Geometria frontu wpuszczanego nałożona na niezależny profil konstrukcyjny korpusu.
+ *
+ * <p>Metody opisujące konstrukcję korpusu delegują do {@code carcassFormula}, natomiast głębokości przy przedniej
+ * płaszczyźnie, cofnięcie półki i wymiary frontów pozostają właściwe dla {@code INSET}. Pozwala to zachować np.
+ * wieniec dolny na podłodze bez kopiowania całej formuły korpusu.</p>
  */
-@NoArgsConstructor
 public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula {
+
+    private final CabinetTypeCalcFormulaInterface carcassFormula;
+
+    public InsetFrontCabinetCalcFormula() {
+        this(new StandardCabinetTypeCalcFormula());
+    }
+
+    public InsetFrontCabinetCalcFormula(CabinetTypeCalcFormulaInterface carcassFormula) {
+        this.carcassFormula = Objects.requireNonNull(carcassFormula, "carcassFormula cannot be null");
+    }
+
+    @Override
+    public void setSettings(UserDimensionSettings settings) {
+        super.setSettings(settings);
+        if (carcassFormula instanceof AbstractCabinetTypeCalcFormula formula) {
+            formula.setSettings(settings);
+        }
+    }
+
+    @Override
+    public int internalWidth(CabinetRequest request) {
+        return carcassFormula.internalWidth(request);
+    }
+
+    @Override
+    public int internalHeight(CabinetRequest request) {
+        return carcassFormula.internalHeight(request);
+    }
+
+    @Override
+    public int sideHeight(CabinetRequest request) {
+        return carcassFormula.sideHeight(request);
+    }
+
+    @Override
+    public int sideVeneerY() {
+        return carcassFormula.sideVeneerY();
+    }
+
+    @Override
+    public int wreathWidth(CabinetRequest request) {
+        return carcassFormula.wreathWidth(request);
+    }
+
+    @Override
+    public int bottomWreathWidth(CabinetRequest request) {
+        return carcassFormula.bottomWreathWidth(request);
+    }
+
+    @Override
+    public int bottomWreathVeneerX() {
+        return carcassFormula.bottomWreathVeneerX();
+    }
+
+    @Override
+    public int shelfWidth(CabinetRequest request) {
+        return carcassFormula.shelfWidth(request);
+    }
+
+    @Override
+    public int backWidthHDF(CabinetRequest request) {
+        return carcassFormula.backWidthHDF(request);
+    }
+
+    @Override
+    public int backHeightHDF(CabinetRequest request) {
+        return carcassFormula.backHeightHDF(request);
+    }
+
+    @Override
+    public boolean includeSides() {
+        return carcassFormula.includeSides();
+    }
+
+    @Override
+    public boolean includeWreaths() {
+        return carcassFormula.includeWreaths();
+    }
+
+    @Override
+    public boolean includeBottomWreath() {
+        return carcassFormula.includeBottomWreath();
+    }
+
+    @Override
+    public boolean includeTopWreath() {
+        return carcassFormula.includeTopWreath();
+    }
 
     @Override
     public int sideDepth(CabinetRequest request) {

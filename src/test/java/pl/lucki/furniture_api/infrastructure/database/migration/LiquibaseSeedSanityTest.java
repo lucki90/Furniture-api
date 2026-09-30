@@ -169,6 +169,13 @@ public class LiquibaseSeedSanityTest {
                             + "'FRONT_MOUNTING_TYPE.OVERLAY',"
                             + "'FRONT_MOUNTING_TYPE.INSET')"))
                     .isEqualTo(8L);
+
+            assertThat(queryForString(
+                    connection,
+                    "SELECT value FROM translation "
+                            + "WHERE translation_key = 'ex.cabinet.front.mounting.carcass.unsupported' "
+                            + "AND lang = 'EN'"))
+                    .isEqualTo("Inset mounting is currently supported only for standard and bottom-on-floor carcass profiles.");
         });
     }
 

@@ -79,6 +79,23 @@ class InsetFrontCabinetCalcFormulaTest {
     }
 
     @Test
+    void shouldCombineInsetGeometryWithBottomWreathOnFloorCarcass() {
+        InsetFrontCabinetCalcFormula bottomOnFloorInset = new InsetFrontCabinetCalcFormula(
+                new BottomWreathOnFloorCalcFormula());
+        bottomOnFloorInset.setSettings(UserDimensionSettings.defaults());
+        CabinetRequest request = request(600, 720, 500, 18, 18, 1);
+
+        assertThat(bottomOnFloorInset.sideHeight(request)).isEqualTo(700);
+        assertThat(bottomOnFloorInset.sideVeneerY()).isEqualTo(1);
+        assertThat(bottomOnFloorInset.bottomWreathWidth(request)).isEqualTo(598);
+        assertThat(bottomOnFloorInset.bottomWreathVeneerX()).isEqualTo(2);
+        assertThat(bottomOnFloorInset.singleFrontWidth(request, 0)).isEqualTo(560);
+        assertThat(bottomOnFloorInset.frontHeight(request, 0)).isEqualTo(678);
+        assertThat(bottomOnFloorInset.sideDepth(request)).isEqualTo(499);
+        assertThat(bottomOnFloorInset.shelfDepth(request)).isEqualTo(477);
+    }
+
+    @Test
     void shouldRespectStandardAndGroovedHdfDepthRules() {
         CabinetRequest request = request(600, 720, 500, 18, 18, 1);
         request.setNeedBacks(true);

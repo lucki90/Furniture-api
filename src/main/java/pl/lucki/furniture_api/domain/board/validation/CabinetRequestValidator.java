@@ -38,6 +38,9 @@ public class CabinetRequestValidator {
     private static final int MIN_INSET_SIDE_GAP_MM = 2;
     private static final int MIN_INSET_FRONT_THICKNESS_MM = 16;
     private static final int MAX_INSET_FRONT_THICKNESS_MM = 20;
+    private static final Set<CabinetTypeEnum> INSET_CARCASS_TYPES = Set.of(
+            CabinetTypeEnum.STANDARD,
+            CabinetTypeEnum.BOTTOM_ON_FLOOR);
     private static final Set<pl.lucki.furniture_api.domain.board.front.FrontTypeEnum> INSET_FRONT_TYPES = Set.of(
             pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.ONE_DOOR,
             pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.TWO_DOORS,
@@ -85,10 +88,10 @@ public class CabinetRequestValidator {
         if (profile.frontMountingType() != FrontMountingTypeEnum.INSET) {
             return;
         }
-        if (profile.carcassType() != CabinetTypeEnum.STANDARD) {
+        if (!INSET_CARCASS_TYPES.contains(profile.carcassType())) {
             throw new BoardServiceException(
                     "ex.cabinet.front.mounting.carcass.unsupported",
-                    "INSET is supported only for the STANDARD carcass profile in iteration 1");
+                    "INSET is supported only for STANDARD and BOTTOM_ON_FLOOR carcass profiles in stage F1");
         }
         if (SegmentCalculator.hasSegments(request)) {
             throw new BoardServiceException(
