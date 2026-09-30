@@ -96,6 +96,30 @@ class InsetFrontCabinetCalcFormulaTest {
     }
 
     @Test
+    void shouldUseOvenLowerSectionAsInsetOpening() {
+        InsetFrontCabinetCalcFormula ovenInset = new InsetFrontCabinetCalcFormula(new OvenCabinetCalcFormula());
+        ovenInset.setSettings(UserDimensionSettings.defaults());
+        CabinetRequest request = request(600, 800, 560, 18, 18, 1);
+        request.setOvenApronEnabled(false);
+
+        assertThat(ovenInset.frontHeight(request, 2)).isEqualTo(138);
+        assertThat(ovenInset.singleFrontWidth(request, 2)).isEqualTo(558);
+    }
+
+    @Test
+    void shouldCreateSegmentFormulaForClearOpening() {
+        CabinetRequest request = request(600, 2000, 560, 18, 18, 2);
+        int topOpening = formula.segmentOpeningHeight(request, 1200, 0);
+        int lowerOpening = formula.segmentOpeningHeight(request, 800, 1);
+
+        assertThat(topOpening).isEqualTo(1164);
+        assertThat(lowerOpening).isEqualTo(782);
+        assertThat(formula.forOpeningHeight(topOpening).frontHeight(request, 2)).isEqualTo(1156);
+        assertThat(formula.forOpeningHeight(lowerOpening).drawerEqualFrontHeights(request, 2))
+                .containsExactly(385, 384);
+    }
+
+    @Test
     void shouldRespectStandardAndGroovedHdfDepthRules() {
         CabinetRequest request = request(600, 720, 500, 18, 18, 1);
         request.setNeedBacks(true);

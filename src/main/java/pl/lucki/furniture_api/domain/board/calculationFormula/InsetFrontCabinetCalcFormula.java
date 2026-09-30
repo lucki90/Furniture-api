@@ -17,21 +17,51 @@ import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula {
 
     private final CabinetTypeCalcFormulaInterface carcassFormula;
+    private final Integer openingHeightOverrideMm;
+    private UserDimensionSettings effectiveSettings = UserDimensionSettings.defaults();
 
     public InsetFrontCabinetCalcFormula() {
         this(new StandardCabinetTypeCalcFormula());
     }
 
     public InsetFrontCabinetCalcFormula(CabinetTypeCalcFormulaInterface carcassFormula) {
+        this(carcassFormula, null);
+    }
+
+    private InsetFrontCabinetCalcFormula(CabinetTypeCalcFormulaInterface carcassFormula,
+            Integer openingHeightOverrideMm) {
         this.carcassFormula = Objects.requireNonNull(carcassFormula, "carcassFormula cannot be null");
+        this.openingHeightOverrideMm = openingHeightOverrideMm;
     }
 
     @Override
     public void setSettings(UserDimensionSettings settings) {
-        super.setSettings(settings);
+        effectiveSettings = settings != null ? settings : UserDimensionSettings.defaults();
+        super.setSettings(effectiveSettings);
         if (carcassFormula instanceof AbstractCabinetTypeCalcFormula formula) {
-            formula.setSettings(settings);
+            formula.setSettings(effectiveSettings);
         }
+    }
+
+    /**
+     * Returns an inset decorator for one segment opening. Structural dimensions still come from the original carcass,
+     * while all front-height and drawer splitting methods use the supplied clear opening height.
+     */
+    public InsetFrontCabinetCalcFormula forOpeningHeight(int openingHeightMm) {
+        InsetFrontCabinetCalcFormula formula = new InsetFrontCabinetCalcFormula(carcassFormula, openingHeightMm);
+        formula.setSettings(effectiveSettings);
+        return formula;
+    }
+
+    /**
+     * Clear opening of a segment. Segment heights sum to the external cabinet height; the first (top) segment owns
+     * the top wreath and its lower divider, while every following segment owns its lower divider/bottom wreath.
+     */
+    public int segmentOpeningHeight(CabinetRequest request, int segmentHeightMm, int segmentIndex) {
+        int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
+        return requirePositive(
+                "segmentOpeningHeight",
+                segmentHeightMm - boardThickness - (segmentIndex == 0 ? boardThickness : 0));
     }
 
     @Override
@@ -139,9 +169,11 @@ public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula
 
     @Override
     public int frontHeight(CabinetRequest request, int veneersNumber) {
-        int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
-        return frontHeight(request.getHeight(), boardThickness, veneersNumber,
-                request.isHanging(), request.isFrontExtended());
+        return requirePositive(
+                "frontHeight",
+                frontOpeningHeight(request)
+                        - (2 * spaceBetweenWreathAndFront())
+                        - veneerAdjustment(veneersNumber));
     }
 
     @Override
@@ -157,11 +189,9 @@ public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula
 
     @Override
     public int singleFrontWidth(CabinetRequest request, int veneersNumber) {
-        int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
         return requirePositive(
                 "singleFrontWidth",
-                request.getWidth()
-                        - (2 * boardThickness)
+                carcassFormula.insetFrontOpeningWidth(request)
                         - (2 * spaceBetweenSideAndFront())
                         - veneerAdjustment(veneersNumber));
     }
@@ -173,9 +203,7 @@ public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula
 
     @Override
     public List<Integer> doubleFrontWidths(CabinetRequest request, int veneersNumber) {
-        int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
-        int finishedTotal = request.getWidth()
-                - (2 * boardThickness)
+        int finishedTotal = carcassFormula.insetFrontOpeningWidth(request)
                 - (2 * spaceBetweenSideAndFront())
                 - verticallySpaceBetweenTwoFronts();
         return splitAndAdjust(finishedTotal, 2, veneersNumber, "doubleFrontWidth");
@@ -189,9 +217,7 @@ public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula
     @Override
     public List<Integer> drawerEqualFrontHeights(CabinetRequest request, int veneerQuantity) {
         int drawerQuantity = getDrawerQuantityOrThrow(request);
-        int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
-        int finishedTotal = request.getHeight()
-                - (2 * boardThickness)
+        int finishedTotal = frontOpeningHeight(request)
                 - (2 * spaceBetweenWreathAndFront())
                 - ((drawerQuantity - 1) * horizontallySpaceBetweenTwoFronts());
         return splitAndAdjust(finishedTotal, drawerQuantity, veneerQuantity, "drawerFrontHeight");
@@ -208,9 +234,7 @@ public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula
         }
         requirePositive("lowDrawerFrontHeight", lowExternalHeightMm);
 
-        int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
-        int finishedTotal = request.getHeight()
-                - (2 * boardThickness)
+        int finishedTotal = frontOpeningHeight(request)
                 - (2 * spaceBetweenWreathAndFront())
                 - ((drawerQuantity - 1) * horizontallySpaceBetweenTwoFronts());
         int highFrontsTotal = finishedTotal - lowExternalHeightMm;
@@ -226,6 +250,12 @@ public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula
                 lowExternalHeightMm - veneerAdjustment(veneerQuantity)));
         result.addAll(highFronts);
         return result;
+    }
+
+    private int frontOpeningHeight(CabinetRequest request) {
+        return openingHeightOverrideMm != null
+                ? openingHeightOverrideMm
+                : carcassFormula.insetFrontOpeningHeight(request);
     }
 
     private List<Integer> splitAndAdjust(int finishedTotal, int quantity, int veneerQuantity, String dimensionName) {

@@ -47,5 +47,6 @@
   <include file="database/changelog/45-cutting-length-factor.sql"/>
   <include file="database/changelog/46-inset-front-mounting.sql"/>
   <include file="database/changelog/47-inset-bottom-on-floor.sql"/>
+  <include file="database/changelog/48-inset-special-cabinets.sql"/>
 
 </databaseChangeLog>

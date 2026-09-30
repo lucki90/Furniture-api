@@ -1,5 +1,7 @@
 package pl.lucki.furniture_api.domain.board.calculationFormula;
 
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+
 /**
  * Calculation formula for UPPER_DRAINER (dish drainer cabinet).
  *
@@ -16,5 +18,11 @@ public class DrainerCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
     @Override
     public boolean includeBottomWreath() {
         return false;
+    }
+
+    @Override
+    public int insetFrontOpeningHeight(CabinetRequest request) {
+        int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
+        return request.getHeight() - boardThickness;
     }
 }

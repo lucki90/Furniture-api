@@ -12,6 +12,22 @@ public interface CabinetTypeCalcFormulaInterface {
 
     int internalDepth(CabinetRequest request);
 
+    /**
+     * Clear width available for an inset front. By default this is the carcass internal width. Profiles with a
+     * non-standard front opening may override it without changing the remaining carcass calculations.
+     */
+    default int insetFrontOpeningWidth(CabinetRequest request) {
+        return internalWidth(request);
+    }
+
+    /**
+     * Clear height available for an inset front. By default this is the carcass internal height. Special profiles
+     * (for example an oven lower section or a drainer without a bottom wreath) override this value.
+     */
+    default int insetFrontOpeningHeight(CabinetRequest request) {
+        return internalHeight(request);
+    }
+
     //bok szafki
     int sideHeight(CabinetRequest request);
 

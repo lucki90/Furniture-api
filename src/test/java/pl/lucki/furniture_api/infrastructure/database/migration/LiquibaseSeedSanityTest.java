@@ -175,7 +175,14 @@ public class LiquibaseSeedSanityTest {
                     "SELECT value FROM translation "
                             + "WHERE translation_key = 'ex.cabinet.front.mounting.carcass.unsupported' "
                             + "AND lang = 'EN'"))
-                    .isEqualTo("Inset mounting is currently supported only for standard and bottom-on-floor carcass profiles.");
+                    .isEqualTo("Inset mounting is not supported for this carcass profile.");
+
+            assertThat(queryForString(
+                    connection,
+                    "SELECT value FROM translation "
+                            + "WHERE translation_key = 'ex.cabinet.front.mounting.lift.unsupported' "
+                            + "AND lang = 'EN'"))
+                    .isEqualTo("This lift mechanism requires dedicated inset mounting blocks that are not part of the BOM.");
         });
     }
 

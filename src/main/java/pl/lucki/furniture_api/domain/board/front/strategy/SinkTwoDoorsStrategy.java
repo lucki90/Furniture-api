@@ -34,14 +34,15 @@ public class SinkTwoDoorsStrategy implements FrontCalcInterface {
 
         int frontH = context.boardCalculator().frontHeight(request, veneer);
         int apronW = context.boardCalculator().singleFrontWidth(request, veneer);  // apron spans full width
-        int doorW = context.boardCalculator().doubleFrontWidth(request, veneer);   // each door = half width
+        List<Integer> doorWidths = context.boardCalculator().doubleFrontWidths(request, veneer);
         int apronH = request.getSinkApronHeightMm();
         int doorH = frontH - apronH - context.boardCalculator().horizontallySpaceBetweenTwoFronts();
 
         List<BoardDto> result = new ArrayList<>();
         addFrontToList(SINK_APRON, request, result, apronH, apronW, null);
-        addFrontToList(FRONT_NAME, request, result, doorH, doorW, null);
-        addFrontToList(FRONT_NAME, request, result, doorH, doorW, null);
+        for (int doorWidth : doorWidths) {
+            addFrontToList(FRONT_NAME, request, result, doorH, doorWidth, null);
+        }
 
         context.addAllBoards(result);
         return result;

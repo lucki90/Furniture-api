@@ -14,14 +14,18 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
+import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.ResolvedCabinetProfile;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 /**
@@ -40,11 +44,20 @@ public class CabinetRequestValidator {
     private static final int MAX_INSET_FRONT_THICKNESS_MM = 20;
     private static final Set<CabinetTypeEnum> INSET_CARCASS_TYPES = Set.of(
             CabinetTypeEnum.STANDARD,
-            CabinetTypeEnum.BOTTOM_ON_FLOOR);
-    private static final Set<pl.lucki.furniture_api.domain.board.front.FrontTypeEnum> INSET_FRONT_TYPES = Set.of(
-            pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.ONE_DOOR,
-            pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.TWO_DOORS,
+            CabinetTypeEnum.BOTTOM_ON_FLOOR,
+            CabinetTypeEnum.SINK,
+            CabinetTypeEnum.SINK_ON_FLOOR,
+            CabinetTypeEnum.CARGO,
+            CabinetTypeEnum.BASE_OVEN);
+    private static final Set<FrontTypeEnum> SIMPLE_INSET_FRONT_TYPES = Set.of(
+            FrontTypeEnum.ONE_DOOR,
+            FrontTypeEnum.TWO_DOORS,
             DRAWER);
+    private static final Set<FrontTypeEnum> SINK_INSET_FRONT_TYPES = Set.of(
+            FrontTypeEnum.ONE_DOOR,
+            FrontTypeEnum.TWO_DOORS,
+            FrontTypeEnum.SINK_ONE_DOOR,
+            FrontTypeEnum.SINK_TWO_DOORS);
 
     private final CabinetCalculationProfileResolver profileResolver;
 
@@ -91,17 +104,15 @@ public class CabinetRequestValidator {
         if (!INSET_CARCASS_TYPES.contains(profile.carcassType())) {
             throw new BoardServiceException(
                     "ex.cabinet.front.mounting.carcass.unsupported",
-                    "INSET is supported only for STANDARD and BOTTOM_ON_FLOOR carcass profiles in stage F1");
+                    "INSET is not supported for carcass profile: " + profile.carcassType());
         }
         if (SegmentCalculator.hasSegments(request)) {
-            throw new BoardServiceException(
-                    "ex.cabinet.front.mounting.segments.unsupported",
-                    "INSET is not supported for segmented cabinets in iteration 1");
-        }
-        if (!INSET_FRONT_TYPES.contains(request.getFrontType())) {
+            validateInsetSegments(request, profile.carcassType());
+        } else if (!supportsInsetFront(request, profile.carcassType())) {
             throw new BoardServiceException(
                     "ex.cabinet.front.mounting.front.type.unsupported",
-                    "INSET supports only ONE_DOOR, TWO_DOORS and DRAWER in iteration 1");
+                    "INSET is not supported for front " + request.getFrontType()
+                            + " and carcass " + profile.carcassType());
         }
         if (request.isFrontExtended()) {
             throw new BoardServiceException(
@@ -111,6 +122,74 @@ public class CabinetRequestValidator {
         validateInsetGap(request);
         validateInsetFrontThickness(request);
         validateInsetDrawerLayout(request);
+    }
+
+    private boolean supportsInsetFront(CabinetRequest request, CabinetTypeEnum carcassType) {
+        FrontTypeEnum frontType = request.getFrontType();
+        return switch (carcassType) {
+            case STANDARD -> SIMPLE_INSET_FRONT_TYPES.contains(frontType) || supportsInsetLift(request);
+            case BOTTOM_ON_FLOOR -> SIMPLE_INSET_FRONT_TYPES.contains(frontType);
+            case SINK, SINK_ON_FLOOR -> SINK_INSET_FRONT_TYPES.contains(frontType);
+            case CARGO -> frontType == FrontTypeEnum.ONE_DOOR || frontType == FrontTypeEnum.CARGO_DRAWERS;
+            case BASE_OVEN -> supportsInsetOvenLowerSection(request, frontType);
+            default -> false;
+        };
+    }
+
+    private boolean supportsInsetLift(CabinetRequest request) {
+        if (request.getFrontType() != FrontTypeEnum.UPWARDS) {
+            return false;
+        }
+        LiftMechanismTypeEnum mechanism = request.getLiftMechanismType() != null
+                ? request.getLiftMechanismType()
+                : LiftMechanismTypeEnum.defaultMechanism();
+        if (mechanism != LiftMechanismTypeEnum.GAS_GTV) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.lift.unsupported",
+                    "INSET lift-up fronts currently support GAS_GTV only; mechanism requires dedicated inset blocks: "
+                            + mechanism);
+        }
+        return true;
+    }
+
+    private boolean supportsInsetOvenLowerSection(CabinetRequest request, FrontTypeEnum frontType) {
+        OvenLowerSectionTypeEnum sectionType = request.getOvenLowerSectionType();
+        if (sectionType == OvenLowerSectionTypeEnum.LOW_DRAWER) {
+            return frontType == FrontTypeEnum.OPEN;
+        }
+        if (sectionType == OvenLowerSectionTypeEnum.HINGED_DOOR) {
+            return frontType == FrontTypeEnum.ONE_DOOR;
+        }
+        return false;
+    }
+
+    private void validateInsetSegments(CabinetRequest request, CabinetTypeEnum carcassType) {
+        if (carcassType != CabinetTypeEnum.STANDARD) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.segments.unsupported",
+                    "INSET segments require a STANDARD carcass profile");
+        }
+        for (SegmentRequest segment : request.getSegments()) {
+            if (segment.getSegmentType() == SegmentTypeEnum.DOOR
+                    && segment.getFrontType() != FrontTypeEnum.ONE_DOOR
+                    && segment.getFrontType() != FrontTypeEnum.TWO_DOORS) {
+                throw unsupportedInsetSegment(segment);
+            }
+            if (segment.getSegmentType() == SegmentTypeEnum.DRAWER) {
+                if (segment.getFrontType() != FrontTypeEnum.DRAWER) {
+                    throw unsupportedInsetSegment(segment);
+                }
+                validateInsetDrawerLayout(segment.getDrawerRequest());
+            }
+        }
+    }
+
+    private BoardServiceException unsupportedInsetSegment(SegmentRequest segment) {
+        return new BoardServiceException(
+                "ex.cabinet.front.mounting.segments.unsupported",
+                "Unsupported INSET segment front at orderIndex=" + segment.getOrderIndex()
+                        + ": segmentType=" + segment.getSegmentType()
+                        + ", frontType=" + segment.getFrontType());
     }
 
     private void validateInsetGap(CabinetRequest request) {
@@ -138,14 +217,22 @@ public class CabinetRequestValidator {
     }
 
     private void validateInsetDrawerLayout(CabinetRequest request) {
-        DrawerRequest drawer = request.getDrawerRequest();
+        validateInsetDrawerLayout(request.getDrawerRequest());
+        if (request.getDrawerLayoutType() == DrawerLayoutTypeEnum.CUSTOM) {
+            throw new BoardServiceException(
+                    "ex.cabinet.front.mounting.drawer.custom.unsupported",
+                    "CUSTOM drawer fronts are not supported for INSET");
+        }
+    }
+
+    private void validateInsetDrawerLayout(DrawerRequest drawer) {
         boolean customDetailsPresent = drawer != null
                 && drawer.getDrawerFrontDetails() != null
                 && !drawer.getDrawerFrontDetails().isEmpty();
-        if (request.getDrawerLayoutType() == DrawerLayoutTypeEnum.CUSTOM || customDetailsPresent) {
+        if (customDetailsPresent) {
             throw new BoardServiceException(
                     "ex.cabinet.front.mounting.drawer.custom.unsupported",
-                    "CUSTOM drawer fronts are not supported for INSET in iteration 1");
+                    "CUSTOM drawer fronts are not supported for INSET");
         }
     }
 

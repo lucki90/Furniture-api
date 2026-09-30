@@ -27,6 +27,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.i18n.LocaleContextHolder;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
@@ -55,6 +57,7 @@ import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogS
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 
 @ExtendWith(MockitoExtension.class)
 class BoardServiceTest {
@@ -406,6 +409,123 @@ class BoardServiceTest {
         assertThat(result)
                 .filteredOn(board -> "TOP_WREATH_NAME".equals(board.getBoardName()))
                 .isEmpty();
+    }
+
+    @Test
+    void shouldCalculateInsetCargoFrontInsideStandardOpening() {
+        CabinetRequest request = baseInsetRequest(CabinetTypeEnum.CARGO, 300, 720, 560)
+                .cargoVariant(CargoVariantEnum.MECHANISM)
+                .frontType(ONE_DOOR)
+                .build();
+        mockBoardPrices();
+
+        Set<BoardDto> result = boardService.getAllBoards(request, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getSideY, BoardDto::getSideX)
+                .containsExactly(258, 676);
+    }
+
+    @Test
+    void shouldCalculateInsetSinkDoorBelowApron() {
+        CabinetRequest request = baseInsetRequest(CabinetTypeEnum.SINK, 600, 720, 560)
+                .frontType(pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.SINK_ONE_DOOR)
+                .sinkApronEnabled(true)
+                .sinkApronHeightMm(150)
+                .build();
+        mockBoardPrices();
+
+        Set<BoardDto> result = boardService.getAllBoards(request, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getSideY, BoardDto::getSideX)
+                .containsExactly(558, 523);
+        assertThat(result)
+                .filteredOn(board -> "SINK_APRON".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getSideY, BoardDto::getSideX)
+                .containsExactly(558, 150);
+    }
+
+    @Test
+    void shouldCalculateInsetOvenLowerDoorFromLowerSectionOpening() {
+        CabinetRequest request = baseInsetRequest(CabinetTypeEnum.BASE_OVEN, 600, 800, 560)
+                .frontType(ONE_DOOR)
+                .ovenLowerSectionType(OvenLowerSectionTypeEnum.HINGED_DOOR)
+                .build();
+        mockBoardPrices();
+
+        Set<BoardDto> result = boardService.getAllBoards(request, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .singleElement()
+                .extracting(BoardDto::getSideY, BoardDto::getSideX)
+                .containsExactly(558, 138);
+    }
+
+    @Test
+    void shouldCalculateInsetDoorsForEachTallCabinetSegmentOpening() {
+        CabinetRequest request = baseInsetRequest(CabinetTypeEnum.STANDARD, 600, 2000, 560)
+                .frontType(null)
+                .varnishedFront(true)
+                .segments(List.of(
+                        SegmentRequest.builder()
+                                .orderIndex(0)
+                                .segmentType(SegmentTypeEnum.DOOR)
+                                .frontType(ONE_DOOR)
+                                .height(1200)
+                                .build(),
+                        SegmentRequest.builder()
+                                .orderIndex(1)
+                                .segmentType(SegmentTypeEnum.DOOR)
+                                .frontType(ONE_DOOR)
+                                .height(800)
+                                .build()))
+                .build();
+        mockBoardPrices();
+
+        Set<BoardDto> result = boardService.getAllBoards(request, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result)
+                .filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .extracting(BoardDto::getSideY, BoardDto::getSideX)
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple(560, 1158),
+                        org.assertj.core.groups.Tuple.tuple(560, 776));
+    }
+
+    private CabinetRequest.CabinetRequestBuilder baseInsetRequest(CabinetTypeEnum cabinetType,
+            int width, int height, int depth) {
+        return CabinetRequest.builder()
+                .cabinetType(cabinetType)
+                .frontMountingType(FrontMountingTypeEnum.INSET)
+                .height(height)
+                .width(width)
+                .depth(depth)
+                .shelfQuantity(0)
+                .needBacks(true)
+                .varnishedFront(false)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("CHIPBOARD")
+                        .frontColor("WHITE")
+                        .frontVeneerColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build());
+    }
+
+    private void mockBoardPrices() {
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+        when(translationService.translate(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test

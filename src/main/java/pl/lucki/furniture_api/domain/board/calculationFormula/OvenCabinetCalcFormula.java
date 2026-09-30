@@ -66,6 +66,11 @@ public class OvenCabinetCalcFormula extends StandardCabinetTypeCalcFormula {
         return externalH - (2 * boardThickness) - boardThickness - ovenSlot - apronH;
     }
 
+    @Override
+    public int insetFrontOpeningHeight(CabinetRequest request) {
+        return lowerSectionHeight(request);
+    }
+
     /**
      * HDF back panel height = covers only the lower section (below separator). Lower section height minus two small
      * spacing gaps (2 × spaceBetweenWreathAndFront). Guaranteed to be non-negative (clamped to 0).

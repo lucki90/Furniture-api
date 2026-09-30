@@ -22,6 +22,8 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 @DisplayName("CabinetRequestValidator Tests")
@@ -476,7 +478,7 @@ class CabinetRequestValidatorTest {
         @Test
         void shouldRejectInsetForUnsupportedCarcassProfile() {
             CabinetRequest request = validRequest();
-            request.setCabinetType(CabinetTypeEnum.SINK);
+            request.setCabinetType(CabinetTypeEnum.DISHWASHER);
             request.setFrontMountingType(FrontMountingTypeEnum.INSET);
 
             BoardServiceException exception = assertThrows(BoardServiceException.class,
@@ -486,15 +488,93 @@ class CabinetRequestValidatorTest {
         }
 
         @Test
-        void shouldRejectInsetUpwardsFront() {
+        void shouldAcceptInsetSinkFront() {
             CabinetRequest request = validRequest();
+            request.setCabinetType(CabinetTypeEnum.SINK);
+            request.setFrontType(FrontTypeEnum.SINK_ONE_DOOR);
             request.setFrontMountingType(FrontMountingTypeEnum.INSET);
-            request.setFrontType(FrontTypeEnum.UPWARDS);
+
+            assertThatCode(() -> validator.validate(request)).doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldRejectInsetSinkDrawerWithoutCompleteDrawerHardwarePipeline() {
+            CabinetRequest request = validRequest();
+            request.setCabinetType(CabinetTypeEnum.SINK);
+            request.setFrontType(FrontTypeEnum.SINK_DRAWER);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
 
             BoardServiceException exception = assertThrows(BoardServiceException.class,
                     () -> validator.validate(request));
 
             assertEquals("ex.cabinet.front.mounting.front.type.unsupported", exception.getCode());
+        }
+
+        @Test
+        void shouldAcceptInsetCargoFront() {
+            CabinetRequest request = validRequest();
+            request.setCabinetType(CabinetTypeEnum.CARGO);
+            request.setFrontType(FrontTypeEnum.CARGO_DRAWERS);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+            assertThatCode(() -> validator.validate(request)).doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldAcceptInsetOvenLowDrawer() {
+            CabinetRequest request = validRequest();
+            request.setCabinetType(CabinetTypeEnum.BASE_OVEN);
+            request.setFrontType(FrontTypeEnum.OPEN);
+            request.setOvenLowerSectionType(OvenLowerSectionTypeEnum.LOW_DRAWER);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+
+            assertThatCode(() -> validator.validate(request)).doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldAcceptInsetSegments() {
+            CabinetRequest request = validRequest();
+            request.setFrontType(null);
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+            request.setSegments(List.of(
+                    SegmentRequest.builder()
+                            .orderIndex(0)
+                            .segmentType(SegmentTypeEnum.DOOR)
+                            .frontType(FrontTypeEnum.ONE_DOOR)
+                            .height(360)
+                            .build(),
+                    SegmentRequest.builder()
+                            .orderIndex(1)
+                            .segmentType(SegmentTypeEnum.DRAWER)
+                            .frontType(FrontTypeEnum.DRAWER)
+                            .height(360)
+                            .drawerRequest(DrawerRequest.builder().drawerQuantity(2).build())
+                            .build()));
+
+            assertThatCode(() -> validator.validate(request)).doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldAcceptInsetGasLiftFront() {
+            CabinetRequest request = validRequest();
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+            request.setFrontType(FrontTypeEnum.UPWARDS);
+            request.setLiftMechanismType(LiftMechanismTypeEnum.GAS_GTV);
+
+            assertThatCode(() -> validator.validate(request)).doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldRejectInsetAventosFrontWithoutDedicatedMountingBlocks() {
+            CabinetRequest request = validRequest();
+            request.setFrontMountingType(FrontMountingTypeEnum.INSET);
+            request.setFrontType(FrontTypeEnum.UPWARDS);
+            request.setLiftMechanismType(LiftMechanismTypeEnum.AVENTOS_HK_TOP);
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(request));
+
+            assertEquals("ex.cabinet.front.mounting.lift.unsupported", exception.getCode());
         }
 
         @Test

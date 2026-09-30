@@ -38,13 +38,14 @@ public class OvenTrayCalculator implements StructurePartCalculator {
             return;
         }
 
-        if (!(context.boardCalculator() instanceof OvenCabinetCalcFormula ovenFormula)) {
+        CabinetTypeCalcFormulaInterface formula = context.boardCalculator();
+        if (request.getCabinetType() != pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum.BASE_OVEN
+                && !(formula instanceof OvenCabinetCalcFormula)) {
             return;
         }
 
-        CabinetTypeCalcFormulaInterface formula = context.boardCalculator();
         int frontWidth = formula.singleFrontWidth(request, 2);
-        int frontHeight = ovenFormula.frontHeight(request, 2);
+        int frontHeight = formula.frontHeight(request, 2);
 
         DrawerRequest drawerRequest = request.getDrawerRequest();
         if (drawerRequest == null || drawerRequest.getDrawerModel() == null) {

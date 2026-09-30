@@ -350,7 +350,8 @@ class OptimalCuttingCalculatorTest {
 
         @Test
         void shouldPreserveGuillotineLayoutPropertiesForSanitizedReferenceRequest() throws Exception {
-            Path fixture = Path.of("..", "_cutting_optimization_doc", "fixtures", "request.sanitized.json");
+            Path fixture = Path.of("..", "_docs", "_cutting_optimization_doc", "fixtures",
+                    "request.sanitized.json");
             JsonNode request = new ObjectMapper().readTree(fixture.toFile());
             List<BoardDto> boards = fixtureBoards(request.path("panels"));
             JsonNode stock = request.path("stockPanels").get(0);
