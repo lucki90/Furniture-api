@@ -83,6 +83,10 @@ public class CornerRunTrimResolver {
                 KitchenCabinetZoneResolver.requiresCountertop(footprint.cabinet());
         List<CornerFootprint> ownerAtCorner = ownerAtCorner(base, sides, withCountertop);
         CornerFootprint partnerNearest = partnerNearest(base, sides, withCountertop);
+        // TODO(naroznik-blat-ramie-L, BE-27): gdy ściana dostawiona nie ma szafek z blatem przy narożniku, narożnik się
+        // nie łączy i część ramienia B szafki L poza kwadratem narożnym nie ma blatu w wycenie. W praktyce są to dwa
+        // prostokątne blaty — dłuższy przechodzi przez narożnik, krótszy leży nad ramieniem B — łączone na łyżwę albo
+        // (rzadziej) pod kątem 45°. Do zaplanowania razem z mechanizmem łączenia blatów (osobny plan).
         if (!joined(ownerAtCorner, partnerNearest, sides, settings)) {
             return false;
         }
