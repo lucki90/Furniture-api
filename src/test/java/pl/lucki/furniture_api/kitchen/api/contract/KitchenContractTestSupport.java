@@ -90,6 +90,10 @@ import pl.lucki.furniture_api.kitchen.domain.project.PlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectOfferPdfArchiveService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectPricingService;
 import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionValidator;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerFootprintFactory;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerIssueDetector;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerOwnershipResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -202,7 +206,9 @@ final class KitchenContractTestSupport {
                 new CornerCountertopCalculationService(priceCatalogFacade),
                 new IslandApplianceWarningService(),
                 new IslandClearanceValidator(),
-                new WallTopologyResolver());
+                new CrossWallPlacementValidator(
+                        new WallTopologyResolver(),
+                        new CornerIssueDetector(new CornerFootprintFactory(), new CornerOwnershipResolver())));
 
         KitchenController controller = new KitchenController(
                 kitchenService,

@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.25.0 — 2026-10-01
+
+### Narożniki — Etap 3: walidacja kolizji między ścianami
+
+- `CrossWallPlacementValidator` (pakiet `kitchen/domain/project/corner`) działa w `POST /kitchen/project/calculate-all`
+  oraz przy tworzeniu i aktualizacji projektu. Kolizja szafek z dwóch ścian w narożniku
+  (`ex.cabinets.overlap.cross.wall`) i dwie szafki narożne w jednym narożniku (`ex.corner.cabinet.duplicate`) zwracają
+  `VALIDATION_ERROR` (HTTP 400) z argumentami `cabinetId1`, `wallType1`, `cabinetId2`, `wallType2`, `level`.
+- `MultiWallCalculateResponse.layoutWarnings` (`LayoutWarningResponse { code, arguments }`) przenosi ostrzeżenia
+  `warning.corner.*`; null, gdy brak.
+- `calculateMultiWall` waliduje najpierw każdą ścianę, potem narożniki, a dopiero później liczy szafki.
+- Changeset `49-corner-cross-wall-codes.sql`: tłumaczenia PL/EN kodów narożników i brakujących `ex.wall.connection.*`.
+- Kontrakty `calculate-all`: nowe przypadki `l_shape_corner_warnings`, `u_shape_right_corner`, `l_shape_cross_wall_overlap`.
+
+Weryfikacja: `mvn test` — 3851 testów, 0 failures, 0 errors; `mvn verify -Pdb-migration-local` — 4/4 PASS.
+
 ## v0.24.1 — 2026-10-01
 
 ### Narożniki — Etap 1: rdzeń geometrii narożnika

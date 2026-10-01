@@ -1307,5 +1307,6 @@
   "totalProjectCost" : 2899.22,
   "cornerCountertops" : null,
   "totalCornerCountertopCost" : 0,
-  "islandWarnings" : [ "warning.island.sink.plumbing", "warning.island.cooktop.hood", "warning.island.dishwasher.plumbing", "warning.island.clearance.insufficient" ]
+  "islandWarnings" : [ "warning.island.sink.plumbing", "warning.island.cooktop.hood", "warning.island.dishwasher.plumbing", "warning.island.clearance.insufficient" ],
+  "layoutWarnings" : null
 }

@@ -1,0 +1,18 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/project/calculate-all",
+  "errors" : [ {
+    "code" : "ex.cabinets.overlap.cross.wall",
+    "message" : "Cabinets on two connected walls overlap in the corner.",
+    "arguments" : {
+      "wallType2" : "LEFT",
+      "wallType1" : "MAIN",
+      "level" : "BASE",
+      "cabinetId1" : "main-base-1",
+      "cabinetId2" : "left-base-1"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

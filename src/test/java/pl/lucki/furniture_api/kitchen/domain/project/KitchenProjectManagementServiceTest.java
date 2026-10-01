@@ -63,6 +63,11 @@ import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.plinth.FeetType;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthMaterialType;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerFootprintFactory;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerIssueDetector;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerOwnershipResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -86,6 +91,10 @@ class KitchenProjectManagementServiceTest {
     private UserSettingsService userSettingsService;
     @Spy
     private ObjectMapper objectMapper = new ObjectMapper();
+    @Spy
+    private CrossWallPlacementValidator crossWallPlacementValidator = new CrossWallPlacementValidator(
+            new WallTopologyResolver(),
+            new CornerIssueDetector(new CornerFootprintFactory(), new CornerOwnershipResolver()));
     @InjectMocks
     private KitchenProjectManagementService managementService;
     @Captor
@@ -370,6 +379,32 @@ class KitchenProjectManagementServiceTest {
                     () -> managementService.createProject(createRequest, USER_ID));
             assertThat(exception.getCode()).isEqualTo("ex.cabinets.overlap");
             assertThat(exception.getLogMessage()).isEqualTo("Cabinets 'cab1' and 'cab2' overlap");
+
+            verify(projectRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should reject saving a project with cabinets colliding in the corner")
+        void shouldRejectCrossWallCollisionOnSave() {
+            // given — szafka MAIN przy START i szafka LEFT przy END stoją w tym samym kwadracie narożnym
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            CreateKitchenProjectRequest request = CreateKitchenProjectRequest.builder()
+                    .name("L kitchen")
+                    .walls(List.of(
+                            ProjectWallRequest.builder().wallType(WallTypeEnum.MAIN).widthMm(3000).heightMm(2400)
+                                    .cabinets(List.of(createCabinetRequest("main-1", 0))).build(),
+                            ProjectWallRequest.builder().wallType(WallTypeEnum.LEFT).widthMm(2400).heightMm(2400)
+                                    .cabinets(List.of(createCabinetRequest("left-1", 1800))).build()))
+                    .build();
+
+            // when/then
+            KitchenLayoutException exception = assertThrows(
+                    KitchenLayoutException.class,
+                    () -> managementService.createProject(request, USER_ID));
+            assertThat(exception.getCode()).isEqualTo("ex.cabinets.overlap.cross.wall");
+            assertThat(exception.getArguments())
+                    .containsEntry("cabinetId1", "main-1")
+                    .containsEntry("cabinetId2", "left-1");
 
             verify(projectRepository, never()).save(any());
         }

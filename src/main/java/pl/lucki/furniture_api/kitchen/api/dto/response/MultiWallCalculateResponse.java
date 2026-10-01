@@ -96,17 +96,13 @@ public class MultiWallCalculateResponse {
     // ============ Corner countertops (Faza 13.1) ============
 
     /**
-     * Narożne segmenty blatu łączące dwie ściany (kuchnie L-kształtne). Null lub pusta lista = brak połączeń między
-     * ścianami.
-     *
-     * <p>TODO 13.1: Wypełniane przez CornerCountertopCalculationService po obliczeniu wszystkich ścian.
-     * Aktualnie (13.0) zawsze null — pole dodane jako placeholder dla przyszłej implementacji.</p>
+     * Narożne segmenty blatu łączące dwie ściany (kuchnie L i U), po jednym na narożnik wyznaczony z typów ścian.
+     * Null = projekt bez narożników.
      */
     private List<CornerCountertopResponse> cornerCountertops;
 
     /**
-     * Suma kosztów narożnych segmentów blatu.
-     * TODO 13.1: Wliczać do totalProjectCost po implementacji CornerCountertopCalculationService.
+     * Suma kosztów narożnych segmentów blatu; wliczona do {@link #totalProjectCost}.
      */
     private BigDecimal totalCornerCountertopCost;
 
@@ -118,4 +114,12 @@ public class MultiWallCalculateResponse {
      * zapisu/kalkulacji — tylko informacja dla użytkownika.
      */
     private List<String> islandWarnings;
+
+    // ============ Layout warnings (narożniki, Faza 20.4) ============
+
+    /**
+     * Ostrzeżenia układu narożników ({@code warning.corner.*}) z argumentami do komunikatu. Null = brak ostrzeżeń.
+     * Kolizje szafek w narożniku nie trafiają tutaj — są błędem kalkulacji (HTTP 422).
+     */
+    private List<LayoutWarningResponse> layoutWarnings;
 }

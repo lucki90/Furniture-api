@@ -2009,5 +2009,6 @@
   "totalProjectCost" : 3710.21,
   "cornerCountertops" : null,
   "totalCornerCountertopCost" : 0,
-  "islandWarnings" : null
+  "islandWarnings" : null,
+  "layoutWarnings" : null
 }

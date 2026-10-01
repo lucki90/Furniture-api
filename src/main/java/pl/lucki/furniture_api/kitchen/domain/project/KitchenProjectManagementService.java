@@ -37,6 +37,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.plinth.FeetType;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerGeometrySettings;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -61,6 +63,7 @@ public class KitchenProjectManagementService {
     private final ObjectMapper objectMapper;
     private final EnclosureCalculationService enclosureCalculationService;
     private final UserSettingsService userSettingsService;
+    private final CrossWallPlacementValidator crossWallPlacementValidator;
 
     /**
      * Creates a new kitchen project with calculation.
@@ -381,6 +384,10 @@ public class KitchenProjectManagementService {
             // żeby nie odkładać błędów wymiarów na "kiedyś, gdy ktoś doda pierwszą szafkę".
             placementValidator.validateForWall(wall);
         }
+        // Kolizje szafek w narożnikach blokują zapis tak samo jak nakładanie na jednej ścianie.
+        // Ostrzeżenia narożników nie blokują zapisu — użytkownik widzi je przy kalkulacji.
+        crossWallPlacementValidator.validate(
+                walls, null, CornerGeometrySettings.from(userSettingsService.getSettings()));
     }
 
     private KitchenWallEntity createWallWithCabinets(ProjectWallRequest wallRequest) {

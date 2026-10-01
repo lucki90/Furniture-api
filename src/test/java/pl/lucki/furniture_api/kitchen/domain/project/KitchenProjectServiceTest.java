@@ -52,6 +52,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.LayoutWarningResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
@@ -68,6 +69,10 @@ import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationServic
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerFootprintFactory;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerIssueDetector;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerOwnershipResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -109,7 +114,9 @@ class KitchenProjectServiceTest {
     @Mock
     private IslandClearanceValidator islandClearanceValidator;
     @Spy
-    private WallTopologyResolver wallTopologyResolver = new WallTopologyResolver();
+    private CrossWallPlacementValidator crossWallPlacementValidator = new CrossWallPlacementValidator(
+            new WallTopologyResolver(),
+            new CornerIssueDetector(new CornerFootprintFactory(), new CornerOwnershipResolver()));
 
     @InjectMocks
     private KitchenProjectService service;
@@ -521,6 +528,52 @@ class KitchenProjectServiceTest {
         assertThat(result.getCornerCountertops()).hasSize(2);
         assertThat(result.getTotalCornerCountertopCost()).isEqualByComparingTo("285.00");
         assertThat(result.getTotalProjectCost()).isEqualByComparingTo("1236.00");
+    }
+
+    @Test
+    void shouldExposeCornerWarningsAsLayoutWarnings() {
+        // MAIN: szafki 400 mm o głębokości 500 (zasięg 518) od narożnika; LEFT: szafka 2 mm za zasięgiem MAIN.
+        ProjectWallRequest leftWall = ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.LEFT)
+                .widthMm(2200)
+                .heightMm(2600)
+                .cabinets(List.of(ProjectCabinetRequest.builder()
+                        .cabinetId("left-1")
+                        .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                        .positionX(2200 - 520 - 600)
+                        .positionY(0)
+                        .width(600)
+                        .height(720)
+                        .depth(500)
+                        .build()))
+                .build();
+        lenient().when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt()))
+                .thenReturn(CornerCountertopResponse.builder().totalCost(BigDecimal.ZERO).pricingComplete(true).build());
+
+        MultiWallCalculateResponse result = service.calculateMultiWall(MultiWallCalculateRequest.builder()
+                .walls(List.of(createWallRequest("main-1", "main-2"), leftWall))
+                .build());
+
+        // Obie szafki MAIN (0–400 i 400–800) leżą w pasie boku szafki LEFT (zasięg 518 mm) — oba fronty zasłonięte.
+        assertThat(result.getLayoutWarnings())
+                .extracting(LayoutWarningResponse::getCode)
+                .containsExactly(
+                        "warning.corner.clearance.too.small",
+                        "warning.corner.front.blocked",
+                        "warning.corner.front.blocked");
+        assertThat(result.getLayoutWarnings().get(1).getArguments())
+                .containsEntry("cabinetId", "main-1")
+                .containsEntry("blockingCabinetId", "left-1");
+        assertThat(result.getLayoutWarnings().get(2).getArguments()).containsEntry("cabinetId", "main-2");
+    }
+
+    @Test
+    void shouldLeaveLayoutWarningsNullWithoutCorners() {
+        MultiWallCalculateResponse result = service.calculateMultiWall(MultiWallCalculateRequest.builder()
+                .walls(List.of(createWallRequest("main-1", "main-2")))
+                .build());
+
+        assertThat(result.getLayoutWarnings()).isNull();
     }
 
     @Test

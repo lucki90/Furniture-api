@@ -1161,5 +1161,6 @@
     "missingPriceEntries" : [ ]
   } ],
   "totalCornerCountertopCost" : 9.0,
-  "islandWarnings" : null
+  "islandWarnings" : null,
+  "layoutWarnings" : null
 }

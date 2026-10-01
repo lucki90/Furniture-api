@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -31,6 +32,23 @@ class KitchenProjectCalculateAllContractTest {
         SUPPORT.assertResponseMatchesFixture(responseFixture, actualResponse);
     }
 
+    @Test
+    @DisplayName("l_shape_cross_wall_overlap — kolizja szafek w narożniku zwraca błąd domenowy")
+    void shouldRejectCrossWallOverlap() throws Exception {
+        String actualResponse = SUPPORT.mockMvc()
+                .perform(post("/kitchen/project/calculate-all")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SUPPORT.readFixture(
+                                "contracts/kitchen/project-calculate-all/request_l_shape_cross_wall_overlap.json")))
+                .andExpect(status().isBadRequest())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        SUPPORT.assertErrorResponseMatchesFixture(
+                "contracts/kitchen/project-calculate-all/response_l_shape_cross_wall_overlap.json", actualResponse);
+    }
+
     private static Stream<Arguments> projectContracts() {
         return Stream.of(
                 Arguments.of(
@@ -48,6 +66,14 @@ class KitchenProjectCalculateAllContractTest {
                 Arguments.of(
                         "island_two_sided_appliances_warnings",
                         "contracts/kitchen/project-calculate-all/request_island_two_sided_appliances_warnings.json",
-                        "contracts/kitchen/project-calculate-all/response_island_two_sided_appliances_warnings.json"));
+                        "contracts/kitchen/project-calculate-all/response_island_two_sided_appliances_warnings.json"),
+                Arguments.of(
+                        "l_shape_corner_warnings",
+                        "contracts/kitchen/project-calculate-all/request_l_shape_corner_warnings.json",
+                        "contracts/kitchen/project-calculate-all/response_l_shape_corner_warnings.json"),
+                Arguments.of(
+                        "u_shape_right_corner",
+                        "contracts/kitchen/project-calculate-all/request_u_shape_right_corner.json",
+                        "contracts/kitchen/project-calculate-all/response_u_shape_right_corner.json"));
     }
 }

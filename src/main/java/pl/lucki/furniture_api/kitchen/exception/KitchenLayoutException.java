@@ -50,6 +50,19 @@ public class KitchenLayoutException extends BaseValidationException {
                         "cabinetId2", cabinetId2));
     }
 
+    /**
+     * Konflikt szafek w narożniku: {@code ex.cabinets.overlap.cross.wall} albo {@code ex.corner.cabinet.duplicate}
+     * z argumentami {@code cabinetId1}, {@code wallType1}, {@code cabinetId2}, {@code wallType2}, {@code level}.
+     */
+    public static KitchenLayoutException cornerConflict(String code, Map<String, String> arguments) {
+        return new KitchenLayoutException(
+                code,
+                String.format("Corner conflict between cabinets '%s' (%s) and '%s' (%s)",
+                        arguments.get("cabinetId1"), arguments.get("wallType1"),
+                        arguments.get("cabinetId2"), arguments.get("wallType2")),
+                arguments);
+    }
+
     public static KitchenLayoutException invalidPosition(String cabinetId, String reason) {
         return new KitchenLayoutException(
                 "ex.cabinet.position.invalid",

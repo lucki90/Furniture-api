@@ -183,6 +183,34 @@ public class LiquibaseSeedSanityTest {
                             + "WHERE translation_key = 'ex.cabinet.front.mounting.lift.unsupported' "
                             + "AND lang = 'EN'"))
                     .isEqualTo("This lift mechanism requires dedicated inset mounting blocks that are not part of the BOM.");
+
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'ex.cabinets.overlap.cross.wall',"
+                            + "'ex.corner.cabinet.duplicate',"
+                            + "'warning.corner.cabinet.not.at.corner',"
+                            + "'warning.corner.blind.part.too.short',"
+                            + "'warning.corner.blind.uncovered',"
+                            + "'warning.corner.front.blocked',"
+                            + "'warning.corner.clearance.too.small',"
+                            + "'warning.corner.handedness.mismatch',"
+                            + "'ex.wall.connection.index.negative',"
+                            + "'ex.wall.connection.type.required',"
+                            + "'ex.wall.connection.index.out.of.range',"
+                            + "'ex.wall.connection.self.loop',"
+                            + "'ex.wall.connection.duplicate',"
+                            + "'ex.wall.connection.incompatible.types',"
+                            + "'ex.wall.connection.too.many',"
+                            + "'ex.wall.connection.wall.reused')"))
+                    .isEqualTo(32L);
+
+            assertThat(queryForString(
+                    connection,
+                    "SELECT value FROM translation "
+                            + "WHERE translation_key = 'ex.cabinets.overlap.cross.wall' AND lang = 'PL'"))
+                    .isEqualTo("Szafka {{cabinetId1}} ({{wallType1}}) koliduje w narożniku z szafką "
+                            + "{{cabinetId2}} ({{wallType2}}).");
         });
     }
 

@@ -54,9 +54,11 @@ import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationServic
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerGeometrySettings;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallValidationResult;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallCorner;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopology;
-import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
@@ -89,7 +91,7 @@ public class KitchenProjectService {
     private final CornerCountertopCalculationService cornerCountertopService;
     private final IslandApplianceWarningService islandApplianceWarningService;
     private final IslandClearanceValidator islandClearanceValidator;
-    private final WallTopologyResolver wallTopologyResolver;
+    private final CrossWallPlacementValidator crossWallPlacementValidator;
 
     public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
         log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
@@ -294,7 +296,13 @@ public class KitchenProjectService {
         if (connections != null && !connections.isEmpty()) {
             wallConnectionValidator.validate(connections, request.getWalls());
         }
-        WallTopology topology = wallTopologyResolver.resolve(request.getWalls(), connections);
+
+        // Najpierw walidacja każdej ściany (wymiary, nakładanie na ścianie), potem narożniki między ścianami —
+        // przed kalkulacją szafek, bo preparery modyfikują requesty szafek.
+        request.getWalls().forEach(placementValidator::validateForWall);
+        CrossWallValidationResult crossWall = crossWallPlacementValidator.validate(
+                request.getWalls(), connections, CornerGeometrySettings.from(userSettingsService.getSettings()));
+        WallTopology topology = crossWall.topology();
 
         List<WallCalculationSummary> wallSummaries = new ArrayList<>();
         BigDecimal totalBoardCost = BigDecimal.ZERO;
@@ -363,6 +371,7 @@ public class KitchenProjectService {
                 .cornerCountertops(cornerCountertops.isEmpty() ? null : cornerCountertops)
                 .totalCornerCountertopCost(totalCornerCountertopCost)
                 .islandWarnings(islandWarnings.isEmpty() ? null : islandWarnings)
+                .layoutWarnings(crossWall.warnings().isEmpty() ? null : crossWall.warnings())
                 .build();
     }
 
@@ -376,8 +385,6 @@ public class KitchenProjectService {
         if (cabinets == null) {
             cabinets = new ArrayList<>();
         }
-
-        placementValidator.validateForWall(wallRequest);
 
         UserDimensionSettings dimSettings = userSettingsService.getDimensionSettings();
         UserSettingsResponse settings = userSettingsService.getSettings();
