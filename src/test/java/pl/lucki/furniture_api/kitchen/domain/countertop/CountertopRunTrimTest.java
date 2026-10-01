@@ -10,11 +10,12 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.layout.RunSpan;
 import pl.lucki.furniture_api.kitchen.domain.layout.RunTrim;
 
 /**
- * Blat ściany z końcami przebiegu wymuszonymi przez narożniki ({@link RunTrim}). Ściana 2400 mm, szafki 600 mm,
- * nawisy boczne 0 mm — bez przycięcia przebieg pokrywa dokładnie szafki.
+ * Blat ściany z ograniczeniami przebiegu z narożników ({@link CountertopRunConstraints}). Ściana 2400 mm, szafki
+ * 600 mm, nawisy boczne 0 mm — bez przycięcia przebieg pokrywa dokładnie szafki.
  */
 @DisplayName("CountertopCalculationService — przycięcia w narożnikach")
 class CountertopRunTrimTest {
@@ -49,7 +50,14 @@ class CountertopRunTrimTest {
     }
 
     private CountertopResponse calculate(List<ProjectCabinetRequest> cabinets, RunTrim trim) {
-        return service.calculateCountertop(cabinets, request(), WALL_WIDTH_MM, PLINTH_HEIGHT_MM, trim);
+        return calculate(cabinets, request(), CountertopRunConstraints.of(trim));
+    }
+
+    private CountertopResponse calculate(
+            List<ProjectCabinetRequest> cabinets,
+            CountertopRequest config,
+            CountertopRunConstraints constraints) {
+        return service.calculateCountertop(cabinets, config, WALL_WIDTH_MM, PLINTH_HEIGHT_MM, constraints);
     }
 
     @Test
@@ -89,13 +97,62 @@ class CountertopRunTrimTest {
     }
 
     @Test
-    @DisplayName("przycięcie poza ścianą jest ograniczane do ściany, a odwracające przebieg — pomijane")
-    void invalidTrim_isClampedOrIgnored() {
+    @DisplayName("przycięcie poza ścianą jest ograniczane do ściany")
+    void trimOutsideWall_isClamped() {
         CountertopResponse clamped = calculate(List.of(base("b1", 0)), new RunTrim(-100, 9999));
-        CountertopResponse inverted = calculate(List.of(base("b1", 1200)), new RunTrim(null, 1000));
 
         assertThat(clamped.getTotalLengthMm()).isEqualTo(WALL_WIDTH_MM);
-        assertThat(inverted.getTotalLengthMm()).isEqualTo(600);
+    }
+
+    @Test
+    @DisplayName("przebieg w całości pod blatem sąsiedniej ściany — ściana nie ma własnego blatu")
+    void runCoveredByNeighbour_noCountertop() {
+        CountertopResponse covered = calculate(List.of(base("b1", 1200)), new RunTrim(null, 1000));
+
+        assertThat(covered.isEnabled()).isFalse();
+        assertThat(covered.getSegments()).isNull();
+    }
+
+    @Test
+    @DisplayName("wirtualne podparcie bez szafek daje blat nad ramieniem szafki L sąsiedniej ściany")
+    void supportWithoutCabinets_createsCountertop() {
+        CountertopResponse response = calculate(List.of(), request(),
+                new CountertopRunConstraints(new RunTrim(null, 1800), List.of(new RunSpan(1500, 2400))));
+
+        assertThat(response.isEnabled()).isTrue();
+        assertThat(response.getSegments()).singleElement().satisfies(segment -> {
+            assertThat(segment.getPositionX()).isEqualTo(1500);
+            assertThat(segment.getLengthMm()).isEqualTo(300);
+            assertThat(segment.getDepthMm()).isEqualTo(600);
+        });
+    }
+
+    @Test
+    @DisplayName("podparcie dalej od szafek wydłuża przebieg — luka między nimi jest pod jednym blatem")
+    void supportBeyondCabinets_extendsSingleRun() {
+        CountertopResponse response = calculate(List.of(base("b1", 0)), request(),
+                new CountertopRunConstraints(new RunTrim(null, 1800), List.of(new RunSpan(1500, 2400))));
+
+        assertThat(response.getSegments()).singleElement().satisfies(segment -> {
+            assertThat(segment.getPositionX()).isZero();
+            assertThat(segment.getLengthMm()).isEqualTo(1800);
+        });
+    }
+
+    @Test
+    @DisplayName("koniec przy złączu narożnym nie ma oklejania krawędzi bocznej, wolny koniec — zgodnie z konfiguracją")
+    void jointEnd_hasNoSideEdge() {
+        CountertopRequest edged = request();
+        edged.setLeftEdgeType(CountertopEdgeType.ABS_EDGE);
+        edged.setRightEdgeType(CountertopEdgeType.ABS_EDGE);
+
+        CountertopResponse response = calculate(List.of(base("b1", 600), base("b2", 1200)), edged,
+                CountertopRunConstraints.of(new RunTrim(null, 1800)));
+
+        assertThat(response.getSegments()).singleElement().satisfies(segment -> {
+            assertThat(segment.getLeftEdgeType()).isEqualTo(CountertopEdgeType.ABS_EDGE);
+            assertThat(segment.getRightEdgeType()).isEqualTo(CountertopEdgeType.NONE);
+        });
     }
 
     @Test
@@ -104,8 +161,8 @@ class CountertopRunTrimTest {
         CountertopRequest manual = request();
         manual.setManualLengthMm(900);
 
-        CountertopResponse response = service.calculateCountertop(
-                List.of(base("b1", 0), base("b2", 600)), manual, WALL_WIDTH_MM, PLINTH_HEIGHT_MM, new RunTrim(null, 1800));
+        CountertopResponse response = calculate(
+                List.of(base("b1", 0), base("b2", 600)), manual, CountertopRunConstraints.of(new RunTrim(null, 1800)));
 
         assertThat(response.getTotalLengthMm()).isEqualTo(900);
     }

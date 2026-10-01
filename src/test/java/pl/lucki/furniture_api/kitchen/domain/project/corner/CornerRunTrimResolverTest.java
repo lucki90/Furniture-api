@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
+import pl.lucki.furniture_api.kitchen.domain.layout.RunSpan;
 import pl.lucki.furniture_api.kitchen.domain.layout.RunTrim;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
@@ -55,8 +56,8 @@ class CornerRunTrimResolverTest {
                 wall(WallTypeEnum.MAIN, 3000, base("m1", 0, 600), base("m2", 600, 600)),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 1172, 600)));
 
-        assertThat(trims.trimsFor(MAIN).countertop()).isEqualTo(new RunTrim(0, null));
-        assertThat(trims.trimsFor(LEFT).countertop()).isEqualTo(new RunTrim(null, 1800));
+        assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(0, null));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1800));
         assertThat(trims.countertopJoints()).singleElement()
                 .satisfies(joint -> assertThat(joint.ownerWallIndex()).isEqualTo(MAIN));
     }
@@ -92,8 +93,9 @@ class CornerRunTrimResolverTest {
                 wall(WallTypeEnum.MAIN, 3000, lCorner("mc", 0, 900, 900), base("m2", 900, 600)),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 900, 600)));
 
-        assertThat(trims.trimsFor(MAIN).countertop()).isEqualTo(new RunTrim(0, null));
-        assertThat(trims.trimsFor(LEFT).countertop()).isEqualTo(new RunTrim(null, 1800));
+        assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(0, null));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1800));
+        assertThat(trims.trimsFor(LEFT).countertop().supports()).containsExactly(new RunSpan(1500, 2400));
         // Płaszczyzna cokołu ramienia L: 528 − 40 = 488 — po obu stronach narożnika.
         assertThat(trims.trimsFor(MAIN).plinth()).isEqualTo(new RunTrim(488, null));
         assertThat(trims.trimsFor(LEFT).plinth()).isEqualTo(new RunTrim(null, 2400 - 488));
@@ -106,7 +108,7 @@ class CornerRunTrimResolverTest {
                 wall(WallTypeEnum.MAIN, 3000, blindCorner("mb", 0, 1000, 500)),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 1272, 600)));
 
-        assertThat(trims.trimsFor(LEFT).countertop()).isEqualTo(new RunTrim(null, 1800));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1800));
         assertThat(trims.trimsFor(MAIN).plinth()).isEqualTo(new RunTrim(538, null));
         assertThat(trims.trimsFor(LEFT).plinth()).isEqualTo(new RunTrim(null, 2400 - 488));
     }
@@ -118,8 +120,9 @@ class CornerRunTrimResolverTest {
                 wall(WallTypeEnum.MAIN, 3000, base("m1", 900, 600)),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 0, 600), lCorner("lc", 1500, 900, 900)));
 
-        assertThat(trims.trimsFor(LEFT).countertop()).isEqualTo(new RunTrim(null, 2400));
-        assertThat(trims.trimsFor(MAIN).countertop()).isEqualTo(new RunTrim(600, null));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 2400));
+        assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(600, null));
+        assertThat(trims.trimsFor(MAIN).countertop().supports()).containsExactly(new RunSpan(0, 900));
         assertThat(trims.countertopJoints()).singleElement()
                 .satisfies(joint -> assertThat(joint.ownerWallIndex()).isEqualTo(LEFT));
     }
@@ -131,8 +134,8 @@ class CornerRunTrimResolverTest {
                 wall(WallTypeEnum.MAIN, 3000, base("m1", 2400, 600)),
                 wall(WallTypeEnum.RIGHT, 2400, base("r1", 628, 600)));
 
-        assertThat(trims.trimsFor(MAIN).countertop()).isEqualTo(new RunTrim(null, 3000));
-        assertThat(trims.trimsFor(1).countertop()).isEqualTo(new RunTrim(600, null));
+        assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(null, 3000));
+        assertThat(trims.trimsFor(1).countertop().trim()).isEqualTo(new RunTrim(600, null));
     }
 
     @Test
@@ -143,7 +146,7 @@ class CornerRunTrimResolverTest {
                         CountertopRequest.builder().manualDepthMm(650).build()),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 1172, 600)));
 
-        assertThat(trims.trimsFor(LEFT).countertop()).isEqualTo(new RunTrim(null, 1750));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1750));
     }
 
     @Test
@@ -154,8 +157,8 @@ class CornerRunTrimResolverTest {
                 withCountertop(wall(WallTypeEnum.LEFT, 2400, base("l1", 1172, 600)),
                         CountertopRequest.builder().enabled(false).build()));
 
-        assertThat(trims.trimsFor(MAIN).countertop()).isEqualTo(RunTrim.NONE);
-        assertThat(trims.trimsFor(LEFT).countertop()).isEqualTo(RunTrim.NONE);
+        assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(RunTrim.NONE);
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(RunTrim.NONE);
         assertThat(trims.countertopJoints()).isEmpty();
         assertThat(trims.trimsFor(MAIN).plinth()).isEqualTo(new RunTrim(538, null));
     }
@@ -167,8 +170,8 @@ class CornerRunTrimResolverTest {
                 wall(WallTypeEnum.MAIN, 3000, tall("t1", 0, 600), base("m2", 600, 600)),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 1172, 600)));
 
-        assertThat(trims.trimsFor(MAIN).countertop()).isEqualTo(RunTrim.NONE);
-        assertThat(trims.trimsFor(LEFT).countertop()).isEqualTo(RunTrim.NONE);
+        assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(RunTrim.NONE);
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(RunTrim.NONE);
         assertThat(trims.trimsFor(MAIN).plinth()).isEqualTo(new RunTrim(538, null));
         assertThat(trims.trimsFor(LEFT).plinth()).isEqualTo(new RunTrim(null, 1862));
     }

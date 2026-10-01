@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerJointType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopDepthResolver;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrims.CornerCountertopJoint;
@@ -24,12 +26,16 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrims.Corne
  * wielokrotnie.
  *
  * <p>Narożnik łączy przebiegi tylko wtedy, gdy właściciel (poziom BASE, {@link CornerOwnershipResolver}) ma szafkę
- * stojącą w narożniku, a najbliższa szafka ściany dostawionej stoi w strefie narożnej: nie dalej niż sięgają szafki
- * właściciela wzdłuż ściany dostawionej (ramię szafki L albo zasięg) powiększone o luz narożny.</p>
+ * stojącą w narożniku, a ściana dostawiona ma podparcie blatu w strefie narożnej: ramię szafki L właściciela albo
+ * najbliższą szafkę nie dalej niż sięgają szafki właściciela wzdłuż ściany dostawionej, powiększone o luz narożny.</p>
  *
  * <ul>
- *   <li>Blat właściciela dochodzi do ściany w narożniku, a blat ściany dostawionej kończy się na krawędzi blatu
- *   właściciela (jego głębokości). Kwadrat narożny należy więc tylko do właściciela.</li>
+ *   <li>Ramię szafki L właściciela jest wirtualnym podparciem blatu ściany dostawionej, więc blat nad ramieniem
+ *   powstaje także bez szafek tej ściany.</li>
+ *   <li>Blat przechodzący (wybór użytkownika z {@link CornerJointConfig}, bez niego właściciel) dochodzi do ściany
+ *   w narożniku. Blat drugiej ściany kończy się na krawędzi blatu przechodzącego (łyżwa, listwa), a przy cięciu 45°
+ *   też dochodzi do ściany. Kwadrat narożny należy więc tylko do blatu przechodzącego, poza cięciem 45°, przy którym
+ *   oba blaty są pełnymi prostokątami.</li>
  *   <li>Cokoły zamykają narożnik w płaszczyznach cokołów: cokół właściciela zaczyna się na płaszczyźnie cokołu
  *   wzdłuż ściany dostawionej (ramię szafki L albo najbliższa szafka sąsiada), a cokół ściany dostawionej dochodzi do
  *   płaszczyzny cokołu właściciela. Płaszczyzna cokołu leży o cofnięcie cokołu za frontem szafki.</li>
@@ -60,42 +66,70 @@ public class CornerRunTrimResolver {
         for (WallCorner corner : topology.corners()) {
             List<CornerFootprint> base = footprintFactory.footprints(corner, walls, CornerLevel.BASE, settings);
             CornerSides sides = CornerSides.of(corner, ownershipResolver.resolve(corner, base).ownerWallIndex());
-            if (joinCountertops(walls, base, sides, settings, trims)) {
-                joints.add(new CornerCountertopJoint(corner, sides.ownerIndex()));
-            }
+            joinCountertops(walls, base, corner, sides, settings, trims).ifPresent(joints::add);
             joinPlinths(walls, base, sides, settings, trims);
         }
         return new CornerRunTrims(trims, joints);
     }
 
-    private boolean joinCountertops(
+    private Optional<CornerCountertopJoint> joinCountertops(
             List<ProjectWallRequest> walls,
             List<CornerFootprint> base,
+            WallCorner corner,
             CornerSides sides,
             CornerGeometrySettings settings,
             Map<Integer, WallRunTrims> trims) {
         ProjectWallRequest owner = walls.get(sides.ownerIndex());
         ProjectWallRequest partner = walls.get(sides.partnerIndex());
         if (!countertopEnabled(owner) || !countertopEnabled(partner)) {
-            return false;
+            return Optional.empty();
         }
         Predicate<CornerFootprint> withCountertop = footprint ->
                 KitchenCabinetZoneResolver.requiresCountertop(footprint.cabinet());
         List<CornerFootprint> ownerAtCorner = ownerAtCorner(base, sides, withCountertop);
+        Optional<CornerFootprint> ownerArm = ownerAtCorner.stream()
+                .filter(CornerRunTrimResolver::hasPartnerWallArm)
+                .findFirst();
         CornerFootprint partnerNearest = partnerNearest(base, sides, withCountertop);
-        // TODO(naroznik-blat-ramie-L, BE-27): gdy ściana dostawiona nie ma szafek z blatem przy narożniku, narożnik się
-        // nie łączy i część ramienia B szafki L poza kwadratem narożnym nie ma blatu w wycenie. W praktyce są to dwa
-        // prostokątne blaty — dłuższy przechodzi przez narożnik, krótszy leży nad ramieniem B — łączone na łyżwę albo
-        // (rzadziej) pod kątem 45°. Do zaplanowania razem z mechanizmem łączenia blatów (osobny plan).
-        if (!joined(ownerAtCorner, partnerNearest, sides, settings)) {
-            return false;
+        if (ownerAtCorner.isEmpty()
+                || (ownerArm.isEmpty() && !partnerInCornerZone(ownerAtCorner, partnerNearest, sides, settings))) {
+            return Optional.empty();
         }
 
-        int ownerDepthMm = CountertopDepthResolver.depthMm(cabinets(owner), owner.getCountertop());
-        update(trims, sides.ownerIndex(), wallTrims -> wallTrims.withCountertop(sides.ownerEnd(), owner.getWidthMm(), 0));
-        update(trims, sides.partnerIndex(), wallTrims ->
-                wallTrims.withCountertop(sides.partnerEnd(), partner.getWidthMm(), ownerDepthMm));
-        return true;
+        ownerArm.ifPresent(arm -> update(trims, sides.partnerIndex(), wallTrims -> wallTrims.withCountertopSupport(
+                sides.partnerEnd(), partner.getWidthMm(), partnerAxisExtentMm(List.of(arm), sides))));
+        int passingWallIndex = trimJoinedCountertops(walls, corner, passThroughSides(corner, sides), trims);
+        return Optional.of(new CornerCountertopJoint(corner, passingWallIndex));
+    }
+
+    /**
+     * Blat przechodzący dochodzi do ściany, blat drugiej ściany — do jego krawędzi, a przy cięciu 45° też do ściany.
+     *
+     * @return indeks ściany z blatem przechodzącym
+     */
+    private static int trimJoinedCountertops(
+            List<ProjectWallRequest> walls,
+            WallCorner corner,
+            CornerSides countertopSides,
+            Map<Integer, WallRunTrims> trims) {
+        ProjectWallRequest passing = walls.get(countertopSides.ownerIndex());
+        ProjectWallRequest joining = walls.get(countertopSides.partnerIndex());
+        int joiningEndMm = corner.joint().type() == CornerJointType.MITER_45
+                ? 0
+                : CountertopDepthResolver.depthMm(cabinets(passing), passing.getCountertop());
+        update(trims, countertopSides.ownerIndex(), wallTrims ->
+                wallTrims.withCountertop(countertopSides.ownerEnd(), passing.getWidthMm(), 0));
+        update(trims, countertopSides.partnerIndex(), wallTrims ->
+                wallTrims.withCountertop(countertopSides.partnerEnd(), joining.getWidthMm(), joiningEndMm));
+        return countertopSides.ownerIndex();
+    }
+
+    /**
+     * Strony blatu: ściana wybrana przez użytkownika jako przechodząca, bez wyboru — właściciel narożnika.
+     */
+    private static CornerSides passThroughSides(WallCorner corner, CornerSides ownerSides) {
+        Integer passThroughWallIndex = corner.joint().passThroughWallIndex();
+        return passThroughWallIndex != null ? CornerSides.of(corner, passThroughWallIndex) : ownerSides;
     }
 
     private void joinPlinths(
@@ -113,7 +147,7 @@ public class CornerRunTrimResolver {
                 KitchenCabinetZoneResolver.requiresPlinth(footprint.cabinet());
         List<CornerFootprint> ownerAtCorner = ownerAtCorner(base, sides, withPlinth);
         CornerFootprint partnerNearest = partnerNearest(base, sides, withPlinth);
-        if (!joined(ownerAtCorner, partnerNearest, sides, settings)) {
+        if (ownerAtCorner.isEmpty() || !partnerInCornerZone(ownerAtCorner, partnerNearest, sides, settings)) {
             return;
         }
 
@@ -163,20 +197,27 @@ public class CornerRunTrimResolver {
     /**
      * Najbliższa szafka ściany dostawionej stoi w strefie narożnej szafek właściciela.
      */
-    private static boolean joined(
+    private static boolean partnerInCornerZone(
             List<CornerFootprint> ownerAtCorner,
             @Nullable CornerFootprint partnerNearest,
             CornerSides sides,
             CornerGeometrySettings settings) {
-        if (ownerAtCorner.isEmpty() || partnerNearest == null) {
+        if (partnerNearest == null) {
             return false;
         }
-        int occupancyMm = ownerAtCorner.stream()
+        int occupancyMm = partnerAxisExtentMm(ownerAtCorner, sides);
+        return partnerNearest.nearEdgeMm() <= occupancyMm + settings.cornerClearanceMm() + CORNER_ZONE_TOLERANCE_MM;
+    }
+
+    /**
+     * Jak daleko od narożnika sięgają szafki właściciela wzdłuż ściany dostawionej (ramię szafki L albo zasięg).
+     */
+    private static int partnerAxisExtentMm(List<CornerFootprint> ownerFootprints, CornerSides sides) {
+        return ownerFootprints.stream()
                 .flatMap(footprint -> footprint.rects().stream())
                 .mapToInt(rect -> sides.ownerIsWallA() ? rect.vMax() : rect.uMax())
                 .max()
                 .orElse(0);
-        return partnerNearest.nearEdgeMm() <= occupancyMm + settings.cornerClearanceMm() + CORNER_ZONE_TOLERANCE_MM;
     }
 
     private static boolean hasPartnerWallArm(CornerFootprint footprint) {

@@ -62,6 +62,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopRunConstraints;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerJointType;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureType;
@@ -169,7 +170,7 @@ class KitchenProjectServiceTest {
                 .components(new TreeSet<>())
                 .jobs(new TreeSet<>())
                 .build());
-        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(RunTrim.class)))
+        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(CountertopRunConstraints.class)))
                 .thenReturn(CountertopResponse.builder()
                         .enabled(true)
                         .totalCost(new BigDecimal("40.00"))
@@ -411,9 +412,9 @@ class KitchenProjectServiceTest {
         service.calculateMultiWall(multiWallRequest);
 
         org.mockito.Mockito.verify(countertopService)
-                .calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(RunTrim.class));
+                .calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(CountertopRunConstraints.class));
         org.mockito.Mockito.verify(countertopService)
-                .calculateCountertop(anyList(), any(), anyInt(), org.mockito.ArgumentMatchers.eq(120), any(RunTrim.class));
+                .calculateCountertop(anyList(), any(), anyInt(), org.mockito.ArgumentMatchers.eq(120), any(CountertopRunConstraints.class));
     }
 
     @Test

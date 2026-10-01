@@ -12,6 +12,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
@@ -28,6 +29,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
 import pl.lucki.furniture_api.kitchen.domain.layout.CabinetPositionCalculator;
+import pl.lucki.furniture_api.kitchen.domain.layout.RunSpan;
 import pl.lucki.furniture_api.kitchen.domain.layout.RunTrim;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
@@ -65,38 +67,43 @@ public class CountertopCalculationService {
             CountertopRequest request,
             int wallWidthMm,
             int plinthHeightMm) {
-        return calculateCountertop(cabinets, request, wallWidthMm, plinthHeightMm, RunTrim.NONE);
+        return calculateCountertop(cabinets, request, wallWidthMm, plinthHeightMm, CountertopRunConstraints.NONE);
     }
 
     /**
-     * Blat ściany z końcami przebiegu wymuszonymi przez narożniki ({@link RunTrim}). Przycięcie, które odwróciłoby
-     * przebieg, jest pomijane.
+     * Blat ściany z ograniczeniami przebiegu z narożników ({@link CountertopRunConstraints}). Wirtualne podparcia
+     * wyznaczają przebieg jak szafki z blatem; koniec wymuszony przez narożnik leży na złączu albo przy ścianie, więc
+     * nie ma oklejania krawędzi bocznej. Przebieg, który po przycięciu znika, leży pod blatem sąsiedniej ściany — ściana
+     * nie ma wtedy własnego blatu.
      */
     public CountertopResponse calculateCountertop(
             List<ProjectCabinetRequest> cabinets,
             CountertopRequest request,
             int wallWidthMm,
             int plinthHeightMm,
-            RunTrim trim) {
+            CountertopRunConstraints constraints) {
 
         CountertopRequest config = request != null ? request : CountertopRequest.builder().build();
 
         if (!config.isEnabled()) {
-            return CountertopResponse.builder()
-                    .enabled(false)
-                    .pricingComplete(true)
-                    .missingPriceEntries(List.of())
-                    .build();
+            return disabledCountertopResponse();
         }
 
         List<ProjectCabinetRequest> baseCabinets = findBaseCabinets(cabinets);
-        if (baseCabinets.isEmpty()) {
+        List<RunSpan> supports = constraints.supports();
+        if (baseCabinets.isEmpty() && supports.isEmpty()) {
             log.debug("No base cabinets found, countertop disabled");
-            return CountertopResponse.builder()
-                    .enabled(false)
-                    .pricingComplete(true)
-                    .missingPriceEntries(List.of())
-                    .build();
+            return disabledCountertopResponse();
+        }
+
+        RunTrim trim = constraints.trim();
+        int computedStartX = calculateCountertopStartX(baseCabinets, supports, config);
+        int computedEndX = calculateCountertopEndX(baseCabinets, supports, config, wallWidthMm);
+        int countertopStartX = clamp(trim.startOr(computedStartX), wallWidthMm);
+        int countertopEndX = clamp(trim.endOr(computedEndX), wallWidthMm);
+        if (countertopEndX <= countertopStartX) {
+            log.debug("Countertop run lies under the neighbouring wall countertop, no countertop on this wall");
+            return disabledCountertopResponse();
         }
 
         CatalogPriceResult materialPrice = resolveNamedPrice(
@@ -106,13 +113,6 @@ public class CountertopCalculationService {
         CatalogPriceResult edgingPrice = resolveNamedPrice(KitchenPriceCatalogKeys.COUNTERTOP_EDGING_PER_METER);
 
         List<ProjectCabinetRequest> tallCabinets = findTallCabinets(cabinets);
-        int computedStartX = calculateCountertopStartX(baseCabinets, config);
-        int computedEndX = calculateCountertopEndX(baseCabinets, config, wallWidthMm);
-        int trimmedStartX = clamp(trim.startOr(computedStartX), wallWidthMm);
-        int trimmedEndX = clamp(trim.endOr(computedEndX), wallWidthMm);
-        boolean validTrim = trimmedEndX > trimmedStartX;
-        int countertopStartX = validTrim ? trimmedStartX : computedStartX;
-        int countertopEndX = validTrim ? trimmedEndX : computedEndX;
         int totalLengthMm = config.getManualLengthMm() != null
                 ? config.getManualLengthMm()
                 : countertopEndX - countertopStartX;
@@ -126,6 +126,8 @@ public class CountertopCalculationService {
                         totalLengthMm,
                         depthMm,
                         config,
+                        trim.startMm() != null,
+                        trim.endMm() != null,
                         tallCabinets,
                         materialPrice,
                         cuttingPrice,
@@ -196,21 +198,29 @@ public class CountertopCalculationService {
                 .toList();
     }
 
-    private int calculateCountertopStartX(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config) {
-        int firstCabinetX = baseCabinets.stream()
-                .mapToInt(ProjectCabinetRequest::getPositionX)
+    private int calculateCountertopStartX(
+            List<ProjectCabinetRequest> baseCabinets,
+            List<RunSpan> supports,
+            CountertopRequest config) {
+        int firstSupportX = IntStream.concat(
+                        baseCabinets.stream().mapToInt(ProjectCabinetRequest::getPositionX),
+                        supports.stream().mapToInt(RunSpan::startMm))
                 .min()
                 .orElse(0);
-        return Math.max(0, firstCabinetX - config.getLeftOverhangMm());
+        return Math.max(0, firstSupportX - config.getLeftOverhangMm());
     }
 
-    private int calculateCountertopEndX(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config,
+    private int calculateCountertopEndX(
+            List<ProjectCabinetRequest> baseCabinets,
+            List<RunSpan> supports,
+            CountertopRequest config,
             int wallWidthMm) {
-        int lastCabinetEndX = baseCabinets.stream()
-                .mapToInt(c -> c.getPositionX() + c.getWidth())
+        int lastSupportEndX = IntStream.concat(
+                        baseCabinets.stream().mapToInt(cabinet -> cabinet.getPositionX() + cabinet.getWidth()),
+                        supports.stream().mapToInt(RunSpan::endMm))
                 .max()
                 .orElse(0);
-        return Math.min(wallWidthMm, lastCabinetEndX + config.getRightOverhangMm());
+        return Math.min(wallWidthMm, lastSupportEndX + config.getRightOverhangMm());
     }
 
     private int calculateDepthMm(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config) {
@@ -247,7 +257,7 @@ public class CountertopCalculationService {
         }
 
         setJointTypes(segments, request.config());
-        setEdgeTypes(segments, request.config());
+        setEdgeTypes(segments, request);
 
         for (CountertopSegmentResponse segment : segments) {
             calculateSegmentCosts(
@@ -363,14 +373,21 @@ public class CountertopCalculationService {
                 : CountertopJointType.ALUMINUM_STRIP;
     }
 
-    private void setEdgeTypes(List<CountertopSegmentResponse> segments, CountertopRequest config) {
+    /**
+     * Krawędzie segmentów: boczne tylko na końcach przebiegu, a na końcu przy złączu narożnym albo przy ścianie — bez
+     * oklejania.
+     */
+    private void setEdgeTypes(List<CountertopSegmentResponse> segments, CountertopSegmentsRequest request) {
+        CountertopRequest config = request.config();
         for (int i = 0; i < segments.size(); i++) {
             CountertopSegmentResponse segment = segments.get(i);
+            boolean leftEnd = i == 0 && !request.startAtJoint();
+            boolean rightEnd = i == segments.size() - 1 && !request.endAtJoint();
 
             segment.setFrontEdgeType(config.getFrontEdgeType());
             segment.setBackEdgeType(config.getBackEdgeType());
-            segment.setLeftEdgeType(i == 0 ? config.getLeftEdgeType() : CountertopEdgeType.NONE);
-            segment.setRightEdgeType(i == segments.size() - 1 ? config.getRightEdgeType() : CountertopEdgeType.NONE);
+            segment.setLeftEdgeType(leftEnd ? config.getLeftEdgeType() : CountertopEdgeType.NONE);
+            segment.setRightEdgeType(rightEnd ? config.getRightEdgeType() : CountertopEdgeType.NONE);
         }
     }
 
@@ -687,6 +704,8 @@ public class CountertopCalculationService {
             int totalLength,
             int depthMm,
             CountertopRequest config,
+            boolean startAtJoint,
+            boolean endAtJoint,
             List<ProjectCabinetRequest> tallCabinets,
             CatalogPriceResult materialPrice,
             CatalogPriceResult cuttingPrice,
