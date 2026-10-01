@@ -2,7 +2,12 @@ package pl.lucki.furniture_api.domain.document.pdf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -83,6 +88,16 @@ class OfferPdfServiceTest {
                 .build();
     }
 
+    private List<OfferCabinetItem> manyDistinctCabinets(int count) {
+        return IntStream.rangeClosed(1, count)
+                .mapToObj(index -> new OfferCabinetItem(
+                        "Szafka testowa nr " + index + " z indywidualnym opisem elementu",
+                        1,
+                        "BASE",
+                        new BigDecimal("123.45").add(BigDecimal.valueOf(index))))
+                .toList();
+    }
+
     // ── generate() — output validity ─────────────────────────────────────────
 
     @Nested
@@ -109,6 +124,60 @@ class OfferPdfServiceTest {
         void fileSizeAbove1KB() {
             byte[] result = service.generate(ctx("Projekt", null, fullBreakdown()));
             assertThat(result).hasSizeGreaterThan(1024);
+        }
+
+        @Test
+        @DisplayName("Wielostronicowe zestawienie powtarza nagłówki kolumn na drugiej stronie")
+        void multipageCabinetTable_repeatsColumnHeadersOnSecondPage() throws IOException {
+            OfferContext multipageContext = OfferContext.builder()
+                    .projectName("Wielostronicowa oferta testowa")
+                    .projectDescription("Projekt zawiera wiele różnych pozycji, aby wymusić podział tabeli.")
+                    .offerValidityDays(14)
+                    .cabinets(manyDistinctCabinets(55))
+                    .pricing(fullBreakdown())
+                    .showCostDetails(true)
+                    .build();
+
+            byte[] result = service.generate(multipageContext);
+
+            try (PdfReader reader = new PdfReader(result)) {
+                assertThat(reader.getNumberOfPages()).isGreaterThanOrEqualTo(2);
+
+                PdfTextExtractor extractor = new PdfTextExtractor(reader);
+                String secondPageText = extractor.getTextFromPage(2);
+                assertThat(secondPageText)
+                        .contains("Lp.", "Nazwa i opis elementu", "Ilość", "J.m.", "Cena jedn.", "Wartość");
+
+                for (int pageNumber = 1; pageNumber <= reader.getNumberOfPages(); pageNumber++) {
+                    assertThat(extractor.getTextFromPage(pageNumber)).contains("Strona " + pageNumber);
+                }
+            }
+        }
+
+        @Test
+        @DisplayName("Ukryte szczegóły kosztów nie usuwają ceny końcowej")
+        void hiddenCostDetails_keepFinalPriceAndHideBreakdown() throws IOException {
+            OfferContext hiddenCostContext = OfferContext.builder()
+                    .projectName("Oferta bez szczegółów kosztowych")
+                    .offerValidityDays(14)
+                    .cabinets(List.of(new OfferCabinetItem(
+                            "Szafka dolna 60 cm",
+                            1,
+                            "BASE",
+                            new BigDecimal("1450.00"))))
+                    .pricing(fullBreakdown())
+                    .showCostDetails(false)
+                    .build();
+
+            byte[] result = service.generate(hiddenCostContext);
+
+            try (PdfReader reader = new PdfReader(result)) {
+                String text = new PdfTextExtractor(reader).getTextFromPage(1);
+                assertThat(text)
+                        .contains("DO ZAPŁATY", "Cena przed rabatem:")
+                        .doesNotContain("Cena jedn.", "Wartość", "Materiały i komponenty:", "Montaż i prace:",
+                                "Suma netto:");
+            }
         }
     }
 
