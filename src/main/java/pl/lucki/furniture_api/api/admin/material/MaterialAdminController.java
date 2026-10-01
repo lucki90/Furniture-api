@@ -30,12 +30,9 @@ import pl.lucki.furniture_api.api.admin.material.dto.request.ComponentVariantCre
 import pl.lucki.furniture_api.api.admin.material.dto.request.ComponentVariantUpdateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.JobVariantCreateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.JobVariantUpdateRequest;
-import pl.lucki.furniture_api.api.admin.material.dto.response.BoardColorOptionResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.BoardVariantAdminResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.BulkPriceUpdateResponse;
-import pl.lucki.furniture_api.api.admin.material.dto.response.ComponentOptionResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.ComponentVariantAdminResponse;
-import pl.lucki.furniture_api.api.admin.material.dto.response.JobOptionResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.JobVariantAdminResponse;
 import pl.lucki.furniture_api.api.admin.material.dto.response.MaterialOptionResponse;
 import pl.lucki.furniture_api.api.prices.UserComponentPriceService;
@@ -121,72 +118,6 @@ public class MaterialAdminController {
                 .translationKey(saved.getTranslationKey())
                 .active(saved.isActive())
                 .build());
-    }
-
-    // ============ OPTIONS - dla dropdownów ============
-
-    /**
-     * Returns available board colors for a given material — used by settings UI for color dropdowns. Accessible to all
-     * authenticated users (not admin-only) — read-only.
-     *
-     * @param materialCode filter by material code (e.g. "CHIPBOARD", "MDF_LAMINATED")
-     */
-    @GetMapping("/options/board-colors")
-    public ResponseEntity<List<BoardColorOptionResponse>> getBoardColorOptions(
-            @RequestParam String materialCode) {
-        List<BoardColorOptionResponse> options = boardVariantRepository
-                .searchByMaterialCode(materialCode, org.springframework.data.domain.Pageable.unpaged())
-                .getContent().stream()
-                .filter(BoardVariantEntity::isActive)
-                .map(v -> new BoardColorOptionResponse(
-                        v.getColorCode(),
-                        v.getColorName(),
-                        v.getColorHex(),
-                        v.isVarnished()))
-                .distinct()
-                .sorted(java.util.Comparator.comparing(BoardColorOptionResponse::colorName,
-                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
-                .toList();
-        return ResponseEntity.ok(options);
-    }
-
-    @GetMapping("/options/materials")
-    public ResponseEntity<List<MaterialOptionResponse>> getMaterialOptions() {
-        List<MaterialOptionResponse> options = materialRepository.findAllActive().stream()
-                .map(m -> MaterialOptionResponse.builder()
-                        .id(m.getId())
-                        .code(m.getCode())
-                        .translationKey(m.getTranslationKey())
-                        .active(true)
-                        .build())
-                .toList();
-        return ResponseEntity.ok(options);
-    }
-
-    @GetMapping("/options/components")
-    public ResponseEntity<List<ComponentOptionResponse>> getComponentOptions() {
-        List<ComponentOptionResponse> options = componentRepository.findAllActive().stream()
-                .map(c -> ComponentOptionResponse.builder()
-                        .id(c.getId())
-                        .code(c.getCode())
-                        .category(c.getCategory())
-                        .translationKey(c.getTranslationKey())
-                        .build())
-                .toList();
-        return ResponseEntity.ok(options);
-    }
-
-    @GetMapping("/options/jobs")
-    public ResponseEntity<List<JobOptionResponse>> getJobOptions() {
-        List<JobOptionResponse> options = jobRepository.findAllActive().stream()
-                .map(j -> JobOptionResponse.builder()
-                        .id(j.getId())
-                        .code(j.getCode())
-                        .category(j.getCategory())
-                        .translationKey(j.getTranslationKey())
-                        .build())
-                .toList();
-        return ResponseEntity.ok(options);
     }
 
     // ============ BOARD VARIANTS ============

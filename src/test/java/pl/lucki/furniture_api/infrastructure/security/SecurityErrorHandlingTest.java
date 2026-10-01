@@ -2,11 +2,13 @@ package pl.lucki.furniture_api.infrastructure.security;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.infrastructure.exception.SecurityErrorResponseWriter;
 
@@ -53,6 +56,18 @@ class SecurityErrorHandlingTest {
                         "ex.authentication.required"),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "/admin/test",
+                        user("test-user").roles("USER"),
+                        403,
+                        "ACCESS_DENIED",
+                        "ex.access.denied"),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        "/admin/materials/options/materials",
+                        user("test-user").roles("USER"),
+                        403,
+                        "ACCESS_DENIED",
+                        "ex.access.denied"),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        "/admin/materials/board-variants",
                         user("test-user").roles("USER"),
                         403,
                         "ACCESS_DENIED",
@@ -111,6 +126,26 @@ class SecurityErrorHandlingTest {
         String adminEndpoint() {
             return "ok";
         }
+
+        @GetMapping("/admin/materials/options/materials")
+        String legacyAdminMaterialOptionsEndpoint() {
+            return "ok";
+        }
+
+        @GetMapping("/admin/materials/board-variants")
+        String adminBoardVariantsEndpoint() {
+            return "ok";
+        }
+
+        @PostMapping("/admin/materials/board-variants")
+        String createAdminBoardVariantEndpoint() {
+            return "ok";
+        }
+
+        @GetMapping("/materials/options/materials")
+        String materialOptionsEndpoint() {
+            return "ok";
+        }
     }
 
     @Nested
@@ -141,6 +176,24 @@ class SecurityErrorHandlingTest {
                     .andExpect(jsonPath("$.timestamp").isString())
                     .andExpect(jsonPath("$.errors").doesNotExist())
                     .andExpect(jsonPath("$.arguments").doesNotExist());
+        }
+    }
+
+    @Nested
+    class MaterialEndpointAccessRules {
+
+        @Test
+        void shouldAllowAuthenticatedUserToReadMaterialOptions() throws Exception {
+            mockMvc.perform(get("/materials/options/materials")
+                            .with(user("test-user").roles("USER")))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        void shouldAllowAdminToUseAdminMaterialCrud() throws Exception {
+            mockMvc.perform(post("/admin/materials/board-variants")
+                            .with(user("admin-user").roles("ADMIN")))
+                    .andExpect(status().isOk());
         }
     }
 }

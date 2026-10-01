@@ -59,10 +59,9 @@ public class SecurityConfig {
                         .requestMatchers("/alone/**").permitAll()
                         // Public — actuator health
                         .requestMatchers("/actuator/health").permitAll()
-                        // Read-only material options (needed by settings UI for dropdowns — all authenticated users)
-                        .requestMatchers(HttpMethod.GET, "/admin/materials/options/**").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/admin/materials/board-variants/**").authenticated()
-                        // Admin only (all other admin operations)
+                        // Read-only material options — all authenticated users
+                        .requestMatchers(HttpMethod.GET, "/materials/options/**").authenticated()
+                        // Admin only
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         // Everything else requires authentication
                         .anyRequest().authenticated()

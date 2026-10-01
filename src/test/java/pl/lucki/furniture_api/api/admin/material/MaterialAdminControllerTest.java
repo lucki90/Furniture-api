@@ -175,59 +175,6 @@ class MaterialAdminControllerTest {
         return PriceEntryDto.fromEntity(entity);
     }
 
-    // ── GET /admin/materials/options/* ────────────────────────────────────────
-
-    @Nested
-    @DisplayName("GET /admin/materials/options — dropdowny")
-    class OptionsTests {
-
-        @Test
-        @DisplayName("GET /options/materials — zwraca listę materiałów")
-        void getMaterialOptions_returnsList() throws Exception {
-            when(materialRepository.findAllActive()).thenReturn(List.of(materialEntity()));
-
-            mockMvc.perform(get("/admin/materials/options/materials"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$", hasSize(1)))
-                    .andExpect(jsonPath("$[0].id").value(1))
-                    .andExpect(jsonPath("$[0].code").value("CHIPBOARD"));
-        }
-
-        @Test
-        @DisplayName("GET /options/materials — pusta lista gdy brak materiałów")
-        void getMaterialOptions_emptyList() throws Exception {
-            when(materialRepository.findAllActive()).thenReturn(List.of());
-
-            mockMvc.perform(get("/admin/materials/options/materials"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$").isEmpty());
-        }
-
-        @Test
-        @DisplayName("GET /options/components — zwraca listę komponentów")
-        void getComponentOptions_returnsList() throws Exception {
-            when(componentRepository.findAllActive()).thenReturn(List.of(componentEntity()));
-
-            mockMvc.perform(get("/admin/materials/options/components"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$", hasSize(1)))
-                    .andExpect(jsonPath("$[0].id").value(2))
-                    .andExpect(jsonPath("$[0].code").value("BLUM_HINGE"));
-        }
-
-        @Test
-        @DisplayName("GET /options/jobs — zwraca listę prac")
-        void getJobOptions_returnsList() throws Exception {
-            when(jobRepository.findAllActive()).thenReturn(List.of(jobEntity()));
-
-            mockMvc.perform(get("/admin/materials/options/jobs"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$", hasSize(1)))
-                    .andExpect(jsonPath("$[0].id").value(3))
-                    .andExpect(jsonPath("$[0].code").value("CUTTING"));
-        }
-    }
-
     // ── BOARD VARIANTS ────────────────────────────────────────────────────────
 
     @Nested
