@@ -25,11 +25,7 @@ public enum EnclosureType {
     /**
      * Blenda równoległa do frontu szafki (z opcjonalną podporą). Generuje 1 płytę blendy (W=fillerWidthMm, H=corpusH -
      * 2*frontGapMm) i opcjonalnie podporę (W=fillerWidthMm, H=corpusH - supportHReduction).
-     * <p>
-     * Uwaga (Bug-fix 2026-06-08, Codex P2): szerokość podpory jest teraz równa szerokości blendy
-     * (defaultSupportWidthReductionMm NIE jest już używane w kalkulacji — wcześniej zerowało wąską podporę do 1mm).
-     * TODO(podpora-W-martwe-ustawienie): usunąć martwe ustawienie albo rozdzielić semantykę redukcji szerokości dla
-     * różnych typów podpór — patrz ROADMAP §5.
+     * Szerokość podpory jest równa szerokości blendy; konfigurowalna redukcja dotyczy wyłącznie wysokości podpory.
      */
     PARALLEL_FILLER_STRIP
 }

@@ -105,7 +105,6 @@ public class UserSettingsService {
         entity.setDefaultFillerWidthMm(request.getDefaultFillerWidthMm());
         entity.setDefaultFrontGapMm(request.getDefaultFrontGapMm());
         entity.setDefaultSupportHeightReductionMm(request.getDefaultSupportHeightReductionMm());
-        entity.setDefaultSupportWidthReductionMm(request.getDefaultSupportWidthReductionMm());
         // Techniczne wymiary szafek
         entity.setHdfThicknessMm(request.getHdfThicknessMm());
         entity.setHdfGrooveDistanceMm(request.getHdfGrooveDistanceMm());
@@ -286,7 +285,6 @@ public class UserSettingsService {
                 .defaultFillerWidthMm(entity.getDefaultFillerWidthMm())
                 .defaultFrontGapMm(entity.getDefaultFrontGapMm())
                 .defaultSupportHeightReductionMm(entity.getDefaultSupportHeightReductionMm())
-                .defaultSupportWidthReductionMm(entity.getDefaultSupportWidthReductionMm())
                 // Techniczne wymiary szafek
                 .hdfThicknessMm(entity.getHdfThicknessMm())
                 .hdfGrooveDistanceMm(entity.getHdfGrooveDistanceMm())

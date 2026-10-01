@@ -70,10 +70,6 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "default_support_height_reduction_mm", nullable = false)
     private Integer defaultSupportHeightReductionMm = 30;
 
-    @Builder.Default
-    @Column(name = "default_support_width_reduction_mm", nullable = false)
-    private Integer defaultSupportWidthReductionMm = 50;
-
     // --- Konfigurowalne wymiary techniczne szafek ---
 
     @Builder.Default

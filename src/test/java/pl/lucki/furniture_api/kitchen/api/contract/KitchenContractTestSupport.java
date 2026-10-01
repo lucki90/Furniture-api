@@ -330,7 +330,6 @@ final class KitchenContractTestSupport {
                 .defaultFillerWidthMm(50)
                 .defaultFrontGapMm(3)
                 .defaultSupportHeightReductionMm(50)
-                .defaultSupportWidthReductionMm(50)
                 .wasteChipboardEnabled(false)
                 .wasteHdfEnabled(false)
                 .wasteMdfEnabled(false)

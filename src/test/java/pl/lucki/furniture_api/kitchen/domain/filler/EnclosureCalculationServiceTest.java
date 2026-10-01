@@ -50,7 +50,6 @@ class EnclosureCalculationServiceTest {
                 .defaultFillerWidthMm(50)
                 .defaultFrontGapMm(2)
                 .defaultSupportHeightReductionMm(30)
-                .defaultSupportWidthReductionMm(50)
                 .build();
     }
 
@@ -396,7 +395,6 @@ class EnclosureCalculationServiceTest {
                     .defaultFillerWidthMm(100)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
@@ -410,11 +408,9 @@ class EnclosureCalculationServiceTest {
         }
 
         @Test
-        @DisplayName("Bug-fix: with default settings (fillerW=50, suppWReduction=50) support is 50mm wide, NOT 1mm")
+        @DisplayName("Support width equals filler width and does not collapse to 1mm")
         void supportPlateNotCollapsedToOneMm_withDefaultSettings() {
-            // Regresja błędu zgłoszonego 2026-06-08: domyślny fillerWidthMm(50) - supportWidthReductionMm(50) = 0
-            // → poprzednio clamp do 1mm ("podpora 1mm grubości"). Teraz podpora = szerokość blendy (50mm).
-            UserSettingsResponse settings = defaultSettings(); // fillerW=50, suppWReduction=50
+            UserSettingsResponse settings = defaultSettings(); // fillerW=50
 
             ProjectCabinetRequest cabinet = buildCabinet("cab1", 720,
                     enclosure(EnclosureType.PARALLEL_FILLER_STRIP, true),

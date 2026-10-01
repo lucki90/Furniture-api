@@ -60,11 +60,6 @@ public class UpdateUserSettingsRequest {
     @Max(100)
     private Integer defaultSupportHeightReductionMm;
 
-    @NotNull
-    @Min(0)
-    @Max(200)
-    private Integer defaultSupportWidthReductionMm;
-
     // === Konfigurowalne wymiary techniczne szafek ===
 
     @NotNull
