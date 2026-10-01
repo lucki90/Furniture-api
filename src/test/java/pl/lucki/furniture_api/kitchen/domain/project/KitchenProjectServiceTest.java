@@ -69,9 +69,11 @@ import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationServic
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.layout.RunTrim;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerFootprintFactory;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerIssueDetector;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerOwnershipResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrimResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
@@ -117,6 +119,9 @@ class KitchenProjectServiceTest {
     private CrossWallPlacementValidator crossWallPlacementValidator = new CrossWallPlacementValidator(
             new WallTopologyResolver(),
             new CornerIssueDetector(new CornerFootprintFactory(), new CornerOwnershipResolver()));
+    @Spy
+    private CornerRunTrimResolver cornerRunTrimResolver = new CornerRunTrimResolver(
+            new CornerFootprintFactory(), new CornerOwnershipResolver());
 
     @InjectMocks
     private KitchenProjectService service;
@@ -164,12 +169,12 @@ class KitchenProjectServiceTest {
                 .components(new TreeSet<>())
                 .jobs(new TreeSet<>())
                 .build());
-        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt()))
+        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(RunTrim.class)))
                 .thenReturn(CountertopResponse.builder()
                         .enabled(true)
                         .totalCost(new BigDecimal("40.00"))
                         .build());
-        lenient().when(plinthService.calculatePlinth(anyList(), any())).thenReturn(PlinthResponse.builder()
+        lenient().when(plinthService.calculatePlinth(anyList(), any(), any(RunTrim.class))).thenReturn(PlinthResponse.builder()
                 .enabled(true)
                 .totalCost(new BigDecimal("20.00"))
                 .build());
@@ -405,9 +410,10 @@ class KitchenProjectServiceTest {
 
         service.calculateMultiWall(multiWallRequest);
 
-        org.mockito.Mockito.verify(countertopService).calculateCountertop(anyList(), any(), anyInt(), anyInt());
         org.mockito.Mockito.verify(countertopService)
-                .calculateCountertop(anyList(), any(), anyInt(), org.mockito.ArgumentMatchers.eq(120));
+                .calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(RunTrim.class));
+        org.mockito.Mockito.verify(countertopService)
+                .calculateCountertop(anyList(), any(), anyInt(), org.mockito.ArgumentMatchers.eq(120), any(RunTrim.class));
     }
 
     @Test
@@ -492,7 +498,7 @@ class KitchenProjectServiceTest {
                                 .build()))
                 .build();
 
-        when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt()))
+        when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt(), any()))
                 .thenReturn(
                         CornerCountertopResponse.builder()
                                 .wallAIndex(0)
@@ -547,7 +553,7 @@ class KitchenProjectServiceTest {
                         .depth(500)
                         .build()))
                 .build();
-        lenient().when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt()))
+        lenient().when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt(), any()))
                 .thenReturn(CornerCountertopResponse.builder().totalCost(BigDecimal.ZERO).pricingComplete(true).build());
 
         MultiWallCalculateResponse result = service.calculateMultiWall(MultiWallCalculateRequest.builder()
@@ -595,7 +601,7 @@ class KitchenProjectServiceTest {
                 .build();
         ProjectWallRequest mainWall = createWallRequest("main-1", "main-2");
 
-        when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt()))
+        when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt(), any()))
                 .thenReturn(CornerCountertopResponse.builder()
                         .totalCost(new BigDecimal("100.00"))
                         .pricingComplete(true)
@@ -607,7 +613,7 @@ class KitchenProjectServiceTest {
 
         ArgumentCaptor<WallConnectionRequest> connectionCaptor = ArgumentCaptor.forClass(WallConnectionRequest.class);
         verify(cornerCountertopService).calculateCornerCountertop(
-                any(), any(), connectionCaptor.capture(), eq(1), eq(0));
+                any(), any(), connectionCaptor.capture(), eq(1), eq(0), any());
         assertThat(connectionCaptor.getValue().getConnectionType()).isEqualTo(WallConnectionType.L_CORNER_LEFT);
         assertThat(connectionCaptor.getValue().getCornerJointType()).isEqualTo(CountertopJointType.MITER_JOINT);
         assertThat(result.getCornerCountertops()).hasSize(1);

@@ -96,13 +96,14 @@ public class MultiWallCalculateResponse {
     // ============ Corner countertops (Faza 13.1) ============
 
     /**
-     * Narożne segmenty blatu łączące dwie ściany (kuchnie L i U), po jednym na narożnik wyznaczony z typów ścian.
-     * Null = projekt bez narożników.
+     * Połączenia blatów w narożnikach (kuchnie L i U), po jednym na narożnik wyznaczony z typów ścian. Kwadrat
+     * narożny jest częścią blatu ściany-właściciela, więc połączenie nie ma własnego materiału. Null = projekt bez
+     * narożników.
      */
     private List<CornerCountertopResponse> cornerCountertops;
 
     /**
-     * Suma kosztów narożnych segmentów blatu; wliczona do {@link #totalProjectCost}.
+     * Suma kosztów połączeń blatów w narożnikach; wliczona do {@link #totalProjectCost}.
      */
     private BigDecimal totalCornerCountertopCost;
 

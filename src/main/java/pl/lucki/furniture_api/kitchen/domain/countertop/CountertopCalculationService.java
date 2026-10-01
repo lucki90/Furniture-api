@@ -6,7 +6,6 @@ import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstan
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.MAX_SEGMENT_LENGTH_MM;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.SPLIT_NOTICE_MAX_LENGTH;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.SPLIT_NOTICE_TALL_CABINET;
-import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.STANDARD_BASE_CABINET_DEPTH_MM;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -29,6 +28,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
 import pl.lucki.furniture_api.kitchen.domain.layout.CabinetPositionCalculator;
+import pl.lucki.furniture_api.kitchen.domain.layout.RunTrim;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
@@ -65,6 +65,19 @@ public class CountertopCalculationService {
             CountertopRequest request,
             int wallWidthMm,
             int plinthHeightMm) {
+        return calculateCountertop(cabinets, request, wallWidthMm, plinthHeightMm, RunTrim.NONE);
+    }
+
+    /**
+     * Blat ściany z końcami przebiegu wymuszonymi przez narożniki ({@link RunTrim}). Przycięcie, które odwróciłoby
+     * przebieg, jest pomijane.
+     */
+    public CountertopResponse calculateCountertop(
+            List<ProjectCabinetRequest> cabinets,
+            CountertopRequest request,
+            int wallWidthMm,
+            int plinthHeightMm,
+            RunTrim trim) {
 
         CountertopRequest config = request != null ? request : CountertopRequest.builder().build();
 
@@ -93,8 +106,13 @@ public class CountertopCalculationService {
         CatalogPriceResult edgingPrice = resolveNamedPrice(KitchenPriceCatalogKeys.COUNTERTOP_EDGING_PER_METER);
 
         List<ProjectCabinetRequest> tallCabinets = findTallCabinets(cabinets);
-        int countertopStartX = calculateCountertopStartX(baseCabinets, config);
-        int countertopEndX = calculateCountertopEndX(baseCabinets, config, wallWidthMm);
+        int computedStartX = calculateCountertopStartX(baseCabinets, config);
+        int computedEndX = calculateCountertopEndX(baseCabinets, config, wallWidthMm);
+        int trimmedStartX = clamp(trim.startOr(computedStartX), wallWidthMm);
+        int trimmedEndX = clamp(trim.endOr(computedEndX), wallWidthMm);
+        boolean validTrim = trimmedEndX > trimmedStartX;
+        int countertopStartX = validTrim ? trimmedStartX : computedStartX;
+        int countertopEndX = validTrim ? trimmedEndX : computedEndX;
         int totalLengthMm = config.getManualLengthMm() != null
                 ? config.getManualLengthMm()
                 : countertopEndX - countertopStartX;
@@ -196,16 +214,11 @@ public class CountertopCalculationService {
     }
 
     private int calculateDepthMm(List<ProjectCabinetRequest> baseCabinets, CountertopRequest config) {
-        if (config.getManualDepthMm() != null) {
-            return config.getManualDepthMm();
-        }
+        return CountertopDepthResolver.depthMm(baseCabinets, config);
+    }
 
-        int maxCabinetDepth = baseCabinets.stream()
-                .mapToInt(ProjectCabinetRequest::getDepth)
-                .max()
-                .orElse(STANDARD_BASE_CABINET_DEPTH_MM);
-
-        return Math.max(DEFAULT_COUNTERTOP_DEPTH_MM, maxCabinetDepth);
+    private static int clamp(int valueMm, int wallWidthMm) {
+        return Math.max(0, Math.min(wallWidthMm, valueMm));
     }
 
     private List<CountertopSegmentResponse> calculateSegments(CountertopSegmentsRequest request) {

@@ -37,6 +37,7 @@ import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerFootprintFactory;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerIssueDetector;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerOwnershipResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrimResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -85,6 +86,9 @@ class KitchenProjectServiceCrossWallTest {
     private CrossWallPlacementValidator crossWallPlacementValidator = new CrossWallPlacementValidator(
             new WallTopologyResolver(),
             new CornerIssueDetector(new CornerFootprintFactory(), new CornerOwnershipResolver()));
+    @Spy
+    private CornerRunTrimResolver cornerRunTrimResolver = new CornerRunTrimResolver(
+            new CornerFootprintFactory(), new CornerOwnershipResolver());
 
     @InjectMocks
     private KitchenProjectService service;

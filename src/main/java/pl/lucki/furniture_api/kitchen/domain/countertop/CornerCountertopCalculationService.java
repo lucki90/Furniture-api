@@ -5,33 +5,26 @@ import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstan
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.JOIN_BOLTS_PER_JOINT;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
-import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
-import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
-import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
-import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
- * Kalkuluje narożny segment blatu łączący dwie ściany (kuchnia L-kształtna lub U-kształtna).
+ * Kalkuluje połączenie blatów dwóch ścian w narożniku (kuchnia L-kształtna lub U-kształtna).
  *
- * <p>Narożnik to prostokątny fragment blatu w miejscu styku ściany A (poziomej:
- * MAIN/CORNER_LEFT/CORNER_RIGHT) i ściany B (pionowej: LEFT/RIGHT). Wymiary narożnika: {@code depthA × depthB}, np.
- * 600×600mm. W przypadku MITER_JOINT blat jest przecinany pod kątem 45°, co daje dwa trójkąty trafiające do obu
- * ścian.</p>
+ * <p>Narożnik to prostokątny fragment w miejscu styku ściany A (poziomej: MAIN/CORNER_LEFT/CORNER_RIGHT) i ściany B
+ * (pionowej: LEFT/RIGHT), o wymiarach {@code depthA × depthB}, np. 600×600mm. Kwadrat narożny należy do blatu
+ * ściany-właściciela, który przechodzi przez narożnik ({@code CornerRunTrimResolver}); blat ściany dostawionej kończy
+ * się na jego krawędzi. Dlatego serwis nie liczy materiału, tylko połączenie: sposób łączenia i komponenty.</p>
  *
  * <pre>
  *   depthA × depthB (np. 600×600mm)
@@ -44,44 +37,33 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
  *   ściana A (MAIN)
  * </pre>
  *
- * <p>Serwis nie ma żadnych zależności poza opcjonalnym {@link PriceCatalogFacade},
- * co ułatwia testowanie — można tworzyć instancję bezpośrednio przez {@code new}.</p>
+ * <p>Serwis nie ma zależności — można tworzyć instancję bezpośrednio przez {@code new}.</p>
  */
 @Slf4j
 @Service
 public class CornerCountertopCalculationService {
 
-    private PriceCatalogFacade priceCatalogFacade;
-
-    public CornerCountertopCalculationService() {
-        this(null);
-    }
-
-    @Autowired
-    public CornerCountertopCalculationService(@Nullable PriceCatalogFacade priceCatalogFacade) {
-        this.priceCatalogFacade = priceCatalogFacade;
-    }
-
     /**
-     * Oblicza narożny segment blatu dla podanego połączenia ścian.
+     * Oblicza połączenie blatów dla podanego narożnika.
      *
-     * <p>Jeśli obie ściany mają wyłączony blat, zwraca odpowiedź z zerowym kosztem
-     * (narożnik nie jest potrzebny). Jeśli przynajmniej jedna ściana ma włączony blat, oblicza koszt materiału na
-     * podstawie wymiarów (depthA × depthB) i ceny katalogowej.</p>
+     * <p>Gdy blaty w narożniku się nie łączą (brak właściciela), któraś ściana nie ma blatu albo jest wyspą, zwraca
+     * odpowiedź z zerowymi wymiarami i kosztem.</p>
      *
-     * @param wallA      wynik kalkulacji ściany A (poziomej: MAIN/CORNER_LEFT/CORNER_RIGHT)
-     * @param wallB      wynik kalkulacji ściany B (pionowej: LEFT/RIGHT)
-     * @param connection definicja połączenia ścian (typ narożnika, typ złącza blatu)
-     * @param wallAIndex indeks ściany A w tablicy walls[] requesta (do opisu wyniku)
-     * @param wallBIndex indeks ściany B w tablicy walls[] requesta (do opisu wyniku)
-     * @return wynik kalkulacji narożnego blatu z kosztami i komponentami łączącymi
+     * @param wallA          wynik kalkulacji ściany A (poziomej: MAIN/CORNER_LEFT/CORNER_RIGHT)
+     * @param wallB          wynik kalkulacji ściany B (pionowej: LEFT/RIGHT)
+     * @param connection     definicja połączenia ścian (typ narożnika, typ złącza blatu)
+     * @param wallAIndex     indeks ściany A w tablicy walls[] requesta (do opisu wyniku)
+     * @param wallBIndex     indeks ściany B w tablicy walls[] requesta (do opisu wyniku)
+     * @param ownerWallIndex indeks ściany, której blat przechodzi przez narożnik; {@code null} — blaty się nie łączą
+     * @return połączenie blatów z komponentami łączącymi
      */
     public CornerCountertopResponse calculateCornerCountertop(
             WallCalculationSummary wallA,
             WallCalculationSummary wallB,
             WallConnectionRequest connection,
             int wallAIndex,
-            int wallBIndex) {
+            int wallBIndex,
+            @Nullable Integer ownerWallIndex) {
 
         CountertopResponse countertopA = wallA.getCountertop();
         CountertopResponse countertopB = wallB.getCountertop();
@@ -94,59 +76,42 @@ public class CornerCountertopCalculationService {
             return disabledResponse(wallAIndex, wallBIndex, jointType);
         }
 
-        // Narożnik wymaga blatu na OBIE ściany — jeśli choć jedna ma wyłączony blat, pomijamy narożnik.
-        if (!aEnabled || !bEnabled) {
+        // Połączenie wymaga blatu na OBU ścianach i przebiegów stykających się w narożniku.
+        if (!aEnabled || !bEnabled || ownerWallIndex == null) {
             log.debug(
-                    "Corner countertop skipped: at least one wall has countertop disabled (wallA={} enabled={}, wallB={} enabled={})",
-                    wallAIndex, aEnabled, wallBIndex, bEnabled);
+                    "Corner countertop skipped: countertops do not join (wallA={} enabled={}, wallB={} enabled={}, owner={})",
+                    wallAIndex, aEnabled, wallBIndex, bEnabled, ownerWallIndex);
             return disabledResponse(wallAIndex, wallBIndex, jointType);
         }
 
         int depthA = resolveDepth(countertopA);
         int depthB = resolveDepth(countertopB);
         int thicknessMm = resolveThickness(countertopA, countertopB);
-        CountertopMaterialType materialType = resolveMaterialType(countertopA, countertopB);
 
-        CatalogPriceResult materialPrice = resolveNamedPrice(
-                KitchenPriceCatalogKeys.countertopMaterialPerM2(materialType));
-
-        // Pole powierzchni narożnika: depthA × depthB [mm²] → [m²]
-        BigDecimal areaM2 = BigDecimal.valueOf((long) depthA * depthB)
-                .divide(BigDecimal.valueOf(1_000_000L), 6, RoundingMode.HALF_UP);
-        BigDecimal materialCost = areaM2
-                .multiply(materialPrice.price())
-                .setScale(2, RoundingMode.HALF_UP);
-
-        // Śruby łączące: 2 szt. per złącze miter (analogicznie do segmentów regularnego blatu).
+        // Śruby łączące: 2 szt. per złącze (analogicznie do segmentów regularnego blatu).
         // W obecnym katalogu śruby łączeniowe nie mają własnej ceny — jointCost = 0.
         List<ComponentDto> components = buildJoinBolts();
         BigDecimal jointCost = BigDecimal.ZERO;
 
-        BigDecimal totalCost = materialCost.add(jointCost);
-
-        List<String> missingPriceEntries = new ArrayList<>();
-        if (materialPrice.missingEntry() != null) {
-            missingPriceEntries.add(materialPrice.missingEntry());
-        }
-
-        log.debug("Corner countertop [{}-{}]: depthA={}mm, depthB={}mm, area={} m², material={}, cost={}",
-                wallAIndex, wallBIndex, depthA, depthB, areaM2, materialType, totalCost);
+        log.debug("Corner countertop joint [{}-{}]: owner={}, depthA={}mm, depthB={}mm, joint={}",
+                wallAIndex, wallBIndex, ownerWallIndex, depthA, depthB, jointType);
 
         return CornerCountertopResponse.builder()
                 .wallAIndex(wallAIndex)
                 .wallBIndex(wallBIndex)
+                .ownerWallIndex(ownerWallIndex)
                 // cornerWidthMm = głębokość ściany B (wzdłuż kierunku ściany A)
                 .cornerWidthMm(depthB)
                 // cornerDepthMm = głębokość ściany A (wzdłuż kierunku ściany B)
                 .cornerDepthMm(depthA)
                 .thicknessMm(thicknessMm)
                 .jointType(jointType)
-                .materialCost(materialCost)
+                .materialCost(BigDecimal.ZERO)
                 .jointCost(jointCost)
-                .totalCost(totalCost)
+                .totalCost(jointCost)
                 .components(components)
-                .pricingComplete(missingPriceEntries.isEmpty())
-                .missingPriceEntries(missingPriceEntries)
+                .pricingComplete(true)
+                .missingPriceEntries(List.of())
                 .build();
     }
 
@@ -193,19 +158,6 @@ public class CornerCountertopCalculationService {
     }
 
     /**
-     * Zwraca typ materiału blatu — priorytet: ściana A, fallback: ściana B, ostateczny: LAMINATE.
-     */
-    private CountertopMaterialType resolveMaterialType(CountertopResponse a, CountertopResponse b) {
-        if (a != null && a.isEnabled() && a.getMaterialType() != null) {
-            return a.getMaterialType();
-        }
-        if (b != null && b.isEnabled() && b.getMaterialType() != null) {
-            return b.getMaterialType();
-        }
-        return CountertopMaterialType.LAMINATE;
-    }
-
-    /**
      * Zwraca typ złącza dla narożnika. Jeśli nie podano, domyślnie MITER_JOINT (skos 45°).
      */
     private CountertopJointType resolveJointType(WallConnectionRequest connection) {
@@ -227,9 +179,5 @@ public class CornerCountertopCalculationService {
                 .quantity(JOIN_BOLTS_PER_JOINT)
                 .build();
         return List.of(joinBolts);
-    }
-
-    private CatalogPriceResult resolveNamedPrice(String entryName) {
-        return KitchenPriceResolver.resolveNamedPrice(entryName, priceCatalogFacade);
     }
 }

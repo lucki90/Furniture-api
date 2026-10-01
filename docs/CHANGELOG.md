@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.26.0 — 2026-10-01
+
+### Narożniki — Etap 6: blat i cokół w narożniku
+
+- `CornerRunTrimResolver` (pakiet `kitchen/domain/project/corner`) wyznacza przycięcia przebiegów blatu i cokołu
+  (`WallRunTrims`, `RunTrim`). W narożniku z połączeniem blat ściany-właściciela dochodzi do ściany, blat ściany
+  dostawionej kończy się na krawędzi blatu właściciela, a cokoły spotykają się w płaszczyznach cokołów (zasięg szafki −
+  cofnięcie cokołu). Kwadrat narożny jest liczony raz.
+- Przeciążenia `CountertopCalculationService.calculateCountertop(..., RunTrim)` i
+  `PlinthCalculationService.calculatePlinth(..., RunTrim)`; wspólna reguła głębokości blatu `CountertopDepthResolver`.
+- `CornerCountertopCalculationService` liczy tylko połączenie (bez materiału i bez cennika);
+  `CornerCountertopResponse.ownerWallIndex` — ściana-właściciel albo `null`, gdy blaty się nie łączą (wymiary i koszt 0).
+- Kontrakty `calculate-all`: zmienione wyceny `l_shape_basic`, `l_shape_with_corner_cabinets`,
+  `l_shape_corner_warnings` i `u_shape_right_corner`; nowe pole `ownerWallIndex`.
+
+Weryfikacja: `mvn test` — 3862 testy, 0 failures, 0 errors.
+
 ## v0.25.0 — 2026-10-01
 
 ### Narożniki — Etap 3: walidacja kolizji między ścianami

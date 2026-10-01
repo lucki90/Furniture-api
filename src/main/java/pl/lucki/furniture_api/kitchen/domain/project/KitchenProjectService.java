@@ -55,9 +55,12 @@ import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationServic
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerGeometrySettings;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrimResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrims;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallValidationResult;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallCorner;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.WallRunTrims;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopology;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -92,6 +95,7 @@ public class KitchenProjectService {
     private final IslandApplianceWarningService islandApplianceWarningService;
     private final IslandClearanceValidator islandClearanceValidator;
     private final CrossWallPlacementValidator crossWallPlacementValidator;
+    private final CornerRunTrimResolver cornerRunTrimResolver;
 
     public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
         log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
@@ -126,7 +130,8 @@ public class KitchenProjectService {
                 cabinetSummaries,
                 null,
                 null,
-                null);
+                null,
+                WallRunTrims.NONE);
 
         return buildProjectResponse(request.getWall(), wallSummary);
     }
@@ -300,9 +305,12 @@ public class KitchenProjectService {
         // Najpierw walidacja każdej ściany (wymiary, nakładanie na ścianie), potem narożniki między ścianami —
         // przed kalkulacją szafek, bo preparery modyfikują requesty szafek.
         request.getWalls().forEach(placementValidator::validateForWall);
+        CornerGeometrySettings cornerSettings = CornerGeometrySettings.from(userSettingsService.getSettings());
         CrossWallValidationResult crossWall = crossWallPlacementValidator.validate(
-                request.getWalls(), connections, CornerGeometrySettings.from(userSettingsService.getSettings()));
+                request.getWalls(), connections, cornerSettings);
         WallTopology topology = crossWall.topology();
+        // Blat i cokół w narożnikach: kwadrat narożny należy tylko do ściany-właściciela.
+        CornerRunTrims runTrims = cornerRunTrimResolver.resolve(request.getWalls(), topology, cornerSettings);
 
         List<WallCalculationSummary> wallSummaries = new ArrayList<>();
         BigDecimal totalBoardCost = BigDecimal.ZERO;
@@ -315,8 +323,9 @@ public class KitchenProjectService {
         int totalCabinetCount = 0;
         boolean allFit = true;
 
-        for (ProjectWallRequest wallRequest : request.getWalls()) {
-            WallCalculationSummary wallSummary = calculateSingleWall(wallRequest, true);
+        for (int wallIndex = 0; wallIndex < request.getWalls().size(); wallIndex++) {
+            ProjectWallRequest wallRequest = request.getWalls().get(wallIndex);
+            WallCalculationSummary wallSummary = calculateSingleWall(wallRequest, true, runTrims.trimsFor(wallIndex));
             wallSummaries.add(wallSummary);
 
             totalBoardCost = totalBoardCost.add(nullSafe(wallSummary.getBoardCost()));
@@ -342,7 +351,8 @@ public class KitchenProjectService {
         totalProjectCost = totalProjectCost.add(globalWasteCost).add(globalCuttingCost);
 
         // 13.1: narożne segmenty blatu dla każdego narożnika projektu
-        List<CornerCountertopResponse> cornerCountertops = calculateCornerCountertops(topology, wallSummaries);
+        List<CornerCountertopResponse> cornerCountertops = calculateCornerCountertops(
+                topology, runTrims, wallSummaries);
         BigDecimal totalCornerCountertopCost = cornerCountertops.stream()
                 .map(CornerCountertopResponse::getTotalCost)
                 .filter(Objects::nonNull)
@@ -376,7 +386,8 @@ public class KitchenProjectService {
     }
 
     private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest,
-            boolean projectLevelCuttingAggregation) {
+            boolean projectLevelCuttingAggregation,
+            WallRunTrims runTrims) {
         log.debug("Calculating wall {} with {} cabinets",
                 wallRequest.getWallType(),
                 wallRequest.getCabinets() != null ? wallRequest.getCabinets().size() : 0);
@@ -412,7 +423,8 @@ public class KitchenProjectService {
                 cabinetSummaries,
                 wallRequest.getCountertop(),
                 wallRequest.getPlinth(),
-                wallRequest.getFillerPanels());
+                wallRequest.getFillerPanels(),
+                runTrims);
         summary.setWallType(wallRequest.getWallType());
         return summary;
     }
@@ -472,7 +484,8 @@ public class KitchenProjectService {
             List<CabinetSummary> cabinetSummaries,
             CountertopRequest countertopRequest,
             PlinthRequest plinthRequest,
-            List<FillerPanelRequest> fillerPanels) {
+            List<FillerPanelRequest> fillerPanels,
+            WallRunTrims runTrims) {
 
         int defaultPlinthHeightMm = defaultPlinthHeightMm(settings);
         int countertopPlinthHeightMm = resolveCountertopPlinthHeightMm(plinthRequest, defaultPlinthHeightMm);
@@ -480,10 +493,10 @@ public class KitchenProjectService {
                 ? countertopService.calculateIslandCountertop(wallRequest, cabinets, countertopRequest,
                 countertopPlinthHeightMm)
                 : countertopService.calculateCountertop(cabinets, countertopRequest, wallWidthMm,
-                        countertopPlinthHeightMm);
+                        countertopPlinthHeightMm, runTrims.countertop());
         PlinthResponse plinthResponse = wallType == WallTypeEnum.ISLAND && wallRequest != null
                 ? plinthService.calculatePlinth(wallRequest, cabinets, plinthRequest)
-                : plinthService.calculatePlinth(cabinets, plinthRequest);
+                : plinthService.calculatePlinth(cabinets, plinthRequest, runTrims.plinth());
         List<FillerPanelResponse> fillerPanelResponses = fillerPanelService.calculateFillerPanels(fillerPanels);
 
         List<EnclosureResponse> enclosureResponses = enclosureService.calculateEnclosures(wallRequest, cabinets,
@@ -680,13 +693,15 @@ public class KitchenProjectService {
     }
 
     /**
-     * Oblicza narożne segmenty blatu dla wszystkich narożników projektu. Wywoływane po zakończeniu kalkulacji
-     * wszystkich ścian, gdy dostępne są już wyniki blatów per ściana.
+     * Oblicza połączenia blatów dla wszystkich narożników projektu. Wywoływane po zakończeniu kalkulacji wszystkich
+     * ścian, gdy dostępne są już wyniki blatów per ściana. Kwadrat narożny jest częścią blatu ściany-właściciela,
+     * więc połączenie nie ma własnego materiału.
      *
      * <p>Projekt bez narożników (pojedyncza ściana, wyspa) zwraca pustą listę.</p>
      */
     private List<CornerCountertopResponse> calculateCornerCountertops(
             WallTopology topology,
+            CornerRunTrims runTrims,
             List<WallCalculationSummary> wallSummaries) {
 
         List<CornerCountertopResponse> result = new ArrayList<>();
@@ -697,7 +712,7 @@ public class KitchenProjectService {
             WallCalculationSummary wallB = wallSummaries.get(bIdx);
 
             CornerCountertopResponse corner = cornerCountertopService.calculateCornerCountertop(
-                    wallA, wallB, wallCorner.toConnectionRequest(), aIdx, bIdx);
+                    wallA, wallB, wallCorner.toConnectionRequest(), aIdx, bIdx, runTrims.countertopOwnerOf(wallCorner));
             result.add(corner);
 
             log.debug("Corner countertop [{}-{}]: cost={}", aIdx, bIdx, corner.getTotalCost());

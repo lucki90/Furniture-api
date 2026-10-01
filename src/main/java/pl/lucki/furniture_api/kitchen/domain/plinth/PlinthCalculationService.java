@@ -25,6 +25,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
+import pl.lucki.furniture_api.kitchen.domain.layout.RunTrim;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
@@ -51,6 +52,17 @@ public class PlinthCalculationService {
     public PlinthResponse calculatePlinth(
             List<ProjectCabinetRequest> cabinets,
             PlinthRequest request) {
+        return calculatePlinth(cabinets, request, RunTrim.NONE);
+    }
+
+    /**
+     * Cokół ściany z końcami przebiegu wymuszonymi przez narożniki ({@link RunTrim}). Przycięcie zmienia tylko
+     * geometrię skrajnych odcinków; przynależność szafek do odcinków (klipsy, szafki skrajne) zostaje bez zmian.
+     */
+    public PlinthResponse calculatePlinth(
+            List<ProjectCabinetRequest> cabinets,
+            PlinthRequest request,
+            RunTrim trim) {
 
         PlinthRequest config = request != null ? request : PlinthRequest.builder().build();
 
@@ -71,9 +83,10 @@ public class PlinthCalculationService {
         int plinthHeightMm = resolvePlinthHeightMm(config);
         FeetType feetType = resolveFeetType(config, plinthHeightMm);
         int feetHeightMm = plinthHeightMm;
+        List<PlinthRun> runs = plinthRuns(cabinetsWithPlinth, trim);
         int totalLengthMm = config.getManualLengthMm() != null
                 ? config.getManualLengthMm()
-                : calculateTotalPlinthLength(cabinetsWithPlinth);
+                : runs.stream().mapToInt(PlinthRun::lengthMm).sum();
 
         CatalogPriceResult materialPrice = resolveNamedPrice(
                 KitchenPriceCatalogKeys.plinthMaterialPerMeter(config.getMaterialType()));
@@ -82,7 +95,7 @@ public class PlinthCalculationService {
                 : CatalogPriceResult.notApplicable();
 
         List<PlinthSegmentResponse> segments = calculateSegments(
-                cabinetsWithPlinth, config, plinthHeightMm, materialPrice, cuttingPrice);
+                runs, cabinetsWithPlinth, config, plinthHeightMm, materialPrice, cuttingPrice);
 
         boolean wasSplit = segments.size() > 1;
         String splitReason = determineSplitReason(segments);
@@ -364,9 +377,25 @@ public class PlinthCalculationService {
         return nextIndex;
     }
 
-    private int calculateTotalPlinthLength(List<ProjectCabinetRequest> cabinets) {
-        List<int[]> ranges = findContiguousPlinthRanges(cabinets);
-        return ranges.stream().mapToInt(r -> r[1] - r[0]).sum();
+    /**
+     * Ciągłe zakresy cokołu pod szafkami z przycięciem skrajnych końców przez narożniki. Zakres, który po przycięciu
+     * nie ma długości, jest pomijany.
+     */
+    private List<PlinthRun> plinthRuns(List<ProjectCabinetRequest> cabinets, RunTrim trim) {
+        List<PlinthRun> runs = new ArrayList<>(findContiguousPlinthRanges(cabinets).stream()
+                .map(range -> new PlinthRun(range[0], range[1], range[0], range[1]))
+                .toList());
+        if (runs.isEmpty() || trim.isNone()) {
+            return runs;
+        }
+        if (trim.startMm() != null) {
+            runs.set(0, runs.get(0).withStartMm(trim.startMm()));
+        }
+        if (trim.endMm() != null) {
+            int last = runs.size() - 1;
+            runs.set(last, runs.get(last).withEndMm(trim.endMm()));
+        }
+        return runs.stream().filter(run -> run.lengthMm() > 0).toList();
     }
 
     private List<int[]> findContiguousPlinthRanges(List<ProjectCabinetRequest> sortedCabinets) {
@@ -391,6 +420,7 @@ public class PlinthCalculationService {
     }
 
     private List<PlinthSegmentResponse> calculateSegments(
+            List<PlinthRun> runs,
             List<ProjectCabinetRequest> cabinetsWithPlinth,
             PlinthRequest config,
             int plinthHeightMm,
@@ -402,14 +432,12 @@ public class PlinthCalculationService {
             return segments;
         }
 
-        List<int[]> ranges = findContiguousPlinthRanges(cabinetsWithPlinth);
-
         int segmentIndex = 0;
-        for (int[] range : ranges) {
+        for (PlinthRun run : runs) {
             segmentIndex = addSegmentsForRange(
                     segments,
                     segmentIndex,
-                    range,
+                    run,
                     cabinetsWithPlinth,
                     config,
                     plinthHeightMm,
@@ -423,16 +451,16 @@ public class PlinthCalculationService {
     private int addSegmentsForRange(
             List<PlinthSegmentResponse> segments,
             int segmentIndex,
-            int[] range,
+            PlinthRun run,
             List<ProjectCabinetRequest> cabinetsWithPlinth,
             PlinthRequest config,
             int plinthHeightMm,
             CatalogPriceResult materialPrice,
             CatalogPriceResult cuttingPrice) {
-        int rangeStart = range[0];
-        int rangeEnd = range[1];
-        int rangeLength = rangeEnd - rangeStart;
-        List<ProjectCabinetRequest> rangeCabinets = filterCabinetsInRange(cabinetsWithPlinth, rangeStart, rangeEnd);
+        int rangeStart = run.startMm();
+        int rangeLength = run.lengthMm();
+        List<ProjectCabinetRequest> rangeCabinets = filterCabinetsInRange(
+                cabinetsWithPlinth, run.memberStartMm(), run.memberEndMm());
 
         if (rangeLength <= MAX_SEGMENT_LENGTH_MM) {
             segments.add(buildSegment(
@@ -454,8 +482,7 @@ public class PlinthCalculationService {
         return addSplitSegments(
                 segments,
                 segmentIndex,
-                rangeStart,
-                rangeEnd,
+                run,
                 plinthHeightMm,
                 config,
                 rangeCabinets,
@@ -467,20 +494,23 @@ public class PlinthCalculationService {
     private int addSplitSegments(
             List<PlinthSegmentResponse> segments,
             int segmentIndex,
-            int rangeStart,
-            int rangeEnd,
+            PlinthRun run,
             int plinthHeightMm,
             PlinthRequest config,
             List<ProjectCabinetRequest> rangeCabinets,
             CatalogPriceResult materialPrice,
             CatalogPriceResult cuttingPrice) {
-        List<Integer> splitPoints = findOptimalSplitPoints(rangeCabinets, rangeEnd - rangeStart);
-        int currentStartX = rangeStart;
+        List<Integer> splitPoints = findOptimalSplitPoints(rangeCabinets, run.startMm(), run.lengthMm());
+        int currentStartX = run.startMm();
         int nextIndex = segmentIndex;
 
         for (int i = 0; i <= splitPoints.size(); i++) {
-            int segEndX = i < splitPoints.size() ? splitPoints.get(i) : rangeEnd;
-            List<ProjectCabinetRequest> segCabinets = filterCabinetsInRange(rangeCabinets, currentStartX, segEndX);
+            boolean lastSegment = i == splitPoints.size();
+            int segEndX = lastSegment ? run.endMm() : splitPoints.get(i);
+            // Przycięty koniec przebiegu nie zmienia przynależności skrajnych szafek do odcinka.
+            int memberStartX = i == 0 ? Math.min(currentStartX, run.memberStartMm()) : currentStartX;
+            int memberEndX = lastSegment ? Math.max(segEndX, run.memberEndMm()) : segEndX;
+            List<ProjectCabinetRequest> segCabinets = filterCabinetsInRange(rangeCabinets, memberStartX, memberEndX);
             segments.add(buildSegment(
                     new PlinthSegmentBuildRequest(
                             nextIndex++,
@@ -518,7 +548,7 @@ public class PlinthCalculationService {
         return cabinets.isEmpty() ? null : cabinets.get(cabinets.size() - 1).getCabinetId();
     }
 
-    private List<Integer> findOptimalSplitPoints(List<ProjectCabinetRequest> cabinets, int totalLength) {
+    private List<Integer> findOptimalSplitPoints(List<ProjectCabinetRequest> cabinets, int startX, int totalLength) {
         List<Integer> splitPoints = new ArrayList<>();
 
         if (totalLength <= MAX_SEGMENT_LENGTH_MM) {
@@ -530,7 +560,7 @@ public class PlinthCalculationService {
                 .sorted()
                 .toList();
 
-        int currentX = cabinets.get(0).getPositionX();
+        int currentX = startX;
         int remaining = totalLength;
 
         while (remaining > MAX_SEGMENT_LENGTH_MM) {
@@ -757,6 +787,24 @@ public class PlinthCalculationService {
                 .filter(java.util.Objects::nonNull)
                 .distinct()
                 .toList();
+    }
+
+    /**
+     * Ciągły przebieg cokołu: geometria (po przycięciu w narożniku) i granice przynależności szafek (bez przycięcia).
+     */
+    private record PlinthRun(int startMm, int endMm, int memberStartMm, int memberEndMm) {
+
+        int lengthMm() {
+            return endMm - startMm;
+        }
+
+        PlinthRun withStartMm(int value) {
+            return new PlinthRun(value, endMm, memberStartMm, memberEndMm);
+        }
+
+        PlinthRun withEndMm(int value) {
+            return new PlinthRun(startMm, value, memberStartMm, memberEndMm);
+        }
     }
 
     private record PlinthSegmentBuildRequest(

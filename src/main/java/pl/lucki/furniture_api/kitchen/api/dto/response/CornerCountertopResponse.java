@@ -10,23 +10,12 @@ import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 
 /**
- * Wynik kalkulacji narożnego segmentu blatu łączącego dwie ściany.
+ * Połączenie blatów dwóch ścian w narożniku.
  *
- * <p>Narożnik to kwadratowy (lub prostokątny) fragment blatu w miejscu styku dwóch ścian,
- * pocięty po przekątnej pod kątem 45° (miter joint). Dwa trójkąty z cięcia trafiają do ściany A i ściany B.</p>
- *
- * <pre>
- *   depthA × depthB  (np. 600×600mm)
- *   ┌───────┐
- *   │╲  B   │
- *   │  ╲    │
- *   │ A  ╲  │
- *   └───────┘
- *   ^ miter line (cięcie 45°)
- * </pre>
- * <p>
- * TODO 13.1: Uzupełnić o segmenty cięcia, koszty oklejenia krawędzi narożnika, obliczenia
- *            materiałowe (aktualnie zwraca zera — implementacja w zadaniu 13.1).
+ * <p>Kwadrat narożny {@code depthA × depthB} należy do blatu ściany-właściciela ({@link #ownerWallIndex}), który
+ * przechodzi przez narożnik; blat ściany dostawionej kończy się na jego krawędzi. Dlatego narożnik nie ma własnego
+ * materiału — wynik opisuje miejsce i sposób łączenia oraz komponenty łączące. Wymiary służą wizualizacji połączenia.
+ * Gdy blaty w narożniku się nie łączą, wymiary, koszty i komponenty są zerowe.</p>
  */
 @Data
 @Builder
@@ -43,6 +32,11 @@ public class CornerCountertopResponse {
      * Indeks ściany B (pionowej — LEFT lub RIGHT) w tablicy walls[] requesta.
      */
     private int wallBIndex;
+
+    /**
+     * Indeks ściany, której blat przechodzi przez narożnik; {@code null}, gdy blaty w narożniku się nie łączą.
+     */
+    private Integer ownerWallIndex;
 
     /**
      * Szerokość narożnego segmentu = głębokość blatu ściany B (depthB). Zazwyczaj ~600mm.
@@ -65,7 +59,7 @@ public class CornerCountertopResponse {
     private CountertopJointType jointType;
 
     /**
-     * Koszt materiału narożnego segmentu blatu.
+     * Koszt materiału narożnika — zawsze 0, bo kwadrat narożny jest częścią blatu ściany-właściciela.
      */
     private BigDecimal materialCost;
 
@@ -75,7 +69,7 @@ public class CornerCountertopResponse {
     private BigDecimal jointCost;
 
     /**
-     * Łączny koszt (materialCost + jointCost).
+     * Łączny koszt połączenia (materialCost + jointCost).
      */
     private BigDecimal totalCost;
 
@@ -85,7 +79,7 @@ public class CornerCountertopResponse {
     private List<ComponentDto> components;
 
     /**
-     * Czy ceny były kompletne? false = brakuje wpisu cenowego dla materiału blatu.
+     * Czy ceny były kompletne? Połączenie nie wymaga wpisu cenowego materiału.
      */
     private boolean pricingComplete;
 

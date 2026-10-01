@@ -1,0 +1,225 @@
+package pl.lucki.furniture_api.kitchen.domain.project.corner;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+import lombok.RequiredArgsConstructor;
+import org.springframework.lang.Nullable;
+import org.springframework.stereotype.Component;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopDepthResolver;
+import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthConstants;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrims.CornerCountertopJoint;
+
+/**
+ * Wyznacza przycięcia przebiegów blatu i cokołu w narożnikach, tak aby kwadrat narożny nie był liczony
+ * wielokrotnie.
+ *
+ * <p>Narożnik łączy przebiegi tylko wtedy, gdy właściciel (poziom BASE, {@link CornerOwnershipResolver}) ma szafkę
+ * stojącą w narożniku, a najbliższa szafka ściany dostawionej stoi w strefie narożnej: nie dalej niż sięgają szafki
+ * właściciela wzdłuż ściany dostawionej (ramię szafki L albo zasięg) powiększone o luz narożny.</p>
+ *
+ * <ul>
+ *   <li>Blat właściciela dochodzi do ściany w narożniku, a blat ściany dostawionej kończy się na krawędzi blatu
+ *   właściciela (jego głębokości). Kwadrat narożny należy więc tylko do właściciela.</li>
+ *   <li>Cokoły zamykają narożnik w płaszczyznach cokołów: cokół właściciela zaczyna się na płaszczyźnie cokołu
+ *   wzdłuż ściany dostawionej (ramię szafki L albo najbliższa szafka sąsiada), a cokół ściany dostawionej dochodzi do
+ *   płaszczyzny cokołu właściciela. Płaszczyzna cokołu leży o cofnięcie cokołu za frontem szafki.</li>
+ * </ul>
+ *
+ * <p>Narożnik bez połączenia nie zmienia przebiegów. Spójne z frontendem dla blatu:
+ * {@code resolveCornerCountertopTrims()} w {@code service/corner-layout/corner-run-trims.ts}.</p>
+ */
+@Component
+@RequiredArgsConstructor
+public class CornerRunTrimResolver {
+
+    /**
+     * Tolerancja dopasowania szafki ściany dostawionej do strefy narożnej (zaokrąglenia pozycji).
+     */
+    static final int CORNER_ZONE_TOLERANCE_MM = 1;
+
+    private final CornerFootprintFactory footprintFactory;
+    private final CornerOwnershipResolver ownershipResolver;
+
+    public CornerRunTrims resolve(
+            List<ProjectWallRequest> walls,
+            WallTopology topology,
+            CornerGeometrySettings settings) {
+        Map<Integer, WallRunTrims> trims = new HashMap<>();
+        List<CornerCountertopJoint> joints = new ArrayList<>();
+
+        for (WallCorner corner : topology.corners()) {
+            List<CornerFootprint> base = footprintFactory.footprints(corner, walls, CornerLevel.BASE, settings);
+            CornerSides sides = CornerSides.of(corner, ownershipResolver.resolve(corner, base).ownerWallIndex());
+            if (joinCountertops(walls, base, sides, settings, trims)) {
+                joints.add(new CornerCountertopJoint(corner, sides.ownerIndex()));
+            }
+            joinPlinths(walls, base, sides, settings, trims);
+        }
+        return new CornerRunTrims(trims, joints);
+    }
+
+    private boolean joinCountertops(
+            List<ProjectWallRequest> walls,
+            List<CornerFootprint> base,
+            CornerSides sides,
+            CornerGeometrySettings settings,
+            Map<Integer, WallRunTrims> trims) {
+        ProjectWallRequest owner = walls.get(sides.ownerIndex());
+        ProjectWallRequest partner = walls.get(sides.partnerIndex());
+        if (!countertopEnabled(owner) || !countertopEnabled(partner)) {
+            return false;
+        }
+        Predicate<CornerFootprint> withCountertop = footprint ->
+                KitchenCabinetZoneResolver.requiresCountertop(footprint.cabinet());
+        List<CornerFootprint> ownerAtCorner = ownerAtCorner(base, sides, withCountertop);
+        CornerFootprint partnerNearest = partnerNearest(base, sides, withCountertop);
+        if (!joined(ownerAtCorner, partnerNearest, sides, settings)) {
+            return false;
+        }
+
+        int ownerDepthMm = CountertopDepthResolver.depthMm(cabinets(owner), owner.getCountertop());
+        update(trims, sides.ownerIndex(), wallTrims -> wallTrims.withCountertop(sides.ownerEnd(), owner.getWidthMm(), 0));
+        update(trims, sides.partnerIndex(), wallTrims ->
+                wallTrims.withCountertop(sides.partnerEnd(), partner.getWidthMm(), ownerDepthMm));
+        return true;
+    }
+
+    private void joinPlinths(
+            List<ProjectWallRequest> walls,
+            List<CornerFootprint> base,
+            CornerSides sides,
+            CornerGeometrySettings settings,
+            Map<Integer, WallRunTrims> trims) {
+        ProjectWallRequest owner = walls.get(sides.ownerIndex());
+        ProjectWallRequest partner = walls.get(sides.partnerIndex());
+        if (!plinthEnabled(owner) || !plinthEnabled(partner)) {
+            return;
+        }
+        Predicate<CornerFootprint> withPlinth = footprint ->
+                KitchenCabinetZoneResolver.requiresPlinth(footprint.cabinet());
+        List<CornerFootprint> ownerAtCorner = ownerAtCorner(base, sides, withPlinth);
+        CornerFootprint partnerNearest = partnerNearest(base, sides, withPlinth);
+        if (!joined(ownerAtCorner, partnerNearest, sides, settings)) {
+            return;
+        }
+
+        int ownerSetbackMm = plinthSetbackMm(owner);
+        CornerFootprint ownerCornerCabinet = ownerAtCorner.get(0);
+        int ownerPlaneMm = plinthPlaneMm(ownerCornerCabinet, ownerSetbackMm);
+        // Wzdłuż ściany dostawionej przy narożniku stoi ramię szafki L właściciela albo najbliższa szafka sąsiada.
+        int partnerPlaneMm = ownerAtCorner.stream()
+                .filter(CornerRunTrimResolver::hasPartnerWallArm)
+                .findFirst()
+                .map(armCabinet -> plinthPlaneMm(armCabinet, ownerSetbackMm))
+                .orElseGet(() -> plinthPlaneMm(partnerNearest, plinthSetbackMm(partner)));
+
+        update(trims, sides.ownerIndex(), wallTrims ->
+                wallTrims.withPlinth(sides.ownerEnd(), owner.getWidthMm(), partnerPlaneMm));
+        update(trims, sides.partnerIndex(), wallTrims ->
+                wallTrims.withPlinth(sides.partnerEnd(), partner.getWidthMm(), ownerPlaneMm));
+    }
+
+    /**
+     * Szafki właściciela stojące w narożniku, od najbliższej narożnika.
+     */
+    private static List<CornerFootprint> ownerAtCorner(
+            List<CornerFootprint> footprints,
+            CornerSides sides,
+            Predicate<CornerFootprint> filter) {
+        return footprints.stream()
+                .filter(footprint -> footprint.wallIndex() == sides.ownerIndex())
+                .filter(filter)
+                .filter(footprint -> footprint.nearEdgeMm() < footprint.reachMm())
+                .sorted(Comparator.comparingInt(CornerFootprint::nearEdgeMm))
+                .toList();
+    }
+
+    @Nullable
+    private static CornerFootprint partnerNearest(
+            List<CornerFootprint> footprints,
+            CornerSides sides,
+            Predicate<CornerFootprint> filter) {
+        return footprints.stream()
+                .filter(footprint -> footprint.wallIndex() == sides.partnerIndex())
+                .filter(filter)
+                .min(Comparator.comparingInt(CornerFootprint::nearEdgeMm))
+                .orElse(null);
+    }
+
+    /**
+     * Najbliższa szafka ściany dostawionej stoi w strefie narożnej szafek właściciela.
+     */
+    private static boolean joined(
+            List<CornerFootprint> ownerAtCorner,
+            @Nullable CornerFootprint partnerNearest,
+            CornerSides sides,
+            CornerGeometrySettings settings) {
+        if (ownerAtCorner.isEmpty() || partnerNearest == null) {
+            return false;
+        }
+        int occupancyMm = ownerAtCorner.stream()
+                .flatMap(footprint -> footprint.rects().stream())
+                .mapToInt(rect -> sides.ownerIsWallA() ? rect.vMax() : rect.uMax())
+                .max()
+                .orElse(0);
+        return partnerNearest.nearEdgeMm() <= occupancyMm + settings.cornerClearanceMm() + CORNER_ZONE_TOLERANCE_MM;
+    }
+
+    private static boolean hasPartnerWallArm(CornerFootprint footprint) {
+        return footprint.rects().size() > 1;
+    }
+
+    /**
+     * Odległość płaszczyzny cokołu szafki od jej ściany: zasięg (korpus i front) minus cofnięcie cokołu.
+     */
+    private static int plinthPlaneMm(CornerFootprint footprint, int setbackMm) {
+        return Math.max(0, footprint.reachMm() - setbackMm);
+    }
+
+    private static boolean countertopEnabled(ProjectWallRequest wall) {
+        CountertopRequest countertop = wall.getCountertop();
+        return countertop == null || countertop.isEnabled();
+    }
+
+    private static boolean plinthEnabled(ProjectWallRequest wall) {
+        PlinthRequest plinth = wall.getPlinth();
+        return plinth == null || plinth.isEnabled();
+    }
+
+    private static int plinthSetbackMm(ProjectWallRequest wall) {
+        PlinthRequest plinth = wall.getPlinth();
+        return plinth != null ? plinth.getSetbackMm() : PlinthConstants.DEFAULT_SETBACK_MM;
+    }
+
+    private static List<ProjectCabinetRequest> cabinets(ProjectWallRequest wall) {
+        return wall.getCabinets() != null ? wall.getCabinets() : List.of();
+    }
+
+    private static void update(Map<Integer, WallRunTrims> trims, int wallIndex, UnaryOperator<WallRunTrims> change) {
+        trims.put(wallIndex, change.apply(trims.getOrDefault(wallIndex, WallRunTrims.NONE)));
+    }
+
+    /**
+     * Strony narożnika: ściana-właściciel i ściana dostawiona z ich końcami w narożniku.
+     */
+    private record CornerSides(int ownerIndex, WallEnd ownerEnd, int partnerIndex, WallEnd partnerEnd,
+            boolean ownerIsWallA) {
+
+        static CornerSides of(WallCorner corner, int ownerIndex) {
+            boolean ownerIsWallA = ownerIndex == corner.wallIndexA();
+            return ownerIsWallA
+                    ? new CornerSides(corner.wallIndexA(), corner.endA(), corner.wallIndexB(), corner.endB(), true)
+                    : new CornerSides(corner.wallIndexB(), corner.endB(), corner.wallIndexA(), corner.endA(), false);
+        }
+    }
+}
