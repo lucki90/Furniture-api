@@ -196,6 +196,27 @@ class ExcelDocServiceTest {
         }
 
         @Test
+        void shouldPreserveMultilineProductionNotesAndExpandOnlyAffectedRow() throws IOException {
+            // arrange
+            ExcelRowRequest rowWithNotes = sampleRow();
+            rowWithNotes.setRemarks("Naciąć pod rurę odpływową Ø50.\nNie oklejać tylnej krawędzi.");
+            ExcelRowRequest rowWithoutNotes = sampleRow();
+
+            // act
+            try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(
+                    service.generateExcel(List.of(rowWithNotes, rowWithoutNotes), "pl")))) {
+                XSSFSheet sheet = workbook.getSheetAt(0);
+
+                // assert
+                assertThat(getCellValue(sheet, 1, 10))
+                        .isEqualTo("Naciąć pod rurę odpływową Ø50.\nNie oklejać tylnej krawędzi.");
+                assertThat(sheet.getRow(1).getCell(10).getCellStyle().getWrapText()).isTrue();
+                assertThat(sheet.getRow(1).getHeightInPoints()).isGreaterThan(22);
+                assertThat(sheet.getRow(2).getHeightInPoints()).isEqualTo(22);
+            }
+        }
+
+        @Test
         void shouldApplyReadableTableAndPrintLayout() throws IOException {
             // arrange
             byte[] bytes = service.generateExcel(List.of(sampleRow(), sampleRow()), "pl");
@@ -210,7 +231,7 @@ class ExcelDocServiceTest {
                 var bottomRightStyle = sheet.getRow(2).getCell(11).getCellStyle();
 
                 // assert
-                assertThat(sheet.isDisplayGridlines()).isTrue();
+                assertThat(sheet.isDisplayGridlines()).isFalse();
                 assertThat(sheet.getPaneInformation()).isNotNull();
                 assertThat(sheet.getPaneInformation().getHorizontalSplitPosition()).isEqualTo((short) 1);
                 assertThat(sheet.getCTWorksheet().getAutoFilter().getRef()).isEqualTo("A1:L3");
@@ -219,25 +240,26 @@ class ExcelDocServiceTest {
                 assertThat(sheet.getRow(1).getHeightInPoints()).isEqualTo(22);
                 assertThat(sheet.getRow(1).getCell(1).getCellStyle().getAlignment())
                         .isEqualTo(HorizontalAlignment.CENTER);
-                assertThat(headerStyle.getFillForegroundXSSFColor().getARGBHex()).isEqualTo("FFA6A6A6");
+                assertThat(headerStyle.getFillForegroundXSSFColor().getARGBHex()).isEqualTo("FF0F766E");
                 assertThat(headerFont.getBold()).isTrue();
-                assertThat(headerFont.getColor()).isEqualTo(IndexedColors.BLACK.getIndex());
+                assertThat(headerFont.getColor()).isEqualTo(IndexedColors.WHITE.getIndex());
                 assertThat(headerStyle.getBorderTop()).isEqualTo(BorderStyle.MEDIUM);
                 assertThat(headerStyle.getBorderBottom()).isEqualTo(BorderStyle.MEDIUM);
                 assertThat(headerStyle.getBorderLeft()).isEqualTo(BorderStyle.MEDIUM);
                 assertThat(headerStyle.getBorderRight()).isEqualTo(BorderStyle.MEDIUM);
-                assertThat(headerStyle.getTopBorderColor()).isEqualTo(IndexedColors.BLACK.getIndex());
+                assertThat(headerStyle.getTopBorderColor()).isEqualTo(IndexedColors.TEAL.getIndex());
                 assertThat(innerCellStyle.getBorderTop()).isEqualTo(BorderStyle.THIN);
                 assertThat(innerCellStyle.getBorderBottom()).isEqualTo(BorderStyle.THIN);
                 assertThat(innerCellStyle.getBorderLeft()).isEqualTo(BorderStyle.THIN);
                 assertThat(innerCellStyle.getBorderRight()).isEqualTo(BorderStyle.THIN);
-                assertThat(innerCellStyle.getTopBorderColor()).isEqualTo(IndexedColors.BLACK.getIndex());
+                assertThat(innerCellStyle.getTopBorderColor()).isEqualTo(IndexedColors.GREY_40_PERCENT.getIndex());
                 assertThat(bottomLeftStyle.getBorderBottom()).isEqualTo(BorderStyle.MEDIUM);
                 assertThat(bottomLeftStyle.getBorderLeft()).isEqualTo(BorderStyle.MEDIUM);
-                assertThat(bottomLeftStyle.getFillPattern()).isEqualTo(FillPatternType.NO_FILL);
+                assertThat(bottomLeftStyle.getFillPattern()).isEqualTo(FillPatternType.SOLID_FOREGROUND);
+                assertThat(bottomLeftStyle.getFillForegroundXSSFColor().getARGBHex()).isEqualTo("FFE6F2F0");
                 assertThat(bottomRightStyle.getBorderBottom()).isEqualTo(BorderStyle.MEDIUM);
                 assertThat(bottomRightStyle.getBorderRight()).isEqualTo(BorderStyle.MEDIUM);
-                assertThat(bottomRightStyle.getFillPattern()).isEqualTo(FillPatternType.NO_FILL);
+                assertThat(bottomRightStyle.getFillPattern()).isEqualTo(FillPatternType.SOLID_FOREGROUND);
                 assertThat(sheet.getPrintSetup().getLandscape()).isTrue();
                 assertThat(sheet.getPrintSetup().getFitWidth()).isEqualTo((short) 1);
                 assertThat(sheet.getPrintSetup().getPaperSize()).isEqualTo(PrintSetup.A4_PAPERSIZE);
