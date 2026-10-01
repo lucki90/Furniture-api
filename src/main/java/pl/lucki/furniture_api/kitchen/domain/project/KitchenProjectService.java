@@ -54,6 +54,9 @@ import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationServic
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.WallCorner;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopology;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
@@ -86,6 +89,7 @@ public class KitchenProjectService {
     private final CornerCountertopCalculationService cornerCountertopService;
     private final IslandApplianceWarningService islandApplianceWarningService;
     private final IslandClearanceValidator islandClearanceValidator;
+    private final WallTopologyResolver wallTopologyResolver;
 
     public KitchenProjectResponse calculateProject(KitchenProjectRequest request) {
         log.info("Starting kitchen project calculation for {} cabinets on wall {}x{}mm",
@@ -284,11 +288,13 @@ public class KitchenProjectService {
                 request.getWalls().size(),
                 request.getConnections() != null ? request.getConnections().size() : 0);
 
-        // Waliduj połączenia ścian (13.0) — indeksy, typy, duplikaty
+        // Waliduj przysłane połączenia ścian (13.0) — indeksy, typy, duplikaty. Geometria narożników
+        // pochodzi jednak z typów ścian (WallTopologyResolver); połączenia są tylko podpowiedzią łączenia blatu.
         List<WallConnectionRequest> connections = request.getConnections();
         if (connections != null && !connections.isEmpty()) {
             wallConnectionValidator.validate(connections, request.getWalls());
         }
+        WallTopology topology = wallTopologyResolver.resolve(request.getWalls(), connections);
 
         List<WallCalculationSummary> wallSummaries = new ArrayList<>();
         BigDecimal totalBoardCost = BigDecimal.ZERO;
@@ -327,9 +333,8 @@ public class KitchenProjectService {
         totalJobCost = totalJobCost.add(globalCuttingCost);
         totalProjectCost = totalProjectCost.add(globalWasteCost).add(globalCuttingCost);
 
-        // 13.1: narożne segmenty blatu dla każdego połączenia ścian
-        List<CornerCountertopResponse> cornerCountertops = calculateCornerCountertops(
-                connections, wallSummaries);
+        // 13.1: narożne segmenty blatu dla każdego narożnika projektu
+        List<CornerCountertopResponse> cornerCountertops = calculateCornerCountertops(topology, wallSummaries);
         BigDecimal totalCornerCountertopCost = cornerCountertops.stream()
                 .map(CornerCountertopResponse::getTotalCost)
                 .filter(Objects::nonNull)
@@ -668,28 +673,24 @@ public class KitchenProjectService {
     }
 
     /**
-     * Oblicza narożne segmenty blatu dla wszystkich połączeń ścian. Wywoływane po zakończeniu kalkulacji wszystkich
-     * ścian, gdy dostępne są już wyniki blatów per ściana.
+     * Oblicza narożne segmenty blatu dla wszystkich narożników projektu. Wywoływane po zakończeniu kalkulacji
+     * wszystkich ścian, gdy dostępne są już wyniki blatów per ściana.
      *
-     * <p>Jeśli lista połączeń jest null lub pusta, zwraca pustą listę (brak narożników).</p>
+     * <p>Projekt bez narożników (pojedyncza ściana, wyspa) zwraca pustą listę.</p>
      */
     private List<CornerCountertopResponse> calculateCornerCountertops(
-            List<WallConnectionRequest> connections,
+            WallTopology topology,
             List<WallCalculationSummary> wallSummaries) {
 
-        if (connections == null || connections.isEmpty()) {
-            return List.of();
-        }
-
         List<CornerCountertopResponse> result = new ArrayList<>();
-        for (WallConnectionRequest connection : connections) {
-            int aIdx = connection.getWallIndexA();
-            int bIdx = connection.getWallIndexB();
+        for (WallCorner wallCorner : topology.corners()) {
+            int aIdx = wallCorner.wallIndexA();
+            int bIdx = wallCorner.wallIndexB();
             WallCalculationSummary wallA = wallSummaries.get(aIdx);
             WallCalculationSummary wallB = wallSummaries.get(bIdx);
 
             CornerCountertopResponse corner = cornerCountertopService.calculateCornerCountertop(
-                    wallA, wallB, connection, aIdx, bIdx);
+                    wallA, wallB, wallCorner.toConnectionRequest(), aIdx, bIdx);
             result.add(corner);
 
             log.debug("Corner countertop [{}-{}]: cost={}", aIdx, bIdx, corner.getTotalCost());

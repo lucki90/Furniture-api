@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
@@ -132,6 +134,50 @@ class CabinetPositionCalculatorTest {
             ProjectCabinetRequest cabinet = tallCabinet();
             int result = calculator.calculatePositionY(cabinet, 2400, 100, 38, 100, 720);
             assertThat(result).isEqualTo(100);
+        }
+    }
+
+    // ── calculatePositionY — CORNER cabinet ─────────────────────────────────
+
+    @Nested
+    @DisplayName("calculatePositionY() — szafka narożna")
+    class CornerCabinetPositionTests {
+
+        private ProjectCabinetRequest cornerCabinet(boolean upperCabinet, int height) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId("corner-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .cornerRequest(CornerCabinetRequest.builder()
+                            .widthA(800)
+                            .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                            .upperCabinet(upperCabinet)
+                            .build())
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(height)
+                    .width(800)
+                    .depth(upperCabinet ? 320 : 510)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("dolna szafka narożna — positionY = plinthHeightMm")
+        void baseCorner_returnsPlinthHeight() {
+            int result = calculator.calculatePositionY(cornerCabinet(false, 720), 2400, 100, 38, 100, 720);
+            assertThat(result).isEqualTo(100);
+        }
+
+        @Test
+        @DisplayName("górna szafka narożna — pozycja jak szafki wiszącej: wallH − blenda − wysokość")
+        void upperCorner_returnsCeilingPosition() {
+            int result = calculator.calculatePositionY(cornerCabinet(true, 400), 2400, 100, 38, 100, 720);
+            assertThat(result).isEqualTo(1900);
+        }
+
+        @Test
+        @DisplayName("górna szafka narożna nie wpływa na wysokość blatu")
+        void upperCorner_ignoredByMaxBaseCorpusHeight() {
+            List<ProjectCabinetRequest> cabinets = List.of(baseCabinet(720, 600), cornerCabinet(true, 900));
+            assertThat(calculator.findMaxBaseCorpusHeight(cabinets)).isEqualTo(720);
         }
     }
 

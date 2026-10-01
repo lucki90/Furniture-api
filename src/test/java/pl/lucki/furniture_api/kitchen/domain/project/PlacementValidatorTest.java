@@ -1200,7 +1200,8 @@ class PlacementValidatorTest {
         void blockUpperAbove_upperCorner_notTreatedAsBlocker() {
             // Bug: CORNER_CABINET z isUpperCabinet()=false → wcześniej wpadał do blockedCabinets
             // i rzucał ex.upper.above.blocked mimo, że jest szafką wiszącą (strefa TOP).
-            // Po poprawce: isUpperCornerCabinet() wyklucza go z blockedCabinets.
+            // Po poprawce: KitchenCabinetZoneResolver wyklucza go z blockedCabinets.
+            // Druga wisząca leży poniżej narożnika (inne Y) — dwie wiszące w tym samym X/Y kolidują fizycznie.
             KitchenWallRequest wall = createWall(3000, 2600);
             CornerCabinetRequest cornerReq = CornerCabinetRequest.builder()
                     .widthA(700)
@@ -1215,7 +1216,7 @@ class PlacementValidatorTest {
                     .blockUpperAbove(true)
                     .cornerRequest(cornerReq)
                     .build();
-            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 0, 2100, 600, 400);
+            ProjectCabinetRequest upper = createUpperCeiling("upper-1", 0, 1600, 600, 400);
 
             // Górny narożnik NIE jest przeszkodą — brak ex.upper.above.blocked
             assertThatCode(() -> validator.validate(wall, List.of(upperCorner, upper)))
@@ -1247,6 +1248,127 @@ class PlacementValidatorTest {
                     () -> validator.validate(wall, List.of(baseCorner, upper)));
 
             assertThat(ex.getCode()).isEqualTo("ex.upper.above.blocked");
+        }
+    }
+
+    @Nested
+    @DisplayName("Górna szafka narożna — strefa TOP")
+    class UpperCornerZoneTests {
+
+        private ProjectCabinetRequest createCorner(String id, int posX, int posY, int width, int height,
+                CornerMechanismTypeEnum mechanism, boolean upperCabinet) {
+            CornerCabinetRequest cornerReq = CornerCabinetRequest.builder()
+                    .widthA(width)
+                    .mechanism(mechanism)
+                    .upperCabinet(upperCabinet)
+                    .build();
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(320)
+                    .cornerRequest(cornerReq)
+                    .build();
+        }
+
+        private ProjectCabinetRequest createUpper(String id, int posX, int posY, int width, int height) {
+            return ProjectCabinetRequest.builder()
+                    .cabinetId(id)
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_ONE_DOOR)
+                    .positioningMode(PositioningMode.RELATIVE_TO_CEILING)
+                    .positionX(posX).positionY(posY).width(width).height(height).depth(320)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("Górny narożnik nachodzący na szafkę wiszącą → ex.cabinets.overlap")
+        void upperCornerOverlappingUpper_shouldFail() {
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest corner = createCorner("corner-upper", 0, 2100, 800, 400,
+                    CornerMechanismTypeEnum.BLIND_CORNER, true);
+            ProjectCabinetRequest upper = createUpper("upper-1", 600, 2100, 600, 400);
+
+            KitchenLayoutException ex = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, List.of(corner, upper)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.cabinets.overlap");
+            assertThat(ex.getLogMessage()).contains("corner-upper").contains("upper-1");
+        }
+
+        @Test
+        @DisplayName("Górny narożnik obok szafki wiszącej (styk krawędzi) → brak błędu")
+        void upperCornerTouchingUpper_passes() {
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest corner = createCorner("corner-upper", 0, 2100, 800, 400,
+                    CornerMechanismTypeEnum.BLIND_CORNER, true);
+            ProjectCabinetRequest upper = createUpper("upper-1", 800, 2100, 600, 400);
+
+            assertThatCode(() -> validator.validate(wall, List.of(corner, upper)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Górny narożnik nad szafką dolną w tym samym X → brak błędu (różne strefy)")
+        void upperCornerAboveBaseCabinet_passes() {
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest corner = createCorner("corner-upper", 0, 2100, 800, 400,
+                    CornerMechanismTypeEnum.FIXED_SHELVES, true);
+            ProjectCabinetRequest base = ProjectCabinetRequest.builder()
+                    .cabinetId("base-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .positionX(0).positionY(100).width(600).height(720).depth(560)
+                    .build();
+
+            assertThatCode(() -> validator.validate(wall, List.of(corner, base)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("Górny narożnik nad słupkiem → ex.upper.above.tall.overlap")
+        void upperCornerOverlappingTall_shouldFail() {
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest tall = ProjectCabinetRequest.builder()
+                    .cabinetId("tall-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.TALL_CABINET)
+                    .positionX(0).positionY(100).width(600).height(2100).depth(560)
+                    .build();
+            ProjectCabinetRequest corner = createCorner("corner-upper", 0, 2100, 800, 400,
+                    CornerMechanismTypeEnum.BLIND_CORNER, true);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validate(wall, List.of(tall, corner)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.upper.above.tall.overlap");
+        }
+
+        @Test
+        @DisplayName("Górny narożnik na wyspie → ex.wallType.upperNotAllowed.island")
+        void upperCornerOnIsland_shouldFail() {
+            ProjectCabinetRequest corner = createCorner("corner-upper", 0, 0, 800, 400,
+                    CornerMechanismTypeEnum.BLIND_CORNER, true);
+
+            KitchenServiceValidationException ex = assertThrows(KitchenServiceValidationException.class,
+                    () -> validator.validateForWall(createProjectWall(WallTypeEnum.ISLAND, 2400, 1500, 900,
+                            List.of(corner))));
+
+            assertThat(ex.getCode()).isEqualTo("ex.wallType.upperNotAllowed.island");
+        }
+
+        @Test
+        @DisplayName("Magic Corner z flagą upperCabinet jest normalizowany do szafki dolnej → koliduje z dolną")
+        void upperMagicCornerNormalizedToBase_overlapsBase() {
+            KitchenWallRequest wall = createWall(3000, 2600);
+            ProjectCabinetRequest corner = createCorner("magic", 0, 100, 1000, 720,
+                    CornerMechanismTypeEnum.MAGIC_CORNER_COMFORT, true);
+            ProjectCabinetRequest base = ProjectCabinetRequest.builder()
+                    .cabinetId("base-1")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .positionX(600).positionY(100).width(600).height(720).depth(560)
+                    .build();
+
+            KitchenLayoutException ex = assertThrows(KitchenLayoutException.class,
+                    () -> validator.validate(wall, List.of(corner, base)));
+
+            assertThat(ex.getCode()).isEqualTo("ex.cabinets.overlap");
         }
     }
 }

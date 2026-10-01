@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
@@ -72,14 +73,15 @@ public class CabinetPositionCalculator {
             List<ProjectCabinetRequest> allCabinets
     ) {
         KitchenCabinetTypeEnum type = cabinet.getKitchenCabinetType();
+        boolean upper = KitchenCabinetZoneResolver.isUpper(cabinet);
 
-        // Szafki dolne i słupki stoją na cokole
-        if (type.isBaseCabinet() || type.isTallCabinet()) {
+        // Szafki dolne i słupki stoją na cokole (górny narożnik ma typ CORNER_CABINET, ale wisi)
+        if (!upper && (type.isBaseCabinet() || type.isTallCabinet())) {
             return plinthHeightMm;
         }
 
-        // Szafki wiszące — oblicz na podstawie trybu pozycjonowania
-        if (type.isUpperCabinet()) {
+        // Szafki wiszące (w tym górny narożnik) — oblicz na podstawie trybu pozycjonowania
+        if (upper) {
             PositioningMode mode = cabinet.getPositioningMode();
             if (mode == null) {
                 mode = PositioningMode.RELATIVE_TO_CEILING;
@@ -151,7 +153,7 @@ public class CabinetPositionCalculator {
         // oraz wolnostojące AGD (freestanding — nie mają blatu), żeby nie zawyżać countertopHeight.
         // Dzięki temu szafka wisząca nad lodówką / obok słupka przechodzi validateWorkspaceGap (T1 fix).
         return cabinets.stream()
-                .filter(c -> c.getKitchenCabinetType().requiresCountertop())
+                .filter(KitchenCabinetZoneResolver::requiresCountertop)
                 .mapToInt(ProjectCabinetRequest::getHeight)
                 .max()
                 .orElse(720);
@@ -167,7 +169,7 @@ public class CabinetPositionCalculator {
      */
     public void validateWorkspaceGap(List<ProjectCabinetRequest> cabinets, int countertopHeight) {
         for (ProjectCabinetRequest cabinet : cabinets) {
-            if (!cabinet.getKitchenCabinetType().isUpperCabinet()) {
+            if (!KitchenCabinetZoneResolver.isUpper(cabinet)) {
                 continue;
             }
 

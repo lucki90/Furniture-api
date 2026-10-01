@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.times;
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.board.BoardDto;
@@ -66,6 +68,7 @@ import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationServic
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.UpperFillerResponse;
 import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
@@ -105,6 +108,8 @@ class KitchenProjectServiceTest {
     private IslandApplianceWarningService islandApplianceWarningService;
     @Mock
     private IslandClearanceValidator islandClearanceValidator;
+    @Spy
+    private WallTopologyResolver wallTopologyResolver = new WallTopologyResolver();
 
     @InjectMocks
     private KitchenProjectService service;
@@ -516,6 +521,43 @@ class KitchenProjectServiceTest {
         assertThat(result.getCornerCountertops()).hasSize(2);
         assertThat(result.getTotalCornerCountertopCost()).isEqualByComparingTo("285.00");
         assertThat(result.getTotalProjectCost()).isEqualByComparingTo("1236.00");
+    }
+
+    @Test
+    void shouldDeriveCornerFromWallTypesWhenWallsAreSortedByTypeAndConnectionsAreMissing() {
+        // Po ponownym wczytaniu projekt wraca ze ścianami posortowanymi po typie (LEFT < MAIN), bez connections.
+        ProjectWallRequest leftWall = ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.LEFT)
+                .widthMm(2200)
+                .heightMm(2600)
+                .cabinets(List.of(ProjectCabinetRequest.builder()
+                        .cabinetId("left-1")
+                        .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                        .positionX(0)
+                        .positionY(0)
+                        .width(600)
+                        .height(720)
+                        .depth(500)
+                        .build()))
+                .build();
+        ProjectWallRequest mainWall = createWallRequest("main-1", "main-2");
+
+        when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt()))
+                .thenReturn(CornerCountertopResponse.builder()
+                        .totalCost(new BigDecimal("100.00"))
+                        .pricingComplete(true)
+                        .build());
+
+        MultiWallCalculateResponse result = service.calculateMultiWall(MultiWallCalculateRequest.builder()
+                .walls(List.of(leftWall, mainWall))
+                .build());
+
+        ArgumentCaptor<WallConnectionRequest> connectionCaptor = ArgumentCaptor.forClass(WallConnectionRequest.class);
+        verify(cornerCountertopService).calculateCornerCountertop(
+                any(), any(), connectionCaptor.capture(), eq(1), eq(0));
+        assertThat(connectionCaptor.getValue().getConnectionType()).isEqualTo(WallConnectionType.L_CORNER_LEFT);
+        assertThat(connectionCaptor.getValue().getCornerJointType()).isEqualTo(CountertopJointType.MITER_JOINT);
+        assertThat(result.getCornerCountertops()).hasSize(1);
     }
 
     @Test

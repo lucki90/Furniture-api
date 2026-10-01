@@ -27,6 +27,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
 import pl.lucki.furniture_api.kitchen.domain.layout.CabinetPositionCalculator;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
@@ -165,7 +166,7 @@ public class CountertopCalculationService {
 
     private List<ProjectCabinetRequest> findBaseCabinets(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
-                .filter(c -> c.getKitchenCabinetType().requiresCountertop())
+                .filter(KitchenCabinetZoneResolver::requiresCountertop)
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
                 .toList();
     }

@@ -16,6 +16,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureBoardDto;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.CabinetSideEnum;
@@ -26,7 +27,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 @Service
 public class EnclosureCalculationService {
 
-    private static final int BOARD_THICKNESS_MM = 18;
+    private static final int BOARD_THICKNESS_MM = EnclosureOuterWidth.BOARD_THICKNESS_MM;
     private PriceCatalogFacade priceCatalogFacade;
 
     public EnclosureCalculationService() {
@@ -86,17 +87,7 @@ public class EnclosureCalculationService {
     }
 
     public int calculateOuterWidthMm(EnclosureConfig config, int fillerWidthMm) {
-        if (config == null || config.getType() == null || config.getType() == EnclosureType.NONE) {
-            return 0;
-        }
-
-        if (config.getType() == EnclosureType.PARALLEL_FILLER_STRIP) {
-            return config.getFillerWidthOverrideMm() != null
-                    ? config.getFillerWidthOverrideMm()
-                    : fillerWidthMm;
-        }
-
-        return BOARD_THICKNESS_MM;
+        return EnclosureOuterWidth.outerWidthMm(config, fillerWidthMm);
     }
 
     private int resolveDistanceFromWall(ProjectCabinetRequest cabinet, UserSettingsResponse settings) {
@@ -121,7 +112,7 @@ public class EnclosureCalculationService {
         int supportHReduction = settings.getDefaultSupportHeightReductionMm();
         int frontGapMm = settings.getDefaultFrontGapMm();
         int upperFillerH = settings.getDefaultUpperFillerHeightMm();
-        boolean isUpper = cabinet.getKitchenCabinetType().isUpperCabinet();
+        boolean isUpper = KitchenCabinetZoneResolver.isUpper(cabinet);
         boolean isTall = cabinet.getKitchenCabinetType().isTallCabinet();
 
         CatalogPriceResult materialPrice = resolveNamedPrice(KitchenPriceCatalogKeys.ENCLOSURE_BOARD_PER_M2);

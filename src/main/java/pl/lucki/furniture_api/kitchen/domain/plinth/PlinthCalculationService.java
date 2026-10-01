@@ -24,6 +24,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthSegmentResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.IslandAdjacentSideEnum;
@@ -324,7 +325,7 @@ public class PlinthCalculationService {
 
     private List<ProjectCabinetRequest> findCabinetsRequiringPlinth(List<ProjectCabinetRequest> cabinets) {
         return cabinets.stream()
-                .filter(c -> c.getKitchenCabinetType().requiresPlinth())
+                .filter(KitchenCabinetZoneResolver::requiresPlinth)
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
                 .toList();
     }

@@ -16,6 +16,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -289,6 +291,30 @@ class CountertopCalculationServiceTest {
 
             CountertopResponse resp = service.calculateCountertop(
                     List.of(upper), defaultRequest(), 600);
+
+            assertThat(resp.isEnabled()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Tylko górna szafka narożna → blat wyłączony (strefa TOP, nie BASE)")
+        void onlyUpperCornerCabinet_countertopDisabled() {
+            ProjectCabinetRequest upperCorner = ProjectCabinetRequest.builder()
+                    .cabinetId("corner-upper")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .cornerRequest(CornerCabinetRequest.builder()
+                            .widthA(800)
+                            .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                            .upperCabinet(true)
+                            .build())
+                    .height(720)
+                    .width(800)
+                    .depth(320)
+                    .positionX(0)
+                    .positionY(1500)
+                    .build();
+
+            CountertopResponse resp = service.calculateCountertop(
+                    List.of(upperCorner), defaultRequest(), 600);
 
             assertThat(resp.isEnabled()).isFalse();
         }

@@ -8,7 +8,7 @@ import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
@@ -31,20 +31,6 @@ public class PlacementValidator {
     // może sięgać 1500mm). Absolutny limit zapewnia bean validation {@code @Max(3500)} w
     // {@link ProjectWallRequest#heightMm}.
     private static final int MAX_ISLAND_HEIGHT_MM = 1500;
-
-    /**
-     * Sprawdza czy szafka narożna jest górna (strefa TOP).
-     *
-     * <p>{@code KitchenCabinetTypeEnum.isUpperCabinet()} zwraca {@code false} dla
-     * {@code CORNER_CABINET} (nie ma dedykowanego UPPER_CORNER_CABINET typu). Górność narożnika wynika z flagi
-     * {@code cornerRequest.upperCabinet}. Górny narożnik jest strefą TOP — nie może być przeszkodą dla szafek
-     * wiszących.</p>
-     */
-    private static boolean isUpperCornerCabinet(ProjectCabinetRequest c) {
-        return c.getKitchenCabinetType() == KitchenCabinetTypeEnum.CORNER_CABINET
-                && c.getCornerRequest() != null
-                && c.getCornerRequest().isUpperCabinet();
-    }
 
     /**
      * Waliduje rozmieszczenie szafek na ścianie.
@@ -214,7 +200,7 @@ public class PlacementValidator {
      */
     public void validateWorkspaceGap(List<ProjectCabinetRequest> cabinets, int countertopHeight) {
         for (ProjectCabinetRequest cabinet : cabinets) {
-            if (!cabinet.getKitchenCabinetType().isUpperCabinet()) {
+            if (!KitchenCabinetZoneResolver.isUpper(cabinet)) {
                 continue;
             }
 
@@ -268,8 +254,7 @@ public class PlacementValidator {
         // NIE traktujemy go jako przeszkody nawet gdy blockUpperAbove=true.
         List<ProjectCabinetRequest> blockedCabinets = cabinets.stream()
                 .filter(c -> c.getKitchenCabinetType() != null
-                        && !c.getKitchenCabinetType().isUpperCabinet()
-                        && !isUpperCornerCabinet(c)
+                        && !KitchenCabinetZoneResolver.isUpper(c)
                         && Boolean.TRUE.equals(c.getBlockUpperAbove()))
                 .toList();
 
@@ -283,7 +268,7 @@ public class PlacementValidator {
         }
 
         for (ProjectCabinetRequest upper : cabinets) {
-            if (upper.getKitchenCabinetType() == null || !upper.getKitchenCabinetType().isUpperCabinet()) {
+            if (!KitchenCabinetZoneResolver.isUpper(upper)) {
                 continue;
             }
 
@@ -387,15 +372,15 @@ public class PlacementValidator {
     /**
      * Sprawdza czy dwie szafki się nakładają (AABB collision detection).
      *
-     * <p>Szafki wiszące (UPPER_*) i dolne/słupki (BOTTOM/FULL) montowane są na różnych
+     * <p>Szafki wiszące (UPPER_* i górny narożnik) oraz dolne/słupki (BOTTOM/FULL) montowane są na różnych
      * głębokościach ściany — nigdy fizycznie nie kolidują, nawet jeśli mają ten sam X i Y. Dlatego para szafka wisząca
      * + szafka dolna/słupek zawsze zwraca false.</p>
      */
     private boolean doOverlap(ProjectCabinetRequest cab1, ProjectCabinetRequest cab2) {
         // Szafka wisząca i dolna/słupek nigdy nie kolidują (różne głębokości montażu).
         // Null-safe: brak typu → traktuj jako nie-wisząca (bezpieczny default).
-        boolean cab1IsUpper = cab1.getKitchenCabinetType() != null && cab1.getKitchenCabinetType().isUpperCabinet();
-        boolean cab2IsUpper = cab2.getKitchenCabinetType() != null && cab2.getKitchenCabinetType().isUpperCabinet();
+        boolean cab1IsUpper = KitchenCabinetZoneResolver.isUpper(cab1);
+        boolean cab2IsUpper = KitchenCabinetZoneResolver.isUpper(cab2);
         if (cab1IsUpper != cab2IsUpper) {
             return false;
         }
@@ -525,7 +510,7 @@ public class PlacementValidator {
         }
 
         for (ProjectCabinetRequest cabinet : cabinets) {
-            if (cabinet.getKitchenCabinetType() != null && cabinet.getKitchenCabinetType().isUpperCabinet()) {
+            if (KitchenCabinetZoneResolver.isUpper(cabinet)) {
                 throw new KitchenServiceValidationException(
                         "ex.wallType.upperNotAllowed.island",
                         "Upper cabinets are not allowed on ISLAND wall type: " + cabinet.getCabinetId(),

@@ -14,6 +14,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
@@ -549,6 +551,50 @@ class PlinthCalculationServiceTest {
 
             assertThat(resp.getTotalFeetCount())
                     .isEqualTo(PlinthConstants.FEET_PER_CORNER_CABINET + 2 * PlinthConstants.FEET_PER_CABINET);
+        }
+
+        @Test
+        @DisplayName("Górna szafka narożna → brak cokołu i nóżek (strefa TOP)")
+        void upperCornerCabinet_noPlinthAndNoFeet() {
+            ProjectCabinetRequest upperCorner = ProjectCabinetRequest.builder()
+                    .cabinetId("corner-upper")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .cornerRequest(CornerCabinetRequest.builder()
+                            .widthA(800)
+                            .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                            .upperCabinet(true)
+                            .build())
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(720).width(800).depth(320)
+                    .positionX(0).positionY(1500).build();
+
+            PlinthResponse resp = service.calculatePlinth(List.of(upperCorner), defaultPlinthRequest());
+
+            assertThat(resp.isEnabled()).isFalse();
+            assertThat(resp.getTotalFeetCount()).isZero();
+        }
+
+        @Test
+        @DisplayName("Górna szafka narożna nad dolnymi → nóżki tylko dla szafek dolnych")
+        void upperCornerAboveBaseCabinets_feetOnlyForBase() {
+            ProjectCabinetRequest upperCorner = ProjectCabinetRequest.builder()
+                    .cabinetId("corner-upper")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .cornerRequest(CornerCabinetRequest.builder()
+                            .widthA(800)
+                            .mechanism(CornerMechanismTypeEnum.FIXED_SHELVES)
+                            .upperCabinet(true)
+                            .build())
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(720).width(800).depth(320)
+                    .positionX(0).positionY(1500).build();
+
+            List<ProjectCabinetRequest> cabs = new ArrayList<>(buildCabinets(2, 600));
+            cabs.add(upperCorner);
+
+            PlinthResponse resp = service.calculatePlinth(cabs, defaultPlinthRequest());
+
+            assertThat(resp.getTotalFeetCount()).isEqualTo(2 * PlinthConstants.FEET_PER_CABINET);
         }
     }
 

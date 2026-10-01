@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
@@ -177,6 +179,29 @@ class UpperFillerCalculationServiceTest {
             assertThat(result.isEnabled()).isTrue();
             assertThat(result.getTotalLengthMm()).isEqualTo(1200);
             assertThat(result.getSegmentCount()).isEqualTo(1);
+        }
+
+        @Test
+        @DisplayName("górna szafka narożna jest szafką wiszącą — blenda obejmuje także narożnik")
+        void upperCornerCabinet_countsAsUpper() {
+            ProjectCabinetRequest upperCorner = ProjectCabinetRequest.builder()
+                    .cabinetId("corner-upper")
+                    .kitchenCabinetType(KitchenCabinetTypeEnum.CORNER_CABINET)
+                    .cornerRequest(CornerCabinetRequest.builder()
+                            .widthA(800)
+                            .mechanism(CornerMechanismTypeEnum.BLIND_CORNER)
+                            .upperCabinet(true)
+                            .build())
+                    .openingType(OpeningModelEnum.HANDLE)
+                    .height(720).width(800).depth(320)
+                    .positionX(0).positionY(1400)
+                    .build();
+            List<ProjectCabinetRequest> cabinets = List.of(upperCorner, upperCabinet(800, 600));
+
+            UpperFillerResponse result = service.calculateUpperFiller(cabinets, 100);
+
+            assertThat(result.isEnabled()).isTrue();
+            assertThat(result.getTotalLengthMm()).isEqualTo(1400);
         }
     }
 

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.domain.KitchenPriceCatalogKeys;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetZoneResolver;
 import pl.lucki.furniture_api.kitchen.domain.pricing.CatalogPriceResult;
 import pl.lucki.furniture_api.kitchen.domain.pricing.KitchenPriceResolver;
 
@@ -41,7 +42,7 @@ public class UpperFillerCalculationService {
         }
 
         List<ProjectCabinetRequest> topCabinets = cabinets.stream()
-                .filter(c -> c.getKitchenCabinetType().isUpperCabinet())
+                .filter(KitchenCabinetZoneResolver::isUpper)
                 .sorted(Comparator.comparingInt(ProjectCabinetRequest::getPositionX))
                 .toList();
 

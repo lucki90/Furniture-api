@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.24.1 — 2026-10-01
+
+### Narożniki — Etap 1: rdzeń geometrii narożnika
+
+- Pakiet `kitchen/domain/project/corner` dostał czyste klasy geometrii: `CornerLevel`, `CornerGeometrySettings`
+  (fallbacki: front 18 mm, luz narożny = `defaultFillerWidthMm`, domyślnie 50 mm), `CornerReachResolver`,
+  `CornerRect`, `CornerFootprint`, `CornerFootprintFactory`, `CornerOwnershipResolver` i `CornerIssueDetector` z
+  kodami `CornerIssueCodes`. Detektor zgłasza błędy `ex.cabinets.overlap.cross.wall` i
+  `ex.corner.cabinet.duplicate` oraz ostrzeżenia `warning.corner.*`. Klasy nie są jeszcze podpięte do kalkulacji ani
+  zapisu (Etap 3).
+- Szerokość obudowy bocznej wzdłuż ściany liczy wspólna reguła `EnclosureOuterWidth`; `EnclosureCalculationService`
+  deleguje do niej bez zmiany wyniku.
+
+Weryfikacja: `mvn test` — 3839 testów, 0 failures, 0 errors.
+
+## v0.24.0 — 2026-09-30
+
+### Narożniki — Etap 0: strefa górnego narożnika i topologia ścian
+
+- Nowy `KitchenCabinetZoneResolver` wyznacza strefę szafki projektu (`BOTTOM`/`TOP`/`FULL`) oraz wymaganie blatu
+  i cokołu z szafki, a nie z samego `KitchenCabinetTypeEnum`. Górna szafka narożna (`CORNER_CABINET` +
+  `cornerRequest.upperCabinet`) jest teraz szafką wiszącą w `PlacementValidator` (kolizje z `UPPER_*`, kotwice
+  słupków, odstęp roboczy, zakaz na wyspie), `CabinetPositionCalculator`, `CountertopCalculationService`,
+  `PlinthCalculationService`, `UpperFillerCalculationService` i `EnclosureCalculationService`. Ściana z samą górną
+  szafką narożną nie dostaje już blatu, cokołu ani nóżek.
+- Nowy pakiet `kitchen/domain/project/corner`: `WallTopologyResolver` wyznacza narożniki projektu z typów ścian
+  (`MAIN.START ↔ LEFT.END`, `MAIN.END ↔ RIGHT.START`; bez MAIN — `CORNER_LEFT`/`CORNER_RIGHT`). Blaty narożne są
+  liczone dla narożników z topologii, także gdy request nie zawiera `connections` lub ściany wróciły posortowane po
+  typie. `connections` są podpowiedzią `cornerJointType`; ich walidacja strukturalna pozostaje bez zmian.
+
+Weryfikacja: `mvn test` — 3800 testów, 0 failures, 0 errors; fixture'y kontraktowe `calculate-all` bez zmian.
+
 ## v0.23.9 — 2026-07-05
 
 ### CR-fix walidacji segmentów słupka
