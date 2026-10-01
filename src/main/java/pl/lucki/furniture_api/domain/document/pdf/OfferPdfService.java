@@ -11,7 +11,10 @@ import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
 import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.BaseFont;
+import com.lowagie.text.pdf.ColumnText;
+import com.lowagie.text.pdf.PdfContentByte;
 import com.lowagie.text.pdf.PdfPCell;
+import com.lowagie.text.pdf.PdfPageEventHelper;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import jakarta.annotation.PostConstruct;
@@ -81,6 +84,10 @@ public class OfferPdfService {
     private static final String PHONE_PREFIX = "tel. ";
     private static final String CONTACT_SEPARATOR = "  /  ";
     private static final String EM_DASH = "\u2014";
+    private static final float PAGE_MARGIN_HORIZONTAL = 40f;
+    private static final float PAGE_MARGIN_TOP = 36f;
+    private static final float PAGE_MARGIN_BOTTOM = 54f;
+    private static final int LONG_NOTES_STACK_THRESHOLD = 700;
 
     // ── Design palette ──────────────────────────────────────────────────────
     private static final Color C_BLACK = new Color(33, 33, 33);
@@ -92,7 +99,8 @@ public class OfferPdfService {
     private static final Color C_ACCENT = new Color(13, 148, 136);   // teal-600
     private static final Color C_ACCENT_BG = new Color(240, 253, 250);  // teal-50
     private static final Color C_RED = new Color(185, 28, 28);    // red-700
-    private static final Color C_PRICE_BG = new Color(13, 148, 136);   // teal-600 (final price bg)
+    private static final Color C_PRICE_BG = new Color(236, 253, 250);  // soft teal highlight
+    private static final Color C_PRICE_TEXT = new Color(15, 118, 110); // teal-700
     private static final Color C_GROUP_BG = new Color(241, 245, 249);  // slate-100
 
     // ── Fonts (classpath) ───────────────────────────────────────────────────
@@ -136,9 +144,15 @@ public class OfferPdfService {
     public byte[] generate(OfferContext ctx) {
         Objects.requireNonNull(ctx, "offer context cannot be null");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Document doc = new Document(PageSize.A4, 40, 40, 36, 36);
+        Document doc = new Document(
+                PageSize.A4,
+                PAGE_MARGIN_HORIZONTAL,
+                PAGE_MARGIN_HORIZONTAL,
+                PAGE_MARGIN_TOP,
+                PAGE_MARGIN_BOTTOM);
         try {
-            PdfWriter.getInstance(doc, out);
+            PdfWriter writer = PdfWriter.getInstance(doc, out);
+            writer.setPageEvent(new OfferPageEvent(ctx));
             doc.open();
 
             addHeader(doc, ctx);
@@ -166,9 +180,6 @@ public class OfferPdfService {
             }
 
             addBottomSection(doc, ctx);
-            vspace(doc, 12f);
-
-            addFooter(doc, ctx);
 
         } catch (DocumentException e) {
             log.error("PDF generation failed for project: {}", ctx.getProjectName(), e);
@@ -307,10 +318,14 @@ public class OfferPdfService {
     // ═════════════════════════════════════════════════════════════════════════
 
     private void addProjectSection(Document doc, OfferContext ctx) throws DocumentException {
-        Paragraph header = new Paragraph("Projekt: \u201e" + orDash(ctx.getProjectName()) + "\u201d",
-                f(14, Font.BOLD, C_BLACK));
-        header.setSpacingAfter(4f);
-        doc.add(header);
+        Paragraph label = new Paragraph("PROJEKT", f(7.5f, Font.BOLD, C_ACCENT));
+        label.setSpacingAfter(3f);
+        doc.add(label);
+
+        Paragraph name = new Paragraph(orDash(ctx.getProjectName()), f(15, Font.BOLD, C_BLACK));
+        name.setLeading(18f);
+        name.setSpacingAfter(4f);
+        doc.add(name);
 
         if (hasText(ctx.getProjectDescription())) {
             Paragraph desc = new Paragraph(ctx.getProjectDescription(), f(10, Font.NORMAL, C_DARK));
@@ -401,29 +416,19 @@ public class OfferPdfService {
 
     private void addCabinetTable(Document doc, List<OfferCabinetItem> items,
             boolean showPriceColumns) throws DocumentException {
-        // Section label
-        PdfPTable labelRow = new PdfPTable(2);
-        labelRow.setWidthPercentage(100);
-        labelRow.setSpacingAfter(4f);
-        PdfPCell titleC = noBorderCell(new Phrase("Zestawienie Element\u00f3w", f(12, Font.BOLD, C_BLACK)));
-        labelRow.addCell(titleC);
-        PdfPCell currC = noBorderCell(new Phrase("Waluta: PLN", f(8, Font.NORMAL, C_MUTED)));
-        currC.setHorizontalAlignment(Element.ALIGN_RIGHT);
-        currC.setVerticalAlignment(Element.ALIGN_BOTTOM);
-        labelRow.addCell(currC);
-        doc.add(labelRow);
-
         // Determine columns: show price cols only when showPriceColumns=true
         int colCount = showPriceColumns ? 6 : 4;
         PdfPTable table = new PdfPTable(colCount);
         table.setWidthPercentage(100);
+        table.setSplitLate(false);
+        table.setSplitRows(false);
         if (showPriceColumns) {
             table.setWidths(new float[]{0.35f, 3.2f, 0.5f, 0.45f, 1f, 1f});
         } else {
             table.setWidths(new float[]{0.4f, 3.5f, 0.6f, 0.5f});
         }
 
-        // Column headers
+        addTableSectionHeader(table, colCount);
         colHeader(table, "Lp.");
         colHeader(table, "Nazwa i opis elementu");
         colHeader(table, "Ilo\u015b\u0107");
@@ -432,6 +437,7 @@ public class OfferPdfService {
             colHeader(table, "Cena jedn.");
             colHeader(table, "Warto\u015b\u0107");
         }
+        table.setHeaderRows(2);
 
         // Aggregate identical items per zone
         List<OfferCabinetItem> baseItems = aggregateByName(items, "BASE");
@@ -453,6 +459,29 @@ public class OfferPdfService {
         }
 
         doc.add(table);
+    }
+
+    private void addTableSectionHeader(PdfPTable table, int colCount) {
+        PdfPCell title = new PdfPCell(new Phrase("Zestawienie element\u00f3w", f(11.5f, Font.BOLD, C_BLACK)));
+        title.setColspan(colCount - 1);
+        title.setBorder(Rectangle.BOTTOM);
+        title.setBorderColor(C_ACCENT);
+        title.setBorderWidth(1.2f);
+        title.setPaddingTop(6f);
+        title.setPaddingBottom(6f);
+        title.setPaddingLeft(0f);
+        table.addCell(title);
+
+        PdfPCell currency = new PdfPCell(new Phrase("PLN", f(8, Font.BOLD, C_MUTED)));
+        currency.setBorder(Rectangle.BOTTOM);
+        currency.setBorderColor(C_ACCENT);
+        currency.setBorderWidth(1.2f);
+        currency.setPaddingTop(6f);
+        currency.setPaddingBottom(6f);
+        currency.setPaddingRight(0f);
+        currency.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        currency.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        table.addCell(currency);
     }
 
     /**
@@ -489,8 +518,11 @@ public class OfferPdfService {
         PdfPCell c = new PdfPCell(new Phrase(text, f(8, Font.BOLD, C_DARK)));
         c.setBackgroundColor(C_GROUP_BG);
         c.setBorderColor(C_BORDER);
-        c.setBorderWidth(0.5f);
-        c.setPadding(6f);
+        c.setBorderWidth(0.4f);
+        c.setPaddingTop(6f);
+        c.setPaddingBottom(6f);
+        c.setPaddingLeft(4f);
+        c.setPaddingRight(4f);
         c.setHorizontalAlignment(Element.ALIGN_CENTER);
         c.setVerticalAlignment(Element.ALIGN_MIDDLE);
         table.addCell(c);
@@ -501,8 +533,9 @@ public class OfferPdfService {
         c.setColspan(colspan);
         c.setBackgroundColor(C_GROUP_BG);
         c.setBorderColor(C_BORDER);
-        c.setBorderWidth(0.5f);
-        c.setPadding(5f);
+        c.setBorderWidth(0.4f);
+        c.setPaddingTop(5f);
+        c.setPaddingBottom(5f);
         c.setPaddingLeft(8f);
         table.addCell(c);
     }
@@ -538,8 +571,12 @@ public class OfferPdfService {
         PdfPCell c = new PdfPCell(new Phrase(text, f(9, Font.NORMAL, textColor)));
         c.setBackgroundColor(bg);
         c.setBorderColor(C_BORDER);
-        c.setBorderWidth(0.5f);
-        c.setPadding(6f);
+        c.setBorderWidth(0.35f);
+        c.setPaddingTop(5f);
+        c.setPaddingBottom(5f);
+        c.setPaddingLeft(5f);
+        c.setPaddingRight(5f);
+        c.setVerticalAlignment(Element.ALIGN_MIDDLE);
         c.setHorizontalAlignment(align);
         table.addCell(c);
     }
@@ -550,19 +587,34 @@ public class OfferPdfService {
 
     private void addBottomSection(Document doc, OfferContext ctx) throws DocumentException {
         PricingBreakdownResponse p = ctx.getPricing();
+        PdfPCell termsCell = createTermsCell(ctx, p);
+        PdfPCell summaryCell = createSummaryCell(ctx, p);
+
+        if (hasText(p.getOfferNotes()) && p.getOfferNotes().length() > LONG_NOTES_STACK_THRESHOLD) {
+            addStackedBottomSection(doc, termsCell, summaryCell);
+            return;
+        }
 
         PdfPTable outer = new PdfPTable(2);
         outer.setWidthPercentage(100);
-        outer.setWidths(new float[]{1.15f, 0.85f});
+        outer.setWidths(new float[]{1.12f, 0.88f});
+        outer.setKeepTogether(true);
+        outer.setSplitRows(false);
+        outer.addCell(termsCell);
+        outer.addCell(summaryCell);
+        doc.add(outer);
+    }
 
-        // ── Left: terms + notes ──────────────────────────────────────────────
-        PdfPCell leftCell = new PdfPCell();
-        leftCell.setBorder(Rectangle.NO_BORDER);
-        leftCell.setPaddingRight(16f);
+    private PdfPCell createTermsCell(OfferContext ctx, PricingBreakdownResponse pricing) {
+        PdfPCell termsCell = new PdfPCell();
+        termsCell.setBackgroundColor(C_LIGHT_BG);
+        termsCell.setBorderColor(C_BORDER);
+        termsCell.setBorderWidth(0.5f);
+        termsCell.setPadding(11f);
 
         Paragraph termsLabel = new Paragraph("Warunki i uwagi:", f(10, Font.BOLD, C_BLACK));
         termsLabel.setSpacingAfter(6f);
-        leftCell.addElement(termsLabel);
+        termsCell.addElement(termsLabel);
 
         String[] terms = {
                 "Oferta wa\u017cna " + ctx.getOfferValidityDays() + " dni od daty wystawienia.",
@@ -574,95 +626,113 @@ public class OfferPdfService {
             Paragraph tp = new Paragraph("  -  " + term, f(8.5f, Font.NORMAL, C_DARK));
             tp.setSpacingBefore(2f);
             tp.setLeading(12f);
-            leftCell.addElement(tp);
+            termsCell.addElement(tp);
         }
 
-        if (hasText(p.getOfferNotes())) {
+        if (hasText(pricing.getOfferNotes())) {
             Paragraph notesHdr = new Paragraph("Uwagi dodatkowe:", f(9, Font.BOLD, C_BLACK));
-            notesHdr.setSpacingBefore(12f);
-            leftCell.addElement(notesHdr);
-            Paragraph notesTxt = new Paragraph(p.getOfferNotes(), f(9, Font.NORMAL, C_DARK));
+            notesHdr.setSpacingBefore(10f);
+            termsCell.addElement(notesHdr);
+            Paragraph notesTxt = new Paragraph(pricing.getOfferNotes(), f(9, Font.NORMAL, C_DARK));
             notesTxt.setSpacingBefore(3f);
             notesTxt.setLeading(12f);
-            leftCell.addElement(notesTxt);
+            termsCell.addElement(notesTxt);
         }
+        return termsCell;
+    }
 
-        outer.addCell(leftCell);
-
-        // ── Right: pricing summary in framed box ─────────────────────────────
-        PdfPCell rightCell = new PdfPCell();
-        rightCell.setBorder(Rectangle.BOX);
-        rightCell.setBorderColor(C_BORDER);
-        rightCell.setBorderWidth(0.5f);
-        rightCell.setPadding(12f);
+    private PdfPCell createSummaryCell(OfferContext ctx, PricingBreakdownResponse pricing) throws DocumentException {
+        PdfPCell summaryCell = new PdfPCell();
+        summaryCell.setBorder(Rectangle.BOX);
+        summaryCell.setBorderColor(C_BORDER);
+        summaryCell.setBorderWidth(0.6f);
+        summaryCell.setPadding(12f);
 
         if (ctx.isShowCostDetails()) {
-            pricingLine(rightCell, "Materia\u0142y i komponenty:",
-                    fmtPrice(safeAdd(p.getBoardsTotal(), p.getComponentsTotal())), false);
-            pricingLine(rightCell, "Monta\u017c i prace:", fmtPrice(p.getJobsTotal()), false);
-            pricingDivider(rightCell);
-            pricingLine(rightCell, "Suma netto:", fmtPrice(p.getSubtotal()), true);
+            pricingLine(summaryCell, "Materia\u0142y i komponenty:",
+                    fmtPrice(safeAdd(pricing.getBoardsTotal(), pricing.getComponentsTotal())), false);
+            pricingLine(summaryCell, "Monta\u017c i prace:", fmtPrice(pricing.getJobsTotal()), false);
+            pricingDivider(summaryCell);
+            pricingLine(summaryCell, "Suma netto:", fmtPrice(pricing.getSubtotal()), true);
         }
 
-        if (isPositive(p.getDiscountPct())) {
+        if (isPositive(pricing.getDiscountPct())) {
             // When cost details hidden, show nominal price before discount so client knows the base
             if (!ctx.isShowCostDetails()) {
-                pricingLine(rightCell, "Cena przed rabatem:", fmtPrice(p.getSubtotal()), true);
+                pricingLine(summaryCell, "Cena przed rabatem:", fmtPrice(pricing.getSubtotal()), true);
             }
 
-            vspaceParagraph(rightCell, 4f);
-            Paragraph discLabel = new Paragraph("Rabat (" + fmtPct(p.getDiscountPct()) + "%)",
+            vspaceParagraph(summaryCell, 4f);
+            Paragraph discLabel = new Paragraph("Rabat (" + fmtPct(pricing.getDiscountPct()) + "%)",
                     f(9, Font.NORMAL, C_ACCENT));
-            rightCell.addElement(discLabel);
-            Paragraph discAmt = new Paragraph("-" + fmtPrice(p.getDiscountAmount()), f(10, Font.BOLD, C_RED));
+            summaryCell.addElement(discLabel);
+            Paragraph discAmt = new Paragraph("-" + fmtPrice(pricing.getDiscountAmount()), f(10, Font.BOLD, C_RED));
             discAmt.setAlignment(Element.ALIGN_RIGHT);
-            rightCell.addElement(discAmt);
+            summaryCell.addElement(discAmt);
 
-            pricingDivider(rightCell);
-            pricingLine(rightCell, "Razem po rabacie:", fmtPrice(p.getAfterDiscount()), true);
+            pricingDivider(summaryCell);
+            pricingLine(summaryCell, "Razem po rabacie:", fmtPrice(pricing.getAfterDiscount()), true);
         }
 
-        // ── Final price row with colored background ──────────────────────────
-        vspaceParagraph(rightCell, 6f);
-        pricingDivider(rightCell);
-        vspaceParagraph(rightCell, 2f);
+        vspaceParagraph(summaryCell, 6f);
+        pricingDivider(summaryCell);
+        vspaceParagraph(summaryCell, 2f);
 
-        // Embedded table for the "Do zapłaty" block
-        PdfPTable priceBlock = new PdfPTable(1);
+        PdfPTable priceBlock = new PdfPTable(2);
         priceBlock.setWidthPercentage(100);
+        priceBlock.setWidths(new float[]{0.9f, 1.4f});
 
-        PdfPCell priceLabelCell = new PdfPCell(new Phrase("Do zap\u0142aty:", f(10, Font.BOLD, Color.WHITE)));
+        PdfPCell priceLabelCell = new PdfPCell(new Phrase("DO ZAP\u0141ATY", f(8.5f, Font.BOLD, C_PRICE_TEXT)));
         priceLabelCell.setBackgroundColor(C_PRICE_BG);
-        priceLabelCell.setBorder(Rectangle.NO_BORDER);
-        priceLabelCell.setPaddingTop(8f);
-        priceLabelCell.setPaddingBottom(2f);
-        priceLabelCell.setPaddingLeft(10f);
+        priceLabelCell.setBorder(Rectangle.TOP);
+        priceLabelCell.setBorderColor(C_ACCENT);
+        priceLabelCell.setBorderWidth(1.2f);
+        priceLabelCell.setPadding(9f);
         priceLabelCell.setHorizontalAlignment(Element.ALIGN_LEFT);
+        priceLabelCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
         priceBlock.addCell(priceLabelCell);
 
-        PdfPCell priceValueCell = new PdfPCell(new Phrase(fmtPrice(p.getFinalPrice()), f(22, Font.BOLD, Color.WHITE)));
+        PdfPCell priceValueCell = new PdfPCell(new Phrase(
+                fmtPrice(pricing.getFinalPrice()),
+                f(18, Font.BOLD, C_PRICE_TEXT)));
         priceValueCell.setBackgroundColor(C_PRICE_BG);
-        priceValueCell.setBorder(Rectangle.NO_BORDER);
-        priceValueCell.setPaddingTop(2f);
-        priceValueCell.setPaddingBottom(10f);
-        priceValueCell.setPaddingLeft(10f);
-        priceValueCell.setPaddingRight(10f);
+        priceValueCell.setBorder(Rectangle.TOP);
+        priceValueCell.setBorderColor(C_ACCENT);
+        priceValueCell.setBorderWidth(1.2f);
+        priceValueCell.setPadding(9f);
         priceValueCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        priceValueCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
         priceBlock.addCell(priceValueCell);
 
-        rightCell.addElement(priceBlock);
+        summaryCell.addElement(priceBlock);
+        return summaryCell;
+    }
 
-        outer.addCell(rightCell);
-        doc.add(outer);
+    private void addStackedBottomSection(
+            Document doc,
+            PdfPCell termsCell,
+            PdfPCell summaryCell) throws DocumentException {
+        PdfPTable termsTable = new PdfPTable(1);
+        termsTable.setWidthPercentage(100);
+        termsTable.setSplitLate(false);
+        termsTable.setKeepTogether(true);
+        termsTable.addCell(termsCell);
+        doc.add(termsTable);
+        vspace(doc, 10f);
+
+        PdfPTable summaryTable = new PdfPTable(1);
+        summaryTable.setWidthPercentage(48f);
+        summaryTable.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        summaryTable.setKeepTogether(true);
+        summaryTable.addCell(summaryCell);
+        doc.add(summaryTable);
     }
 
     // ═════════════════════════════════════════════════════════════════════════
-    //  SECTION: FOOTER
+    //  SECTION: FOOTER (page event)
     // ═════════════════════════════════════════════════════════════════════════
 
-    private void addFooter(Document doc, OfferContext ctx) throws DocumentException {
-        thinLine(doc);
-
+    private String buildFooterContact(OfferContext ctx) {
         StringBuilder sb = new StringBuilder();
         if (hasText(ctx.getCompanyName())) {
             sb.append(ctx.getCompanyName());
@@ -679,10 +749,48 @@ public class OfferPdfService {
             }
             sb.append(ctx.getCompanyEmail());
         }
-        if (!sb.isEmpty()) {
-            Paragraph footer = new Paragraph(sb.toString(), f(8, Font.NORMAL, C_MUTED));
-            footer.setAlignment(Element.ALIGN_CENTER);
-            doc.add(footer);
+        return sb.toString();
+    }
+
+    private final class OfferPageEvent extends PdfPageEventHelper {
+
+        private final String footerContact;
+
+        private OfferPageEvent(OfferContext ctx) {
+            footerContact = buildFooterContact(ctx);
+        }
+
+        @Override
+        public void onEndPage(PdfWriter writer, Document document) {
+            PdfContentByte canvas = writer.getDirectContent();
+            float lineY = document.bottom() - 9f;
+            float textY = document.bottom() - 24f;
+
+            canvas.saveState();
+            canvas.setColorStroke(C_BORDER);
+            canvas.setLineWidth(0.5f);
+            canvas.moveTo(document.left(), lineY);
+            canvas.lineTo(document.right(), lineY);
+            canvas.stroke();
+            canvas.restoreState();
+
+            if (!footerContact.isEmpty()) {
+                ColumnText.showTextAligned(
+                        canvas,
+                        Element.ALIGN_LEFT,
+                        new Phrase(footerContact, f(7.5f, Font.NORMAL, C_MUTED)),
+                        document.left(),
+                        textY,
+                        0f);
+            }
+
+            ColumnText.showTextAligned(
+                    canvas,
+                    Element.ALIGN_RIGHT,
+                    new Phrase("Strona " + writer.getPageNumber(), f(7.5f, Font.NORMAL, C_MUTED)),
+                    document.right(),
+                    textY,
+                    0f);
         }
     }
 
@@ -792,28 +900,6 @@ public class OfferPdfService {
             return few;
         }
         return many;
-    }
-
-    private PdfPCell noBorderCell(Phrase phrase) {
-        PdfPCell c = new PdfPCell(phrase);
-        c.setBorder(Rectangle.NO_BORDER);
-        c.setPadding(2f);
-        return c;
-    }
-
-    private void thinLine(Document doc) throws DocumentException {
-        PdfPTable rule = new PdfPTable(1);
-        rule.setWidthPercentage(100);
-        rule.setSpacingBefore(2f);
-        rule.setSpacingAfter(4f);
-        PdfPCell c = new PdfPCell();
-        c.setBorder(Rectangle.BOTTOM);
-        c.setBorderColor(C_BORDER);
-        c.setBorderWidth(0.5f);
-        c.setFixedHeight(1f);
-        c.setPadding(0);
-        rule.addCell(c);
-        doc.add(rule);
     }
 
     private void vspace(Document doc, float points) throws DocumentException {

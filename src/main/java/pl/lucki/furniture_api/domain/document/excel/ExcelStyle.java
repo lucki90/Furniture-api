@@ -14,6 +14,7 @@ import lombok.experimental.UtilityClass;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
@@ -31,17 +32,25 @@ public class ExcelStyle {
 
     private static final String FONT_NAME = "Arial";
     private static final short HEADER_HEIGHT = 36;
-    private static final short CONTENT_HEIGHT = 22;
+    private static final float CONTENT_HEIGHT = 22;
+    private static final float CONTENT_LINE_HEIGHT = 14;
+    private static final float CONTENT_VERTICAL_PADDING = 6;
+    private static final float MAX_CONTENT_HEIGHT = 76;
+    private static final int CELL_HORIZONTAL_PADDING_CHARS = 2;
     private static final BorderStyle INNER_BORDER = BorderStyle.THIN;
     private static final BorderStyle OUTER_BORDER = BorderStyle.MEDIUM;
-    private static final short BORDER_COLOR = IndexedColors.BLACK.getIndex();
+    private static final short INNER_BORDER_COLOR = IndexedColors.GREY_40_PERCENT.getIndex();
+    private static final short OUTER_BORDER_COLOR = IndexedColors.TEAL.getIndex();
     private static final int EDGE_TOP = 1;
     private static final int EDGE_BOTTOM = 2;
     private static final int EDGE_LEFT = 4;
     private static final int EDGE_RIGHT = 8;
     private static final int EDGE_STYLE_VARIANTS = 16;
     private static final byte[] HEADER_BACKGROUND_RGB = {
-            (byte) 0xA6, (byte) 0xA6, (byte) 0xA6
+            (byte) 0x0F, (byte) 0x76, (byte) 0x6E
+    };
+    private static final byte[] ALTERNATE_ROW_BACKGROUND_RGB = {
+            (byte) 0xE6, (byte) 0xF2, (byte) 0xF0
     };
     private static final int[] COLUMN_WIDTHS = {
             7, 12, 26, 13, 30, 24, 14, 24, 20, 28, 38, 30
@@ -56,14 +65,14 @@ public class ExcelStyle {
         headerFont.setFontName(FONT_NAME);
         headerFont.setFontHeightInPoints((short) 10);
         headerFont.setBold(true);
-        headerFont.setColor(IndexedColors.BLACK.getIndex());
+        headerFont.setColor(IndexedColors.WHITE.getIndex());
         headerStyle.setWriteFont(headerFont);
         headerStyle.setFillForegroundColor(IndexedColors.GREY_40_PERCENT.getIndex());
         headerStyle.setFillPatternType(FillPatternType.SOLID_FOREGROUND);
         headerStyle.setHorizontalAlignment(HorizontalAlignment.CENTER);
         headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
         headerStyle.setWrapped(true);
-        applyBorders(headerStyle, OUTER_BORDER);
+        applyBorders(headerStyle, OUTER_BORDER, OUTER_BORDER_COLOR);
 
         WriteCellStyle contentStyle = new WriteCellStyle();
         WriteFont contentFont = new WriteFont();
@@ -73,7 +82,7 @@ public class ExcelStyle {
         contentStyle.setWriteFont(contentFont);
         contentStyle.setVerticalAlignment(VerticalAlignment.CENTER);
         contentStyle.setWrapped(true);
-        applyBorders(contentStyle, INNER_BORDER);
+        applyBorders(contentStyle, INNER_BORDER, INNER_BORDER_COLOR);
 
         return new HorizontalCellStyleStrategy(headerStyle, contentStyle);
     }
@@ -89,6 +98,7 @@ public class ExcelStyle {
                     WriteSheetHolder writeSheetHolder) {
                 Sheet sheet = writeSheetHolder.getSheet();
 
+                sheet.setDisplayGridlines(false);
                 sheet.createFreezePane(0, 1);
                 sheet.setZoom(90);
                 sheet.setAutobreaks(true);
@@ -119,6 +129,8 @@ public class ExcelStyle {
      */
     public static RowWriteHandler createRowLayout(int dataRowCount) {
         return new RowWriteHandler() {
+            private final Map<Integer, CellStyle> alternateRowStyles = new HashMap<>();
+
             @Override
             public void afterRowDispose(
                     WriteSheetHolder writeSheetHolder,
@@ -126,10 +138,14 @@ public class ExcelStyle {
                     Row row,
                     Integer relativeRowIndex,
                     Boolean isHead) {
-                row.setHeightInPoints(Boolean.TRUE.equals(isHead) ? HEADER_HEIGHT : CONTENT_HEIGHT);
-
                 if (Boolean.TRUE.equals(isHead)) {
+                    row.setHeightInPoints(HEADER_HEIGHT);
                     applyExactHeaderBackground(row);
+                } else {
+                    row.setHeightInPoints(resolveContentHeight(row));
+                    if (row.getRowNum() % 2 == 0) {
+                        applyAlternateRowBackground(writeSheetHolder.getSheet(), row, alternateRowStyles);
+                    }
                 }
 
                 if (row.getRowNum() == dataRowCount) {
@@ -139,15 +155,64 @@ public class ExcelStyle {
         };
     }
 
-    private static void applyBorders(WriteCellStyle style, BorderStyle borderStyle) {
+    private static void applyBorders(WriteCellStyle style, BorderStyle borderStyle, short borderColor) {
         style.setBorderTop(borderStyle);
         style.setBorderBottom(borderStyle);
         style.setBorderLeft(borderStyle);
         style.setBorderRight(borderStyle);
-        style.setTopBorderColor(BORDER_COLOR);
-        style.setBottomBorderColor(BORDER_COLOR);
-        style.setLeftBorderColor(BORDER_COLOR);
-        style.setRightBorderColor(BORDER_COLOR);
+        style.setTopBorderColor(borderColor);
+        style.setBottomBorderColor(borderColor);
+        style.setLeftBorderColor(borderColor);
+        style.setRightBorderColor(borderColor);
+    }
+
+    private static float resolveContentHeight(Row row) {
+        int requiredLines = 1;
+        for (Cell cell : row) {
+            if (cell.getCellType() != CellType.STRING || cell.getColumnIndex() >= COLUMN_WIDTHS.length) {
+                continue;
+            }
+            requiredLines = Math.max(requiredLines, estimateLineCount(
+                    cell.getStringCellValue(),
+                    COLUMN_WIDTHS[cell.getColumnIndex()]));
+        }
+
+        float estimatedHeight = requiredLines * CONTENT_LINE_HEIGHT + CONTENT_VERTICAL_PADDING;
+        return Math.min(MAX_CONTENT_HEIGHT, Math.max(CONTENT_HEIGHT, estimatedHeight));
+    }
+
+    private static int estimateLineCount(String value, int columnWidth) {
+        if (value == null || value.isBlank()) {
+            return 1;
+        }
+
+        int usableCharacters = Math.max(1, columnWidth - CELL_HORIZONTAL_PADDING_CHARS);
+        int lineCount = 0;
+        for (String line : value.split("\\R", -1)) {
+            int characterCount = line.codePointCount(0, line.length());
+            lineCount += Math.max(1, (characterCount + usableCharacters - 1) / usableCharacters);
+        }
+        return lineCount;
+    }
+
+    private static void applyAlternateRowBackground(
+            Sheet sheet,
+            Row row,
+            Map<Integer, CellStyle> alternateRowStyles) {
+        for (Cell cell : row) {
+            CellStyle baseStyle = cell.getCellStyle();
+            int baseStyleIndex = Short.toUnsignedInt(baseStyle.getIndex());
+            CellStyle alternateStyle = alternateRowStyles.computeIfAbsent(baseStyleIndex, ignored -> {
+                XSSFCellStyle style = (XSSFCellStyle) sheet.getWorkbook().createCellStyle();
+                style.cloneStyleFrom(baseStyle);
+                style.setFillForegroundColor(new XSSFColor(
+                        ALTERNATE_ROW_BACKGROUND_RGB,
+                        new DefaultIndexedColorMap()));
+                style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+                return style;
+            });
+            cell.setCellStyle(alternateStyle);
+        }
     }
 
     private static void applyExactHeaderBackground(Row row) {
@@ -219,19 +284,19 @@ public class ExcelStyle {
     private static void applyOuterEdges(CellStyle style, int edgeMask) {
         if ((edgeMask & EDGE_TOP) != 0) {
             style.setBorderTop(OUTER_BORDER);
-            style.setTopBorderColor(BORDER_COLOR);
+            style.setTopBorderColor(OUTER_BORDER_COLOR);
         }
         if ((edgeMask & EDGE_BOTTOM) != 0) {
             style.setBorderBottom(OUTER_BORDER);
-            style.setBottomBorderColor(BORDER_COLOR);
+            style.setBottomBorderColor(OUTER_BORDER_COLOR);
         }
         if ((edgeMask & EDGE_LEFT) != 0) {
             style.setBorderLeft(OUTER_BORDER);
-            style.setLeftBorderColor(BORDER_COLOR);
+            style.setLeftBorderColor(OUTER_BORDER_COLOR);
         }
         if ((edgeMask & EDGE_RIGHT) != 0) {
             style.setBorderRight(OUTER_BORDER);
-            style.setRightBorderColor(BORDER_COLOR);
+            style.setRightBorderColor(OUTER_BORDER_COLOR);
         }
     }
 }
