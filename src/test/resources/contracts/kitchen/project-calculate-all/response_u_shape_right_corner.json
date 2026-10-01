@@ -1368,6 +1368,7 @@
       "leftEdgeType" : null,
       "rightEdgeType" : null,
       "backEdgeType" : null,
+      "cornerJoint" : null,
       "islandSurfaceM2" : null,
       "segments" : [ {
         "segmentIndex" : 0,
@@ -1796,6 +1797,7 @@
       "leftEdgeType" : null,
       "rightEdgeType" : null,
       "backEdgeType" : null,
+      "cornerJoint" : null,
       "islandSurfaceM2" : null,
       "segments" : [ {
         "segmentIndex" : 0,
@@ -2224,6 +2226,7 @@
       "leftEdgeType" : null,
       "rightEdgeType" : null,
       "backEdgeType" : null,
+      "cornerJoint" : null,
       "islandSurfaceM2" : null,
       "segments" : [ {
         "segmentIndex" : 0,
@@ -2379,7 +2382,7 @@
     "cornerWidthMm" : 600,
     "cornerDepthMm" : 600,
     "thicknessMm" : 38,
-    "jointType" : "MITER_JOINT",
+    "jointType" : "LYZWA",
     "materialCost" : 0,
     "jointCost" : 0,
     "totalCost" : 0,
@@ -2402,7 +2405,7 @@
     "cornerWidthMm" : 600,
     "cornerDepthMm" : 600,
     "thicknessMm" : 38,
-    "jointType" : "MITER_JOINT",
+    "jointType" : "LYZWA",
     "materialCost" : 0,
     "jointCost" : 0,
     "totalCost" : 0,

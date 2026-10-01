@@ -712,7 +712,7 @@ public class KitchenProjectService {
             WallCalculationSummary wallB = wallSummaries.get(bIdx);
 
             CornerCountertopResponse corner = cornerCountertopService.calculateCornerCountertop(
-                    wallA, wallB, wallCorner.toConnectionRequest(), aIdx, bIdx, runTrims.countertopOwnerOf(wallCorner));
+                    wallA, wallB, wallCorner.joint().type(), aIdx, bIdx, runTrims.countertopOwnerOf(wallCorner));
             result.add(corner);
 
             log.debug("Corner countertop [{}-{}]: cost={}", aIdx, bIdx, corner.getTotalCost());

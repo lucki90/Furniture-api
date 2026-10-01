@@ -62,7 +62,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
-import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerJointType;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureType;
 import pl.lucki.furniture_api.kitchen.domain.filler.FillerPanelCalculationService;
@@ -506,7 +506,7 @@ class KitchenProjectServiceTest {
                                 .cornerWidthMm(600)
                                 .cornerDepthMm(600)
                                 .thicknessMm(38)
-                                .jointType(CountertopJointType.MITER_JOINT)
+                                .jointType(CornerJointType.LYZWA)
                                 .materialCost(new BigDecimal("120.00"))
                                 .jointCost(new BigDecimal("15.00"))
                                 .totalCost(new BigDecimal("135.00"))
@@ -520,7 +520,7 @@ class KitchenProjectServiceTest {
                                 .cornerWidthMm(620)
                                 .cornerDepthMm(600)
                                 .thicknessMm(38)
-                                .jointType(CountertopJointType.MITER_JOINT)
+                                .jointType(CornerJointType.LYZWA)
                                 .materialCost(new BigDecimal("130.00"))
                                 .jointCost(new BigDecimal("20.00"))
                                 .totalCost(new BigDecimal("150.00"))
@@ -611,11 +611,9 @@ class KitchenProjectServiceTest {
                 .walls(List.of(leftWall, mainWall))
                 .build());
 
-        ArgumentCaptor<WallConnectionRequest> connectionCaptor = ArgumentCaptor.forClass(WallConnectionRequest.class);
+        // Bez connections i bez ustawienia na ścianie LEFT: domyślna łyżwa.
         verify(cornerCountertopService).calculateCornerCountertop(
-                any(), any(), connectionCaptor.capture(), eq(1), eq(0), any());
-        assertThat(connectionCaptor.getValue().getConnectionType()).isEqualTo(WallConnectionType.L_CORNER_LEFT);
-        assertThat(connectionCaptor.getValue().getCornerJointType()).isEqualTo(CountertopJointType.MITER_JOINT);
+                any(), any(), eq(CornerJointType.LYZWA), eq(1), eq(0), any());
         assertThat(result.getCornerCountertops()).hasSize(1);
     }
 

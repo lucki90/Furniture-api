@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
-import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerJointType;
 
 /**
  * Połączenie blatów dwóch ścian w narożniku.
@@ -56,7 +56,7 @@ public class CornerCountertopResponse {
     /**
      * Typ łączenia (domyślnie MITER_JOINT).
      */
-    private CountertopJointType jointType;
+    private CornerJointType jointType;
 
     /**
      * Koszt materiału narożnika — zawsze 0, bo kwadrat narożny jest częścią blatu ściany-właściciela.

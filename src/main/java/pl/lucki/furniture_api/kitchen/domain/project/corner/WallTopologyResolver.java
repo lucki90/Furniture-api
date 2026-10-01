@@ -18,7 +18,8 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
  *
  * <p>Nie korzysta z indeksów przysłanych w {@code connections}: kolejność ścian nie jest stabilna (projekt po
  * ponownym wczytaniu wraca z listą posortowaną po typie ściany), a połączenia nie są zapisywane. Przysłane
- * połączenia są jedynie podpowiedzią sposobu łączenia blatu ({@code cornerJointType}) dla danego typu narożnika.</p>
+ * połączenia są jedynie starszą podpowiedzią sposobu łączenia blatu ({@code cornerJointType}); połączenie blatów
+ * rozstrzyga {@link CornerJointConfigResolver}.</p>
  *
  * <p>Reguły (widok z wnętrza kuchni):</p>
  * <ul>
@@ -52,11 +53,14 @@ public class WallTopologyResolver {
             if (sideIndex.isEmpty() || horizontalIndex.isEmpty()) {
                 continue;
             }
+            int wallIndexA = horizontalIndex.getAsInt();
+            int wallIndexB = sideIndex.getAsInt();
             corners.add(new WallCorner(
-                    horizontalIndex.getAsInt(), rule.endA(),
-                    sideIndex.getAsInt(), rule.endB(),
+                    wallIndexA, rule.endA(),
+                    wallIndexB, rule.endB(),
                     rule.connectionType(),
-                    resolveJointType(rule.connectionType(), hints)));
+                    CornerJointConfigResolver.resolve(
+                            wallIndexA, wallIndexB, walls.get(wallIndexB), legacyJointHint(rule.connectionType(), hints))));
         }
         return new WallTopology(corners);
     }
@@ -67,17 +71,18 @@ public class WallTopologyResolver {
                 .findFirst();
     }
 
-    private static CountertopJointType resolveJointType(WallConnectionType connectionType,
+    @Nullable
+    private static CountertopJointType legacyJointHint(WallConnectionType connectionType,
             @Nullable List<WallConnectionRequest> hints) {
         if (hints == null) {
-            return CountertopJointType.MITER_JOINT;
+            return null;
         }
         return hints.stream()
                 .filter(hint -> hint.getConnectionType() == connectionType)
                 .map(WallConnectionRequest::getCornerJointType)
                 .filter(Objects::nonNull)
                 .findFirst()
-                .orElse(CountertopJointType.MITER_JOINT);
+                .orElse(null);
     }
 
     private record CornerRule(

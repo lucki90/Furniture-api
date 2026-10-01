@@ -561,6 +561,7 @@
       "leftEdgeType" : null,
       "rightEdgeType" : null,
       "backEdgeType" : null,
+      "cornerJoint" : null,
       "islandSurfaceM2" : null,
       "segments" : [ {
         "segmentIndex" : 0,
@@ -989,6 +990,7 @@
       "leftEdgeType" : null,
       "rightEdgeType" : null,
       "backEdgeType" : null,
+      "cornerJoint" : null,
       "islandSurfaceM2" : null,
       "segments" : [ {
         "segmentIndex" : 0,
@@ -1144,7 +1146,7 @@
     "cornerWidthMm" : 0,
     "cornerDepthMm" : 0,
     "thicknessMm" : 0,
-    "jointType" : "MITER_JOINT",
+    "jointType" : "LYZWA",
     "materialCost" : 0,
     "jointCost" : 0,
     "totalCost" : 0,

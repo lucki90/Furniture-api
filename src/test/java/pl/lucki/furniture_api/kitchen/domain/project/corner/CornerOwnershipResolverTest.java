@@ -11,7 +11,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
-import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionType;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
@@ -19,7 +18,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 class CornerOwnershipResolverTest {
 
     private static final WallCorner LEFT_CORNER = new WallCorner(0, WallEnd.START, 1, WallEnd.END,
-            WallConnectionType.L_CORNER_LEFT, CountertopJointType.MITER_JOINT);
+            WallConnectionType.L_CORNER_LEFT, CornerJointConfig.DEFAULT);
 
     private final CornerFootprintFactory factory = new CornerFootprintFactory();
     private final CornerOwnershipResolver resolver = new CornerOwnershipResolver();

@@ -120,4 +120,9 @@ public class CountertopRequest {
      */
     @Builder.Default
     private CountertopEdgeType backEdgeType = CountertopEdgeType.NONE;
+
+    /**
+     * Połączenie blatów w narożniku, w którym ta ściana jest ścianą boczną (LEFT/RIGHT). Brak — ustawienia domyślne.
+     */
+    private CornerJointRequest cornerJoint;
 }

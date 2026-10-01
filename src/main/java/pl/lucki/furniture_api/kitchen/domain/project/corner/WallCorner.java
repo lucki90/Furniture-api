@@ -1,7 +1,5 @@
 package pl.lucki.furniture_api.kitchen.domain.project.corner;
 
-import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
-import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionType;
 
 /**
@@ -16,7 +14,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionType;
  * @param wallIndexB     indeks ściany B
  * @param endB           koniec ściany B stykający się z narożnikiem
  * @param connectionType typ połączenia
- * @param jointType      sposób łączenia blatów w narożniku
+ * @param joint          połączenie blatów w narożniku ({@link CornerJointConfigResolver})
  */
 public record WallCorner(
         int wallIndexA,
@@ -24,24 +22,12 @@ public record WallCorner(
         int wallIndexB,
         WallEnd endB,
         WallConnectionType connectionType,
-        CountertopJointType jointType) {
+        CornerJointConfig joint) {
 
     /**
      * Czy narożnik leży na wskazanym końcu ściany.
      */
     public boolean touches(int wallIndex, WallEnd end) {
         return (wallIndexA == wallIndex && endA == end) || (wallIndexB == wallIndex && endB == end);
-    }
-
-    /**
-     * Połączenie w formacie requestu — dla serwisów, które przyjmują {@link WallConnectionRequest}.
-     */
-    public WallConnectionRequest toConnectionRequest() {
-        return WallConnectionRequest.builder()
-                .wallIndexA(wallIndexA)
-                .wallIndexB(wallIndexB)
-                .connectionType(connectionType)
-                .cornerJointType(jointType)
-                .build();
     }
 }

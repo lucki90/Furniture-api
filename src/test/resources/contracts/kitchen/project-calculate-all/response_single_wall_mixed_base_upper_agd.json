@@ -1774,6 +1774,7 @@
       "leftEdgeType" : null,
       "rightEdgeType" : null,
       "backEdgeType" : null,
+      "cornerJoint" : null,
       "islandSurfaceM2" : null,
       "segments" : [ {
         "segmentIndex" : 0,

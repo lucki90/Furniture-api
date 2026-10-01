@@ -43,6 +43,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEnti
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CornerJointRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
@@ -57,6 +58,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerJointType;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerPassThrough;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopEdgeType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
@@ -970,6 +973,49 @@ class KitchenProjectManagementServiceTest {
             KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
 
             assertThat(response.getWalls().get(0).getCountertop().getDepthMm()).isEqualTo(600);
+        }
+
+        @Test
+        @DisplayName("Połączenie blatów w narożniku przechodzi przez zapis i odczyt projektu")
+        void shouldRoundTripCornerJointConfig() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            KitchenWallEntity wall = project.getWalls().iterator().next();
+            wall.setCountertopConfigJson(objectMapper.writeValueAsString(CountertopRequest.builder()
+                    .enabled(true)
+                    .materialType(CountertopMaterialType.LAMINATE)
+                    .thicknessMm(38)
+                    .cornerJoint(CornerJointRequest.builder()
+                            .type(CornerJointType.MITER_45)
+                            .passThrough(CornerPassThrough.NEIGHBOR)
+                            .build())
+                    .build()));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            CountertopResponse countertop = response.getWalls().get(0).getCountertop();
+            assertThat(countertop.getCornerJoint()).isNotNull();
+            assertThat(countertop.getCornerJoint().getType()).isEqualTo(CornerJointType.MITER_45);
+            assertThat(countertop.getCornerJoint().getPassThrough()).isEqualTo(CornerPassThrough.NEIGHBOR);
+        }
+
+        @Test
+        @DisplayName("Stary zapis blatu bez połączenia narożnego odczytuje się bez ustawienia (domyślne)")
+        void shouldReadLegacyCountertopConfigWithoutCornerJoint() {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            KitchenWallEntity wall = project.getWalls().iterator().next();
+            wall.setCountertopConfigJson("{\"enabled\":true,\"materialType\":\"LAMINATE\",\"thicknessMm\":38,"
+                    + "\"jointType\":\"MITER_JOINT\"}");
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            CountertopResponse countertop = response.getWalls().get(0).getCountertop();
+            assertThat(countertop).isNotNull();
+            assertThat(countertop.getThicknessMm()).isEqualTo(38);
+            assertThat(countertop.getCornerJoint()).isNull();
         }
 
         @Test

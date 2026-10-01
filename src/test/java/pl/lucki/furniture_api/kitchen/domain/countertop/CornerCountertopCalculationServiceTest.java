@@ -9,11 +9,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
-import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
-import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionType;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 
 /**
@@ -59,18 +57,9 @@ class CornerCountertopCalculationServiceTest {
                 .build();
     }
 
-    private static WallConnectionRequest connection(CountertopJointType jointType) {
-        return WallConnectionRequest.builder()
-                .wallIndexA(0)
-                .wallIndexB(1)
-                .connectionType(WallConnectionType.L_CORNER_LEFT)
-                .cornerJointType(jointType)
-                .build();
-    }
-
     private CornerCountertopResponse joint(WallCalculationSummary wallA, WallCalculationSummary wallB) {
         return service.calculateCornerCountertop(
-                wallA, wallB, connection(CountertopJointType.MITER_JOINT), 0, 1, OWNER_WALL_A);
+                wallA, wallB, CornerJointType.LYZWA, 0, 1, OWNER_WALL_A);
     }
 
     private static void assertNotJoined(CornerCountertopResponse result) {
@@ -93,7 +82,7 @@ class CornerCountertopCalculationServiceTest {
         void noOwner_returnsEmptyJoint() {
             CornerCountertopResponse result = service.calculateCornerCountertop(
                     wallWithCountertop(600, 38), wallWithCountertop(600, 38),
-                    connection(CountertopJointType.MITER_JOINT), 0, 1, null);
+                    CornerJointType.LYZWA, 0, 1, null);
 
             assertNotJoined(result);
         }
@@ -176,7 +165,7 @@ class CornerCountertopCalculationServiceTest {
         void joint_keepsWallIndices() {
             CornerCountertopResponse result = service.calculateCornerCountertop(
                     wallWithCountertop(600, 38), wallWithCountertop(600, 38),
-                    connection(CountertopJointType.MITER_JOINT), 2, 4, 4);
+                    CornerJointType.LYZWA, 2, 4, 4);
 
             assertThat(result.getWallAIndex()).isEqualTo(2);
             assertThat(result.getWallBIndex()).isEqualTo(4);
@@ -189,28 +178,22 @@ class CornerCountertopCalculationServiceTest {
     class JointType {
 
         @Test
-        @DisplayName("typ złącza z połączenia ścian")
-        void jointType_fromConnection() {
+        @DisplayName("typ złącza przekazany do odpowiedzi")
+        void jointType_isPropagated() {
             CornerCountertopResponse result = service.calculateCornerCountertop(
                     wallWithCountertop(600, 38), wallWithCountertop(600, 38),
-                    connection(CountertopJointType.ALUMINUM_STRIP), 0, 1, OWNER_WALL_A);
+                    CornerJointType.ALUMINUM_STRIP, 0, 1, OWNER_WALL_A);
 
-            assertThat(result.getJointType()).isEqualTo(CountertopJointType.ALUMINUM_STRIP);
+            assertThat(result.getJointType()).isEqualTo(CornerJointType.ALUMINUM_STRIP);
         }
 
         @Test
-        @DisplayName("brak typu złącza → MITER_JOINT, także dla wyniku zerowego")
-        void jointType_defaultsToMiter() {
-            WallConnectionRequest withoutJointType =
-                    new WallConnectionRequest(0, 1, WallConnectionType.L_CORNER_LEFT, null);
-
-            CornerCountertopResponse joined = service.calculateCornerCountertop(
-                    wallWithCountertop(600, 38), wallWithCountertop(600, 38), withoutJointType, 0, 1, OWNER_WALL_A);
+        @DisplayName("typ złącza zostaje w odpowiedzi także dla narożnika bez połączenia")
+        void jointType_keptForNotJoinedCorner() {
             CornerCountertopResponse notJoined = service.calculateCornerCountertop(
-                    wallWithCountertop(600, 38), wallWithCountertop(600, 38), withoutJointType, 0, 1, null);
+                    wallWithCountertop(600, 38), wallWithCountertop(600, 38), CornerJointType.MITER_45, 0, 1, null);
 
-            assertThat(joined.getJointType()).isEqualTo(CountertopJointType.MITER_JOINT);
-            assertThat(notJoined.getJointType()).isEqualTo(CountertopJointType.MITER_JOINT);
+            assertThat(notJoined.getJointType()).isEqualTo(CornerJointType.MITER_45);
         }
     }
 }

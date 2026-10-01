@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CornerJointType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopJointType;
 import pl.lucki.furniture_api.kitchen.domain.project.WallConnectionType;
 import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
@@ -41,7 +42,7 @@ class WallTopologyResolverTest {
 
             assertThat(topology.corners()).containsExactly(new WallCorner(
                     0, WallEnd.START, 1, WallEnd.END,
-                    WallConnectionType.L_CORNER_LEFT, CountertopJointType.MITER_JOINT));
+                    WallConnectionType.L_CORNER_LEFT, CornerJointConfig.DEFAULT));
         }
 
         @Test
@@ -51,7 +52,7 @@ class WallTopologyResolverTest {
 
             assertThat(topology.corners()).containsExactly(new WallCorner(
                     0, WallEnd.END, 1, WallEnd.START,
-                    WallConnectionType.L_CORNER_RIGHT, CountertopJointType.MITER_JOINT));
+                    WallConnectionType.L_CORNER_RIGHT, CornerJointConfig.DEFAULT));
         }
 
         @Test
@@ -111,7 +112,7 @@ class WallTopologyResolverTest {
     class Hints {
 
         @Test
-        @DisplayName("sposób łączenia blatu pochodzi z podpowiedzi o tym samym typie narożnika")
+        @DisplayName("starsza podpowiedź listwy z connections o tym samym typie narożnika daje listwę")
         void jointTypeTakenFromMatchingHint() {
             List<WallConnectionRequest> hints = List.of(WallConnectionRequest.builder()
                     .wallIndexA(0)
@@ -122,8 +123,8 @@ class WallTopologyResolverTest {
 
             WallTopology topology = resolver.resolve(walls(WallTypeEnum.MAIN, WallTypeEnum.LEFT), hints);
 
-            assertThat(topology.corners()).extracting(WallCorner::jointType)
-                    .containsExactly(CountertopJointType.ALUMINUM_STRIP);
+            assertThat(topology.corners()).extracting(corner -> corner.joint().type())
+                    .containsExactly(CornerJointType.ALUMINUM_STRIP);
         }
 
         @Test
@@ -142,7 +143,7 @@ class WallTopologyResolverTest {
         }
 
         @Test
-        @DisplayName("podpowiedź innego typu narożnika nie zmienia domyślnego łączenia")
+        @DisplayName("podpowiedź innego typu narożnika nie zmienia domyślnej łyżwy")
         void nonMatchingHint_keepsDefaultJoint() {
             List<WallConnectionRequest> hints = List.of(WallConnectionRequest.builder()
                     .wallIndexA(0)
@@ -153,8 +154,8 @@ class WallTopologyResolverTest {
 
             WallTopology topology = resolver.resolve(walls(WallTypeEnum.MAIN, WallTypeEnum.LEFT), hints);
 
-            assertThat(topology.corners()).extracting(WallCorner::jointType)
-                    .containsExactly(CountertopJointType.MITER_JOINT);
+            assertThat(topology.corners()).extracting(corner -> corner.joint().type())
+                    .containsExactly(CornerJointType.LYZWA);
         }
     }
 

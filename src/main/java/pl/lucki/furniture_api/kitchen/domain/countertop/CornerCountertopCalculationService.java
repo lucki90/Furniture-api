@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.component.model.ComponentDto;
 import pl.lucki.furniture_api.domain.component.model.StandardComponentDto;
-import pl.lucki.furniture_api.kitchen.api.dto.request.WallConnectionRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
@@ -51,7 +50,7 @@ public class CornerCountertopCalculationService {
      *
      * @param wallA          wynik kalkulacji ściany A (poziomej: MAIN/CORNER_LEFT/CORNER_RIGHT)
      * @param wallB          wynik kalkulacji ściany B (pionowej: LEFT/RIGHT)
-     * @param connection     definicja połączenia ścian (typ narożnika, typ złącza blatu)
+     * @param jointType      sposób łączenia blatów w narożniku
      * @param wallAIndex     indeks ściany A w tablicy walls[] requesta (do opisu wyniku)
      * @param wallBIndex     indeks ściany B w tablicy walls[] requesta (do opisu wyniku)
      * @param ownerWallIndex indeks ściany, której blat przechodzi przez narożnik; {@code null} — blaty się nie łączą
@@ -60,7 +59,7 @@ public class CornerCountertopCalculationService {
     public CornerCountertopResponse calculateCornerCountertop(
             WallCalculationSummary wallA,
             WallCalculationSummary wallB,
-            WallConnectionRequest connection,
+            CornerJointType jointType,
             int wallAIndex,
             int wallBIndex,
             @Nullable Integer ownerWallIndex) {
@@ -70,7 +69,6 @@ public class CornerCountertopCalculationService {
 
         boolean aEnabled = countertopA != null && countertopA.isEnabled();
         boolean bEnabled = countertopB != null && countertopB.isEnabled();
-        CountertopJointType jointType = resolveJointType(connection);
         if (wallA.getWallType() == WallTypeEnum.ISLAND || wallB.getWallType() == WallTypeEnum.ISLAND) {
             log.debug("Corner countertop skipped: ISLAND wall cannot participate in corner countertop joins");
             return disabledResponse(wallAIndex, wallBIndex, jointType);
@@ -117,7 +115,7 @@ public class CornerCountertopCalculationService {
 
     // ============ helpers ============
 
-    private CornerCountertopResponse disabledResponse(int wallAIndex, int wallBIndex, CountertopJointType jointType) {
+    private CornerCountertopResponse disabledResponse(int wallAIndex, int wallBIndex, CornerJointType jointType) {
         return CornerCountertopResponse.builder()
                 .wallAIndex(wallAIndex)
                 .wallBIndex(wallBIndex)
@@ -157,15 +155,6 @@ public class CornerCountertopCalculationService {
         return DEFAULT_LAMINATE_THICKNESS_MM;
     }
 
-    /**
-     * Zwraca typ złącza dla narożnika. Jeśli nie podano, domyślnie MITER_JOINT (skos 45°).
-     */
-    private CountertopJointType resolveJointType(WallConnectionRequest connection) {
-        if (connection.getCornerJointType() != null) {
-            return connection.getCornerJointType();
-        }
-        return CountertopJointType.MITER_JOINT;
-    }
 
     /**
      * Tworzy komponent śrub łączeniowych dla złącza miter. W obecnym modelu śruby nie mają osobnej ceny w katalogu —

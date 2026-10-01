@@ -17,6 +17,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUser
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CornerJointRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.PlinthRequest;
@@ -25,6 +26,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetPlacementResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CornerJointResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
@@ -624,11 +626,22 @@ public class KitchenProjectManagementService {
                     .leftEdgeType(config.getLeftEdgeType())
                     .rightEdgeType(config.getRightEdgeType())
                     .backEdgeType(config.getBackEdgeType())
+                    .cornerJoint(toCornerJointResponse(config.getCornerJoint()))
                     .build();
         } catch (JsonProcessingException e) {
             log.warn("Failed to deserialize wall countertop config", e);
             return null;
         }
+    }
+
+    private static CornerJointResponse toCornerJointResponse(CornerJointRequest cornerJoint) {
+        if (cornerJoint == null) {
+            return null;
+        }
+        return CornerJointResponse.builder()
+                .type(cornerJoint.getType())
+                .passThrough(cornerJoint.getPassThrough())
+                .build();
     }
 
     private CabinetPlacementResponse mapToCabinetResponse(

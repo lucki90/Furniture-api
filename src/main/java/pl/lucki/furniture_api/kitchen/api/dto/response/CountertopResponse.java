@@ -35,6 +35,12 @@ public class CountertopResponse {
     private CountertopEdgeType leftEdgeType;
     private CountertopEdgeType rightEdgeType;
     private CountertopEdgeType backEdgeType;
+
+    /**
+     * Zapisane połączenie blatów w narożniku, w którym ta ściana jest ścianą boczną. Odtwarzane przy odczycie
+     * projektu; {@code null} — ustawienia domyślne.
+     */
+    private CornerJointResponse cornerJoint;
     private BigDecimal islandSurfaceM2;
 
     /**
