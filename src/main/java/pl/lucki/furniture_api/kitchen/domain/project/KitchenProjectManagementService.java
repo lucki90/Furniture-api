@@ -46,6 +46,10 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementVa
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
+import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
+import java.util.ArrayList;
 
 /**
  * Service for managing kitchen projects (CRUD operations). Handles persistence and retrieval of kitchen projects with
@@ -101,28 +105,8 @@ public class KitchenProjectManagementService {
                 .build();
         applyGrainDirections(project, request.getGrainDirections());
 
-        // Calculate and add walls
-        BigDecimal totalBoardsCost = BigDecimal.ZERO;
-        BigDecimal totalComponentsCost = BigDecimal.ZERO;
-        BigDecimal totalJobsCost = BigDecimal.ZERO;
-
-        for (ProjectWallRequest wallRequest : request.getWalls()) {
-            KitchenWallEntity wall = createWallWithCabinets(wallRequest, request.getGrainDirections());
-            project.addWall(wall);
-
-            // Sum costs from all cabinets on this wall
-            for (KitchenCabinetPlacementEntity cabinet : wall.getCabinetPlacements()) {
-                totalBoardsCost = totalBoardsCost.add(nullSafe(cabinet.getBoardsCost()));
-                totalComponentsCost = totalComponentsCost.add(nullSafe(cabinet.getComponentsCost()));
-                totalJobsCost = totalJobsCost.add(nullSafe(cabinet.getJobsCost()));
-            }
-        }
-
-        // Set aggregated costs
-        project.setTotalBoardsCost(totalBoardsCost);
-        project.setTotalComponentsCost(totalComponentsCost);
-        project.setTotalJobsCost(totalJobsCost);
-        project.setTotalCost(totalBoardsCost.add(totalComponentsCost).add(totalJobsCost));
+        applyCalculatedWalls(project, request.getWalls(), request.getGrainDirections(),
+                request.getRoomWidthMm(), request.getRoomDepthMm());
 
         // Save
         KitchenProjectEntity saved = projectRepository.save(project);
@@ -205,27 +189,8 @@ public class KitchenProjectManagementService {
         // Clear existing walls
         project.getWalls().clear();
 
-        // Recalculate and add new walls
-        BigDecimal totalBoardsCost = BigDecimal.ZERO;
-        BigDecimal totalComponentsCost = BigDecimal.ZERO;
-        BigDecimal totalJobsCost = BigDecimal.ZERO;
-
-        for (ProjectWallRequest wallRequest : request.getWalls()) {
-            KitchenWallEntity wall = createWallWithCabinets(wallRequest, request.getGrainDirections());
-            project.addWall(wall);
-
-            for (KitchenCabinetPlacementEntity cabinet : wall.getCabinetPlacements()) {
-                totalBoardsCost = totalBoardsCost.add(nullSafe(cabinet.getBoardsCost()));
-                totalComponentsCost = totalComponentsCost.add(nullSafe(cabinet.getComponentsCost()));
-                totalJobsCost = totalJobsCost.add(nullSafe(cabinet.getJobsCost()));
-            }
-        }
-
-        // Update costs
-        project.setTotalBoardsCost(totalBoardsCost);
-        project.setTotalComponentsCost(totalComponentsCost);
-        project.setTotalJobsCost(totalJobsCost);
-        project.setTotalCost(totalBoardsCost.add(totalComponentsCost).add(totalJobsCost));
+        applyCalculatedWalls(project, request.getWalls(), request.getGrainDirections(),
+                request.getRoomWidthMm(), request.getRoomDepthMm());
 
         KitchenProjectEntity saved = projectRepository.save(project);
         log.info("Updated kitchen project {} to version {}", saved.getId(), saved.getVersion());
@@ -314,6 +279,7 @@ public class KitchenProjectManagementService {
                 .frontGrainDirection(source.getFrontGrainDirection())
                 .sideGrainDirection(source.getSideGrainDirection())
                 .panelGrainDirection(source.getPanelGrainDirection())
+                .extraCostItems(new ArrayList<>(source.getExtraCostItems()))
                 .discountPct(source.getDiscountPct())
                 .offerNotes(source.getOfferNotes())
                 .totalBoardsCost(source.getTotalBoardsCost())
@@ -415,7 +381,37 @@ public class KitchenProjectManagementService {
                 project.getPanelGrainDirection());
     }
 
-    private KitchenWallEntity createWallWithCabinets(ProjectWallRequest wallRequest, GrainDirections grainDirections) {
+    /**
+     * Ściany i cena projektu z kalkulacji projektu — tej samej co {@code calculate-all}. Koszty szafek pochodzą
+     * z kalkulacji projektu (rozkrój i odpad liczone dla całego projektu), a sumy projektu obejmują też dodatki ścian
+     * i łączenia blatów ({@link ProjectCostBreakdown}); pozycje poza szafkami trafiają do oferty.
+     */
+    private void applyCalculatedWalls(
+            KitchenProjectEntity project,
+            List<ProjectWallRequest> walls,
+            GrainDirections grainDirections,
+            Integer roomWidthMm,
+            Integer roomDepthMm) {
+        MultiWallCalculateResponse calculation = calculationService.calculateMultiWall(
+                MultiWallCalculateRequest.builder()
+                        .walls(walls)
+                        .grainDirections(grainDirections)
+                        .roomWidthMm(roomWidthMm)
+                        .roomDepthMm(roomDepthMm)
+                        .build());
+        for (int index = 0; index < walls.size(); index++) {
+            project.addWall(createWallWithCabinets(walls.get(index), calculation.getWalls().get(index)));
+        }
+
+        ProjectCostBreakdown costs = ProjectCostBreakdown.from(calculation);
+        project.setTotalBoardsCost(costs.materials());
+        project.setTotalComponentsCost(costs.components());
+        project.setTotalJobsCost(costs.jobs());
+        project.setTotalCost(costs.total());
+        project.setExtraCostItems(new ArrayList<>(costs.extraItems()));
+    }
+
+    private KitchenWallEntity createWallWithCabinets(ProjectWallRequest wallRequest, WallCalculationSummary wallSummary) {
         KitchenWallEntity wall = KitchenWallEntity.builder()
                 .wallType(wallRequest.getWallType())
                 .widthMm(wallRequest.getWidthMm())
@@ -429,23 +425,18 @@ public class KitchenProjectManagementService {
                 .countertopConfigJson(serializeWallAddon(wallRequest.getCountertop()))
                 .build();
 
-        BigDecimal wallCost = BigDecimal.ZERO;
-
-        if (wallRequest.getCabinets() != null) {
-            int displayOrder = 0;
-            for (ProjectCabinetRequest cabinetRequest : wallRequest.getCabinets()) {
-                // Calculate cabinet costs
-                CabinetSummary summary = calculationService.calculateSingleCabinetPublic(cabinetRequest, grainDirections);
-
-                // Create placement entity
-                KitchenCabinetPlacementEntity placement = mapToPlacementEntity(cabinetRequest, summary, displayOrder++);
-                wall.addCabinetPlacement(placement);
-
-                wallCost = wallCost.add(nullSafe(summary.getTotalCost()));
-            }
+        List<ProjectCabinetRequest> cabinets = wallRequest.getCabinets() != null ? wallRequest.getCabinets() : List.of();
+        List<CabinetSummary> summaries = wallSummary.getCabinets() != null ? wallSummary.getCabinets() : List.of();
+        if (cabinets.size() != summaries.size()) {
+            throw new IllegalStateException("Project calculation returned " + summaries.size()
+                    + " cabinet summaries for " + cabinets.size() + " cabinets on wall " + wallRequest.getWallType());
+        }
+        for (int index = 0; index < cabinets.size(); index++) {
+            wall.addCabinetPlacement(mapToPlacementEntity(cabinets.get(index), summaries.get(index), index));
         }
 
-        wall.setWallCost(wallCost);
+        // Koszt ściany jak w kalkulacji projektu: szafki i dodatki ściany (blat, cokół, blendy, obudowy).
+        wall.setWallCost(nullSafe(wallSummary.getWallTotalCost()));
         return wall;
     }
 

@@ -2,6 +2,7 @@ package pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -17,7 +18,9 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import lombok.AllArgsConstructor;
@@ -33,6 +36,8 @@ import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
 import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
 import pl.lucki.furniture_api.domain.board.grain.SideGrainDirectionEnum;
 import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
+import pl.lucki.furniture_api.infrastructure.persistence.converter.ProjectExtraCostItemsConverter;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectExtraCostItem;
 
 /**
  * Entity representing a kitchen project. Contains walls with cabinet placements and calculation results.
@@ -142,6 +147,15 @@ public class KitchenProjectEntity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "panel_grain_direction", length = 20)
     private PanelGrainDirectionEnum panelGrainDirection;
+
+    /**
+     * Pozycje ceny poza szafkami (dodatki ścian, łączenia blatów) z kalkulacji przy zapisie — wiersze oferty PDF.
+     * Projekt zapisany przed tym polem ma pustą listę.
+     */
+    @Convert(converter = ProjectExtraCostItemsConverter.class)
+    @Column(name = "extra_cost_items_json", columnDefinition = "TEXT")
+    @Builder.Default
+    private List<ProjectExtraCostItem> extraCostItems = new ArrayList<>();
 
     // ============ DANE KLIENTA ============
 

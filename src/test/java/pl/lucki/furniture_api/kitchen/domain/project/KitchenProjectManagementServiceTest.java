@@ -83,6 +83,12 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
 import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
 import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
+import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
+import java.util.Set;
+import pl.lucki.furniture_api.domain.job.cutting.CuttingDto;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CornerCountertopResponse;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("KitchenProjectManagementService Tests")
@@ -174,6 +180,27 @@ class KitchenProjectManagementServiceTest {
                         .frontBoardThickness(18)
                         .frontColor("WHITE")
                         .build())
+                .build();
+    }
+
+    /** Kalkulacja projektu jak {@code calculate-all}: każda szafka dostaje {@link #cabinetSummary}, bez dodatków. */
+    private MultiWallCalculateResponse calculatedProject(MultiWallCalculateRequest request) {
+        List<WallCalculationSummary> walls = request.getWalls().stream()
+                .map(wall -> {
+                    List<CabinetSummary> cabinets = wall.getCabinets() == null ? List.of()
+                            : wall.getCabinets().stream().map(cabinet -> cabinetSummary).toList();
+                    return WallCalculationSummary.builder()
+                            .wallType(wall.getWallType())
+                            .cabinets(cabinets)
+                            .wallTotalCost(cabinetSummary.getTotalCost().multiply(BigDecimal.valueOf(cabinets.size())))
+                            .build();
+                })
+                .toList();
+        return MultiWallCalculateResponse.builder()
+                .walls(walls)
+                .totalProjectCost(walls.stream()
+                        .map(WallCalculationSummary::getWallTotalCost)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add))
                 .build();
     }
 
@@ -272,7 +299,7 @@ class KitchenProjectManagementServiceTest {
             // given
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -308,7 +335,7 @@ class KitchenProjectManagementServiceTest {
                     .setFrontMountingType(FrontMountingTypeEnum.INSET);
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -344,7 +371,7 @@ class KitchenProjectManagementServiceTest {
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -439,6 +466,7 @@ class KitchenProjectManagementServiceTest {
                     .build();
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -579,7 +607,7 @@ class KitchenProjectManagementServiceTest {
                     .build();
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -629,7 +657,7 @@ class KitchenProjectManagementServiceTest {
                     .build();
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -658,6 +686,73 @@ class KitchenProjectManagementServiceTest {
         }
 
         @Test
+        @DisplayName("Should price project with wall extras, corner joint, project cutting and waste (BE-28)")
+        void shouldPriceProjectWithWallExtras() {
+            CreateKitchenProjectRequest request = CreateKitchenProjectRequest.builder()
+                    .name("Kuchnia z blatem")
+                    .walls(List.of(ProjectWallRequest.builder()
+                            .wallType(WallTypeEnum.MAIN)
+                            .widthMm(3000)
+                            .heightMm(2600)
+                            .cabinets(List.of(createCabinetRequest("cabinet-1", 0)))
+                            .build()))
+                    .build();
+            CountertopResponse countertop = CountertopResponse.builder()
+                    .enabled(true)
+                    .totalMaterialCost(new BigDecimal("300.00"))
+                    .totalComponentsCost(new BigDecimal("20.00"))
+                    .totalCuttingCost(new BigDecimal("30.00"))
+                    .totalEdgingCost(new BigDecimal("10.00"))
+                    .totalCost(new BigDecimal("360.00"))
+                    .build();
+            MultiWallCalculateResponse calculation = MultiWallCalculateResponse.builder()
+                    .walls(List.of(WallCalculationSummary.builder()
+                            .wallType(WallTypeEnum.MAIN)
+                            .cabinets(List.of(cabinetSummary))
+                            .countertop(countertop)
+                            .wallTotalCost(new BigDecimal("1110.00"))
+                            .build()))
+                    .cornerCountertops(List.of(CornerCountertopResponse.builder()
+                            .jointCost(new BigDecimal("150.00"))
+                            .totalCost(new BigDecimal("150.00"))
+                            .build()))
+                    .totalWasteCost(new BigDecimal("40.00"))
+                    .globalCuttingJobs(Set.of(CuttingDto.builder()
+                            .category("CUTTING")
+                            .type("CUTTING")
+                            .quantity(5.0)
+                            .totalPrice(new BigDecimal("25.00"))
+                            .build()))
+                    .totalProjectCost(new BigDecimal("1325.00"))
+                    .build();
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            when(calculationService.calculateMultiWall(any())).thenReturn(calculation);
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity project = invocation.getArgument(0);
+                project.setId(PROJECT_ID);
+                project.setCreatedAt(LocalDateTime.now());
+                project.setUpdatedAt(LocalDateTime.now());
+                return project;
+            });
+
+            managementService.createProject(request, USER_ID);
+
+            verify(projectRepository).save(projectCaptor.capture());
+            KitchenProjectEntity saved = projectCaptor.getValue();
+            // szafka 400/200/150 + blat 300/20/40 + łączenie 0/0/150 + odpad 40 + rozkrój 25
+            assertThat(saved.getTotalBoardsCost()).isEqualByComparingTo("740.00");
+            assertThat(saved.getTotalComponentsCost()).isEqualByComparingTo("220.00");
+            assertThat(saved.getTotalJobsCost()).isEqualByComparingTo("365.00");
+            assertThat(saved.getTotalCost()).isEqualByComparingTo("1325.00");
+            assertThat(saved.getExtraCostItems())
+                    .extracting(ProjectExtraCostItem::kind, ProjectExtraCostItem::wallType)
+                    .containsExactly(
+                            tuple(ExtraCostKind.COUNTERTOP, WallTypeEnum.MAIN),
+                            tuple(ExtraCostKind.CORNER_COUNTERTOP_JOINT, null));
+            assertThat(saved.getWalls().iterator().next().getWallCost()).isEqualByComparingTo("1110.00");
+        }
+
+        @Test
         @DisplayName("Should persist project grain directions and use them for cabinet calculation")
         void shouldPersistProjectGrainDirections() throws Exception {
             GrainDirections projectGrain = new GrainDirections(
@@ -674,7 +769,7 @@ class KitchenProjectManagementServiceTest {
                     .build();
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -685,7 +780,10 @@ class KitchenProjectManagementServiceTest {
 
             KitchenProjectDetailResponse response = managementService.createProject(request, USER_ID);
 
-            verify(calculationService).calculateSingleCabinetPublic(any(), eq(projectGrain));
+            ArgumentCaptor<MultiWallCalculateRequest> calculationCaptor =
+                    ArgumentCaptor.forClass(MultiWallCalculateRequest.class);
+            verify(calculationService).calculateMultiWall(calculationCaptor.capture());
+            assertThat(calculationCaptor.getValue().getGrainDirections()).isEqualTo(projectGrain);
             verify(projectRepository).save(projectCaptor.capture());
             KitchenProjectEntity saved = projectCaptor.getValue();
             assertThat(saved.getFrontGrainDirection()).isEqualTo(FrontGrainDirectionEnum.ALONG_WIDTH);
@@ -1072,7 +1170,7 @@ class KitchenProjectManagementServiceTest {
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -1113,7 +1211,7 @@ class KitchenProjectManagementServiceTest {
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -1300,7 +1398,7 @@ class KitchenProjectManagementServiceTest {
             when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
                     .thenReturn(Optional.of(existingProject));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateMultiWall(any())).thenAnswer(invocation -> calculatedProject(invocation.getArgument(0)));
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setUpdatedAt(LocalDateTime.now());
@@ -1561,8 +1659,8 @@ class KitchenProjectManagementServiceTest {
             // when
             managementService.cloneProject(PROJECT_ID, USER_ID, null);
 
-            // then — calculateSingleCabinetPublic NIE jest wywoływany (koszty kopiowane)
-            verify(calculationService, never()).calculateSingleCabinetPublic(any(), any());
+            // then — klon nie liczy projektu ponownie (koszty i pozycje dodatkowe kopiowane)
+            verify(calculationService, never()).calculateMultiWall(any());
         }
 
         @Test

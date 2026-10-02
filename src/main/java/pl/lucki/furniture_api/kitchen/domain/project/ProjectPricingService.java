@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.kitchen.domain.project;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -14,13 +13,11 @@ import pl.lucki.furniture_api.domain.document.pdf.OfferCabinetItem;
 import pl.lucki.furniture_api.domain.document.pdf.OfferContext;
 import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
 import pl.lucki.furniture_api.domain.document.pdf.OfferPdfService;
-import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -140,7 +137,7 @@ public class ProjectPricingService {
         UserSettingsEntity settings = userSettingsService.getSettingsEntity(userId);
 
         // Build cabinet list for the offer
-        List<OfferCabinetItem> cabinetItems = buildCabinetItems(project, breakdown);
+        List<OfferCabinetItem> cabinetItems = OfferItemsBuilder.build(project, breakdown);
 
         OfferContext ctx = OfferContext.builder()
                 .projectName(project.getName())
@@ -165,51 +162,6 @@ public class ProjectPricingService {
         log.info("Generating offer PDF for project {}|name={}|cabinets={}|finalPrice={}|showCostDetails={}",
                 projectId, project.getName(), cabinetItems.size(), breakdown.getFinalPrice(), opts.isShowCostDetails());
         return new ProjectOfferPdfDocument(project.getName(), offerPdfService.generate(ctx));
-    }
-
-    /**
-     * Pozycje oferty z cenami po narzutach: sumy kategorii z wyceny rozdzielone na szafki ({@link OfferPriceAllocator}),
-     * więc wiersze sumują się do „Sumy netto”, a klient nie widzi kosztu własnego.
-     */
-    private List<OfferCabinetItem> buildCabinetItems(KitchenProjectEntity project, PricingBreakdownResponse breakdown) {
-        List<KitchenCabinetPlacementEntity> placements = project.getWalls().stream()
-                .flatMap(wall -> wall.getCabinetPlacements().stream())
-                .toList();
-        List<BigDecimal> prices = OfferPriceAllocator.allocate(
-                placements.stream()
-                        .map(cab -> new OfferPriceAllocator.CabinetCost(
-                                cab.getBoardsCost(), cab.getComponentsCost(), cab.getJobsCost()))
-                        .toList(),
-                breakdown.getBoardsTotal(),
-                breakdown.getComponentsTotal(),
-                breakdown.getJobsTotal());
-
-        List<OfferCabinetItem> items = new ArrayList<>();
-        for (int index = 0; index < placements.size(); index++) {
-            KitchenCabinetPlacementEntity cab = placements.get(index);
-            KitchenCabinetTypeEnum type = cab.getCabinetType();
-            int widthCm = (int) Math.round(cab.getWidthMm() / 10.0);
-            String displayName = (type != null ? type.getClientDisplayName() : "Szafka") + " " + widthCm + " cm";
-            items.add(new OfferCabinetItem(displayName, 1, resolveZone(type), prices.get(index)));
-        }
-        return items;
-    }
-
-    /**
-     * Determines the visual zone for an OfferCabinetItem ("BASE" | "UPPER" | "FULL").
-     */
-    private String resolveZone(KitchenCabinetTypeEnum type) {
-        if (type == null) {
-            return "BASE";
-        }
-        if (type.isUpperCabinet()) {
-            return "UPPER";
-        }
-        if (type.isTallCabinet() || type == KitchenCabinetTypeEnum.BASE_FRIDGE
-                || type == KitchenCabinetTypeEnum.BASE_FRIDGE_FREESTANDING) {
-            return "FULL";
-        }
-        return "BASE";
     }
 
     private KitchenProjectEntity loadProject(Long projectId, Long ownerId) {

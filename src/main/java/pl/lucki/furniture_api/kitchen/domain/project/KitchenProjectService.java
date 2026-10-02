@@ -141,18 +141,6 @@ public class KitchenProjectService {
         return buildProjectResponse(request.getWall(), wallSummary);
     }
 
-    public CabinetSummary calculateSingleCabinetPublic(
-            ProjectCabinetRequest cabinetRequest, GrainDirections projectGrainDirections) {
-        UserSettingsResponse settings = userSettingsService.getSettings();
-        return calculateSingleCabinet(
-                cabinetRequest,
-                userSettingsService.getDimensionSettings(),
-                defaultFillerWidthMm(settings),
-                defaultPlinthHeightMm(settings),
-                defaultPlinthSetbackMm(settings),
-                projectGrainDirections);
-    }
-
     /**
      * W pojedynczej kalkulacji szafki koszty odpadu i ciecia pochodza z lokalnego wyniku kitchenService. Dla kalkulacji
      * wielosciennej sa one pozniej usuwane z poziomu szafki i agregowane globalnie dla calego projektu.

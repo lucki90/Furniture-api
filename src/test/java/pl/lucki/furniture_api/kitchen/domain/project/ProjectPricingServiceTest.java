@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -334,6 +335,49 @@ class ProjectPricingServiceTest {
     @Nested
     @DisplayName("generateOfferPdfDocument()")
     class GenerateOfferPdfDocumentTests {
+
+        @Test
+        @DisplayName("blat, cokół i łączenie blatów są wierszami oferty obok szafek (BE-28)")
+        void offerListsWallExtrasNextToCabinets() {
+            KitchenWallEntity wall = KitchenWallEntity.builder()
+                    .wallType(WallTypeEnum.MAIN)
+                    .widthMm(3000)
+                    .heightMm(2600)
+                    .build();
+            wall.addCabinetPlacement(KitchenCabinetPlacementEntity.builder()
+                    .cabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .widthMm(600)
+                    .boardsCost(new BigDecimal("600.00"))
+                    .componentsCost(new BigDecimal("150.00"))
+                    .jobsCost(new BigDecimal("60.00"))
+                    .build());
+            project.setName("Kuchnia z blatem");
+            project.setWalls(new LinkedHashSet<>(List.of(wall)));
+            project.setExtraCostItems(new ArrayList<>(List.of(
+                    new ProjectExtraCostItem(ExtraCostKind.COUNTERTOP, WallTypeEnum.MAIN,
+                            new BigDecimal("300.00"), new BigDecimal("50.00"), new BigDecimal("20.00")),
+                    new ProjectExtraCostItem(ExtraCostKind.CORNER_COUNTERTOP_JOINT, null,
+                            new BigDecimal("100.00"), BigDecimal.ZERO, new BigDecimal("20.00")))));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(1L, 1L))
+                    .thenReturn(Optional.of(project));
+            when(offerPdfService.generate(any(OfferContext.class))).thenReturn(new byte[]{1});
+
+            service.generateOfferPdfDocument(1L, 1L, OfferOptionsRequest.builder().build());
+
+            ArgumentCaptor<OfferContext> contextCaptor = ArgumentCaptor.forClass(OfferContext.class);
+            verify(offerPdfService).generate(contextCaptor.capture());
+            OfferContext context = contextCaptor.getValue();
+            assertThat(context.getCabinets())
+                    .extracting(OfferCabinetItem::displayName, OfferCabinetItem::zone, OfferCabinetItem::unit,
+                            OfferCabinetItem::unitPrice)
+                    .containsExactly(
+                            tuple("Szafka dolna 1-drzwiowa 60 cm", "BASE", "szt.", new BigDecimal("810.00")),
+                            tuple("Blat — ściana główna", "EXTRA", "kpl.", new BigDecimal("370.00")),
+                            tuple("Łączenie blatów w narożniku", "EXTRA", "kpl.", new BigDecimal("120.00")));
+            assertThat(context.getCabinets().stream().map(OfferCabinetItem::unitPrice)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add))
+                    .isEqualByComparingTo(context.getPricing().getSubtotal());
+        }
 
         @Test
         @DisplayName("pozycje oferty mają ceny z narzutami, które sumują się do „Sumy netto”")

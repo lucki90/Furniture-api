@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.29.0 — 2026-10-02
+
+### Cena projektu z dodatkami ścian (BE-28)
+
+- Zapis projektu liczy go tak jak `calculate-all`: cena projektu, wycena i oferta obejmują blaty, cokoły, blendy,
+  obudowy, blendę górną, łączenia blatów w narożnikach oraz rozkrój i odpad całego projektu (`ProjectCostBreakdown`).
+- Koszty szafek w umiejscowieniach pochodzą z kalkulacji projektu (rozkrój i odpad liczone dla całego projektu).
+- Pozycje poza szafkami: `kitchen_project.extra_cost_items_json` (changeset 55); w ofercie grupa „Blaty
+  i wykończenia” w kompletach, ceny po narzutach sumują się z szafkami do „Sumy netto”.
+- Usunięto `KitchenProjectService.calculateSingleCabinetPublic` (zastąpione kalkulacją projektu).
+
 ## v0.28.1 — 2026-10-02
 
 ### Oferta PDF (Faza 18.5)

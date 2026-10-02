@@ -56,34 +56,42 @@ class OfferPdfSampleTest {
                         cabinet("Szafka wisząca 2-drzwiowa 80 cm", "UPPER", "980.00"),
                         cabinet("Szafka wisząca z klapą do góry 60 cm", "UPPER", "1450.00"),
                         cabinet("Szafka słupkowa 60 cm", "FULL", "3260.00"),
-                        cabinet("Lodówka w zabudowie 60 cm", "FULL", "2890.00")))
+                        cabinet("Lodówka w zabudowie 60 cm", "FULL", "2890.00"),
+                        extra("Blat — ściana główna", "1640.00"),
+                        extra("Blat — ściana lewa", "810.00"),
+                        extra("Cokół — ściana główna", "380.00"),
+                        extra("Łączenie blatów w narożniku", "150.00")))
                 .showCostDetails(showCostDetails)
                 .pricing(PricingBreakdownResponse.builder()
-                        // Ceny szafek to udziały tych sum po narzutach — razem 19 920,00 zł jak „Suma netto”.
-                        .boardsNet(new BigDecimal("8320.00"))
+                        // Ceny wierszy to udziały tych sum po narzutach — razem 22 900,00 zł jak „Suma netto”.
+                        .boardsNet(new BigDecimal("9920.00"))
                         .markupMaterialsPct(new BigDecimal("25"))
-                        .boardsMarkupAmount(new BigDecimal("2080.00"))
-                        .boardsTotal(new BigDecimal("10400.00"))
-                        .componentsNet(new BigDecimal("4869.57"))
+                        .boardsMarkupAmount(new BigDecimal("2480.00"))
+                        .boardsTotal(new BigDecimal("12400.00"))
+                        .componentsNet(new BigDecimal("5130.43"))
                         .markupComponentsPct(new BigDecimal("15"))
-                        .componentsMarkupAmount(new BigDecimal("730.43"))
-                        .componentsTotal(new BigDecimal("5600.00"))
-                        .jobsNet(new BigDecimal("3563.64"))
+                        .componentsMarkupAmount(new BigDecimal("769.57"))
+                        .componentsTotal(new BigDecimal("5900.00"))
+                        .jobsNet(new BigDecimal("4181.82"))
                         .markupJobsPct(new BigDecimal("10"))
-                        .jobsMarkupAmount(new BigDecimal("356.36"))
-                        .jobsTotal(new BigDecimal("3920.00"))
-                        .subtotal(new BigDecimal("19920.00"))
+                        .jobsMarkupAmount(new BigDecimal("418.18"))
+                        .jobsTotal(new BigDecimal("4600.00"))
+                        .subtotal(new BigDecimal("22900.00"))
                         .discountPct(new BigDecimal("5"))
-                        .discountAmount(new BigDecimal("996.00"))
-                        .afterDiscount(new BigDecimal("18924.00"))
-                        .finalPrice(new BigDecimal("18924.00"))
+                        .discountAmount(new BigDecimal("1145.00"))
+                        .afterDiscount(new BigDecimal("21755.00"))
+                        .finalPrice(new BigDecimal("21755.00"))
                         .offerNotes("Cena nie obejmuje sprzętu AGD ani zlewozmywaka. Termin realizacji: 6 tygodni od "
                                 + "akceptacji projektu i wpłaty zaliczki 40%.")
                         .build())
                 .build();
     }
 
-    private static OfferCabinetItem cabinet(String name, String zone, String netPrice) {
-        return new OfferCabinetItem(name, 1, zone, new BigDecimal(netPrice));
+    private static OfferCabinetItem cabinet(String name, String zone, String price) {
+        return new OfferCabinetItem(name, 1, zone, new BigDecimal(price));
+    }
+
+    private static OfferCabinetItem extra(String name, String price) {
+        return new OfferCabinetItem(name, 1, "EXTRA", new BigDecimal(price), "kpl.");
     }
 }

@@ -31,7 +31,8 @@ final class OfferCabinetTable {
     private static final String[][] ZONES = {
             {"BASE", "Szafki dolne"},
             {"UPPER", "Szafki górne"},
-            {"FULL", "Słupki i zabudowy"}
+            {"FULL", "Słupki i zabudowy"},
+            {"EXTRA", "Blaty i wykończenia"}
     };
 
     private final OfferPdfStyle style;
@@ -80,7 +81,7 @@ final class OfferCabinetTable {
     }
 
     /** Wiersz tabeli: identyczne szafki (ta sama nazwa i cena) w strefie. */
-    private record Row(String name, int quantity, BigDecimal unitPrice, BigDecimal value) {
+    private record Row(String name, int quantity, String unit, BigDecimal unitPrice, BigDecimal value) {
     }
 
     private List<Row> aggregate(List<OfferCabinetItem> items, String zone) {
@@ -93,9 +94,9 @@ final class OfferCabinetTable {
             BigDecimal value = item.unitPrice() != null
                     ? item.unitPrice().multiply(BigDecimal.valueOf(item.quantity()))
                     : null;
-            rows.merge(key, new Row(item.displayName(), item.quantity(), item.unitPrice(), value),
+            rows.merge(key, new Row(item.displayName(), item.quantity(), item.unit(), item.unitPrice(), value),
                     (existing, added) -> new Row(existing.name(), existing.quantity() + added.quantity(),
-                            existing.unitPrice(), add(existing.value(), added.value())));
+                            existing.unit(), existing.unitPrice(), add(existing.value(), added.value())));
         }
         return new ArrayList<>(rows.values());
     }
@@ -105,7 +106,7 @@ final class OfferCabinetTable {
         dataCell(table, String.valueOf(lp), background, Element.ALIGN_CENTER, MUTED);
         dataCell(table, row.name(), background, Element.ALIGN_LEFT, TEXT);
         dataCell(table, String.valueOf(row.quantity()), background, Element.ALIGN_CENTER, TEXT);
-        dataCell(table, "szt.", background, Element.ALIGN_CENTER, MUTED);
+        dataCell(table, row.unit() != null ? row.unit() : "szt.", background, Element.ALIGN_CENTER, MUTED);
         if (showPrices) {
             dataCell(table, row.unitPrice() != null ? OfferFormat.price(row.unitPrice()) : "—",
                     background, Element.ALIGN_RIGHT, row.unitPrice() != null ? TEXT : MUTED);

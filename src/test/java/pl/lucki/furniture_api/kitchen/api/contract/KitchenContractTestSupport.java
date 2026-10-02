@@ -105,6 +105,7 @@ final class KitchenContractTestSupport {
 
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
     private final MockMvc mockMvc;
+    private final KitchenProjectService kitchenProjectService;
 
     KitchenContractTestSupport() {
         LocaleContextHolder.resetLocaleContext();
@@ -190,7 +191,7 @@ final class KitchenContractTestSupport {
                 new KitchenLayoutCalculator(),
                 new DimensionValidator(sheetConfigProvider));
 
-        KitchenProjectService kitchenProjectService = new KitchenProjectService(
+        this.kitchenProjectService = new KitchenProjectService(
                 new PlacementValidator(),
                 kitchenService,
                 new CountertopCalculationService(priceCatalogFacade, new CabinetPositionCalculator()),
@@ -227,6 +228,11 @@ final class KitchenContractTestSupport {
 
     MockMvc mockMvc() {
         return mockMvc;
+    }
+
+    /** Serwis kalkulacji projektu złożony jak w kontraktach — do testów domeny na danych kontraktowych. */
+    KitchenProjectService projectService() {
+        return kitchenProjectService;
     }
 
     String readFixture(String fixturePath) {

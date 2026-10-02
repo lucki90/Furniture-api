@@ -222,6 +222,18 @@ class OfferPdfServiceTest {
         }
 
         @Test
+        @DisplayName("blaty i wykończenia to osobna grupa w kompletach, poza liczbą szafek")
+        void extrasGroupWithSetUnit() throws IOException {
+            byte[] pdf = service.generate(withCabinets(List.of(
+                    new OfferCabinetItem("Szafka dolna 60 cm", 1, "BASE", new BigDecimal("1890.00")),
+                    new OfferCabinetItem("Blat — ściana główna", 1, "EXTRA", new BigDecimal("640.00"), "kpl."))));
+
+            assertThat(pageText(pdf, 1))
+                    .contains("BLATY I WYKOŃCZENIA", "Blat — ściana główna", "kpl.", "640,00 zł")
+                    .contains("1 (1 dolna)", "Razem netto", "2 530,00 zł");
+        }
+
+        @Test
         @DisplayName("szafki o tej samej nazwie i innej cenie to osobne wiersze")
         void sameNameDifferentPriceStaysSeparate() throws IOException {
             byte[] pdf = service.generate(withCabinets(List.of(

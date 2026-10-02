@@ -679,7 +679,15 @@ class KitchenProjectServiceTest {
         when(enclosureService.calculateOuterWidthMm(cabinetRequest.getLeftEnclosure(), 50)).thenReturn(18);
         when(enclosureService.calculateOuterWidthMm(cabinetRequest.getRightEnclosure(), 50)).thenReturn(50);
 
-        CabinetSummary result = service.calculateSingleCabinetPublic(cabinetRequest, null);
+        MultiWallCalculateResponse response = service.calculateMultiWall(MultiWallCalculateRequest.builder()
+                .walls(List.of(ProjectWallRequest.builder()
+                        .wallType(WallTypeEnum.MAIN)
+                        .widthMm(3000)
+                        .heightMm(2600)
+                        .cabinets(List.of(cabinetRequest))
+                        .build()))
+                .build());
+        CabinetSummary result = response.getWalls().get(0).getCabinets().get(0);
 
         assertThat(result.getEnclosureLeftOuterWidthMm()).isEqualTo(18);
         assertThat(result.getEnclosureRightOuterWidthMm()).isEqualTo(50);
