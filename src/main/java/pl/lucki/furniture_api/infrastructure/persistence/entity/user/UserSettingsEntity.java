@@ -14,6 +14,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.proxy.HibernateProxy;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.BaseEntity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.SideGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
 
 /**
  * Entity representing per-user global settings (e.g. default kitchen dimensions). One row per user (UNIQUE constraint
@@ -201,6 +206,23 @@ public class UserSettingsEntity extends BaseEntity {
     @Builder.Default
     @Column(name = "countertop_cut_allowance_mm", nullable = false)
     private Integer countertopCutAllowanceMm = 0;
+
+    // --- Kierunek słoja płyt (wartości domyślne warsztatu; projekt może je nadpisać) ---
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "front_grain_direction", nullable = false, length = 20)
+    private FrontGrainDirectionEnum frontGrainDirection = FrontGrainDirectionEnum.ALONG_HEIGHT;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "side_grain_direction", nullable = false, length = 20)
+    private SideGrainDirectionEnum sideGrainDirection = SideGrainDirectionEnum.ALONG_HEIGHT;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "panel_grain_direction", nullable = false, length = 20)
+    private PanelGrainDirectionEnum panelGrainDirection = PanelGrainDirectionEnum.ALONG_WIDTH;
 
     // ============ DANE FIRMY (używane w ofercie PDF) ============
 

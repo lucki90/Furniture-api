@@ -1,5 +1,7 @@
 package pl.lucki.furniture_api.domain.board.util;
 
+import pl.lucki.furniture_api.domain.board.grain.GrainGroup;
+
 /**
  * Names identifying the role of each board in the cabinet BOM.
  *
@@ -40,6 +42,28 @@ public enum BoardNameEnum {
     // Dno i tył szuflady niskiej (BASE_DRAWER_NAME, BACK_DRAWER_NAME) — standardowe nazwy systemu szuflad
 
     /**
+     * Grupa kierunku słoja (fronty, boki, płyty poziome) albo {@link GrainGroup#NONE} dla płyt ukrytych.
+     * Kierunek grupy ustawia użytkownik; osie płyt w grupach opisuje {@link GrainGroup}.
+     */
+    public GrainGroup grainGroup() {
+        return switch (this) {
+            // Płaszczyzna frontu: sideX = wysokość, sideY = szerokość
+            case FRONT_NAME, FRONT_DRAWER_NAME, SINK_APRON, BIFOLD_INNER_FRONT,
+                 OVEN_APRON, OVEN_TRAY_FRONT, BLIND_PANEL, BLIND_PANEL_HIDDEN, BLIND_FILLER_OUTER,
+                 PASSAGE_PLINTH_FACE, PASSAGE_PLINTH_RECESSED -> GrainGroup.FRONT;
+            // Boki: sideX = wysokość, sideY = głębokość
+            case SIDE_NAME -> GrainGroup.SIDE;
+            // Płyty poziome: sideX = głębokość, sideY = szerokość szafki
+            case WREATH_NAME, WREATH_L_SHAPE, TOP_WREATH_NAME, TOP_WREATH_L_SHAPE,
+                 SHELF_NAME, SHELF_L_SHAPE, HOOD_SCREEN, CARGO_STRIP -> GrainGroup.PANEL;
+            case HDF_NAME, BASE_DRAWER_NAME, BACK_DRAWER_NAME,
+                 FRONT_SUPPORTER_DRAWER_NAME, SIDE_DRAWER_NAME,
+                 SEGMENT_DIVIDER_NAME, CORNER_PANEL, BLIND_FILLER_INNER,
+                 CORNER_BACK_PANEL_B -> GrainGroup.NONE;
+        };
+    }
+
+    /**
      * Returns {@code true} if the grain direction of this board matters aesthetically and the board must therefore
      * <em>not</em> be rotated 90° during cutting optimisation when grain-continuity mode is active.
      *
@@ -58,20 +82,6 @@ public enum BoardNameEnum {
      * </ul>
      */
     public boolean isGrainDirectionSensitive() {
-        return switch (this) {
-            // Visible fronts and decorative aprons
-            case FRONT_NAME, FRONT_DRAWER_NAME, SINK_APRON, BIFOLD_INNER_FRONT,
-                 OVEN_APRON, OVEN_TRAY_FRONT, HOOD_SCREEN, BLIND_PANEL, CARGO_STRIP,
-                 BLIND_FILLER_OUTER, BLIND_PANEL_HIDDEN,
-                 PASSAGE_PLINTH_FACE, PASSAGE_PLINTH_RECESSED -> true;
-            // Visible structural panels
-            case SIDE_NAME, WREATH_NAME, WREATH_L_SHAPE, TOP_WREATH_NAME, TOP_WREATH_L_SHAPE,
-                 SHELF_NAME, SHELF_L_SHAPE -> true;
-            // Internal / hidden — may be freely rotated
-            case HDF_NAME, BASE_DRAWER_NAME, BACK_DRAWER_NAME,
-                 FRONT_SUPPORTER_DRAWER_NAME, SIDE_DRAWER_NAME,
-                 SEGMENT_DIVIDER_NAME, CORNER_PANEL, BLIND_FILLER_INNER,
-                 CORNER_BACK_PANEL_B -> false;
-        };
+        return grainGroup() != GrainGroup.NONE;
     }
 }

@@ -41,6 +41,11 @@ import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.support.TestMaterialRequestFactory;
+import org.mockito.ArgumentCaptor;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.SideGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AloneStandingCabinetService")
@@ -192,6 +197,26 @@ class AloneStandingCabinetServiceTest {
             service.calculate(basicRequest());
 
             verify(cabinetRequestValidator).validate(any(CabinetRequest.class));
+        }
+
+        @Test
+        @DisplayName("kierunek słoja: nadpisanie projektu, potem ustawienia użytkownika, potem domyślne")
+        void shouldResolveGrainDirectionsBeforeBoardCalculation() {
+            UserSettingsResponse settings = defaultUserSettings();
+            settings.setFrontGrainDirection(FrontGrainDirectionEnum.ALONG_HEIGHT);
+            settings.setSideGrainDirection(SideGrainDirectionEnum.ANY);
+            when(userSettingsService.getSettings()).thenReturn(settings);
+            CabinetRequest request = basicRequest();
+            request.setGrainDirections(new GrainDirections(FrontGrainDirectionEnum.ALONG_WIDTH, null, null));
+
+            service.calculate(request);
+
+            ArgumentCaptor<CabinetRequest> captor = ArgumentCaptor.forClass(CabinetRequest.class);
+            verify(boardService).getAllBoards(captor.capture(), any(), any());
+            assertThat(captor.getValue().getGrainDirections()).isEqualTo(new GrainDirections(
+                    FrontGrainDirectionEnum.ALONG_WIDTH,
+                    SideGrainDirectionEnum.ANY,
+                    PanelGrainDirectionEnum.ALONG_WIDTH));
         }
     }
 

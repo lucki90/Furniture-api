@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 
 /**
  * Request do kalkulacji projektu kuchni z wieloma ścianami. Nie wymaga nazwy projektu - służy tylko do kalkulacji bez
@@ -48,4 +49,10 @@ public class MultiWallCalculateRequest {
     @Min(value = 1000, message = "ex.room.depth.min")
     @Max(value = 20000, message = "ex.room.depth.max")
     private Integer roomDepthMm;
+
+    /**
+     * Nadpisanie kierunku słoja w projekcie (fronty, boki, płyty poziome). Puste pole — ustawienie użytkownika;
+     * rozstrzyga {@code GrainDirectionResolver}.
+     */
+    private GrainDirections grainDirections;
 }

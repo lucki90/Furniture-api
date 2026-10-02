@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,7 +14,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.grain.GrainAxis;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
+import pl.lucki.furniture_api.domain.job.cutting.model.PanelPlacement;
 import pl.lucki.furniture_api.domain.job.cutting.supplier.ConfigStockSheetSupplier;
 import pl.lucki.furniture_api.infrastructure.service.config.SheetConfigProvider;
 
@@ -172,6 +175,58 @@ class WasteFilterIntegrationTest {
 
             CuttingCalculationResult result = calculator.calculate(boards, settings);
             assertThat(result.cuttingJobs()).hasSize(1);
+        }
+
+        @Test
+        @DisplayName("słój wzdłuż sideX: wysokość frontu (sideX) leży na długiej osi arkusza")
+        void grainAlongSideXPutsSideXOnSheetLength() {
+            BoardDto front = board("CHIPBOARD", BoardNameEnum.FRONT_NAME.name(), 712, 394);
+            front.setGrainAxis(GrainAxis.ALONG_SIDE_X);
+
+            PanelPlacement placement = singlePlacement(front, true);
+
+            assertThat(placement.height()).isEqualTo(712);
+            assertThat(placement.width()).isEqualTo(394);
+            assertThat(placement.panel().rotatable()).isFalse();
+        }
+
+        @Test
+        @DisplayName("słój wzdłuż sideY: szerokość frontu (sideY) leży na długiej osi arkusza")
+        void grainAlongSideYPutsSideYOnSheetLength() {
+            BoardDto front = board("CHIPBOARD", BoardNameEnum.FRONT_NAME.name(), 712, 394);
+            front.setGrainAxis(GrainAxis.ALONG_SIDE_Y);
+
+            PanelPlacement placement = singlePlacement(front, true);
+
+            assertThat(placement.height()).isEqualTo(394);
+            assertThat(placement.width()).isEqualTo(712);
+        }
+
+        @Test
+        @DisplayName("słój dowolny: formatkę wolno obrócić także przy włączonej ciągłości słoi")
+        void anyGrainIsRotatableEvenWithGrainContinuity() {
+            BoardDto front = board("CHIPBOARD", BoardNameEnum.FRONT_NAME.name(), 712, 394);
+            front.setGrainAxis(GrainAxis.ANY);
+
+            assertThat(singlePlacement(front, true).panel().rotatable()).isTrue();
+        }
+
+        @Test
+        @DisplayName("płyta bez adnotacji dostaje kierunek domyślny grupy (front wzdłuż wysokości)")
+        void boardWithoutGrainAxisUsesDefaultForItsGroup() {
+            BoardDto front = board("CHIPBOARD", BoardNameEnum.FRONT_NAME.name(), 712, 394);
+
+            PanelPlacement placement = singlePlacement(front, true);
+
+            assertThat(placement.height()).isEqualTo(712);
+            assertThat(placement.panel().rotatable()).isFalse();
+        }
+
+        private PanelPlacement singlePlacement(BoardDto board, boolean grainContinuity) {
+            CuttingSettings settings = new CuttingSettings(WasteFilterSettings.DEFAULT, grainContinuity);
+            CuttingCalculationResult result = calculator.calculate(Set.of(board), settings);
+            assertThat(result.sheetLayouts()).hasSize(1);
+            return result.sheetLayouts().get(0).placements().get(0);
         }
     }
 }

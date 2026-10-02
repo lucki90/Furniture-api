@@ -86,6 +86,9 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementVa
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("KitchenProjectService")
@@ -676,7 +679,7 @@ class KitchenProjectServiceTest {
         when(enclosureService.calculateOuterWidthMm(cabinetRequest.getLeftEnclosure(), 50)).thenReturn(18);
         when(enclosureService.calculateOuterWidthMm(cabinetRequest.getRightEnclosure(), 50)).thenReturn(50);
 
-        CabinetSummary result = service.calculateSingleCabinetPublic(cabinetRequest);
+        CabinetSummary result = service.calculateSingleCabinetPublic(cabinetRequest, null);
 
         assertThat(result.getEnclosureLeftOuterWidthMm()).isEqualTo(18);
         assertThat(result.getEnclosureRightOuterWidthMm()).isEqualTo(50);
@@ -736,6 +739,36 @@ class KitchenProjectServiceTest {
                 ArgumentCaptor.forClass(pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest.class);
         verify(kitchenService).calculate(captor.capture());
         assertThat(captor.getValue().getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.INSET);
+    }
+
+    @Test
+    void shouldPassProjectGrainDirectionsToEveryCabinetCalculation() {
+        GrainDirections projectGrain = new GrainDirections(
+                FrontGrainDirectionEnum.ALONG_WIDTH, null, PanelGrainDirectionEnum.ANY);
+        ProjectCabinetRequest cabinet = ProjectCabinetRequest.builder()
+                .cabinetId("cabinet-1")
+                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                .positionX(0)
+                .positionY(0)
+                .width(600)
+                .height(720)
+                .depth(560)
+                .build();
+        MultiWallCalculateRequest multiWallRequest = MultiWallCalculateRequest.builder()
+                .grainDirections(projectGrain)
+                .walls(List.of(ProjectWallRequest.builder()
+                        .wallType(WallTypeEnum.MAIN)
+                        .widthMm(3000)
+                        .heightMm(2600)
+                        .cabinets(List.of(cabinet))
+                        .build()))
+                .build();
+
+        service.calculateMultiWall(multiWallRequest);
+
+        ArgumentCaptor<CabinetRequest> captor = ArgumentCaptor.forClass(CabinetRequest.class);
+        verify(kitchenService).calculate(captor.capture());
+        assertThat(captor.getValue().getGrainDirections()).isEqualTo(projectGrain);
     }
 
     @Test

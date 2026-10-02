@@ -53,5 +53,6 @@
   <include file="database/changelog/51-countertop-corner-joints.sql"/>
   <include file="database/changelog/52-countertop-joint-warnings.sql"/>
   <include file="database/changelog/53-countertop-joint-settings.sql"/>
+  <include file="database/changelog/54-grain-direction-settings.sql"/>
 
 </databaseChangeLog>

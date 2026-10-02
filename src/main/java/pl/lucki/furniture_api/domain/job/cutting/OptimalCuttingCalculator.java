@@ -12,7 +12,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.domain.board.BoardDto;
-import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
+import pl.lucki.furniture_api.domain.board.grain.GrainAxis;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 import pl.lucki.furniture_api.domain.component.ComponentCategoryEnum;
 import pl.lucki.furniture_api.domain.job.JobCategoryEnum;
 import pl.lucki.furniture_api.domain.job.cutting.engine.CuttingOptimizationResult;
@@ -113,11 +114,21 @@ public class OptimalCuttingCalculator {
         new CuttingDisplayInfo(key.boardThickness(), key.color(), key.material()).toTranslationKeys();
     }
 
+    /**
+     * Formatka w orientacji zgodnej ze słojem: wymiar wzdłuż słoja leży na długiej osi arkusza (wysokość
+     * {@code PanelSpec}). Kierunek {@link GrainAxis#ANY} wolno obracać zawsze, kierunek stały — tylko przy wyłączonej
+     * ciągłości słoi.
+     */
     private PanelSpec toPanelSpec(BoardDto board, boolean grainContinuityEnabled) {
-        boolean rotatable = !grainContinuityEnabled || !isGrainSensitive(board);
+        GrainAxis grainAxis = board.getGrainAxis() != null
+                ? board.getGrainAxis()
+                : GrainDirections.DEFAULT.axisFor(board.getBoardName());
+        boolean rotatable = !grainContinuityEnabled || grainAxis == GrainAxis.ANY;
         String boardRef = board.getBoardName() == null ? "BOARD" : board.getBoardName();
         String label = board.getBoardNameLabel() == null ? boardRef : board.getBoardNameLabel();
-        return new PanelSpec(board.getSideX(), board.getSideY(), rotatable, boardRef, label);
+        return grainAxis == GrainAxis.ALONG_SIDE_X
+                ? new PanelSpec(board.getSideY(), board.getSideX(), rotatable, boardRef, label)
+                : new PanelSpec(board.getSideX(), board.getSideY(), rotatable, boardRef, label);
     }
 
     private void ensureAllPanelsPlaced(CuttingOptimizationResult optimization) {
@@ -190,18 +201,6 @@ public class OptimalCuttingCalculator {
                         .build())
                 .totalPrice(sheetWastePrice.multiply(BigDecimal.valueOf(wasteArea)))
                 .build();
-    }
-
-    /** Czy kierunek słojów formatki musi zostać zachowany. */
-    private boolean isGrainSensitive(BoardDto board) {
-        if (board.getBoardName() == null) {
-            return false;
-        }
-        try {
-            return BoardNameEnum.valueOf(board.getBoardName()).isGrainDirectionSensitive();
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
     }
 }
 

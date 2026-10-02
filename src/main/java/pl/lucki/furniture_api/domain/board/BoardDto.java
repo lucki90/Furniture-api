@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
+import pl.lucki.furniture_api.domain.board.grain.GrainAxis;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 
 /**
@@ -119,6 +120,14 @@ public class BoardDto implements Comparable<BoardDto> {
     @EqualsAndHashCode.Exclude
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer hingeEdgeLengthMm;
+
+    /**
+     * Kierunek słoja formatki według ustawień użytkownika i projektu, nadawany przez {@code BoardService}.
+     * Rozkrój układa wymiar wzdłuż słoja na długiej osi arkusza, a zamówienie płyt podaje go jako długość.
+     * {@code null} (płyta spoza kalkulacji szafki) — kierunek domyślny grupy płyty.
+     */
+    @EqualsAndHashCode.Exclude
+    private GrainAxis grainAxis;
 
     /**
      * Validates board dimensions and throws exception if invalid.

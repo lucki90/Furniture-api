@@ -9,6 +9,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.SideGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
 
 /**
  * Request DTO for updating user global settings.
@@ -185,6 +188,11 @@ public class UpdateUserSettingsRequest {
     @Min(0)
     @Max(50)
     private Integer countertopCutAllowanceMm;
+
+    /** Kierunek słoja frontów, boków i płyt poziomych. Brak — bez zmiany zapisanej wartości. */
+    private FrontGrainDirectionEnum frontGrainDirection;
+    private SideGrainDirectionEnum sideGrainDirection;
+    private PanelGrainDirectionEnum panelGrainDirection;
 
     // === Marże i rabaty ===
 

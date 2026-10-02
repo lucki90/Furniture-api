@@ -16,6 +16,7 @@ import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcFactory;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.strategy.SegmentedFrontCalcStrategy;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
 import pl.lucki.furniture_api.domain.board.structure.CabinetStructureCalculator;
@@ -93,7 +94,7 @@ public class BoardService {
             // Merge duplicates and assign prices
             Set<BoardDto> merged = mergeService.mergeToSet(boards);
             pricingService.assignPrices(merged, priceCatalogFacade);
-            enrichLabels(merged);
+            enrichLabels(merged, cabinetRequest.getGrainDirections());
 
             log.info("Wygenerowano {} płyt dla szafki {}.", merged.size(), cabinetRequest.getCabinetType());
             return new TreeSet<>(merged);
@@ -121,9 +122,11 @@ public class BoardService {
         // If frontType is null and no segments, no fronts to calculate
     }
 
-    private void enrichLabels(Set<BoardDto> boards) {
+    private void enrichLabels(Set<BoardDto> boards, GrainDirections grainDirections) {
         String lang = currentLang();
+        GrainDirections effectiveGrain = grainDirections != null ? grainDirections : GrainDirections.DEFAULT;
         boards.forEach(board -> {
+            board.setGrainAxis(effectiveGrain.axisFor(board.getBoardName()));
             board.setBoardNameLabel(resolveBoardNameLabel(board.getBoardName(), lang));
             board.setVeneerEdgeLabel(veneerEdgeResolver
                     .resolve(board.getBoardName(), board.getVeneerX(), board.getVeneerY())

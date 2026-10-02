@@ -215,7 +215,8 @@ class OptimalCuttingCalculatorTest {
                     Set.of(firstBoard, secondBoard), CuttingSettings.ALL_ENABLED);
 
             assertThat(single.wasteComponents().get(0).getQuantity()).isEqualTo(5.30d);
-            assertThat(combined.wasteComponents().get(0).getQuantity()).isEqualTo(5.09d);
+            // Boki wchodzą do packera wysokością (sideX) wzdłuż słoja — domyślny kierunek grupy SIDE.
+            assertThat(combined.wasteComponents().get(0).getQuantity()).isEqualTo(5.08d);
             assertThat(combined.wasteComponents().get(0).getQuantity())
                     .isLessThan(single.wasteComponents().get(0).getQuantity());
             assertThat(single.sheetLayouts()).hasSize(1);

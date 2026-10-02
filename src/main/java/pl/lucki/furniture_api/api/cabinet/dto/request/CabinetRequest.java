@@ -32,6 +32,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.SinkFrontTypeEnum;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 
 @Data
@@ -314,5 +315,11 @@ public class CabinetRequest {
      * formula falls back to {@link UserDimensionSettings#defaults()}.
      */
     private UserDimensionSettings dimensionSettings;
+
+    /**
+     * Kierunki słoja. Z requestu przychodzi nadpisanie projektu (pola opcjonalne); przed kalkulacją
+     * {@code AloneStandingCabinetService} zastępuje je ustawieniami efektywnymi z {@code GrainDirectionResolver}.
+     */
+    private GrainDirections grainDirections;
 
 }

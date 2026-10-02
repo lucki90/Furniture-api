@@ -45,6 +45,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerGeometrySettin
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 
 /**
  * Service for managing kitchen projects (CRUD operations). Handles persistence and retrieval of kitchen projects with
@@ -98,6 +99,7 @@ public class KitchenProjectManagementService {
                 .roomWidthMm(request.getRoomWidthMm())
                 .roomDepthMm(request.getRoomDepthMm())
                 .build();
+        applyGrainDirections(project, request.getGrainDirections());
 
         // Calculate and add walls
         BigDecimal totalBoardsCost = BigDecimal.ZERO;
@@ -105,7 +107,7 @@ public class KitchenProjectManagementService {
         BigDecimal totalJobsCost = BigDecimal.ZERO;
 
         for (ProjectWallRequest wallRequest : request.getWalls()) {
-            KitchenWallEntity wall = createWallWithCabinets(wallRequest);
+            KitchenWallEntity wall = createWallWithCabinets(wallRequest, request.getGrainDirections());
             project.addWall(wall);
 
             // Sum costs from all cabinets on this wall
@@ -197,6 +199,8 @@ public class KitchenProjectManagementService {
         // Brak nullskipu, żeby user mógł wykasować wymiary w UI i to się propagowało.
         project.setRoomWidthMm(request.getRoomWidthMm());
         project.setRoomDepthMm(request.getRoomDepthMm());
+        // Jak wymiary pomieszczenia: brak pola = powrót do ustawień użytkownika.
+        applyGrainDirections(project, request.getGrainDirections());
 
         // Clear existing walls
         project.getWalls().clear();
@@ -207,7 +211,7 @@ public class KitchenProjectManagementService {
         BigDecimal totalJobsCost = BigDecimal.ZERO;
 
         for (ProjectWallRequest wallRequest : request.getWalls()) {
-            KitchenWallEntity wall = createWallWithCabinets(wallRequest);
+            KitchenWallEntity wall = createWallWithCabinets(wallRequest, request.getGrainDirections());
             project.addWall(wall);
 
             for (KitchenCabinetPlacementEntity cabinet : wall.getCabinetPlacements()) {
@@ -307,6 +311,9 @@ public class KitchenProjectManagementService {
                 .upperFillerHeightMm(source.getUpperFillerHeightMm())
                 .roomWidthMm(source.getRoomWidthMm())
                 .roomDepthMm(source.getRoomDepthMm())
+                .frontGrainDirection(source.getFrontGrainDirection())
+                .sideGrainDirection(source.getSideGrainDirection())
+                .panelGrainDirection(source.getPanelGrainDirection())
                 .discountPct(source.getDiscountPct())
                 .offerNotes(source.getOfferNotes())
                 .totalBoardsCost(source.getTotalBoardsCost())
@@ -394,7 +401,21 @@ public class KitchenProjectManagementService {
                 walls, null, CornerGeometrySettings.from(userSettingsService.getSettings()));
     }
 
-    private KitchenWallEntity createWallWithCabinets(ProjectWallRequest wallRequest) {
+    private static void applyGrainDirections(KitchenProjectEntity project, GrainDirections grainDirections) {
+        project.setFrontGrainDirection(grainDirections != null ? grainDirections.front() : null);
+        project.setSideGrainDirection(grainDirections != null ? grainDirections.side() : null);
+        project.setPanelGrainDirection(grainDirections != null ? grainDirections.panel() : null);
+    }
+
+    /** Nadpisanie słoja zapisane w projekcie; puste pola oznaczają ustawienia użytkownika. */
+    private static GrainDirections projectGrainDirections(KitchenProjectEntity project) {
+        return new GrainDirections(
+                project.getFrontGrainDirection(),
+                project.getSideGrainDirection(),
+                project.getPanelGrainDirection());
+    }
+
+    private KitchenWallEntity createWallWithCabinets(ProjectWallRequest wallRequest, GrainDirections grainDirections) {
         KitchenWallEntity wall = KitchenWallEntity.builder()
                 .wallType(wallRequest.getWallType())
                 .widthMm(wallRequest.getWidthMm())
@@ -414,7 +435,7 @@ public class KitchenProjectManagementService {
             int displayOrder = 0;
             for (ProjectCabinetRequest cabinetRequest : wallRequest.getCabinets()) {
                 // Calculate cabinet costs
-                CabinetSummary summary = calculationService.calculateSingleCabinetPublic(cabinetRequest);
+                CabinetSummary summary = calculationService.calculateSingleCabinetPublic(cabinetRequest, grainDirections);
 
                 // Create placement entity
                 KitchenCabinetPlacementEntity placement = mapToPlacementEntity(cabinetRequest, summary, displayOrder++);
@@ -531,6 +552,7 @@ public class KitchenProjectManagementService {
                 .upperFillerHeightMm(entity.getUpperFillerHeightMm())
                 .roomWidthMm(entity.getRoomWidthMm())
                 .roomDepthMm(entity.getRoomDepthMm())
+                .grainDirections(projectGrainDirections(entity))
                 .walls(walls)
                 .offerSentAt(entity.getOfferSentAt())
                 .acceptedAt(entity.getAcceptedAt())

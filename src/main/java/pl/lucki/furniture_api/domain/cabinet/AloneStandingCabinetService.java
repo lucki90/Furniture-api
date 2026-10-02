@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.board.BoardDto;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirectionResolver;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 import pl.lucki.furniture_api.domain.board.BoardService;
 import pl.lucki.furniture_api.domain.board.merge.BoardMergeService;
 import pl.lucki.furniture_api.domain.board.pricing.BoardPricingService;
@@ -60,6 +62,9 @@ public class AloneStandingCabinetService {
     public CabinetResponse calculate(CabinetRequest cabinetRequest) {
         Objects.requireNonNull(cabinetRequest, "cabinetRequest cannot be null");
         cabinetRequest.setDimensionSettings(loadDimensionSettingsOrDefault());
+        UserSettingsResponse userSettings = loadUserSettingsOrDefault();
+        cabinetRequest.setGrainDirections(GrainDirectionResolver.resolve(
+                cabinetRequest.getGrainDirections(), userGrainDirections(userSettings)));
         cabinetRequestValidator.validate(cabinetRequest);
 
         List<ComponentDto> componentList = new ArrayList<>();
@@ -76,7 +81,7 @@ public class AloneStandingCabinetService {
                 boardSet,
                 componentSet,
                 priceCatalogFacade,
-                buildCuttingSettings());
+                buildCuttingSettings(userSettings));
 
         BigDecimal boardTotalCost = sumTotalPrices(boardSet.stream().map(BoardDto::getTotalPrice));
         BigDecimal wasteTotalCost = sumTotalPrices(componentSet.stream()
@@ -160,7 +165,17 @@ public class AloneStandingCabinetService {
     }
 
     private CuttingSettings buildCuttingSettings() {
-        UserSettingsResponse settings = loadUserSettingsOrDefault();
+        return buildCuttingSettings(loadUserSettingsOrDefault());
+    }
+
+    private static GrainDirections userGrainDirections(UserSettingsResponse settings) {
+        return new GrainDirections(
+                settings.getFrontGrainDirection(),
+                settings.getSideGrainDirection(),
+                settings.getPanelGrainDirection());
+    }
+
+    private CuttingSettings buildCuttingSettings(UserSettingsResponse settings) {
         return CuttingSettings.of(
                 Boolean.TRUE.equals(settings.getWasteChipboardEnabled()),
                 Boolean.TRUE.equals(settings.getWasteHdfEnabled()),

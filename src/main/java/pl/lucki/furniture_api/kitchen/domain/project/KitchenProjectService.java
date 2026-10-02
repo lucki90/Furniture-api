@@ -66,6 +66,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.WallRunTrims;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopology;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 
 /**
  * Serwis do kalkulacji calego projektu kuchni. Orchestruje walidacje placementu, kalkulacje poszczegolnych szafek,
@@ -114,12 +115,14 @@ public class KitchenProjectService {
         int attachedPlinthSetbackMm = defaultPlinthSetbackMm(settings);
         List<CabinetSummary> cabinetSummaries = new ArrayList<>();
         for (ProjectCabinetRequest cabinetRequest : request.getCabinets()) {
+            // Jednościenny KitchenProjectRequest nie ma nadpisania słoja — obowiązują ustawienia użytkownika.
             cabinetSummaries.add(calculateSingleCabinet(
                     cabinetRequest,
                     dimSettings,
                     defaultFillerWidthMm,
                     attachedPlinthHeightMm,
-                    attachedPlinthSetbackMm));
+                    attachedPlinthSetbackMm,
+                    null));
         }
 
         WallCalculationSummary wallSummary = calculateWallSummary(
@@ -138,14 +141,16 @@ public class KitchenProjectService {
         return buildProjectResponse(request.getWall(), wallSummary);
     }
 
-    public CabinetSummary calculateSingleCabinetPublic(ProjectCabinetRequest cabinetRequest) {
+    public CabinetSummary calculateSingleCabinetPublic(
+            ProjectCabinetRequest cabinetRequest, GrainDirections projectGrainDirections) {
         UserSettingsResponse settings = userSettingsService.getSettings();
         return calculateSingleCabinet(
                 cabinetRequest,
                 userSettingsService.getDimensionSettings(),
                 defaultFillerWidthMm(settings),
                 defaultPlinthHeightMm(settings),
-                defaultPlinthSetbackMm(settings));
+                defaultPlinthSetbackMm(settings),
+                projectGrainDirections);
     }
 
     /**
@@ -157,7 +162,8 @@ public class KitchenProjectService {
             UserDimensionSettings dimensionSettings,
             int defaultFillerWidthMm,
             int attachedPlinthHeightMm,
-            int attachedPlinthSetbackMm) {
+            int attachedPlinthSetbackMm,
+            GrainDirections projectGrainDirections) {
         log.debug("Calculating cabinet '{}' of type {}",
                 cabinetRequest.getCabinetId(),
                 cabinetRequest.getKitchenCabinetType());
@@ -167,6 +173,7 @@ public class KitchenProjectService {
                 dimensionSettings,
                 attachedPlinthHeightMm,
                 attachedPlinthSetbackMm);
+        request.setGrainDirections(projectGrainDirections);
         CabinetResponse response = kitchenService.calculate(request);
 
         return CabinetSummary.builder()
@@ -331,7 +338,8 @@ public class KitchenProjectService {
 
         for (int wallIndex = 0; wallIndex < request.getWalls().size(); wallIndex++) {
             ProjectWallRequest wallRequest = request.getWalls().get(wallIndex);
-            WallCalculationSummary wallSummary = calculateSingleWall(wallRequest, true, runTrims.trimsFor(wallIndex));
+            WallCalculationSummary wallSummary = calculateSingleWall(
+                    wallRequest, true, runTrims.trimsFor(wallIndex), request.getGrainDirections());
             wallSummaries.add(wallSummary);
 
             totalBoardCost = totalBoardCost.add(nullSafe(wallSummary.getBoardCost()));
@@ -393,7 +401,8 @@ public class KitchenProjectService {
 
     private WallCalculationSummary calculateSingleWall(ProjectWallRequest wallRequest,
             boolean projectLevelCuttingAggregation,
-            WallRunTrims runTrims) {
+            WallRunTrims runTrims,
+            GrainDirections projectGrainDirections) {
         log.debug("Calculating wall {} with {} cabinets",
                 wallRequest.getWallType(),
                 wallRequest.getCabinets() != null ? wallRequest.getCabinets().size() : 0);
@@ -415,7 +424,8 @@ public class KitchenProjectService {
                     dimSettings,
                     defaultFillerWidthMm,
                     attachedPlinthHeightMm,
-                    attachedPlinthSetbackMm);
+                    attachedPlinthSetbackMm,
+                    projectGrainDirections);
             cabinetSummaries.add(projectLevelCuttingAggregation ? sanitizeForProjectAggregation(summary) : summary);
         }
 

@@ -22,6 +22,9 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.user.UserSet
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateUserSettingsRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.SideGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserSettingsService Tests")
@@ -361,6 +364,38 @@ class UserSettingsServiceTest {
             assertThat(updated.getCountertopCutAllowanceMm()).isEqualTo(10);
             assertThat(untouched.getCountertopLyzwaRecessMm()).isEqualTo(25);
             assertThat(untouched.getCountertopCutAllowanceMm()).isEqualTo(10);
+        }
+
+        @Test
+        @DisplayName("Kierunek słoja: domyślnie fronty i boki wzdłuż wysokości; brak pól w requeście zostawia zapisane")
+        void shouldUpdateGrainDirections() {
+            when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.of(existingEntity));
+            when(userSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            UpdateUserSettingsRequest.UpdateUserSettingsRequestBuilder base = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30)
+                    .cuttingKerfMm(3).cuttingOptimizationPriority("LEAST_WASTE");
+
+            assertThat(existingEntity.getFrontGrainDirection()).isEqualTo(FrontGrainDirectionEnum.ALONG_HEIGHT);
+            assertThat(existingEntity.getSideGrainDirection()).isEqualTo(SideGrainDirectionEnum.ALONG_HEIGHT);
+            assertThat(existingEntity.getPanelGrainDirection()).isEqualTo(PanelGrainDirectionEnum.ALONG_WIDTH);
+
+            UserSettingsResponse updated = userSettingsService.updateSettings(base
+                    .frontGrainDirection(FrontGrainDirectionEnum.ANY)
+                    .sideGrainDirection(SideGrainDirectionEnum.ALONG_DEPTH)
+                    .panelGrainDirection(PanelGrainDirectionEnum.ALONG_DEPTH)
+                    .build());
+            UserSettingsResponse untouched = userSettingsService.updateSettings(base
+                    .frontGrainDirection(null).sideGrainDirection(null).panelGrainDirection(null)
+                    .build());
+
+            assertThat(updated.getFrontGrainDirection()).isEqualTo(FrontGrainDirectionEnum.ANY);
+            assertThat(updated.getSideGrainDirection()).isEqualTo(SideGrainDirectionEnum.ALONG_DEPTH);
+            assertThat(updated.getPanelGrainDirection()).isEqualTo(PanelGrainDirectionEnum.ALONG_DEPTH);
+            assertThat(untouched.getFrontGrainDirection()).isEqualTo(FrontGrainDirectionEnum.ANY);
+            assertThat(untouched.getSideGrainDirection()).isEqualTo(SideGrainDirectionEnum.ALONG_DEPTH);
+            assertThat(untouched.getPanelGrainDirection()).isEqualTo(PanelGrainDirectionEnum.ALONG_DEPTH);
         }
     }
 }

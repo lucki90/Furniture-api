@@ -23,6 +23,7 @@
     "boardNameLabel" : "SHELF_NAME",
     "veneerEdgeLabel" : "front",
     "totalPrice" : 80.12,
+    "grainAxis" : "ALONG_SIDE_Y",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -49,6 +50,7 @@
     "boardNameLabel" : "WREATH_NAME",
     "veneerEdgeLabel" : "front",
     "totalPrice" : 40.4,
+    "grainAxis" : "ALONG_SIDE_Y",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -75,6 +77,7 @@
     "boardNameLabel" : "SIDE_NAME",
     "veneerEdgeLabel" : "front, top, bottom",
     "totalPrice" : 53.7,
+    "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -101,6 +104,7 @@
     "boardNameLabel" : "BLIND_FILLER_INNER",
     "veneerEdgeLabel" : "",
     "totalPrice" : 1.35,
+    "grainAxis" : "ANY",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -127,6 +131,7 @@
     "boardNameLabel" : "BLIND_PANEL_HIDDEN",
     "veneerEdgeLabel" : "",
     "totalPrice" : 34.77,
+    "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -153,6 +158,7 @@
     "boardNameLabel" : "HDF_NAME",
     "veneerEdgeLabel" : "",
     "totalPrice" : 66.39,
+    "grainAxis" : "ANY",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -179,6 +185,7 @@
     "boardNameLabel" : "BLIND_FILLER_OUTER",
     "veneerEdgeLabel" : "front",
     "totalPrice" : 1.17,
+    "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -205,6 +212,7 @@
     "boardNameLabel" : "BLIND_PANEL",
     "veneerEdgeLabel" : "front, back, top, bottom",
     "totalPrice" : 1.65,
+    "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -233,6 +241,7 @@
     "totalPrice" : 31.48,
     "hingeCountPerPiece" : 2,
     "hingeEdgeLengthMm" : 915,
+    "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   } ],

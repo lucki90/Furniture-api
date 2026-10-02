@@ -136,6 +136,16 @@ public class UserSettingsService {
         if (request.getCountertopCutAllowanceMm() != null) {
             entity.setCountertopCutAllowanceMm(request.getCountertopCutAllowanceMm());
         }
+        // Kierunek słoja — starszy klient bez pól nie zmienia zapisanych wartości
+        if (request.getFrontGrainDirection() != null) {
+            entity.setFrontGrainDirection(request.getFrontGrainDirection());
+        }
+        if (request.getSideGrainDirection() != null) {
+            entity.setSideGrainDirection(request.getSideGrainDirection());
+        }
+        if (request.getPanelGrainDirection() != null) {
+            entity.setPanelGrainDirection(request.getPanelGrainDirection());
+        }
         // Marże i rabaty
         entity.setMarkupMaterialsPct(request.getMarkupMaterialsPct());
         entity.setMarkupComponentsPct(request.getMarkupComponentsPct());
@@ -319,6 +329,10 @@ public class UserSettingsService {
                 // Łączenie blatów
                 .countertopLyzwaRecessMm(entity.getCountertopLyzwaRecessMm())
                 .countertopCutAllowanceMm(entity.getCountertopCutAllowanceMm())
+                // Kierunek słoja
+                .frontGrainDirection(entity.getFrontGrainDirection())
+                .sideGrainDirection(entity.getSideGrainDirection())
+                .panelGrainDirection(entity.getPanelGrainDirection())
                 // Marże i rabaty
                 .markupMaterialsPct(entity.getMarkupMaterialsPct())
                 .markupComponentsPct(entity.getMarkupComponentsPct())

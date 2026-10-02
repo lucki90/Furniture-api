@@ -30,6 +30,9 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.BaseEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStateMachine;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.SideGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
 
 /**
  * Entity representing a kitchen project. Contains walls with cabinet placements and calculation results.
@@ -126,6 +129,19 @@ public class KitchenProjectEntity extends BaseEntity {
      */
     @Column(name = "room_depth_mm")
     private Integer roomDepthMm;
+
+    /** Nadpisanie kierunku słoja w projekcie; {@code null} — ustawienie użytkownika. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "front_grain_direction", length = 20)
+    private FrontGrainDirectionEnum frontGrainDirection;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "side_grain_direction", length = 20)
+    private SideGrainDirectionEnum sideGrainDirection;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "panel_grain_direction", length = 20)
+    private PanelGrainDirectionEnum panelGrainDirection;
 
     // ============ DANE KLIENTA ============
 

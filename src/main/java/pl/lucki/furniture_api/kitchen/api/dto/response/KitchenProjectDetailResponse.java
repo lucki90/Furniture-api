@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 
 /**
  * DTO for full kitchen project details including walls and cabinets.
@@ -45,6 +46,12 @@ public class KitchenProjectDetailResponse {
     // Room dimensions (optional — for island clearance validation)
     private Integer roomWidthMm;
     private Integer roomDepthMm;
+
+    /**
+     * Nadpisanie kierunku słoja w projekcie (fronty, boki, płyty poziome). Puste pole — ustawienie użytkownika;
+     * rozstrzyga {@code GrainDirectionResolver}.
+     */
+    private GrainDirections grainDirections;
 
     // Walls with cabinets
     private List<WallDetailResponse> walls;

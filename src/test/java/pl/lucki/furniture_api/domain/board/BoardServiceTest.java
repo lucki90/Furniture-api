@@ -58,6 +58,11 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.SideGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
+import pl.lucki.furniture_api.domain.board.grain.GrainAxis;
 
 @ExtendWith(MockitoExtension.class)
 class BoardServiceTest {
@@ -339,6 +344,47 @@ class BoardServiceTest {
                     assertThat(board.getBoardNameLabel()).isEqualTo("Side panel");
                     assertThat(board.getVeneerEdgeLabel()).contains("front");
                 });
+    }
+
+    @Test
+    @DisplayName("każda płyta dostaje kierunek słoja z ustawień efektywnych szafki")
+    void shouldAnnotateGrainAxisFromGrainDirections() {
+        CabinetRequest cabinetRequest = CabinetRequest.builder()
+                .cabinetType(CabinetTypeEnum.STANDARD)
+                .height(720)
+                .width(600)
+                .depth(560)
+                .shelfQuantity(1)
+                .needBacks(true)
+                .frontType(ONE_DOOR)
+                .materialRequest(MaterialRequest.builder()
+                        .boxVeneerColor("WHITE")
+                        .boxBoardThickness(18)
+                        .boxColor("WHITE")
+                        .boxMaterial("CHIPBOARD")
+                        .frontMaterial("MDF")
+                        .frontColor("WHITE")
+                        .frontBoardThickness(18)
+                        .build())
+                .grainDirections(new GrainDirections(
+                        FrontGrainDirectionEnum.ALONG_WIDTH,
+                        SideGrainDirectionEnum.ALONG_HEIGHT,
+                        PanelGrainDirectionEnum.ANY))
+                .build();
+        when(priceCatalogFacade.getPrice(any(BoardPriceKey.class))).thenReturn(java.util.Optional.of(
+                PriceEntryDto.builder().price(BigDecimal.valueOf(100)).unit("m2").build()));
+
+        Set<BoardDto> result = boardService.getAllBoards(cabinetRequest, new ArrayList<>(), priceCatalogFacade);
+
+        assertThat(result).allSatisfy(board -> assertThat(board.getGrainAxis()).as(board.getBoardName()).isNotNull());
+        assertThat(result).filteredOn(board -> "FRONT_NAME".equals(board.getBoardName()))
+                .allSatisfy(board -> assertThat(board.getGrainAxis()).isEqualTo(GrainAxis.ALONG_SIDE_Y));
+        assertThat(result).filteredOn(board -> "SIDE_NAME".equals(board.getBoardName()))
+                .allSatisfy(board -> assertThat(board.getGrainAxis()).isEqualTo(GrainAxis.ALONG_SIDE_X));
+        assertThat(result).filteredOn(board -> "SHELF_NAME".equals(board.getBoardName()))
+                .allSatisfy(board -> assertThat(board.getGrainAxis()).isEqualTo(GrainAxis.ANY));
+        assertThat(result).filteredOn(board -> "HDF_NAME".equals(board.getBoardName()))
+                .allSatisfy(board -> assertThat(board.getGrainAxis()).isEqualTo(GrainAxis.ANY));
     }
 
 

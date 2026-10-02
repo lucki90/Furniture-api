@@ -38,6 +38,7 @@
         "boardNameLabel" : "TOP_WREATH_NAME",
         "veneerEdgeLabel" : "front, back",
         "totalPrice" : 15.28,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -64,6 +65,7 @@
         "boardNameLabel" : "WREATH_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 40.95,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -90,6 +92,7 @@
         "boardNameLabel" : "SIDE_NAME",
         "veneerEdgeLabel" : "front, top, bottom",
         "totalPrice" : 76.96,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -116,6 +119,7 @@
         "boardNameLabel" : "HDF_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 7.96,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -142,6 +146,7 @@
         "boardNameLabel" : "SINK_APRON",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 11.91,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -170,6 +175,7 @@
         "totalPrice" : 44.04,
         "hingeCountPerPiece" : 2,
         "hingeEdgeLengthMm" : 559,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],
@@ -293,6 +299,7 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 42.29,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],
@@ -385,6 +392,7 @@
         "boardNameLabel" : "BASE_DRAWER_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 69.84,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -411,6 +419,7 @@
         "boardNameLabel" : "BACK_DRAWER_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 28.47,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -437,6 +446,7 @@
         "boardNameLabel" : "TOP_WREATH_NAME",
         "veneerEdgeLabel" : "front, back",
         "totalPrice" : 11.28,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -463,6 +473,7 @@
         "boardNameLabel" : "WREATH_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 30.23,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -489,6 +500,7 @@
         "boardNameLabel" : "SIDE_NAME",
         "veneerEdgeLabel" : "front, top, bottom",
         "totalPrice" : 76.96,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -515,6 +527,7 @@
         "boardNameLabel" : "HDF_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 42.67,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -541,6 +554,7 @@
         "boardNameLabel" : "FRONT_DRAWER_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 42.21,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],
@@ -665,6 +679,7 @@
         "boardNameLabel" : "BASE_DRAWER_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 23.28,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -691,6 +706,7 @@
         "boardNameLabel" : "BACK_DRAWER_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 5.53,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -717,6 +733,7 @@
         "boardNameLabel" : "WREATH_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 60.46,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -743,6 +760,7 @@
         "boardNameLabel" : "SIDE_NAME",
         "veneerEdgeLabel" : "front, top, bottom",
         "totalPrice" : 69.46,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -769,6 +787,7 @@
         "boardNameLabel" : "HDF_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 8.05,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -795,6 +814,7 @@
         "boardNameLabel" : "OVEN_TRAY_FRONT",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 7.9,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],
@@ -919,6 +939,7 @@
         "boardNameLabel" : "WREATH_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 60.8,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -947,6 +968,7 @@
         "totalPrice" : 42.23,
         "hingeCountPerPiece" : 2,
         "hingeEdgeLengthMm" : 711,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -975,6 +997,7 @@
         "totalPrice" : 75.74,
         "hingeCountPerPiece" : 2,
         "hingeEdgeLengthMm" : 1275,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1001,6 +1024,7 @@
         "boardNameLabel" : "SIDE_NAME",
         "veneerEdgeLabel" : "front, top, bottom",
         "totalPrice" : 215.38,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],
@@ -1124,6 +1148,7 @@
         "boardNameLabel" : "HOOD_SCREEN",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 5.63,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1150,6 +1175,7 @@
         "boardNameLabel" : "WREATH_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 31.48,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1176,6 +1202,7 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 20.91,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1202,6 +1229,7 @@
         "boardNameLabel" : "SIDE_NAME",
         "veneerEdgeLabel" : "front, top, bottom",
         "totalPrice" : 21.4,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1228,6 +1256,7 @@
         "boardNameLabel" : "HDF_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 20.68,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],
@@ -1351,6 +1380,7 @@
         "boardNameLabel" : "SHELF_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 16.72,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1377,6 +1407,7 @@
         "boardNameLabel" : "WREATH_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 33.72,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1403,6 +1434,7 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 42.29,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1429,6 +1461,7 @@
         "boardNameLabel" : "SIDE_NAME",
         "veneerEdgeLabel" : "front, top, bottom",
         "totalPrice" : 45.8,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1455,6 +1488,7 @@
         "boardNameLabel" : "HDF_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 41.6,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],
@@ -1594,6 +1628,7 @@
         "boardNameLabel" : "SHELF_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 28.94,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1620,6 +1655,7 @@
         "boardNameLabel" : "WREATH_NAME",
         "veneerEdgeLabel" : "front",
         "totalPrice" : 29.22,
+        "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1646,6 +1682,7 @@
         "boardNameLabel" : "SIDE_NAME",
         "veneerEdgeLabel" : "front, top, bottom",
         "totalPrice" : 40.06,
+        "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -1672,6 +1709,7 @@
         "boardNameLabel" : "HDF_NAME",
         "veneerEdgeLabel" : "",
         "totalPrice" : 41.6,
+        "grainAxis" : "ANY",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
@@ -79,6 +80,9 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementVa
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("KitchenProjectManagementService Tests")
@@ -268,7 +272,7 @@ class KitchenProjectManagementServiceTest {
             // given
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -304,7 +308,7 @@ class KitchenProjectManagementServiceTest {
                     .setFrontMountingType(FrontMountingTypeEnum.INSET);
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -340,7 +344,7 @@ class KitchenProjectManagementServiceTest {
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -575,7 +579,7 @@ class KitchenProjectManagementServiceTest {
                     .build();
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -625,7 +629,7 @@ class KitchenProjectManagementServiceTest {
                     .build();
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -651,6 +655,55 @@ class KitchenProjectManagementServiceTest {
             verify(projectRepository).save(projectCaptor.capture());
             assertThat(projectCaptor.getValue().getWalls().iterator().next().getCabinetPlacements())
                     .allSatisfy(placement -> assertThat(placement.getConfigurationJson()).isNotBlank());
+        }
+
+        @Test
+        @DisplayName("Should persist project grain directions and use them for cabinet calculation")
+        void shouldPersistProjectGrainDirections() throws Exception {
+            GrainDirections projectGrain = new GrainDirections(
+                    FrontGrainDirectionEnum.ALONG_WIDTH, null, PanelGrainDirectionEnum.ANY);
+            CreateKitchenProjectRequest request = CreateKitchenProjectRequest.builder()
+                    .name("Grain directions")
+                    .grainDirections(projectGrain)
+                    .walls(List.of(ProjectWallRequest.builder()
+                            .wallType(WallTypeEnum.MAIN)
+                            .widthMm(3000)
+                            .heightMm(2600)
+                            .cabinets(List.of(createCabinetRequest("cabinet-1", 0)))
+                            .build()))
+                    .build();
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity project = invocation.getArgument(0);
+                project.setId(PROJECT_ID);
+                project.setCreatedAt(LocalDateTime.now());
+                project.setUpdatedAt(LocalDateTime.now());
+                return project;
+            });
+
+            KitchenProjectDetailResponse response = managementService.createProject(request, USER_ID);
+
+            verify(calculationService).calculateSingleCabinetPublic(any(), eq(projectGrain));
+            verify(projectRepository).save(projectCaptor.capture());
+            KitchenProjectEntity saved = projectCaptor.getValue();
+            assertThat(saved.getFrontGrainDirection()).isEqualTo(FrontGrainDirectionEnum.ALONG_WIDTH);
+            assertThat(saved.getSideGrainDirection()).isNull();
+            assertThat(saved.getPanelGrainDirection()).isEqualTo(PanelGrainDirectionEnum.ANY);
+            assertThat(response.getGrainDirections()).isEqualTo(projectGrain);
+        }
+
+        @Test
+        @DisplayName("Should return empty grain override for legacy project without columns")
+        void shouldReturnEmptyGrainOverrideForLegacyProject() {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            assertThat(response.getGrainDirections()).isEqualTo(new GrainDirections(null, null, null));
         }
 
         @Test
@@ -1019,7 +1072,7 @@ class KitchenProjectManagementServiceTest {
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -1060,7 +1113,7 @@ class KitchenProjectManagementServiceTest {
 
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setId(PROJECT_ID);
@@ -1247,7 +1300,7 @@ class KitchenProjectManagementServiceTest {
             when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
                     .thenReturn(Optional.of(existingProject));
             doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
-            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(calculationService.calculateSingleCabinetPublic(any(), any())).thenReturn(cabinetSummary);
             when(projectRepository.save(any())).thenAnswer(invocation -> {
                 KitchenProjectEntity project = invocation.getArgument(0);
                 project.setUpdatedAt(LocalDateTime.now());
@@ -1509,7 +1562,7 @@ class KitchenProjectManagementServiceTest {
             managementService.cloneProject(PROJECT_ID, USER_ID, null);
 
             // then — calculateSingleCabinetPublic NIE jest wywoływany (koszty kopiowane)
-            verify(calculationService, never()).calculateSingleCabinetPublic(any());
+            verify(calculationService, never()).calculateSingleCabinetPublic(any(), any());
         }
 
         @Test

@@ -11,6 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 
 /**
  * Request do utworzenia nowego projektu kuchni. Obsługuje wiele ścian z szafkami.
@@ -75,4 +76,10 @@ public class CreateKitchenProjectRequest {
     @Min(value = 1000, message = "ex.room.depth.min")
     @Max(value = 20000, message = "ex.room.depth.max")
     private Integer roomDepthMm;
+
+    /**
+     * Nadpisanie kierunku słoja w projekcie (fronty, boki, płyty poziome). Puste pole — ustawienie użytkownika;
+     * rozstrzyga {@code GrainDirectionResolver}.
+     */
+    private GrainDirections grainDirections;
 }

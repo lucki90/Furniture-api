@@ -4,6 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.SideGrainDirectionEnum;
+import pl.lucki.furniture_api.domain.board.grain.PanelGrainDirectionEnum;
 
 /**
  * Response DTO for user global settings.
@@ -75,6 +78,11 @@ public class UserSettingsResponse {
      * Zapas na docięcie doliczany do każdego końca formatki blatu (mm).
      */
     private Integer countertopCutAllowanceMm;
+
+    /** Domyślne kierunki słoja frontów, boków i płyt poziomych (projekt może je nadpisać). */
+    private FrontGrainDirectionEnum frontGrainDirection;
+    private SideGrainDirectionEnum sideGrainDirection;
+    private PanelGrainDirectionEnum panelGrainDirection;
 
     // Marże i rabaty
     private java.math.BigDecimal markupMaterialsPct;
