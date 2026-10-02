@@ -172,7 +172,7 @@ class KitchenProjectServiceTest {
                 .components(new TreeSet<>())
                 .jobs(new TreeSet<>())
                 .build());
-        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(CountertopRunConstraints.class)))
+        lenient().when(countertopService.calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(CountertopRunConstraints.class), anyInt()))
                 .thenReturn(CountertopResponse.builder()
                         .enabled(true)
                         .totalCost(new BigDecimal("40.00"))
@@ -182,7 +182,7 @@ class KitchenProjectServiceTest {
                 .totalCost(new BigDecimal("20.00"))
                 .build());
         lenient().when(
-                        countertopService.calculateIslandCountertop(any(ProjectWallRequest.class), anyList(), any(), anyInt()))
+                        countertopService.calculateIslandCountertop(any(ProjectWallRequest.class), anyList(), any(), anyInt(), anyInt()))
                 .thenReturn(CountertopResponse.builder()
                         .enabled(true)
                         .totalCost(new BigDecimal("40.00"))
@@ -369,7 +369,7 @@ class KitchenProjectServiceTest {
                         .build()))
                 .build();
 
-        when(countertopService.calculateIslandCountertop(any(), anyList(), any(), anyInt())).thenReturn(
+        when(countertopService.calculateIslandCountertop(any(), anyList(), any(), anyInt(), anyInt())).thenReturn(
                 CountertopResponse.builder()
                         .enabled(true)
                         .totalCost(new BigDecimal("55.00"))
@@ -414,9 +414,9 @@ class KitchenProjectServiceTest {
         service.calculateMultiWall(multiWallRequest);
 
         org.mockito.Mockito.verify(countertopService)
-                .calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(CountertopRunConstraints.class));
+                .calculateCountertop(anyList(), any(), anyInt(), anyInt(), any(CountertopRunConstraints.class), anyInt());
         org.mockito.Mockito.verify(countertopService)
-                .calculateCountertop(anyList(), any(), anyInt(), org.mockito.ArgumentMatchers.eq(120), any(CountertopRunConstraints.class));
+                .calculateCountertop(anyList(), any(), anyInt(), org.mockito.ArgumentMatchers.eq(120), any(CountertopRunConstraints.class), anyInt());
     }
 
     @Test

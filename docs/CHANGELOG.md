@@ -2,7 +2,7 @@
 
 ## v0.27.0 — 2026-10-02
 
-### Łączenie blatów w narożniku — Etapy 0–4
+### Łączenie blatów w narożniku — Etapy 0–5
 
 - Kontrakt: `CountertopRequest.cornerJoint { type: LYZWA | MITER_45 | ALUMINUM_STRIP, passThrough: AUTO | THIS_WALL |
   NEIGHBOR }` w konfiguracji blatu ściany bocznej narożnika, odczyt w `CountertopResponse.cornerJoint`;
@@ -18,8 +18,12 @@
 - Ostrzeżenia: `CountertopJointValidator` dokłada do `layoutWarnings` `warning.countertop.joint.material.mismatch`
   (różny materiał, grubość albo kolor blatów łączonych w narożniku) i `warning.countertop.joint.depth.mismatch`
   (cięcie 45° przy różnych głębokościach); changeset `51-countertop-joint-warnings.sql` z tłumaczeniami PL/EN.
+- Łyżwa z wcięciem: blat męski wchodzi za front blatu żeńskiego na `user_settings.countertop_lyzwa_recess_mm`
+  (domyślnie 30 mm); zapas na docięcie `countertop_cut_allowance_mm` (domyślnie 0) wydłuża formatkę
+  `CountertopSegmentResponse.cutLengthMm` w materiale i cięciu. Changeset `52-countertop-joint-settings.sql`,
+  pola w `UserSettingsResponse` / `UpdateUserSettingsRequest` (opcjonalne w requeście).
 - Kontrakty `calculate-all`: `cornerJoint: null`, `jointType: LYZWA`, blat nad ramieniem L w
-  `l_shape_with_corner_cabinets` oraz koszt połączeń narożnych.
+  `l_shape_with_corner_cabinets`, koszt połączeń narożnych, blaty męskie przy łyżwie +30 mm i `cutLengthMm`.
 
 ## v0.26.0 — 2026-10-01
 

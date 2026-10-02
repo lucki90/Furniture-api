@@ -32,10 +32,10 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrims.Corne
  * <ul>
  *   <li>Ramię szafki L właściciela jest wirtualnym podparciem blatu ściany dostawionej, więc blat nad ramieniem
  *   powstaje także bez szafek tej ściany.</li>
- *   <li>Blat przechodzący (wybór użytkownika z {@link CornerJointConfig}, bez niego właściciel) dochodzi do ściany
- *   w narożniku. Blat drugiej ściany kończy się na krawędzi blatu przechodzącego (łyżwa, listwa), a przy cięciu 45°
- *   też dochodzi do ściany. Kwadrat narożny należy więc tylko do blatu przechodzącego, poza cięciem 45°, przy którym
- *   oba blaty są pełnymi prostokątami.</li>
+ *   <li>Blat przechodzący (żeński; wybór użytkownika z {@link CornerJointConfig}, bez niego właściciel) dochodzi do
+ *   ściany w narożniku. Blat drugiej ściany (męski) przy łyżwie wchodzi za front blatu przechodzącego na głębokość
+ *   wcięcia ({@link CornerGeometrySettings#lyzwaRecessMm()}), przy listwie kończy się na jego froncie, a przy cięciu
+ *   45° też dochodzi do ściany (oba blaty są wtedy pełnymi prostokątami).</li>
  *   <li>Cokoły zamykają narożnik w płaszczyznach cokołów: cokół właściciela zaczyna się na płaszczyźnie cokołu
  *   wzdłuż ściany dostawionej (ramię szafki L albo najbliższa szafka sąsiada), a cokół ściany dostawionej dochodzi do
  *   płaszczyzny cokołu właściciela. Płaszczyzna cokołu leży o cofnięcie cokołu za frontem szafki.</li>
@@ -98,12 +98,13 @@ public class CornerRunTrimResolver {
 
         ownerArm.ifPresent(arm -> update(trims, sides.partnerIndex(), wallTrims -> wallTrims.withCountertopSupport(
                 sides.partnerEnd(), partner.getWidthMm(), partnerAxisExtentMm(List.of(arm), sides))));
-        int passingWallIndex = trimJoinedCountertops(walls, corner, passThroughSides(corner, sides), trims);
+        int passingWallIndex = trimJoinedCountertops(walls, corner, passThroughSides(corner, sides), settings, trims);
         return Optional.of(new CornerCountertopJoint(corner, passingWallIndex));
     }
 
     /**
-     * Blat przechodzący dochodzi do ściany, blat drugiej ściany — do jego krawędzi, a przy cięciu 45° też do ściany.
+     * Blat przechodzący (żeński) dochodzi do ściany. Blat drugiej ściany (męski) kończy się w odległości od narożnika:
+     * głębokość blatu przechodzącego minus wcięcie (łyżwa), głębokość blatu przechodzącego (listwa) albo 0 (cięcie 45°).
      *
      * @return indeks ściany z blatem przechodzącym
      */
@@ -111,12 +112,16 @@ public class CornerRunTrimResolver {
             List<ProjectWallRequest> walls,
             WallCorner corner,
             CornerSides countertopSides,
+            CornerGeometrySettings settings,
             Map<Integer, WallRunTrims> trims) {
         ProjectWallRequest passing = walls.get(countertopSides.ownerIndex());
         ProjectWallRequest joining = walls.get(countertopSides.partnerIndex());
-        int joiningEndMm = corner.joint().type() == CornerJointType.MITER_45
-                ? 0
-                : CountertopDepthResolver.depthMm(cabinets(passing), passing.getCountertop());
+        int passingDepthMm = CountertopDepthResolver.depthMm(cabinets(passing), passing.getCountertop());
+        int joiningEndMm = switch (corner.joint().type()) {
+            case MITER_45 -> 0;
+            case LYZWA -> Math.max(0, passingDepthMm - settings.lyzwaRecessMm());
+            case ALUMINUM_STRIP -> passingDepthMm;
+        };
         update(trims, countertopSides.ownerIndex(), wallTrims ->
                 wallTrims.withCountertop(countertopSides.ownerEnd(), passing.getWidthMm(), 0));
         update(trims, countertopSides.partnerIndex(), wallTrims ->

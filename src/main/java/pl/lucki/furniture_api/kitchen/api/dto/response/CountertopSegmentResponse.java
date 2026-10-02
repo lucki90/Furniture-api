@@ -17,6 +17,10 @@ public class CountertopSegmentResponse {
 
     private int segmentIndex;
     private int lengthMm;
+    /**
+     * Długość formatki do rozkroju i wyceny: {@code lengthMm} plus zapas na docięcie na obu końcach.
+     */
+    private int cutLengthMm;
     private int depthMm;
     private int thicknessMm;
     private CountertopMaterialType materialType;

@@ -493,11 +493,12 @@ public class KitchenProjectService {
 
         int defaultPlinthHeightMm = defaultPlinthHeightMm(settings);
         int countertopPlinthHeightMm = resolveCountertopPlinthHeightMm(plinthRequest, defaultPlinthHeightMm);
+        int countertopCutAllowanceMm = countertopCutAllowanceMm(settings);
         CountertopResponse countertopResponse = wallType == WallTypeEnum.ISLAND && wallRequest != null
                 ? countertopService.calculateIslandCountertop(wallRequest, cabinets, countertopRequest,
-                countertopPlinthHeightMm)
+                countertopPlinthHeightMm, countertopCutAllowanceMm)
                 : countertopService.calculateCountertop(cabinets, countertopRequest, wallWidthMm,
-                        countertopPlinthHeightMm, runTrims.countertop());
+                        countertopPlinthHeightMm, runTrims.countertop(), countertopCutAllowanceMm);
         PlinthResponse plinthResponse = wallType == WallTypeEnum.ISLAND && wallRequest != null
                 ? plinthService.calculatePlinth(wallRequest, cabinets, plinthRequest)
                 : plinthService.calculatePlinth(cabinets, plinthRequest, runTrims.plinth());
@@ -642,6 +643,13 @@ public class KitchenProjectService {
         return settings != null && settings.getDefaultPlinthHeightMm() != null
                 ? settings.getDefaultPlinthHeightMm()
                 : DEFAULT_PLINTH_HEIGHT_MM;
+    }
+
+    /** Zapas na docięcie każdego końca formatki blatu; bez ustawienia — brak zapasu. */
+    private int countertopCutAllowanceMm(UserSettingsResponse settings) {
+        return settings != null && settings.getCountertopCutAllowanceMm() != null
+                ? Math.max(0, settings.getCountertopCutAllowanceMm())
+                : 0;
     }
 
     private int defaultUpperFillerHeightMm(UserSettingsResponse settings) {

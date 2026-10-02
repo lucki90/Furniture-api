@@ -67,6 +67,16 @@ public class UserSettingsResponse {
      */
     private String cuttingOptimizationPriority;
 
+    // Łączenie blatów
+    /**
+     * Wcięcie łyżwy: o ile blat męski (dochodzący) wchodzi w blat żeński (przechodzący) za jego front (mm).
+     */
+    private Integer countertopLyzwaRecessMm;
+    /**
+     * Zapas na docięcie doliczany do każdego końca formatki blatu (mm).
+     */
+    private Integer countertopCutAllowanceMm;
+
     // Marże i rabaty
     private java.math.BigDecimal markupMaterialsPct;
     private java.math.BigDecimal markupComponentsPct;

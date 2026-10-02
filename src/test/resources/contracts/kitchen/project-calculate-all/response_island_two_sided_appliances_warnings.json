@@ -1066,6 +1066,7 @@
       "segments" : [ {
         "segmentIndex" : 0,
         "lengthMm" : 3640,
+        "cutLengthMm" : 3640,
         "depthMm" : 1170,
         "thicknessMm" : 38,
         "materialType" : "QUARTZ_COMPOSITE",

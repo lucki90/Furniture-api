@@ -22,7 +22,8 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 /**
  * Przycięcia blatu i cokołu w narożniku. Ściany: MAIN 3000 mm (indeks 0) i LEFT 2400 mm (indeks 1), narożnik
  * {@code MAIN.START ↔ LEFT.END}. Szafki dolne 560 mm (zasięg 578), narożne 510 mm (zasięg 528), cofnięcie cokołu
- * 40 mm, luz narożny 50 mm, blat 600 mm.
+ * 40 mm, luz narożny 50 mm, blat 600 mm. Domyślne złącze to łyżwa z wcięciem 30 mm: blat ściany dostawionej (męski)
+ * wchodzi 30 mm za front blatu przechodzącego (żeńskiego).
  */
 @DisplayName("CornerRunTrimResolver")
 class CornerRunTrimResolverTest {
@@ -50,14 +51,14 @@ class CornerRunTrimResolverTest {
     }
 
     @Test
-    @DisplayName("szafka MAIN w narożniku, LEFT za luzem narożnym: blat MAIN do ściany, LEFT do krawędzi blatu MAIN")
+    @DisplayName("szafka MAIN w narożniku, LEFT za luzem narożnym: blat MAIN do ściany, LEFT 30 mm za front blatu MAIN")
     void standardCorner_ownerPassesThroughAndPartnerEndsAtOwnerCountertop() {
         CornerRunTrims trims = resolve(
                 wall(WallTypeEnum.MAIN, 3000, base("m1", 0, 600), base("m2", 600, 600)),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 1172, 600)));
 
         assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(0, null));
-        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1800));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1830));
         assertThat(trims.countertopJoints()).singleElement()
                 .satisfies(joint -> assertThat(joint.ownerWallIndex()).isEqualTo(MAIN));
     }
@@ -94,7 +95,7 @@ class CornerRunTrimResolverTest {
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 900, 600)));
 
         assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(0, null));
-        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1800));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1830));
         assertThat(trims.trimsFor(LEFT).countertop().supports()).containsExactly(new RunSpan(1500, 2400));
         // Płaszczyzna cokołu ramienia L: 528 − 40 = 488 — po obu stronach narożnika.
         assertThat(trims.trimsFor(MAIN).plinth()).isEqualTo(new RunTrim(488, null));
@@ -102,40 +103,40 @@ class CornerRunTrimResolverTest {
     }
 
     @Test
-    @DisplayName("ślepy narożnik: blat LEFT kończy się na krawędzi blatu MAIN nad częścią ślepą")
+    @DisplayName("ślepy narożnik: blat LEFT wchodzi na wcięcie za front blatu MAIN nad częścią ślepą")
     void blindCorner_partnerCountertopEndsAtOwnerEdge() {
         CornerRunTrims trims = resolve(
                 wall(WallTypeEnum.MAIN, 3000, blindCorner("mb", 0, 1000, 500)),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 1272, 600)));
 
-        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1800));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1830));
         assertThat(trims.trimsFor(MAIN).plinth()).isEqualTo(new RunTrim(538, null));
         assertThat(trims.trimsFor(LEFT).plinth()).isEqualTo(new RunTrim(null, 2400 - 488));
     }
 
     @Test
-    @DisplayName("szafka L ostatnia na LEFT: LEFT jest właścicielem, blat MAIN zaczyna się na krawędzi blatu LEFT")
+    @DisplayName("szafka L ostatnia na LEFT: LEFT jest właścicielem, blat MAIN zaczyna się 30 mm za frontem blatu LEFT")
     void ownerOnWallB_mainStartsAtPartnerCountertopEdge() {
         CornerRunTrims trims = resolve(
                 wall(WallTypeEnum.MAIN, 3000, base("m1", 900, 600)),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 0, 600), lCorner("lc", 1500, 900, 900)));
 
         assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 2400));
-        assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(600, null));
+        assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(570, null));
         assertThat(trims.trimsFor(MAIN).countertop().supports()).containsExactly(new RunSpan(0, 900));
         assertThat(trims.countertopJoints()).singleElement()
                 .satisfies(joint -> assertThat(joint.ownerWallIndex()).isEqualTo(LEFT));
     }
 
     @Test
-    @DisplayName("narożnik MAIN.END ↔ RIGHT.START: blat MAIN do końca ściany, RIGHT od krawędzi blatu MAIN")
+    @DisplayName("narożnik MAIN.END ↔ RIGHT.START: blat MAIN do końca ściany, RIGHT od wcięcia za frontem blatu MAIN")
     void rightCorner_trimsAtMainEndAndRightStart() {
         CornerRunTrims trims = resolve(
                 wall(WallTypeEnum.MAIN, 3000, base("m1", 2400, 600)),
                 wall(WallTypeEnum.RIGHT, 2400, base("r1", 628, 600)));
 
         assertThat(trims.trimsFor(MAIN).countertop().trim()).isEqualTo(new RunTrim(null, 3000));
-        assertThat(trims.trimsFor(1).countertop().trim()).isEqualTo(new RunTrim(600, null));
+        assertThat(trims.trimsFor(1).countertop().trim()).isEqualTo(new RunTrim(570, null));
     }
 
     @Test
@@ -146,7 +147,7 @@ class CornerRunTrimResolverTest {
                         CountertopRequest.builder().manualDepthMm(650).build()),
                 wall(WallTypeEnum.LEFT, 2400, base("l1", 1172, 600)));
 
-        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1750));
+        assertThat(trims.trimsFor(LEFT).countertop().trim()).isEqualTo(new RunTrim(null, 1780));
     }
 
     @Test

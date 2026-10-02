@@ -194,6 +194,18 @@ public class UserSettingsEntity extends BaseEntity {
     @Column(name = "cutting_optimization_priority", nullable = false, length = 30)
     private String cuttingOptimizationPriority = "LEAST_WASTE";
 
+    // --- Łączenie blatów ---
+
+    /** Wcięcie łyżwy: o ile blat męski (dochodzący) wchodzi w blat żeński (przechodzący) za jego front. */
+    @Builder.Default
+    @Column(name = "countertop_lyzwa_recess_mm", nullable = false)
+    private Integer countertopLyzwaRecessMm = 30;
+
+    /** Zapas na docięcie doliczany do każdego końca formatki blatu (materiał i wycena, rysunek bez zmian). */
+    @Builder.Default
+    @Column(name = "countertop_cut_allowance_mm", nullable = false)
+    private Integer countertopCutAllowanceMm = 0;
+
     // ============ DANE FIRMY (używane w ofercie PDF) ============
 
     @Column(name = "company_name", length = 255)

@@ -51,5 +51,6 @@
   <include file="database/changelog/49-corner-cross-wall-codes.sql"/>
   <include file="database/changelog/50-countertop-corner-joints.sql"/>
   <include file="database/changelog/51-countertop-joint-warnings.sql"/>
+  <include file="database/changelog/52-countertop-joint-settings.sql"/>
 
 </databaseChangeLog>

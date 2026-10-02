@@ -130,6 +130,13 @@ public class UserSettingsService {
         // Parametry rozkroju gilotynowego
         entity.setCuttingKerfMm(request.getCuttingKerfMm());
         entity.setCuttingOptimizationPriority(request.getCuttingOptimizationPriority());
+        // Łączenie blatów — starszy klient bez pól nie zmienia zapisanych wartości
+        if (request.getCountertopLyzwaRecessMm() != null) {
+            entity.setCountertopLyzwaRecessMm(request.getCountertopLyzwaRecessMm());
+        }
+        if (request.getCountertopCutAllowanceMm() != null) {
+            entity.setCountertopCutAllowanceMm(request.getCountertopCutAllowanceMm());
+        }
         // Marże i rabaty
         entity.setMarkupMaterialsPct(request.getMarkupMaterialsPct());
         entity.setMarkupComponentsPct(request.getMarkupComponentsPct());
@@ -311,6 +318,9 @@ public class UserSettingsService {
                 // Parametry rozkroju gilotynowego
                 .cuttingKerfMm(entity.getCuttingKerfMm())
                 .cuttingOptimizationPriority(entity.getCuttingOptimizationPriority())
+                // Łączenie blatów
+                .countertopLyzwaRecessMm(entity.getCountertopLyzwaRecessMm())
+                .countertopCutAllowanceMm(entity.getCountertopCutAllowanceMm())
                 // Marże i rabaty
                 .markupMaterialsPct(entity.getMarkupMaterialsPct())
                 .markupComponentsPct(entity.getMarkupComponentsPct())

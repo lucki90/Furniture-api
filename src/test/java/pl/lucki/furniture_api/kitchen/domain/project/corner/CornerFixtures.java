@@ -18,7 +18,7 @@ final class CornerFixtures {
     /**
      * Front 18 mm, luz narożny i blenda obudowy 50 mm.
      */
-    static final CornerGeometrySettings SETTINGS = new CornerGeometrySettings(18, 50, 50);
+    static final CornerGeometrySettings SETTINGS = new CornerGeometrySettings(18, 50, 50, 30);
 
     private CornerFixtures() {
     }

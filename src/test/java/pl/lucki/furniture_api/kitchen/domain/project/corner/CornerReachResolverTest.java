@@ -66,9 +66,9 @@ class CornerReachResolverTest {
     class Settings {
 
         @Test
-        @DisplayName("bez ustawień → front 18 mm, luz i blenda 50 mm")
+        @DisplayName("bez ustawień → front 18 mm, luz i blenda 50 mm, wcięcie łyżwy 30 mm")
         void fallbacksWithoutSettings() {
-            assertThat(CornerGeometrySettings.from(null)).isEqualTo(new CornerGeometrySettings(18, 50, 50));
+            assertThat(CornerGeometrySettings.from(null)).isEqualTo(new CornerGeometrySettings(18, 50, 50, 30));
         }
 
         @Test
@@ -78,7 +78,7 @@ class CornerReachResolverTest {
             settings.setDefaultFrontBoardThickness(19);
             settings.setDefaultFillerWidthMm(40);
 
-            assertThat(CornerGeometrySettings.from(settings)).isEqualTo(new CornerGeometrySettings(19, 40, 40));
+            assertThat(CornerGeometrySettings.from(settings)).isEqualTo(new CornerGeometrySettings(19, 40, 40, 30));
         }
 
         @Test
@@ -88,7 +88,19 @@ class CornerReachResolverTest {
             settings.setDefaultFrontBoardThickness(0);
             settings.setDefaultFillerWidthMm(0);
 
-            assertThat(CornerGeometrySettings.from(settings)).isEqualTo(new CornerGeometrySettings(18, 0, 0));
+            assertThat(CornerGeometrySettings.from(settings)).isEqualTo(new CornerGeometrySettings(18, 0, 0, 30));
+        }
+
+        @Test
+        @DisplayName("wcięcie łyżwy z ustawień użytkownika, także zerowe")
+        void lyzwaRecessFromSettings() {
+            UserSettingsResponse settings = new UserSettingsResponse();
+            settings.setCountertopLyzwaRecessMm(25);
+            UserSettingsResponse zero = new UserSettingsResponse();
+            zero.setCountertopLyzwaRecessMm(0);
+
+            assertThat(CornerGeometrySettings.from(settings).lyzwaRecessMm()).isEqualTo(25);
+            assertThat(CornerGeometrySettings.from(zero).lyzwaRecessMm()).isZero();
         }
     }
 }

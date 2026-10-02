@@ -342,5 +342,30 @@ class UserSettingsServiceTest {
             assertThat(saved.getCuttingKerfMm()).isEqualTo(5);
             assertThat(saved.getCuttingOptimizationPriority()).isEqualTo("FEWEST_CUTS");
         }
+
+        @Test
+        @DisplayName("Ustawienia łączenia blatów: zapis wartości, a brak pól w requeście zostawia zapisane")
+        void shouldUpdateCountertopJointSettings() {
+            when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.of(existingEntity));
+            when(userSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            UpdateUserSettingsRequest.UpdateUserSettingsRequestBuilder base = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                    .cuttingKerfMm(3).cuttingOptimizationPriority("LEAST_WASTE");
+
+            assertThat(existingEntity.getCountertopLyzwaRecessMm()).isEqualTo(30);
+            assertThat(existingEntity.getCountertopCutAllowanceMm()).isZero();
+
+            UserSettingsResponse updated = userSettingsService.updateSettings(
+                    base.countertopLyzwaRecessMm(25).countertopCutAllowanceMm(10).build());
+            UserSettingsResponse untouched = userSettingsService.updateSettings(
+                    base.countertopLyzwaRecessMm(null).countertopCutAllowanceMm(null).build());
+
+            assertThat(updated.getCountertopLyzwaRecessMm()).isEqualTo(25);
+            assertThat(updated.getCountertopCutAllowanceMm()).isEqualTo(10);
+            assertThat(untouched.getCountertopLyzwaRecessMm()).isEqualTo(25);
+            assertThat(untouched.getCountertopCutAllowanceMm()).isEqualTo(10);
+        }
     }
 }

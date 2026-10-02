@@ -1779,6 +1779,7 @@
       "segments" : [ {
         "segmentIndex" : 0,
         "lengthMm" : 2600,
+        "cutLengthMm" : 2600,
         "depthMm" : 600,
         "thicknessMm" : 40,
         "materialType" : "SOLID_WOOD",

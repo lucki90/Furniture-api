@@ -566,6 +566,7 @@
       "segments" : [ {
         "segmentIndex" : 0,
         "lengthMm" : 1400,
+        "cutLengthMm" : 1400,
         "depthMm" : 600,
         "thicknessMm" : 38,
         "materialType" : "LAMINATE",
@@ -995,6 +996,7 @@
       "segments" : [ {
         "segmentIndex" : 0,
         "lengthMm" : 500,
+        "cutLengthMm" : 500,
         "depthMm" : 600,
         "thicknessMm" : 38,
         "materialType" : "LAMINATE",

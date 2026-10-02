@@ -28,7 +28,8 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
  * ({@code countertop-joint-golden-cases.spec.ts}), patrz {@code _docs/plan-laczenie-blatow.md}.
  *
  * <p>MAIN 3000 mm (indeks 0) i LEFT 2400 mm (indeks 1), narożnik {@code MAIN.START ↔ LEFT.END}; blat 600 mm, nawisy
- * boczne 0 mm. Przebieg blatu to odcinek od początku pierwszego do końca ostatniego segmentu, w mm od START ściany.</p>
+ * boczne 0 mm, wcięcie łyżwy 30 mm. Przebieg blatu to odcinek od początku pierwszego do końca ostatniego segmentu, w mm
+ * od START ściany.</p>
  */
 @DisplayName("Łączenie blatów w narożniku — przypadki wzorcowe K1–K7")
 class CountertopJointGoldenCasesTest {
@@ -95,24 +96,24 @@ class CountertopJointGoldenCasesTest {
     }
 
     @Test
-    @DisplayName("K1: łyżwa — blat MAIN do ściany, LEFT do krawędzi blatu MAIN")
+    @DisplayName("K1: łyżwa — blat MAIN (żeński) do ściany, LEFT (męski) 30 mm za front blatu MAIN")
     void k1_lyzwa() {
         Result result = calculate(mainWithCornerCabinet(), leftBeforeCornerZone(null));
 
         assertThat(result.main()).isEqualTo(new Run(0, 1200));
-        assertThat(result.left()).isEqualTo(new Run(1172, 1800));
+        assertThat(result.left()).isEqualTo(new Run(1172, 1830));
         assertThat(result.trims().countertopJoints()).singleElement()
                 .satisfies(joint -> assertThat(joint.ownerWallIndex()).isEqualTo(MAIN));
     }
 
     @Test
-    @DisplayName("K2: łyżwa, przechodzi blat LEFT — LEFT do ściany, MAIN od krawędzi blatu LEFT")
+    @DisplayName("K2: łyżwa, przechodzi blat LEFT — LEFT do ściany, MAIN od wcięcia za frontem blatu LEFT")
     void k2_passThroughLeft() {
         Result result = calculate(mainWithCornerCabinet(), leftBeforeCornerZone(
                 CornerJointRequest.builder().passThrough(CornerPassThrough.THIS_WALL).build()));
 
         assertThat(result.left()).isEqualTo(new Run(1172, 2400));
-        assertThat(result.main()).isEqualTo(new Run(600, 1200));
+        assertThat(result.main()).isEqualTo(new Run(570, 1200));
         assertThat(result.trims().countertopJoints()).singleElement()
                 .satisfies(joint -> assertThat(joint.ownerWallIndex()).isEqualTo(LEFT));
     }
@@ -127,12 +128,12 @@ class CountertopJointGoldenCasesTest {
     }
 
     @Test
-    @DisplayName("K4: szafka L na MAIN, LEFT bez szafek — blat LEFT nad ramieniem do krawędzi blatu MAIN")
+    @DisplayName("K4: szafka L na MAIN, LEFT bez szafek — blat LEFT nad ramieniem, 30 mm za front blatu MAIN")
     void k4_lCornerArmWithoutPartnerCabinets() {
         Result result = calculate(mainWithLCorner(), withJoint(wall(WallTypeEnum.LEFT, 2400), null));
 
         assertThat(result.main()).isEqualTo(new Run(0, 1500));
-        assertThat(result.left()).isEqualTo(new Run(1500, 1800));
+        assertThat(result.left()).isEqualTo(new Run(1500, 1830));
     }
 
     @Test
@@ -145,16 +146,27 @@ class CountertopJointGoldenCasesTest {
     }
 
     @Test
-    @DisplayName("K5: szafka L na MAIN, szafki LEFT daleko — jeden przebieg LEFT od szafek do krawędzi blatu MAIN")
+    @DisplayName("K5: szafka L na MAIN, szafki LEFT daleko — jeden przebieg LEFT od szafek do wcięcia w blacie MAIN")
     void k5_lCornerArmWithFarPartnerCabinets() {
         Result result = calculate(mainWithLCorner(),
                 withJoint(wall(WallTypeEnum.LEFT, 2400, base("l1", 0, 600)), null));
 
-        assertThat(result.left()).isEqualTo(new Run(0, 1800));
+        assertThat(result.left()).isEqualTo(new Run(0, 1830));
     }
 
     @Test
-    @DisplayName("K6: listwa aluminiowa — geometria jak K1")
+    @DisplayName("K1 z wcięciem z ustawień (20 mm): blat LEFT kończy się 20 mm za frontem blatu MAIN")
+    void k1_recessFromSettings() {
+        List<ProjectWallRequest> walls = List.of(mainWithCornerCabinet(), leftBeforeCornerZone(null));
+        CornerGeometrySettings settings = new CornerGeometrySettings(18, 50, 50, 20);
+
+        CornerRunTrims trims = resolver.resolve(walls, topologyResolver.resolve(walls, null), settings);
+
+        assertThat(run(walls.get(LEFT), trims.trimsFor(LEFT))).isEqualTo(new Run(1172, 1820));
+    }
+
+    @Test
+    @DisplayName("K6: listwa aluminiowa — styk na froncie blatu MAIN, bez wcięcia")
     void k6_aluminumStrip() {
         Result result = calculate(mainWithCornerCabinet(),
                 leftBeforeCornerZone(joint(CornerJointType.ALUMINUM_STRIP)));
@@ -164,7 +176,7 @@ class CountertopJointGoldenCasesTest {
     }
 
     @Test
-    @DisplayName("K7: stary projekt bez cornerJoint, z podpowiedzią MITER_JOINT — wynik jak w planie narożników")
+    @DisplayName("K7: stary projekt bez cornerJoint, z podpowiedzią MITER_JOINT — domyślna łyżwa jak K1")
     void k7_legacyProject() {
         ProjectWallRequest left = wall(WallTypeEnum.LEFT, 2400, base("l1", 1172, 600));
         List<WallConnectionRequest> legacyHints = List.of(WallConnectionRequest.builder()
@@ -177,6 +189,6 @@ class CountertopJointGoldenCasesTest {
         Result result = calculate(mainWithCornerCabinet(), left, legacyHints);
 
         assertThat(result.main()).isEqualTo(new Run(0, 1200));
-        assertThat(result.left()).isEqualTo(new Run(1172, 1800));
+        assertThat(result.left()).isEqualTo(new Run(1172, 1830));
     }
 }

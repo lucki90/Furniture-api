@@ -175,6 +175,22 @@ public class UpdateUserSettingsRequest {
     @Size(max = 30)
     private String cuttingOptimizationPriority;
 
+    // === Łączenie blatów ===
+
+    /**
+     * Wcięcie łyżwy: o ile blat męski wchodzi w blat żeński za jego front. Brak — bez zmiany zapisanej wartości.
+     */
+    @Min(0)
+    @Max(100)
+    private Integer countertopLyzwaRecessMm;
+
+    /**
+     * Zapas na docięcie każdego końca formatki blatu. Brak — bez zmiany zapisanej wartości.
+     */
+    @Min(0)
+    @Max(50)
+    private Integer countertopCutAllowanceMm;
+
     // === Marże i rabaty ===
 
     @NotNull

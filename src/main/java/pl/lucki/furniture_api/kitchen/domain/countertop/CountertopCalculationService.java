@@ -72,18 +72,31 @@ public class CountertopCalculationService {
         return calculateCountertop(cabinets, request, wallWidthMm, plinthHeightMm, CountertopRunConstraints.NONE);
     }
 
-    /**
-     * Blat ściany z ograniczeniami przebiegu z narożników ({@link CountertopRunConstraints}). Wirtualne podparcia
-     * wyznaczają przebieg jak szafki z blatem; koniec wymuszony przez narożnik leży na złączu albo przy ścianie, więc
-     * nie ma oklejania krawędzi bocznej. Przebieg, który po przycięciu znika, leży pod blatem sąsiedniej ściany — ściana
-     * nie ma wtedy własnego blatu.
-     */
     public CountertopResponse calculateCountertop(
             List<ProjectCabinetRequest> cabinets,
             CountertopRequest request,
             int wallWidthMm,
             int plinthHeightMm,
             CountertopRunConstraints constraints) {
+        return calculateCountertop(cabinets, request, wallWidthMm, plinthHeightMm, constraints, 0);
+    }
+
+    /**
+     * Blat ściany z ograniczeniami przebiegu z narożników ({@link CountertopRunConstraints}). Wirtualne podparcia
+     * wyznaczają przebieg jak szafki z blatem; koniec wymuszony przez narożnik leży na złączu albo przy ścianie, więc
+     * nie ma oklejania krawędzi bocznej. Przebieg, który po przycięciu znika, leży pod blatem sąsiedniej ściany — ściana
+     * nie ma wtedy własnego blatu.
+     *
+     * @param cutAllowanceMm zapas na docięcie każdego końca formatki — wydłuża formatkę w rozkroju i wycenie
+     *                       ({@code cutLengthMm}), nie zmienia przebiegu ani długości segmentu
+     */
+    public CountertopResponse calculateCountertop(
+            List<ProjectCabinetRequest> cabinets,
+            CountertopRequest request,
+            int wallWidthMm,
+            int plinthHeightMm,
+            CountertopRunConstraints constraints,
+            int cutAllowanceMm) {
 
         CountertopRequest config = request != null ? request : CountertopRequest.builder().build();
 
@@ -130,6 +143,7 @@ public class CountertopCalculationService {
                         config,
                         trim.startMm() != null,
                         trim.endMm() != null,
+                        cutAllowanceMm,
                         tallCabinets,
                         materialPrice,
                         cuttingPrice,
@@ -254,7 +268,8 @@ public class CountertopCalculationService {
                     rangeLength,
                     request.depthMm(),
                     request.config(),
-                    ranges.size() > 1);
+                    ranges.size() > 1,
+                    request.cutAllowanceMm());
 
             segments.addAll(rangeSegments);
             segmentIndex += rangeSegments.size();
@@ -296,27 +311,33 @@ public class CountertopCalculationService {
         return ranges;
     }
 
+    /**
+     * Segmenty przebiegu nie dłuższe niż płyta blatowa; formatka z zapasem na docięcie też musi się zmieścić na płycie.
+     */
     private List<CountertopSegmentResponse> splitByMaxLength(
             int startIndex,
             int startX,
             int length,
             int depthMm,
             CountertopRequest config,
-            boolean splitByTallCabinet) {
+            boolean splitByTallCabinet,
+            int cutAllowanceMm) {
 
         List<CountertopSegmentResponse> segments = new ArrayList<>();
         int currentX = startX;
         int remaining = length;
         int index = startIndex;
+        int maxSegmentLengthMm = MAX_SEGMENT_LENGTH_MM - 2 * cutAllowanceMm;
 
         while (remaining > 0) {
-            int segmentLength = Math.min(remaining, MAX_SEGMENT_LENGTH_MM);
-            boolean hasNotice = remaining > MAX_SEGMENT_LENGTH_MM;
+            int segmentLength = Math.min(remaining, maxSegmentLengthMm);
+            boolean hasNotice = remaining > maxSegmentLengthMm;
             String noticeKey = determineNoticeKey(hasNotice, splitByTallCabinet, index, startIndex);
 
             CountertopSegmentResponse segment = CountertopSegmentResponse.builder()
                     .segmentIndex(index)
                     .lengthMm(segmentLength)
+                    .cutLengthMm(segmentLength + 2 * cutAllowanceMm)
                     .depthMm(depthMm)
                     .thicknessMm(config.getThicknessMm())
                     .materialType(config.getMaterialType())
@@ -488,7 +509,7 @@ public class CountertopCalculationService {
             CatalogPriceResult cuttingPrice,
             CatalogPriceResult edgingPrice) {
 
-        BigDecimal areaM2 = BigDecimal.valueOf(segment.getLengthMm())
+        BigDecimal areaM2 = BigDecimal.valueOf(segment.getCutLengthMm())
                 .multiply(BigDecimal.valueOf(segment.getDepthMm()))
                 .divide(BigDecimal.valueOf(1_000_000), 4, RoundingMode.HALF_UP);
 
@@ -525,7 +546,7 @@ public class CountertopCalculationService {
             CountertopRequest config,
             BigDecimal basePricePerMeter) {
         boolean thickCut = config.getThicknessMm() > CUTTING_THICKNESS_THRESHOLD_MM;
-        int perimeterMm = 2 * (segment.getLengthMm() + segment.getDepthMm());
+        int perimeterMm = 2 * (segment.getCutLengthMm() + segment.getDepthMm());
         double perimeterMeters = perimeterMm / 1000.0;
         BigDecimal cuttingPricePerMeter = thickCut
                 ? basePricePerMeter.multiply(BigDecimal.valueOf(1.5))
@@ -576,6 +597,18 @@ public class CountertopCalculationService {
             List<ProjectCabinetRequest> cabinets,
             CountertopRequest request,
             int plinthHeightMm) {
+        return calculateIslandCountertop(wall, cabinets, request, plinthHeightMm, 0);
+    }
+
+    /**
+     * @param cutAllowanceMm zapas na docięcie każdego końca formatki (jak w {@code calculateCountertop})
+     */
+    public CountertopResponse calculateIslandCountertop(
+            ProjectWallRequest wall,
+            List<ProjectCabinetRequest> cabinets,
+            CountertopRequest request,
+            int plinthHeightMm,
+            int cutAllowanceMm) {
 
         CountertopRequest config = request != null ? request : CountertopRequest.builder().build();
 
@@ -615,7 +648,7 @@ public class CountertopCalculationService {
 
         // Island: no tall cabinets, so single range split only by max length
         List<CountertopSegmentResponse> segments = splitByMaxLength(
-                0, 0, totalLength, totalDepth, config, false);
+                0, 0, totalLength, totalDepth, config, false, cutAllowanceMm);
 
         setJointTypes(segments, config);
         setIslandEdgeTypes(segments, config, adjacent);
@@ -723,6 +756,7 @@ public class CountertopCalculationService {
             CountertopRequest config,
             boolean startAtJoint,
             boolean endAtJoint,
+            int cutAllowanceMm,
             List<ProjectCabinetRequest> tallCabinets,
             CatalogPriceResult materialPrice,
             CatalogPriceResult cuttingPrice,
