@@ -16,7 +16,6 @@ import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
 import pl.lucki.furniture_api.domain.document.pdf.OfferPdfService;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
-import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenWallEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
@@ -141,7 +140,7 @@ public class ProjectPricingService {
         UserSettingsEntity settings = userSettingsService.getSettingsEntity(userId);
 
         // Build cabinet list for the offer
-        List<OfferCabinetItem> cabinetItems = buildCabinetItems(project);
+        List<OfferCabinetItem> cabinetItems = buildCabinetItems(project, breakdown);
 
         OfferContext ctx = OfferContext.builder()
                 .projectName(project.getName())
@@ -168,18 +167,30 @@ public class ProjectPricingService {
         return new ProjectOfferPdfDocument(project.getName(), offerPdfService.generate(ctx));
     }
 
-    private List<OfferCabinetItem> buildCabinetItems(KitchenProjectEntity project) {
+    /**
+     * Pozycje oferty z cenami po narzutach: sumy kategorii z wyceny rozdzielone na szafki ({@link OfferPriceAllocator}),
+     * więc wiersze sumują się do „Sumy netto”, a klient nie widzi kosztu własnego.
+     */
+    private List<OfferCabinetItem> buildCabinetItems(KitchenProjectEntity project, PricingBreakdownResponse breakdown) {
+        List<KitchenCabinetPlacementEntity> placements = project.getWalls().stream()
+                .flatMap(wall -> wall.getCabinetPlacements().stream())
+                .toList();
+        List<BigDecimal> prices = OfferPriceAllocator.allocate(
+                placements.stream()
+                        .map(cab -> new OfferPriceAllocator.CabinetCost(
+                                cab.getBoardsCost(), cab.getComponentsCost(), cab.getJobsCost()))
+                        .toList(),
+                breakdown.getBoardsTotal(),
+                breakdown.getComponentsTotal(),
+                breakdown.getJobsTotal());
+
         List<OfferCabinetItem> items = new ArrayList<>();
-        for (KitchenWallEntity wall : project.getWalls()) {
-            for (KitchenCabinetPlacementEntity cab : wall.getCabinetPlacements()) {
-                KitchenCabinetTypeEnum type = cab.getCabinetType();
-                int widthCm = (int) Math.round(cab.getWidthMm() / 10.0);
-                String displayName = (type != null ? type.getClientDisplayName() : "Szafka")
-                        + " " + widthCm + "cm";
-                String zone = resolveZone(type);
-                BigDecimal unitPrice = cab.getTotalCost(); // net cost per cabinet
-                items.add(new OfferCabinetItem(displayName, 1, zone, unitPrice));
-            }
+        for (int index = 0; index < placements.size(); index++) {
+            KitchenCabinetPlacementEntity cab = placements.get(index);
+            KitchenCabinetTypeEnum type = cab.getCabinetType();
+            int widthCm = (int) Math.round(cab.getWidthMm() / 10.0);
+            String displayName = (type != null ? type.getClientDisplayName() : "Szafka") + " " + widthCm + " cm";
+            items.add(new OfferCabinetItem(displayName, 1, resolveZone(type), prices.get(index)));
         }
         return items;
     }

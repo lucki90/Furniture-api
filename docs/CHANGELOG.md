@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.28.1 — 2026-10-02
+
+### Oferta PDF (Faza 18.5)
+
+- Nowy układ: nagłówek z datą i terminem ważności, klient i projekt w jednym pasie, zestawienie z „Razem netto”,
+  podsumowanie ceny pod tabelą, warunki jako lista, miejsce na podpisy, stopka „Strona X z Y”.
+- Kwoty w polskim formacie niezależnie od locale serwera (`OfferFormat`).
+- Ceny szafek w ofercie zawierają narzuty i sumują się do „Sumy netto” (`OfferPriceAllocator`); wcześniej był to
+  koszt netto szafki. Szafki o tej samej nazwie i różnej cenie to osobne wiersze.
+- `OfferPdfSampleTest` generuje przykładowe oferty do przeglądu (`-Doffer.pdf.sampleDir`).
+
 ## v0.28.0 — 2026-10-02
 
 ### Kierunek słoja płyt

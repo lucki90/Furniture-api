@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,14 +25,18 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import pl.lucki.furniture_api.domain.document.pdf.OfferCabinetItem;
 import pl.lucki.furniture_api.domain.document.pdf.OfferContext;
 import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
 import pl.lucki.furniture_api.domain.document.pdf.OfferPdfService;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
+import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenWallEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -328,6 +334,50 @@ class ProjectPricingServiceTest {
     @Nested
     @DisplayName("generateOfferPdfDocument()")
     class GenerateOfferPdfDocumentTests {
+
+        @Test
+        @DisplayName("pozycje oferty mają ceny z narzutami, które sumują się do „Sumy netto”")
+        void offerItemsUseMarkedUpPricesSummingToSubtotal() {
+            KitchenWallEntity wall = KitchenWallEntity.builder()
+                    .wallType(WallTypeEnum.MAIN)
+                    .widthMm(3000)
+                    .heightMm(2600)
+                    .build();
+            wall.addCabinetPlacement(KitchenCabinetPlacementEntity.builder()
+                    .cabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                    .widthMm(600)
+                    .boardsCost(new BigDecimal("600.00"))
+                    .componentsCost(new BigDecimal("150.00"))
+                    .jobsCost(new BigDecimal("60.00"))
+                    .build());
+            wall.addCabinetPlacement(KitchenCabinetPlacementEntity.builder()
+                    .cabinetType(KitchenCabinetTypeEnum.UPPER_TWO_DOOR)
+                    .widthMm(800)
+                    .boardsCost(new BigDecimal("400.00"))
+                    .componentsCost(new BigDecimal("50.00"))
+                    .jobsCost(new BigDecimal("40.00"))
+                    .build());
+            project.setName("Kuchnia z narzutami");
+            project.setWalls(new LinkedHashSet<>(List.of(wall)));
+            settings.setMarkupMaterialsPct(new BigDecimal("20"));
+            settings.setMarkupComponentsPct(new BigDecimal("10"));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(1L, 1L))
+                    .thenReturn(Optional.of(project));
+            when(offerPdfService.generate(any(OfferContext.class))).thenReturn(new byte[]{1});
+
+            service.generateOfferPdfDocument(1L, 1L, OfferOptionsRequest.builder().build());
+
+            ArgumentCaptor<OfferContext> contextCaptor = ArgumentCaptor.forClass(OfferContext.class);
+            verify(offerPdfService).generate(contextCaptor.capture());
+            OfferContext context = contextCaptor.getValue();
+            // płyty 1200 → 720/480, komponenty 220 → 165/55, prace 100 → 60/40
+            assertThat(context.getCabinets())
+                    .extracting(OfferCabinetItem::displayName, OfferCabinetItem::unitPrice)
+                    .containsExactly(
+                            tuple("Szafka dolna 1-drzwiowa 60 cm", new BigDecimal("945.00")),
+                            tuple("Szafka wisząca 2-drzwiowa 80 cm", new BigDecimal("575.00")));
+            assertThat(context.getPricing().getSubtotal()).isEqualByComparingTo("1520.00");
+        }
 
         @Test
         @DisplayName("przekazuje aktualny PricingBreakdownResponse do generatora PDF")

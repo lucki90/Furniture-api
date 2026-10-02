@@ -6,6 +6,9 @@ import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
@@ -174,10 +177,98 @@ class OfferPdfServiceTest {
             try (PdfReader reader = new PdfReader(result)) {
                 String text = new PdfTextExtractor(reader).getTextFromPage(1);
                 assertThat(text)
-                        .contains("DO ZAPŁATY", "Cena przed rabatem:")
-                        .doesNotContain("Cena jedn.", "Wartość", "Materiały i komponenty:", "Montaż i prace:",
-                                "Suma netto:");
+                        .contains("DO ZAPŁATY", "Cena przed rabatem")
+                        .doesNotContain("Cena jedn.", "Wartość", "Materiały i komponenty", "Montaż i prace",
+                                "Suma netto", "Razem netto");
             }
+        }
+    }
+
+    // ── generate() — układ i treść ──────────────────────────────────────────
+
+    @Nested
+    @DisplayName("generate() — układ i treść oferty")
+    class LayoutAndContent {
+
+        private String pageText(byte[] pdf, int page) throws IOException {
+            try (PdfReader reader = new PdfReader(pdf)) {
+                // Ekstraktor oddaje spację nierozdzielającą jako dwie spacje — porównujemy tekst ze zwykłymi spacjami.
+                return new PdfTextExtractor(reader).getTextFromPage(page).replace('\u00a0', ' ').replaceAll(" {2,}", " ");
+            }
+        }
+
+        private OfferContext withCabinets(List<OfferCabinetItem> cabinets) {
+            return OfferContext.builder()
+                    .projectName("Kuchnia testowa")
+                    .offerValidityDays(14)
+                    .cabinets(cabinets)
+                    .pricing(fullBreakdown())
+                    .showCostDetails(true)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("kwoty w polskim formacie, identyczne szafki w jednym wierszu i „Razem netto” z sumą wierszy")
+        void polishPricesAndTableTotal() throws IOException {
+            byte[] pdf = service.generate(withCabinets(List.of(
+                    new OfferCabinetItem("Szafka dolna 60 cm", 1, "BASE", new BigDecimal("1890.00")),
+                    new OfferCabinetItem("Szafka dolna 60 cm", 1, "BASE", new BigDecimal("1890.00")),
+                    new OfferCabinetItem("Szafka wisząca 80 cm", 1, "UPPER", new BigDecimal("980.00")))));
+
+            assertThat(pageText(pdf, 1))
+                    .contains("Szafka dolna 60 cm", "1 890,00 zł", "3 780,00 zł", "Razem netto", "4 760,00 zł")
+                    .contains("SZAFKI DOLNE", "SZAFKI GÓRNE", "Ceny netto w PLN")
+                    .doesNotContain("1 890.00");
+        }
+
+        @Test
+        @DisplayName("szafki o tej samej nazwie i innej cenie to osobne wiersze")
+        void sameNameDifferentPriceStaysSeparate() throws IOException {
+            byte[] pdf = service.generate(withCabinets(List.of(
+                    new OfferCabinetItem("Szafka dolna 60 cm", 1, "BASE", new BigDecimal("1890.00")),
+                    new OfferCabinetItem("Szafka dolna 60 cm", 1, "BASE", new BigDecimal("1990.00")))));
+
+            assertThat(pageText(pdf, 1)).contains("1 890,00 zł", "1 990,00 zł", "3 880,00 zł");
+        }
+
+        @Test
+        @DisplayName("nagłówek: data wystawienia i termin ważności z liczby dni ważności")
+        void headerDatesFromClock() throws IOException {
+            OfferPdfService fixedDateService = new OfferPdfService(
+                    Clock.fixed(Instant.parse("2026-10-02T10:00:00Z"), ZoneId.of("Europe/Warsaw")));
+            fixedDateService.initFonts();
+
+            String text = pageText(fixedDateService.generate(withCabinets(List.of())), 1);
+
+            assertThat(text).contains("Oferta", "Data:", "02.10.2026", "Ważna do:", "16.10.2026");
+        }
+
+        @Test
+        @DisplayName("cena ustalona ręcznie ma notkę pod kwotą do zapłaty")
+        void manualOverrideNote() throws IOException {
+            PricingBreakdownResponse pricing = fullBreakdown();
+            pricing.setManualPriceOverride(new BigDecimal("1900.00"));
+            pricing.setFinalPrice(new BigDecimal("1900.00"));
+            OfferContext context = OfferContext.builder()
+                    .projectName("Kuchnia z ceną uzgodnioną")
+                    .offerValidityDays(14)
+                    .cabinets(List.of())
+                    .pricing(pricing)
+                    .build();
+
+            assertThat(pageText(service.generate(context), 1))
+                    .contains("DO ZAPŁATY", "1 900,00 zł", "Cena ustalona indywidualnie");
+        }
+
+        @Test
+        @DisplayName("warunki, uwagi, miejsce na podpisy i stopka z numerem strony")
+        void termsNotesAcceptanceAndFooter() throws IOException {
+            String text = pageText(service.generate(ctx("Kuchnia", null, fullBreakdown())), 1);
+
+            assertThat(text)
+                    .contains("Warunki oferty", "Oferta ważna 14 dni od daty wystawienia.")
+                    .contains("Uwagi", "Kuchnia w zabudowie, front lakierowany biały mat.")
+                    .contains("Data i podpis klienta", "Podpis wykonawcy", "Strona 1 z");
         }
     }
 
