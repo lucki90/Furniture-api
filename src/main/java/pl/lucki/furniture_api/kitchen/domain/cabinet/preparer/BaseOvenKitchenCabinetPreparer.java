@@ -16,7 +16,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
  * <pre>
  *   BLAT + DWIE GÓRNE LISTWY
  *   [BLENDA opcjonalna — ovenApronHeightMm]
- *   OTWÓR NA PIEKARNIK — 595mm (standard) / 455mm (compact)
+ *   OTWÓR NA PIEKARNIK — 600mm (standard) / 455mm (compact)
  *   SEPARATOR (przegroda pozioma)
  *   SEKCJA DOLNA: szuflada niska / drzwi / brak
  *   WIENIEC DOLNY
@@ -33,6 +33,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
 @Service
 @RequiredArgsConstructor
 public class BaseOvenKitchenCabinetPreparer implements KitchenCabinetPreparer {
+
+    public static final int BOX_BOARD_THICKNESS_MM = 18;
 
     @Override
     public CabinetRequest prepare(CabinetRequest cabinetRequest) {
@@ -51,7 +53,7 @@ public class BaseOvenKitchenCabinetPreparer implements KitchenCabinetPreparer {
         cabinetRequest.setShelfQuantity(0); // brak półek — otwór wypełnia piekarnik
 
         cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
-        cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
+        cabinetRequest.getMaterialRequest().setBoxBoardThickness(BOX_BOARD_THICKNESS_MM);
         cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
 
         // Front mapping

@@ -8,10 +8,14 @@ import java.util.ArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.material.MaterialCode;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOvenKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 @DisplayName("BaseOvenKitchenCabinetValidator Tests")
@@ -54,5 +58,32 @@ class BaseOvenKitchenCabinetValidatorTest {
                 .isInstanceOf(KitchenServiceValidationException.class)
                 .satisfies(ex -> assertThat(((KitchenServiceValidationException) ex).getLogMessage())
                         .contains("ex.front.material.mdf.required", "frontMaterial=CHIPBOARD"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 16, 18, 25})
+    void shouldValidateUsingTheNormalizedCorpusThickness(int requestedThickness) {
+        CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_MDF);
+        request.setHeight(710);
+        request.getMaterialRequest().setBoxBoardThickness(requestedThickness);
+
+        assertThatCode(() -> validator.validate(request, new ArrayList<>())).doesNotThrowAnyException();
+        assertThat(request.getMaterialRequest().getBoxBoardThickness()).isEqualTo(requestedThickness);
+
+        new BaseOvenKitchenCabinetPreparer().prepare(request);
+        assertThat(new OvenCabinetCalcFormula().lowerSectionHeight(request)).isEqualTo(56);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 16, 18, 25})
+    void shouldRejectCabinetTooShortAfterCorpusThicknessNormalization(int requestedThickness) {
+        CabinetRequest request = buildVarnishedRequest(MaterialCode.BOARD_MDF);
+        request.setHeight(700);
+        request.getMaterialRequest().setBoxBoardThickness(requestedThickness);
+
+        assertThatThrownBy(() -> validator.validate(request, new ArrayList<>()))
+                .isInstanceOf(KitchenServiceValidationException.class)
+                .satisfies(ex -> assertThat(((KitchenServiceValidationException) ex).getLogMessage())
+                        .contains("Sekcja dolna: 46mm"));
     }
 }

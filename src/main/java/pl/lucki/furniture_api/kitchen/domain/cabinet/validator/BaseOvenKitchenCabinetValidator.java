@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.BaseOvenKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -65,8 +66,8 @@ public class BaseOvenKitchenCabinetValidator implements KitchenCabinetValidator 
         }
 
         // Verify lower section is tall enough
-        int boardThickness =
-                request.getMaterialRequest() != null ? request.getMaterialRequest().getBoxBoardThickness() : 18;
+        // Validate the corpus thickness that the preparer will actually use.
+        int boardThickness = BaseOvenKitchenCabinetPreparer.BOX_BOARD_THICKNESS_MM;
         int ovenSlot = OvenCabinetCalcFormula.ovenSlotHeight(request);
         int apronH = request.isOvenApronEnabled() ? request.getOvenApronHeightMm() : 0;
         int lowerSection = height - (2 * boardThickness) - boardThickness - ovenSlot - apronH;
