@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.28.0 — 2026-10-02
+
+### Kierunek słoja płyt
+
+- Kierunek słoja frontów, boków i płyt poziomych (`FrontGrainDirectionEnum`, `SideGrainDirectionEnum`,
+  `PanelGrainDirectionEnum`, każdy z `ANY`) w ustawieniach użytkownika i jako nadpisanie w projekcie
+  (`grainDirections` w zapisie, odczycie i `calculate-all`); changeset 54.
+- `GrainDirectionResolver`: projekt → ustawienia użytkownika → domyślne (fronty i boki wzdłuż wysokości, płyty
+  poziome wzdłuż szerokości szafki). `BoardService` oznacza płyty `BoardDto.grainAxis`.
+- Rozkrój układa wymiar wzdłuż słoja na długiej osi arkusza; `ANY` wolno obracać także przy ciągłości słoi.
+- Kontrakty: `grainAxis` na każdej płycie.
+
 ## v0.27.4 — 2026-10-02
 
 ### Puszki zawiasów na froncie (Faza 18.4)
