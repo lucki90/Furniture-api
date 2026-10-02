@@ -13,6 +13,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -576,7 +577,7 @@ class UserBoardPriceServiceTest {
         @DisplayName("returns bytes containing the CSV header")
         void containsHeader() {
             byte[] template = service.getCsvTemplate();
-            String content = new String(template);
+            String content = new String(template, StandardCharsets.UTF_8);
 
             assertThat(content).startsWith(UserBoardPriceService.CSV_HEADER);
         }
@@ -584,7 +585,7 @@ class UserBoardPriceServiceTest {
         @Test
         @DisplayName("contains example rows")
         void containsExampleRows() {
-            String content = new String(service.getCsvTemplate());
+            String content = new String(service.getCsvTemplate(), StandardCharsets.UTF_8);
             assertThat(content).contains("CHIPBOARD;18;WHITE");
         }
     }

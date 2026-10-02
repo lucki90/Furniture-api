@@ -241,6 +241,7 @@ final class KitchenContractTestSupport {
     }
 
     void assertResponseMatchesFixture(String expectedFixturePath, String actualJson) throws IOException {
+        assertDecodedAsUtf8(actualJson);
         JsonNode actual = objectMapper.readTree(actualJson);
         if (UPDATE_FIXTURES) {
             writeFixture(expectedFixturePath, pretty(actual) + System.lineSeparator());
@@ -258,6 +259,7 @@ final class KitchenContractTestSupport {
     }
 
     void assertErrorResponseMatchesFixture(String expectedFixturePath, String actualJson) throws IOException {
+        assertDecodedAsUtf8(actualJson);
         JsonNode actual = withoutVolatileErrorFields(objectMapper.readTree(actualJson));
         if (UPDATE_FIXTURES) {
             writeFixture(expectedFixturePath, pretty(actual) + System.lineSeparator());
@@ -272,6 +274,18 @@ final class KitchenContractTestSupport {
                         + System.lineSeparator()
                         + pretty(actual))
                 .isEqualTo(expected);
+    }
+
+    /**
+     * Odpowiedź JSON jest w UTF-8, ale bez {@code charset} w nagłówku, więc {@code getContentAsString()} bez
+     * argumentu dekoduje ją jako ISO-8859-1 („ł” → „Å” + znak C1). Strażnik nie pozwala porównać ani zapisać
+     * w fixture tak zdekodowanej odpowiedzi.
+     */
+    private static void assertDecodedAsUtf8(String actualJson) {
+        assertThat(actualJson)
+                .withFailMessage("Response contains C1 control characters; decode it with "
+                        + "getContentAsString(StandardCharsets.UTF_8)")
+                .doesNotContainPattern("[\\u0080-\\u009F]");
     }
 
     private static void writeFixture(String fixturePath, String content) throws IOException {

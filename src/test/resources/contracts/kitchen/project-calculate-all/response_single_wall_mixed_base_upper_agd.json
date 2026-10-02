@@ -1953,7 +1953,7 @@
       "leftSide" : false,
       "enclosureType" : "SIDE_PLATE_TO_FLOOR",
       "boards" : [ {
-        "label" : "PÅyta boczna do podÅogi",
+        "label" : "Płyta boczna do podłogi",
         "widthMm" : 560,
         "heightMm" : 2120,
         "thicknessMm" : 18,

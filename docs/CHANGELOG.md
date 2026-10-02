@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.27.2 — 2026-10-02
+
+### Testy kontraktowe w UTF-8
+
+- Testy kontraktowe `/kitchen/add` i `/kitchen/project/calculate-all` dekodują odpowiedź jako UTF-8; wcześniej
+  `getContentAsString()` czytał ją jako ISO-8859-1 i 10 fixture'ów utrwaliło polskie teksty jako mojibake.
+- `KitchenContractTestSupport` odrzuca odpowiedź ze znakami C1, więc tryb `contract.updateFixtures` nie zapisze
+  ponownie błędnie zdekodowanego tekstu. Kod produkcyjny i kontrakt API bez zmian.
+
 ## v0.27.1 — 2026-10-02
 
 ### Nazwy szafek w projekcie

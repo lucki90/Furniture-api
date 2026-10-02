@@ -6,7 +6,7 @@
     "code" : "ex.validation.error",
     "message" : "Validation failed.",
     "arguments" : {
-      "errors" : "WysokoÅÄ szafki na lodÃ³wkÄ musi byÄ miÄdzy 1600 a 2600 mm"
+      "errors" : "Wysokość szafki na lodówkę musi być między 1600 a 2600 mm"
     }
   } ],
   "code" : "ex.validation.failed",

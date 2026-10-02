@@ -6,7 +6,7 @@
     "code" : "ex.validation.error",
     "message" : "Validation failed.",
     "arguments" : {
-      "errors" : "GÅÄbokoÅÄ szafki na lodÃ³wkÄ musi byÄ miÄdzy 450 a 700 mm"
+      "errors" : "Głębokość szafki na lodówkę musi być między 450 a 700 mm"
     }
   } ],
   "code" : "ex.validation.failed",

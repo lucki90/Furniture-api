@@ -6,7 +6,7 @@
     "code" : "ex.validation.error",
     "message" : "Validation failed.",
     "arguments" : {
-      "errors" : "SzerokoÅÄ szafki na piekarnik musi byÄ miÄdzy 590 a 710 mm"
+      "errors" : "Szerokość szafki na piekarnik musi być między 590 a 710 mm"
     }
   } ],
   "code" : "ex.validation.failed",

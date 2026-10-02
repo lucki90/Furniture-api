@@ -6,7 +6,7 @@
     "code" : "ex.validation.error",
     "message" : "Validation failed.",
     "arguments" : {
-      "errors" : "SzerokoÅÄ szafki na lodÃ³wkÄ musi byÄ miÄdzy 450 a 900 mm"
+      "errors" : "Szerokość szafki na lodówkę musi być między 450 a 900 mm"
     }
   } ],
   "code" : "ex.validation.failed",

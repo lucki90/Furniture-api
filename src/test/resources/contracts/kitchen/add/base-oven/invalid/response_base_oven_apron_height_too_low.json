@@ -6,7 +6,7 @@
     "code" : "ex.validation.error",
     "message" : "Validation failed.",
     "arguments" : {
-      "errors" : "WysokoÅÄ blendy piekarnika musi byÄ miÄdzy 30 a 150 mm"
+      "errors" : "Wysokość blendy piekarnika musi być między 30 a 150 mm"
     }
   } ],
   "code" : "ex.validation.failed",

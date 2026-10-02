@@ -6,7 +6,7 @@
     "code" : "ex.validation.error",
     "message" : "Validation failed.",
     "arguments" : {
-      "errors" : "GÅÄbokoÅÄ szafki na piekarnik musi byÄ miÄdzy 550 a 650 mm"
+      "errors" : "Głębokość szafki na piekarnik musi być między 550 a 650 mm"
     }
   } ],
   "code" : "ex.validation.failed",
