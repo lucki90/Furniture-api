@@ -23,6 +23,8 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CooktopTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeFreestandingTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.HoodFrontTypeEnum;
@@ -161,6 +163,12 @@ public class ProjectCabinetRequest {
 
     private DrawerRequest drawerRequest;
 
+    /**
+     * Układ frontów dla BASE_WITH_DRAWERS. Brak wartości w starszym zapisie oznacza EQUAL, chyba że zapis zawiera
+     * drawerRequest.drawerFrontDetails — wtedy jest to legacy CUSTOM.
+     */
+    private DrawerLayoutTypeEnum drawerLayoutType;
+
     // ============ Cargo ============
 
     private CargoVariantEnum cargoVariant;
@@ -275,6 +283,13 @@ public class ProjectCabinetRequest {
      * Height (depth into cabinet) of the hood screen panel in mm (50–200mm).
      */
     private int hoodScreenHeightMm;
+
+    // ============ Drainer cabinet (UPPER_DRAINER) specific fields ============
+
+    /**
+     * Front ociekacza: OPEN, ONE_DOOR lub TWO_DOORS. Brak wartości w starszym zapisie oznacza OPEN.
+     */
+    private DrainerFrontTypeEnum drainerFrontType;
 
     // ============ Oven cabinet (BASE_OVEN) specific fields ============
 

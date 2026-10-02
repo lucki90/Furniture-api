@@ -25,6 +25,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
@@ -60,6 +63,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
@@ -731,6 +736,63 @@ class KitchenProjectServiceTest {
                 ArgumentCaptor.forClass(pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest.class);
         verify(kitchenService).calculate(captor.capture());
         assertThat(captor.getValue().getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.INSET);
+    }
+
+    @Test
+    void shouldMapDrawerLayoutAndDrainerFrontIntoCalculationRequests() {
+        ProjectCabinetRequest drawers = ProjectCabinetRequest.builder()
+                .cabinetId("drawers-custom")
+                .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS)
+                .drawerLayoutType(DrawerLayoutTypeEnum.CUSTOM)
+                .drawerRequest(DrawerRequest.builder()
+                        .drawerQuantity(3)
+                        .drawerFrontDetails(List.of(
+                                DrawerFrontDetail.builder().height(140).build(),
+                                DrawerFrontDetail.builder().height(220).build(),
+                                DrawerFrontDetail.builder().height(348).build()))
+                        .build())
+                .positionX(0)
+                .positionY(0)
+                .width(600)
+                .height(720)
+                .depth(560)
+                .build();
+        ProjectCabinetRequest drainer = ProjectCabinetRequest.builder()
+                .cabinetId("drainer-doors")
+                .kitchenCabinetType(KitchenCabinetTypeEnum.UPPER_DRAINER)
+                .drainerFrontType(DrainerFrontTypeEnum.TWO_DOORS)
+                .positionX(0)
+                .positionY(1500)
+                .width(800)
+                .height(720)
+                .depth(320)
+                .build();
+        MultiWallCalculateRequest multiWallRequest = MultiWallCalculateRequest.builder()
+                .walls(List.of(ProjectWallRequest.builder()
+                        .wallType(WallTypeEnum.MAIN)
+                        .widthMm(3000)
+                        .heightMm(2600)
+                        .cabinets(List.of(drawers, drainer))
+                        .build()))
+                .build();
+
+        service.calculateMultiWall(multiWallRequest);
+
+        ArgumentCaptor<CabinetRequest> captor = ArgumentCaptor.forClass(CabinetRequest.class);
+        verify(kitchenService, times(2)).calculate(captor.capture());
+        CabinetRequest mappedDrawers = captor.getAllValues().stream()
+                .filter(value -> value.getKitchenCabinetType() == KitchenCabinetTypeEnum.BASE_WITH_DRAWERS)
+                .findFirst()
+                .orElseThrow();
+        CabinetRequest mappedDrainer = captor.getAllValues().stream()
+                .filter(value -> value.getKitchenCabinetType() == KitchenCabinetTypeEnum.UPPER_DRAINER)
+                .findFirst()
+                .orElseThrow();
+        assertThat(mappedDrawers.getDrawerLayoutType()).isEqualTo(DrawerLayoutTypeEnum.CUSTOM);
+        assertThat(mappedDrawers.getDrawerRequest().getDrawerFrontDetails())
+                .extracting(DrawerFrontDetail::getHeight)
+                .containsExactly(140, 220, 348);
+        assertThat(mappedDrainer.getDrainerFrontType()).isEqualTo(DrainerFrontTypeEnum.TWO_DOORS);
     }
 
     @Test

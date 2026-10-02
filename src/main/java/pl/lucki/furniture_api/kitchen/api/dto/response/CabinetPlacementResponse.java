@@ -12,6 +12,8 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.EnclosureConfig;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.PositioningMode;
@@ -73,6 +75,8 @@ public class CabinetPlacementResponse {
     // Additional configuration - drawers
     private Integer drawerQuantity;
     private String drawerModel;
+    private DrawerLayoutTypeEnum drawerLayoutType;
+    private List<Integer> drawerCustomHeightsMm;
     private Integer shelfQuantity;
     private String cargoVariant;
     private String cargoBrand;
@@ -137,6 +141,9 @@ public class CabinetPlacementResponse {
     private String hoodFrontType;
     private Boolean hoodScreenEnabled;
     private Integer hoodScreenHeightMm;
+
+    // Drainer (UPPER_DRAINER)
+    private DrainerFrontTypeEnum drainerFrontType;
 
     // Oven (BASE_OVEN)
     private String ovenHeightType;

@@ -35,6 +35,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallDetailResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoBrandEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.CargoVariantEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
@@ -702,6 +704,7 @@ public class KitchenProjectManagementService {
             applySinkConfiguration(builder, config);
             applyCooktopConfiguration(builder, config);
             applyHoodConfiguration(builder, config);
+            applyDrainerConfiguration(builder, config);
             applyOvenConfiguration(builder, config);
             applyFridgeConfiguration(builder, config);
         } catch (JsonProcessingException e) {
@@ -795,6 +798,11 @@ public class KitchenProjectManagementService {
     private void applyDrawerConfiguration(
             CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
             ProjectCabinetRequest config) {
+        DrawerLayoutTypeEnum layout = null;
+        if (config.getKitchenCabinetType() == KitchenCabinetTypeEnum.BASE_WITH_DRAWERS) {
+            layout = resolveDrawerLayout(config);
+            builder.drawerLayoutType(layout);
+        }
         if (config.getDrawerRequest() == null) {
             return;
         }
@@ -802,6 +810,28 @@ public class KitchenProjectManagementService {
         builder.drawerModel(config.getDrawerRequest().getDrawerModel() != null
                 ? config.getDrawerRequest().getDrawerModel().name()
                 : null);
+        if (layout == DrawerLayoutTypeEnum.CUSTOM
+                && config.getDrawerRequest().getDrawerFrontDetails() != null) {
+            builder.drawerCustomHeightsMm(config.getDrawerRequest().getDrawerFrontDetails().stream()
+                    .map(detail -> detail.getHeight())
+                    .toList());
+        }
+    }
+
+    /**
+     * Starsze zapisy nie miały jawnego drawerLayoutType. Lista wysokości frontów oznaczała wtedy układ CUSTOM;
+     * w przeciwnym razie zachowujemy historyczny układ EQUAL.
+     */
+    private DrawerLayoutTypeEnum resolveDrawerLayout(ProjectCabinetRequest config) {
+        if (config.getDrawerLayoutType() != null) {
+            return config.getDrawerLayoutType();
+        }
+        if (config.getDrawerRequest() != null
+                && config.getDrawerRequest().getDrawerFrontDetails() != null
+                && !config.getDrawerRequest().getDrawerFrontDetails().isEmpty()) {
+            return DrawerLayoutTypeEnum.CUSTOM;
+        }
+        return DrawerLayoutTypeEnum.EQUAL;
     }
 
     private void applyCargoConfiguration(
@@ -901,6 +931,17 @@ public class KitchenProjectManagementService {
         }
         builder.hoodScreenEnabled(config.isHoodScreenEnabled());
         builder.hoodScreenHeightMm(config.getHoodScreenHeightMm());
+    }
+
+    private void applyDrainerConfiguration(
+            CabinetPlacementResponse.CabinetPlacementResponseBuilder builder,
+            ProjectCabinetRequest config) {
+        if (config.getKitchenCabinetType() != KitchenCabinetTypeEnum.UPPER_DRAINER) {
+            return;
+        }
+        builder.drainerFrontType(config.getDrainerFrontType() != null
+                ? config.getDrainerFrontType()
+                : DrainerFrontTypeEnum.OPEN);
     }
 
     private void applyOvenConfiguration(

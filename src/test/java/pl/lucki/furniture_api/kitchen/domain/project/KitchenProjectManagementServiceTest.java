@@ -34,6 +34,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerHandleTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
+import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
@@ -59,6 +61,8 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListRespons
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrainerFrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerJointType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerPassThrough;
@@ -589,6 +593,104 @@ class KitchenProjectManagementServiceTest {
                     ProjectCabinetRequest.class);
             assertThat(persisted.getCabinetId()).isEqualTo("cabinet-1");
             assertThat(persisted.getName()).isEqualTo("Zlewozmywak");
+        }
+
+        @Test
+        @DisplayName("Should round-trip drawer layout, custom heights and drainer front")
+        void shouldRoundTripTypeSpecificCabinetSettings() throws Exception {
+            ProjectCabinetRequest drawers = createCabinetRequest("drawers-custom", 0);
+            drawers.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS);
+            drawers.setDrawerLayoutType(DrawerLayoutTypeEnum.CUSTOM);
+            drawers.setDrawerRequest(DrawerRequest.builder()
+                    .drawerQuantity(3)
+                    .drawerFrontDetails(List.of(
+                            DrawerFrontDetail.builder().height(140).build(),
+                            DrawerFrontDetail.builder().height(220).build(),
+                            DrawerFrontDetail.builder().height(348).build()))
+                    .build());
+            ProjectCabinetRequest drainer = createCabinetRequest("drainer-doors", 600);
+            drainer.setKitchenCabinetType(KitchenCabinetTypeEnum.UPPER_DRAINER);
+            drainer.setPositionY(1500);
+            drainer.setWidth(800);
+            drainer.setDepth(320);
+            drainer.setDrainerFrontType(DrainerFrontTypeEnum.TWO_DOORS);
+            CreateKitchenProjectRequest request = CreateKitchenProjectRequest.builder()
+                    .name("Type-specific settings")
+                    .walls(List.of(ProjectWallRequest.builder()
+                            .wallType(WallTypeEnum.MAIN)
+                            .widthMm(3000)
+                            .heightMm(2600)
+                            .cabinets(List.of(drawers, drainer))
+                            .build()))
+                    .build();
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
+            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity project = invocation.getArgument(0);
+                project.setId(PROJECT_ID);
+                project.setCreatedAt(LocalDateTime.now());
+                project.setUpdatedAt(LocalDateTime.now());
+                return project;
+            });
+
+            KitchenProjectDetailResponse response = managementService.createProject(request, USER_ID);
+
+            CabinetPlacementResponse loadedDrawers = response.getWalls().get(0).getCabinets().stream()
+                    .filter(cabinet -> "drawers-custom".equals(cabinet.getCabinetId()))
+                    .findFirst()
+                    .orElseThrow();
+            CabinetPlacementResponse loadedDrainer = response.getWalls().get(0).getCabinets().stream()
+                    .filter(cabinet -> "drainer-doors".equals(cabinet.getCabinetId()))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(loadedDrawers.getDrawerLayoutType()).isEqualTo(DrawerLayoutTypeEnum.CUSTOM);
+            assertThat(loadedDrawers.getDrawerCustomHeightsMm()).containsExactly(140, 220, 348);
+            assertThat(loadedDrainer.getDrainerFrontType()).isEqualTo(DrainerFrontTypeEnum.TWO_DOORS);
+
+            verify(projectRepository).save(projectCaptor.capture());
+            assertThat(projectCaptor.getValue().getWalls().iterator().next().getCabinetPlacements())
+                    .allSatisfy(placement -> assertThat(placement.getConfigurationJson()).isNotBlank());
+        }
+
+        @Test
+        @DisplayName("Should use stable defaults for legacy type-specific settings")
+        void shouldUseDefaultsForLegacyTypeSpecificSettings() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            var placements = project.getWalls().iterator().next().getCabinetPlacements().iterator();
+            KitchenCabinetPlacementEntity drawersPlacement = placements.next();
+            KitchenCabinetPlacementEntity drainerPlacement = placements.next();
+
+            drawersPlacement.setCabinetType(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS);
+            ProjectCabinetRequest drawersConfig = createCabinetRequest("legacy-drawers", 0);
+            drawersConfig.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS);
+            drawersConfig.setDrawerRequest(DrawerRequest.builder().drawerQuantity(3).build());
+            ObjectNode drawersJson = objectMapper.valueToTree(drawersConfig);
+            drawersJson.remove("drawerLayoutType");
+            drawersPlacement.setConfigurationJson(objectMapper.writeValueAsString(drawersJson));
+
+            drainerPlacement.setCabinetType(KitchenCabinetTypeEnum.UPPER_DRAINER);
+            ProjectCabinetRequest drainerConfig = createCabinetRequest("legacy-drainer", 600);
+            drainerConfig.setKitchenCabinetType(KitchenCabinetTypeEnum.UPPER_DRAINER);
+            ObjectNode drainerJson = objectMapper.valueToTree(drainerConfig);
+            drainerJson.remove("drainerFrontType");
+            drainerPlacement.setConfigurationJson(objectMapper.writeValueAsString(drainerJson));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            CabinetPlacementResponse loadedDrawers = response.getWalls().get(0).getCabinets().stream()
+                    .filter(cabinet -> "legacy-drawers".equals(cabinet.getCabinetId()))
+                    .findFirst()
+                    .orElseThrow();
+            CabinetPlacementResponse loadedDrainer = response.getWalls().get(0).getCabinets().stream()
+                    .filter(cabinet -> "legacy-drainer".equals(cabinet.getCabinetId()))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(loadedDrawers.getDrawerLayoutType()).isEqualTo(DrawerLayoutTypeEnum.EQUAL);
+            assertThat(loadedDrawers.getDrawerCustomHeightsMm()).isNull();
+            assertThat(loadedDrainer.getDrainerFrontType()).isEqualTo(DrainerFrontTypeEnum.OPEN);
         }
 
         @Test
