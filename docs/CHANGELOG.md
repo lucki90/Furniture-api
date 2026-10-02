@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.27.1 — 2026-10-02
+
+### Nazwy szafek w projekcie
+
+- `ProjectCabinetRequest.name` (opcjonalna, do 100 znaków) zapisywana w `configuration_json` szafki i zwracana
+  w `CabinetPlacementResponse.name`; `cabinetId` pozostaje technicznym identyfikatorem frontu. Zapisy sprzed pola
+  zwracają `name: null`. Bez zmiany schematu bazy.
+
 ## v0.27.0 — 2026-10-02
 
 ### Łączenie blatów w narożniku — Etapy 0–5

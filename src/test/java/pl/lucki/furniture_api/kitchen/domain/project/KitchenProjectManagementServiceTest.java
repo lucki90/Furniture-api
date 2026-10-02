@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
@@ -51,6 +52,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetSummary;
+import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetPlacementResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
@@ -528,6 +530,65 @@ class KitchenProjectManagementServiceTest {
                     .findFirst()
                     .orElseThrow();
             assertThat(loaded.getFrontMountingType()).isEqualTo(FrontMountingTypeEnum.OVERLAY);
+        }
+
+        @Test
+        @DisplayName("Nazwa szafki wraca przy odczycie, a zapis bez nazwy (także sprzed pola) daje null")
+        void shouldRestoreCabinetNameOnLoad() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            var placements = project.getWalls().iterator().next().getCabinetPlacements().iterator();
+            KitchenCabinetPlacementEntity named = placements.next();
+            KitchenCabinetPlacementEntity legacy = placements.next();
+            ProjectCabinetRequest namedConfig = createCabinetRequest("cabinet-1", named.getPositionX());
+            namedConfig.setName("Zlewozmywak");
+            named.setConfigurationJson(objectMapper.writeValueAsString(namedConfig));
+            ObjectNode legacyJson = objectMapper.valueToTree(createCabinetRequest("Szuflady", legacy.getPositionX()));
+            legacyJson.remove("name");
+            legacy.setConfigurationJson(objectMapper.writeValueAsString(legacyJson));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            assertThat(response.getWalls().get(0).getCabinets())
+                    .extracting(CabinetPlacementResponse::getCabinetId, CabinetPlacementResponse::getName)
+                    .containsExactlyInAnyOrder(tuple("cabinet-1", "Zlewozmywak"), tuple("Szuflady", null));
+        }
+
+        @Test
+        @DisplayName("Nazwa szafki trafia do zapisanej konfiguracji szafki")
+        void shouldPersistCabinetNameInConfiguration() throws Exception {
+            ProjectCabinetRequest cabinet = createCabinetRequest("cabinet-1", 0);
+            cabinet.setName("Zlewozmywak");
+            CreateKitchenProjectRequest request = CreateKitchenProjectRequest.builder()
+                    .name("Named Kitchen")
+                    .walls(List.of(ProjectWallRequest.builder()
+                            .wallType(WallTypeEnum.MAIN)
+                            .widthMm(3000)
+                            .heightMm(2400)
+                            .cabinets(List.of(cabinet))
+                            .build()))
+                    .build();
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            doNothing().when(placementValidator).validateForWall(any(ProjectWallRequest.class));
+            when(calculationService.calculateSingleCabinetPublic(any())).thenReturn(cabinetSummary);
+            when(projectRepository.save(any())).thenAnswer(invocation -> {
+                KitchenProjectEntity project = invocation.getArgument(0);
+                project.setId(PROJECT_ID);
+                project.setCreatedAt(LocalDateTime.now());
+                project.setUpdatedAt(LocalDateTime.now());
+                return project;
+            });
+
+            managementService.createProject(request, USER_ID);
+
+            verify(projectRepository).save(projectCaptor.capture());
+            KitchenCabinetPlacementEntity saved = projectCaptor.getValue().getWalls().iterator().next()
+                    .getCabinetPlacements().iterator().next();
+            ProjectCabinetRequest persisted = objectMapper.readValue(saved.getConfigurationJson(),
+                    ProjectCabinetRequest.class);
+            assertThat(persisted.getCabinetId()).isEqualTo("cabinet-1");
+            assertThat(persisted.getName()).isEqualTo("Zlewozmywak");
         }
 
         @Test

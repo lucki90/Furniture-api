@@ -51,6 +51,13 @@ public class ProjectCabinetRequest {
     private String cabinetId;
 
     /**
+     * Nazwa szafki nadana przez użytkownika (opcjonalna). Zapisywana w konfiguracji szafki i zwracana przy odczycie
+     * projektu; identyfikatorem pozostaje {@link #cabinetId}.
+     */
+    @Size(max = 100, message = "Cabinet name must not exceed 100 characters")
+    private String name;
+
+    /**
      * Typ szafki kuchennej (BASE_ONE_DOOR, BASE_TWO_DOOR, itp.).
      */
     @NotNull(message = "Kitchen cabinet type is required")

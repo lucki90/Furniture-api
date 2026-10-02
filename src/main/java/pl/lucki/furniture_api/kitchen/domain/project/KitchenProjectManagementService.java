@@ -740,6 +740,7 @@ public class KitchenProjectManagementService {
             ProjectCabinetRequest config,
             int defaultFillerWidthMm) {
         builder.cabinetId(config.getCabinetId());
+        builder.name(config.getName());
         builder.shelfQuantity(config.getShelfQuantity());
         builder.bottomWreathOnFloor(config.isBottomWreathOnFloor());
         builder.frontMountingType(config.getFrontMountingType() != null

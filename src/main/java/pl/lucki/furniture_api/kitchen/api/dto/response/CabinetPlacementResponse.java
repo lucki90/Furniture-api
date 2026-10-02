@@ -28,6 +28,10 @@ public class CabinetPlacementResponse {
 
     private Long id;
     private String cabinetId; // Client-side UUID
+    /**
+     * Nazwa szafki nadana przez użytkownika; {@code null} — brak nazwy albo zapis sprzed pola {@code name}.
+     */
+    private String name;
     private KitchenCabinetTypeEnum cabinetType;
 
     // Position on wall
