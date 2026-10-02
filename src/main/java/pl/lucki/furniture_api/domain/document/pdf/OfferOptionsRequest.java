@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.document.pdf;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -34,4 +35,9 @@ public class OfferOptionsRequest {
      * Optional hardware brand/description, e.g. "Blum".
      */
     private String hardwareDescription;
+
+    /**
+     * Widoki poglądowe (rzut z góry, widoki ścian) narysowane w edytorze; brak = oferta bez strony widoków.
+     */
+    private List<OfferViewImage> views;
 }

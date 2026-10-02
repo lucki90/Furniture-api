@@ -40,7 +40,8 @@ import org.springframework.stereotype.Service;
 /**
  * Oferta PDF dla klienta. Kolejność sekcji: nagłówek firmy z datą i terminem ważności, klient i projekt, kafelki
  * (szafki, materiały, okucia), zestawienie elementów z „Razem netto”, podsumowanie ceny tuż pod tabelą, warunki
- * i uwagi, miejsce na akceptację. Stopka każdej strony: dane firmy i „Strona X z Y”.
+ * i uwagi, miejsce na akceptację, a na końcu opcjonalna strona „Widoki poglądowe” ({@link OfferViewsSection}).
+ * Stopka każdej strony: dane firmy i „Strona X z Y”.
  *
  * <p>Formaty liczb: {@link OfferFormat}; paleta i fonty: {@link OfferPdfStyle}; tabela: {@link OfferCabinetTable}.</p>
  */
@@ -89,6 +90,7 @@ public class OfferPdfService {
             doc.add(new OfferPriceSummary(style).build(ctx.getPricing(), ctx.isShowCostDetails()));
             addTerms(doc, ctx);
             addAcceptance(doc);
+            new OfferViewsSection(style).addTo(doc, ctx.getViews());
         } catch (DocumentException e) {
             log.error("PDF generation failed for project: {}", ctx.getProjectName(), e);
             throw new IllegalStateException("PDF generation failed", e);

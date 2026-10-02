@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,10 @@ import pl.lucki.furniture_api.domain.document.pdf.OfferCabinetItem;
 import pl.lucki.furniture_api.domain.document.pdf.OfferContext;
 import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
 import pl.lucki.furniture_api.domain.document.pdf.OfferPdfService;
+import pl.lucki.furniture_api.domain.document.pdf.OfferView;
+import pl.lucki.furniture_api.domain.document.pdf.OfferViewImage;
+import pl.lucki.furniture_api.domain.document.pdf.TestPngs;
+import pl.lucki.furniture_api.infrastructure.exception.BaseValidationException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenWallEntity;
@@ -249,6 +255,20 @@ class ProjectPricingServiceTest {
     class ErrorHandlingTests {
 
         @Test
+        @DisplayName("niepoprawny widok kończy się kodem błędu zanim powstanie PDF")
+        void invalidViewRejectedBeforePdf() {
+            OfferOptionsRequest options = OfferOptionsRequest.builder()
+                    .views(List.of(OfferViewImage.builder().title("Rzut z góry").pngBase64("bm90LWEtcG5n").build()))
+                    .build();
+
+            BaseValidationException exception = assertThrows(BaseValidationException.class,
+                    () -> service.generateOfferPdfDocument(1L, 1L, options));
+
+            assertEquals("ex.offer.view.invalid", exception.getCode());
+            verify(offerPdfService, never()).generate(any());
+        }
+
+        @Test
         @DisplayName("Projekt nie istnieje — rzuca KitchenLayoutException")
         void projectNotFound_throwsException() {
             when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(999L, 1L)).thenReturn(Optional.empty());
@@ -335,6 +355,29 @@ class ProjectPricingServiceTest {
     @Nested
     @DisplayName("generateOfferPdfDocument()")
     class GenerateOfferPdfDocumentTests {
+
+        @Test
+        @DisplayName("widoki poglądowe z opcji trafiają do oferty w kolejności wysłania (Faza 18.6)")
+        void offerCarriesProjectViews() {
+            byte[] png = TestPngs.drawing(160, 120);
+            String base64 = Base64.getEncoder().encodeToString(png);
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(1L, 1L))
+                    .thenReturn(Optional.of(project));
+            when(offerPdfService.generate(any(OfferContext.class))).thenReturn(new byte[]{1});
+
+            service.generateOfferPdfDocument(1L, 1L, OfferOptionsRequest.builder()
+                    .views(List.of(
+                            OfferViewImage.builder().title("Rzut z góry").pngBase64(base64).build(),
+                            OfferViewImage.builder().title("Ściana główna — 3000 × 2600 mm").pngBase64(base64).build()))
+                    .build());
+
+            ArgumentCaptor<OfferContext> contextCaptor = ArgumentCaptor.forClass(OfferContext.class);
+            verify(offerPdfService).generate(contextCaptor.capture());
+            assertThat(contextCaptor.getValue().getViews())
+                    .extracting(OfferView::title)
+                    .containsExactly("Rzut z góry", "Ściana główna — 3000 × 2600 mm");
+            assertThat(contextCaptor.getValue().getViews().get(0).png()).isEqualTo(png);
+        }
 
         @Test
         @DisplayName("blat, cokół i łączenie blatów są wierszami oferty obok szafek (BE-28)")

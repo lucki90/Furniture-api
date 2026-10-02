@@ -13,6 +13,8 @@ import pl.lucki.furniture_api.domain.document.pdf.OfferCabinetItem;
 import pl.lucki.furniture_api.domain.document.pdf.OfferContext;
 import pl.lucki.furniture_api.domain.document.pdf.OfferOptionsRequest;
 import pl.lucki.furniture_api.domain.document.pdf.OfferPdfService;
+import pl.lucki.furniture_api.domain.document.pdf.OfferView;
+import pl.lucki.furniture_api.domain.document.pdf.OfferViewsDecoder;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
@@ -126,6 +128,7 @@ public class ProjectPricingService {
      */
     public ProjectOfferPdfDocument generateOfferPdfDocument(Long projectId, Long userId, OfferOptionsRequest options) {
         OfferOptionsRequest opts = options != null ? options : OfferOptionsRequest.builder().build();
+        List<OfferView> views = OfferViewsDecoder.decode(opts.getViews());
 
         // Load project with walls+cabinets for the cabinet list
         KitchenProjectEntity project = projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(projectId, userId)
@@ -157,10 +160,12 @@ public class ProjectPricingService {
                 .countertopDescription(opts.getCountertopDescription())
                 .hardwareDescription(opts.getHardwareDescription())
                 .pricing(breakdown)
+                .views(views)
                 .build();
 
-        log.info("Generating offer PDF for project {}|name={}|cabinets={}|finalPrice={}|showCostDetails={}",
-                projectId, project.getName(), cabinetItems.size(), breakdown.getFinalPrice(), opts.isShowCostDetails());
+        log.info("Generating offer PDF for project {}|name={}|cabinets={}|finalPrice={}|showCostDetails={}|views={}",
+                projectId, project.getName(), cabinetItems.size(), breakdown.getFinalPrice(), opts.isShowCostDetails(),
+                views.size());
         return new ProjectOfferPdfDocument(project.getName(), offerPdfService.generate(ctx));
     }
 

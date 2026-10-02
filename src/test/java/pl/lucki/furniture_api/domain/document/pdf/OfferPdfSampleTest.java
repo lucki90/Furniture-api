@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -12,7 +14,9 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 
 /**
  * Generuje przykładowe oferty PDF do przeglądu wizualnego — tylko na żądanie:
- * {@code mvn '-Dtest=OfferPdfSampleTest' '-Doffer.pdf.sampleDir=<katalog>' test}.
+ * {@code mvn '-Dtest=OfferPdfSampleTest' '-Doffer.pdf.sampleDir=<katalog>' test}. Opcjonalnie
+ * {@code -Doffer.pdf.viewsDir=<katalog>} podaje obrazy PNG widoków (w kolejności nazw plików, podpis = nazwa pliku);
+ * bez niego pełna oferta ma zastępcze rysunki.
  */
 @EnabledIfSystemProperty(named = "offer.pdf.sampleDir", matches = ".+")
 @DisplayName("OfferPdfService — przykładowe oferty do przeglądu")
@@ -25,11 +29,30 @@ class OfferPdfSampleTest {
         Path dir = Path.of(System.getProperty("offer.pdf.sampleDir"));
         Files.createDirectories(dir);
 
-        Files.write(dir.resolve("oferta-pelna.pdf"), service.generate(fullOffer(true)));
-        Files.write(dir.resolve("oferta-bez-szczegolow.pdf"), service.generate(fullOffer(false)));
+        Files.write(dir.resolve("oferta-pelna.pdf"), service.generate(fullOffer(true, sampleViews())));
+        Files.write(dir.resolve("oferta-bez-szczegolow.pdf"), service.generate(fullOffer(false, List.of())));
     }
 
-    private static OfferContext fullOffer(boolean showCostDetails) {
+    private static List<OfferView> sampleViews() throws IOException {
+        String viewsDir = System.getProperty("offer.pdf.viewsDir");
+        if (viewsDir == null || viewsDir.isBlank()) {
+            return List.of(
+                    new OfferView("Rzut z góry", TestPngs.drawing(1280, 1000)),
+                    new OfferView("Ściana główna — 3600 × 2600 mm", TestPngs.drawing(1600, 1250)),
+                    new OfferView("Ściana lewa — 2400 × 2600 mm", TestPngs.drawing(1400, 1300)));
+        }
+        try (Stream<Path> files = Files.list(Path.of(viewsDir))) {
+            List<Path> pngs = files.filter(path -> path.toString().endsWith(".png")).sorted().toList();
+            List<OfferView> views = new ArrayList<>();
+            for (Path png : pngs) {
+                String name = png.getFileName().toString();
+                views.add(new OfferView(name.substring(0, name.length() - ".png".length()), Files.readAllBytes(png)));
+            }
+            return views;
+        }
+    }
+
+    private static OfferContext fullOffer(boolean showCostDetails, List<OfferView> views) {
         return OfferContext.builder()
                 .projectName("Kuchnia Nowak — Wilanów")
                 .projectDescription("Zabudowa w kształcie L z wyspą, fronty lakierowane w kolorze kaszmirowym, "
@@ -62,6 +85,7 @@ class OfferPdfSampleTest {
                         extra("Cokół — ściana główna", "380.00"),
                         extra("Łączenie blatów w narożniku", "150.00")))
                 .showCostDetails(showCostDetails)
+                .views(views)
                 .pricing(PricingBreakdownResponse.builder()
                         // Ceny wierszy to udziały tych sum po narzutach — razem 22 900,00 zł jak „Suma netto”.
                         .boardsNet(new BigDecimal("9920.00"))

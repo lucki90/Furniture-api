@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.30.0 — 2026-10-02
+
+### Widoki poglądowe w ofercie PDF (Faza 18.6)
+
+- `OfferOptionsRequest.views` — obrazy PNG (Base64) z podpisami: rzut z góry i widoki ścian narysowane w edytorze.
+- `OfferViewsDecoder`: najwyżej 8 widoków (`ex.offer.views.too.many`), podpis i poprawny PNG
+  (`ex.offer.view.invalid`), najwyżej 3 MB (`ex.file.size.exceeds.limit`); tłumaczenia w changesecie 56.
+- `OfferViewsSection`: strona „Widoki poglądowe” na końcu oferty z dopiskiem o charakterze rysunków, dwa widoki
+  na stronę. Bez widoków oferta wygląda jak dotąd.
+
 ## v0.29.0 — 2026-10-02
 
 ### Cena projektu z dodatkami ścian (BE-28)

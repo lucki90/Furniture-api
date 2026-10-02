@@ -184,6 +184,8 @@ public final class ErrorMessageCatalog {
             // --- project ---
             Map.entry("ex.project.status.transition.invalid", "Invalid project status transition."),
             Map.entry("ex.project.offer.pdf.not.found", "No offer PDF has been saved for this project."),
+            Map.entry("ex.offer.views.too.many", "The offer has too many project views."),
+            Map.entry("ex.offer.view.invalid", "Project view is not a valid PNG image."),
             // --- user ---
             Map.entry("ex.user.role.invalid", "User role is invalid."),
             // --- material ---

@@ -59,4 +59,8 @@ public class OfferContext {
 
     // ── Pricing ───────────────────────────────────────────────────────────────
     PricingBreakdownResponse pricing;
+
+    // ── Widoki poglądowe (strona na końcu oferty) ─────────────────────────────
+    @Builder.Default
+    List<OfferView> views = List.of();
 }
