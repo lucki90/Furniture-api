@@ -204,7 +204,7 @@ final class KitchenContractTestSupport {
                 jobService,
                 priceCatalogFacade,
                 new WallConnectionValidator(),
-                new CornerCountertopCalculationService(),
+                new CornerCountertopCalculationService(priceCatalogFacade),
                 new IslandApplianceWarningService(),
                 new IslandClearanceValidator(),
                 new CrossWallPlacementValidator(

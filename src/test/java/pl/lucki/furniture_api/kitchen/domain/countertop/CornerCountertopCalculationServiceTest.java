@@ -17,9 +17,9 @@ import pl.lucki.furniture_api.kitchen.domain.project.WallTypeEnum;
 /**
  * Testy połączenia blatów w narożniku ({@link CornerCountertopCalculationService}).
  *
- * <p>Kwadrat narożny należy do blatu ściany-właściciela, więc połączenie nie ma materiału: wynik opisuje miejsce,
- * sposób łączenia i komponenty łączące. Bez właściciela (blaty się nie stykają), bez blatu na którejś ścianie albo z
- * wyspą wynik jest zerowy.</p>
+ * <p>Materiał jest w blatach ścian, więc połączenie nie ma kosztu materiału: wynik opisuje miejsce, sposób łączenia
+ * i komponenty łączące. Bez właściciela (blaty się nie stykają), bez blatu na którejś ścianie albo z wyspą wynik jest
+ * zerowy. Wycena połączenia: {@code CornerCountertopPricingTest}.</p>
  */
 @DisplayName("CornerCountertopCalculationService")
 class CornerCountertopCalculationServiceTest {
@@ -122,16 +122,12 @@ class CornerCountertopCalculationServiceTest {
     class Joined {
 
         @Test
-        @DisplayName("kwadrat narożny należy do właściciela — połączenie bez kosztu materiału i bez wpisu cenowego")
+        @DisplayName("materiał jest w blatach ścian — połączenie bez kosztu materiału")
         void joint_hasNoMaterialCost() {
             CornerCountertopResponse result = joint(wallWithCountertop(600, 38), wallWithCountertop(600, 38));
 
             assertThat(result.getOwnerWallIndex()).isEqualTo(OWNER_WALL_A);
             assertThat(result.getMaterialCost()).isEqualByComparingTo(BigDecimal.ZERO);
-            assertThat(result.getJointCost()).isEqualByComparingTo(BigDecimal.ZERO);
-            assertThat(result.getTotalCost()).isEqualByComparingTo(BigDecimal.ZERO);
-            assertThat(result.isPricingComplete()).isTrue();
-            assertThat(result.getMissingPriceEntries()).isEmpty();
         }
 
         @Test

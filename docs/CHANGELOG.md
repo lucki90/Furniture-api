@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.27.0 — 2026-10-02
+
+### Łączenie blatów w narożniku — Etapy 0–2
+
+- Kontrakt: `CountertopRequest.cornerJoint { type: LYZWA | MITER_45 | ALUMINUM_STRIP, passThrough: AUTO | THIS_WALL |
+  NEIGHBOR }` w konfiguracji blatu ściany bocznej narożnika, odczyt w `CountertopResponse.cornerJoint`;
+  `CornerCountertopResponse.jointType` ma typ `CornerJointType`. Fallbacki (pole ściany B → starsza podpowiedź
+  `WallConnectionRequest.cornerJointType` → łyżwa) rozstrzyga wyłącznie `CornerJointConfigResolver`.
+- Geometria: blat przechodzący z wyboru użytkownika albo właściciel narożnika; przy `MITER_45` oba blaty dochodzą do
+  ściany; ramię szafki L jest wirtualnym podparciem blatu ściany dostawionej (BE-27).
+  `CountertopCalculationService.calculateCountertop(..., CountertopRunConstraints)` zastępuje przeciążenie z `RunTrim`;
+  koniec przy złączu nie ma oklejania, a przebieg w całości pod blatem sąsiada oznacza brak blatu na ścianie.
+- Wycena: changeset `50-countertop-corner-joints.sql` (łyżwa 150 zł, cięcie 45° 80 zł, listwa narożna 25 zł, listwa
+  prosta 20 zł, śruba 3 zł); `CornerCountertopCalculationService` wycenia pracę przy złączu, śruby i listwę narożną,
+  a `CountertopCalculationService` — śruby i listwy łączeń na długości.
+- Kontrakty `calculate-all`: `cornerJoint: null`, `jointType: LYZWA`, blat nad ramieniem L w
+  `l_shape_with_corner_cabinets` oraz koszt połączeń narożnych.
+
 ## v0.26.0 — 2026-10-01
 
 ### Narożniki — Etap 6: blat i cokół w narożniku

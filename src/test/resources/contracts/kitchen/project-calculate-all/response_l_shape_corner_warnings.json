@@ -1138,7 +1138,7 @@
   "globalCuttingJobs" : [ ],
   "totalEnclosureCost" : 0,
   "totalUpperFillerCost" : 0,
-  "totalProjectCost" : 1707.97,
+  "totalProjectCost" : 1782.97,
   "cornerCountertops" : [ {
     "wallAIndex" : 0,
     "wallBIndex" : 1,
@@ -1148,22 +1148,29 @@
     "thicknessMm" : 38,
     "jointType" : "LYZWA",
     "materialCost" : 0,
-    "jointCost" : 0,
-    "totalCost" : 0,
+    "jointCost" : 25.0,
+    "totalCost" : 75.0,
     "components" : [ {
       "category" : "COUNTERTOP_JOIN_BOLT",
       "model" : "STANDARD",
       "info" : null,
-      "priceEntry" : null,
+      "priceEntry" : {
+        "id" : null,
+        "name" : "countertop.join_bolt.pcs",
+        "description" : null,
+        "price" : 25.0,
+        "unit" : null,
+        "currency" : null
+      },
       "translationKey" : "component.countertop_join_bolt",
       "additionalInfo" : null,
       "quantity" : 2.0,
-      "totalPrice" : 0
+      "totalPrice" : 50.0
     } ],
     "pricingComplete" : true,
     "missingPriceEntries" : [ ]
   } ],
-  "totalCornerCountertopCost" : 0,
+  "totalCornerCountertopCost" : 75.0,
   "islandWarnings" : null,
   "layoutWarnings" : [ {
     "code" : "warning.corner.clearance.too.small",

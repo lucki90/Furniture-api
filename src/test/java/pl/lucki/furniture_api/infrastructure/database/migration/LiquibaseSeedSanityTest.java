@@ -211,6 +211,17 @@ public class LiquibaseSeedSanityTest {
                             + "WHERE translation_key = 'ex.cabinets.overlap.cross.wall' AND lang = 'PL'"))
                     .isEqualTo("Szafka {{cabinetId1}} ({{wallType1}}) koliduje w narożniku z szafką "
                             + "{{cabinetId2}} ({{wallType2}}).");
+
+            // Ceny połączeń blatów (changeset 50): po jednym aktywnym wpisie z ceną > 0 na nazwę.
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM price_entry WHERE current_price > 0.00 AND name IN ("
+                            + "'countertop.joint.lyzwa.per_joint',"
+                            + "'countertop.joint.miter_45.per_joint',"
+                            + "'countertop.strip.corner.pcs',"
+                            + "'countertop.strip.straight.pcs',"
+                            + "'countertop.join_bolt.pcs')"))
+                    .isEqualTo(5L);
         });
     }
 

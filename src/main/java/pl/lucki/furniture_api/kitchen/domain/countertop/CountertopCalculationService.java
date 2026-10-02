@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.kitchen.domain.countertop;
 
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.CUTTING_THICKNESS_THRESHOLD_MM;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.DEFAULT_COUNTERTOP_DEPTH_MM;
-import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.JOIN_BOLTS_PER_JOINT;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.MAX_SEGMENT_LENGTH_MM;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.SPLIT_NOTICE_MAX_LENGTH;
 import static pl.lucki.furniture_api.kitchen.domain.countertop.CountertopConstants.SPLIT_NOTICE_TALL_CABINET;
@@ -13,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
@@ -42,6 +42,7 @@ public class CountertopCalculationService {
     private static final int LEGACY_DEFAULT_PLINTH_HEIGHT_MM = 100;
     private final PriceCatalogFacade priceCatalogFacade;
     private final CabinetPositionCalculator cabinetPositionCalculator;
+    private final CountertopJoinComponents joinComponents;
 
     public CountertopCalculationService() {
         this(null, new CabinetPositionCalculator());
@@ -53,6 +54,7 @@ public class CountertopCalculationService {
             CabinetPositionCalculator cabinetPositionCalculator) {
         this.priceCatalogFacade = priceCatalogFacade;
         this.cabinetPositionCalculator = cabinetPositionCalculator;
+        this.joinComponents = new CountertopJoinComponents(priceCatalogFacade);
     }
 
     public CountertopResponse calculateCountertop(
@@ -135,7 +137,8 @@ public class CountertopCalculationService {
 
         boolean wasSplit = segments.size() > 1;
         String splitReason = determineSplitReason(segments, tallCabinets);
-        List<ComponentDto> components = calculateComponents(segments, config);
+        CountertopComponents countertopComponents = calculateComponents(segments, config);
+        List<ComponentDto> components = countertopComponents.components();
 
         BigDecimal totalMaterialCost = segments.stream()
                 .map(CountertopSegmentResponse::getMaterialCost)
@@ -150,7 +153,8 @@ public class CountertopCalculationService {
                 .map(ComponentDto::getTotalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice, edgingPrice);
+        List<String> missingPriceEntries = missingEntries(
+                materialPrice, cuttingPrice, edgingPrice, countertopComponents.prices());
         BigDecimal totalCost = totalMaterialCost
                 .add(totalCuttingCost)
                 .add(totalEdgingCost)
@@ -412,29 +416,26 @@ public class CountertopCalculationService {
         return null;
     }
 
-    @SuppressWarnings("java:S2184") // jointsCount * JOIN_BOLTS_PER_JOINT never exceeds int range
-    private List<ComponentDto> calculateComponents(List<CountertopSegmentResponse> segments, CountertopRequest config) {
+    /**
+     * Komponenty blatu i ceny użyte do ich wyceny (do raportu brakujących pozycji cennika).
+     */
+    private record CountertopComponents(List<ComponentDto> components, List<CatalogPriceResult> prices) {
+    }
+
+    /**
+     * Wycenione śruby i listwy łączeń na długości oraz oklejanie krawędzi (koszt oklejania jest w segmentach).
+     */
+    private CountertopComponents calculateComponents(List<CountertopSegmentResponse> segments, CountertopRequest config) {
         List<ComponentDto> components = new ArrayList<>();
+        List<CatalogPriceResult> prices = new ArrayList<>();
 
         int jointsCount = Math.max(0, segments.size() - 1);
         if (jointsCount > 0) {
-            StandardComponentDto joinBolts = StandardComponentDto.builder()
-                    .category(ComponentCategoryEnum.COUNTERTOP_JOIN_BOLT.name())
-                    .model("STANDARD")
-                    .translationKey("component.countertop_join_bolt")
-                    .quantity(jointsCount * JOIN_BOLTS_PER_JOINT)
-                    .build();
-            components.add(joinBolts);
+            addPriced(joinComponents.joinBolts(jointsCount), components, prices);
         }
 
         if (config.getJointType() == CountertopJointType.ALUMINUM_STRIP && jointsCount > 0) {
-            StandardComponentDto strips = StandardComponentDto.builder()
-                    .category(ComponentCategoryEnum.COUNTERTOP_STRIP.name())
-                    .model("ALUMINUM_" + config.getThicknessMm())
-                    .translationKey("component.countertop_strip")
-                    .quantity(jointsCount)
-                    .build();
-            components.add(strips);
+            addPriced(joinComponents.straightStrips(jointsCount, config.getThicknessMm()), components, prices);
         }
 
         double edgingLengthMeters = calculateEdgingLength(segments);
@@ -448,7 +449,15 @@ public class CountertopCalculationService {
             components.add(edging);
         }
 
-        return components;
+        return new CountertopComponents(components, prices);
+    }
+
+    private static void addPriced(
+            CountertopJoinComponents.PricedComponent priced,
+            List<ComponentDto> components,
+            List<CatalogPriceResult> prices) {
+        components.add(priced.component());
+        prices.add(priced.price());
     }
 
     private double calculateEdgingLength(List<CountertopSegmentResponse> segments) {
@@ -531,8 +540,14 @@ public class CountertopCalculationService {
         return KitchenPriceResolver.resolveNamedPrice(entryName, priceCatalogFacade);
     }
 
-    private List<String> missingEntries(CatalogPriceResult... results) {
-        return java.util.Arrays.stream(results)
+    private List<String> missingEntries(
+            CatalogPriceResult materialPrice,
+            CatalogPriceResult cuttingPrice,
+            CatalogPriceResult edgingPrice,
+            List<CatalogPriceResult> componentPrices) {
+        return Stream.concat(
+                        Stream.of(materialPrice, cuttingPrice, edgingPrice),
+                        componentPrices.stream())
                 .map(CatalogPriceResult::missingEntry)
                 .filter(java.util.Objects::nonNull)
                 .distinct()
@@ -609,7 +624,8 @@ public class CountertopCalculationService {
             calculateSegmentCosts(segment, config, materialPrice, cuttingPrice, edgingPrice);
         }
 
-        List<ComponentDto> components = calculateComponents(segments, config);
+        CountertopComponents countertopComponents = calculateComponents(segments, config);
+        List<ComponentDto> components = countertopComponents.components();
 
         BigDecimal totalMaterialCost = segments.stream()
                 .map(CountertopSegmentResponse::getMaterialCost)
@@ -624,7 +640,8 @@ public class CountertopCalculationService {
                 .map(ComponentDto::getTotalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        List<String> missingPriceEntries = missingEntries(materialPrice, cuttingPrice, edgingPrice);
+        List<String> missingPriceEntries = missingEntries(
+                materialPrice, cuttingPrice, edgingPrice, countertopComponents.prices());
         BigDecimal totalCost = totalMaterialCost
                 .add(totalCuttingCost)
                 .add(totalEdgingCost)
