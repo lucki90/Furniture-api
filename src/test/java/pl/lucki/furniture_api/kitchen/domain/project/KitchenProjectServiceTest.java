@@ -42,6 +42,7 @@ import pl.lucki.furniture_api.domain.job.model.JobDto;
 import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalogFacade;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.KitchenWallRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CountertopRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
@@ -62,6 +63,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
+import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopMaterialType;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopRunConstraints;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerJointType;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
@@ -572,6 +574,36 @@ class KitchenProjectServiceTest {
                 .containsEntry("cabinetId", "main-1")
                 .containsEntry("blockingCabinetId", "left-1");
         assertThat(result.getLayoutWarnings().get(2).getArguments()).containsEntry("cabinetId", "main-2");
+    }
+
+    @Test
+    void shouldAppendCountertopJointWarningsAfterCornerWarnings() {
+        // Jak wyżej, ale blat LEFT jest kamienny — blaty łączone w narożniku różnią się materiałem.
+        ProjectWallRequest leftWall = ProjectWallRequest.builder()
+                .wallType(WallTypeEnum.LEFT)
+                .widthMm(2200)
+                .heightMm(2600)
+                .countertop(CountertopRequest.builder().materialType(CountertopMaterialType.STONE).build())
+                .cabinets(List.of(ProjectCabinetRequest.builder()
+                        .cabinetId("left-1")
+                        .kitchenCabinetType(KitchenCabinetTypeEnum.BASE_ONE_DOOR)
+                        .positionX(2200 - 520 - 600)
+                        .positionY(0)
+                        .width(600)
+                        .height(720)
+                        .depth(500)
+                        .build()))
+                .build();
+        lenient().when(cornerCountertopService.calculateCornerCountertop(any(), any(), any(), anyInt(), anyInt(), any()))
+                .thenReturn(CornerCountertopResponse.builder().totalCost(BigDecimal.ZERO).pricingComplete(true).build());
+
+        MultiWallCalculateResponse result = service.calculateMultiWall(MultiWallCalculateRequest.builder()
+                .walls(List.of(createWallRequest("main-1", "main-2"), leftWall))
+                .build());
+
+        assertThat(result.getLayoutWarnings())
+                .extracting(LayoutWarningResponse::getCode)
+                .endsWith("warning.countertop.joint.material.mismatch");
     }
 
     @Test

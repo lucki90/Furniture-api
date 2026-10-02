@@ -233,6 +233,10 @@ public final class ErrorMessageCatalog {
                     "Cabinet of the neighbouring wall stands closer than the corner clearance."),
             Map.entry("warning.corner.handedness.mismatch",
                     "Corner mechanism handedness does not match the corner side."),
+            Map.entry("warning.countertop.joint.material.mismatch",
+                    "Countertops joined in the corner differ in material, thickness or colour."),
+            Map.entry("warning.countertop.joint.depth.mismatch",
+                    "45 degree mitre joint with different countertop depths."),
             // --- cabinet anchor gap ---
             Map.entry("cabinet.gapFromAnchorMm.min", "Gap from anchor cannot be negative."),
             Map.entry("cabinet.gapFromAnchorMm.max", "Gap from anchor cannot exceed 500mm.")

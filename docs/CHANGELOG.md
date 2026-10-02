@@ -2,7 +2,7 @@
 
 ## v0.27.0 — 2026-10-02
 
-### Łączenie blatów w narożniku — Etapy 0–2
+### Łączenie blatów w narożniku — Etapy 0–4
 
 - Kontrakt: `CountertopRequest.cornerJoint { type: LYZWA | MITER_45 | ALUMINUM_STRIP, passThrough: AUTO | THIS_WALL |
   NEIGHBOR }` w konfiguracji blatu ściany bocznej narożnika, odczyt w `CountertopResponse.cornerJoint`;
@@ -15,6 +15,9 @@
 - Wycena: changeset `50-countertop-corner-joints.sql` (łyżwa 150 zł, cięcie 45° 80 zł, listwa narożna 25 zł, listwa
   prosta 20 zł, śruba 3 zł); `CornerCountertopCalculationService` wycenia pracę przy złączu, śruby i listwę narożną,
   a `CountertopCalculationService` — śruby i listwy łączeń na długości.
+- Ostrzeżenia: `CountertopJointValidator` dokłada do `layoutWarnings` `warning.countertop.joint.material.mismatch`
+  (różny materiał, grubość albo kolor blatów łączonych w narożniku) i `warning.countertop.joint.depth.mismatch`
+  (cięcie 45° przy różnych głębokościach); changeset `51-countertop-joint-warnings.sql` z tłumaczeniami PL/EN.
 - Kontrakty `calculate-all`: `cornerJoint: null`, `jointType: LYZWA`, blat nad ramieniem L w
   `l_shape_with_corner_cabinets` oraz koszt połączeń narożnych.
 

@@ -40,6 +40,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.EnclosureResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.FillerPanelResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectResponse;
+import pl.lucki.furniture_api.kitchen.api.dto.response.LayoutWarningResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PlinthResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
@@ -57,6 +58,7 @@ import pl.lucki.furniture_api.kitchen.domain.plinth.PlinthCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerGeometrySettings;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrimResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerRunTrims;
+import pl.lucki.furniture_api.kitchen.domain.project.corner.CountertopJointValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallValidationResult;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallCorner;
@@ -311,6 +313,8 @@ public class KitchenProjectService {
         WallTopology topology = crossWall.topology();
         // Blat i cokół w narożnikach: kwadrat narożny należy tylko do ściany-właściciela.
         CornerRunTrims runTrims = cornerRunTrimResolver.resolve(request.getWalls(), topology, cornerSettings);
+        List<LayoutWarningResponse> layoutWarnings = new ArrayList<>(crossWall.warnings());
+        layoutWarnings.addAll(CountertopJointValidator.validate(request.getWalls(), runTrims));
 
         List<WallCalculationSummary> wallSummaries = new ArrayList<>();
         BigDecimal totalBoardCost = BigDecimal.ZERO;
@@ -381,7 +385,7 @@ public class KitchenProjectService {
                 .cornerCountertops(cornerCountertops.isEmpty() ? null : cornerCountertops)
                 .totalCornerCountertopCost(totalCornerCountertopCost)
                 .islandWarnings(islandWarnings.isEmpty() ? null : islandWarnings)
-                .layoutWarnings(crossWall.warnings().isEmpty() ? null : crossWall.warnings())
+                .layoutWarnings(layoutWarnings.isEmpty() ? null : layoutWarnings)
                 .build();
     }
 

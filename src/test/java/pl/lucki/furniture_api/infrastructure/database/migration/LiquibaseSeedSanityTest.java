@@ -222,6 +222,14 @@ public class LiquibaseSeedSanityTest {
                             + "'countertop.strip.straight.pcs',"
                             + "'countertop.join_bolt.pcs')"))
                     .isEqualTo(5L);
+
+            // Ostrzeżenia połączeń blatów (changeset 51): 2 kody x PL/EN.
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'warning.countertop.joint.material.mismatch',"
+                            + "'warning.countertop.joint.depth.mismatch')"))
+                    .isEqualTo(4L);
         });
     }
 

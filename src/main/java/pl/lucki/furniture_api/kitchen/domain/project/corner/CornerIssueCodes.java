@@ -46,6 +46,16 @@ public final class CornerIssueCodes {
      */
     public static final String HANDEDNESS_MISMATCH = "warning.corner.handedness.mismatch";
 
+    /**
+     * Blaty łączone w narożniku różnią się materiałem, grubością albo kolorem.
+     */
+    public static final String COUNTERTOP_JOINT_MATERIAL_MISMATCH = "warning.countertop.joint.material.mismatch";
+
+    /**
+     * Cięcie 45° przy różnych głębokościach blatów łączonych w narożniku.
+     */
+    public static final String COUNTERTOP_JOINT_DEPTH_MISMATCH = "warning.countertop.joint.depth.mismatch";
+
     private CornerIssueCodes() {
     }
 }
