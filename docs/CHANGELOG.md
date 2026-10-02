@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.27.3 — 2026-10-02
+
+### Wierność zapisu ustawień szafek
+
+- `ProjectCabinetRequest.drawerLayoutType` i `drainerFrontType` są zapisywane w konfiguracji szafki, wracają
+  w `CabinetPlacementResponse` (z `drawerCustomHeightsMm` dla CUSTOM) i trafiają do kalkulacji projektu.
+- Starsze zapisy: lista frontów szuflad bez typu układu → CUSTOM, brak obu → EQUAL, brak frontu ociekacza → OPEN.
+- Walidacja głębokości cargo: komentarz zamiast TODO — wariant DRAWERS dopuszcza płytszy korpus (od 300 mm).
+
 ## v0.27.2 — 2026-10-02
 
 ### Testy kontraktowe w UTF-8

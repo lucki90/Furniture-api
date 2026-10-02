@@ -694,6 +694,37 @@ class KitchenProjectManagementServiceTest {
         }
 
         @Test
+        @DisplayName("Should infer CUSTOM layout for legacy drawers saved with front heights")
+        void shouldInferCustomLayoutForLegacyDrawersWithFrontHeights() throws Exception {
+            KitchenProjectEntity project = createProjectEntityWithWallsAndCabinets();
+            KitchenCabinetPlacementEntity drawersPlacement =
+                    project.getWalls().iterator().next().getCabinetPlacements().iterator().next();
+            drawersPlacement.setCabinetType(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS);
+            ProjectCabinetRequest drawersConfig = createCabinetRequest("legacy-custom-drawers", 0);
+            drawersConfig.setKitchenCabinetType(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS);
+            drawersConfig.setDrawerRequest(DrawerRequest.builder()
+                    .drawerQuantity(2)
+                    .drawerFrontDetails(List.of(
+                            DrawerFrontDetail.builder().height(300).build(),
+                            DrawerFrontDetail.builder().height(410).build()))
+                    .build());
+            ObjectNode drawersJson = objectMapper.valueToTree(drawersConfig);
+            drawersJson.remove("drawerLayoutType");
+            drawersPlacement.setConfigurationJson(objectMapper.writeValueAsString(drawersJson));
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                    .thenReturn(Optional.of(project));
+
+            KitchenProjectDetailResponse response = managementService.getProjectById(PROJECT_ID, USER_ID);
+
+            CabinetPlacementResponse loadedDrawers = response.getWalls().get(0).getCabinets().stream()
+                    .filter(cabinet -> "legacy-custom-drawers".equals(cabinet.getCabinetId()))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(loadedDrawers.getDrawerLayoutType()).isEqualTo(DrawerLayoutTypeEnum.CUSTOM);
+            assertThat(loadedDrawers.getDrawerCustomHeightsMm()).containsExactly(300, 410);
+        }
+
+        @Test
         @DisplayName("Should expose legacy upper one-door lift-up as dedicated upper lift-up type")
         void shouldExposeLegacyUpperOneDoorLiftUpAsDedicatedType() throws Exception {
             KitchenProjectEntity project = createProjectEntity(PROJECT_ID, "Lift-up legacy project");
