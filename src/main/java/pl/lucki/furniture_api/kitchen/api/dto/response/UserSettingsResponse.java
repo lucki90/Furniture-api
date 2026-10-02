@@ -24,7 +24,6 @@ public class UserSettingsResponse {
     private Integer defaultFillerWidthMm;
     private Integer defaultFrontGapMm;
     private Integer defaultSupportHeightReductionMm;
-    private Integer defaultSupportWidthReductionMm;
 
     // Konfigurowalne wymiary techniczne szafek
     private Integer hdfThicknessMm;

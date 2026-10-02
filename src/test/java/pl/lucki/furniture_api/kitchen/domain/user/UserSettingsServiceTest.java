@@ -54,7 +54,6 @@ class UserSettingsServiceTest {
                 .defaultFillerWidthMm(50)
                 .defaultFrontGapMm(2)
                 .defaultSupportHeightReductionMm(30)
-                .defaultSupportWidthReductionMm(50)
                 .build();
     }
 
@@ -151,7 +150,6 @@ class UserSettingsServiceTest {
                     .defaultFillerWidthMm(60)
                     .defaultFrontGapMm(3)
                     .defaultSupportHeightReductionMm(40)
-                    .defaultSupportWidthReductionMm(60)
                     .build();
 
             // when
@@ -188,7 +186,6 @@ class UserSettingsServiceTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             // when
@@ -216,7 +213,6 @@ class UserSettingsServiceTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             // when
@@ -236,7 +232,7 @@ class UserSettingsServiceTest {
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
                     .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
-                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30)
                     .defaultBoxMaterial("MDF").defaultBoxBoardThickness(22).defaultBoxColor("OAK_NATURAL")
                     .defaultFrontMaterial("MDF_LAMINATED").defaultFrontBoardThickness(18)
                     .defaultFrontColor("ANTHRACITE")
@@ -272,7 +268,7 @@ class UserSettingsServiceTest {
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
                     .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
-                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30)
                     .defaultBoxMaterial("CHIPBOARD").defaultBoxBoardThickness(18).defaultBoxColor("WHITE")
                     .defaultFrontMaterial("CHIPBOARD").defaultFrontBoardThickness(18).defaultFrontColor("WHITE")
                     .defaultBackMaterial("HDF").defaultBackBoardThickness(3)
@@ -305,7 +301,6 @@ class UserSettingsServiceTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             // when
@@ -325,7 +320,7 @@ class UserSettingsServiceTest {
             UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
                     .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
-                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30)
                     .cuttingKerfMm(5)
                     .cuttingOptimizationPriority("FEWEST_CUTS")
                     .build();
@@ -351,7 +346,7 @@ class UserSettingsServiceTest {
             UpdateUserSettingsRequest.UpdateUserSettingsRequestBuilder base = UpdateUserSettingsRequest.builder()
                     .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
                     .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
-                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30)
                     .cuttingKerfMm(3).cuttingOptimizationPriority("LEAST_WASTE");
 
             assertThat(existingEntity.getCountertopLyzwaRecessMm()).isEqualTo(30);

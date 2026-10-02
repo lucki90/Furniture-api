@@ -212,7 +212,7 @@ public class LiquibaseSeedSanityTest {
                     .isEqualTo("Szafka {{cabinetId1}} ({{wallType1}}) koliduje w narożniku z szafką "
                             + "{{cabinetId2}} ({{wallType2}}).");
 
-            // Ceny połączeń blatów (changeset 50): po jednym aktywnym wpisie z ceną > 0 na nazwę.
+            // Ceny połączeń blatów (changeset 51): po jednym aktywnym wpisie z ceną > 0 na nazwę.
             assertThat(queryForLong(
                     connection,
                     "SELECT COUNT(*) FROM price_entry WHERE current_price > 0.00 AND name IN ("
@@ -223,7 +223,7 @@ public class LiquibaseSeedSanityTest {
                             + "'countertop.join_bolt.pcs')"))
                     .isEqualTo(5L);
 
-            // Ostrzeżenia połączeń blatów (changeset 51): 2 kody x PL/EN.
+            // Ostrzeżenia połączeń blatów (changeset 52): 2 kody x PL/EN.
             assertThat(queryForLong(
                     connection,
                     "SELECT COUNT(*) FROM translation WHERE translation_key IN ("

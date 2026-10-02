@@ -19,7 +19,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.CountertopResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
 
 /**
- * Wycena połączenia blatów w narożniku według typu złącza. Ceny jak w changesecie 50: łyżwa 150, cięcie 45° 80,
+ * Wycena połączenia blatów w narożniku według typu złącza. Ceny jak w changesecie 51: łyżwa 150, cięcie 45° 80,
  * listwa narożna 25, śruba 3 zł.
  */
 @DisplayName("CornerCountertopCalculationService — wycena połączenia")

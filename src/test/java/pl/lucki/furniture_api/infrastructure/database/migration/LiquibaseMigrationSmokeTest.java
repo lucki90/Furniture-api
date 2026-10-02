@@ -31,6 +31,16 @@ public class LiquibaseMigrationSmokeTest {
                     connection,
                     "SELECT COUNT(*) FROM databasechangelog WHERE id = '47' AND author = 'furniture'"))
                     .isEqualTo(1L);
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM databasechangelog WHERE id = '50' AND author = 'furniture'"))
+                    .isEqualTo(1L);
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM information_schema.columns "
+                            + "WHERE table_schema = 'public' AND table_name = 'user_settings' "
+                            + "AND column_name = 'default_support_width_reduction_mm'"))
+                    .isZero();
             assertThat(queryForLong(connection, "SELECT COUNT(*) FROM component_variant"))
                     .isGreaterThan(0L);
             assertThat(queryForLong(connection, "SELECT COUNT(*) FROM material_preset WHERE is_active = true"))

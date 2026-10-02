@@ -24,7 +24,7 @@ import pl.lucki.furniture_api.kitchen.domain.layout.CabinetPositionCalculator;
 
 /**
  * Wycena łączeń blatu na długości: blat 4800 mm dzieli się na dwa segmenty (jedno łączenie). Śruby i listwa prosta
- * mają ceny z cennika (changeset 50: śruba 3 zł, listwa prosta 20 zł).
+ * mają ceny z cennika (changeset 51: śruba 3 zł, listwa prosta 20 zł).
  */
 @DisplayName("CountertopCalculationService — wycena łączeń na długości")
 class CountertopJoinPricingTest {

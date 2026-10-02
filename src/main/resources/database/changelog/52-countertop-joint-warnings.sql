@@ -1,5 +1,5 @@
 --liquibase formatted sql
---changeset furniture:51
+--changeset furniture:52
 
 -- Ostrzeżenia połączeń blatów w narożniku (plan _docs/plan-laczenie-blatow.md, Etap 4).
 INSERT INTO translation (translation_key, lang, value)

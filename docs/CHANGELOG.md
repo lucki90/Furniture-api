@@ -12,15 +12,15 @@
   ściany; ramię szafki L jest wirtualnym podparciem blatu ściany dostawionej (BE-27).
   `CountertopCalculationService.calculateCountertop(..., CountertopRunConstraints)` zastępuje przeciążenie z `RunTrim`;
   koniec przy złączu nie ma oklejania, a przebieg w całości pod blatem sąsiada oznacza brak blatu na ścianie.
-- Wycena: changeset `50-countertop-corner-joints.sql` (łyżwa 150 zł, cięcie 45° 80 zł, listwa narożna 25 zł, listwa
+- Wycena: changeset `51-countertop-corner-joints.sql` (łyżwa 150 zł, cięcie 45° 80 zł, listwa narożna 25 zł, listwa
   prosta 20 zł, śruba 3 zł); `CornerCountertopCalculationService` wycenia pracę przy złączu, śruby i listwę narożną,
   a `CountertopCalculationService` — śruby i listwy łączeń na długości.
 - Ostrzeżenia: `CountertopJointValidator` dokłada do `layoutWarnings` `warning.countertop.joint.material.mismatch`
   (różny materiał, grubość albo kolor blatów łączonych w narożniku) i `warning.countertop.joint.depth.mismatch`
-  (cięcie 45° przy różnych głębokościach); changeset `51-countertop-joint-warnings.sql` z tłumaczeniami PL/EN.
+  (cięcie 45° przy różnych głębokościach); changeset `52-countertop-joint-warnings.sql` z tłumaczeniami PL/EN.
 - Łyżwa z wcięciem: blat męski wchodzi za front blatu żeńskiego na `user_settings.countertop_lyzwa_recess_mm`
   (domyślnie 30 mm); zapas na docięcie `countertop_cut_allowance_mm` (domyślnie 0) wydłuża formatkę
-  `CountertopSegmentResponse.cutLengthMm` w materiale i cięciu. Changeset `52-countertop-joint-settings.sql`,
+  `CountertopSegmentResponse.cutLengthMm` w materiale i cięciu. Changeset `53-countertop-joint-settings.sql`,
   pola w `UserSettingsResponse` / `UpdateUserSettingsRequest` (opcjonalne w requeście).
 - Kontrakty `calculate-all`: `cornerJoint: null`, `jointType: LYZWA`, blat nad ramieniem L w
   `l_shape_with_corner_cabinets`, koszt połączeń narożnych, blaty męskie przy łyżwie +30 mm i `cutLengthMm`.

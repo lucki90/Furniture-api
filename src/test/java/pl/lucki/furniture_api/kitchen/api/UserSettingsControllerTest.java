@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -49,7 +50,7 @@ class UserSettingsControllerTest {
         return UpdateUserSettingsRequest.builder()
                 .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
                 .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
-                .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30).defaultSupportWidthReductionMm(50)
+                .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30)
                 .hdfThicknessMm(3).hdfGrooveDistanceMm(20).hdfGrooveDepthMm(10).hdfBorderDistanceMm(5)
                 .frontShiftMm(2).extendedFrontMm(23).veneerMm(1)
                 .spaceBetweenSideAndFrontMm(2).spaceBetweenWreathAndFrontMm(3)
@@ -84,7 +85,6 @@ class UserSettingsControllerTest {
                 .defaultFillerWidthMm(50)
                 .defaultFrontGapMm(2)
                 .defaultSupportHeightReductionMm(30)
-                .defaultSupportWidthReductionMm(50)
                 .build();
     }
 
@@ -123,7 +123,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(60)
                     .defaultFrontGapMm(3)
                     .defaultSupportHeightReductionMm(40)
-                    .defaultSupportWidthReductionMm(60)
                     .build();
             when(userSettingsService.getSettings()).thenReturn(custom);
 
@@ -151,7 +150,7 @@ class UserSettingsControllerTest {
             UpdateUserSettingsRequest request = fullValidRequestBuilder()
                     .defaultPlinthHeightMm(150).defaultCountertopThicknessMm(40).defaultUpperFillerHeightMm(80)
                     .defaultDistanceFromWallMm(600).defaultPlinthSetbackMm(70).defaultFillerWidthMm(60)
-                    .defaultFrontGapMm(3).defaultSupportHeightReductionMm(40).defaultSupportWidthReductionMm(60)
+                    .defaultFrontGapMm(3).defaultSupportHeightReductionMm(40)
                     .build();
             UserSettingsResponse updatedResponse = UserSettingsResponse.builder()
                     .defaultPlinthHeightMm(150)
@@ -162,7 +161,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(60)
                     .defaultFrontGapMm(3)
                     .defaultSupportHeightReductionMm(40)
-                    .defaultSupportWidthReductionMm(60)
                     .build();
             when(userSettingsService.updateSettings(any())).thenReturn(updatedResponse);
 
@@ -179,6 +177,21 @@ class UserSettingsControllerTest {
         }
 
         @Test
+        @DisplayName("Should accept obsolete support width field sent by a legacy frontend")
+        void shouldAcceptLegacySupportWidthReductionField() throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().build();
+            ObjectNode legacyJson = objectMapper.valueToTree(request);
+            legacyJson.put("defaultSupportWidthReductionMm", 50);
+            when(userSettingsService.updateSettings(any())).thenReturn(defaultResponse);
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(legacyJson.toString()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.defaultSupportWidthReductionMm").doesNotExist());
+        }
+
+        @Test
         @DisplayName("Should return 400 when plinth is below minimum (80mm)")
         void shouldReturn400WhenPlinthTooSmall() throws Exception {
             // given — only plinth is invalid; all other fields valid
@@ -191,7 +204,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             // when/then
@@ -213,7 +225,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             mockMvc.perform(put(BASE_URL)
@@ -234,7 +245,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             mockMvc.perform(put(BASE_URL)
@@ -255,7 +265,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             mockMvc.perform(put(BASE_URL)
@@ -276,7 +285,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             mockMvc.perform(put(BASE_URL)
@@ -297,7 +305,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             mockMvc.perform(put(BASE_URL)
@@ -334,7 +341,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             mockMvc.perform(put(BASE_URL)
@@ -355,7 +361,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(50)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             mockMvc.perform(put(BASE_URL)
@@ -376,7 +381,6 @@ class UserSettingsControllerTest {
                     .defaultFillerWidthMm(19)  // below @Min(20)
                     .defaultFrontGapMm(2)
                     .defaultSupportHeightReductionMm(30)
-                    .defaultSupportWidthReductionMm(50)
                     .build();
 
             mockMvc.perform(put(BASE_URL)

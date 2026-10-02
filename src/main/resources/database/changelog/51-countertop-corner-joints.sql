@@ -1,5 +1,5 @@
 --liquibase formatted sql
---changeset furniture:50
+--changeset furniture:51
 
 -- ============================================
 -- CENY POŁĄCZEŃ BLATÓW
