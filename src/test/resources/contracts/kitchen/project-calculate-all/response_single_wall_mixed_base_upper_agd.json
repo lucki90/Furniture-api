@@ -168,6 +168,8 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 44.04,
+        "hingeCountPerPiece" : 2,
+        "hingeEdgeLengthMm" : 559,
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       } ],
@@ -943,6 +945,8 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 42.23,
+        "hingeCountPerPiece" : 2,
+        "hingeEdgeLengthMm" : 711,
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {
@@ -969,6 +973,8 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 75.74,
+        "hingeCountPerPiece" : 2,
+        "hingeEdgeLengthMm" : 1275,
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
       }, {

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.27.4 — 2026-10-02
+
+### Puszki zawiasów na froncie (Faza 18.4)
+
+- `BoardDto.hingeCountPerPiece` i `hingeEdgeLengthMm` — liczba puszek w jednej sztuce frontu i długość krawędzi
+  z puszkami (wysokość drzwi, szerokość klapy na klasycznych zawiasach). Ustawiane w `ComponentService` przy doborze
+  zawiasów, serializowane tylko dla frontów z zawiasami, poza `equals`.
+- Fixture'y kontraktowe `/kitchen/add` i `calculate-all`: nowe pola na frontach z zawiasami, bez innych zmian.
+
 ## v0.27.3 — 2026-10-02
 
 ### Wierność zapisu ustawień szafek

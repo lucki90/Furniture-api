@@ -127,6 +127,8 @@
     "boardNameLabel" : "FRONT_NAME",
     "veneerEdgeLabel" : "",
     "totalPrice" : 61.86,
+    "hingeCountPerPiece" : 2,
+    "hingeEdgeLengthMm" : 894,
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   } ],

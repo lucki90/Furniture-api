@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.board;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.Map;
@@ -103,6 +104,21 @@ public class BoardDto implements Comparable<BoardDto> {
     private Integer lShapeCutoutLengthAMm;
     @EqualsAndHashCode.Include
     private Integer lShapeCutoutLengthBMm;
+
+    /**
+     * Wiercenie puszek zawiasów w jednej sztuce frontu, ustawiane przy doborze zawiasów
+     * ({@code ComponentService}); {@code null} dla płyt bez zawiasów. Źródło uwag produkcyjnych w BOM i Excelu.
+     *
+     * <p>{@code hingeEdgeLengthMm} to długość krawędzi z puszkami: wysokość frontu ({@code sideX}) dla drzwi,
+     * szerokość ({@code sideY}) dla klapy podnoszonej na klasycznych zawiasach. Pola nie biorą udziału w łączeniu
+     * płyt — w jednej szafce identyczne fronty mają te same zawiasy, a wiersze zamówienia rozdziela uwaga.</p>
+     */
+    @EqualsAndHashCode.Exclude
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer hingeCountPerPiece;
+    @EqualsAndHashCode.Exclude
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer hingeEdgeLengthMm;
 
     /**
      * Validates board dimensions and throws exception if invalid.

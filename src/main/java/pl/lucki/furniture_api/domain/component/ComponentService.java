@@ -475,12 +475,19 @@ public class ComponentService {
         return liftMechanismResolver.resolve(cabinetRequest.getLiftMechanismType()).requiresClassicHinges();
     }
 
+    /**
+     * Dobiera zawiasy dla frontu i zaznacza na nim wiercenie puszek (liczba na sztukę i krawędź), żeby uwagi
+     * produkcyjne wynikały z tego samego wyliczenia co ilość zawiasów w BOM.
+     */
     private HingeComponent buildHingeComponent(CabinetRequest cabinetRequest, BoardDto boardDto, boolean upwards) {
+        int hingeEdgeLengthMm = upwards ? boardDto.getSideY() : boardDto.getSideX();
         int hingeQuantityPerFront = hingeCalculator.hingeQuantityCalc(
-                upwards ? boardDto.getSideY() : boardDto.getSideX(),
+                hingeEdgeLengthMm,
                 upwards ? boardDto.getSideX() : boardDto.getSideY(),
                 cabinetRequest.getMaterialRequest().getFrontBoardThickness(),
                 cabinetRequest.getMaterialRequest().getFrontMaterial());
+        boardDto.setHingeCountPerPiece(hingeQuantityPerFront);
+        boardDto.setHingeEdgeLengthMm(hingeEdgeLengthMm);
         int totalHingeQuantity = Math.multiplyExact(boardDto.getQuantity(), hingeQuantityPerFront);
         FrontMountingTypeEnum mountingType = resolveFrontMountingType(cabinetRequest);
         String hingeModel = hingeModelResolver.resolve(mountingType);

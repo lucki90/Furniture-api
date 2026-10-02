@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -760,6 +762,47 @@ class ComponentServiceTest {
         }
 
         @Test
+        @DisplayName("drzwi: puszki na sztukę wzdłuż wysokości frontu (sideX), szuflada bez puszek")
+        void shouldMarkHingeDrillingAlongDoorHeight() {
+            // given — dwa jednakowe fronty drzwi 712 × 394 i front szuflady
+            CabinetRequest request = CabinetRequest.builder()
+                    .frontType(FrontTypeEnum.TWO_DOORS)
+                    .openingType(OpeningModelEnum.NONE)
+                    .materialRequest(MaterialRequest.builder()
+                            .frontBoardThickness(18)
+                            .frontMaterial("CHIPBOARD")
+                            .build())
+                    .build();
+            BoardDto doors = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_NAME.name())
+                    .sideX(712)
+                    .sideY(394)
+                    .quantity(2)
+                    .build();
+            BoardDto drawerFront = BoardDto.builder()
+                    .boardName(BoardNameEnum.FRONT_DRAWER_NAME.name())
+                    .sideX(140)
+                    .sideY(794)
+                    .quantity(1)
+                    .build();
+            when(hingeCalculator.hingeQuantityCalc(eq(712), eq(394), anyInt(), anyString())).thenReturn(2);
+
+            // when
+            Set<ComponentDto> result = componentService.getAllComponents(
+                    request, Set.of(doors, drawerFront), new ArrayList<>(), priceCatalogFacade);
+
+            // then
+            assertThat(doors.getHingeCountPerPiece()).isEqualTo(2);
+            assertThat(doors.getHingeEdgeLengthMm()).isEqualTo(712);
+            assertThat(drawerFront.getHingeCountPerPiece()).isNull();
+            assertThat(drawerFront.getHingeEdgeLengthMm()).isNull();
+            assertThat(result.stream()
+                    .filter(c -> ComponentCategoryEnum.HINGE.name().equals(c.getCategory()))
+                    .mapToDouble(ComponentDto::getQuantity)
+                    .sum()).isEqualTo(4.0);
+        }
+
+        @Test
         void shouldUseInsetHingeSetWithoutChangingCalculatedQuantity() {
             MaterialRequest materialRequest = MaterialRequest.builder()
                     .frontBoardThickness(18)
@@ -872,6 +915,9 @@ class ComponentServiceTest {
             assertThat(result.stream().anyMatch(LiftComponent.class::isInstance)).isTrue();
             assertThat(result.stream()
                     .anyMatch(c -> ComponentCategoryEnum.HINGE.name().equals(c.getCategory()))).isTrue();
+            // klapa na klasycznych zawiasach — puszki wzdłuż szerokości frontu (sideY)
+            assertThat(frontBoard.getHingeCountPerPiece()).isEqualTo(2);
+            assertThat(frontBoard.getHingeEdgeLengthMm()).isEqualTo(600);
         }
 
         @Test
