@@ -181,14 +181,37 @@ class BaseCargoKitchenCabinetValidatorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {300, 350, 509})
-    void shouldRejectDepthBelowMechanismMinimum(int depth) {
+    @ValueSource(ints = {300, 350, 509, 561})
+    void shouldRejectDepthOutsideMechanismRange(int depth) {
         CabinetRequest request = validMechanismRequest();
         request.setDepth(depth);
         List<String> errors = new ArrayList<>();
 
         assertThatThrownBy(() -> validator.validate(request, errors))
                 .isInstanceOf(KitchenServiceValidationException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {509, 561})
+    void shouldUseMechanismDepthRangeWhenVariantIsMissing(int depth) {
+        CabinetRequest request = validMechanismRequest();
+        request.setCargoVariant(null);
+        request.setDepth(depth);
+        List<String> errors = new ArrayList<>();
+
+        assertThatThrownBy(() -> validator.validate(request, errors))
+                .isInstanceOf(KitchenServiceValidationException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {510, 560})
+    void shouldAcceptMechanismDepthRangeWhenVariantIsMissing(int depth) {
+        CabinetRequest request = validMechanismRequest();
+        request.setCargoVariant(null);
+        request.setDepth(depth);
+        List<String> errors = new ArrayList<>();
+
+        assertThatCode(() -> validator.validate(request, errors)).doesNotThrowAnyException();
     }
 
     @ParameterizedTest

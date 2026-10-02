@@ -14,11 +14,8 @@ public class BaseCargoKitchenCabinetValidator extends AbstractKitchenCabinetVali
 
     private static final int DRAWER_Q_MIN = 2;
     private static final int DRAWER_Q_MAX = 3;
-    // Depth ranges per variant (book str. 46-47):
-    // MECHANISM requires min 510mm (Blum cargo mechanism physical constraint)
-    // TODO: w przyszłosci rozwazyc wiekszy zakres tolerancji glebokosc np. od 300mm, poniewz czasem kuchnie moga miec np. komin na srodku sciany
-    // przez co jest mniej miejsca na glebkosc
-    //
+    // Zakresy głębokości zależą od wariantu (książka, str. 46–47): mechanizm cargo wymaga co najmniej 510 mm,
+    // natomiast wariant z szufladami może mieć płytszy korpus, np. przed kominem.
     private static final int DEPTH_MECHANISM_MIN = 510;
     private static final int DEPTH_DRAWERS_MIN = 300;
     private static final int DEPTH_MAX_ALL = 560;
