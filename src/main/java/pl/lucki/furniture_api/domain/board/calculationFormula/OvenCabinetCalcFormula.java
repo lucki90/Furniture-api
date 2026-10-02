@@ -12,7 +12,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
  *
  * <p>Corpus structure (top → bottom):</p>
  * <pre>
- *  WIENIEC GÓRNY (18mm)
+ *  DWIE GÓRNE LISTWY (18mm) POD BLATEM
  *  [BLENDA opcjonalna — ovenApronHeightMm]
  *  OTWÓR NA PIEKARNIK — ovenSlotHeightMm (595mm standard / 455mm compact)
  *  SEPARATOR (18mm) — obliczany przez SegmentCalculator jako SEGMENT_DIVIDER_NAME

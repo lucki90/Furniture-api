@@ -28,6 +28,33 @@
     "lshapeCutoutLengthAMm" : null
   }, {
     "quantity" : 2,
+    "sideX" : 100,
+    "sideY" : 554,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 2,
+    "boardName" : "TOP_WREATH_NAME",
+    "color" : "CLAY",
+    "veneerColor" : "CLAY_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "TOP_WREATH_NAME",
+    "veneerEdgeLabel" : "front, back",
+    "totalPrice" : 11.08,
+    "grainAxis" : "ALONG_SIDE_Y",
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
     "sideX" : 526,
     "sideY" : 554,
     "boardThickness" : 18,
@@ -49,7 +76,7 @@
     "translationKey" : null,
     "boardNameLabel" : "WREATH_NAME",
     "veneerEdgeLabel" : "front",
-    "totalPrice" : 58.28,
+    "totalPrice" : 29.14,
     "grainAxis" : "ALONG_SIDE_Y",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
@@ -108,7 +135,7 @@
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   } ],
-  "boardTotalCost" : 142.27,
+  "boardTotalCost" : 124.21,
   "components" : [ {
     "category" : "VENEER",
     "model" : "CLAY_ABS_18",
@@ -123,10 +150,10 @@
     },
     "translationKey" : null,
     "additionalInfo" : null,
-    "quantity" : 5.16,
-    "totalPrice" : 51.6
+    "quantity" : 6.82,
+    "totalPrice" : 68.2
   } ],
-  "componentTotalCost" : 51.6,
+  "componentTotalCost" : 68.2,
   "jobs" : [ {
     "category" : "EDGE_BANDING",
     "type" : "EDGE_BANDING",
@@ -140,10 +167,10 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 6.0,
-    "totalPrice" : 30.0
+    "quantity" : 7.0,
+    "totalPrice" : 35.0
   } ],
-  "jobTotalCost" : 30.0,
+  "jobTotalCost" : 35.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 223.87
+  "summaryCosts" : 227.41
 }

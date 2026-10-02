@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
@@ -136,11 +138,16 @@ class BaseOvenKitchenCabinetPreparerTest {
     @DisplayName("Common corpus settings")
     class CorpusSettingsTests {
 
-        @Test
-        @DisplayName("Should set coveredWithCounterTop=false (oven has no countertop)")
-        void shouldSetNotCoveredWithCounterTop() {
-            CabinetRequest result = preparer.prepare(createInputRequest());
-            assertThat(result.isCoveredWithCounterTop()).isFalse();
+        @ParameterizedTest
+        @ValueSource(booleans = {false, true})
+        @DisplayName("Should normalize coveredWithCounterTop=true for a built-in oven cabinet")
+        void shouldSetCoveredWithCounterTop(boolean incomingCoveredWithCounterTop) {
+            CabinetRequest request = createInputRequest();
+            request.setCoveredWithCounterTop(incomingCoveredWithCounterTop);
+
+            CabinetRequest result = preparer.prepare(request);
+
+            assertThat(result.isCoveredWithCounterTop()).isTrue();
         }
 
         @Test

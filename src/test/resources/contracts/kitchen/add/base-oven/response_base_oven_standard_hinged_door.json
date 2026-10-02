@@ -30,6 +30,33 @@
     "lshapeCutoutLengthAMm" : null
   }, {
     "quantity" : 2,
+    "sideX" : 100,
+    "sideY" : 564,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 2,
+    "boardName" : "TOP_WREATH_NAME",
+    "color" : "WHITE",
+    "veneerColor" : "WHITE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "TOP_WREATH_NAME",
+    "veneerEdgeLabel" : "front, back",
+    "totalPrice" : 11.28,
+    "grainAxis" : "ALONG_SIDE_Y",
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
     "sideX" : 536,
     "sideY" : 564,
     "boardThickness" : 18,
@@ -51,7 +78,7 @@
     "translationKey" : null,
     "boardNameLabel" : "WREATH_NAME",
     "veneerEdgeLabel" : "front",
-    "totalPrice" : 60.46,
+    "totalPrice" : 30.23,
     "grainAxis" : "ALONG_SIDE_Y",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
@@ -110,7 +137,7 @@
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   } ],
-  "boardTotalCost" : 144.45,
+  "boardTotalCost" : 125.5,
   "components" : [ {
     "category" : "HINGE",
     "model" : "BLUM_STANDARD_QUIET",
@@ -157,10 +184,10 @@
     },
     "translationKey" : null,
     "additionalInfo" : null,
-    "quantity" : 6.01,
-    "totalPrice" : 60.1
+    "quantity" : 7.7,
+    "totalPrice" : 77.0
   } ],
-  "componentTotalCost" : 90.1,
+  "componentTotalCost" : 107.0,
   "jobs" : [ {
     "category" : "EDGE_BANDING",
     "type" : "EDGE_BANDING",
@@ -174,8 +201,8 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 7.0,
-    "totalPrice" : 35.0
+    "quantity" : 8.0,
+    "totalPrice" : 40.0
   }, {
     "category" : "MILLING",
     "type" : "HINGE_MILLING",
@@ -192,7 +219,7 @@
     "quantity" : 2.0,
     "totalPrice" : 10.0
   } ],
-  "jobTotalCost" : 45.0,
+  "jobTotalCost" : 50.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 279.55
+  "summaryCosts" : 282.5
 }

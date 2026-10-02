@@ -711,6 +711,33 @@
         "lshapeCutoutLengthBMm" : null
       }, {
         "quantity" : 2,
+        "sideX" : 100,
+        "sideY" : 564,
+        "boardThickness" : 18,
+        "veneerX" : 0,
+        "veneerY" : 2,
+        "boardName" : "TOP_WREATH_NAME",
+        "color" : "CASHMERE",
+        "veneerColor" : "CASHMERE_ABS",
+        "material" : "CHIPBOARD",
+        "varnished" : false,
+        "priceEntry" : {
+          "id" : null,
+          "name" : null,
+          "description" : null,
+          "price" : 100.0,
+          "unit" : "m2",
+          "currency" : "PLN"
+        },
+        "translationKey" : null,
+        "boardNameLabel" : "TOP_WREATH_NAME",
+        "veneerEdgeLabel" : "front, back",
+        "totalPrice" : 11.28,
+        "grainAxis" : "ALONG_SIDE_Y",
+        "lshapeCutoutLengthAMm" : null,
+        "lshapeCutoutLengthBMm" : null
+      }, {
+        "quantity" : 1,
         "sideX" : 536,
         "sideY" : 564,
         "boardThickness" : 18,
@@ -732,7 +759,7 @@
         "translationKey" : null,
         "boardNameLabel" : "WREATH_NAME",
         "veneerEdgeLabel" : "front",
-        "totalPrice" : 60.46,
+        "totalPrice" : 30.23,
         "grainAxis" : "ALONG_SIDE_Y",
         "lshapeCutoutLengthAMm" : null,
         "lshapeCutoutLengthBMm" : null
@@ -864,8 +891,8 @@
         },
         "translationKey" : null,
         "additionalInfo" : null,
-        "quantity" : 4.57,
-        "totalPrice" : 45.7
+        "quantity" : 6.26,
+        "totalPrice" : 62.6
       }, {
         "category" : "VENEER",
         "model" : "TERRACOTTA_ABS_18",
@@ -896,14 +923,14 @@
           "unit" : "m",
           "currency" : "PLN"
         },
-        "quantity" : 7.0,
-        "totalPrice" : 35.0
+        "quantity" : 9.0,
+        "totalPrice" : 45.0
       } ],
-      "boardCost" : 174.68,
-      "componentCost" : 75.0,
+      "boardCost" : 155.73,
+      "componentCost" : 91.9,
       "wasteCost" : 0,
-      "jobCost" : 35.0,
-      "totalCost" : 284.68
+      "jobCost" : 45.0,
+      "totalCost" : 292.63
     }, {
       "cabinetId" : "main-fridge",
       "kitchenCabinetType" : "BASE_FRIDGE",
@@ -2029,30 +2056,30 @@
     "usedWidthTop" : 1800,
     "remainingWidthTop" : 2000,
     "fits" : true,
-    "boardCost" : 1529.93,
-    "componentCost" : 1010.0,
+    "boardCost" : 1510.98,
+    "componentCost" : 1026.9,
     "wasteCost" : 0,
-    "jobCost" : 390.0,
-    "cabinetsCost" : 2929.93,
+    "jobCost" : 400.0,
+    "cabinetsCost" : 2937.88,
     "countertopCost" : 374.0,
     "plinthCost" : 180.0,
     "fillerPanelsCost" : 62.6,
     "enclosuresCost" : 163.68,
     "upperFillerCost" : 0,
-    "wallTotalCost" : 3710.21
+    "wallTotalCost" : 3718.16
   } ],
   "wallCount" : 1,
   "totalCabinetCount" : 8,
   "allFit" : true,
-  "totalBoardCost" : 1529.93,
-  "totalComponentCost" : 1010.0,
+  "totalBoardCost" : 1510.98,
+  "totalComponentCost" : 1026.9,
   "totalWasteCost" : 0,
   "globalWasteComponents" : [ ],
-  "totalJobCost" : 390.0,
+  "totalJobCost" : 400.0,
   "globalCuttingJobs" : [ ],
   "totalEnclosureCost" : 163.68,
   "totalUpperFillerCost" : 0,
-  "totalProjectCost" : 3710.21,
+  "totalProjectCost" : 3718.16,
   "cornerCountertops" : null,
   "totalCornerCountertopCost" : 0,
   "islandWarnings" : null,

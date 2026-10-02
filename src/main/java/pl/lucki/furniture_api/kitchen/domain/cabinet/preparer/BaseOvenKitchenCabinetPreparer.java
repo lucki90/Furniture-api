@@ -14,7 +14,7 @@ import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenLowerSectionTypeEnum;
  *
  * <p>Corpus structure (top → bottom):</p>
  * <pre>
- *   WIENIEC GÓRNY
+ *   BLAT + DWIE GÓRNE LISTWY
  *   [BLENDA opcjonalna — ovenApronHeightMm]
  *   OTWÓR NA PIEKARNIK — 595mm (standard) / 455mm (compact)
  *   SEPARATOR (przegroda pozioma)
@@ -40,7 +40,7 @@ public class BaseOvenKitchenCabinetPreparer implements KitchenCabinetPreparer {
 
         cabinetRequest.setCabinetType(CabinetTypeEnum.BASE_OVEN);
 
-        cabinetRequest.setCoveredWithCounterTop(false); // piekarnik nie ma blatu
+        cabinetRequest.setCoveredWithCounterTop(true); // szafka pod blatem — dwie górne listwy
         cabinetRequest.setHanging(false);
         cabinetRequest.setHangingOnRail(false);
         cabinetRequest.setBackInGroove(false);
