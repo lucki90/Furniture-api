@@ -1,0 +1,44 @@
+{
+  "kitchenCabinetType": "TALL_CABINET",
+  "openingType": "HANDLE",
+  "width": 450,
+  "height": 2100,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "segments": [
+    {
+      "segmentType": "DOOR",
+      "height": 800,
+      "frontType": "ONE_DOOR",
+      "shelfQuantity": 1
+    },
+    {
+      "segmentType": "OVEN",
+      "height": 618,
+      "frontType": "OPEN",
+      "shelfQuantity": 0,
+      "ovenHeightType": "STANDARD"
+    },
+    {
+      "segmentType": "DRAWER",
+      "height": 682,
+      "frontType": "DRAWER",
+      "drawerRequest": {
+        "drawerModel": "ANTARO_TANDEMBOX",
+        "drawerQuantity": 3,
+        "drawerBaseHdf": false
+      }
+    }
+  ],
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

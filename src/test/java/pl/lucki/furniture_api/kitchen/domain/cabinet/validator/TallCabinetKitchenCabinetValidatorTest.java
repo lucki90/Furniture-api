@@ -190,21 +190,21 @@ class TallCabinetKitchenCabinetValidatorTest {
                     KitchenServiceValidationException.class
             );
 
-            assertError("ex.tall.width.range", "min=300", "max=600", "width=299");
+            assertError("ex.tall.width.range", "min=300", "max=900", "width=299");
         }
 
         @Test
         @DisplayName("Should fail validation when width is above maximum (600mm)")
         void shouldFailValidationWhenWidthAboveMaximum() {
             CabinetRequest request = createValidRequest();
-            request.setWidth(601);
+            request.setWidth(901);
 
             catchThrowableOfType(
                     () -> validator.validate(request, errors),
                     KitchenServiceValidationException.class
             );
 
-            assertError("ex.tall.width.range", "min=300", "max=600", "width=601");
+            assertError("ex.tall.width.range", "min=300", "max=900", "width=901");
         }
 
     }
@@ -719,16 +719,17 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldPassValidationForValidApplianceSlot(String segmentTypeName) {
             SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(segmentType)
-                            .height(600)
+                            .height(636) // światło 600 (pierwszy segment: − wieniec i przegroda)
                             .frontType(FrontTypeEnum.OPEN)
                             .shelfQuantity(0)
                             .build(),
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
-                            .height(1400)
+                            .height(1364)
                             .frontType(FrontTypeEnum.ONE_DOOR)
                             .shelfQuantity(2)
                             .build()
@@ -745,16 +746,17 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenApplianceSlotHasShelves(String segmentTypeName) {
             SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(segmentType)
-                            .height(600)
+                            .height(636) // światło 600 (pierwszy segment: − wieniec i przegroda)
                             .frontType(FrontTypeEnum.OPEN)
                             .shelfQuantity(1)
                             .build(),
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
-                            .height(1400)
+                            .height(1364)
                             .frontType(FrontTypeEnum.ONE_DOOR)
                             .build()
             ));
@@ -772,16 +774,17 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenApplianceSlotHasInvalidFrontType(String segmentTypeName) {
             SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(segmentType)
-                            .height(600)
+                            .height(636) // światło 600 (pierwszy segment: − wieniec i przegroda)
                             .frontType(FrontTypeEnum.ONE_DOOR)
                             .shelfQuantity(0)
                             .build(),
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
-                            .height(1400)
+                            .height(1364)
                             .frontType(FrontTypeEnum.ONE_DOOR)
                             .build()
             ));
@@ -799,10 +802,11 @@ class TallCabinetKitchenCabinetValidatorTest {
         void shouldFailValidationWhenApplianceSlotHasDrawerConfiguration(String segmentTypeName) {
             SegmentTypeEnum segmentType = SegmentTypeEnum.valueOf(segmentTypeName);
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(segmentType)
-                            .height(600)
+                            .height(636) // światło 600 (pierwszy segment: − wieniec i przegroda)
                             .frontType(FrontTypeEnum.OPEN)
                             .shelfQuantity(0)
                             .drawerRequest(DrawerRequest.builder()
@@ -812,7 +816,7 @@ class TallCabinetKitchenCabinetValidatorTest {
                             .build(),
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.DOOR)
-                            .height(1400)
+                            .height(1364)
                             .frontType(FrontTypeEnum.ONE_DOOR)
                             .build()
             ));
@@ -833,6 +837,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should reject fridge built in segment even with a fridge front type")
         void shouldRejectFridgeBuiltInSegmentWithFridgeFrontType() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.FRIDGE_BUILT_IN)
@@ -853,6 +858,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should reject fridge built in segment regardless of front type")
         void shouldRejectFridgeBuiltInSegmentRegardlessOfFrontType() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setSegments(List.of(
                     SegmentRequest.builder()
                             .segmentType(SegmentTypeEnum.FRIDGE_BUILT_IN)
@@ -878,6 +884,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should pass validation when varnished front is false")
         void shouldPassValidationWhenVarnishedFrontFalse() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setVarnishedFront(false);
 
             validator.validate(request, errors);
@@ -889,6 +896,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should pass validation when varnished front with MDF material")
         void shouldPassValidationWhenVarnishedFrontWithMdf() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setVarnishedFront(true);
             request.getMaterialRequest().setFrontMaterial(MaterialCode.BOARD_MDF);
 
@@ -901,6 +909,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should fail validation when varnished front but material request is null")
         void shouldFailValidationWhenVarnishedFrontButMaterialRequestNull() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setVarnishedFront(true);
             request.setMaterialRequest(null);
 
@@ -916,6 +925,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should fail validation when varnished front but front material is null")
         void shouldFailValidationWhenVarnishedFrontButFrontMaterialNull() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setVarnishedFront(true);
             request.getMaterialRequest().setFrontMaterial(null);
 
@@ -931,6 +941,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should fail validation when varnished front with non-MDF material")
         void shouldFailValidationWhenVarnishedFrontWithNonMdf() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setVarnishedFront(true);
             request.getMaterialRequest().setFrontMaterial(MaterialCode.BOARD_CHIPBOARD);
 
@@ -951,6 +962,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should pass validation for cabinet with three segments")
         void shouldPassValidationForThreeSegments() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setHeight(2000); // corpus height
             request.setSegments(List.of(
                     SegmentRequest.builder()
@@ -985,6 +997,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should pass validation for cabinet with single door segment")
         void shouldPassValidationForSingleSegment() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
             request.setHeight(2000); // corpus height
             request.setSegments(List.of(
                     SegmentRequest.builder()
@@ -1009,6 +1022,7 @@ class TallCabinetKitchenCabinetValidatorTest {
         @DisplayName("Should pass validation for complete valid request")
         void shouldPassValidationForCompleteValidRequest() {
             CabinetRequest request = createValidRequest();
+            request.setWidth(600); // wnęka AGD 60 cm: szerokość w świetle 564 ≥ 560
 
             validator.validate(request, errors);
 
@@ -1017,9 +1031,10 @@ class TallCabinetKitchenCabinetValidatorTest {
     }
 
     @Nested
-    @DisplayName("OVEN segment with ovenHeightType (T2)")
-    class OvenSegmentHeightTests {
+    @DisplayName("OVEN segment — światło wnęki (SegmentLayout), nie wysokość segmentu")
+    class OvenSegmentOpeningTests {
 
+        /** Piekarnik w pierwszym segmencie: światło = wysokość − wieniec górny − przegroda (2 × 18 mm). */
         private CabinetRequest createRequestWithOvenSegment(int ovenSegmentHeight, OvenHeightTypeEnum ovenType) {
             int doorHeight = 2000 - ovenSegmentHeight;
             return CabinetRequest.builder()
@@ -1037,72 +1052,49 @@ class TallCabinetKitchenCabinetValidatorTest {
                             SegmentRequest.builder()
                                     .segmentType(SegmentTypeEnum.DOOR)
                                     .height(doorHeight)
+                                    .orderIndex(1)
                                     .frontType(FrontTypeEnum.ONE_DOOR)
                                     .build()
                     ))
                     .build();
         }
 
-        @Test
-        @DisplayName("STANDARD ovenHeightType: segment 600mm pass (= ovenSlot 600)")
-        void standardOvenSlot600Pass() {
-            CabinetRequest req = createRequestWithOvenSegment(600, OvenHeightTypeEnum.STANDARD);
-
-            validator.validate(req, errors);
+        @ParameterizedTest(name = "STANDARD: segment {0} mm (światło ≥ 600) przechodzi")
+        @ValueSource(ints = {636, 700})
+        void standardOvenOpeningPasses(int segmentHeight) {
+            validator.validate(createRequestWithOvenSegment(segmentHeight, OvenHeightTypeEnum.STANDARD), errors);
 
             assertThat(errors).isEmpty();
         }
 
         @Test
-        @DisplayName("STANDARD ovenHeightType: segment 700mm pass (≥ ovenSlot 600)")
-        void standardOvenSlot700Pass() {
-            CabinetRequest req = createRequestWithOvenSegment(700, OvenHeightTypeEnum.STANDARD);
+        @DisplayName("STANDARD: segment 600 mm ma światło 564 — za nisko")
+        void standardOvenSegment600Fails() {
+            assertValidationFailure(createRequestWithOvenSegment(600, OvenHeightTypeEnum.STANDARD));
 
-            validator.validate(req, errors);
+            assertError("ex.segment.appliance.niche.too.low",
+                    "segmentNumber=1", "segmentType=OVEN", "applianceType=STANDARD", "openingHeight=564",
+                    "minHeight=600");
+        }
 
+        @Test
+        @DisplayName("COMPACT: światło 455 przechodzi, segment 455 (światło 419) — za nisko")
+        void compactOven() {
+            validator.validate(createRequestWithOvenSegment(491, OvenHeightTypeEnum.COMPACT), errors);
             assertThat(errors).isEmpty();
+
+            assertValidationFailure(createRequestWithOvenSegment(455, OvenHeightTypeEnum.COMPACT));
+            assertError("ex.segment.appliance.niche.too.low",
+                    "segmentNumber=1", "applianceType=COMPACT", "openingHeight=419", "minHeight=455");
         }
 
         @Test
-        @DisplayName("STANDARD ovenHeightType: segment 550mm fail (< ovenSlot 600)")
-        void standardOvenSlot550Fail() {
-            CabinetRequest req = createRequestWithOvenSegment(550, OvenHeightTypeEnum.STANDARD);
+        @DisplayName("OVEN bez typu wnęki sprawdzany jak standard (projekty sprzed pola)")
+        void ovenWithoutTypeIsStandard() {
+            assertValidationFailure(createRequestWithOvenSegment(300, null));
 
-            assertValidationFailure(req);
-
-            assertError("ex.segment.oven.height.too.small",
-                    "segmentNumber=1", "segmentHeight=550", "requiredSlot=600", "ovenHeightType=STANDARD");
-        }
-
-        @Test
-        @DisplayName("COMPACT ovenHeightType: segment 455mm pass (= ovenSlot 455)")
-        void compactOvenSlot455Pass() {
-            CabinetRequest req = createRequestWithOvenSegment(455, OvenHeightTypeEnum.COMPACT);
-
-            validator.validate(req, errors);
-
-            assertThat(errors).isEmpty();
-        }
-
-        @Test
-        @DisplayName("COMPACT ovenHeightType: segment 400mm fail (< ovenSlot 455)")
-        void compactOvenSlot400Fail() {
-            CabinetRequest req = createRequestWithOvenSegment(400, OvenHeightTypeEnum.COMPACT);
-
-            assertValidationFailure(req);
-
-            assertError("ex.segment.oven.height.too.small",
-                    "segmentNumber=1", "segmentHeight=400", "requiredSlot=455", "ovenHeightType=COMPACT");
-        }
-
-        @Test
-        @DisplayName("OVEN without ovenHeightType: any height ≥100 pass (status quo)")
-        void ovenWithoutTypePassesAnyHeight() {
-            CabinetRequest req = createRequestWithOvenSegment(300, null);
-
-            validator.validate(req, errors);
-
-            assertThat(errors).isEmpty();
+            assertError("ex.segment.appliance.niche.too.low",
+                    "segmentNumber=1", "applianceType=STANDARD", "openingHeight=264", "minHeight=600");
         }
     }
 }

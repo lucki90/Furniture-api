@@ -163,7 +163,7 @@
     "lshapeCutoutLengthBMm" : null
   }, {
     "quantity" : 1,
-    "sideX" : 2196,
+    "sideX" : 523,
     "sideY" : 596,
     "boardThickness" : 3,
     "veneerX" : 0,
@@ -184,7 +184,34 @@
     "translationKey" : null,
     "boardNameLabel" : "HDF_NAME",
     "veneerEdgeLabel" : "",
-    "totalPrice" : 130.88,
+    "totalPrice" : 31.17,
+    "grainAxis" : "ANY",
+    "lshapeCutoutLengthAMm" : null,
+    "lshapeCutoutLengthBMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 596,
+    "sideY" : 596,
+    "boardThickness" : 3,
+    "veneerX" : 0,
+    "veneerY" : 0,
+    "boardName" : "HDF_NAME",
+    "color" : "WHITE",
+    "veneerColor" : null,
+    "material" : "HDF",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "HDF_NAME",
+    "veneerEdgeLabel" : "",
+    "totalPrice" : 35.52,
     "grainAxis" : "ANY",
     "lshapeCutoutLengthAMm" : null,
     "lshapeCutoutLengthBMm" : null
@@ -245,7 +272,7 @@
     "lshapeCutoutLengthAMm" : null,
     "lshapeCutoutLengthBMm" : null
   } ],
-  "boardTotalCost" : 677.87,
+  "boardTotalCost" : 613.68,
   "components" : [ {
     "category" : "DRAWER",
     "model" : "ANTARO_TANDEMBOX_D_500_mm",
@@ -377,5 +404,5 @@
   } ],
   "jobTotalCost" : 95.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 1048.97
+  "summaryCosts" : 984.78
 }

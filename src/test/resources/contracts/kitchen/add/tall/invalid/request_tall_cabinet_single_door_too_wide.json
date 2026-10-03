@@ -1,0 +1,37 @@
+{
+  "kitchenCabinetType": "TALL_CABINET",
+  "openingType": "HANDLE",
+  "width": 900,
+  "height": 2100,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "segments": [
+    {
+      "segmentType": "DOOR",
+      "height": 1400,
+      "frontType": "ONE_DOOR",
+      "shelfQuantity": 1
+    },
+    {
+      "segmentType": "DRAWER",
+      "height": 700,
+      "frontType": "DRAWER",
+      "drawerRequest": {
+        "drawerModel": "ANTARO_TANDEMBOX",
+        "drawerQuantity": 3,
+        "drawerBaseHdf": false
+      }
+    }
+  ],
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

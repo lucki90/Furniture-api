@@ -1,7 +1,7 @@
 {
   "kitchenCabinetType": "TALL_CABINET",
   "openingType": "HANDLE",
-  "width": 450,
+  "width": 600,
   "height": 1700,
   "depth": 560,
   "shelfQuantity": 0,
@@ -9,14 +9,14 @@
   "segments": [
     {
       "segmentType": "OVEN",
-      "height": 600,
+      "height": 636,
       "frontType": "OPEN",
       "shelfQuantity": 1,
       "ovenHeightType": "STANDARD"
     },
     {
       "segmentType": "DOOR",
-      "height": 1100,
+      "height": 1064,
       "frontType": "ONE_DOOR",
       "shelfQuantity": 2
     }

@@ -638,7 +638,20 @@ class KitchenAddCabinetValidationContractTest {
                 Arguments.of(
                         "tall_cabinet_varnished_front_wrong_material",
                         "contracts/kitchen/add/tall/invalid/request_tall_cabinet_varnished_front_wrong_material.json",
-                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_varnished_front_wrong_material.json"));
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_varnished_front_wrong_material.json"),
+                // Przypadki T3, T4, T8 planu słupka (_docs/plan-slupek.md)
+                Arguments.of(
+                        "tall_cabinet_oven_niche_too_low",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_oven_niche_too_low.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_oven_niche_too_low.json"),
+                Arguments.of(
+                        "tall_cabinet_oven_niche_too_narrow",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_oven_niche_too_narrow.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_oven_niche_too_narrow.json"),
+                Arguments.of(
+                        "tall_cabinet_single_door_too_wide",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_single_door_too_wide.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_single_door_too_wide.json"));
     }
 
     private static Stream<Arguments> upperOneDoorValidationContracts() {

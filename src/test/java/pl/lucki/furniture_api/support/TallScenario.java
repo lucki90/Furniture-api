@@ -10,6 +10,7 @@ import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.MicrowaveTypeEnum;
 
 /**
  * Builder słupka ({@code TALL_CABINET}) do testów: wymiary i segmenty od góry. Przypadki wzorcowe T1–T12 z planu
@@ -106,11 +107,16 @@ public final class TallScenario {
     }
 
     public TallScenario microwave(int segmentHeight) {
+        return microwave(segmentHeight, null);
+    }
+
+    public TallScenario microwave(int segmentHeight, MicrowaveTypeEnum microwaveType) {
         return add(SegmentRequest.builder()
                 .segmentType(SegmentTypeEnum.MICROWAVE)
                 .height(segmentHeight)
                 .frontType(FrontTypeEnum.OPEN)
-                .shelfQuantity(0));
+                .shelfQuantity(0)
+                .microwaveType(microwaveType));
     }
 
     /** Request słupka z materiałami domyślnymi testów (korpus wiórowa 18, front MDF 18). */

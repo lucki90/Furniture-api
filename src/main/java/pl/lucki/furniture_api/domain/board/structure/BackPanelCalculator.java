@@ -15,6 +15,9 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  * Calculator for cabinet HDF back panel(s).
  *
  * <p>Standard cabinets: creates one HDF panel (back wall A).</p>
+ * <p>Szafka segmentowa z wnęką AGD (piekarnik, mikrofala w słupku): osobne plecy dla każdej ciągłej grupy segmentów
+ * bez wnęki ({@link SegmentLayout#backPanelSpans()}), z tym samym marginesem co plecy na całą wysokość; za wnęką
+ * brak pleców — jak w szafce dolnej z piekarnikiem.</p>
  * <p>L-shaped corner cabinets (isCornerLShaped=true): creates one HDF panel for wall A
  * AND one laminated 18mm panel for wall B.</p>
  *
@@ -49,22 +52,50 @@ public class BackPanelCalculator implements StructurePartCalculator {
             return;
         }
 
-        // HDF panel for wall A (all cabinets with backs)
-        context.addBoard(BoardDto.builder()
-                .quantity(1)
-                .sideX(hdfHeight)
-                .sideY(calculator.backWidthHDF(cabinetRequest))
-                .boardThickness(calculator.hdfThickness())
-                .color(DEFAULT_HDF_COLOR)
-                .material(MaterialCode.BOARD_HDF)
-                .boardName(HDF_NAME.name())
-                .build());
+        if (hasBacklessSegments(cabinetRequest)) {
+            addSegmentBackPanels(context, calculator, hdfHeight);
+        } else {
+            // HDF panel for wall A (all cabinets with backs)
+            addHdfPanel(context, calculator, hdfHeight);
+        }
 
         // L-shaped corner cabinets (Type A): panel tylny ramienia B z płyty laminowanej 18mm
         // (książka str. 173 — usztywnienie konstrukcji L)
         if (calculator.isCornerLShaped()) {
             addCornerWallBLaminatedPanel(context, calculator);
         }
+    }
+
+    private static boolean hasBacklessSegments(CabinetRequest cabinetRequest) {
+        return SegmentCalculator.hasSegments(cabinetRequest) && cabinetRequest.getSegments().stream()
+                .anyMatch(segment -> SegmentLayout.BACKLESS_SEGMENTS.contains(segment.getSegmentType()));
+    }
+
+    /**
+     * Plecy grup segmentów bez wnęki AGD; margines jak w plecach na całą wysokość ({@code H − backHeightHDF}).
+     */
+    private static void addSegmentBackPanels(BoardCalculationContext context,
+            CabinetTypeCalcFormulaInterface calculator, int fullHeightHdf) {
+        CabinetRequest request = context.cabinetRequest();
+        int border = request.getHeight() - fullHeightHdf;
+        SegmentLayout layout = SegmentLayout.of(request.getSegments(),
+                request.getMaterialRequest().getBoxBoardThickness());
+        for (SegmentLayout.BackPanelSpan span : layout.backPanelSpans()) {
+            addHdfPanel(context, calculator, span.heightMm() - border);
+        }
+    }
+
+    private static void addHdfPanel(BoardCalculationContext context, CabinetTypeCalcFormulaInterface calculator,
+            int height) {
+        context.addBoard(BoardDto.builder()
+                .quantity(1)
+                .sideX(height)
+                .sideY(calculator.backWidthHDF(context.cabinetRequest()))
+                .boardThickness(calculator.hdfThickness())
+                .color(DEFAULT_HDF_COLOR)
+                .material(MaterialCode.BOARD_HDF)
+                .boardName(HDF_NAME.name())
+                .build());
     }
 
     /**

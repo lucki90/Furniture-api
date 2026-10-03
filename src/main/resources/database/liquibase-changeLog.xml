@@ -57,5 +57,6 @@
   <include file="database/changelog/55-project-extra-cost-items.sql"/>
   <include file="database/changelog/56-offer-views-codes.sql"/>
   <include file="database/changelog/57-hinge-threshold-heavy-doors.sql"/>
+  <include file="database/changelog/58-tall-appliance-niche-codes.sql"/>
 
 </databaseChangeLog>

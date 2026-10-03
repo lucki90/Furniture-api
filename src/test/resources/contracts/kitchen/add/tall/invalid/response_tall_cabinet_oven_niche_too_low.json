@@ -1,0 +1,18 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "code" : "ex.segment.appliance.niche.too.low",
+    "message" : "Appliance niche is too low for the selected appliance.",
+    "arguments" : {
+      "segmentNumber" : "2",
+      "minHeight" : "600",
+      "applianceType" : "STANDARD",
+      "openingHeight" : "582",
+      "segmentType" : "OVEN"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

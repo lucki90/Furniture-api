@@ -237,6 +237,15 @@ public class LiquibaseSeedSanityTest {
                     "SELECT hinge_count FROM hinge_threshold WHERE is_active AND max_height_mm >= 2394 "
                             + "AND max_weight_kg >= 24.4 ORDER BY sort_order LIMIT 1"))
                     .isEqualTo(6L);
+
+            // Wnęki AGD w słupku (changeset 58): 3 kody x PL/EN.
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'ex.segment.appliance.niche.too.low',"
+                            + "'ex.segment.appliance.niche.too.narrow',"
+                            + "'ex.segment.door.too.wide')"))
+                    .isEqualTo(6L);
         });
     }
 

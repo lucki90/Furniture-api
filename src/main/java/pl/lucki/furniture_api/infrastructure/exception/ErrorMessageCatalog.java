@@ -165,6 +165,10 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.segment.fridge.built.in.not.allowed",
                     "Built-in fridge segment is not allowed in a tall cabinet."),
             Map.entry("ex.segment.oven.height.too.small", "Oven segment height is below required oven slot height."),
+            Map.entry("ex.segment.appliance.niche.too.low", "Appliance niche is too low for the selected appliance."),
+            Map.entry("ex.segment.appliance.niche.too.narrow",
+                    "Tall cabinet is too narrow inside for the selected appliance."),
+            Map.entry("ex.segment.door.too.wide", "Single door is too wide; use two doors."),
             // --- corner validation ---
             Map.entry("ex.corner.mechanism.required", "Corner cabinet mechanism is required."),
             // --- dimension validation ---

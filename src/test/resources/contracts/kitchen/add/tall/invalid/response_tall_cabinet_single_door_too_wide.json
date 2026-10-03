@@ -1,0 +1,16 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "code" : "ex.segment.door.too.wide",
+    "message" : "Single door is too wide; use two doors.",
+    "arguments" : {
+      "segmentNumber" : "1",
+      "width" : "900",
+      "maxWidth" : "600"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

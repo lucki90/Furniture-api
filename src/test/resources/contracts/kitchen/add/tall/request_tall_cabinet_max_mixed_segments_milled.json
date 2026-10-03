@@ -15,7 +15,7 @@
     },
     {
       "segmentType": "OVEN",
-      "height": 600,
+      "height": 618,
       "frontType": "OPEN",
       "shelfQuantity": 0,
       "ovenHeightType": "STANDARD"
@@ -38,7 +38,7 @@
     },
     {
       "segmentType": "DOOR",
-      "height": 650,
+      "height": 632,
       "frontType": "TWO_DOORS",
       "shelfQuantity": 3
     }

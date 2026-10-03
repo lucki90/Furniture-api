@@ -47,6 +47,9 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
 @RequiredArgsConstructor
 public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer {
 
+    /** Grubość płyty korpusu słupka — wspólna dla kalkulacji i walidacji świateł segmentów. */
+    public static final int BOX_BOARD_THICKNESS_MM = 18;
+
     private static final int DEFAULT_DRAWER_QUANTITY = 3;
 
     @Override
@@ -86,7 +89,7 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
 
         // Material settings
         cabinetRequest.getMaterialRequest().setBoxMaterial(MaterialCode.BOARD_CHIPBOARD);
-        cabinetRequest.getMaterialRequest().setBoxBoardThickness(18);
+        cabinetRequest.getMaterialRequest().setBoxBoardThickness(BOX_BOARD_THICKNESS_MM);
         cabinetRequest.getMaterialRequest().setFrontBoardThickness(18);
 
         // Uzytkownik podaje wysokosc korpusu bezposrednio — nie odejmujemy cokolu.

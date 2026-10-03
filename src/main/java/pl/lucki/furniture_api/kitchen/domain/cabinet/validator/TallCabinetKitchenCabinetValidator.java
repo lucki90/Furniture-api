@@ -6,9 +6,11 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
-import pl.lucki.furniture_api.domain.board.calculationFormula.OvenCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
-import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
+import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
+import pl.lucki.furniture_api.domain.board.structure.SegmentLayout;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.TallCabinetKitchenCabinetPreparer;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.tall.ApplianceNicheSpec;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -17,11 +19,13 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  * <p>Validates:</p>
  * <ul>
  *   <li>Height: 1700-2500mm (corpus height, without plinth)</li>
- *   <li>Width: 300-600mm</li>
+ *   <li>Width: 300-900mm; single door only up to 600mm</li>
  *   <li>Depth: 500-600mm</li>
  *   <li>At least one segment required</li>
  *   <li>Sum of segment heights must equal net cabinet height (±5mm tolerance)</li>
  *   <li>Each segment has valid configuration</li>
+ *   <li>Appliance niches (OVEN, MICROWAVE) checked against the segment opening ({@link SegmentLayout}) and
+ *       {@link ApplianceNicheSpec} — not against the segment height</li>
  * </ul>
  */
 @Component
@@ -33,7 +37,9 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
 
     // Width constraints
     private static final int WIDTH_MIN = 300;
-    private static final int WIDTH_MAX = 600;
+    private static final int WIDTH_MAX = 900;
+    /** Najszersze pojedyncze drzwi segmentu; szerszy słupek wymaga dwojga drzwi. */
+    private static final int SINGLE_DOOR_WIDTH_MAX = 600;
 
     // Depth constraints
     private static final int DEPTH_MIN = 500;
@@ -76,8 +82,14 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
             "ex.segment.invalid.front.type|segmentNumber=%d|segmentType=%s|frontType=%s";
     private static final String MSG_SEGMENT_FRIDGE_BUILT_IN_NOT_ALLOWED =
             "ex.segment.fridge.built.in.not.allowed|segmentNumber=%d|segmentType=FRIDGE_BUILT_IN";
-    private static final String MSG_SEGMENT_OVEN_HEIGHT_TOO_SMALL =
-            "ex.segment.oven.height.too.small|segmentNumber=%d|segmentHeight=%d|requiredSlot=%d|ovenHeightType=%s";
+    private static final String MSG_SEGMENT_NICHE_TOO_LOW =
+            "ex.segment.appliance.niche.too.low|segmentNumber=%d|segmentType=%s|applianceType=%s"
+                    + "|openingHeight=%d|minHeight=%d";
+    private static final String MSG_SEGMENT_NICHE_TOO_NARROW =
+            "ex.segment.appliance.niche.too.narrow|segmentNumber=%d|segmentType=%s|applianceType=%s"
+                    + "|openingWidth=%d|minWidth=%d";
+    private static final String MSG_SEGMENT_DOOR_TOO_WIDE =
+            "ex.segment.door.too.wide|segmentNumber=%d|width=%d|maxWidth=%d";
 
     private static void validateDepth(CabinetRequest request, List<String> errors) {
         int depth = request.getDepth();
@@ -142,11 +154,36 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
 
         // Validate each segment
         for (int i = 0; i < segments.size(); i++) {
-            validateSegment(segments.get(i), i + 1, errors);
+            validateSegment(segments.get(i), i + 1, request.getWidth(), errors);
+        }
+        validateApplianceNiches(request, errors);
+    }
+
+    /**
+     * Wnęki AGD sprawdzane światłem segmentu (wysokość minus płyty) i szerokością w świetle słupka.
+     */
+    private void validateApplianceNiches(CabinetRequest request, List<String> errors) {
+        int boardThickness = TallCabinetKitchenCabinetPreparer.BOX_BOARD_THICKNESS_MM;
+        List<SegmentRequest> sorted = SegmentCalculator.sortedSegments(request);
+        SegmentLayout layout = SegmentLayout.of(sorted, boardThickness);
+        int openingWidth = request.getWidth() - 2 * boardThickness;
+        for (SegmentLayout.SegmentSlot slot : layout.slots()) {
+            SegmentRequest segment = sorted.get(slot.index());
+            ApplianceNicheSpec.forSegment(segment).ifPresent(spec -> {
+                int segmentNumber = slot.index() + 1;
+                if (slot.openingHeightMm() < spec.minOpeningHeightMm()) {
+                    errors.add(String.format(MSG_SEGMENT_NICHE_TOO_LOW, segmentNumber, segment.getSegmentType(),
+                            spec.applianceType(), slot.openingHeightMm(), spec.minOpeningHeightMm()));
+                }
+                if (openingWidth < spec.minOpeningWidthMm()) {
+                    errors.add(String.format(MSG_SEGMENT_NICHE_TOO_NARROW, segmentNumber, segment.getSegmentType(),
+                            spec.applianceType(), openingWidth, spec.minOpeningWidthMm()));
+                }
+            });
         }
     }
 
-    private void validateSegment(SegmentRequest segment, int segmentNumber, List<String> errors) {
+    private void validateSegment(SegmentRequest segment, int segmentNumber, int cabinetWidth, List<String> errors) {
         // Validate minimum height
         if (segment.getHeight() < SEGMENT_MIN_HEIGHT) {
             errors.add(String.format(MSG_SEGMENT_MIN_HEIGHT,
@@ -160,12 +197,10 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
 
         switch (segmentType) {
             case DRAWER -> validateDrawerSegment(segment, segmentNumber, errors);
-            case DOOR -> validateDoorSegment(segment, segmentNumber, errors);
+            case DOOR -> validateDoorSegment(segment, segmentNumber, cabinetWidth, errors);
             case OPEN_SHELF -> validateOpenShelfSegment(segment, segmentNumber, errors);
-            case OVEN -> {
-                validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN, errors);
-                validateOvenSegmentHeight(segment, segmentNumber, errors);
-            }
+            case OVEN -> validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
+                    errors);
             case MICROWAVE -> validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
                     errors);
             case FRIDGE_BUILT_IN -> rejectFridgeBuiltInSegment(segmentNumber, errors);
@@ -198,7 +233,8 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         }
     }
 
-    private void validateDoorSegment(SegmentRequest segment, int segmentNumber, List<String> errors) {
+    private void validateDoorSegment(SegmentRequest segment, int segmentNumber, int cabinetWidth,
+            List<String> errors) {
         // Validate shelf quantity if specified
         Integer shelfQuantity = segment.getShelfQuantity();
         if (shelfQuantity != null && (shelfQuantity < 0 || shelfQuantity > SHELF_Q_MAX)) {
@@ -211,6 +247,10 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         if (frontType != null && frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.TWO_DOORS) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE,
                     segmentNumber, "DOOR", frontType));
+        }
+        boolean singleDoor = frontType == null || frontType == FrontTypeEnum.ONE_DOOR;
+        if (singleDoor && cabinetWidth > SINGLE_DOOR_WIDTH_MAX) {
+            errors.add(String.format(MSG_SEGMENT_DOOR_TOO_WIDE, segmentNumber, cabinetWidth, SINGLE_DOOR_WIDTH_MAX));
         }
     }
 
@@ -244,26 +284,6 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         FrontTypeEnum frontType = segment.getFrontType();
         if (expectedFrontType != null && frontType != null && frontType != expectedFrontType) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE, segmentNumber, segmentLabel, frontType));
-        }
-    }
-
-    /**
-     * Walidacja segmentu OVEN gdy użytkownik wskazał typ piekarnika ({@code ovenHeightType}): minimalna wysokość
-     * segmentu = wnęka piekarnika ({@link OvenCabinetCalcFormula#OVEN_SLOT_STANDARD_MM}/
-     * {@link OvenCabinetCalcFormula#OVEN_SLOT_COMPACT_MM}). Gdy {@code ovenHeightType} jest null, walidacja pomijana —
-     * użytkownik sam definiuje wysokość wnęki przez {@code segment.height}.
-     */
-    private void validateOvenSegmentHeight(SegmentRequest segment, int segmentNumber, List<String> errors) {
-        OvenHeightTypeEnum ovenHeightType = segment.getOvenHeightType();
-        if (ovenHeightType == null) {
-            return;
-        }
-        int requiredSlotMm = ovenHeightType == OvenHeightTypeEnum.COMPACT
-                ? OvenCabinetCalcFormula.OVEN_SLOT_COMPACT_MM
-                : OvenCabinetCalcFormula.OVEN_SLOT_STANDARD_MM;
-        if (segment.getHeight() < requiredSlotMm) {
-            errors.add(String.format(MSG_SEGMENT_OVEN_HEIGHT_TOO_SMALL,
-                    segmentNumber, segment.getHeight(), requiredSlotMm, ovenHeightType));
         }
     }
 
