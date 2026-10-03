@@ -1,29 +1,40 @@
 package pl.lucki.furniture_api.api.prices;
 
+import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
@@ -49,6 +60,11 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
 @DisplayName("UserBoardPriceService")
 class UserBoardPriceServiceTest {
 
+    /**
+     * Prawdziwy walidator Jakarta (Hibernate Validator) — import CSV musi stosować te same adnotacje DTO co REST.
+     */
+    private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
+
     @Mock
     private BoardVariantRepository boardVariantRepository;
     @Mock
@@ -62,7 +78,6 @@ class UserBoardPriceServiceTest {
     @Mock
     private CurrentUserProvider currentUserProvider;
 
-    @InjectMocks
     private UserBoardPriceService service;
 
     private AppUserEntity user;
@@ -72,6 +87,8 @@ class UserBoardPriceServiceTest {
 
     @BeforeEach
     void setUp() {
+        service = new UserBoardPriceService(boardVariantRepository, materialRepository, appUserRepository,
+                priceCatalogService, translationService, currentUserProvider, VALIDATOR);
         org.mockito.Mockito.lenient().when(currentUserProvider.getCurrentUserId()).thenReturn(3L);
 
         user = new AppUserEntity();
@@ -861,6 +878,363 @@ class UserBoardPriceServiceTest {
 
             assertThat(result.getAdded()).isZero();
             assertThat(result.getErrors()).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("importCsv() — walidacja wiersza zgodna z kontraktem Create/UpdateBoardPriceRequest")
+    class ImportCsvContractValidationTests {
+
+        private static final String TRANSLATIONS_SUFFIX = ";Nazwa PL;Name EN";
+
+        /**
+         * Wiersze naruszające ograniczenia DTO zwykłego API. Pierwsze pięć to potwierdzony RED z audytu.
+         */
+        static Stream<Arguments> rowsViolatingDtoContract() {
+            return Stream.of(
+                    Arguments.of("CHIPBOARD;0;WHITE;Biały;#FFFFFF;false;45.00", "thicknessMm"),
+                    Arguments.of("CHIPBOARD;51;WHITE;Biały;#FFFFFF;false;45.00", "thicknessMm"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;0.001", "pricePerM2"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;100000.00", "pricePerM2"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;nie-kolor;false;45.00", "colorHex"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;0,009", "pricePerM2"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;99999.991", "pricePerM2"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;#FFF;false;45.00", "colorHex"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;FFFFFF;false;45.00", "colorHex"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;#FFFFFFF;false;45.00", "colorHex"),
+                    Arguments.of("CHIPBOARD;18;WHITE;Biały;#GGGGGG;false;45.00", "colorHex"),
+                    Arguments.of("M".repeat(51) + ";18;WHITE;Biały;#FFFFFF;false;45.00", "materialCode"),
+                    Arguments.of("CHIPBOARD;18;" + "C".repeat(101) + ";Biały;#FFFFFF;false;45.00", "colorCode"),
+                    Arguments.of("CHIPBOARD;18;WHITE;" + "N".repeat(201) + ";#FFFFFF;false;45.00", "colorName"));
+        }
+
+        static Stream<String> boundaryRowsAccepted() {
+            return Stream.of(
+                    "CHIPBOARD;1;WHITE;Biały;#FFFFFF;false;45.00",
+                    "CHIPBOARD;50;WHITE;Biały;#FFFFFF;false;45.00",
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;0.01",
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;0,01",
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;99999.99",
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;99999,99",
+                    "M".repeat(50) + ";18;" + "C".repeat(100) + ";" + "N".repeat(200) + ";#FFFFFF;false;45.00");
+        }
+
+        private CsvImportResultResponse importRows(String header, String... rows) {
+            String csv = header + "\n" + String.join("\n", rows) + "\n";
+            return service.importCsv(new MockMultipartFile("file", csv.getBytes(StandardCharsets.UTF_8)));
+        }
+
+        /**
+         * Ścieżka tworzenia nowego wariantu. Stuby są lenient — odrzucony wiersz nie powinien do nich dotrzeć, ale bez
+         * walidacji zostałby zapisany.
+         */
+        private void stubCreatePath() {
+            lenient().when(materialRepository.findByCode(any())).thenReturn(Optional.of(material));
+            lenient().when(boardVariantRepository.findByMaterialCodeAndParams(
+                    any(), anyInt(), any(), anyBoolean(), eq(3L))).thenReturn(Optional.empty());
+            lenient().when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            lenient().when(priceCatalogService.save(any())).thenReturn(priceEntry);
+            lenient().when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        }
+
+        /**
+         * Ścieżka aktualizacji istniejącego wariantu użytkownika.
+         */
+        private void stubUpdatePath() {
+            lenient().when(materialRepository.findByCode(any())).thenReturn(Optional.of(material));
+            lenient().when(boardVariantRepository.findByMaterialCodeAndParams(
+                    any(), anyInt(), any(), anyBoolean(), eq(3L))).thenReturn(Optional.of(variant));
+            lenient().when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
+            lenient().when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        }
+
+        private void verifyNothingPersisted() {
+            verify(priceCatalogService, never()).save(any());
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+            verify(boardVariantRepository, never()).save(any());
+            verify(translationService, never()).upsert(any(), any(), any());
+        }
+
+        private void assertSingleRejection(CsvImportResultResponse result, String row, String field) {
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isZero();
+            assertThat(result.getErrors()).hasSize(1);
+            CsvImportResultResponse.CsvLineError error = result.getErrors().get(0);
+            assertThat(error.getLineNumber()).isEqualTo(2);
+            assertThat(error.getLine()).isEqualTo(row);
+            assertThat(error.getMessage())
+                    .startsWith("Nieprawidłowe dane wiersza")
+                    .contains(field)
+                    .doesNotContain("Exception", "jakarta", "ConstraintViolation", "must ", "SQL");
+        }
+
+        private BoardVariantEntity capturedSavedVariant() {
+            ArgumentCaptor<BoardVariantEntity> captor = ArgumentCaptor.forClass(BoardVariantEntity.class);
+            verify(boardVariantRepository).save(captor.capture());
+            return captor.getValue();
+        }
+
+        @ParameterizedTest(name = "[{index}] {1} — {0}")
+        @MethodSource("rowsViolatingDtoContract")
+        @DisplayName("tworzenie (7 kolumn): wiersz naruszający kontrakt DTO jest odrzucany przed zapisem")
+        void rejectsInvalidRowBeforeCreate(String row, String field) {
+            stubCreatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, row);
+
+            assertSingleRejection(result, row, field);
+            verifyNothingPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] {1} — {0}")
+        @MethodSource("rowsViolatingDtoContract")
+        @DisplayName("aktualizacja (7 kolumn): wiersz naruszający kontrakt DTO nie zmienia istniejącego wariantu")
+        void rejectsInvalidRowBeforeUpdate(String row, String field) {
+            stubUpdatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, row);
+
+            assertSingleRejection(result, row, field);
+            verifyNothingPersisted();
+            assertThat(variant.getColorName()).isEqualTo("Biały");
+            assertThat(variant.getColorHex()).isEqualTo("#F5F5F0");
+        }
+
+        @ParameterizedTest(name = "[{index}] {1} — {0}")
+        @MethodSource("rowsViolatingDtoContract")
+        @DisplayName("tworzenie (9 kolumn): odrzucony wiersz nie tworzy tłumaczeń ani wariantu")
+        void rejectsInvalidAdminRowBeforeCreateAndTranslations(String row, String field) {
+            stubCreatePath();
+            String adminRow = row + TRANSLATIONS_SUFFIX;
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS, adminRow);
+
+            assertSingleRejection(result, adminRow, field);
+            verifyNothingPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] {1} — {0}")
+        @MethodSource("rowsViolatingDtoContract")
+        @DisplayName("aktualizacja (9 kolumn): odrzucony wiersz nie tworzy tłumaczeń ani nie zmienia wariantu")
+        void rejectsInvalidAdminRowBeforeUpdateAndTranslations(String row, String field) {
+            stubUpdatePath();
+            String adminRow = row + TRANSLATIONS_SUFFIX;
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS, adminRow);
+
+            assertSingleRejection(result, adminRow, field);
+            verifyNothingPersisted();
+            assertThat(variant.getTranslationKey()).isNull();
+        }
+
+        @Test
+        @DisplayName("komunikat po polsku podaje pole i limit z DTO")
+        void messageNamesFieldAndDtoLimitInPolish() {
+            stubCreatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;51;WHITE;Biały;#FFFFFF;false;45.00",
+                    "CHIPBOARD;0;WHITE;Biały;#FFFFFF;false;45.00",
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;0.001",
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;100000.00",
+                    "CHIPBOARD;18;WHITE;Biały;nie-kolor;false;45.00",
+                    "M".repeat(51) + ";18;WHITE;;;false;45.00");
+
+            assertThat(result.getErrors())
+                    .extracting(CsvImportResultResponse.CsvLineError::getLineNumber)
+                    .containsExactly(2, 3, 4, 5, 6, 7);
+            assertThat(result.getErrors())
+                    .extracting(CsvImportResultResponse.CsvLineError::getMessage)
+                    .containsExactly(
+                            "Nieprawidłowe dane wiersza — thicknessMm: wartość może wynosić maksymalnie 50",
+                            "Nieprawidłowe dane wiersza — thicknessMm: wartość musi wynosić co najmniej 1",
+                            "Nieprawidłowe dane wiersza — pricePerM2: wartość musi wynosić co najmniej 0.01",
+                            "Nieprawidłowe dane wiersza — pricePerM2: wartość może wynosić maksymalnie 99999.99",
+                            "Nieprawidłowe dane wiersza — colorHex: Kolor hex musi być w formacie #RRGGBB",
+                            "Nieprawidłowe dane wiersza — materialCode: długość może wynosić maksymalnie 50 znaków");
+            verifyNothingPersisted();
+        }
+
+        @Test
+        @DisplayName("kilka naruszeń w jednym wierszu → jeden błąd wymieniający wszystkie pola")
+        void multipleViolationsInOneRowGiveSingleError() {
+            stubCreatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;0;WHITE;Biały;zly;false;100000");
+
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getErrors()).singleElement()
+                    .extracting(CsvImportResultResponse.CsvLineError::getMessage, as(STRING))
+                    .contains("thicknessMm", "colorHex", "pricePerM2");
+            verifyNothingPersisted();
+        }
+
+        @Test
+        @DisplayName("import mieszany: odrzuca tylko błędny wiersz, kolejne poprawne są zapisywane")
+        void mixedImportRejectsOnlyInvalidRow() {
+            stubCreatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;45.00",
+                    "",
+                    "CHIPBOARD;0;BLACK;Czarny;#000000;false;45.00",
+                    "CHIPBOARD;18;GREY;Szary;#808080;false;45,50");
+
+            assertThat(result.getAdded()).isEqualTo(2);
+            assertThat(result.getUpdated()).isZero();
+            assertThat(result.getErrors()).singleElement().satisfies(error -> {
+                assertThat(error.getLineNumber()).isEqualTo(4);
+                assertThat(error.getMessage()).contains("thicknessMm");
+            });
+            ArgumentCaptor<BoardVariantEntity> variants = ArgumentCaptor.forClass(BoardVariantEntity.class);
+            verify(boardVariantRepository, times(2)).save(variants.capture());
+            assertThat(variants.getAllValues())
+                    .extracting(BoardVariantEntity::getColorCode)
+                    .containsExactly("WHITE", "GREY");
+            ArgumentCaptor<PriceEntryEntity> prices = ArgumentCaptor.forClass(PriceEntryEntity.class);
+            verify(priceCatalogService, times(2)).save(prices.capture());
+            assertThat(prices.getAllValues())
+                    .extracting(PriceEntryEntity::getCurrentPrice)
+                    .usingElementComparator(BigDecimal::compareTo)
+                    .containsExactly(new BigDecimal("45.00"), new BigDecimal("45.50"));
+        }
+
+        @Test
+        @DisplayName("import mieszany 9-kolumnowy: tłumaczenia tylko dla poprawnego wiersza")
+        void mixedAdminImportUpsertsTranslationsOnlyForValidRow() {
+            stubCreatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS,
+                    "CHIPBOARD;18;RAL9005;Czarny;nie-kolor;false;45.00;Czarny RAL9005;Black RAL9005",
+                    "CHIPBOARD;18;RAL9016;Biały;#F5F5F0;false;45.00;Biały RAL9016;White RAL9016");
+
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getErrors()).singleElement()
+                    .extracting(CsvImportResultResponse.CsvLineError::getLineNumber)
+                    .isEqualTo(2);
+            verify(translationService).upsert("COLOR.RAL9016", "PL", "Biały RAL9016");
+            verify(translationService).upsert("COLOR.RAL9016", "EN", "White RAL9016");
+            verify(translationService, never()).upsert(eq("COLOR.RAL9005"), any(), any());
+            assertThat(capturedSavedVariant().getColorCode()).isEqualTo("RAL9016");
+        }
+
+        @Test
+        @DisplayName("import mieszany przy aktualizacji: updated liczy tylko faktyczne zapisy")
+        void mixedUpdateCountsOnlyPersistedRows() {
+            stubUpdatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;18;WHITE;Biały;#ABCDEF;false;100000.00",
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;55,00");
+
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(result.getErrors()).singleElement()
+                    .extracting(CsvImportResultResponse.CsvLineError::getLineNumber)
+                    .isEqualTo(2);
+            verify(priceCatalogService, times(1)).updatePrice(anyLong(), any());
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("55.00"));
+            verify(boardVariantRepository, times(1)).save(variant);
+            assertThat(variant.getColorHex()).isEqualTo("#FFFFFF");
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}")
+        @MethodSource("boundaryRowsAccepted")
+        @DisplayName("tworzenie: wartości graniczne DTO są akceptowane")
+        void acceptsBoundaryValuesOnCreate(String row) {
+            stubCreatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, row);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getUpdated()).isZero();
+            verify(priceCatalogService).save(any());
+            verify(boardVariantRepository).save(any());
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}")
+        @MethodSource("boundaryRowsAccepted")
+        @DisplayName("aktualizacja: wartości graniczne DTO są akceptowane")
+        void acceptsBoundaryValuesOnUpdate(String row) {
+            stubUpdatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, row);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            verify(priceCatalogService).updatePrice(eq(100L), any());
+            verify(boardVariantRepository).save(variant);
+        }
+
+        @Test
+        @DisplayName("tworzenie: puste colorName i colorHex są dozwolone i zapisywane jako null")
+        void emptyOptionalMetadataMappedToNullOnCreate() {
+            stubCreatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;18;WHITE;;  ;false;45.00");
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isEqualTo(1);
+            BoardVariantEntity saved = capturedSavedVariant();
+            assertThat(saved.getColorName()).isNull();
+            assertThat(saved.getColorHex()).isNull();
+        }
+
+        @Test
+        @DisplayName("aktualizacja: puste colorName i colorHex nie nadpisują istniejących wartości")
+        void emptyOptionalMetadataKeepsExistingOnUpdate() {
+            stubUpdatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;18;WHITE;;;false;55.00");
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(variant.getColorName()).isEqualTo("Biały");
+            assertThat(variant.getColorHex()).isEqualTo("#F5F5F0");
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}")
+        @ValueSource(strings = {"#a1b2c3", "#A1B2C3", "#aBcDeF"})
+        @DisplayName("prawidłowy colorHex z małymi/wielkimi literami jest akceptowany bez zmian")
+        void acceptsHexInAnyLetterCase(String hex) {
+            stubCreatePath();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;18;WHITE;Biały;" + hex + ";false;45.00");
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(capturedSavedVariant().getColorHex()).isEqualTo(hex);
+        }
+
+        @Test
+        @DisplayName("zachowuje dotychczasowe komunikaty: cena <= 0, wymagane kody, zła liczba, liczba kolumn")
+        void keepsExistingMessages() {
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;18;WHITE;;;false;-5,00",
+                    "CHIPBOARD;18;WHITE;;;false;0",
+                    ";18;WHITE;;;false;45.00",
+                    "CHIPBOARD;18;;;;false;45.00",
+                    "CHIPBOARD;abc;WHITE;;;false;45.00",
+                    "CHIPBOARD;18;WHITE");
+
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isZero();
+            assertThat(result.getErrors())
+                    .extracting(CsvImportResultResponse.CsvLineError::getMessage)
+                    .satisfiesExactly(
+                            m -> assertThat(m).isEqualTo("Cena musi być większa od 0"),
+                            m -> assertThat(m).isEqualTo("Cena musi być większa od 0"),
+                            m -> assertThat(m).isEqualTo("materialCode i colorCode są wymagane"),
+                            m -> assertThat(m).isEqualTo("materialCode i colorCode są wymagane"),
+                            m -> assertThat(m).startsWith("Błąd parsowania liczby"),
+                            m -> assertThat(m).startsWith("Oczekiwano 7 lub 9 kolumn"));
+            verifyNothingPersisted();
         }
     }
 

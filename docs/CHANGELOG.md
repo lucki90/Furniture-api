@@ -19,6 +19,16 @@
 - Próg 6 zawiasów do 2600 mm i 30 kg (wcześniej ciężkie wysokie drzwi kończyły się `ex.validation.hinge.not.found`).
 - Changesety 57–61; testy kontraktowe liczą zawiasy progami z seeda.
 
+## v0.30.1 — 2026-10-03
+
+### Samodzielna fixture testu rozkroju
+
+- `OptimalCuttingCalculatorTest$ReferenceFixtureProperties` czyta zanonimizowane żądanie referencyjne z classpath
+  (`src/test/resources/cutting/request.sanitized.json`); wcześniej z `../_docs/...` poza repozytorium, więc test
+  zależał od katalogu wywołania Mavena (`forkCount=0`) i w samodzielnym checkoutcie kończył się `FileNotFoundException`.
+- Test sprawdza kompletność fixture (5 pozycji, 26 sztuk, CHIPBOARD i MDF, arkusz 2800 × 2070 mm), żeby pusta lub
+  zubożona fixture nie spełniała asercji układu trywialnie. Kod produkcyjny i algorytm rozkroju bez zmian.
+
 ## v0.30.0 — 2026-10-02
 
 ### Widoki poglądowe w ofercie PDF (Faza 18.6)

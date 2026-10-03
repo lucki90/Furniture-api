@@ -1,0 +1,21 @@
+{
+  "panels": [
+    {"width":222,"height":333,"count":5,"enabled":true,"id":5,"orientation":1,"edge":null,"material":"CHIPBOARD","isInvalid":false},
+    {"width":555,"height":554,"count":2,"enabled":true,"id":1,"orientation":1,"edge":null,"material":"MDF","isInvalid":false},
+    {"width":1005,"height":1000,"count":4,"enabled":true,"id":2,"orientation":1,"edge":null,"material":"CHIPBOARD","isInvalid":false},
+    {"width":1800,"height":600,"count":5,"enabled":true,"id":3,"orientation":1,"edge":null,"material":"CHIPBOARD","isInvalid":false},
+    {"width":60,"height":720,"count":10,"enabled":true,"id":4,"orientation":1,"edge":null,"material":"CHIPBOARD","isInvalid":false}
+  ],
+  "stockPanels": [
+    {"width":2800,"height":2070,"count":7,"enabled":true,"id":1002,"orientation":1,"material":"CHIPBOARD","isInvalid":false,"isUsed":true},
+    {"width":2800,"height":2070,"count":3,"enabled":true,"id":1003,"orientation":1,"material":"MDF","isInvalid":false,"isUsed":true}
+  ],
+  "configuration": {
+    "version":1,"cutThickness":3,"cutThicknessInput":3,"useSingleStockUnit":true,
+    "accuracyFactor":0,"optimizationPriority":0,"cutOrientationPreference":0,
+    "optimizationFactor":1,"showDimensions":true,"isTileLabelVisible":false,
+    "isMaterialEnabled":true,"units":1,"considerOrientation":true,"hasEdgeBanding":false,
+    "decimalPlaces":2,"forceServerSideCalc":false,"minTrimDimension":0,
+    "stackEqualMosaicLayout":0,"isWidthFirst":false,"svgTransform":""
+  }
+}
