@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.board.front.strategy;
 
+import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.DISHWASHER_FRONT;
 import static pl.lucki.furniture_api.domain.board.util.BoardNameEnum.FRONT_NAME;
 
 import java.util.List;
@@ -21,6 +22,7 @@ import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
+import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 
 /**
  * Front calculation strategy for segmented cabinets (e.g., tall cabinet/słupek).
@@ -69,13 +71,15 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
 
         switch (segmentType) {
             case DRAWER -> calculateDrawerSegmentFront(context, segment, segmentIndex);
-            case DOOR -> calculateDoorSegmentFront(context, segment, frontType, segmentIndex);
+            case DOOR -> calculateDoorSegmentFront(context, segment, frontType, segmentIndex, FRONT_NAME);
             case OPEN_SHELF -> {
                 // No front for open shelf segments
             }
             case OVEN, MICROWAVE -> {
                 // No front for appliance slot segments — appliance fills the opening
             }
+            case DISHWASHER -> calculateDoorSegmentFront(context, segment, FrontTypeEnum.ONE_DOOR, segmentIndex,
+                    DISHWASHER_FRONT);
             case FRIDGE_BUILT_IN -> calculateFridgeSegmentFront(context, segment, segmentIndex);
         }
     }
@@ -130,10 +134,11 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
     }
 
     /**
-     * Calculates door fronts for a DOOR segment.
+     * Calculates door fronts for a DOOR segment (boardName {@code FRONT_NAME}, z zawiasami) or the front of a built-in
+     * dishwasher ({@code DISHWASHER_FRONT} — mocowany do drzwi sprzętu, bez zawiasów).
      */
     private void calculateDoorSegmentFront(BoardCalculationContext context, SegmentRequest segment,
-            FrontTypeEnum frontType, int segmentIndex) {
+            FrontTypeEnum frontType, int segmentIndex, BoardNameEnum boardName) {
         CabinetRequest cabinetRequest = context.cabinetRequest();
         MaterialRequest material = cabinetRequest.getMaterialRequest();
 
@@ -173,7 +178,7 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
                     .veneerColor(veneerColor)
                     .material(material.getFrontMaterial())
                     .varnished(cabinetRequest.isVarnishedFront())
-                    .boardName(FRONT_NAME.name())
+                    .boardName(boardName.name())
                     .build();
 
             context.addBoard(front);

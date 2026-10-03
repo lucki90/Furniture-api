@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DishwasherTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.MicrowaveTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
@@ -96,6 +97,55 @@ class TallApplianceSegmentValidatorTest {
                 .drawers(727, 3))).containsExactly(
                 "ex.segment.appliance.niche.too.low|segmentNumber=2|segmentType=OVEN|applianceType=COMPACT"
                         + "|openingHeight=454|minHeight=455");
+    }
+
+    @Test
+    @DisplayName("T6: zmywarka 60 w słupku 636 (światło 600 × 860) przechodzi")
+    void t6DishwasherFits() {
+        assertThat(validate(TallScenario.t6Dishwasher())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("T7: zmywarka 60 w słupku 600 — szerokość w świetle 564 < 600")
+    void t7DishwasherTooNarrow() {
+        assertThat(validate(TallScenario.t7DishwasherTooNarrow())).containsExactly(
+                "ex.segment.appliance.niche.too.narrow|segmentNumber=2|segmentType=DISHWASHER|applianceType=W60"
+                        + "|openingWidth=564|minWidth=600");
+    }
+
+    @Test
+    @DisplayName("zmywarka 45 w słupku 636 — wnęka za szeroka; zmywarka bez typu traktowana jak 60")
+    void dishwasherWidthRange() {
+        assertThat(validate(TallScenario.tall(636, 2200, 560).door(600, FrontTypeEnum.TWO_DOORS, 1)
+                .dishwasher(878, DishwasherTypeEnum.W45)
+                .drawers(722, 3))).containsExactly(
+                "ex.segment.appliance.niche.too.wide|segmentNumber=2|segmentType=DISHWASHER|applianceType=W45"
+                        + "|openingWidth=600|maxWidth=460");
+
+        errors.clear();
+        assertThat(validate(TallScenario.tall(490, 2200, 560).door(600, FrontTypeEnum.ONE_DOOR, 1)
+                .dishwasher(878, DishwasherTypeEnum.W45)
+                .drawers(722, 3))).isEmpty();
+        assertThat(validate(TallScenario.tall(636, 2200, 560).door(600, FrontTypeEnum.TWO_DOORS, 1)
+                .dishwasher(878, null)
+                .drawers(722, 3))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("wnęka zmywarki 815–875 mm w świetle: 802 za nisko, 882 za wysoko")
+    void dishwasherHeightRange() {
+        assertThat(validate(TallScenario.tall(636, 2200, 560).door(600, FrontTypeEnum.TWO_DOORS, 1)
+                .dishwasher(820, DishwasherTypeEnum.W60)
+                .drawers(780, 3))).containsExactly(
+                "ex.segment.appliance.niche.too.low|segmentNumber=2|segmentType=DISHWASHER|applianceType=W60"
+                        + "|openingHeight=802|minHeight=815");
+
+        errors.clear();
+        assertThat(validate(TallScenario.tall(636, 2200, 560).door(600, FrontTypeEnum.TWO_DOORS, 1)
+                .dishwasher(900, DishwasherTypeEnum.W60)
+                .drawers(700, 3))).containsExactly(
+                "ex.segment.appliance.niche.too.high|segmentNumber=2|segmentType=DISHWASHER|applianceType=W60"
+                        + "|openingHeight=882|maxHeight=875");
     }
 
     @Test

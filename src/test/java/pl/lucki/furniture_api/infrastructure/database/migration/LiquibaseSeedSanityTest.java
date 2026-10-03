@@ -246,6 +246,15 @@ public class LiquibaseSeedSanityTest {
                             + "'ex.segment.appliance.niche.too.narrow',"
                             + "'ex.segment.door.too.wide')"))
                     .isEqualTo(6L);
+
+            // Zmywarka w słupku (changeset 59): 2 kody i nazwa płyty x PL/EN.
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'ex.segment.appliance.niche.too.high',"
+                            + "'ex.segment.appliance.niche.too.wide',"
+                            + "'BOARD_NAME.DISHWASHER_FRONT')"))
+                    .isEqualTo(6L);
         });
     }
 

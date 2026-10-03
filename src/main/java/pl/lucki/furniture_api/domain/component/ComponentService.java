@@ -440,7 +440,8 @@ public class ComponentService {
 
     private int countFronts(Set<BoardDto> boardSet) {
         return boardSet.stream()
-                .filter(board -> Set.of(BoardNameEnum.FRONT_NAME.name(), BoardNameEnum.FRONT_DRAWER_NAME.name())
+                .filter(board -> Set.of(BoardNameEnum.FRONT_NAME.name(), BoardNameEnum.FRONT_DRAWER_NAME.name(),
+                                BoardNameEnum.DISHWASHER_FRONT.name())
                         .contains(board.getBoardName()))
                 .mapToInt(BoardDto::getQuantity)
                 .sum();

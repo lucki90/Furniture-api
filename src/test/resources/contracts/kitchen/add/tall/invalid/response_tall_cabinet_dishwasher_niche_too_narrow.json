@@ -1,0 +1,18 @@
+{
+  "title" : "VALIDATION_ERROR",
+  "status" : 400,
+  "path" : "/kitchen/add",
+  "errors" : [ {
+    "code" : "ex.segment.appliance.niche.too.narrow",
+    "message" : "Tall cabinet is too narrow inside for the selected appliance.",
+    "arguments" : {
+      "segmentNumber" : "2",
+      "openingWidth" : "564",
+      "applianceType" : "W60",
+      "minWidth" : "600",
+      "segmentType" : "DISHWASHER"
+    }
+  } ],
+  "code" : "ex.validation.failed",
+  "message" : "Validation failed."
+}

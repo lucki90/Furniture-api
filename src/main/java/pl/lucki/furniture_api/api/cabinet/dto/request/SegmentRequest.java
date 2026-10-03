@@ -12,6 +12,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DishwasherTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.MicrowaveTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 
@@ -98,4 +99,10 @@ public class SegmentRequest {
      * Wyznacza minimalne światło wnęki (ApplianceNicheSpec). Dla pozostałych typów segmentu pole jest ignorowane.
      */
     private MicrowaveTypeEnum microwaveType;
+
+    /**
+     * Szerokość zmywarki dla segmentu {@code segmentType=DISHWASHER} ({@code W45}/{@code W60}); brak = {@code W60}.
+     * Wyznacza wymagane światło wnęki (ApplianceNicheSpec). Dla pozostałych typów segmentu pole jest ignorowane.
+     */
+    private DishwasherTypeEnum dishwasherType;
 }

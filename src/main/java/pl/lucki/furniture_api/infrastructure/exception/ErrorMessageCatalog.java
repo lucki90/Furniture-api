@@ -169,6 +169,8 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.segment.appliance.niche.too.narrow",
                     "Tall cabinet is too narrow inside for the selected appliance."),
             Map.entry("ex.segment.door.too.wide", "Single door is too wide; use two doors."),
+            Map.entry("ex.segment.appliance.niche.too.high", "Appliance niche is too high for the selected appliance."),
+            Map.entry("ex.segment.appliance.niche.too.wide", "Tall cabinet is too wide inside for the selected appliance."),
             // --- corner validation ---
             Map.entry("ex.corner.mechanism.required", "Corner cabinet mechanism is required."),
             // --- dimension validation ---

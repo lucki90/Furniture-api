@@ -17,6 +17,7 @@ public enum BoardNameEnum {
     TOP_WREATH_L_SHAPE,   // Iter.4 [A2 C] — Wieniec górny L-shape z CNC (Type A upper bez blatu)
     FRONT_NAME,
     FRONT_DRAWER_NAME,
+    DISHWASHER_FRONT,  // Front zmywarki w zabudowie mocowany do drzwi sprzętu (segment słupka) — bez zawiasów
     BASE_DRAWER_NAME,
     BACK_DRAWER_NAME,
     FRONT_SUPPORTER_DRAWER_NAME,
@@ -48,7 +49,7 @@ public enum BoardNameEnum {
     public GrainGroup grainGroup() {
         return switch (this) {
             // Płaszczyzna frontu: sideX = wysokość, sideY = szerokość
-            case FRONT_NAME, FRONT_DRAWER_NAME, SINK_APRON, BIFOLD_INNER_FRONT,
+            case FRONT_NAME, FRONT_DRAWER_NAME, DISHWASHER_FRONT, SINK_APRON, BIFOLD_INNER_FRONT,
                  OVEN_APRON, OVEN_TRAY_FRONT, BLIND_PANEL, BLIND_PANEL_HIDDEN, BLIND_FILLER_OUTER,
                  PASSAGE_PLINTH_FACE, PASSAGE_PLINTH_RECESSED -> GrainGroup.FRONT;
             // Boki: sideX = wysokość, sideY = głębokość

@@ -34,6 +34,11 @@ public enum SegmentTypeEnum {
     MICROWAVE,
 
     /**
+     * Wnęka na zmywarkę do zabudowy w słupku (zmywarka podniesiona). Front segmentu mocowany do drzwi zmywarki — bez
+     * zawiasów; brak półek i pleców za wnęką (przyłącza). Szerokość sprzętu: {@code SegmentRequest.dishwasherType}.
+     */
+    DISHWASHER,
+    /**
      * Segment sekcji lodówki w zabudowie (BASE_FRIDGE z sekcjami nad lodówką). Zawiera front lodówki (ONE_DOOR lub
      * FRIDGE_TWO_DOORS) na podstawie frontType. Generowany automatycznie przez BaseFridgeKitchenCabinetPreparer — NIE
      * pojawia się w formularzu UI. Wysokość segmentu = całkowita wysokość szafki − suma wysokości sekcji górnych.

@@ -69,6 +69,17 @@ class SegmentLayoutTest {
                 .containsExactly(tuple(0, 600), tuple(1673, 2200));
     }
 
+    @Test
+    @DisplayName("T6: zmywarka 878 — światło 860; plecy nad i pod zmywarką (przyłącza z tyłu)")
+    void t6Dishwasher() {
+        SegmentLayout layout = SegmentLayout.of(TallScenario.t6Dishwasher().segments(), T);
+
+        assertThat(layout.slots()).extracting(SegmentSlot::openingHeightMm).containsExactly(564, 860, 704);
+        assertThat(layout.backPanelSpans())
+                .extracting(BackPanelSpan::topMm, BackPanelSpan::bottomMm)
+                .containsExactly(tuple(0, 600), tuple(1460, 2200));
+    }
+
     @ParameterizedTest(name = "segmenty {0} → suma świateł = H − (n + 1)·T")
     @CsvSource({"2000", "1400;600", "800;618;682", "600;473;618;509", "300;300;300;300;300;300"})
     void openingsSumToClearHeight(String heights) {

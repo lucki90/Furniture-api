@@ -26,7 +26,8 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
 public record SegmentLayout(int boardThicknessMm, List<SegmentSlot> slots) {
 
     /** Wnęki na sprzęt bez pleców (wentylacja, przyłącza) — jak wnęka piekarnika w szafce dolnej. */
-    static final Set<SegmentTypeEnum> BACKLESS_SEGMENTS = EnumSet.of(SegmentTypeEnum.OVEN, SegmentTypeEnum.MICROWAVE);
+    static final Set<SegmentTypeEnum> BACKLESS_SEGMENTS =
+            EnumSet.of(SegmentTypeEnum.OVEN, SegmentTypeEnum.MICROWAVE, SegmentTypeEnum.DISHWASHER);
 
     public SegmentLayout {
         slots = List.copyOf(slots);

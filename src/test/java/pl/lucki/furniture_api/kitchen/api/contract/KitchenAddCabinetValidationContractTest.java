@@ -649,6 +649,10 @@ class KitchenAddCabinetValidationContractTest {
                         "contracts/kitchen/add/tall/invalid/request_tall_cabinet_oven_niche_too_narrow.json",
                         "contracts/kitchen/add/tall/invalid/response_tall_cabinet_oven_niche_too_narrow.json"),
                 Arguments.of(
+                        "tall_cabinet_dishwasher_niche_too_narrow",
+                        "contracts/kitchen/add/tall/invalid/request_tall_cabinet_dishwasher_niche_too_narrow.json",
+                        "contracts/kitchen/add/tall/invalid/response_tall_cabinet_dishwasher_niche_too_narrow.json"),
+                Arguments.of(
                         "tall_cabinet_single_door_too_wide",
                         "contracts/kitchen/add/tall/invalid/request_tall_cabinet_single_door_too_wide.json",
                         "contracts/kitchen/add/tall/invalid/response_tall_cabinet_single_door_too_wide.json"));

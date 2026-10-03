@@ -8,6 +8,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
 import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DishwasherTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.MicrowaveTypeEnum;
@@ -69,6 +70,20 @@ public final class TallScenario {
                 .drawers(509, 2);
     }
 
+    /** T6: 636×2200×560 — dwoje drzwi 600, zmywarka 60 w segmencie 878 (światło 860), szuflady 722. */
+    public static TallScenario t6Dishwasher() {
+        return tall(636, 2200, 560).door(600, FrontTypeEnum.TWO_DOORS, 1)
+                .dishwasher(878, DishwasherTypeEnum.W60)
+                .drawers(722, 3);
+    }
+
+    /** T7: zmywarka 60 w słupku 600 — szerokość w świetle 564. */
+    public static TallScenario t7DishwasherTooNarrow() {
+        return tall(600, 2200, 560).door(600, FrontTypeEnum.ONE_DOOR, 1)
+                .dishwasher(878, DishwasherTypeEnum.W60)
+                .drawers(722, 3);
+    }
+
     public TallScenario door(int segmentHeight, FrontTypeEnum frontType, int shelves) {
         return add(SegmentRequest.builder()
                 .segmentType(SegmentTypeEnum.DOOR)
@@ -117,6 +132,15 @@ public final class TallScenario {
                 .frontType(FrontTypeEnum.OPEN)
                 .shelfQuantity(0)
                 .microwaveType(microwaveType));
+    }
+
+    public TallScenario dishwasher(int segmentHeight, DishwasherTypeEnum dishwasherType) {
+        return add(SegmentRequest.builder()
+                .segmentType(SegmentTypeEnum.DISHWASHER)
+                .height(segmentHeight)
+                .frontType(FrontTypeEnum.ONE_DOOR)
+                .shelfQuantity(0)
+                .dishwasherType(dishwasherType));
     }
 
     /** Request słupka z materiałami domyślnymi testów (korpus wiórowa 18, front MDF 18). */

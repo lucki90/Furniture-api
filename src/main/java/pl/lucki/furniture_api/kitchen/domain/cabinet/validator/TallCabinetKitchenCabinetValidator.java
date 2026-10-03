@@ -88,6 +88,12 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String MSG_SEGMENT_NICHE_TOO_NARROW =
             "ex.segment.appliance.niche.too.narrow|segmentNumber=%d|segmentType=%s|applianceType=%s"
                     + "|openingWidth=%d|minWidth=%d";
+    private static final String MSG_SEGMENT_NICHE_TOO_HIGH =
+            "ex.segment.appliance.niche.too.high|segmentNumber=%d|segmentType=%s|applianceType=%s"
+                    + "|openingHeight=%d|maxHeight=%d";
+    private static final String MSG_SEGMENT_NICHE_TOO_WIDE =
+            "ex.segment.appliance.niche.too.wide|segmentNumber=%d|segmentType=%s|applianceType=%s"
+                    + "|openingWidth=%d|maxWidth=%d";
     private static final String MSG_SEGMENT_DOOR_TOO_WIDE =
             "ex.segment.door.too.wide|segmentNumber=%d|width=%d|maxWidth=%d";
 
@@ -175,9 +181,17 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
                     errors.add(String.format(MSG_SEGMENT_NICHE_TOO_LOW, segmentNumber, segment.getSegmentType(),
                             spec.applianceType(), slot.openingHeightMm(), spec.minOpeningHeightMm()));
                 }
+                if (spec.maxOpeningHeightMm() != null && slot.openingHeightMm() > spec.maxOpeningHeightMm()) {
+                    errors.add(String.format(MSG_SEGMENT_NICHE_TOO_HIGH, segmentNumber, segment.getSegmentType(),
+                            spec.applianceType(), slot.openingHeightMm(), spec.maxOpeningHeightMm()));
+                }
                 if (openingWidth < spec.minOpeningWidthMm()) {
                     errors.add(String.format(MSG_SEGMENT_NICHE_TOO_NARROW, segmentNumber, segment.getSegmentType(),
                             spec.applianceType(), openingWidth, spec.minOpeningWidthMm()));
+                }
+                if (spec.maxOpeningWidthMm() != null && openingWidth > spec.maxOpeningWidthMm()) {
+                    errors.add(String.format(MSG_SEGMENT_NICHE_TOO_WIDE, segmentNumber, segment.getSegmentType(),
+                            spec.applianceType(), openingWidth, spec.maxOpeningWidthMm()));
                 }
             });
         }
@@ -203,6 +217,8 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
                     errors);
             case MICROWAVE -> validateApplianceSegment(segment, segmentNumber, segmentType.name(), FrontTypeEnum.OPEN,
                     errors);
+            case DISHWASHER -> validateApplianceSegment(segment, segmentNumber, segmentType.name(),
+                    FrontTypeEnum.ONE_DOOR, errors);
             case FRIDGE_BUILT_IN -> rejectFridgeBuiltInSegment(segmentNumber, errors);
         }
     }

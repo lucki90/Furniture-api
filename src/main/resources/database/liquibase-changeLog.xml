@@ -58,5 +58,6 @@
   <include file="database/changelog/56-offer-views-codes.sql"/>
   <include file="database/changelog/57-hinge-threshold-heavy-doors.sql"/>
   <include file="database/changelog/58-tall-appliance-niche-codes.sql"/>
+  <include file="database/changelog/59-tall-dishwasher-segment.sql"/>
 
 </databaseChangeLog>

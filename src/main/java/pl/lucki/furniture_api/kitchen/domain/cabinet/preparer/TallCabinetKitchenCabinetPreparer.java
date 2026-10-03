@@ -133,8 +133,9 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
             segment.setShelfQuantity(0);
         }
 
-        // OVEN and MICROWAVE segments: no shelves — the slot is occupied by the appliance
-        if (segmentType == SegmentTypeEnum.OVEN || segmentType == SegmentTypeEnum.MICROWAVE) {
+        // OVEN, MICROWAVE and DISHWASHER segments: no shelves — the slot is occupied by the appliance
+        if (segmentType == SegmentTypeEnum.OVEN || segmentType == SegmentTypeEnum.MICROWAVE
+                || segmentType == SegmentTypeEnum.DISHWASHER) {
             segment.setShelfQuantity(0);
         }
     }
@@ -165,6 +166,8 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
             case DRAWER -> FrontTypeEnum.DRAWER;
             case DOOR -> FrontTypeEnum.ONE_DOOR;
             case OPEN_SHELF, OVEN, MICROWAVE -> FrontTypeEnum.OPEN;
+            // Front zmywarki mocowany do drzwi sprzętu — jedna płyta frontu, bez zawiasów
+            case DISHWASHER -> FrontTypeEnum.ONE_DOOR;
             // FRIDGE_BUILT_IN to wewnętrzny artefakt BASE_FRIDGE — w słupku jest odrzucany przez walidator
             // (TallCabinetKitchenCabinetValidator); gałąź istnieje tylko dla wyczerpującego switcha.
             case FRIDGE_BUILT_IN -> FrontTypeEnum.FRIDGE_TWO_DOORS;
