@@ -126,6 +126,31 @@ class ComponentServiceSegmentFlapTest {
     }
 
     @Test
+    @DisplayName("klapa w dół (T13): siłowniki odwrócone przez GTV mimo innego podnośnika, zawiasy na szerokości")
+    void dropDownFlapUsesReverseGasStrutsAndClassicHinges() {
+        BoardDto flap = BoardDto.builder().boardName(BoardNameEnum.FRONT_NAME.name())
+                .sideX(592).sideY(594).boardThickness(18).material("MDF").quantity(1).segmentIndex(1).build();
+        when(liftMechanismResolver.resolve(LiftMechanismTypeEnum.GAS_GTV)).thenReturn(liftMechanismStrategy);
+        lenient().when(liftMechanismStrategy.requiresClassicHinges()).thenReturn(false);
+        when(liftMechanismStrategy.calculateLift(any(LiftCalculationInput.class))).thenReturn(List.of());
+        CabinetRequest request = TallScenario.tall(600, 2200, 560)
+                .door(800, FrontTypeEnum.ONE_DOOR, 1)
+                .flapDown(600, LiftMechanismTypeEnum.AVENTOS_HK_TOP, 1)
+                .drawers(800, 3)
+                .request();
+        request.setCabinetType(CabinetTypeEnum.STANDARD);
+
+        componentService.getAllComponents(request, Set.of(flap), new ArrayList<>(), priceCatalogFacade);
+
+        ArgumentCaptor<LiftCalculationInput> input = ArgumentCaptor.forClass(LiftCalculationInput.class);
+        verify(liftMechanismStrategy).calculateLift(input.capture());
+        assertThat(input.getValue().dropDown()).isTrue();
+        assertThat(input.getValue().cabinetHeightMm()).isEqualTo(600);
+        assertThat(flap.getHingeEdgeLengthMm()).isEqualTo(594);
+        assertThat(flap.getHingeCountPerPiece()).isEqualTo(2);
+    }
+
+    @Test
     @DisplayName("słupek bez klapy nie dobiera podnośników")
     void noFlapNoLift() {
         CabinetRequest request = TallScenario.t1DoorAndDrawers().request();

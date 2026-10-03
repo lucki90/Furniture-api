@@ -29,6 +29,8 @@ import lombok.Builder;
  *                                     reguły „większy front u góry"; {@code null} = front symetryczny
  * @param frontsGapMm                  szczelina pozioma między frontami w mm (składnik TKH); istotne tylko przy
  *                                     asymetrii
+ * @param dropDown                     klapa opadająca (segment słupka {@code DOWNWARDS}) — siłowniki odwrócone;
+ *                                     obsługuje ją wyłącznie strategia GTV
  * @param context                      opcjonalny kontekst diagnostyczny do logów / komunikatów błędów
  */
 @Builder
@@ -48,6 +50,7 @@ public record LiftCalculationInput(
         Integer asymmetricUpperFrontHeightMm,
         Integer asymmetricLowerFrontHeightMm,
         int frontsGapMm,
+        boolean dropDown,
         String context) {
 
     /**

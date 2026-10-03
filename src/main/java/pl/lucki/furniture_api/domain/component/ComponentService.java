@@ -1,5 +1,6 @@
 package pl.lucki.furniture_api.domain.component;
 
+import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.DOWNWARDS;
 import static pl.lucki.furniture_api.domain.board.front.FrontTypeEnum.UPWARDS;
 
 import java.math.BigDecimal;
@@ -145,7 +146,7 @@ public class ComponentService {
         }
 
         frontBoards.forEach(boardDto -> componentList.addAll(
-                strategy.calculateLift(buildLiftInput(cabinetRequest, boardDto))));
+                strategy.calculateLift(buildLiftInput(cabinetRequest, boardDto, false))));
     }
 
     /**
@@ -156,7 +157,7 @@ public class ComponentService {
         return type != null && type.isFoldingFront();
     }
 
-    private LiftCalculationInput buildLiftInput(CabinetRequest cabinetRequest, BoardDto boardDto) {
+    private LiftCalculationInput buildLiftInput(CabinetRequest cabinetRequest, BoardDto boardDto, boolean dropDown) {
         MaterialRequest materialRequest = cabinetRequest.getMaterialRequest();
         return LiftCalculationInput.builder()
                 .frontWidthMm(boardDto.getSideY())
@@ -174,6 +175,7 @@ public class ComponentService {
                 .asymmetricUpperFrontHeightMm(null)
                 .asymmetricLowerFrontHeightMm(null)
                 .frontsGapMm(0)
+                .dropDown(dropDown)
                 .context(buildLiftContext(cabinetRequest, boardDto))
                 .build();
     }
@@ -481,30 +483,41 @@ public class ComponentService {
     }
 
     /**
-     * Klapa w segmencie słupka ({@code BoardDto.segmentIndex}): klasyczne zawiasy na krawędzi szerokości tylko dla
-     * podnośnika, który ich wymaga (GTV); Aventos montuje się na froncie bez zawiasów.
+     * Klapa w segmencie słupka ({@code BoardDto.segmentIndex}): klasyczne zawiasy na krawędzi szerokości — dla klapy
+     * do góry tylko przy podnośniku, który ich wymaga (GTV; Aventos montuje się na froncie bez zawiasów), dla klapy
+     * w dół zawsze (zawiasy na dolnej krawędzi).
      */
     private void calculateSegmentFlapHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
             List<ComponentDto> componentList) {
         segmentFlapFronts(cabinetRequest, boardSet).forEach((boardDto, segmentRequest) -> {
-            if (liftMechanismRequiresClassicHinges(segmentRequest)) {
+            if (isDropDownFlap(segmentRequest) || liftMechanismRequiresClassicHinges(segmentRequest)) {
                 componentList.add(buildHingeComponent(segmentRequest, boardDto, true));
             }
         });
     }
 
     /**
-     * Podnośniki klap w segmentach: dobór dla frontu segmentu z wysokością segmentu jako wysokością korpusu.
+     * Podnośniki klap w segmentach: dobór dla frontu segmentu z wysokością segmentu jako wysokością korpusu. Klapa
+     * w dół zawsze dostaje siłowniki odwrócone GTV, niezależnie od podanego podnośnika.
      */
     private void calculateSegmentLiftMechanisms(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
             List<ComponentDto> componentList) {
-        segmentFlapFronts(cabinetRequest, boardSet).forEach((boardDto, segmentRequest) -> componentList.addAll(
-                liftMechanismResolver.resolve(segmentRequest.getLiftMechanismType())
-                        .calculateLift(buildLiftInput(segmentRequest, boardDto))));
+        segmentFlapFronts(cabinetRequest, boardSet).forEach((boardDto, segmentRequest) -> {
+            boolean dropDown = isDropDownFlap(segmentRequest);
+            LiftMechanismTypeEnum mechanism = dropDown
+                    ? LiftMechanismTypeEnum.GAS_GTV
+                    : segmentRequest.getLiftMechanismType();
+            componentList.addAll(liftMechanismResolver.resolve(mechanism)
+                    .calculateLift(buildLiftInput(segmentRequest, boardDto, dropDown)));
+        });
+    }
+
+    private static boolean isDropDownFlap(CabinetRequest segmentRequest) {
+        return segmentRequest.getFrontType() == DOWNWARDS;
     }
 
     /**
-     * Fronty klap segmentów z requestem segmentu (front do góry, podnośnik segmentu), w kolejności segmentów.
+     * Fronty klap segmentów z requestem segmentu (front klapy segmentu, podnośnik segmentu), w kolejności segmentów.
      */
     private Map<BoardDto, CabinetRequest> segmentFlapFronts(CabinetRequest cabinetRequest, Set<BoardDto> boardSet) {
         List<SegmentRequest> segments = SegmentCalculator.sortedSegments(cabinetRequest);
@@ -513,8 +526,11 @@ public class ComponentService {
                 .filter(board -> BoardNameEnum.FRONT_NAME.name().equals(board.getBoardName()))
                 .filter(board -> board.getSegmentIndex() != null && board.getSegmentIndex() < segments.size())
                 .sorted(Comparator.comparing(BoardDto::getSegmentIndex))
-                .forEach(board -> flaps.put(board, SegmentCabinetRequests.forSegment(
-                        cabinetRequest, segments.get(board.getSegmentIndex()), UPWARDS)));
+                .forEach(board -> {
+                    SegmentRequest segment = segments.get(board.getSegmentIndex());
+                    flaps.put(board, SegmentCabinetRequests.forSegment(cabinetRequest, segment,
+                            segment.getFrontType() == DOWNWARDS ? DOWNWARDS : UPWARDS));
+                });
         return flaps;
     }
 

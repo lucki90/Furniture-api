@@ -265,12 +265,15 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         // Validate front type for door segment
         FrontTypeEnum frontType = segment.getFrontType();
         if (frontType != null && frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.TWO_DOORS
-                && frontType != FrontTypeEnum.UPWARDS) {
+                && frontType != FrontTypeEnum.UPWARDS && frontType != FrontTypeEnum.DOWNWARDS) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE,
                     segmentNumber, "DOOR", frontType));
         }
         if (frontType == FrontTypeEnum.UPWARDS) {
             validateFlapSegment(segment, segmentNumber, errors);
+        }
+        if (frontType == FrontTypeEnum.DOWNWARDS) {
+            validateDropDownFlapSegment(segment, segmentNumber, errors);
         }
         boolean singleDoor = frontType == null || frontType == FrontTypeEnum.ONE_DOOR;
         if (singleDoor && cabinetWidth > SINGLE_DOOR_WIDTH_MAX) {
@@ -288,6 +291,17 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
         }
         LiftMechanismTypeEnum mechanism = segment.getLiftMechanismType();
         if (mechanism != null && mechanism.isFoldingFront()) {
+            errors.add(String.format(MSG_SEGMENT_LIFT_MECHANISM_UNSUPPORTED, segmentNumber, mechanism));
+        }
+    }
+
+    /**
+     * Klapa w dół w dowolnym segmencie (otwiera się w dół, nie zahacza o front powyżej) — wyłącznie z siłownikami
+     * odwróconymi GTV; brak podnośnika oznacza GTV.
+     */
+    private void validateDropDownFlapSegment(SegmentRequest segment, int segmentNumber, List<String> errors) {
+        LiftMechanismTypeEnum mechanism = segment.getLiftMechanismType();
+        if (mechanism != null && mechanism != LiftMechanismTypeEnum.GAS_GTV) {
             errors.add(String.format(MSG_SEGMENT_LIFT_MECHANISM_UNSUPPORTED, segmentNumber, mechanism));
         }
     }

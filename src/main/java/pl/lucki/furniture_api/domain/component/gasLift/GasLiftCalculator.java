@@ -19,6 +19,8 @@ public class GasLiftCalculator {
 
     private static final int MIN_DIMENSION = 50;
     private static final String LIFT_TYPE_GTV = "GTV";
+    /** Siłowniki odwrócone (hamujące) klapy opadającej — osobna macierz i osobne modele w katalogu. */
+    private static final String LIFT_TYPE_GTV_DOWN = "GTV_DOWN";
     private static final String ACTUAL_WIDTH = "actualWidth";
     private static final String ACTUAL_HEIGHT = "actualHeight";
 
@@ -46,9 +48,21 @@ public class GasLiftCalculator {
      * @return LiftComponent with calculated quantity and force
      */
     public LiftComponent calcGTV(int sideWithHinges, int frontHeight, String context) {
+        return calc(LIFT_TYPE_GTV, sideWithHinges, frontHeight, context);
+    }
+
+    /**
+     * Siłowniki odwrócone GTV dla klapy opadającej (segment słupka {@code DOWNWARDS}) — macierz {@code GTV_DOWN},
+     * model {@code GTV_DOWN_<siła>N}. Zwykły podnośnik GTV wypychałby klapę zamiast hamować opadanie.
+     */
+    public LiftComponent calcGtvDropDown(int sideWithHinges, int frontHeight, String context) {
+        return calc(LIFT_TYPE_GTV_DOWN, sideWithHinges, frontHeight, context);
+    }
+
+    private LiftComponent calc(String liftType, int sideWithHinges, int frontHeight, String context) {
         validateDimensions(sideWithHinges, frontHeight, context);
 
-        GasLiftResult result = domainConfigService.findGasLift("GTV", sideWithHinges, frontHeight)
+        GasLiftResult result = domainConfigService.findGasLift(liftType, sideWithHinges, frontHeight)
                 .orElseThrow(() -> new GasLiftValidationException(
                         "ex.validation.gas.lift.not.found",
                         String.format("There is no lift that fits your configuration: width=%d, height=%d%s",
@@ -58,7 +72,7 @@ public class GasLiftCalculator {
                         buildArguments(sideWithHinges, frontHeight, context)));
 
         String forceLabel = result.forceNewtons() + "N";
-        String modelCode = LIFT_TYPE_GTV + "_" + forceLabel;
+        String modelCode = liftType + "_" + forceLabel;
 
         return LiftComponent.builder()
                 .category(ComponentCategoryEnum.LIFT.name())

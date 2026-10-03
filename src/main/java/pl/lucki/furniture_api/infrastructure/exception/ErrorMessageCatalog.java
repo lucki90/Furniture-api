@@ -138,6 +138,8 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.tall.width.range", "Tall cabinet width is out of allowed range."),
             Map.entry("ex.tall.depth.range", "Tall cabinet depth is out of allowed range."),
             Map.entry("ex.front.material.required", "Varnished front requires front material."),
+            Map.entry("ex.front.type.downwards.segment.only",
+                    "A drop-down flap is available only in a tall cabinet door segment."),
             Map.entry("ex.front.material.mdf.required", "Varnished front must use MDF material."),
             // --- drawer validation ---
             Map.entry("ex.drawer.model.required", "Drawer model is required."),

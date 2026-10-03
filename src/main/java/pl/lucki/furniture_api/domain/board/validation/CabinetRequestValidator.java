@@ -93,7 +93,19 @@ public class CabinetRequestValidator {
             throw new BoardServiceException("ex.validation.failed", "Validation failed: " + errorMessage);
         }
 
+        validateSegmentOnlyFrontType(request);
         validateFrontMounting(request);
+    }
+
+    /**
+     * Klapa w dół jest okuciem segmentu słupka; front całej szafki nie ma dla niej doboru okuć.
+     */
+    private void validateSegmentOnlyFrontType(CabinetRequest request) {
+        if (request.getFrontType() == FrontTypeEnum.DOWNWARDS) {
+            throw new BoardServiceException(
+                    "ex.front.type.downwards.segment.only",
+                    "DOWNWARDS front is supported only in a tall cabinet DOOR segment");
+        }
     }
 
     private void validateFrontMounting(CabinetRequest request) {

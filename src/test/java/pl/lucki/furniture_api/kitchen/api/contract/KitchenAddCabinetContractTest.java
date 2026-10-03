@@ -165,6 +165,10 @@ class KitchenAddCabinetContractTest {
                         "contracts/kitchen/add/tall/request_tall_cabinet_dishwasher.json",
                         "contracts/kitchen/add/tall/response_tall_cabinet_dishwasher.json"),
                 Arguments.of(
+                        "tall_cabinet_flap_down",
+                        "contracts/kitchen/add/tall/request_tall_cabinet_flap_down.json",
+                        "contracts/kitchen/add/tall/response_tall_cabinet_flap_down.json"),
+                Arguments.of(
                         "tall_cabinet_microwave_and_oven",
                         "contracts/kitchen/add/tall/request_tall_cabinet_microwave_and_oven.json",
                         "contracts/kitchen/add/tall/response_tall_cabinet_microwave_and_oven.json"),

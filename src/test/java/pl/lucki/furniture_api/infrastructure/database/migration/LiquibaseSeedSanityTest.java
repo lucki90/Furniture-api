@@ -264,6 +264,23 @@ public class LiquibaseSeedSanityTest {
                             + "'ex.segment.lift.mechanism.unsupported')"))
                     .isEqualTo(4L);
 
+            // Klapa opadająca (changeset 62): macierz GTV_DOWN jak GTV, 7 siłowników odwróconych z ceną,
+            // tłumaczenia modeli i kodu błędu.
+            assertThat(queryForLong(connection, "SELECT COUNT(*) FROM gas_lift_matrix WHERE lift_type = 'GTV_DOWN'"))
+                    .isEqualTo(queryForLong(connection,
+                            "SELECT COUNT(*) FROM gas_lift_matrix WHERE lift_type = 'GTV'"))
+                    .isPositive();
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM component_variant cv JOIN price_entry pe ON pe.id = cv.price_entry_id "
+                            + "WHERE cv.model_code LIKE 'GTV_DOWN_%' AND pe.current_price > 0"))
+                    .isEqualTo(7L);
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key LIKE 'LIFT_TYPE.GTV_DOWN_%' "
+                            + "OR translation_key = 'ex.front.type.downwards.segment.only'"))
+                    .isEqualTo(16L);
+
             // Komunikaty wnęk AGD bez surowych kodów (changeset 61): żaden z 4 kodów x PL/EN nie pokazuje typu.
             assertThat(queryForLong(
                     connection,

@@ -56,4 +56,19 @@ class GasGtvLiftMechanismStrategyTest {
         assertThat(result).containsExactly(expected);
         verify(gasLiftCalculator).calcGTV(600, 400, "ctx");
     }
+
+    @Test
+    void shouldSelectReverseStrutsForDropDownFlap() {
+        LiftComponent expected = LiftComponent.builder().model("GTV_DOWN_80N").force("80N").quantity(2).build();
+        when(gasLiftCalculator.calcGtvDropDown(600, 400, "ctx")).thenReturn(expected);
+
+        LiftCalculationInput input = LiftCalculationInput.builder()
+                .frontWidthMm(600)
+                .frontHeightMm(400)
+                .dropDown(true)
+                .context("ctx")
+                .build();
+
+        assertThat(strategy.calculateLift(input)).containsExactly(expected);
+    }
 }

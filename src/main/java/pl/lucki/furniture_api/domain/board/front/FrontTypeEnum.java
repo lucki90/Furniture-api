@@ -27,6 +27,7 @@ import pl.lucki.furniture_api.domain.board.front.strategy.UpwardsFrontStrategy;
  *   <li>{@link #ONE_DOOR} - Cabinet with a single hinged door</li>
  *   <li>{@link #TWO_DOORS} - Cabinet with two hinged doors (split vertically)</li>
  *   <li>{@link #UPWARDS} - Cabinet with an upward-opening lid (lift-up mechanism)</li>
+ *   <li>{@link #DOWNWARDS} - Drop-down flap; only in a tall cabinet DOOR segment</li>
  *   <li>{@link #DRAWER} - Cabinet with drawer fronts (no hinged doors)</li>
  *   <li>{@link #SINK_ONE_DOOR} - Sink cabinet: apron + single door (apron enabled)</li>
  *   <li>{@link #SINK_TWO_DOORS} - Sink cabinet: apron + two doors (apron enabled)</li>
@@ -60,6 +61,13 @@ public enum FrontTypeEnum {
      * Cabinet with an upward-opening lid using lift-up mechanism. Common for wall cabinets above the work surface.
      */
     UPWARDS(UpwardsFrontStrategy::new),
+
+    /**
+     * Klapa opadająca (otwierana w dół) — wyłącznie w segmencie drzwi słupka; jako front całej szafki odrzuca ją
+     * {@code CabinetRequestValidator}. Geometria frontu jak klapy do góry (jedna płyta), okucia dobiera
+     * {@code ComponentService}: siłowniki odwrócone GTV i zawiasy na dolnej krawędzi.
+     */
+    DOWNWARDS(UpwardsFrontStrategy::new),
 
     /**
      * Cabinet with drawer fronts instead of hinged doors. Requires a DrawerRequest with drawer configuration.

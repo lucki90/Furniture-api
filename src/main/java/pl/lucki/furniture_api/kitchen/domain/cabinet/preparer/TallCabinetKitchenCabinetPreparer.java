@@ -26,7 +26,8 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  * <p>Each segment can have:</p>
  * <ul>
  *   <li>DRAWER - configurable drawer system</li>
- *   <li>DOOR - with optional shelves inside; the top segment may be a lift-up flap (UPWARDS)</li>
+ *   <li>DOOR - with optional shelves inside; the top segment may be a lift-up flap (UPWARDS), any segment
+ *       a drop-down flap (DOWNWARDS)</li>
  *   <li>OPEN_SHELF - open shelves without front</li>
  *   <li>OVEN / MICROWAVE - appliance slot (no shelves, no front, no back panel)</li>
  *   <li>DISHWASHER - built-in dishwasher slot with a front mounted on the appliance door (no hinges, no back panel)</li>
@@ -53,8 +54,6 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
         cabinetRequest.setBackInGroove(false);
         cabinetRequest.setFrontExtended(false);
 
-        // TODO(BE-20): klapa opadająca (DOWNWARDS) w segmencie słupka — Etap 4b planu _docs/plan-slupek.md,
-        //   czeka na decyzję o okuciach (zawiasy klapowe, podpórki) i ich cenach.
 
         // Standard cabinet features
         cabinetRequest.setNeedBacks(true);

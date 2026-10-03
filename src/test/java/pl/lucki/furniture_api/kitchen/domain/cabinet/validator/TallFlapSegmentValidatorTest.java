@@ -45,6 +45,22 @@ class TallFlapSegmentValidatorTest {
     }
 
     @Test
+    @DisplayName("T13: klapa w dół w dowolnym segmencie, także w słupku 900; tylko siłowniki GTV")
+    void t13FlapDownAnywhere() {
+        assertThat(validate(TallScenario.t13FlapDownInMiddle())).isEmpty();
+        assertThat(validate(TallScenario.tall(900, 2200, 560)
+                .door(800, FrontTypeEnum.TWO_DOORS, 1)
+                .flapDown(600, LiftMechanismTypeEnum.GAS_GTV, 1)
+                .door(800, FrontTypeEnum.TWO_DOORS, 1))).isEmpty();
+        assertThat(validate(TallScenario.tall(600, 2200, 560)
+                .door(800, FrontTypeEnum.ONE_DOOR, 1)
+                .flapDown(600, LiftMechanismTypeEnum.AVENTOS_HK_TOP, 1)
+                .drawers(800, 3)))
+                .containsExactly("ex.segment.lift.mechanism.unsupported|segmentNumber=2"
+                        + "|liftMechanismType=AVENTOS_HK_TOP");
+    }
+
+    @Test
     @DisplayName("front składany HF top nie jest dostępny w segmencie słupka")
     void foldingFrontNotSupported() {
         assertThat(validate(TallScenario.tall(600, 2000, 560)

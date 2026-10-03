@@ -27,6 +27,10 @@ public class GasGtvLiftMechanismStrategy implements LiftMechanismStrategy {
 
     @Override
     public List<ComponentDto> calculateLift(LiftCalculationInput input) {
+        if (input.dropDown()) {
+            return List.of(gasLiftCalculator.calcGtvDropDown(
+                    input.frontWidthMm(), input.frontHeightMm(), input.context()));
+        }
         return List.of(gasLiftCalculator.calcGTV(input.frontWidthMm(), input.frontHeightMm(), input.context()));
     }
 }

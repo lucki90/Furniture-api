@@ -153,11 +153,12 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         String veneerColor = veneerQuantity == 0 ? null : material.getFrontVeneerColor();
 
-        boolean flap = frontType == FrontTypeEnum.UPWARDS;
+        boolean flap = frontType == FrontTypeEnum.UPWARDS || frontType == FrontTypeEnum.DOWNWARDS;
         if (frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.TWO_DOORS && !flap) {
             throw new BoardServiceException(
                     "ex.cabinet.front.mounting.front.type.unsupported",
-                    "DOOR segment supports only ONE_DOOR, TWO_DOORS or UPWARDS, orderIndex: " + segment.getOrderIndex());
+                    "DOOR segment supports only ONE_DOOR, TWO_DOORS, UPWARDS or DOWNWARDS, orderIndex: "
+                            + segment.getOrderIndex());
         }
 
         // Klapa to jedna płyta na segment, jak pojedyncze drzwi; znacznik segmentu kieruje dobór okuć.

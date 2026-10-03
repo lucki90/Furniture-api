@@ -99,6 +99,28 @@ public final class TallScenario {
                 .drawers(800, 3);
     }
 
+    /** T13: 600×2200×560 — drzwi 800, klapa w dół 600 w środkowym segmencie, szuflady 800. */
+    public static TallScenario t13FlapDownInMiddle() {
+        return tall(600, 2200, 560).door(800, FrontTypeEnum.ONE_DOOR, 1)
+                .flapDown(600, 1)
+                .drawers(800, 3);
+    }
+
+    /** Segment drzwi otwieranych w dół (klapa opadająca) — siłowniki dobiera backend. */
+    public TallScenario flapDown(int segmentHeight, int shelves) {
+        return flapDown(segmentHeight, null, shelves);
+    }
+
+    /** Klapa w dół z jawnie podanym podnośnikiem (dozwolony tylko GTV albo brak). */
+    public TallScenario flapDown(int segmentHeight, LiftMechanismTypeEnum mechanism, int shelves) {
+        return add(SegmentRequest.builder()
+                .segmentType(SegmentTypeEnum.DOOR)
+                .height(segmentHeight)
+                .frontType(FrontTypeEnum.DOWNWARDS)
+                .liftMechanismType(mechanism)
+                .shelfQuantity(shelves));
+    }
+
     /** Segment drzwi otwieranych do góry (klapa) z wybranym podnośnikiem. */
     public TallScenario flapUp(int segmentHeight, LiftMechanismTypeEnum mechanism, int shelves) {
         return add(SegmentRequest.builder()

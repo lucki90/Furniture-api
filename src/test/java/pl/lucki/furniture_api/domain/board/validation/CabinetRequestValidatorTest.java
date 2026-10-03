@@ -112,6 +112,32 @@ class CabinetRequestValidatorTest {
         }
 
         @Test
+        @DisplayName("Front DOWNWARDS całej szafki jest odrzucany — klapa w dół tylko w segmencie słupka")
+        void shouldRejectWholeCabinetDownwardsFront() {
+            CabinetRequest req = validRequest();
+            req.setFrontType(FrontTypeEnum.DOWNWARDS);
+
+            BoardServiceException exception = assertThrows(BoardServiceException.class,
+                    () -> validator.validate(req));
+
+            assertEquals("ex.front.type.downwards.segment.only", exception.getCode());
+        }
+
+        @Test
+        @DisplayName("Segment drzwi z klapą w dół przechodzi")
+        void shouldPassForDownwardsSegment() {
+            CabinetRequest req = validRequest();
+            req.setFrontType(null);
+            req.setSegments(List.of(SegmentRequest.builder()
+                    .segmentType(SegmentTypeEnum.DOOR)
+                    .frontType(FrontTypeEnum.DOWNWARDS)
+                    .height(600)
+                    .build()));
+
+            assertThatCode(() -> validator.validate(req)).doesNotThrowAnyException();
+        }
+
+        @Test
         @DisplayName("Should pass when frontType is null but segments are present")
         void shouldPassWhenFrontTypeIsNullButSegmentsPresent() {
             CabinetRequest req = validRequest();

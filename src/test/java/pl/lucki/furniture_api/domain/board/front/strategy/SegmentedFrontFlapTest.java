@@ -52,4 +52,26 @@ class SegmentedFrontFlapTest {
                 .extracting(BoardDto::getBoardName, BoardDto::getSideX, BoardDto::getSideY, BoardDto::getSegmentIndex)
                 .containsExactly(tuple("FRONT_NAME", 592, 594, 0), tuple("FRONT_NAME", 1392, 594, null));
     }
+
+    @Test
+    @DisplayName("klapa w dół 600 pod drzwiami: jeden front z numerem segmentu 1")
+    void dropDownFlapFrontIsTaggedWithSegment() {
+        BoardCalculationContext context = BoardCalculationContext.builder()
+                .cabinetRequest(TallScenario.tall(600, 2000, 560)
+                        .door(1400, FrontTypeEnum.ONE_DOOR, 3)
+                        .flapDown(600, 0)
+                        .request())
+                .resultBoardList(new ArrayList<>())
+                .componentList(new ArrayList<>())
+                .priceCatalogFacade(priceCatalogFacade)
+                .boardCalculator(new StandardCabinetTypeCalcFormula())
+                .componentCatalogService(componentCatalogService)
+                .build();
+
+        new SegmentedFrontCalcStrategy().calcFronts(context);
+
+        assertThat(context.resultBoardList())
+                .extracting(BoardDto::getBoardName, BoardDto::getSideY, BoardDto::getQuantity, BoardDto::getSegmentIndex)
+                .containsExactly(tuple("FRONT_NAME", 594, 1, null), tuple("FRONT_NAME", 594, 1, 1));
+    }
 }

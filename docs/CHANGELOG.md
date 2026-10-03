@@ -16,8 +16,11 @@
 - Klapa do góry w najwyższym segmencie (`frontType = UPWARDS`, `SegmentRequest.liftMechanismType`): podnośnik
   dobierany dla segmentu, front oznaczony `BoardDto.segmentIndex`; kody `ex.segment.lift.not.top`,
   `ex.segment.lift.mechanism.unsupported` (bez `AVENTOS_HF_TOP`).
+- Klapa w dół (`FrontTypeEnum.DOWNWARDS`) w dowolnym segmencie drzwi: siłowniki odwrócone GTV
+  (`GasLiftCalculator.calcGtvDropDown`, macierz `GTV_DOWN`, modele `GTV_DOWN_<siła>N`) i zawiasy na dolnej krawędzi;
+  front całej szafki z `DOWNWARDS` daje `ex.front.type.downwards.segment.only`.
 - Próg 6 zawiasów do 2600 mm i 30 kg (wcześniej ciężkie wysokie drzwi kończyły się `ex.validation.hinge.not.found`).
-- Changesety 57–61; testy kontraktowe liczą zawiasy progami z seeda.
+- Changesety 57–62; testy kontraktowe liczą zawiasy progami z seeda.
 
 ## v0.30.1 — 2026-10-03
 
