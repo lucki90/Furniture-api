@@ -6,9 +6,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -349,15 +350,18 @@ class OptimalCuttingCalculatorTest {
     @Nested
     class ReferenceFixtureProperties {
 
+        // Zanonimizowane żądanie referencyjne wersjonowane w repozytorium; czytane z classpath,
+        // więc test nie zależy od katalogu roboczego JVM ani od katalogów poza checkoutem.
+        private static final String REFERENCE_FIXTURE = "cutting/request.sanitized.json";
+
         @Test
         void shouldPreserveGuillotineLayoutPropertiesForSanitizedReferenceRequest() throws Exception {
-            Path fixture = Path.of("..", "_docs", "_cutting_optimization_doc", "fixtures",
-                    "request.sanitized.json");
-            JsonNode request = new ObjectMapper().readTree(fixture.toFile());
+            JsonNode request = readReferenceFixture();
             List<BoardDto> boards = fixtureBoards(request.path("panels"));
-            JsonNode stock = request.path("stockPanels").get(0);
+            JsonNode stock = request.path("stockPanels").path(0);
             int stockWidth = stock.path("width").asInt();
             int stockHeight = stock.path("height").asInt();
+            assertCompleteReferenceFixture(boards, stockWidth, stockHeight);
             when(sheetConfigProvider.getAvailableSheetSizes(WasteSheetSizeMode.FULL))
                     .thenReturn(new int[][]{{stockWidth, stockHeight}});
 
@@ -373,6 +377,28 @@ class OptimalCuttingCalculatorTest {
                     .isEqualTo(expectedPlacementCount);
 
             result.sheetLayouts().forEach(this::assertLayoutProperties);
+        }
+
+        private JsonNode readReferenceFixture() throws IOException {
+            try (InputStream input = getClass().getClassLoader().getResourceAsStream(REFERENCE_FIXTURE)) {
+                if (input == null) {
+                    throw new IllegalStateException(
+                            "Brak zasobu testowego na classpath: " + REFERENCE_FIXTURE
+                                    + " (oczekiwany w src/test/resources)");
+                }
+                return new ObjectMapper().readTree(input);
+            }
+        }
+
+        // Strażnik danych wejściowych: pusta lub zubożona fixture spełniłaby asercje układu trywialnie.
+        private void assertCompleteReferenceFixture(List<BoardDto> boards, int stockWidth, int stockHeight) {
+            assertThat(boards).as("aktywne, prawidłowe pozycje fixture").hasSize(5);
+            assertThat(boards.stream().mapToInt(BoardDto::getQuantity).sum())
+                    .as("łączna liczba sztuk w fixture").isEqualTo(26);
+            assertThat(boards).extracting(BoardDto::getMaterial)
+                    .as("materiały w fixture").containsOnly("CHIPBOARD", "MDF");
+            assertThat(stockWidth).as("szerokość arkusza z fixture").isEqualTo(2800);
+            assertThat(stockHeight).as("wysokość arkusza z fixture").isEqualTo(2070);
         }
 
         private List<BoardDto> fixtureBoards(JsonNode panels) {
