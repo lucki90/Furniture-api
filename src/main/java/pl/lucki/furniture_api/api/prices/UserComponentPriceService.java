@@ -1,11 +1,18 @@
 package pl.lucki.furniture_api.api.prices;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import java.lang.annotation.Annotation;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,6 +43,7 @@ public class UserComponentPriceService {
     private final ComponentVariantRepository componentVariantRepository;
     private final ComponentRepository componentRepository;
     private final PriceCatalogService priceCatalogService;
+    private final Validator validator;
 
     private static boolean isHeaderLine(String line) {
         return line.equalsIgnoreCase(CSV_HEADER);
@@ -181,8 +189,53 @@ public class UserComponentPriceService {
         if (price.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Cena musi być większa od 0");
         }
+        String contractViolations = describeContractViolations(price);
+        if (contractViolations != null) {
+            throw new IllegalArgumentException(contractViolations);
+        }
 
         return new CsvRow(componentCode, modelCode, price, lineNumber);
+    }
+
+    /**
+     * Sprawdza cenę z CSV tymi samymi ograniczeniami co REST {@code PUT /prices/components/{id}} (adnotacje
+     * {@link UpdateComponentPriceRequest}). Wywoływane przy parsowaniu, więc obejmuje tryb update-only i admin-upsert
+     * oraz odrzuca wiersz przed jakimkolwiek zapisem.
+     *
+     * @return polski opis naruszeń albo null, gdy cena spełnia kontrakt
+     */
+    private String describeContractViolations(BigDecimal price) {
+        UpdateComponentPriceRequest request = UpdateComponentPriceRequest.builder()
+                .pricePerUnit(price)
+                .build();
+        Set<ConstraintViolation<UpdateComponentPriceRequest>> violations = validator.validate(request);
+        if (violations.isEmpty()) {
+            return null;
+        }
+        return "Nieprawidłowe dane wiersza — " + violations.stream()
+                .map(UserComponentPriceService::describeViolation)
+                .sorted()
+                .collect(Collectors.joining("; "));
+    }
+
+    /**
+     * Buduje polski komunikat niezależny od locale JVM. Limity są odczytywane z adnotacji DTO, a nie powielane tutaj.
+     */
+    private static String describeViolation(ConstraintViolation<?> violation) {
+        Annotation constraint = violation.getConstraintDescriptor().getAnnotation();
+        String description;
+        if (constraint instanceof DecimalMin decimalMin) {
+            description = (decimalMin.inclusive()
+                    ? "wartość musi wynosić co najmniej "
+                    : "wartość musi być większa niż ") + decimalMin.value();
+        } else if (constraint instanceof DecimalMax decimalMax) {
+            description = (decimalMax.inclusive()
+                    ? "wartość może wynosić maksymalnie "
+                    : "wartość musi być mniejsza niż ") + decimalMax.value();
+        } else {
+            description = "nieprawidłowa wartość";
+        }
+        return violation.getPropertyPath() + ": " + description;
     }
 
     private ComponentEntity findComponent(String componentCode, String line, int lineNumber,
