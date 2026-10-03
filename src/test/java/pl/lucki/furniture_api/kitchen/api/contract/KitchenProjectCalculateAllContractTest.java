@@ -147,6 +147,10 @@ class KitchenProjectCalculateAllContractTest {
                 Arguments.of(
                         "u_shape_right_corner",
                         "contracts/kitchen/project-calculate-all/request_u_shape_right_corner.json",
-                        "contracts/kitchen/project-calculate-all/response_u_shape_right_corner.json"));
+                        "contracts/kitchen/project-calculate-all/response_u_shape_right_corner.json"),
+                Arguments.of(
+                        "single_wall_with_tall_oven",
+                        "contracts/kitchen/project-calculate-all/request_single_wall_with_tall_oven.json",
+                        "contracts/kitchen/project-calculate-all/response_single_wall_with_tall_oven.json"));
     }
 }

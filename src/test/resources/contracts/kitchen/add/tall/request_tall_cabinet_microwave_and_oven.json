@@ -1,0 +1,50 @@
+{
+  "kitchenCabinetType": "TALL_CABINET",
+  "openingType": "HANDLE",
+  "width": 600,
+  "height": 2200,
+  "depth": 560,
+  "shelfQuantity": 0,
+  "varnishedFront": false,
+  "segments": [
+    {
+      "segmentType": "DOOR",
+      "height": 600,
+      "frontType": "ONE_DOOR",
+      "shelfQuantity": 1
+    },
+    {
+      "segmentType": "MICROWAVE",
+      "height": 473,
+      "frontType": "OPEN",
+      "shelfQuantity": 0
+    },
+    {
+      "segmentType": "OVEN",
+      "height": 618,
+      "frontType": "OPEN",
+      "shelfQuantity": 0,
+      "ovenHeightType": "STANDARD"
+    },
+    {
+      "segmentType": "DRAWER",
+      "height": 509,
+      "frontType": "DRAWER",
+      "drawerRequest": {
+        "drawerModel": "ANTARO_TANDEMBOX",
+        "drawerQuantity": 2,
+        "drawerBaseHdf": false
+      }
+    }
+  ],
+  "materialRequest": {
+    "boxMaterial": "CHIPBOARD",
+    "boxBoardThickness": 18,
+    "boxColor": "WHITE",
+    "boxVeneerColor": "WHITE",
+    "frontMaterial": "MDF",
+    "frontBoardThickness": 18,
+    "frontColor": "WHITE",
+    "frontVeneerColor": "WHITE"
+  }
+}

@@ -98,6 +98,9 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementVa
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
+import java.util.Map;
+import pl.lucki.furniture_api.domain.board.util.BoardWeightCalculator;
+import pl.lucki.furniture_api.domain.material.MaterialService;
 
 final class KitchenContractTestSupport {
 
@@ -139,8 +142,7 @@ final class KitchenContractTestSupport {
         when(translationService.translate(anyString(), anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        HingeCalculator hingeCalculator = mock(HingeCalculator.class);
-        when(hingeCalculator.hingeQuantityCalc(anyInt(), anyInt(), anyInt(), anyString())).thenReturn(2);
+        HingeCalculator hingeCalculator = seedHingeCalculator();
 
         LiftMechanismResolver liftMechanismResolver = mock(LiftMechanismResolver.class);
         LiftMechanismStrategy liftMechanismStrategy = mock(LiftMechanismStrategy.class);
@@ -375,6 +377,30 @@ final class KitchenContractTestSupport {
                 .unit(unit)
                 .currency("PLN")
                 .build();
+    }
+
+    /**
+     * Liczba zawiasów z progów i gęstości materiałów takich jak w seedzie bazy ({@code 09-insert-data.sql},
+     * changeset 57): kontrakty wysokich drzwi (słupki, lodówki) sprawdzają wtedy prawdziwą liczbę zawiasów, a nie
+     * stałą.
+     */
+    private static HingeCalculator seedHingeCalculator() {
+        DomainConfigService domainConfigService = mock(DomainConfigService.class);
+        when(domainConfigService.getHingeThresholds()).thenReturn(List.of(
+                new DomainConfigService.HingeThresholdDto(900, new BigDecimal("6.00"), 2),
+                new DomainConfigService.HingeThresholdDto(1500, new BigDecimal("12.00"), 3),
+                new DomainConfigService.HingeThresholdDto(2000, new BigDecimal("17.00"), 4),
+                new DomainConfigService.HingeThresholdDto(2500, new BigDecimal("22.00"), 5),
+                new DomainConfigService.HingeThresholdDto(2600, new BigDecimal("30.00"), 6)));
+        Map<String, BigDecimal> densities = Map.of(
+                "CHIPBOARD", new BigDecimal("0.7000"),
+                "MDF", new BigDecimal("0.9000"),
+                "HDF", new BigDecimal("0.8000"),
+                "PLYWOOD", new BigDecimal("0.4500"));
+        MaterialService materialService = mock(MaterialService.class);
+        when(materialService.getBoardVariantDensity(anyString()))
+                .thenAnswer(invocation -> densities.get(invocation.<String>getArgument(0)));
+        return new HingeCalculator(domainConfigService, new BoardWeightCalculator(materialService));
     }
 
     private static DrawerCalcFactory drawerCalcFactory() {

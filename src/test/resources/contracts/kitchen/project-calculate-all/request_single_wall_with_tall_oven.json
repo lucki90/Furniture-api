@@ -1,0 +1,177 @@
+{
+  "roomWidthMm": 3600,
+  "roomDepthMm": 3000,
+  "walls": [
+    {
+      "wallType": "MAIN",
+      "widthMm": 3000,
+      "heightMm": 2600,
+      "countertop": {
+        "enabled": true,
+        "materialType": "LAMINATE",
+        "colorCode": "WHITE",
+        "thicknessMm": 38,
+        "frontOverhangMm": 30,
+        "backOverhangMm": 0,
+        "leftOverhangMm": 5,
+        "rightOverhangMm": 5,
+        "jointType": "NONE",
+        "frontEdgeType": "ABS_EDGE",
+        "leftEdgeType": "ABS_EDGE",
+        "rightEdgeType": "ABS_EDGE",
+        "backEdgeType": "NONE"
+      },
+      "plinth": {
+        "enabled": true,
+        "heightMm": 100,
+        "materialType": "PVC",
+        "colorCode": "WHITE",
+        "setbackMm": 40
+      },
+      "cabinets": [
+        {
+          "cabinetId": "main-drawers",
+          "kitchenCabinetType": "BASE_WITH_DRAWERS",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 720,
+          "depth": 560,
+          "positionX": 0,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          },
+          "frontType": "DRAWER",
+          "drawerRequest": {
+            "drawerModel": "ANTARO_TANDEMBOX",
+            "drawerQuantity": 3,
+            "drawerBaseHdf": false
+          }
+        },
+        {
+          "cabinetId": "main-sink",
+          "kitchenCabinetType": "BASE_SINK",
+          "openingType": "HANDLE",
+          "width": 800,
+          "height": 720,
+          "depth": 560,
+          "positionX": 600,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          },
+          "sinkFrontType": "TWO_DOORS"
+        },
+        {
+          "cabinetId": "main-dishwasher",
+          "kitchenCabinetType": "BASE_DISHWASHER",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 720,
+          "depth": 560,
+          "positionX": 1400,
+          "positionY": 0,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        },
+        {
+          "cabinetId": "main-door",
+          "kitchenCabinetType": "BASE_ONE_DOOR",
+          "openingType": "HANDLE",
+          "width": 400,
+          "height": 720,
+          "depth": 560,
+          "positionX": 2000,
+          "positionY": 0,
+          "shelfQuantity": 1,
+          "varnishedFront": false,
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          }
+        },
+        {
+          "kitchenCabinetType": "TALL_CABINET",
+          "openingType": "HANDLE",
+          "width": 600,
+          "height": 2100,
+          "depth": 560,
+          "shelfQuantity": 0,
+          "varnishedFront": false,
+          "segments": [
+            {
+              "segmentType": "DOOR",
+              "height": 800,
+              "frontType": "ONE_DOOR",
+              "shelfQuantity": 1
+            },
+            {
+              "segmentType": "OVEN",
+              "height": 618,
+              "frontType": "OPEN",
+              "shelfQuantity": 0,
+              "ovenHeightType": "STANDARD"
+            },
+            {
+              "segmentType": "DRAWER",
+              "height": 682,
+              "frontType": "DRAWER",
+              "drawerRequest": {
+                "drawerModel": "ANTARO_TANDEMBOX",
+                "drawerQuantity": 3,
+                "drawerBaseHdf": false
+              }
+            }
+          ],
+          "materialRequest": {
+            "boxMaterial": "CHIPBOARD",
+            "boxBoardThickness": 18,
+            "boxColor": "WHITE",
+            "boxVeneerColor": "WHITE",
+            "frontMaterial": "MDF",
+            "frontBoardThickness": 18,
+            "frontColor": "WHITE",
+            "frontVeneerColor": "WHITE"
+          },
+          "cabinetId": "main-tall-oven",
+          "positionX": 2400,
+          "positionY": 0
+        }
+      ]
+    }
+  ]
+}

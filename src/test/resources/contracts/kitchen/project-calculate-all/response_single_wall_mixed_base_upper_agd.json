@@ -1022,7 +1022,7 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 75.74,
-        "hingeCountPerPiece" : 2,
+        "hingeCountPerPiece" : 3,
         "hingeEdgeLengthMm" : 1275,
         "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
@@ -1069,8 +1069,8 @@
         },
         "translationKey" : null,
         "additionalInfo" : null,
-        "quantity" : 4.0,
-        "totalPrice" : 40.0
+        "quantity" : 5.0,
+        "totalPrice" : 50.0
       }, {
         "category" : "OPENING",
         "model" : "HANDLE",
@@ -1132,14 +1132,14 @@
           "unit" : "m",
           "currency" : "PLN"
         },
-        "quantity" : 4.0,
-        "totalPrice" : 20.0
+        "quantity" : 5.0,
+        "totalPrice" : 25.0
       } ],
       "boardCost" : 394.15,
-      "componentCost" : 196.3,
+      "componentCost" : 206.3,
       "wasteCost" : 0,
-      "jobCost" : 90.0,
-      "totalCost" : 680.45
+      "jobCost" : 95.0,
+      "totalCost" : 695.45
     }, {
       "cabinetId" : "main-upper-hood",
       "kitchenCabinetType" : "UPPER_HOOD",
@@ -2057,29 +2057,29 @@
     "remainingWidthTop" : 2000,
     "fits" : true,
     "boardCost" : 1510.98,
-    "componentCost" : 1026.9,
+    "componentCost" : 1036.9,
     "wasteCost" : 0,
-    "jobCost" : 400.0,
-    "cabinetsCost" : 2937.88,
+    "jobCost" : 405.0,
+    "cabinetsCost" : 2952.88,
     "countertopCost" : 374.0,
     "plinthCost" : 180.0,
     "fillerPanelsCost" : 62.6,
     "enclosuresCost" : 163.68,
     "upperFillerCost" : 0,
-    "wallTotalCost" : 3718.16
+    "wallTotalCost" : 3733.16
   } ],
   "wallCount" : 1,
   "totalCabinetCount" : 8,
   "allFit" : true,
   "totalBoardCost" : 1510.98,
-  "totalComponentCost" : 1026.9,
+  "totalComponentCost" : 1036.9,
   "totalWasteCost" : 0,
   "globalWasteComponents" : [ ],
-  "totalJobCost" : 400.0,
+  "totalJobCost" : 405.0,
   "globalCuttingJobs" : [ ],
   "totalEnclosureCost" : 163.68,
   "totalUpperFillerCost" : 0,
-  "totalProjectCost" : 3718.16,
+  "totalProjectCost" : 3733.16,
   "cornerCountertops" : null,
   "totalCornerCountertopCost" : 0,
   "islandWarnings" : null,

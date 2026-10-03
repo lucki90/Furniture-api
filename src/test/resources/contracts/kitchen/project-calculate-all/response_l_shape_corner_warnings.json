@@ -173,7 +173,7 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 42.29,
-        "hingeCountPerPiece" : 2,
+        "hingeCountPerPiece" : 3,
         "hingeEdgeLengthMm" : 712,
         "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
@@ -193,8 +193,8 @@
         },
         "translationKey" : null,
         "additionalInfo" : null,
-        "quantity" : 2.0,
-        "totalPrice" : 20.0
+        "quantity" : 3.0,
+        "totalPrice" : 30.0
       }, {
         "category" : "OPENING",
         "model" : "HANDLE",
@@ -272,14 +272,14 @@
           "unit" : "m",
           "currency" : "PLN"
         },
-        "quantity" : 2.0,
-        "totalPrice" : 10.0
+        "quantity" : 3.0,
+        "totalPrice" : 15.0
       } ],
       "boardCost" : 233.49,
-      "componentCost" : 165.8,
+      "componentCost" : 175.8,
       "wasteCost" : 0,
-      "jobCost" : 60.0,
-      "totalCost" : 459.29
+      "jobCost" : 65.0,
+      "totalCost" : 474.29
     }, {
       "cabinetId" : "main-base-2",
       "kitchenCabinetType" : "BASE_ONE_DOOR",
@@ -450,7 +450,7 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 42.29,
-        "hingeCountPerPiece" : 2,
+        "hingeCountPerPiece" : 3,
         "hingeEdgeLengthMm" : 712,
         "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
@@ -470,8 +470,8 @@
         },
         "translationKey" : null,
         "additionalInfo" : null,
-        "quantity" : 2.0,
-        "totalPrice" : 20.0
+        "quantity" : 3.0,
+        "totalPrice" : 30.0
       }, {
         "category" : "OPENING",
         "model" : "HANDLE",
@@ -549,14 +549,14 @@
           "unit" : "m",
           "currency" : "PLN"
         },
-        "quantity" : 2.0,
-        "totalPrice" : 10.0
+        "quantity" : 3.0,
+        "totalPrice" : 15.0
       } ],
       "boardCost" : 233.49,
-      "componentCost" : 165.8,
+      "componentCost" : 175.8,
       "wasteCost" : 0,
-      "jobCost" : 60.0,
-      "totalCost" : 459.29
+      "jobCost" : 65.0,
+      "totalCost" : 474.29
     } ],
     "countertop" : {
       "enabled" : true,
@@ -704,16 +704,16 @@
     "remainingWidthTop" : 3000,
     "fits" : true,
     "boardCost" : 466.98,
-    "componentCost" : 331.6,
+    "componentCost" : 351.6,
     "wasteCost" : 0,
-    "jobCost" : 120.0,
-    "cabinetsCost" : 918.58,
+    "jobCost" : 130.0,
+    "cabinetsCost" : 948.58,
     "countertopCost" : 183.0,
     "plinthCost" : 16.55,
     "fillerPanelsCost" : 0,
     "enclosuresCost" : 0,
     "upperFillerCost" : 0,
-    "wallTotalCost" : 1118.13
+    "wallTotalCost" : 1148.13
   }, {
     "wallType" : "LEFT",
     "widthMm" : 2400,
@@ -888,7 +888,7 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 42.29,
-        "hingeCountPerPiece" : 2,
+        "hingeCountPerPiece" : 3,
         "hingeEdgeLengthMm" : 712,
         "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
@@ -908,8 +908,8 @@
         },
         "translationKey" : null,
         "additionalInfo" : null,
-        "quantity" : 2.0,
-        "totalPrice" : 20.0
+        "quantity" : 3.0,
+        "totalPrice" : 30.0
       }, {
         "category" : "OPENING",
         "model" : "HANDLE",
@@ -987,14 +987,14 @@
           "unit" : "m",
           "currency" : "PLN"
         },
-        "quantity" : 2.0,
-        "totalPrice" : 10.0
+        "quantity" : 3.0,
+        "totalPrice" : 15.0
       } ],
       "boardCost" : 233.49,
-      "componentCost" : 165.8,
+      "componentCost" : 175.8,
       "wasteCost" : 0,
-      "jobCost" : 60.0,
-      "totalCost" : 459.29
+      "jobCost" : 65.0,
+      "totalCost" : 474.29
     } ],
     "countertop" : {
       "enabled" : true,
@@ -1142,29 +1142,29 @@
     "remainingWidthTop" : 2400,
     "fits" : true,
     "boardCost" : 233.49,
-    "componentCost" : 165.8,
+    "componentCost" : 175.8,
     "wasteCost" : 0,
-    "jobCost" : 60.0,
-    "cabinetsCost" : 459.29,
+    "jobCost" : 65.0,
+    "cabinetsCost" : 474.29,
     "countertopCost" : 117.45,
     "plinthCost" : 16.55,
     "fillerPanelsCost" : 0,
     "enclosuresCost" : 0,
     "upperFillerCost" : 0,
-    "wallTotalCost" : 593.29
+    "wallTotalCost" : 608.29
   } ],
   "wallCount" : 2,
   "totalCabinetCount" : 3,
   "allFit" : true,
   "totalBoardCost" : 700.47,
-  "totalComponentCost" : 497.4,
+  "totalComponentCost" : 527.4,
   "totalWasteCost" : 0,
   "globalWasteComponents" : [ ],
-  "totalJobCost" : 180.0,
+  "totalJobCost" : 195.0,
   "globalCuttingJobs" : [ ],
   "totalEnclosureCost" : 0,
   "totalUpperFillerCost" : 0,
-  "totalProjectCost" : 1786.42,
+  "totalProjectCost" : 1831.42,
   "cornerCountertops" : [ {
     "wallAIndex" : 0,
     "wallBIndex" : 1,

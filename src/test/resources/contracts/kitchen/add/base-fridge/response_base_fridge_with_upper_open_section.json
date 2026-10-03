@@ -52,7 +52,7 @@
     "boardNameLabel" : "FRONT_NAME",
     "veneerEdgeLabel" : "front, back, top, bottom",
     "totalPrice" : 63.86,
-    "hingeCountPerPiece" : 2,
+    "hingeCountPerPiece" : 3,
     "hingeEdgeLengthMm" : 1075,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
@@ -181,8 +181,8 @@
     },
     "translationKey" : null,
     "additionalInfo" : null,
-    "quantity" : 4.0,
-    "totalPrice" : 40.0
+    "quantity" : 5.0,
+    "totalPrice" : 50.0
   }, {
     "category" : "OPENING",
     "model" : "MILLED",
@@ -248,7 +248,7 @@
     "quantity" : 8.81,
     "totalPrice" : 88.1
   } ],
-  "componentTotalCost" : 239.6,
+  "componentTotalCost" : 249.6,
   "jobs" : [ {
     "category" : "EDGE_BANDING",
     "type" : "EDGE_BANDING",
@@ -277,10 +277,10 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 4.0,
-    "totalPrice" : 20.0
+    "quantity" : 5.0,
+    "totalPrice" : 25.0
   } ],
-  "jobTotalCost" : 95.0,
+  "jobTotalCost" : 100.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 799.06
+  "summaryCosts" : 814.06
 }

@@ -155,6 +155,15 @@ class KitchenAddCabinetContractTest {
                         "tall_cabinet_varnished_two_door_and_drawers",
                         "contracts/kitchen/add/tall/request_tall_cabinet_varnished_two_door_and_drawers.json",
                         "contracts/kitchen/add/tall/response_tall_cabinet_varnished_two_door_and_drawers.json"),
+                // Przypadki T2 i T5 planu słupka (_docs/plan-slupek.md)
+                Arguments.of(
+                        "tall_cabinet_oven_door_and_drawers",
+                        "contracts/kitchen/add/tall/request_tall_cabinet_oven_door_and_drawers.json",
+                        "contracts/kitchen/add/tall/response_tall_cabinet_oven_door_and_drawers.json"),
+                Arguments.of(
+                        "tall_cabinet_microwave_and_oven",
+                        "contracts/kitchen/add/tall/request_tall_cabinet_microwave_and_oven.json",
+                        "contracts/kitchen/add/tall/response_tall_cabinet_microwave_and_oven.json"),
 
                 //base-corner-L-shape
                 Arguments.of(

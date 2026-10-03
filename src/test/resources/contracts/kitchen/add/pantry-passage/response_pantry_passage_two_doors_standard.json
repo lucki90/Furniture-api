@@ -104,7 +104,7 @@
     "boardNameLabel" : "FRONT_NAME",
     "veneerEdgeLabel" : "front, back, top, bottom",
     "totalPrice" : 194.64,
-    "hingeCountPerPiece" : 2,
+    "hingeCountPerPiece" : 5,
     "hingeEdgeLengthMm" : 2192,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
@@ -152,8 +152,8 @@
     },
     "translationKey" : null,
     "additionalInfo" : null,
-    "quantity" : 4.0,
-    "totalPrice" : 40.0
+    "quantity" : 10.0,
+    "totalPrice" : 100.0
   }, {
     "category" : "OPENING",
     "model" : "HANDLE",
@@ -187,7 +187,7 @@
     "quantity" : 18.46,
     "totalPrice" : 184.6
   } ],
-  "componentTotalCost" : 244.6,
+  "componentTotalCost" : 304.6,
   "jobs" : [ {
     "category" : "ASSEMBLY",
     "type" : "ATTACHED_PLINTH_TO_DOOR",
@@ -231,10 +231,10 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 4.0,
-    "totalPrice" : 20.0
+    "quantity" : 10.0,
+    "totalPrice" : 50.0
   } ],
-  "jobTotalCost" : 125.0,
+  "jobTotalCost" : 155.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 640.69
+  "summaryCosts" : 730.69
 }

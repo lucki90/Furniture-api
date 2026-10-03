@@ -173,7 +173,7 @@
         "boardNameLabel" : "FRONT_NAME",
         "veneerEdgeLabel" : "front, back, top, bottom",
         "totalPrice" : 42.29,
-        "hingeCountPerPiece" : 2,
+        "hingeCountPerPiece" : 3,
         "hingeEdgeLengthMm" : 712,
         "grainAxis" : "ALONG_SIDE_X",
         "lshapeCutoutLengthAMm" : null,
@@ -193,8 +193,8 @@
         },
         "translationKey" : null,
         "additionalInfo" : null,
-        "quantity" : 2.0,
-        "totalPrice" : 20.0
+        "quantity" : 3.0,
+        "totalPrice" : 30.0
       }, {
         "category" : "OPENING",
         "model" : "HANDLE",
@@ -272,14 +272,14 @@
           "unit" : "m",
           "currency" : "PLN"
         },
-        "quantity" : 2.0,
-        "totalPrice" : 10.0
+        "quantity" : 3.0,
+        "totalPrice" : 15.0
       } ],
       "boardCost" : 233.49,
-      "componentCost" : 165.8,
+      "componentCost" : 175.8,
       "wasteCost" : 0,
-      "jobCost" : 60.0,
-      "totalCost" : 459.29
+      "jobCost" : 65.0,
+      "totalCost" : 474.29
     }, {
       "cabinetId" : "main-base-2",
       "kitchenCabinetType" : "BASE_TWO_DOOR",
@@ -704,16 +704,16 @@
     "remainingWidthTop" : 3000,
     "fits" : true,
     "boardCost" : 520.51,
-    "componentCost" : 391.7,
+    "componentCost" : 401.7,
     "wasteCost" : 0,
-    "jobCost" : 145.0,
-    "cabinetsCost" : 1057.21,
+    "jobCost" : 150.0,
+    "cabinetsCost" : 1072.21,
     "countertopCost" : 206.0,
     "plinthCost" : 35.0,
     "fillerPanelsCost" : 0,
     "enclosuresCost" : 0,
     "upperFillerCost" : 0,
-    "wallTotalCost" : 1298.21
+    "wallTotalCost" : 1313.21
   }, {
     "wallType" : "LEFT",
     "widthMm" : 2400,
@@ -1157,14 +1157,14 @@
   "totalCabinetCount" : 3,
   "allFit" : true,
   "totalBoardCost" : 727.02,
-  "totalComponentCost" : 549.5,
+  "totalComponentCost" : 559.5,
   "totalWasteCost" : 0,
   "globalWasteComponents" : [ ],
-  "totalJobCost" : 200.0,
+  "totalJobCost" : 205.0,
   "globalCuttingJobs" : [ ],
   "totalEnclosureCost" : 0,
   "totalUpperFillerCost" : 0,
-  "totalProjectCost" : 1832.52,
+  "totalProjectCost" : 1847.52,
   "cornerCountertops" : [ {
     "wallAIndex" : 0,
     "wallBIndex" : 1,

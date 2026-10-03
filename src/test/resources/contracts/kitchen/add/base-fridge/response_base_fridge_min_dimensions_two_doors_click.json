@@ -79,7 +79,7 @@
     "boardNameLabel" : "FRONT_NAME",
     "veneerEdgeLabel" : "front, back, top, bottom",
     "totalPrice" : 48.31,
-    "hingeCountPerPiece" : 2,
+    "hingeCountPerPiece" : 3,
     "hingeEdgeLengthMm" : 1088,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
@@ -127,8 +127,8 @@
     },
     "translationKey" : null,
     "additionalInfo" : null,
-    "quantity" : 4.0,
-    "totalPrice" : 40.0
+    "quantity" : 5.0,
+    "totalPrice" : 50.0
   }, {
     "category" : "OPENING",
     "model" : "CLICK",
@@ -162,7 +162,7 @@
     "quantity" : 10.69,
     "totalPrice" : 106.9
   } ],
-  "componentTotalCost" : 166.9,
+  "componentTotalCost" : 176.9,
   "jobs" : [ {
     "category" : "EDGE_BANDING",
     "type" : "EDGE_BANDING",
@@ -191,10 +191,10 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 4.0,
-    "totalPrice" : 20.0
+    "quantity" : 5.0,
+    "totalPrice" : 25.0
   } ],
-  "jobTotalCost" : 75.0,
+  "jobTotalCost" : 80.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 484.94
+  "summaryCosts" : 499.94
 }

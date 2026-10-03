@@ -131,7 +131,7 @@
     "boardNameLabel" : "FRONT_NAME",
     "veneerEdgeLabel" : "",
     "totalPrice" : 142.68,
-    "hingeCountPerPiece" : 2,
+    "hingeCountPerPiece" : 6,
     "hingeEdgeLengthMm" : 2394,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
@@ -152,8 +152,8 @@
     },
     "translationKey" : null,
     "additionalInfo" : null,
-    "quantity" : 2.0,
-    "totalPrice" : 20.0
+    "quantity" : 6.0,
+    "totalPrice" : 60.0
   }, {
     "category" : "OPENING",
     "model" : "CLICK",
@@ -187,7 +187,7 @@
     "quantity" : 5.84,
     "totalPrice" : 58.4
   } ],
-  "componentTotalCost" : 88.4,
+  "componentTotalCost" : 128.4,
   "jobs" : [ {
     "category" : "ASSEMBLY",
     "type" : "ATTACHED_PLINTH_TO_DOOR",
@@ -231,10 +231,10 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 2.0,
-    "totalPrice" : 10.0
+    "quantity" : 6.0,
+    "totalPrice" : 30.0
   } ],
-  "jobTotalCost" : 45.0,
+  "jobTotalCost" : 65.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 351.11
+  "summaryCosts" : 411.11
 }

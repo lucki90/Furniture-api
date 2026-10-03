@@ -131,7 +131,7 @@
     "boardNameLabel" : "FRONT_NAME",
     "veneerEdgeLabel" : "",
     "totalPrice" : 118.84,
-    "hingeCountPerPiece" : 2,
+    "hingeCountPerPiece" : 5,
     "hingeEdgeLengthMm" : 1994,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
@@ -152,8 +152,8 @@
     },
     "translationKey" : null,
     "additionalInfo" : null,
-    "quantity" : 2.0,
-    "totalPrice" : 20.0
+    "quantity" : 5.0,
+    "totalPrice" : 50.0
   }, {
     "category" : "SHELF_SUPPORT",
     "model" : "STANDARD",
@@ -187,7 +187,7 @@
     "quantity" : 7.84,
     "totalPrice" : 78.4
   } ],
-  "componentTotalCost" : 138.4,
+  "componentTotalCost" : 168.4,
   "jobs" : [ {
     "category" : "EDGE_BANDING",
     "type" : "EDGE_BANDING",
@@ -231,10 +231,10 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 2.0,
-    "totalPrice" : 10.0
+    "quantity" : 5.0,
+    "totalPrice" : 25.0
   } ],
-  "jobTotalCost" : 70.0,
+  "jobTotalCost" : 85.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 746.24
+  "summaryCosts" : 791.24
 }

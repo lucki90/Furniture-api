@@ -230,6 +230,13 @@ public class LiquibaseSeedSanityTest {
                             + "'warning.countertop.joint.material.mismatch',"
                             + "'warning.countertop.joint.depth.mismatch')"))
                     .isEqualTo(4L);
+
+            // Ciężkie wysokie drzwi (changeset 57): drzwi 2394 mm / 24,4 kg mieszczą się w progu 6 zawiasów.
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT hinge_count FROM hinge_threshold WHERE is_active AND max_height_mm >= 2394 "
+                            + "AND max_weight_kg >= 24.4 ORDER BY sort_order LIMIT 1"))
+                    .isEqualTo(6L);
         });
     }
 

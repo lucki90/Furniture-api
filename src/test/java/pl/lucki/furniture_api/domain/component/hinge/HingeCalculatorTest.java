@@ -24,14 +24,15 @@ class HingeCalculatorTest {
     private static final String CHIPBOARD = "CHIPBOARD";
     private static final String MDF = "MDF";
     /**
-     * Standard hinge thresholds matching production data from 15-insert-config.sql: (900mm, 6kg, 2 hinges), (1500mm,
-     * 12kg, 3 hinges), (2000mm, 17kg, 4 hinges), (2500mm, 22kg, 5 hinges)
+     * Standard hinge thresholds matching production data (09-insert-data.sql + changeset 57): (900mm, 6kg, 2 hinges),
+     * (1500mm, 12kg, 3 hinges), (2000mm, 17kg, 4 hinges), (2500mm, 22kg, 5 hinges), (2600mm, 30kg, 6 hinges)
      */
     private static final List<HingeThresholdDto> STANDARD_THRESHOLDS = List.of(
             new HingeThresholdDto(900, new BigDecimal("6.00"), 2),
             new HingeThresholdDto(1500, new BigDecimal("12.00"), 3),
             new HingeThresholdDto(2000, new BigDecimal("17.00"), 4),
-            new HingeThresholdDto(2500, new BigDecimal("22.00"), 5)
+            new HingeThresholdDto(2500, new BigDecimal("22.00"), 5),
+            new HingeThresholdDto(2600, new BigDecimal("30.00"), 6)
     );
     @Mock
     private DomainConfigService domainConfigService;
@@ -47,6 +48,19 @@ class HingeCalculatorTest {
 
     @Nested
     class HingeQuantityCalc {
+
+        @Test
+        void shouldReturnSixHingesForHeavyFullHeightDoor() {
+            // given - przejście spiżarniowe / słupek: drzwi 2394x594, MDF 19 mm (~24,4 kg) — ponad progiem 22 kg
+            when(boardWeightCalculator.calcWeight(2394, 594, 19, MDF))
+                    .thenReturn(new BigDecimal("24.399"));
+
+            // when
+            int hinges = hingeCalculator.hingeQuantityCalc(2394, 594, 19, MDF);
+
+            // then
+            assertThat(hinges).isEqualTo(6);
+        }
 
         @Nested
         class TwoHingesThreshold {
@@ -233,8 +247,9 @@ class HingeCalculatorTest {
 
             @ParameterizedTest
             @CsvSource({
-                    "3000, 400, 18, CHIPBOARD, 25.000",  // exceeds max height (2500mm)
-                    "2600, 400, 18, MDF,       23.000",  // height above last threshold
+                    "3000, 400, 18, CHIPBOARD, 25.000",  // exceeds max height (2600mm)
+                    "2700, 400, 18, MDF,       23.000",  // height above last threshold
+                    "2400, 600, 25, MDF,       31.000",  // heavier than last threshold (30kg)
                     "2400, 800, 18, GLASS,     90.000"   // glass door - way too heavy
             })
             void shouldThrowWhenDoorExceedsHingeCapacity(int height, int width, int thickness,

@@ -158,7 +158,7 @@
     "boardNameLabel" : "FRONT_NAME",
     "veneerEdgeLabel" : "front, back, top, bottom",
     "totalPrice" : 37.62,
-    "hingeCountPerPiece" : 2,
+    "hingeCountPerPiece" : 3,
     "hingeEdgeLengthMm" : 732,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
@@ -179,8 +179,8 @@
     },
     "translationKey" : null,
     "additionalInfo" : null,
-    "quantity" : 2.0,
-    "totalPrice" : 20.0
+    "quantity" : 3.0,
+    "totalPrice" : 30.0
   }, {
     "category" : "OPENING",
     "model" : "HANDLE",
@@ -246,7 +246,7 @@
     "quantity" : 7.45,
     "totalPrice" : 74.5
   } ],
-  "componentTotalCost" : 249.4,
+  "componentTotalCost" : 259.4,
   "jobs" : [ {
     "category" : "EDGE_BANDING",
     "type" : "EDGE_BANDING",
@@ -275,10 +275,10 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 2.0,
-    "totalPrice" : 10.0
+    "quantity" : 3.0,
+    "totalPrice" : 15.0
   } ],
-  "jobTotalCost" : 60.0,
+  "jobTotalCost" : 65.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 573.71
+  "summaryCosts" : 588.71
 }
