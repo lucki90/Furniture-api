@@ -6,6 +6,7 @@ import java.util.Objects;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
+import pl.lucki.furniture_api.domain.board.structure.SegmentLayout;
 
 /**
  * Geometria frontu wpuszczanego nałożona na niezależny profil konstrukcyjny korpusu.
@@ -54,14 +55,15 @@ public class InsetFrontCabinetCalcFormula extends AbstractCabinetTypeCalcFormula
     }
 
     /**
-     * Clear opening of a segment. Segment heights sum to the external cabinet height; the first (top) segment owns
-     * the top wreath and its lower divider, while every following segment owns its lower divider/bottom wreath.
+     * Clear opening of a segment ({@link SegmentLayout#openingHeightMm}): segment heights sum to the external cabinet
+     * height; the first (top) segment owns the top wreath and its lower divider, every following segment owns its lower
+     * divider/bottom wreath.
      */
     public int segmentOpeningHeight(CabinetRequest request, int segmentHeightMm, int segmentIndex) {
         int boardThickness = request.getMaterialRequest().getBoxBoardThickness();
         return requirePositive(
                 "segmentOpeningHeight",
-                segmentHeightMm - boardThickness - (segmentIndex == 0 ? boardThickness : 0));
+                SegmentLayout.openingHeightMm(segmentHeightMm, segmentIndex, boardThickness));
     }
 
     @Override
