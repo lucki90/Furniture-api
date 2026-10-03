@@ -21,9 +21,12 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -37,6 +40,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mock.web.MockMultipartFile;
 import pl.lucki.furniture_api.api.prices.dto.request.CreateBoardPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.request.UpdateBoardPriceRequest;
@@ -618,7 +622,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;WHITE;Biały;#F5F5F0;false;45.00\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
                     .thenReturn(Optional.empty());
             when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
@@ -639,7 +643,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;WHITE;;#FFFFFF;false;55.00\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
                     .thenReturn(Optional.of(variant));
             when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
@@ -727,7 +731,7 @@ class UserBoardPriceServiceTest {
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
             when(materialRepository.findByCode("MDF")).thenReturn(Optional.of(mdf));
-            when(boardVariantRepository.findByMaterialCodeAndParams(any(), anyInt(), any(), eq(false), eq(3L)))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams(any(), anyInt(), any(), eq(false), eq(3L)))
                     .thenReturn(Optional.empty());
             when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry).thenReturn(priceEntry2);
@@ -752,7 +756,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;RAL9016;Biały;#F5F5F0;false;45.00;Biały RAL9016;White RAL9016\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
                     .thenReturn(Optional.empty());
             when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
@@ -774,7 +778,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;RAL9016;Biały;#F5F5F0;false;45.00;Biały RAL9016;White RAL9016\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
                     .thenReturn(Optional.empty());
             when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
@@ -794,7 +798,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;WHITE;Biały Matt;#FFFFFF;false;55.00;Biały matowy;Matt white\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
                     .thenReturn(Optional.of(variant));
             when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
             when(boardVariantRepository.save(any())).thenReturn(variant);
@@ -816,7 +820,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;RAL9016;Biały;;false;45.00;Biały RAL;\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
                     .thenReturn(Optional.empty());
             when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
@@ -835,7 +839,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;RAL9016;Biały;#F5F5F0;false;45.00;;\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "RAL9016", false, 3L))
                     .thenReturn(Optional.empty());
             when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
@@ -856,7 +860,7 @@ class UserBoardPriceServiceTest {
                     + "CHIPBOARD;18;WHITE;Biały;#F5F5F0;false;45.00\n";
 
             when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
-            when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+            when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
                     .thenReturn(Optional.empty());
             when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             when(priceCatalogService.save(any())).thenReturn(priceEntry);
@@ -930,7 +934,7 @@ class UserBoardPriceServiceTest {
          */
         private void stubCreatePath() {
             lenient().when(materialRepository.findByCode(any())).thenReturn(Optional.of(material));
-            lenient().when(boardVariantRepository.findByMaterialCodeAndParams(
+            lenient().when(boardVariantRepository.findOwnByMaterialCodeAndParams(
                     any(), anyInt(), any(), anyBoolean(), eq(3L))).thenReturn(Optional.empty());
             lenient().when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
             lenient().when(priceCatalogService.save(any())).thenReturn(priceEntry);
@@ -942,7 +946,7 @@ class UserBoardPriceServiceTest {
          */
         private void stubUpdatePath() {
             lenient().when(materialRepository.findByCode(any())).thenReturn(Optional.of(material));
-            lenient().when(boardVariantRepository.findByMaterialCodeAndParams(
+            lenient().when(boardVariantRepository.findOwnByMaterialCodeAndParams(
                     any(), anyInt(), any(), anyBoolean(), eq(3L))).thenReturn(Optional.of(variant));
             lenient().when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
             lenient().when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
@@ -1235,6 +1239,378 @@ class UserBoardPriceServiceTest {
                             m -> assertThat(m).startsWith("Błąd parsowania liczby"),
                             m -> assertThat(m).startsWith("Oczekiwano 7 lub 9 kolumn"));
             verifyNothingPersisted();
+        }
+    }
+
+    @Nested
+    @DisplayName("importCsv() — ponowny import nieaktywnego OWN/shadow")
+    class ImportCsvInactiveVariantTests {
+
+        private static final String ROW = "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;50";
+
+        /**
+         * Stan „bazy”: lookupy odwzorowują predicate zapytań repozytorium, a zapis nowego wariantu — uq_board_variant.
+         */
+        private final List<BoardVariantEntity> storedVariants = new ArrayList<>();
+        private final Map<Long, BigDecimal> storedPrices = new HashMap<>();
+        private final AtomicLong nextVariantId = new AtomicLong(500);
+        private final AtomicLong nextPriceId = new AtomicLong(600);
+
+        private AppUserEntity systemUser;
+        private BoardVariantEntity inactiveOwn;
+
+        @BeforeEach
+        void setUpInactiveOwn() {
+            systemUser = new AppUserEntity();
+            systemUser.setId(UserBoardPriceService.SYSTEM_USER_ID);
+
+            inactiveOwn = BoardVariantEntity.builder()
+                    .id(99L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Stary biały").colorHex("#F5F5F0")
+                    .varnished(false).priceEntryId(100L).active(false).createdBy(user).build();
+        }
+
+        private CsvImportResultResponse importRows(String header, String... rows) {
+            String csv = header + "\n" + String.join("\n", rows) + "\n";
+            return service.importCsv(new MockMultipartFile("file", csv.getBytes(StandardCharsets.UTF_8)));
+        }
+
+        private void installFakeRepositories(BoardVariantEntity... variants) {
+            for (BoardVariantEntity v : variants) {
+                storedVariants.add(v);
+            }
+            storedPrices.put(100L, new BigDecimal("45.00"));
+            storedPrices.put(200L, new BigDecimal("40.00"));
+            storedPrices.put(300L, BigDecimal.ZERO);
+            storedPrices.put(400L, new BigDecimal("60.00"));
+
+            lenient().when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
+            lenient().when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            lenient().when(boardVariantRepository.findByMaterialCodeAndParams(
+                            any(), anyInt(), any(), anyBoolean(), anyLong()))
+                    .thenAnswer(inv -> findStored(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2),
+                            inv.getArgument(3), inv.getArgument(4), true));
+            lenient().when(boardVariantRepository.findOwnByMaterialCodeAndParams(
+                            any(), anyInt(), any(), anyBoolean(), anyLong()))
+                    .thenAnswer(inv -> findStored(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2),
+                            inv.getArgument(3), inv.getArgument(4), false));
+            lenient().when(boardVariantRepository.save(any())).thenAnswer(inv -> storeVariant(inv.getArgument(0)));
+            lenient().when(priceCatalogService.save(any())).thenAnswer(inv -> storePrice(inv.getArgument(0)));
+            lenient().when(priceCatalogService.updatePrice(anyLong(), any()))
+                    .thenAnswer(inv -> updateStoredPrice(inv.getArgument(0), inv.getArgument(1)));
+        }
+
+        private Optional<BoardVariantEntity> findStored(String materialCode, Integer thicknessMm, String colorCode,
+                Boolean varnished, Long createdById, boolean activeOnly) {
+            return storedVariants.stream()
+                    .filter(v -> v.getMaterial().getCode().equals(materialCode)
+                            && v.getThicknessMm().equals(thicknessMm)
+                            && v.getColorCode().equals(colorCode)
+                            && v.isVarnished() == varnished
+                            && v.getCreatedBy() != null && createdById.equals(v.getCreatedBy().getId())
+                            && (!activeOnly || v.isActive()))
+                    .findFirst();
+        }
+
+        private BoardVariantEntity storeVariant(BoardVariantEntity entity) {
+            if (entity.getId() == null) {
+                if (storedVariants.stream().anyMatch(v -> sameUniqueKey(v, entity))) {
+                    throw new DataIntegrityViolationException("uq_board_variant");
+                }
+                entity.setId(nextVariantId.getAndIncrement());
+                storedVariants.add(entity);
+            }
+            return entity;
+        }
+
+        private boolean sameUniqueKey(BoardVariantEntity a, BoardVariantEntity b) {
+            return a.getMaterial().getId().equals(b.getMaterial().getId())
+                    && a.getThicknessMm().equals(b.getThicknessMm())
+                    && a.getColorCode().equals(b.getColorCode())
+                    && a.isVarnished() == b.isVarnished()
+                    && a.getCreatedBy().getId().equals(b.getCreatedBy().getId());
+        }
+
+        private PriceEntryEntity storePrice(PriceEntryEntity entry) {
+            entry.setId(nextPriceId.getAndIncrement());
+            storedPrices.put(entry.getId(), entry.getCurrentPrice());
+            return entry;
+        }
+
+        private PriceEntryEntity updateStoredPrice(Long id, BigDecimal price) {
+            if (!storedPrices.containsKey(id)) {
+                throw new IllegalStateException("Price entry not found: " + id);
+            }
+            storedPrices.put(id, price);
+            return PriceEntryEntity.builder().id(id).name("updated").unit("m2").currentPrice(price).build();
+        }
+
+        private BoardVariantEntity globalVariant() {
+            return BoardVariantEntity.builder()
+                    .id(7L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały systemowy").colorHex("#EEEEEE")
+                    .varnished(false).priceEntryId(200L).active(true).createdBy(systemUser).build();
+        }
+
+        @Test
+        @DisplayName("nieaktywny OWN: aktualizuje jego cenę i reaktywuje go z tym samym ID zamiast tworzyć nowy")
+        void reimportReactivatesInactiveOwn() {
+            when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
+            // Rzeczywiste query: aktywny lookup pomija active=false, lookup OWN zwraca rekord niezależnie od flagi.
+            lenient().when(boardVariantRepository.findByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+                    .thenReturn(Optional.empty());
+            lenient().when(boardVariantRepository.findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L))
+                    .thenReturn(Optional.of(inactiveOwn));
+            // Stuby ścieżki tworzenia: poprawny import nie powinien ich użyć, ale bez nich błąd skończyłby się NPE.
+            lenient().when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            lenient().when(priceCatalogService.save(any())).thenAnswer(inv -> {
+                PriceEntryEntity entry = inv.getArgument(0);
+                entry.setId(101L);
+                return entry;
+            });
+            lenient().when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
+            lenient().when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, ROW);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(result.getAdded()).isZero();
+            ArgumentCaptor<BoardVariantEntity> saved = ArgumentCaptor.forClass(BoardVariantEntity.class);
+            verify(boardVariantRepository).save(saved.capture());
+            assertThat(saved.getValue()).isSameAs(inactiveOwn);
+            assertThat(inactiveOwn.getId()).isEqualTo(99L);
+            assertThat(inactiveOwn.getPriceEntryId()).isEqualTo(100L);
+            assertThat(inactiveOwn.isActive()).isTrue();
+            assertThat(inactiveOwn.getColorName()).isEqualTo("Biały");
+            assertThat(inactiveOwn.getColorHex()).isEqualTo("#FFFFFF");
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("50"));
+            verify(priceCatalogService, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("nieaktywny shadow GLOBAL: reaktywuje shadow, GLOBAL i jego cena pozostają bez zmian")
+        void reimportReactivatesGlobalShadowWithoutTouchingGlobal() {
+            BoardVariantEntity global = globalVariant();
+            BoardVariantEntity shadow = BoardVariantEntity.builder()
+                    .id(98L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały systemowy").colorHex("#EEEEEE")
+                    .varnished(false).priceEntryId(300L).active(false).createdBy(user).build();
+            installFakeRepositories(global, shadow);
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, ROW);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(result.getAdded()).isZero();
+            assertThat(storedVariants).containsExactly(global, shadow);
+            assertThat(shadow.getId()).isEqualTo(98L);
+            assertThat(shadow.getPriceEntryId()).isEqualTo(300L);
+            assertThat(shadow.isActive()).isTrue();
+            assertThat(storedPrices.get(300L)).isEqualByComparingTo("50");
+            assertThat(global.isActive()).isTrue();
+            assertThat(global.getPriceEntryId()).isEqualTo(200L);
+            assertThat(global.getColorName()).isEqualTo("Biały systemowy");
+            assertThat(global.getColorHex()).isEqualTo("#EEEEEE");
+            assertThat(storedPrices.get(200L)).isEqualByComparingTo("40.00");
+            verify(priceCatalogService, never()).save(any());
+            verify(priceCatalogService, never()).updatePrice(eq(200L), any());
+            verify(boardVariantRepository, never()).save(global);
+        }
+
+        @Test
+        @DisplayName("aktywny OWN: nadal aktualizowany w miejscu, rekord innego użytkownika nietknięty")
+        void activeOwnStillUpdatedInPlace() {
+            inactiveOwn.setActive(true);
+            AppUserEntity otherUser = new AppUserEntity();
+            otherUser.setId(4L);
+            BoardVariantEntity otherUsersVariant = BoardVariantEntity.builder()
+                    .id(97L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Cudzy biały").varnished(false).priceEntryId(400L).active(false)
+                    .createdBy(otherUser).build();
+            installFakeRepositories(otherUsersVariant, inactiveOwn);
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, ROW);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(result.getAdded()).isZero();
+            assertThat(storedVariants).containsExactly(otherUsersVariant, inactiveOwn);
+            assertThat(inactiveOwn.isActive()).isTrue();
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("50");
+            assertThat(otherUsersVariant.isActive()).isFalse();
+            assertThat(otherUsersVariant.getColorName()).isEqualTo("Cudzy biały");
+            assertThat(storedPrices.get(400L)).isEqualByComparingTo("60.00");
+            verify(priceCatalogService, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("brak OWN: tworzy nowy OWN bieżącego użytkownika, GLOBAL i rekord innego użytkownika nietknięte")
+        void missingOwnIsCreatedForCurrentUserOnly() {
+            BoardVariantEntity global = globalVariant();
+            AppUserEntity otherUser = new AppUserEntity();
+            otherUser.setId(4L);
+            BoardVariantEntity otherUsersVariant = BoardVariantEntity.builder()
+                    .id(97L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Cudzy biały").varnished(false).priceEntryId(400L).active(false)
+                    .createdBy(otherUser).build();
+            installFakeRepositories(global, otherUsersVariant);
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, ROW);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getUpdated()).isZero();
+            assertThat(storedVariants).hasSize(3);
+            BoardVariantEntity created = storedVariants.get(2);
+            assertThat(created.getId()).isEqualTo(500L);
+            assertThat(created.getCreatedBy()).isSameAs(user);
+            assertThat(created.isActive()).isTrue();
+            assertThat(created.getPriceEntryId()).isEqualTo(600L);
+            assertThat(storedPrices.get(600L)).isEqualByComparingTo("50");
+            assertThat(global.isActive()).isTrue();
+            assertThat(global.getPriceEntryId()).isEqualTo(200L);
+            assertThat(storedPrices.get(200L)).isEqualByComparingTo("40.00");
+            assertThat(otherUsersVariant.isActive()).isFalse();
+            assertThat(storedPrices.get(400L)).isEqualByComparingTo("60.00");
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+        }
+
+        @Test
+        @DisplayName("dwa takie same wiersze dla nieaktywnego OWN: jeden rekord, bez duplikatów")
+        void duplicateRowsReuseReactivatedOwn() {
+            installFakeRepositories(inactiveOwn);
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, ROW, ROW);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isEqualTo(2);
+            assertThat(storedVariants).containsExactly(inactiveOwn);
+            assertThat(inactiveOwn.isActive()).isTrue();
+            assertThat(storedPrices).containsOnlyKeys(100L, 200L, 300L, 400L);
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("50");
+            verify(priceCatalogService, times(2)).updatePrice(100L, new BigDecimal("50"));
+            verify(priceCatalogService, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("dwa takie same wiersze bez OWN: pierwszy tworzy, drugi aktualizuje ten sam rekord")
+        void duplicateRowsWithoutOwnCreateOnce() {
+            installFakeRepositories();
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER, ROW, ROW);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(storedVariants).singleElement().satisfies(v -> {
+                assertThat(v.getId()).isEqualTo(500L);
+                assertThat(v.getPriceEntryId()).isEqualTo(600L);
+                assertThat(v.isActive()).isTrue();
+            });
+            verify(priceCatalogService, times(1)).save(any());
+            verify(priceCatalogService).updatePrice(600L, new BigDecimal("50"));
+        }
+
+        @Test
+        @DisplayName("9 kolumn: reaktywacja aktualizuje colorName, colorHex i tłumaczenia")
+        void adminFormatReactivatesAndUpdatesMetadata() {
+            installFakeRepositories(inactiveOwn);
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS,
+                    "CHIPBOARD;18;WHITE;Biały mat;#FAFAFA;false;50;Biały matowy;Matt white");
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(result.getAdded()).isZero();
+            assertThat(storedVariants).containsExactly(inactiveOwn);
+            assertThat(inactiveOwn.isActive()).isTrue();
+            assertThat(inactiveOwn.getColorName()).isEqualTo("Biały mat");
+            assertThat(inactiveOwn.getColorHex()).isEqualTo("#FAFAFA");
+            assertThat(inactiveOwn.getTranslationKey()).isEqualTo("COLOR.WHITE");
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("50");
+            verify(translationService).upsert("COLOR.WHITE", "PL", "Biały matowy");
+            verify(translationService).upsert("COLOR.WHITE", "EN", "Matt white");
+        }
+
+        static Stream<Arguments> rowsWithEmptyOptionalValues() {
+            return Stream.of(
+                    Arguments.of(UserBoardPriceService.CSV_HEADER, "CHIPBOARD;18;WHITE;;;false;50"),
+                    Arguments.of(UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS,
+                            "CHIPBOARD;18;WHITE;;;false;50;;"));
+        }
+
+        @ParameterizedTest(name = "[{index}] {1}")
+        @MethodSource("rowsWithEmptyOptionalValues")
+        @DisplayName("7 i 9 kolumn: puste opcjonalne wartości nie kasują metadanych reaktywowanego wariantu")
+        void emptyOptionalValuesKeepMetadataOnReactivation(String header, String row) {
+            inactiveOwn.setTranslationKey("COLOR.WHITE");
+            installFakeRepositories(inactiveOwn);
+
+            CsvImportResultResponse result = importRows(header, row);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(storedVariants).containsExactly(inactiveOwn);
+            assertThat(inactiveOwn.isActive()).isTrue();
+            assertThat(inactiveOwn.getColorName()).isEqualTo("Stary biały");
+            assertThat(inactiveOwn.getColorHex()).isEqualTo("#F5F5F0");
+            assertThat(inactiveOwn.getTranslationKey()).isEqualTo("COLOR.WHITE");
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("50");
+            verify(translationService, never()).upsert(any(), any(), any());
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}")
+        @ValueSource(strings = {
+                "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;100000.00",
+                "CHIPBOARD;18;WHITE;Biały;nie-kolor;false;50",
+                "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;0",
+                "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;abc"})
+        @DisplayName("nieprawidłowy wiersz nie reaktywuje wariantu ani nie zapisuje ceny/tłumaczeń")
+        void invalidRowDoesNotReactivate(String row) {
+            installFakeRepositories(inactiveOwn);
+            String adminRow = row + ";Nazwa PL;Name EN";
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS, adminRow);
+
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isZero();
+            assertThat(result.getErrors()).singleElement().satisfies(error -> {
+                assertThat(error.getLineNumber()).isEqualTo(2);
+                assertThat(error.getLine()).isEqualTo(adminRow);
+            });
+            assertThat(inactiveOwn.isActive()).isFalse();
+            assertThat(inactiveOwn.getColorName()).isEqualTo("Stary biały");
+            assertThat(inactiveOwn.getTranslationKey()).isNull();
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("45.00");
+            verify(priceCatalogService, never()).save(any());
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+            verify(boardVariantRepository, never()).save(any());
+            verify(translationService, never()).upsert(any(), any(), any());
+        }
+
+        @Test
+        @DisplayName("import mieszany: błędny wiersz odrzucony z numerem linii, kolejny poprawny reaktywuje wariant")
+        void mixedImportReactivatesOnlyForValidRow() {
+            installFakeRepositories(inactiveOwn);
+
+            CsvImportResultResponse result = importRows(UserBoardPriceService.CSV_HEADER,
+                    "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;100000.00",
+                    "",
+                    ROW);
+
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            assertThat(result.getErrors()).singleElement().satisfies(error -> {
+                assertThat(error.getLineNumber()).isEqualTo(2);
+                assertThat(error.getMessage()).startsWith("Nieprawidłowe dane wiersza").contains("pricePerM2");
+            });
+            assertThat(storedVariants).containsExactly(inactiveOwn);
+            assertThat(inactiveOwn.isActive()).isTrue();
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("50");
+            verify(priceCatalogService, times(1)).updatePrice(anyLong(), any());
+            verify(priceCatalogService, never()).save(any());
         }
     }
 
