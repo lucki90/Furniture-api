@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -328,7 +329,12 @@ public class UserBoardPriceService {
         String colorCode = parts[2].trim();
         String colorName = parts[3].trim().isEmpty() ? null : parts[3].trim();
         String colorHex = parts[4].trim().isEmpty() ? null : parts[4].trim();
-        boolean varnished = Boolean.parseBoolean(parts[5].trim());
+        Boolean varnished = parseVarnished(parts[5]);
+        if (varnished == null) {
+            errors.add(error(lineNumber, line, "Nieprawidłowe dane wiersza — varnished: dozwolone wartości to "
+                    + "true lub false (podano: \"" + parts[5].trim() + "\")"));
+            return null;
+        }
         BigDecimal price = new BigDecimal(parts[6].trim().replace(",", "."));
         String namePL = parts.length > 7 ? trimOrNull(parts[7]) : null;
         String nameEN = parts.length > 8 ? trimOrNull(parts[8]) : null;
@@ -348,6 +354,21 @@ public class UserBoardPriceService {
             return null;
         }
         return row;
+    }
+
+    /**
+     * Flaga varnished jest częścią sygnatury wariantu, więc akceptujemy tylko jawne true/false (po trim, bez
+     * rozróżniania wielkości liter). Boolean.parseBoolean zamieniłby literówkę lub puste pole na false, czyli
+     * skierował zapis do innej płyty.
+     *
+     * @return odczytana flaga albo null, gdy pole nie jest jawnym true/false
+     */
+    private static Boolean parseVarnished(String raw) {
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "true" -> Boolean.TRUE;
+            case "false" -> Boolean.FALSE;
+            default -> null;
+        };
     }
 
     /**
