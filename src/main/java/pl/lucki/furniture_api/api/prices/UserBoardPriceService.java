@@ -1,11 +1,23 @@
 package pl.lucki.furniture_api.api.prices;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.lang.annotation.Annotation;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -56,6 +68,7 @@ public class UserBoardPriceService {
     private final PriceCatalogService priceCatalogService;
     private final TranslationService translationService;
     private final CurrentUserProvider currentUserProvider;
+    private final Validator validator;
 
     /**
      * Checks if a CSV line is a header (either 7-column or 9-column format).
@@ -326,8 +339,76 @@ public class UserBoardPriceService {
             errors.add(error(lineNumber, line, "Cena musi być większa od 0"));
             return null;
         }
-        return new BoardCsvRow(materialCode, thicknessMm, colorCode, colorName, colorHex,
+        BoardCsvRow row = new BoardCsvRow(materialCode, thicknessMm, colorCode, colorName, colorHex,
                 varnished, price, namePL, nameEN);
+        String contractViolations = describeContractViolations(row);
+        if (contractViolations != null) {
+            errors.add(error(lineNumber, line, contractViolations));
+            return null;
+        }
+        return row;
+    }
+
+    /**
+     * Sprawdza wiersz CSV tymi samymi ograniczeniami co REST create/update (adnotacje {@link CreateBoardPriceRequest}).
+     * Wiersz zawsze opisuje pełny wariant płyty, a pola aktualizowane przy upsercie (cena, colorName, colorHex) mają w
+     * CreateBoardPriceRequest te same reguły co w {@link UpdateBoardPriceRequest} — jedna walidacja obejmuje więc
+     * zarówno tworzenie, jak i aktualizację wariantu.
+     *
+     * @return polski opis naruszeń albo null, gdy wiersz spełnia kontrakt
+     */
+    private String describeContractViolations(BoardCsvRow row) {
+        CreateBoardPriceRequest request = CreateBoardPriceRequest.builder()
+                .materialCode(row.materialCode())
+                .thicknessMm(row.thicknessMm())
+                .colorCode(row.colorCode())
+                .colorName(row.colorName())
+                .colorHex(row.colorHex())
+                .varnished(row.varnished())
+                .pricePerM2(row.price())
+                .build();
+        Set<ConstraintViolation<CreateBoardPriceRequest>> violations = validator.validate(request);
+        if (violations.isEmpty()) {
+            return null;
+        }
+        return "Nieprawidłowe dane wiersza — " + violations.stream()
+                .map(UserBoardPriceService::describeViolation)
+                .sorted()
+                .collect(Collectors.joining("; "));
+    }
+
+    /**
+     * Buduje polski komunikat niezależny od locale JVM. Limity są odczytywane z adnotacji DTO, a nie powielane tutaj.
+     */
+    private static String describeViolation(ConstraintViolation<?> violation) {
+        String field = violation.getPropertyPath().toString();
+        Annotation constraint = violation.getConstraintDescriptor().getAnnotation();
+        String description;
+        if (!violation.getMessageTemplate().startsWith("{")) {
+            // Własny komunikat zdefiniowany w DTO (np. format colorHex)
+            description = violation.getMessage();
+        } else if (constraint instanceof NotBlank || constraint instanceof NotNull) {
+            description = "pole jest wymagane";
+        } else if (constraint instanceof Min min) {
+            description = "wartość musi wynosić co najmniej " + min.value();
+        } else if (constraint instanceof Max max) {
+            description = "wartość może wynosić maksymalnie " + max.value();
+        } else if (constraint instanceof DecimalMin decimalMin) {
+            description = (decimalMin.inclusive()
+                    ? "wartość musi wynosić co najmniej "
+                    : "wartość musi być większa niż ") + decimalMin.value();
+        } else if (constraint instanceof DecimalMax decimalMax) {
+            description = (decimalMax.inclusive()
+                    ? "wartość może wynosić maksymalnie "
+                    : "wartość musi być mniejsza niż ") + decimalMax.value();
+        } else if (constraint instanceof Size size) {
+            description = size.min() > 0
+                    ? "długość musi wynosić od " + size.min() + " do " + size.max() + " znaków"
+                    : "długość może wynosić maksymalnie " + size.max() + " znaków";
+        } else {
+            description = "nieprawidłowa wartość";
+        }
+        return field + ": " + description;
     }
 
     // ── private helpers ──────────────────────────────────────────────────────
