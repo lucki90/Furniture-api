@@ -10,6 +10,7 @@ import pl.lucki.furniture_api.domain.board.drawer.DrawerModelEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.DishwasherTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.MicrowaveTypeEnum;
 
@@ -82,6 +83,30 @@ public final class TallScenario {
         return tall(600, 2200, 560).door(600, FrontTypeEnum.ONE_DOOR, 1)
                 .dishwasher(878, DishwasherTypeEnum.W60)
                 .drawers(722, 3);
+    }
+
+    /** T9: 600×2200×560 — klapa do góry (GTV) 600 u góry, piekarnik 618, szuflady 982. */
+    public static TallScenario t9FlapUpOnTop() {
+        return tall(600, 2200, 560).flapUp(600, LiftMechanismTypeEnum.GAS_GTV, 1)
+                .oven(618, OvenHeightTypeEnum.STANDARD)
+                .drawers(982, 3);
+    }
+
+    /** T10: klapa do góry w środkowym segmencie — niedozwolona (zahacza o front powyżej). */
+    public static TallScenario t10FlapUpInMiddle() {
+        return tall(600, 2200, 560).door(800, FrontTypeEnum.ONE_DOOR, 1)
+                .flapUp(600, LiftMechanismTypeEnum.GAS_GTV, 1)
+                .drawers(800, 3);
+    }
+
+    /** Segment drzwi otwieranych do góry (klapa) z wybranym podnośnikiem. */
+    public TallScenario flapUp(int segmentHeight, LiftMechanismTypeEnum mechanism, int shelves) {
+        return add(SegmentRequest.builder()
+                .segmentType(SegmentTypeEnum.DOOR)
+                .height(segmentHeight)
+                .frontType(FrontTypeEnum.UPWARDS)
+                .liftMechanismType(mechanism)
+                .shelfQuantity(shelves));
     }
 
     public TallScenario door(int segmentHeight, FrontTypeEnum frontType, int shelves) {

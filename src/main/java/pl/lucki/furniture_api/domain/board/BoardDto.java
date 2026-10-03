@@ -117,6 +117,15 @@ public class BoardDto implements Comparable<BoardDto> {
     @EqualsAndHashCode.Exclude
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer hingeCountPerPiece;
+
+    /**
+     * Numer segmentu szafki segmentowej (od góry), do którego należy front klapy — okucia (podnośnik, zawiasy) dobiera
+     * się wtedy według ustawień segmentu. {@code null} dla pozostałych płyt. Bierze udział w łączeniu płyt, żeby
+     * fronty różnych segmentów nie zlewały się przed doborem okuć.
+     */
+    @EqualsAndHashCode.Include
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer segmentIndex;
     @EqualsAndHashCode.Exclude
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Integer hingeEdgeLengthMm;

@@ -9,6 +9,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.structure.SegmentLayout;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.preparer.TallCabinetKitchenCabinetPreparer;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.tall.ApplianceNicheSpec;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
@@ -94,6 +95,9 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
     private static final String MSG_SEGMENT_NICHE_TOO_WIDE =
             "ex.segment.appliance.niche.too.wide|segmentNumber=%d|segmentType=%s|applianceType=%s"
                     + "|openingWidth=%d|maxWidth=%d";
+    private static final String MSG_SEGMENT_LIFT_NOT_TOP = "ex.segment.lift.not.top|segmentNumber=%d";
+    private static final String MSG_SEGMENT_LIFT_MECHANISM_UNSUPPORTED =
+            "ex.segment.lift.mechanism.unsupported|segmentNumber=%d|liftMechanismType=%s";
     private static final String MSG_SEGMENT_DOOR_TOO_WIDE =
             "ex.segment.door.too.wide|segmentNumber=%d|width=%d|maxWidth=%d";
 
@@ -260,13 +264,31 @@ public class TallCabinetKitchenCabinetValidator implements KitchenCabinetValidat
 
         // Validate front type for door segment
         FrontTypeEnum frontType = segment.getFrontType();
-        if (frontType != null && frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.TWO_DOORS) {
+        if (frontType != null && frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.TWO_DOORS
+                && frontType != FrontTypeEnum.UPWARDS) {
             errors.add(String.format(MSG_SEGMENT_INVALID_FRONT_TYPE,
                     segmentNumber, "DOOR", frontType));
+        }
+        if (frontType == FrontTypeEnum.UPWARDS) {
+            validateFlapSegment(segment, segmentNumber, errors);
         }
         boolean singleDoor = frontType == null || frontType == FrontTypeEnum.ONE_DOOR;
         if (singleDoor && cabinetWidth > SINGLE_DOOR_WIDTH_MAX) {
             errors.add(String.format(MSG_SEGMENT_DOOR_TOO_WIDE, segmentNumber, cabinetWidth, SINGLE_DOOR_WIDTH_MAX));
+        }
+    }
+
+    /**
+     * Klapa do góry tylko w najwyższym segmencie (otwierana w górę zahaczyłaby o front powyżej) i tylko z podnośnikiem
+     * dla pojedynczej klapy — front składany HF top wymaga dwóch skrzydeł, których segment słupka nie opisuje.
+     */
+    private void validateFlapSegment(SegmentRequest segment, int segmentNumber, List<String> errors) {
+        if (segmentNumber != 1) {
+            errors.add(String.format(MSG_SEGMENT_LIFT_NOT_TOP, segmentNumber));
+        }
+        LiftMechanismTypeEnum mechanism = segment.getLiftMechanismType();
+        if (mechanism != null && mechanism.isFoldingFront()) {
+            errors.add(String.format(MSG_SEGMENT_LIFT_MECHANISM_UNSUPPORTED, segmentNumber, mechanism));
         }
     }
 

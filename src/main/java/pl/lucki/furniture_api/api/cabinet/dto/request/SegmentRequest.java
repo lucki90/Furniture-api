@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetConstraints;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.DishwasherTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.LiftMechanismTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.MicrowaveTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.OvenHeightTypeEnum;
 
@@ -105,4 +106,10 @@ public class SegmentRequest {
      * Wyznacza wymagane światło wnęki (ApplianceNicheSpec). Dla pozostałych typów segmentu pole jest ignorowane.
      */
     private DishwasherTypeEnum dishwasherType;
+
+    /**
+     * Podnośnik klapy dla segmentu {@code DOOR} z {@code frontType=UPWARDS} (klapa do góry tylko w najwyższym
+     * segmencie); brak = mechanizm domyślny ({@code LiftMechanismTypeEnum.defaultMechanism()}).
+     */
+    private LiftMechanismTypeEnum liftMechanismType;
 }

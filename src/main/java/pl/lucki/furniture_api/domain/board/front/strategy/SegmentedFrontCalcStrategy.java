@@ -21,6 +21,7 @@ import pl.lucki.furniture_api.domain.board.drawer.calculator.DrawerCalcInterface
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.domain.board.front.FrontCalcInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.board.structure.SegmentCabinetRequests;
 import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
 
@@ -115,7 +116,7 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
                 segment.getOrderIndex(), drawerModel);
 
         // Create a temporary cabinet request with segment-specific height and drawer config
-        CabinetRequest segmentCabinetRequest = createSegmentCabinetRequest(
+        CabinetRequest segmentCabinetRequest = SegmentCabinetRequests.forSegment(
                 context.cabinetRequest(), segment, FrontTypeEnum.DRAWER);
 
         // Create segment-specific context
@@ -152,13 +153,16 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
         int veneerQuantity = cabinetRequest.isVarnishedFront() ? 0 : 2;
         String veneerColor = veneerQuantity == 0 ? null : material.getFrontVeneerColor();
 
-        if (frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.TWO_DOORS) {
+        boolean flap = frontType == FrontTypeEnum.UPWARDS;
+        if (frontType != FrontTypeEnum.ONE_DOOR && frontType != FrontTypeEnum.TWO_DOORS && !flap) {
             throw new BoardServiceException(
                     "ex.cabinet.front.mounting.front.type.unsupported",
-                    "DOOR segment supports only ONE_DOOR or TWO_DOORS, orderIndex: " + segment.getOrderIndex());
+                    "DOOR segment supports only ONE_DOOR, TWO_DOORS or UPWARDS, orderIndex: " + segment.getOrderIndex());
         }
 
-        CabinetRequest segmentRequest = createSegmentCabinetRequest(context.cabinetRequest(), segment, frontType);
+        // Klapa to jedna płyta na segment, jak pojedyncze drzwi; znacznik segmentu kieruje dobór okuć.
+        CabinetRequest segmentRequest = SegmentCabinetRequests.forSegment(context.cabinetRequest(), segment,
+                flap ? FrontTypeEnum.ONE_DOOR : frontType);
         CabinetTypeCalcFormulaInterface segmentFormula = calculatorForSegment(context, segment, segmentIndex);
         int frontHeight = segmentFormula.frontHeight(segmentRequest, veneerQuantity);
         List<Integer> frontWidths = frontType == FrontTypeEnum.TWO_DOORS
@@ -179,6 +183,7 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
                     .material(material.getFrontMaterial())
                     .varnished(cabinetRequest.isVarnishedFront())
                     .boardName(boardName.name())
+                    .segmentIndex(flap ? segmentIndex : null)
                     .build();
 
             context.addBoard(front);
@@ -237,36 +242,6 @@ public class SegmentedFrontCalcStrategy implements FrontCalcInterface {
                 .build();
 
         frontType.createCalculator().calcFronts(fridgeContext);
-    }
-
-    /**
-     * Creates a modified cabinet request for segment-specific calculations. Sets the height to segment height and
-     * copies drawer configuration.
-     */
-    private CabinetRequest createSegmentCabinetRequest(CabinetRequest original, SegmentRequest segment,
-            FrontTypeEnum frontType) {
-        return CabinetRequest.builder()
-                .kitchenCabinetType(original.getKitchenCabinetType())
-                .cabinetType(original.getCabinetType())
-                .openingType(original.getOpeningType())
-                .height(segment.getHeight()) // Use segment height
-                .width(original.getWidth())
-                .depth(original.getDepth())
-                .shelfQuantity(0)
-                .frontType(frontType)
-                .frontMountingType(original.getFrontMountingType())
-                .varnishedFront(original.isVarnishedFront())
-                .isFrontExtended(original.isFrontExtended())
-                .drawerRequest(segment.getDrawerRequest()) // Use segment's drawer config
-                .materialRequest(original.getMaterialRequest())
-                .needBacks(original.isNeedBacks())
-                .isStandingOnFeet(original.isStandingOnFeet())
-                .isCoveredWithCounterTop(false) // Segment doesn't have counter top
-                .isHanging(original.isHanging())
-                .isHangingOnRail(original.isHangingOnRail())
-                .isBackInGroove(original.isBackInGroove())
-                .segments(null) // Segment-level request doesn't have sub-segments
-                .build();
     }
 
     private CabinetTypeCalcFormulaInterface calculatorForSegment(BoardCalculationContext context,

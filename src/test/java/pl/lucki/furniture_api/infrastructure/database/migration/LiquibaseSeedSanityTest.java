@@ -255,6 +255,14 @@ public class LiquibaseSeedSanityTest {
                             + "'ex.segment.appliance.niche.too.wide',"
                             + "'BOARD_NAME.DISHWASHER_FRONT')"))
                     .isEqualTo(6L);
+
+            // Klapa w słupku (changeset 60): 2 kody x PL/EN.
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key IN ("
+                            + "'ex.segment.lift.not.top',"
+                            + "'ex.segment.lift.mechanism.unsupported')"))
+                    .isEqualTo(4L);
         });
     }
 

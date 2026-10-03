@@ -6,7 +6,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,12 +21,15 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerCabinetRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CornerMechanismTypeEnum;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
 import pl.lucki.furniture_api.domain.board.BoardDto;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
 import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
+import pl.lucki.furniture_api.domain.board.structure.SegmentCabinetRequests;
+import pl.lucki.furniture_api.domain.board.structure.SegmentCalculator;
 import pl.lucki.furniture_api.domain.board.util.BoardNameEnum;
-import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.CabinetCalculationProfileResolver;
+import pl.lucki.furniture_api.domain.cabinet.CabinetTypeEnum;
 import pl.lucki.furniture_api.domain.cabinet.FrontMountingTypeEnum;
 import pl.lucki.furniture_api.domain.component.corner.CornerMechanismComponent;
 import pl.lucki.furniture_api.domain.component.drainer.DrainerSystemComponent;
@@ -120,6 +125,7 @@ public class ComponentService {
 
     private void calculateLiftMechanism(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
             List<ComponentDto> componentList) {
+        calculateSegmentLiftMechanisms(cabinetRequest, boardSet, componentList);
         if (!UPWARDS.equals(cabinetRequest.getFrontType())) {
             return;
         }
@@ -457,8 +463,10 @@ public class ComponentService {
         if (!upwards || liftMechanismRequiresClassicHinges(cabinetRequest)) {
             boardSet.stream()
                     .filter(board -> BoardNameEnum.FRONT_NAME.name().equals(board.getBoardName()))
+                    .filter(board -> board.getSegmentIndex() == null)
                     .forEach(boardDto -> componentList.add(buildHingeComponent(cabinetRequest, boardDto, upwards)));
         }
+        calculateSegmentFlapHinges(cabinetRequest, boardSet, componentList);
 
         boardSet.stream()
                 .filter(board -> BoardNameEnum.BIFOLD_INNER_FRONT.name().equals(board.getBoardName()))
@@ -470,6 +478,44 @@ public class ComponentService {
                                 HINGE_MODEL_BLUM_BIFOLD_170))
                         .quantity(BIFOLD_HINGE_QTY)
                         .build()));
+    }
+
+    /**
+     * Klapa w segmencie słupka ({@code BoardDto.segmentIndex}): klasyczne zawiasy na krawędzi szerokości tylko dla
+     * podnośnika, który ich wymaga (GTV); Aventos montuje się na froncie bez zawiasów.
+     */
+    private void calculateSegmentFlapHinges(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
+            List<ComponentDto> componentList) {
+        segmentFlapFronts(cabinetRequest, boardSet).forEach((boardDto, segmentRequest) -> {
+            if (liftMechanismRequiresClassicHinges(segmentRequest)) {
+                componentList.add(buildHingeComponent(segmentRequest, boardDto, true));
+            }
+        });
+    }
+
+    /**
+     * Podnośniki klap w segmentach: dobór dla frontu segmentu z wysokością segmentu jako wysokością korpusu.
+     */
+    private void calculateSegmentLiftMechanisms(CabinetRequest cabinetRequest, Set<BoardDto> boardSet,
+            List<ComponentDto> componentList) {
+        segmentFlapFronts(cabinetRequest, boardSet).forEach((boardDto, segmentRequest) -> componentList.addAll(
+                liftMechanismResolver.resolve(segmentRequest.getLiftMechanismType())
+                        .calculateLift(buildLiftInput(segmentRequest, boardDto))));
+    }
+
+    /**
+     * Fronty klap segmentów z requestem segmentu (front do góry, podnośnik segmentu), w kolejności segmentów.
+     */
+    private Map<BoardDto, CabinetRequest> segmentFlapFronts(CabinetRequest cabinetRequest, Set<BoardDto> boardSet) {
+        List<SegmentRequest> segments = SegmentCalculator.sortedSegments(cabinetRequest);
+        Map<BoardDto, CabinetRequest> flaps = new LinkedHashMap<>();
+        boardSet.stream()
+                .filter(board -> BoardNameEnum.FRONT_NAME.name().equals(board.getBoardName()))
+                .filter(board -> board.getSegmentIndex() != null && board.getSegmentIndex() < segments.size())
+                .sorted(Comparator.comparing(BoardDto::getSegmentIndex))
+                .forEach(board -> flaps.put(board, SegmentCabinetRequests.forSegment(
+                        cabinetRequest, segments.get(board.getSegmentIndex()), UPWARDS)));
+        return flaps;
     }
 
     private boolean liftMechanismRequiresClassicHinges(CabinetRequest cabinetRequest) {
