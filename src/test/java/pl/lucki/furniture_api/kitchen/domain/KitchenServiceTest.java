@@ -164,9 +164,9 @@ class KitchenServiceTest {
                     .materialRequest(TestMaterialRequestFactory.defaults())
                     .cascadeSegments(List.of(
                             CascadeSegmentRequest.builder()
-                                    .orderIndex(0).height(360).depth(320).shelfQuantity(0).build(),
+                                    .orderIndex(0).height(360).depth(280).shelfQuantity(0).build(),
                             CascadeSegmentRequest.builder()
-                                    .orderIndex(1).height(360).depth(280).shelfQuantity(0).build()
+                                    .orderIndex(1).height(360).depth(320).shelfQuantity(0).build()
                     ))
                     .build();
 

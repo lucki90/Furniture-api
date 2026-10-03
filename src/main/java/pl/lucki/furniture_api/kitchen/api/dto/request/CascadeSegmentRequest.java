@@ -12,7 +12,7 @@ import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 
 /**
  * DTO dla pojedynczego segmentu szafki kaskadowej (UPPER_CASCADE). Szafka kaskadowa składa się z dokładnie 2 segmentów
- * o różnych głębokościach. Segment dolny (orderIndex=0) jest głębszy, górny (orderIndex=1) płytszy.
+ * o różnych głębokościach. Segment dolny (orderIndex=0) jest płytszy, górny (orderIndex=1) głębszy.
  */
 @Data
 @Builder
@@ -21,7 +21,7 @@ import pl.lucki.furniture_api.domain.board.front.FrontTypeEnum;
 public class CascadeSegmentRequest {
 
     /**
-     * Kolejność segmentu: 0 = dolny (głębszy), 1 = górny (płytszy).
+     * Kolejność segmentu: 0 = dolny (płytszy), 1 = górny (głębszy).
      */
     @Min(value = 0, message = "ex.cascade.segment.orderIndex.min")
     @Max(value = 1, message = "ex.cascade.segment.orderIndex.max")
@@ -35,7 +35,7 @@ public class CascadeSegmentRequest {
     private int height;
 
     /**
-     * Głębokość segmentu w mm. Dolny segment: 300-560mm, górny segment: 250-400mm.
+     * Głębokość segmentu w mm. Dolny segment: 250-400mm, górny segment: 300-560mm.
      */
     @Min(value = 250, message = "ex.cascade.segment.depth.min")
     @Max(value = 560, message = "ex.cascade.segment.depth.max")

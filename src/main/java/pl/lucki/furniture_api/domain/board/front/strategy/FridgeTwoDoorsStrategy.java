@@ -69,13 +69,7 @@ public class FridgeTwoDoorsStrategy implements FrontCalcInterface {
         // Total cabinet height = topOffset + (upperBoard + veneerQ) + gap + (lowerBoard + veneerQ) + bottomOffset
         // Solving for upperBoard:
         // upperBoard = H - topOffset - veneerQ - gap - lowerBoard - veneerQ - bottomOffset
-        int upperBoardH = req.getHeight()
-                - FRIDGE_TOP_OFFSET_MM
-                - veneerQ
-                - FRIDGE_FRONT_GAP_MM
-                - lowerBoardH
-                - veneerQ
-                - FRIDGE_BOTTOM_OFFSET_MM;
+        int upperBoardH = upperFrontNominalHeight(req.getHeight(), lowerFrontNominal) - veneerQ;
 
         if (upperBoardH <= 0) {
             throw new BoardServiceException(
@@ -94,5 +88,11 @@ public class FridgeTwoDoorsStrategy implements FrontCalcInterface {
 
         context.addAllBoards(fronts);
         return fronts;
+    }
+
+    /** Visual front height including edge veneer, using the same offsets as the board calculation. */
+    public static int upperFrontNominalHeight(int fridgeSectionHeight, int lowerFrontNominalHeight) {
+        return fridgeSectionHeight - lowerFrontNominalHeight
+                - FRIDGE_TOP_OFFSET_MM - FRIDGE_FRONT_GAP_MM - FRIDGE_BOTTOM_OFFSET_MM;
     }
 }

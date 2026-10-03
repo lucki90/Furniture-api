@@ -1,6 +1,6 @@
 {
   "boards" : [ {
-    "quantity" : 2,
+    "quantity" : 1,
     "sideX" : 277,
     "sideY" : 563,
     "boardThickness" : 18,
@@ -22,7 +22,7 @@
     "translationKey" : null,
     "boardNameLabel" : "SHELF_NAME",
     "veneerEdgeLabel" : "front",
-    "totalPrice" : 31.2,
+    "totalPrice" : 15.6,
     "grainAxis" : "ALONG_SIDE_Y",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
@@ -56,7 +56,7 @@
   }, {
     "quantity" : 2,
     "sideX" : 298,
-    "sideY" : 299,
+    "sideY" : 479,
     "boardThickness" : 18,
     "veneerX" : 1,
     "veneerY" : 2,
@@ -76,7 +76,7 @@
     "translationKey" : null,
     "boardNameLabel" : "SIDE_NAME",
     "veneerEdgeLabel" : "front, top, bottom",
-    "totalPrice" : 17.82,
+    "totalPrice" : 28.54,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
@@ -112,7 +112,7 @@
   }, {
     "quantity" : 2,
     "sideX" : 398,
-    "sideY" : 479,
+    "sideY" : 299,
     "boardThickness" : 18,
     "veneerX" : 1,
     "veneerY" : 2,
@@ -132,12 +132,12 @@
     "translationKey" : null,
     "boardNameLabel" : "SIDE_NAME",
     "veneerEdgeLabel" : "front, top, bottom",
-    "totalPrice" : 38.12,
+    "totalPrice" : 23.8,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
-    "quantity" : 1,
+    "quantity" : 2,
     "sideX" : 457,
     "sideY" : 563,
     "boardThickness" : 18,
@@ -159,7 +159,7 @@
     "translationKey" : null,
     "boardNameLabel" : "SHELF_NAME",
     "veneerEdgeLabel" : "front",
-    "totalPrice" : 25.73,
+    "totalPrice" : 51.46,
     "grainAxis" : "ALONG_SIDE_Y",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
@@ -245,7 +245,7 @@
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   } ],
-  "boardTotalCost" : 259.62,
+  "boardTotalCost" : 266.15,
   "components" : [ {
     "category" : "HANGER",
     "model" : "BLUM_STANDARD",
@@ -341,8 +341,8 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 12.0,
-    "totalPrice" : 35.0
+    "quantity" : 11.0,
+    "totalPrice" : 30.0
   }, {
     "category" : "MILLING",
     "type" : "GROOVE_FOR_HDF",
@@ -389,7 +389,7 @@
     "quantity" : 2.0,
     "totalPrice" : 10.0
   } ],
-  "jobTotalCost" : 55.0,
+  "jobTotalCost" : 50.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 608.92
+  "summaryCosts" : 610.45
 }

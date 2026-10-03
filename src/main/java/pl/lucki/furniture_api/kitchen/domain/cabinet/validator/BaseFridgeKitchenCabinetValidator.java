@@ -3,6 +3,9 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentRequest;
+import pl.lucki.furniture_api.api.cabinet.dto.request.SegmentTypeEnum;
+import pl.lucki.furniture_api.domain.board.front.strategy.FridgeTwoDoorsStrategy;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.FridgeSectionTypeEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
@@ -15,7 +18,7 @@ import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationExceptio
  *   <li>Height: 1600–2600mm (szafka słupkowa na lodówkę)</li>
  *   <li>Depth:  450–700mm (standardowy gabaryty lodówki ~550–650mm + panel frontowy)</li>
  *   <li>lowerFrontHeightMm: 500–900mm (tylko gdy TWO_DOORS; front zamrażarki)</li>
- *   <li>lowerFrontHeightMm &lt; (height - 100) — górny front musi mieć min. 100mm</li>
+ *   <li>Górny front sekcji lodówki, po odjęciu sekcji górnych i luzów, musi mieć min. 100mm</li>
  * </ul>
  */
 @Service
@@ -76,7 +79,12 @@ public class BaseFridgeKitchenCabinetValidator implements KitchenCabinetValidato
 
             // Ensure the upper front (fridge door) has at least UPPER_FRONT_MIN mm
             // Only validate this if dimension errors are not present (to avoid cascading errors)
-            if (errors.isEmpty() && lowerFrontH >= height - UPPER_FRONT_MIN) {
+            int upperSectionsHeight = request.getSegments() == null ? 0 : request.getSegments().stream()
+                    .filter(segment -> segment.getSegmentType() != SegmentTypeEnum.FRIDGE_BUILT_IN)
+                    .mapToInt(SegmentRequest::getHeight).sum();
+            int fridgeSectionHeight = height - upperSectionsHeight;
+            if (errors.isEmpty()
+                    && FridgeTwoDoorsStrategy.upperFrontNominalHeight(fridgeSectionHeight, lowerFrontH) < UPPER_FRONT_MIN) {
                 errors.add(String.format(
                         "Front zamrażarki za wysoki — front lodówki musiałby mieć mniej niż %dmm. "
                                 + "Zmniejsz wysokość frontu zamrażarki lub zwiększ wysokość szafki.",

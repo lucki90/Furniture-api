@@ -2,7 +2,7 @@
   "boards" : [ {
     "quantity" : 2,
     "sideX" : 238,
-    "sideY" : 279,
+    "sideY" : 439,
     "boardThickness" : 18,
     "veneerX" : 1,
     "veneerY" : 2,
@@ -22,8 +22,35 @@
     "translationKey" : null,
     "boardNameLabel" : "SIDE_NAME",
     "veneerEdgeLabel" : "front, top, bottom",
-    "totalPrice" : 13.28,
+    "totalPrice" : 20.9,
     "grainAxis" : "ALONG_SIDE_X",
+    "lshapeCutoutLengthBMm" : null,
+    "lshapeCutoutLengthAMm" : null
+  }, {
+    "quantity" : 1,
+    "sideX" : 257,
+    "sideY" : 463,
+    "boardThickness" : 18,
+    "veneerX" : 0,
+    "veneerY" : 1,
+    "boardName" : "SHELF_NAME",
+    "color" : "CASHMERE",
+    "veneerColor" : "CASHMERE_ABS",
+    "material" : "CHIPBOARD",
+    "varnished" : false,
+    "priceEntry" : {
+      "id" : null,
+      "name" : null,
+      "description" : null,
+      "price" : 100.0,
+      "unit" : "m2",
+      "currency" : "PLN"
+    },
+    "translationKey" : null,
+    "boardNameLabel" : "SHELF_NAME",
+    "veneerEdgeLabel" : "front",
+    "totalPrice" : 11.9,
+    "grainAxis" : "ALONG_SIDE_Y",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -56,7 +83,7 @@
   }, {
     "quantity" : 2,
     "sideX" : 358,
-    "sideY" : 439,
+    "sideY" : 279,
     "boardThickness" : 18,
     "veneerX" : 1,
     "veneerY" : 2,
@@ -76,35 +103,8 @@
     "translationKey" : null,
     "boardNameLabel" : "SIDE_NAME",
     "veneerEdgeLabel" : "front, top, bottom",
-    "totalPrice" : 31.44,
+    "totalPrice" : 19.98,
     "grainAxis" : "ALONG_SIDE_X",
-    "lshapeCutoutLengthBMm" : null,
-    "lshapeCutoutLengthAMm" : null
-  }, {
-    "quantity" : 1,
-    "sideX" : 417,
-    "sideY" : 463,
-    "boardThickness" : 18,
-    "veneerX" : 0,
-    "veneerY" : 1,
-    "boardName" : "SHELF_NAME",
-    "color" : "CASHMERE",
-    "veneerColor" : "CASHMERE_ABS",
-    "material" : "CHIPBOARD",
-    "varnished" : false,
-    "priceEntry" : {
-      "id" : null,
-      "name" : null,
-      "description" : null,
-      "price" : 100.0,
-      "unit" : "m2",
-      "currency" : "PLN"
-    },
-    "translationKey" : null,
-    "boardNameLabel" : "SHELF_NAME",
-    "veneerEdgeLabel" : "front",
-    "totalPrice" : 19.31,
-    "grainAxis" : "ALONG_SIDE_Y",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   }, {
@@ -243,7 +243,7 @@
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   } ],
-  "boardTotalCost" : 185.73,
+  "boardTotalCost" : 174.48,
   "components" : [ {
     "category" : "HANGER",
     "model" : "BLUM_STANDARD",
@@ -323,7 +323,7 @@
       "unit" : "m",
       "currency" : "PLN"
     },
-    "quantity" : 7.0,
+    "quantity" : 8.0,
     "totalPrice" : 20.0
   }, {
     "category" : "MILLING",
@@ -358,5 +358,5 @@
   } ],
   "jobTotalCost" : 30.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 379.53
+  "summaryCosts" : 368.28
 }

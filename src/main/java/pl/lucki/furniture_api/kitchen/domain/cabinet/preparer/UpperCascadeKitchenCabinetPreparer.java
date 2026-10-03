@@ -10,7 +10,7 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
 
 /**
  * Preparer dla szafki wiszącej kaskadowej (UPPER_CASCADE). Szafka składa się z dwóch segmentów o różnych głębokościach
- * (dolny głębszy, górny płytszy). Do kalkulacji materiałów używana jest głębokość dolnego (głębszego) segmentu — podana
+ * (dolny płytszy, górny głębszy). Do kalkulacji materiałów używana jest głębokość górnego (głębszego) segmentu — podana
  * w polu depth. Sumaryczna wysokość obu segmentów jest podana w polu height.
  */
 @Service

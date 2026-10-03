@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.kitchen.domain.cabinet.validator;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import pl.lucki.furniture_api.api.cabinet.dto.request.CabinetRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CascadeSegmentRequest;
 import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
@@ -73,6 +74,7 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
         validateHeight(request, errors);
         validateWidth(request, errors);
         validateDepth(request, errors);
+        validateSegmentDepths(request.getCascadeSegments(), errors);
         validateShelfs(request, errors);
         validateVarnishedFront(request, errors);
 
@@ -83,5 +85,33 @@ public class UpperCascadeKitchenCabinetValidator implements KitchenCabinetValida
 
     private void validateVarnishedFront(CabinetRequest request, List<String> errors) {
         VarnishedFrontMaterialValidator.validate(request, errors);
+    }
+
+    private static void validateSegmentDepths(List<CascadeSegmentRequest> segments, List<String> errors) {
+        if (segments == null || segments.isEmpty()) {
+            return; // Legacy requests can describe the cabinet without separate segments.
+        }
+        if (segments.size() != 2) {
+            errors.add("Cascade must contain exactly two segments|segmentCount=" + segments.size());
+            return;
+        }
+        CascadeSegmentRequest lower = segments.stream().filter(segment -> segment.getOrderIndex() == 0)
+                .findFirst().orElse(null);
+        CascadeSegmentRequest upper = segments.stream().filter(segment -> segment.getOrderIndex() == 1)
+                .findFirst().orElse(null);
+        if (lower == null || upper == null) {
+            errors.add("Cascade requires a lower and an upper segment|orderIndex=0,1");
+            return;
+        }
+        if (lower.getDepth() < 250 || lower.getDepth() > 400) {
+            errors.add("Lower cascade depth must be between 250 and 400 mm|lowerDepth=" + lower.getDepth());
+        }
+        if (upper.getDepth() < DEPTH_MIN || upper.getDepth() > DEPTH_MAX) {
+            errors.add(String.format(MSG_DEPTH, DEPTH_MIN, DEPTH_MAX, upper.getDepth()));
+        }
+        if (lower.getDepth() > upper.getDepth()) {
+            errors.add("Lower cascade segment must not be deeper than the upper segment|lowerDepth="
+                    + lower.getDepth() + ",upperDepth=" + upper.getDepth());
+        }
     }
 }

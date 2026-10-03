@@ -10,7 +10,7 @@
     {
       "orderIndex": 0,
       "height": 360,
-      "depth": 460,
+      "depth": 300,
       "frontType": "ONE_DOOR",
       "shelfQuantity": 1,
       "isLiftUp": true,
@@ -19,7 +19,7 @@
     {
       "orderIndex": 1,
       "height": 240,
-      "depth": 300,
+      "depth": 460,
       "frontType": "ONE_DOOR",
       "shelfQuantity": 0,
       "isLiftUp": true,
