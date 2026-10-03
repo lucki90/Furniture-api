@@ -258,7 +258,8 @@ public class UserBoardPriceService {
      *   <li>7 columns (user): materialCode;thicknessMm;colorCode;colorName;colorHex;varnished;pricePerM2</li>
      *   <li>9 columns (admin): ...;namePL;nameEN — additionally creates/updates translations</li>
      * </ul>
-     * Upsert mode: existing variants (matched by materialCode+thicknessMm+colorCode+varnished) are updated;
+     * Upsert mode: existing variants of the current user (matched by materialCode+thicknessMm+colorCode+varnished)
+     * are updated — an inactive OWN or GLOBAL shadow is reactivated with its id and price entry preserved;
      * new variants are created. When namePL/nameEN are provided, translation entries are upserted
      * with auto-generated key COLOR.{colorCode}, and board_variant.translation_key is set.
      */
@@ -515,8 +516,9 @@ public class UserBoardPriceService {
 
     private void upsertBoardVariant(BoardCsvRow row, MaterialEntity material,
             String translationKey, ImportStats stats) {
+        // Bez filtra active: nieaktywny OWN/shadow ma tę samą sygnaturę uq_board_variant — reaktywujemy go
         Optional<BoardVariantEntity> existing = boardVariantRepository
-                .findByMaterialCodeAndParams(row.materialCode(), row.thicknessMm(), row.colorCode(),
+                .findOwnByMaterialCodeAndParams(row.materialCode(), row.thicknessMm(), row.colorCode(),
                         row.varnished(), currentUserProvider.getCurrentUserId());
         if (existing.isPresent()) {
             BoardVariantEntity bv = existing.get();
@@ -530,6 +532,7 @@ public class UserBoardPriceService {
             if (translationKey != null) {
                 bv.setTranslationKey(translationKey);
             }
+            bv.setActive(true);
             boardVariantRepository.save(bv);
             stats.updated++;
         } else {
