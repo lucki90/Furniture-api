@@ -60,5 +60,6 @@
   <include file="database/changelog/58-tall-appliance-niche-codes.sql"/>
   <include file="database/changelog/59-tall-dishwasher-segment.sql"/>
   <include file="database/changelog/60-tall-flap-segment.sql"/>
+  <include file="database/changelog/61-tall-niche-messages-without-codes.sql"/>
 
 </databaseChangeLog>

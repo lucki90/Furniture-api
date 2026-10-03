@@ -263,6 +263,13 @@ public class LiquibaseSeedSanityTest {
                             + "'ex.segment.lift.not.top',"
                             + "'ex.segment.lift.mechanism.unsupported')"))
                     .isEqualTo(4L);
+
+            // Komunikaty wnęk AGD bez surowych kodów (changeset 61): żaden z 4 kodów x PL/EN nie pokazuje typu.
+            assertThat(queryForLong(
+                    connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key LIKE 'ex.segment.appliance.niche.%' "
+                            + "AND value NOT LIKE '%{{segmentType}}%' AND value NOT LIKE '%{{applianceType}}%'"))
+                    .isEqualTo(8L);
         });
     }
 
