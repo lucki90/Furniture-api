@@ -352,7 +352,7 @@
     "lshapeCutoutLengthAMm" : null
   }, {
     "quantity" : 1,
-    "sideX" : 180,
+    "sideX" : 202,
     "sideY" : 896,
     "boardThickness" : 18,
     "veneerX" : 0,
@@ -373,12 +373,12 @@
     "translationKey" : null,
     "boardNameLabel" : "FRONT_DRAWER_NAME",
     "veneerEdgeLabel" : "",
-    "totalPrice" : 16.13,
+    "totalPrice" : 18.1,
     "grainAxis" : "ALONG_SIDE_X",
     "lshapeCutoutLengthBMm" : null,
     "lshapeCutoutLengthAMm" : null
   } ],
-  "boardTotalCost" : 505.0,
+  "boardTotalCost" : 506.97,
   "components" : [ {
     "category" : "DRAWER",
     "model" : "ANTARO_TANDEMBOX_C_500_mm",
@@ -495,5 +495,5 @@
   } ],
   "jobTotalCost" : 60.0,
   "wasteTotalCost" : 0.0,
-  "summaryCosts" : 732.5
+  "summaryCosts" : 734.47
 }

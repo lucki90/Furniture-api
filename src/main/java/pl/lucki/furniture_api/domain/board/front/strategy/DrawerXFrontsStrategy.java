@@ -52,6 +52,9 @@ public class DrawerXFrontsStrategy implements FrontCalcInterface {
         // CUSTOM (drawerFrontDetails populated by user) — highest priority for backward compatibility
         if (isFrontHeightsDefined(cabinetRequest)) {
             validateDefinedDrawerHeights(cabinetRequest);
+            if (cabinetRequest.getDrawerLayoutType() == DrawerLayoutTypeEnum.CUSTOM) {
+                return boardCalculator.drawerCustomFrontHeights(cabinetRequest, cabinetRequest.isVarnishedFront() ? 0 : 2);
+            }
             return cabinetRequest.getDrawerRequest().getDrawerFrontDetails().stream()
                     .map(detail -> detail.getHeight())
                     .toList();

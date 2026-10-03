@@ -96,6 +96,22 @@ public class StandardCabinetTypeCalcFormula extends AbstractCabinetTypeCalcFormu
                 - veneerAdjustment(veneerQuantity);
     }
 
+    @Override
+    public List<Integer> drawerCustomFrontHeights(CabinetRequest request, int veneerQuantity) {
+        int quantity = getDrawerQuantityOrThrow(request);
+        var details = request.getDrawerRequest().getDrawerFrontDetails();
+        int expectedTotal = request.getHeight() - 2 * spaceBetweenWreathAndFront()
+                - (quantity - 1) * horizontallySpaceBetweenTwoFronts();
+        long actualTotal = details.stream().mapToLong(detail -> detail.getHeight()).sum();
+        if (actualTotal != expectedTotal) {
+            throw new BoardServiceException("ex.validation.failed",
+                    "CUSTOM drawer front heights must fill the cabinet after gaps: expected="
+                            + expectedTotal + ", actual=" + actualTotal);
+        }
+        int veneerCorrection = veneerAdjustment(veneerQuantity);
+        return details.stream().map(detail -> detail.getHeight() - veneerCorrection).toList();
+    }
+
     /**
      * Computes plate heights for MIXED_LOW_TOP drawer layout (book Wasiak v.2.3 str. 40, 43, 166): one narrow front on
      * top + remaining equal-height taller fronts.

@@ -34,10 +34,7 @@ public class BaseCooktopKitchenCabinetPreparer implements KitchenCabinetPreparer
         // Corpus formula:
         // GAS    → COOKTOP_GAS (backHeightHDF=0, ventilation required by PN-83/B-03430)
         // INDUCTION → COOKTOP_INDUCTION (backHeightHDF reduced by 100mm for heat dissipation)
-        cabinetRequest.setCabinetType(
-                cooktopType == CooktopTypeEnum.GAS
-                        ? CabinetTypeEnum.COOKTOP_GAS
-                        : CabinetTypeEnum.COOKTOP_INDUCTION);
+        cabinetRequest.setCabinetType(corpusType(cooktopType, cabinetRequest.isBottomWreathOnFloor()));
 
         cabinetRequest.setCoveredWithCounterTop(true);
         cabinetRequest.setHanging(false);
@@ -79,6 +76,14 @@ public class BaseCooktopKitchenCabinetPreparer implements KitchenCabinetPreparer
         cabinetRequest.setFrontType(mapFrontType(frontType));
 
         return cabinetRequest;
+    }
+
+    private CabinetTypeEnum corpusType(CooktopTypeEnum cooktopType, boolean floorWreath) {
+        if (floorWreath) {
+            return cooktopType == CooktopTypeEnum.GAS
+                    ? CabinetTypeEnum.COOKTOP_GAS_ON_FLOOR : CabinetTypeEnum.COOKTOP_INDUCTION_ON_FLOOR;
+        }
+        return cooktopType == CooktopTypeEnum.GAS ? CabinetTypeEnum.COOKTOP_GAS : CabinetTypeEnum.COOKTOP_INDUCTION;
     }
 
     private FrontTypeEnum mapFrontType(CooktopFrontTypeEnum cooktopFrontType) {

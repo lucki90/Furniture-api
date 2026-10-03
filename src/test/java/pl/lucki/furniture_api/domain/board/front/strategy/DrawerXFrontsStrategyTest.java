@@ -16,6 +16,9 @@ import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerFrontDetail;
 import pl.lucki.furniture_api.api.cabinet.dto.request.DrawerRequest;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFormulaInterface;
+import pl.lucki.furniture_api.domain.board.calculationFormula.StandardCabinetTypeCalcFormula;
+import pl.lucki.furniture_api.kitchen.domain.cabinet.DrawerLayoutTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.domain.board.context.BoardCalculationContext;
 import pl.lucki.furniture_api.domain.board.exception.BoardServiceException;
 import pl.lucki.furniture_api.infrastructure.service.component.ComponentCatalogService;
@@ -39,6 +42,25 @@ class DrawerXFrontsStrategyTest {
     @BeforeEach
     void setUp() {
         strategy = new DrawerXFrontsStrategy();
+    }
+
+    @Test
+    void customFrontsShouldUseConfiguredGapsAndVeneerThickness() {
+        StandardCabinetTypeCalcFormula formula = new StandardCabinetTypeCalcFormula();
+        formula.setSettings(UserDimensionSettings.builder().spaceBetweenWreathAndFrontMm(4)
+                .horizontallySpaceBetweenTwoFrontsMm(5).veneerMm(2).build());
+        CabinetRequest request = CabinetRequest.builder().height(720).drawerLayoutType(DrawerLayoutTypeEnum.CUSTOM)
+                .drawerRequest(DrawerRequest.builder().drawerQuantity(3).drawerFrontDetails(List.of(
+                        DrawerFrontDetail.builder().height(234).build(),
+                        DrawerFrontDetail.builder().height(234).build(),
+                        DrawerFrontDetail.builder().height(234).build())).build()).build();
+        BoardCalculationContext context = BoardCalculationContext.builder().cabinetRequest(request)
+                .resultBoardList(new ArrayList<>()).componentList(new ArrayList<>())
+                .priceCatalogFacade(priceCatalogFacade).boardCalculator(formula)
+                .componentCatalogService(componentCatalogService).build();
+        assertEquals(List.of(230,230,230), strategy.resolveFrontHeights(context));
+        request.getDrawerRequest().getDrawerFrontDetails().get(0).setHeight(236);
+        assertThrows(BoardServiceException.class, () -> strategy.resolveFrontHeights(context));
     }
 
     @Test

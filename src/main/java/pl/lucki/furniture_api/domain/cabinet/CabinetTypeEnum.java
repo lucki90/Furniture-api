@@ -7,6 +7,8 @@ import pl.lucki.furniture_api.domain.board.calculationFormula.CabinetTypeCalcFor
 import pl.lucki.furniture_api.domain.board.calculationFormula.CargoCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopGasCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopInductionCabinetCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopGasBottomWreathOnFloorCalcFormula;
+import pl.lucki.furniture_api.domain.board.calculationFormula.CooktopInductionBottomWreathOnFloorCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerBlindCabinetCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.CornerCabinetTypeCalcFormula;
 import pl.lucki.furniture_api.domain.board.calculationFormula.DishwasherCabinetCalcFormula;
@@ -69,6 +71,10 @@ public enum CabinetTypeEnum {
      * a ventilation gap is recommended.
      */
     COOKTOP_INDUCTION(CooktopInductionCabinetCalcFormula::new),
+    /** Gas cooktop ventilation combined with a full-width bottom wreath under the sides. */
+    COOKTOP_GAS_ON_FLOOR(CooktopGasBottomWreathOnFloorCalcFormula::new),
+    /** Induction ventilation combined with a full-width bottom wreath under the sides. */
+    COOKTOP_INDUCTION_ON_FLOOR(CooktopInductionBottomWreathOnFloorCalcFormula::new),
     /**
      * Cargo base cabinet (BASE_CARGO): standard corpus dimensions but without top wreath/strips. The top is closed by
      * two dedicated cargo strips.

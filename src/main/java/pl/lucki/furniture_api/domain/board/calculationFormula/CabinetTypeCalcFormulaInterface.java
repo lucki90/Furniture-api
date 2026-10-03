@@ -99,6 +99,11 @@ public interface CabinetTypeCalcFormulaInterface {
         return java.util.Collections.nCopies(quantity, height);
     }
 
+    /** Converts nominal CUSTOM front heights to plate sizes using the formula's effective gaps and veneer. */
+    default List<Integer> drawerCustomFrontHeights(CabinetRequest request, int veneerQuantity) {
+        throw new UnsupportedOperationException("CUSTOM drawer layout not supported by formula: " + getClass().getSimpleName());
+    }
+
     /**
      * Front heights for the MIXED_LOW_TOP drawer layout: 1 narrow front on top (default 141mm, per book Wasiak v.2.3
      * str. 40/43) + remaining drawers equal-height filling the rest of the cabinet space.
