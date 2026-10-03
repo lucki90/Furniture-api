@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.31.0 — 2026-10-03
+
+### Słupek: segmenty AGD, zmywarka i klapa (BE-19, BE-20)
+
+- `SegmentLayout`: położenie segmentów, światło (`wysokość − T − (segment 0 ? T : 0)`) i grupy pleców; z niego
+  korzysta `InsetFrontCabinetCalcFormula`.
+- Wnęki AGD sprawdzane światłem (`ApplianceNicheSpec`): piekarnik `STANDARD`/`COMPACT`, mikrofala `M38`/`M45`
+  (`SegmentRequest.microwaveType`), zmywarka `W45`/`W60` (`SegmentTypeEnum.DISHWASHER`, `dishwasherType`). Kody
+  `ex.segment.appliance.niche.too.low/too.high/too.narrow/too.wide`; `ex.segment.oven.height.too.small` nie jest
+  już zgłaszany.
+- Plecy HDF tylko za grupami segmentów bez wnęk AGD (`BackPanelCalculator`).
+- Szerokość słupka 300–900 mm; pojedyncze drzwi segmentu do 600 mm (`ex.segment.door.too.wide`).
+- Front zmywarki `DISHWASHER_FRONT`: bez zawiasów, z uchwytem.
+- Klapa do góry w najwyższym segmencie (`frontType = UPWARDS`, `SegmentRequest.liftMechanismType`): podnośnik
+  dobierany dla segmentu, front oznaczony `BoardDto.segmentIndex`; kody `ex.segment.lift.not.top`,
+  `ex.segment.lift.mechanism.unsupported` (bez `AVENTOS_HF_TOP`).
+- Próg 6 zawiasów do 2600 mm i 30 kg (wcześniej ciężkie wysokie drzwi kończyły się `ex.validation.hinge.not.found`).
+- Changesety 57–61; testy kontraktowe liczą zawiasy progami z seeda.
+
 ## v0.30.0 — 2026-10-02
 
 ### Widoki poglądowe w ofercie PDF (Faza 18.6)

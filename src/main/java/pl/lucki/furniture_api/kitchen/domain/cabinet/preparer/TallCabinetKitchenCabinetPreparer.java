@@ -18,7 +18,7 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  * <p>This cabinet type features:</p>
  * <ul>
  *   <li>Full height cabinet (1800-2600mm)</li>
- *   <li>Multiple segments: drawers, doors, open shelves, appliance slots (OVEN/MICROWAVE)</li>
+ *   <li>Multiple segments: drawers, doors, open shelves, appliance slots (OVEN/MICROWAVE/DISHWASHER)</li>
  *   <li>No counter top (unlike base cabinets)</li>
  *   <li>Standing on feet with plinth (nóżki liczone przez PlinthCalculationService)</li>
  * </ul>
@@ -26,22 +26,13 @@ import pl.lucki.furniture_api.domain.material.MaterialCode;
  * <p>Each segment can have:</p>
  * <ul>
  *   <li>DRAWER - configurable drawer system</li>
- *   <li>DOOR - with optional shelves inside</li>
+ *   <li>DOOR - with optional shelves inside; the top segment may be a lift-up flap (UPWARDS)</li>
  *   <li>OPEN_SHELF - open shelves without front</li>
- *   <li>OVEN / MICROWAVE - appliance slot (no shelves, no front, only boards around the slot)</li>
+ *   <li>OVEN / MICROWAVE - appliance slot (no shelves, no front, no back panel)</li>
+ *   <li>DISHWASHER - built-in dishwasher slot with a front mounted on the appliance door (no hinges, no back panel)</li>
  * </ul>
  *
- * <p><strong>TODO: TALL_CABINET wymaga dokładnych testów i poprawek!</strong><br>
- * Znane obszary do zweryfikowania:
- * <ul>
- *   <li>Kalkulacja okleiny — komponenty (materiał) są wyliczane, ale brak prac oklejania w BOM</li>
- *   <li>Segmenty OVEN/MICROWAVE — kalkulacja separatorów i wymiarów otworów na sprzęt</li>
- *   <li>Segmenty DRAWER — prowadnice, linia HDF dna, prawidłowe wymiary frontów</li>
- *   <li>Segmenty DOOR — zawiasy (prawidłowa liczba dla dużych drzwi), półki wewnętrzne</li>
- *   <li>Klapy lift-up (UPWARDS) i drzwi otwierające w dół (DOWNWARDS) — niezaimplementowane</li>
- *   <li>Blenda górna i dolna dla słupka — do przemyślenia</li>
- * </ul>
- * </p>
+ * <p>Kontrakt segmentów (światło, wnęki AGD, plecy, klapa): {@code docs/ai/CABINETS.md}, sekcja „Słupek”.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -62,11 +53,8 @@ public class TallCabinetKitchenCabinetPreparer implements KitchenCabinetPreparer
         cabinetRequest.setBackInGroove(false);
         cabinetRequest.setFrontExtended(false);
 
-        // TODO: W przyszłości dodać obsługę w słupku (TALL_CABINET):
-        //   - Klapy lift-up (UPWARDS) dla segmentów DOOR w górnej części słupka
-        //   - Otwierania w dół (DOWNWARDS) dla segmentów DOOR w dolnej części słupka
-        //   Wymaga rozszerzenia SegmentRequest o frontType = LIFT_UP | STANDARD | DOWNWARDS
-        //   i implementacji odpowiednich strategii frontów per segment.
+        // TODO(BE-20): klapa opadająca (DOWNWARDS) w segmencie słupka — Etap 4b planu _docs/plan-slupek.md,
+        //   czeka na decyzję o okuciach (zawiasy klapowe, podpórki) i ich cenach.
 
         // Standard cabinet features
         cabinetRequest.setNeedBacks(true);
