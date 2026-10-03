@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,6 +25,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -643,6 +647,35 @@ class UserPriceControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(invalid)))
                     .andExpect(status().isBadRequest());
+        }
+
+        @ParameterizedTest(name = "[{index}] pricePerUnit = {0}")
+        @ValueSource(strings = {"0.001", "100000", "99999.991"})
+        @DisplayName("pricePerUnit spoza 0.01–99999.99 — zwraca 400, serwis nie jest wywoływany (kontrakt dla CSV)")
+        void outOfRangePrice_returns400(String price) throws Exception {
+            mockMvc.perform(put("/prices/components/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"pricePerUnit\":" + price + "}"))
+                    .andExpect(status().isBadRequest());
+
+            verify(componentPriceService, never()).update(any(), any());
+        }
+
+        @ParameterizedTest(name = "[{index}] pricePerUnit = {0}")
+        @ValueSource(strings = {"0.01", "99999.99"})
+        @DisplayName("pricePerUnit na granicy 0.01 / 99999.99 — zwraca 200 (kontrakt dla CSV)")
+        void boundaryPrice_returns200(String price) throws Exception {
+            when(componentPriceService.update(eq(1L), any())).thenReturn(sampleComponentResponse());
+
+            mockMvc.perform(put("/prices/components/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"pricePerUnit\":" + price + "}"))
+                    .andExpect(status().isOk());
+
+            ArgumentCaptor<UpdateComponentPriceRequest> captor =
+                    ArgumentCaptor.forClass(UpdateComponentPriceRequest.class);
+            verify(componentPriceService).update(eq(1L), captor.capture());
+            assertThat(captor.getValue().getPricePerUnit()).isEqualByComparingTo(price);
         }
     }
 

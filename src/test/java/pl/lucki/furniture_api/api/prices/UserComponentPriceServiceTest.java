@@ -1,31 +1,45 @@
 package pl.lucki.furniture_api.api.prices;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import org.hibernate.validator.HibernateValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import pl.lucki.furniture_api.api.prices.dto.request.UpdateComponentPriceRequest;
 import pl.lucki.furniture_api.api.prices.dto.response.ComponentPriceResponse;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
+import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse.CsvLineError;
 import pl.lucki.furniture_api.domain.pricing.dto.PriceEntryDto;
 import pl.lucki.furniture_api.infrastructure.exception.BaseNotFoundException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.component.ComponentEntity;
@@ -39,6 +53,11 @@ import pl.lucki.furniture_api.infrastructure.service.pricing.catalog.PriceCatalo
 @DisplayName("UserComponentPriceService")
 class UserComponentPriceServiceTest {
 
+    /**
+     * Prawdziwy walidator Jakarta (Hibernate Validator) — import CSV musi stosować te same adnotacje DTO co REST.
+     */
+    private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
+
     @Mock
     private ComponentVariantRepository componentVariantRepository;
     @Mock
@@ -46,7 +65,6 @@ class UserComponentPriceServiceTest {
     @Mock
     private PriceCatalogService priceCatalogService;
 
-    @InjectMocks
     private UserComponentPriceService service;
 
     private ComponentEntity component;
@@ -55,6 +73,9 @@ class UserComponentPriceServiceTest {
 
     @BeforeEach
     void setUp() {
+        service = new UserComponentPriceService(
+                componentVariantRepository, componentRepository, priceCatalogService, VALIDATOR);
+
         component = new ComponentEntity();
         component.setId(10L);
         component.setCode("HINGE");
@@ -343,6 +364,307 @@ class UserComponentPriceServiceTest {
                             CsvImportResultResponse::getUpdated)
                     .containsExactly(1, 0);
             assertThat(result.getErrors()).isEmpty();
+            verify(priceCatalogService).save(any(PriceEntryEntity.class));
+            verify(componentVariantRepository).save(any(ComponentVariantEntity.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("importCsv() — zakres ceny zgodny z kontraktem UpdateComponentPriceRequest")
+    class ImportCsvPriceContractTests {
+
+        private static final String EXISTING_MODEL = "TEST";
+        private static final String MISSING_MODEL = "GTV_NEW";
+        private static final String MIN_PRICE_MESSAGE =
+                "Nieprawidłowe dane wiersza — pricePerUnit: wartość musi wynosić co najmniej 0.01";
+        private static final String MAX_PRICE_MESSAGE =
+                "Nieprawidłowe dane wiersza — pricePerUnit: wartość może wynosić maksymalnie 99999.99";
+
+        private final PriceEntryEntity createdPriceEntry = PriceEntryEntity.builder()
+                .id(201L)
+                .name("HINGE GTV_NEW")
+                .unit("szt")
+                .build();
+
+        private CsvImportResultResponse importRows(boolean adminUpsert, String... rows) {
+            String csv = UserComponentPriceService.CSV_HEADER + "\n" + String.join("\n", rows) + "\n";
+            MockMultipartFile file = new MockMultipartFile(
+                    "file", "components.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8));
+            return adminUpsert ? service.importCsv(file, true) : service.importCsv(file);
+        }
+
+        /**
+         * HINGE/TEST istnieje, HINGE/GTV_NEW nie istnieje. Stuby są lenient — odrzucony wiersz nie powinien do nich
+         * dotrzeć, ale bez walidacji ceny zostałby zapisany.
+         */
+        private void stubCatalog() {
+            lenient().when(componentRepository.findByCode("HINGE")).thenReturn(Optional.of(component));
+            lenient().when(componentVariantRepository.findByComponentCodeAndModelCode("HINGE", EXISTING_MODEL))
+                    .thenReturn(Optional.of(variant));
+            lenient().when(componentVariantRepository.findByComponentCodeAndModelCode("HINGE", MISSING_MODEL))
+                    .thenReturn(Optional.empty());
+            lenient().when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
+            lenient().when(priceCatalogService.save(any())).thenReturn(createdPriceEntry);
+            lenient().when(componentVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        }
+
+        private void verifyNothingPersisted() {
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+            verify(priceCatalogService, never()).save(any());
+            verify(componentVariantRepository, never()).save(any());
+        }
+
+        private void assertSingleRejection(CsvImportResultResponse result, String row) {
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(0, 0);
+            assertThat(result.getErrors()).singleElement().satisfies(error -> {
+                assertThat(error.getLineNumber()).isEqualTo(2);
+                assertThat(error.getLine()).isEqualTo(row);
+                assertThat(error.getMessage())
+                        .startsWith("Nieprawidłowe dane wiersza — pricePerUnit: ")
+                        .doesNotContain("Exception", "jakarta", "ConstraintViolation", "must ", "SQL");
+            });
+        }
+
+        @ParameterizedTest(name = "[{index}] cena {0}")
+        @ValueSource(strings = {"0.001", "0,009", "100000", "99999.991", "100000,00"})
+        @DisplayName("update-only, istniejący wariant: cena spoza zakresu DTO jest odrzucana przed updatePrice")
+        void updateOnlyRejectsOutOfRangePriceForExistingVariant(String price) {
+            stubCatalog();
+            String row = "HINGE;" + EXISTING_MODEL + ";" + price;
+
+            CsvImportResultResponse result = importRows(false, row);
+
+            assertSingleRejection(result, row);
+            verifyNothingPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] cena {0}")
+        @ValueSource(strings = {"0.001", "0,009", "100000", "99999.991", "100000,00"})
+        @DisplayName("admin-upsert, istniejący wariant: cena spoza zakresu DTO jest odrzucana przed updatePrice")
+        void adminUpsertRejectsOutOfRangePriceForExistingVariant(String price) {
+            stubCatalog();
+            String row = "HINGE;" + EXISTING_MODEL + ";" + price;
+
+            CsvImportResultResponse result = importRows(true, row);
+
+            assertSingleRejection(result, row);
+            verifyNothingPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] cena {0}")
+        @ValueSource(strings = {"0.001", "0,009", "100000", "99999.991", "100000,00"})
+        @DisplayName("admin-upsert, brakujący wariant: cena spoza zakresu DTO nie tworzy ceny ani wariantu")
+        void adminUpsertRejectsOutOfRangePriceBeforeCreatingVariant(String price) {
+            stubCatalog();
+            String row = "HINGE;" + MISSING_MODEL + ";" + price;
+
+            CsvImportResultResponse result = importRows(true, row);
+
+            assertSingleRejection(result, row);
+            verifyNothingPersisted();
+        }
+
+        @Test
+        @DisplayName("komunikat po polsku podaje pole i limit z DTO, numer linii odpowiada plikowi")
+        void messageNamesFieldAndDtoLimitInPolish() {
+            stubCatalog();
+
+            CsvImportResultResponse result = importRows(false,
+                    "HINGE;TEST;0.001",
+                    "HINGE;TEST;100000");
+
+            assertThat(result.getErrors())
+                    .extracting(CsvLineError::getLineNumber, CsvLineError::getMessage)
+                    .containsExactly(
+                            tuple(2, MIN_PRICE_MESSAGE),
+                            tuple(3, MAX_PRICE_MESSAGE));
+            verifyNothingPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] locale walidatora {0}")
+        @ValueSource(strings = {"en", "de", "pl"})
+        @DisplayName("komunikat zakresu nie zależy od locale walidatora ani JVM")
+        void rangeMessageDoesNotDependOnValidatorLocale(String languageTag) {
+            stubCatalog();
+            try (ValidatorFactory factory = Validation.byProvider(HibernateValidator.class)
+                    .configure()
+                    .defaultLocale(Locale.forLanguageTag(languageTag))
+                    .buildValidatorFactory()) {
+                service = new UserComponentPriceService(
+                        componentVariantRepository, componentRepository, priceCatalogService, factory.getValidator());
+
+                CsvImportResultResponse result = importRows(true,
+                        "HINGE;TEST;0.001",
+                        "HINGE;GTV_NEW;100000");
+
+                assertThat(result.getErrors())
+                        .extracting(CsvLineError::getMessage)
+                        .containsExactly(MIN_PRICE_MESSAGE, MAX_PRICE_MESSAGE);
+            }
+            verifyNothingPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] cena {0}")
+        @ValueSource(strings = {"0", "0.00", "0,00", "-1", "-0,50"})
+        @DisplayName("cena 0 i ujemna: zachowany komunikat „Cena musi być większa od 0” w obu trybach")
+        void zeroOrNegativePriceKeepsExistingMessage(String price) {
+            stubCatalog();
+            String updateRow = "HINGE;" + EXISTING_MODEL + ";" + price;
+            String createRow = "HINGE;" + MISSING_MODEL + ";" + price;
+
+            CsvImportResultResponse updateOnly = importRows(false, updateRow);
+            CsvImportResultResponse adminUpsert = importRows(true, updateRow, createRow);
+
+            assertThat(updateOnly.getErrors())
+                    .extracting(CsvLineError::getLineNumber, CsvLineError::getMessage)
+                    .containsExactly(tuple(2, "Cena musi być większa od 0"));
+            assertThat(adminUpsert.getErrors())
+                    .extracting(CsvLineError::getLineNumber, CsvLineError::getMessage)
+                    .containsExactly(
+                            tuple(2, "Cena musi być większa od 0"),
+                            tuple(3, "Cena musi być większa od 0"));
+            assertThat(List.of(updateOnly, adminUpsert))
+                    .extracting(CsvImportResultResponse::getAdded, CsvImportResultResponse::getUpdated)
+                    .containsOnly(tuple(0, 0));
+            verifyNothingPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] cena {0}")
+        @CsvSource(delimiter = '|', value = {
+                "0.01|0.01", "0,01|0.01", "0.010|0.010", "8,505|8.505", "99999.99|99999.99", "99999,99|99999.99"})
+        @DisplayName("granice 0.01 i 99999.99 (także z przecinkiem, bez limitu skali): update-only aktualizuje cenę")
+        void updateOnlyAcceptsBoundaryPrices(String price, BigDecimal expected) {
+            stubCatalog();
+
+            CsvImportResultResponse result = importRows(false, "HINGE;" + EXISTING_MODEL + ";" + price);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(0, 1);
+            verify(priceCatalogService).updatePrice(100L, expected);
+            verify(priceCatalogService, never()).save(any());
+            verify(componentVariantRepository, never()).save(any());
+        }
+
+        @ParameterizedTest(name = "[{index}] cena {0}")
+        @CsvSource(delimiter = '|', value = {
+                "0.01|0.01", "0,01|0.01", "0.010|0.010", "8,505|8.505", "99999.99|99999.99", "99999,99|99999.99"})
+        @DisplayName("granice 0.01 i 99999.99: admin-upsert tworzy brakujący aktywny wariant z ceną z CSV")
+        void adminUpsertCreatesMissingVariantAtBoundaryPrices(String price, BigDecimal expected) {
+            stubCatalog();
+
+            CsvImportResultResponse result = importRows(true, "HINGE;" + MISSING_MODEL + ";" + price);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(1, 0);
+            ArgumentCaptor<PriceEntryEntity> priceCaptor = ArgumentCaptor.forClass(PriceEntryEntity.class);
+            verify(priceCatalogService).save(priceCaptor.capture());
+            assertThat(priceCaptor.getValue().getCurrentPrice()).isEqualTo(expected);
+            ArgumentCaptor<ComponentVariantEntity> variantCaptor =
+                    ArgumentCaptor.forClass(ComponentVariantEntity.class);
+            verify(componentVariantRepository).save(variantCaptor.capture());
+            assertThat(variantCaptor.getValue()).extracting(
+                            ComponentVariantEntity::getComponent,
+                            ComponentVariantEntity::getModelCode,
+                            ComponentVariantEntity::getPriceEntryId,
+                            ComponentVariantEntity::getIsActive)
+                    .containsExactly(component, MISSING_MODEL, 201L, true);
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+        }
+
+        @Test
+        @DisplayName("import mieszany update-only: zła cena odrzucona, poprawne wiersze przed i po niej zapisane")
+        void mixedUpdateOnlyImportKeepsValidRows() {
+            stubCatalog();
+
+            CsvImportResultResponse result = importRows(false,
+                    "HINGE;TEST;8.50",     // linia 2
+                    "",                    // linia 3 — pusta, pomijana
+                    "HINGE;TEST;100000",   // linia 4 — poza zakresem
+                    "HINGE;TEST;9,99");    // linia 5
+
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(0, 2);
+            assertThat(result.getErrors())
+                    .extracting(CsvLineError::getLineNumber, CsvLineError::getLine, CsvLineError::getMessage)
+                    .containsExactly(tuple(4, "HINGE;TEST;100000", MAX_PRICE_MESSAGE));
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("8.50"));
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("9.99"));
+            verify(priceCatalogService, times(2)).updatePrice(anyLong(), any());
+            verify(priceCatalogService, never()).save(any());
+            verify(componentVariantRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("import mieszany admin-upsert: błędy ceny, liczby, kolumn i komponentu nie blokują reszty")
+        void mixedAdminUpsertImportKeepsValidRowsAndExistingErrors() {
+            stubCatalog();
+
+            CsvImportResultResponse result = importRows(true,
+                    "HINGE;TEST;8.50",                      // linia 2 — aktualizacja
+                    "",                                     // linia 3 — pusta, pomijana
+                    "HINGE;GTV_NEW;0.001",                  // linia 4 — poza zakresem (gałąź tworzenia)
+                    UserComponentPriceService.CSV_HEADER,   // linia 5 — nagłówek, pomijany
+                    "HINGE;TEST;abc",                       // linia 6 — błąd liczby
+                    "HINGE;TEST",                           // linia 7 — zła liczba kolumn
+                    "NIEZNANY;X;5.00",                      // linia 8 — nieznany komponent
+                    "HINGE;GTV_NEW;12,40");                 // linia 9 — utworzenie
+
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(1, 1);
+            assertThat(result.getErrors())
+                    .extracting(CsvLineError::getLineNumber)
+                    .containsExactly(4, 6, 7, 8);
+            assertThat(result.getErrors())
+                    .extracting(CsvLineError::getMessage)
+                    .satisfiesExactly(
+                            message -> assertThat(message).isEqualTo(MIN_PRICE_MESSAGE),
+                            message -> assertThat(message).startsWith("Błąd parsowania liczby: "),
+                            message -> assertThat(message).isEqualTo("Oczekiwano 3 kolumn, znaleziono: 2"),
+                            message -> assertThat(message).isEqualTo("Nieznany componentCode: NIEZNANY"));
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("8.50"));
+            ArgumentCaptor<PriceEntryEntity> priceCaptor = ArgumentCaptor.forClass(PriceEntryEntity.class);
+            verify(priceCatalogService).save(priceCaptor.capture());
+            assertThat(priceCaptor.getValue().getCurrentPrice()).isEqualTo(new BigDecimal("12.40"));
+            verify(componentVariantRepository).save(any(ComponentVariantEntity.class));
+        }
+
+        @Test
+        @DisplayName("tryby: update-only nie tworzy brakującego wariantu z poprawną ceną, admin-upsert go tworzy")
+        void updateOnlyDoesNotCreateMissingVariantButAdminUpsertDoes() {
+            stubCatalog();
+            String row = "HINGE;" + MISSING_MODEL + ";8.50";
+
+            CsvImportResultResponse updateOnly = importRows(false, row);
+
+            assertThat(updateOnly).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(0, 0);
+            assertThat(updateOnly.getErrors())
+                    .extracting(CsvLineError::getLineNumber, CsvLineError::getMessage)
+                    .containsExactly(tuple(2, "Component variant not found for update: HINGE / GTV_NEW"));
+            verifyNothingPersisted();
+
+            CsvImportResultResponse adminUpsert = importRows(true, row);
+
+            assertThat(adminUpsert).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(1, 0);
+            assertThat(adminUpsert.getErrors()).isEmpty();
             verify(priceCatalogService).save(any(PriceEntryEntity.class));
             verify(componentVariantRepository).save(any(ComponentVariantEntity.class));
         }
