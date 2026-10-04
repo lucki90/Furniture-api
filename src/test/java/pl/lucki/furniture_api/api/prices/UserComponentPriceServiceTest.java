@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Named.named;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -19,10 +20,12 @@ import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.hibernate.validator.HibernateValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +33,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -667,6 +672,260 @@ class UserComponentPriceServiceTest {
             assertThat(adminUpsert.getErrors()).isEmpty();
             verify(priceCatalogService).save(any(PriceEntryEntity.class));
             verify(componentVariantRepository).save(any(ComponentVariantEntity.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("importCsv() — plik UTF-8 ze znacznikiem BOM")
+    class ImportCsvUtf8BomTests {
+
+        /**
+         * Rzeczywiste bajty UTF-8 BOM. Po dekodowaniu dają znak U+FEFF, którego String.trim() nie usuwa.
+         */
+        private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
+        private static final String BOM_CHAR = "\uFEFF";
+        private static final String EXISTING_MODEL = "MODEL";
+        private static final String MISSING_MODEL = "NOWY_ŻÓŁTY";
+        private static final String EXISTING_ROW = "HINGE;" + EXISTING_MODEL + ";8.50";
+        private static final String MISSING_ROW = "HINGE;" + MISSING_MODEL + ";12,40";
+        private static final String MISSING_FOR_UPDATE_MESSAGE =
+                "Component variant not found for update: HINGE / " + MISSING_MODEL;
+
+        @BeforeEach
+        void setUpCatalog() {
+            variant.setModelCode(EXISTING_MODEL);
+            lenient().when(componentRepository.findByCode("HINGE")).thenReturn(Optional.of(component));
+            lenient().when(componentVariantRepository.findByComponentCodeAndModelCode("HINGE", EXISTING_MODEL))
+                    .thenReturn(Optional.of(variant));
+            lenient().when(componentVariantRepository.findByComponentCodeAndModelCode("HINGE", MISSING_MODEL))
+                    .thenReturn(Optional.empty());
+            lenient().when(priceCatalogService.updatePrice(eq(100L), any())).thenReturn(priceEntry);
+            lenient().when(priceCatalogService.save(any())).thenAnswer(inv -> {
+                PriceEntryEntity entry = inv.getArgument(0);
+                entry.setId(201L);
+                return entry;
+            });
+            lenient().when(componentVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        }
+
+        static Stream<Arguments> bomModesAndLineEndings() {
+            return Stream.of(named("z BOM", true), named("bez BOM", false))
+                    .flatMap(bom -> Stream.of(named("update-only", false), named("admin-upsert", true))
+                            .flatMap(adminUpsert -> Stream.of(named("LF", "\n"), named("CRLF", "\r\n"))
+                                    .map(eol -> Arguments.of(bom, adminUpsert, eol))));
+        }
+
+        static Stream<Arguments> filesWithoutDataRowsInBothModes() {
+            return Stream.of(
+                            named("pusty plik", new byte[0]),
+                            named("sam BOM", utf8(true, "")),
+                            named("BOM + LF", utf8(true, "\n")),
+                            named("BOM + CRLF", utf8(true, "\r\n")),
+                            named("BOM + nagłówek", utf8(true, UserComponentPriceService.CSV_HEADER)),
+                            named("BOM + nagłówek + CRLF", utf8(true, UserComponentPriceService.CSV_HEADER + "\r\n")))
+                    .flatMap(file -> Stream.of(named("update-only", false), named("admin-upsert", true))
+                            .map(adminUpsert -> Arguments.of(file, adminUpsert)));
+        }
+
+        private static String lines(String eol, String... lines) {
+            return String.join(eol, lines) + eol;
+        }
+
+        /**
+         * Treść CSV zakodowana w UTF-8, opcjonalnie poprzedzona bajtami EF BB BF.
+         */
+        private static byte[] utf8(boolean bom, String content) {
+            byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+            if (!bom) {
+                return bytes;
+            }
+            byte[] withBom = Arrays.copyOf(UTF8_BOM, UTF8_BOM.length + bytes.length);
+            System.arraycopy(bytes, 0, withBom, UTF8_BOM.length, bytes.length);
+            return withBom;
+        }
+
+        private CsvImportResultResponse importBytes(byte[] csv, boolean adminUpsert) {
+            MockMultipartFile file = new MockMultipartFile("file", "components.csv", "text/csv", csv);
+            return adminUpsert ? service.importCsv(file, true) : service.importCsv(file);
+        }
+
+        private void verifyNothingSelectedOrPersisted() {
+            verify(componentRepository, never()).findByCode(any());
+            verify(componentVariantRepository, never()).findByComponentCodeAndModelCode(any(), any());
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+            verify(priceCatalogService, never()).save(any());
+            verify(componentVariantRepository, never()).save(any());
+        }
+
+        /**
+         * Istniejący wariant jest aktualizowany w obu trybach. Brakujący — tworzony tylko w admin-upsert, w update-only
+         * zgłaszany w swojej fizycznej linii.
+         */
+        private void assertExistingUpdatedAndMissingHandled(CsvImportResultResponse result, boolean adminUpsert,
+                int missingRowLine) {
+            if (adminUpsert) {
+                assertThat(result.getErrors()).isEmpty();
+            } else {
+                assertThat(result.getErrors())
+                        .extracting(CsvLineError::getLineNumber, CsvLineError::getLine, CsvLineError::getMessage)
+                        .containsExactly(tuple(missingRowLine, MISSING_ROW, MISSING_FOR_UPDATE_MESSAGE));
+            }
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(adminUpsert ? 1 : 0, 1);
+
+            ArgumentCaptor<String> componentCodes = ArgumentCaptor.forClass(String.class);
+            verify(componentRepository, times(2)).findByCode(componentCodes.capture());
+            assertThat(componentCodes.getAllValues()).containsExactly("HINGE", "HINGE");
+            verify(componentVariantRepository).findByComponentCodeAndModelCode("HINGE", EXISTING_MODEL);
+            verify(componentVariantRepository).findByComponentCodeAndModelCode("HINGE", MISSING_MODEL);
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("8.50"));
+            verify(priceCatalogService, times(1)).updatePrice(anyLong(), any());
+            if (adminUpsert) {
+                ArgumentCaptor<PriceEntryEntity> priceCaptor = ArgumentCaptor.forClass(PriceEntryEntity.class);
+                verify(priceCatalogService, times(1)).save(priceCaptor.capture());
+                assertThat(priceCaptor.getValue()).extracting(
+                                PriceEntryEntity::getName,
+                                PriceEntryEntity::getUnit,
+                                PriceEntryEntity::getCurrentPrice)
+                        .containsExactly("HINGE " + MISSING_MODEL, "szt", new BigDecimal("12.40"));
+                ArgumentCaptor<ComponentVariantEntity> variantCaptor =
+                        ArgumentCaptor.forClass(ComponentVariantEntity.class);
+                verify(componentVariantRepository, times(1)).save(variantCaptor.capture());
+                assertThat(variantCaptor.getValue()).extracting(
+                                ComponentVariantEntity::getComponent,
+                                ComponentVariantEntity::getModelCode,
+                                ComponentVariantEntity::getPriceEntryId,
+                                ComponentVariantEntity::getIsActive)
+                        .containsExactly(component, MISSING_MODEL, 201L, true);
+            } else {
+                verify(priceCatalogService, never()).save(any());
+                verify(componentVariantRepository, never()).save(any());
+            }
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}, {1}, {2}")
+        @MethodSource("bomModesAndLineEndings")
+        @DisplayName("nagłówek: rozpoznany także po BOM, brak fikcyjnego błędu liczby w linii 1")
+        void headerIsRecognizedWithAndWithoutBom(boolean bom, boolean adminUpsert, String eol) {
+            CsvImportResultResponse result = importBytes(
+                    utf8(bom, lines(eol, UserComponentPriceService.CSV_HEADER, EXISTING_ROW, MISSING_ROW)),
+                    adminUpsert);
+
+            assertExistingUpdatedAndMissingHandled(result, adminUpsert, 3);
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}, {1}, {2}")
+        @MethodSource("bomModesAndLineEndings")
+        @DisplayName("bez nagłówka: pierwszy wiersz po BOM zapisany, componentCode bez U+FEFF")
+        void firstDataRowIsPersistedWithAndWithoutBom(boolean bom, boolean adminUpsert, String eol) {
+            CsvImportResultResponse result = importBytes(
+                    utf8(bom, lines(eol, EXISTING_ROW, MISSING_ROW)),
+                    adminUpsert);
+
+            assertExistingUpdatedAndMissingHandled(result, adminUpsert, 2);
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}, {1}")
+        @MethodSource("filesWithoutDataRowsInBothModes")
+        @DisplayName("pusty plik, sam BOM lub BOM z samym nagłówkiem: brak błędów i zapisów")
+        void fileWithoutDataRowsImportsNothing(byte[] csv, boolean adminUpsert) {
+            CsvImportResultResponse result = importBytes(csv, adminUpsert);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(0, 0);
+            verifyNothingSelectedOrPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}, {1}, {2}")
+        @MethodSource("bomModesAndLineEndings")
+        @DisplayName("import mieszany: błędy z fizycznym numerem linii, walidacja ceny bez zmian, reszta zapisana")
+        void mixedImportReportsPhysicalLineNumbers(boolean bom, boolean adminUpsert, String eol) {
+            CsvImportResultResponse result = importBytes(utf8(bom, lines(eol,
+                    UserComponentPriceService.CSV_HEADER,   // linia 1 — nagłówek (po BOM albo bez)
+                    EXISTING_ROW,                           // linia 2 — aktualizacja
+                    "",                                     // linia 3 — pusta, pomijana
+                    "HINGE;MODEL;100000",                   // linia 4 — poza zakresem DTO
+                    "HINGE;MODEL;abc",                      // linia 5 — błąd liczby
+                    "HINGE;MODEL",                          // linia 6 — zła liczba kolumn
+                    "NIEZNANY;X;5.00",                      // linia 7 — nieznany komponent
+                    MISSING_ROW,                            // linia 8 — brakujący wariant
+                    "HINGE;MODEL;9,99")),                   // linia 9 — aktualizacja
+                    adminUpsert);
+
+            List<Integer> expectedLines = adminUpsert ? List.of(4, 5, 6, 7) : List.of(4, 5, 6, 7, 8);
+            assertThat(result.getErrors())
+                    .extracting(CsvLineError::getLineNumber)
+                    .containsExactlyElementsOf(expectedLines);
+            assertThat(result.getErrors().subList(0, 4))
+                    .extracting(CsvLineError::getMessage)
+                    .satisfiesExactly(
+                            message -> assertThat(message).isEqualTo("Nieprawidłowe dane wiersza — pricePerUnit: "
+                                    + "wartość może wynosić maksymalnie 99999.99"),
+                            message -> assertThat(message).startsWith("Błąd parsowania liczby: "),
+                            message -> assertThat(message).isEqualTo("Oczekiwano 3 kolumn, znaleziono: 2"),
+                            message -> assertThat(message).isEqualTo("Nieznany componentCode: NIEZNANY"));
+            if (!adminUpsert) {
+                assertThat(result.getErrors().get(4))
+                        .extracting(CsvLineError::getLine, CsvLineError::getMessage)
+                        .containsExactly(MISSING_ROW, MISSING_FOR_UPDATE_MESSAGE);
+            }
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(adminUpsert ? 1 : 0, 2);
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("8.50"));
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("9.99"));
+            verify(priceCatalogService, times(2)).updatePrice(anyLong(), any());
+            verify(priceCatalogService, times(adminUpsert ? 1 : 0)).save(any());
+            verify(componentVariantRepository, times(adminUpsert ? 1 : 0)).save(any());
+        }
+
+        @Test
+        @DisplayName("U+FEFF poza początkiem pliku nie jest usuwany: taki wiersz odrzucony z numerem linii")
+        void byteOrderMarkInsideFileIsNotStripped() {
+            String rowWithInnerBom = BOM_CHAR + EXISTING_ROW;
+
+            CsvImportResultResponse result = importBytes(utf8(true, lines("\n",
+                    UserComponentPriceService.CSV_HEADER,   // linia 1 — BOM na początku pliku
+                    rowWithInnerBom,                        // linia 2 — U+FEFF wewnątrz pliku zostaje
+                    "HINGE;MODEL;9,99")),                   // linia 3
+                    false);
+
+            assertThat(result.getErrors())
+                    .extracting(CsvLineError::getLineNumber, CsvLineError::getLine, CsvLineError::getMessage)
+                    .containsExactly(tuple(2, rowWithInnerBom, "Nieznany componentCode: " + BOM_CHAR + "HINGE"));
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(0, 1);
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("9.99"));
+            verify(priceCatalogService, times(1)).updatePrice(anyLong(), any());
+        }
+
+        @Test
+        @DisplayName("usuwany jest tylko jeden BOM: drugi U+FEFF na początku pliku zostaje w linii 1")
+        void onlyOneLeadingByteOrderMarkIsStripped() {
+            String headerAfterSecondBom = BOM_CHAR + UserComponentPriceService.CSV_HEADER;
+
+            CsvImportResultResponse result = importBytes(
+                    utf8(true, lines("\n", headerAfterSecondBom, MISSING_ROW)),
+                    true);
+
+            assertThat(result.getErrors()).singleElement().satisfies(error -> {
+                assertThat(error.getLineNumber()).isEqualTo(1);
+                assertThat(error.getLine()).isEqualTo(headerAfterSecondBom);
+                assertThat(error.getMessage()).startsWith("Błąd parsowania liczby: ");
+            });
+            assertThat(result).extracting(
+                            CsvImportResultResponse::getAdded,
+                            CsvImportResultResponse::getUpdated)
+                    .containsExactly(1, 0);
+            verify(componentVariantRepository, times(1)).save(any());
         }
     }
 }
