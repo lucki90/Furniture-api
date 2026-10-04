@@ -28,6 +28,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectHistoryServi
 import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectSnapshot;
 import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectSnapshotMapper;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
+import pl.lucki.furniture_api.infrastructure.exception.ResourceConflictException;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 import pl.lucki.furniture_api.kitchen.api.dto.request.MultiWallCalculateRequest;
@@ -138,6 +139,8 @@ public class KitchenProjectManagementService {
                 .orElseThrow(() -> new KitchenLayoutException(
                         EX_PROJECT_NOT_FOUND,
                         PROJECT_ACCESS_DENIED_PREFIX + projectId + OWNER_ID_SEPARATOR + ownerId));
+
+        rejectStaleVersion(project, request.getExpectedVersion());
 
         // Validate all walls
         validateAllWalls(request.getWalls());
@@ -277,6 +280,16 @@ public class KitchenProjectManagementService {
     }
 
     // ============ Private helpers ============
+
+    /** Zapis na nieaktualnej wersji nadpisałby zmiany zapisane w międzyczasie w innym miejscu. */
+    private static void rejectStaleVersion(KitchenProjectEntity project, Integer expectedVersion) {
+        if (expectedVersion != null && !expectedVersion.equals(project.getVersion())) {
+            throw new ResourceConflictException(
+                    "ex.project.version.conflict",
+                    "Project " + project.getId() + " is at version " + project.getVersion()
+                            + ", save was based on version " + expectedVersion);
+        }
+    }
 
     private void validateAllWalls(List<ProjectWallRequest> walls) {
         for (ProjectWallRequest wall : walls) {

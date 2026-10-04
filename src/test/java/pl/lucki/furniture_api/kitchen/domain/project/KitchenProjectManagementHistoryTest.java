@@ -1,10 +1,12 @@
 package pl.lucki.furniture_api.kitchen.domain.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,6 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.lucki.furniture_api.infrastructure.exception.ResourceConflictException;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenProjectEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
@@ -147,6 +150,28 @@ class KitchenProjectManagementHistoryTest {
         verify(historyService).recordSaved(eq(project), before.capture(), eq(3), eq(USER_ID), isNull());
         assertThat(before.getValue().name()).isEqualTo("Stara nazwa");
         assertThat(project.getVersion()).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("L1: zapis na nieaktualnej wersji — konflikt; bieżąca wersja i brak wersji przechodzą")
+    void staleVersionRejected() {
+        KitchenProjectEntity project = existingProject(4, "Kuchnia");
+        when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                .thenReturn(Optional.of(project));
+
+        ResourceConflictException conflict = catchThrowableOfType(() -> service.updateProject(PROJECT_ID,
+                UpdateKitchenProjectRequest.builder().name("Kuchnia").walls(oneEmptyWall()).expectedVersion(3).build(),
+                USER_ID), ResourceConflictException.class);
+
+        assertThat(conflict.getCode()).isEqualTo("ex.project.version.conflict");
+        assertThat(project.getVersion()).isEqualTo(4);
+        verify(projectRepository, never()).save(any());
+
+        service.updateProject(PROJECT_ID, UpdateKitchenProjectRequest.builder()
+                .name("Kuchnia").walls(oneEmptyWall()).expectedVersion(4).build(), USER_ID);
+        service.updateProject(PROJECT_ID, UpdateKitchenProjectRequest.builder()
+                .name("Kuchnia").walls(oneEmptyWall()).build(), USER_ID);
+        assertThat(project.getVersion()).isEqualTo(6);
     }
 
     @Test

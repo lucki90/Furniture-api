@@ -30,6 +30,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.domain.component.opening.OpeningModelEnum;
 import pl.lucki.furniture_api.infrastructure.exception.GeneralRestExceptionHandler;
+import pl.lucki.furniture_api.infrastructure.exception.ResourceConflictException;
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
@@ -343,6 +344,21 @@ class KitchenProjectControllerTest {
     @Nested
     @DisplayName("PUT /kitchen/projects/{id} - Update Project")
     class UpdateProjectTests {
+
+        @Test
+        @DisplayName("L1: zapis na nieaktualnej wersji — 409 z kodem ex.project.version.conflict")
+        void shouldReturnConflictForStaleVersion() throws Exception {
+            when(projectManagementService.updateProject(eq(PROJECT_ID), any(UpdateKitchenProjectRequest.class),
+                    eq(USER_ID))).thenThrow(new ResourceConflictException("ex.project.version.conflict", "stale"));
+
+            mockMvc.perform(put(BASE_URL + "/{projectId}", PROJECT_ID)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(UpdateKitchenProjectRequest.builder()
+                                    .name("Kuchnia").walls(List.of(createValidWallRequest()))
+                                    .expectedVersion(3).build())))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("ex.project.version.conflict"));
+        }
 
         @Test
         @DisplayName("Should update project successfully")

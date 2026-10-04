@@ -89,4 +89,11 @@ public class UpdateKitchenProjectRequest {
      * Trafia tylko do historii projektu.
      */
     private Integer restoredFromVersion;
+
+    /**
+     * Wersja projektu, na której pracował użytkownik. Inna niż bieżąca — projekt zapisano w międzyczasie w innym
+     * miejscu i zapis jest odrzucany ({@code ex.project.version.conflict}); {@code null} — bez sprawdzenia
+     * (starsi klienci API).
+     */
+    private Integer expectedVersion;
 }

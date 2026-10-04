@@ -78,5 +78,9 @@ VALUES ('PROJECT_EVENT.CREATED', 'PL', 'Utworzenie projektu'),
        ('PROJECT_FIELD.offerNotes', 'PL', 'notatki oferty'),
        ('PROJECT_FIELD.offerNotes', 'EN', 'offer notes'),
        ('ex.project.version.not.found', 'PL', 'Nie znaleziono wersji {{version}} tego projektu'),
-       ('ex.project.version.not.found', 'EN', 'Version {{version}} of this project was not found')
+       ('ex.project.version.not.found', 'EN', 'Version {{version}} of this project was not found'),
+       ('ex.project.version.conflict', 'PL',
+        'Projekt zapisano w międzyczasie w innym miejscu — wczytaj najnowszą wersję albo zapisz zmiany jako nowy projekt'),
+       ('ex.project.version.conflict', 'EN',
+        'The project was saved elsewhere in the meantime — load the latest version or save your changes as a new project')
 ON CONFLICT (translation_key, lang) DO NOTHING;
