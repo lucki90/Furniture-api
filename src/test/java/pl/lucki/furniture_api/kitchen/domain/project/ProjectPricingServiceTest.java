@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -42,6 +43,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenW
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateProjectPricingRequest;
+import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectHistoryService;
 import pl.lucki.furniture_api.kitchen.api.dto.response.PricingBreakdownResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
@@ -59,6 +61,9 @@ class ProjectPricingServiceTest {
 
     @Mock
     private OfferPdfService offerPdfService;
+
+    @Mock
+    private ProjectHistoryService historyService;
 
     @InjectMocks
     private ProjectPricingService service;
@@ -349,6 +354,32 @@ class ProjectPricingServiceTest {
 
             assertThat(project.getManualPriceOverride()).isNull();
             assertThat(result.getManualPriceOverride()).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("historia projektu (H4, H5 planu Fazy 19)")
+    class HistoryTests {
+
+        @Test
+        @DisplayName("zmiana wyceny zapisuje zmienione pola")
+        void pricingChangeRecorded() {
+            service.updatePricingSettings(1L, UpdateProjectPricingRequest.builder()
+                    .discountPct(new BigDecimal("10"))
+                    .build(), 1L);
+
+            verify(historyService).recordPricingChanged(project, List.of("discountPct"), 1L);
+        }
+
+        @Test
+        @DisplayName("wygenerowanie oferty zapisuje cenę końcową")
+        void offerRecorded() {
+            when(projectRepository.findByIdWithWallsAndCabinetsAndOwnerId(1L, 1L)).thenReturn(Optional.of(project));
+            when(offerPdfService.generate(any(OfferContext.class))).thenReturn(new byte[]{1});
+
+            service.generateOfferPdfDocument(1L, 1L, null);
+
+            verify(historyService).recordOfferGenerated(eq(project), any(BigDecimal.class), eq(1L));
         }
     }
 

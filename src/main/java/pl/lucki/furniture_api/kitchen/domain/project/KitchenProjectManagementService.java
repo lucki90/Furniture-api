@@ -24,6 +24,9 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailRespo
 import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectListResponse;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerGeometrySettings;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
+import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectHistoryService;
+import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectSnapshot;
+import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectSnapshotMapper;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
@@ -50,6 +53,7 @@ public class KitchenProjectManagementService {
     private final PlacementValidator placementValidator;
     private final ObjectMapper objectMapper;
     private final ProjectResponseMapper responseMapper;
+    private final ProjectHistoryService historyService;
     private final UserSettingsService userSettingsService;
     private final CrossWallPlacementValidator crossWallPlacementValidator;
 
@@ -89,6 +93,7 @@ public class KitchenProjectManagementService {
 
         // Save
         KitchenProjectEntity saved = projectRepository.save(project);
+        historyService.recordCreated(saved, ownerId);
         log.info("Created kitchen project with ID {} and {} walls", saved.getId(), saved.getWalls().size());
 
         return responseMapper.toDetailResponse(saved);
@@ -137,6 +142,11 @@ public class KitchenProjectManagementService {
         // Validate all walls
         validateAllWalls(request.getWalls());
 
+        // Stan sprzed zapisu do historii (podsumowanie zmian i wersja bazowa projektów sprzed historii)
+        ProjectSnapshot before = ProjectSnapshotMapper.toSnapshot(project);
+        int previousVersion = project.getVersion();
+        ProjectStatusEnum previousStatus = project.getStatus();
+
         // Update basic info
         project.setName(request.getName());
         project.setDescription(request.getDescription());
@@ -172,6 +182,8 @@ public class KitchenProjectManagementService {
                 request.getRoomWidthMm(), request.getRoomDepthMm());
 
         KitchenProjectEntity saved = projectRepository.save(project);
+        historyService.recordSaved(saved, before, previousVersion, ownerId, null);
+        historyService.recordStatusChanged(saved, previousStatus, saved.getStatus(), ownerId);
         log.info("Updated kitchen project {} to version {}", saved.getId(), saved.getVersion());
 
         return responseMapper.toDetailResponse(saved);
@@ -210,10 +222,12 @@ public class KitchenProjectManagementService {
                         PROJECT_ACCESS_DENIED_PREFIX + projectId + OWNER_ID_SEPARATOR + ownerId));
 
         // Delegate to domain method (validates transition + sets timestamp)
+        ProjectStatusEnum previousStatus = project.getStatus();
         project.changeStatus(newStatus);
 
         KitchenProjectEntity saved = projectRepository.save(project);
-        log.info("Changed status of project {} from {} to {}", projectId, project.getStatus(), newStatus);
+        historyService.recordStatusChanged(saved, previousStatus, newStatus, ownerId);
+        log.info("Changed status of project {} from {} to {}", projectId, previousStatus, newStatus);
 
         return responseMapper.toDetailResponse(saved);
     }
@@ -272,6 +286,7 @@ public class KitchenProjectManagementService {
         }
 
         KitchenProjectEntity saved = projectRepository.save(clone);
+        historyService.recordCloned(saved, ownerId, sourceProjectId, source.getVersion());
         log.info("Cloned project {} -> new project {} for user {}", sourceProjectId, saved.getId(), ownerId);
 
         return responseMapper.toDetailResponse(saved);

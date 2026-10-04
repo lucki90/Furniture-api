@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.List;
+import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectChangeSummary;
+import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectHistoryService;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +43,7 @@ public class ProjectPricingService {
     private final KitchenProjectRepository projectRepository;
     private final UserSettingsService userSettingsService;
     private final OfferPdfService offerPdfService;
+    private final ProjectHistoryService historyService;
 
     /**
      * Returns full pricing breakdown for a project. Loads project costs from DB, reads markup settings from user
@@ -106,12 +109,17 @@ public class ProjectPricingService {
             UpdateProjectPricingRequest request,
             Long userId) {
         KitchenProjectEntity project = loadProject(projectId, userId);
+        List<String> changedFields = ProjectChangeSummary.changedPricingFields(
+                project.getDiscountPct(), request.getDiscountPct(),
+                project.getManualPriceOverride(), request.getManualPriceOverride(),
+                project.getOfferNotes(), request.getOfferNotes());
 
         project.setDiscountPct(request.getDiscountPct());
         project.setManualPriceOverride(request.getManualPriceOverride()); // null clears override
         project.setOfferNotes(request.getOfferNotes());
 
         projectRepository.save(project);
+        historyService.recordPricingChanged(project, changedFields, userId);
         log.info("Updated pricing settings for project {}: discount={}%, override={}, notes={}",
                 projectId, request.getDiscountPct(), request.getManualPriceOverride(),
                 request.getOfferNotes() != null ? "set" : "null");
@@ -166,7 +174,9 @@ public class ProjectPricingService {
         log.info("Generating offer PDF for project {}|name={}|cabinets={}|finalPrice={}|showCostDetails={}|views={}",
                 projectId, project.getName(), cabinetItems.size(), breakdown.getFinalPrice(), opts.isShowCostDetails(),
                 views.size());
-        return new ProjectOfferPdfDocument(project.getName(), offerPdfService.generate(ctx));
+        byte[] pdfBytes = offerPdfService.generate(ctx);
+        historyService.recordOfferGenerated(project, breakdown.getFinalPrice(), userId);
+        return new ProjectOfferPdfDocument(project.getName(), pdfBytes);
     }
 
     private KitchenProjectEntity loadProject(Long projectId, Long ownerId) {

@@ -264,6 +264,16 @@ public class LiquibaseSeedSanityTest {
                             + "'ex.segment.lift.mechanism.unsupported')"))
                     .isEqualTo(4L);
 
+            // Historia projektu (changeset 63): tabele zdarzeń i wersji, 6 typów zdarzeń i 16 pól x PL/EN.
+            assertThat(queryForLong(connection,
+                    "SELECT COUNT(*) FROM information_schema.tables WHERE table_name IN "
+                            + "('kitchen_project_event', 'kitchen_project_snapshot')"))
+                    .isEqualTo(2L);
+            assertThat(queryForLong(connection,
+                    "SELECT COUNT(*) FROM translation WHERE translation_key LIKE 'PROJECT_EVENT.%' "
+                            + "OR translation_key LIKE 'PROJECT_FIELD.%'"))
+                    .isEqualTo(44L);
+
             // Klapa opadająca (changeset 62): macierz GTV_DOWN jak GTV, 7 siłowników odwróconych z ceną,
             // tłumaczenia modeli i kodu błędu.
             assertThat(queryForLong(connection, "SELECT COUNT(*) FROM gas_lift_matrix WHERE lift_type = 'GTV_DOWN'"))

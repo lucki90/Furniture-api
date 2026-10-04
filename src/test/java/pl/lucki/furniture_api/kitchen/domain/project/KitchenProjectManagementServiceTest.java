@@ -77,6 +77,7 @@ import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerIssueDetector;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CornerOwnershipResolver;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.CrossWallPlacementValidator;
 import pl.lucki.furniture_api.kitchen.domain.project.corner.WallTopologyResolver;
+import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectHistoryService;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 import pl.lucki.furniture_api.domain.board.grain.FrontGrainDirectionEnum;
@@ -107,6 +108,8 @@ class KitchenProjectManagementServiceTest {
     private EnclosureCalculationService enclosureCalculationService;
     @Mock
     private UserSettingsService userSettingsService;
+    @Mock
+    private ProjectHistoryService historyService;
     @Spy
     private ObjectMapper objectMapper = new ObjectMapper();
     @Spy
@@ -125,7 +128,7 @@ class KitchenProjectManagementServiceTest {
         managementService = new KitchenProjectManagementService(projectRepository, userRepository,
                 calculationService, placementValidator, objectMapper,
                 new ProjectResponseMapper(objectMapper, enclosureCalculationService, userSettingsService),
-                userSettingsService, crossWallPlacementValidator);
+                historyService, userSettingsService, crossWallPlacementValidator);
         testUser = createTestUser(USER_ID);
         createRequest = createValidProjectRequest();
         cabinetSummary = createCabinetSummary();
