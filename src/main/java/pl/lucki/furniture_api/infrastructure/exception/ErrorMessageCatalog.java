@@ -27,6 +27,7 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.field.max", "Value exceeds maximum allowed."),
             Map.entry("ex.field.size", "Field size is out of allowed range."),
             Map.entry("ex.field.email.invalid", "Email format is invalid."),
+            Map.entry("ex.board.variant.color.hex.invalid", "Color hex must be in #RRGGBB format."),
             // --- not found ---
             Map.entry("ex.resource.not.found", DEFAULT_NOT_FOUND_MESSAGE),
             Map.entry("ex.translation.not.found", "Translation key was not found."),
