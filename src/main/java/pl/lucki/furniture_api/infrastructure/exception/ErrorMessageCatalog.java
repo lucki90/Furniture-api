@@ -187,6 +187,7 @@ public final class ErrorMessageCatalog {
             // --- workspace ---
             Map.entry("ex.workspace.gap.too.small", "Workspace gap is below the minimum allowed value."),
             // --- gas lift / hinge ---
+            Map.entry("ex.validation.sheet.size.mode.invalid", "Sheet size mode must be FULL, HALF or QUARTER."),
             Map.entry("ex.validation.gas.lift.width.out.of.range", "Gas lift width is out of allowed range."),
             Map.entry("ex.validation.gas.lift.height.out.of.range", "Gas lift height is out of allowed range."),
             Map.entry("ex.validation.gas.lift.not.found", "No gas lift matches the provided dimensions."),

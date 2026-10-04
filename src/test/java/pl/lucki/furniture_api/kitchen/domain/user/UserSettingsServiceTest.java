@@ -12,11 +12,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.lucki.furniture_api.domain.job.cutting.WasteSheetSizeMode;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.UserSettingsEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.UserSettingsRepository;
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
@@ -286,6 +289,33 @@ class UserSettingsServiceTest {
 
             verify(userSettingsRepository).save(entityCaptor.capture());
             assertThat(entityCaptor.getValue().getDefaultSheetSizeMode()).isEqualTo("QUARTER");
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}")
+        @ValueSource(strings = {"FULL", "HALF", "QUARTER"})
+        @DisplayName("Should persist each supported defaultSheetSizeMode unchanged and read it back")
+        void shouldPersistAndReadBackEachSupportedSheetSizeMode(String mode) {
+            // given
+            when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.of(existingEntity));
+            when(userSettingsRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            UpdateUserSettingsRequest request = UpdateUserSettingsRequest.builder()
+                    .defaultPlinthHeightMm(100).defaultCountertopThicknessMm(38).defaultUpperFillerHeightMm(100)
+                    .defaultDistanceFromWallMm(560).defaultPlinthSetbackMm(60).defaultFillerWidthMm(50)
+                    .defaultFrontGapMm(2).defaultSupportHeightReductionMm(30)
+                    .defaultSheetSizeMode(mode)
+                    .build();
+
+            // when
+            UserSettingsResponse updated = userSettingsService.updateSettings(request);
+            UserSettingsResponse read = userSettingsService.getSettings();
+
+            // then
+            assertThat(updated.getDefaultSheetSizeMode()).isEqualTo(mode);
+            assertThat(read.getDefaultSheetSizeMode()).isEqualTo(mode);
+            verify(userSettingsRepository).save(entityCaptor.capture());
+            assertThat(entityCaptor.getValue().getDefaultSheetSizeMode()).isEqualTo(mode);
+            assertThat(WasteSheetSizeMode.fromString(read.getDefaultSheetSizeMode())).isEqualTo(
+                    WasteSheetSizeMode.valueOf(mode));
         }
 
         @Test
