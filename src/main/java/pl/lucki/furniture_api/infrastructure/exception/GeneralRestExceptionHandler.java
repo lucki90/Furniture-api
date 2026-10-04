@@ -2,7 +2,6 @@ package pl.lucki.furniture_api.infrastructure.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,12 +20,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-import pl.lucki.furniture_api.domain.validation.DimensionValidationException;
 import pl.lucki.furniture_api.infrastructure.exception.mapper.BeanValidationErrorMapper;
 import pl.lucki.furniture_api.infrastructure.exception.mapper.JsonReadErrorMapper;
 import pl.lucki.furniture_api.infrastructure.exception.mapper.ValidationMessageCodeMapper;
 import pl.lucki.furniture_api.infrastructure.service.translation.TranslationException;
-import pl.lucki.furniture_api.kitchen.exception.KitchenServiceValidationException;
 
 /**
  * Globalny handler wyjątków dla API REST. Obsługuje wszystkie typy wyjątków i zwraca ustandaryzowane odpowiedzi
@@ -68,13 +65,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     @ExceptionHandler(BaseCalculationException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleCalculationException(BaseCalculationException ex, WebRequest request) {
-        String normalizedCode = ErrorCodeNormalizer.normalize(ex.getCode());
-        FieldErrorDetail detail = FieldErrorDetail.builder()
-                .code(normalizedCode)
-                .message(ErrorMessageCatalog.resolve(normalizedCode))
-                .arguments(ex.getArguments().isEmpty() ? null : new HashMap<>(ex.getArguments()))
-                .build();
-        return buildCalculationErrorResponse(ex, List.of(detail), request);
+        return buildCalculationErrorResponse(ex, DomainErrorDetails.of(ex), request);
     }
 
     @ExceptionHandler(FileValidationException.class)
@@ -92,54 +83,7 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     @ExceptionHandler(BaseValidationException.class)
     @SuppressWarnings("unused")
     public ResponseEntity<Object> handleValidationException(BaseValidationException ex, WebRequest request) {
-        if (ex instanceof DimensionValidationException dimensionValidationException) {
-            return buildValidationErrorResponse(ex, List.of(dimensionValidationException.toFieldError()), request);
-        }
-        if (ex instanceof KitchenServiceValidationException kitchenValidationException
-                && !kitchenValidationException.getErrors().isEmpty()) {
-            List<FieldErrorDetail> errors = kitchenValidationException.getErrors().stream()
-                    .map(raw -> toFieldErrorDetail(raw, ex.getArguments()))
-                    .toList();
-            return buildValidationErrorResponse(ex, errors, request);
-        }
-
-        String message = ex.getCode();
-
-        // Dla nowych wyjątków: pojedynczy code + arguments przekazywane jawnie w wyjątku.
-        if (isErrorCode(message)) {
-            String normalizedCode = ErrorCodeNormalizer.normalize(message);
-            FieldErrorDetail detail = FieldErrorDetail.builder()
-                    .code(normalizedCode)
-                    .message(ErrorMessageCatalog.resolve(normalizedCode))
-                    .arguments(ex.getArguments().isEmpty() ? null : new HashMap<>(ex.getArguments()))
-                    .build();
-            return buildValidationErrorResponse(ex, List.of(detail), request);
-        }
-
-        // Jeśli brak wiadomości — fallback do ogólnego kodu
-        if (message == null || message.isBlank()) {
-            FieldErrorDetail detail = FieldErrorDetail.builder()
-                    .code(VALIDATION_FAILED_CODE)
-                    .message(ErrorMessageCatalog.resolve(VALIDATION_FAILED_CODE))
-                    .build();
-            return buildValidationErrorResponse(ex, List.of(detail), request);
-        }
-
-        // Rozdziel wielokrotne błędy (KitchenServiceValidationException joinuje je z "; ")
-        List<FieldErrorDetail> errors = Arrays.stream(message.split(VALIDATION_ERRORS_SEPARATOR))
-                .map(String::trim)
-                .filter(m -> !m.isEmpty())
-                .map(raw -> toFieldErrorDetail(raw, ex.getArguments()))
-                .toList();
-
-        if (errors.isEmpty()) {
-            errors = List.of(FieldErrorDetail.builder()
-                    .code(VALIDATION_FAILED_CODE)
-                    .message(ErrorMessageCatalog.resolve(VALIDATION_FAILED_CODE))
-                    .build());
-        }
-
-        return buildValidationErrorResponse(ex, errors, request);
+        return buildValidationErrorResponse(ex, DomainErrorDetails.of(ex), request);
     }
 
     // ============ Obsługa walidacji @Valid (Bean Validation) ============
@@ -389,38 +333,6 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
         return handleExceptionInternal(ex, response, new HttpHeaders(), status, request);
     }
 
-    private FieldErrorDetail toFieldErrorDetail(String raw, Map<String, String> fallbackArguments) {
-        String[] parts = raw.split("\\|");
-        String messagePart = parts[0].trim();
-        String code = isErrorCode(messagePart)
-                ? ErrorCodeNormalizer.normalize(messagePart)
-                : ValidationMessageCodeMapper.extractCodeFromMessage(messagePart);
-
-        Map<String, String> arguments = new HashMap<>();
-        for (int i = 1; i < parts.length; i++) {
-            String token = parts[i].trim();
-            int eqIdx = token.indexOf('=');
-            if (eqIdx <= 0 || eqIdx == token.length() - 1) {
-                continue;
-            }
-            String key = token.substring(0, eqIdx).trim();
-            String value = token.substring(eqIdx + 1).trim();
-            if (!key.isEmpty() && !value.isEmpty()) {
-                arguments.put(key, value);
-            }
-        }
-
-        if (arguments.isEmpty() && fallbackArguments != null && !fallbackArguments.isEmpty()) {
-            arguments.putAll(fallbackArguments);
-        }
-
-        return FieldErrorDetail.builder()
-                .code(code)
-                .message(ErrorMessageCatalog.resolve(code))
-                .arguments(arguments.isEmpty() ? null : arguments)
-                .build();
-    }
-
     private Map<String, String> resolveTopLevelArguments(BaseIdException ex) {
         if (ex instanceof BaseValidationException validationException) {
             if (validationException.getArguments().isEmpty()) {
@@ -440,34 +352,6 @@ public class GeneralRestExceptionHandler extends ResponseEntityExceptionHandler 
     @Nullable
     private Map<String, String> nullableIfEmpty(Map<String, String> arguments) {
         return arguments.isEmpty() ? null : arguments;
-    }
-
-    private boolean isErrorCode(String value) {
-        if (value == null || value.isBlank()) {
-            return false;
-        }
-
-        // Format: ex.segment1.segment2... ; segment = [a-z0-9]+ (bez pustych segmentow).
-        if (!value.startsWith("ex.")) {
-            return false;
-        }
-
-        boolean previousWasDot = true;
-        for (int i = 0; i < value.length(); i++) {
-            char ch = value.charAt(i);
-            if (ch == '.') {
-                if (previousWasDot) {
-                    return false;
-                }
-                previousWasDot = true;
-                continue;
-            }
-            if (!Character.isLowerCase(ch) && !Character.isDigit(ch)) {
-                return false;
-            }
-            previousWasDot = false;
-        }
-        return !previousWasDot;
     }
 
     @Nullable

@@ -7,6 +7,7 @@ import pl.lucki.furniture_api.api.cabinet.dto.response.CabinetResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectCabinetRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
 import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 
 /**
@@ -20,19 +21,30 @@ public class ProjectCabinetCalculator {
     private final KitchenService kitchenService;
     private final UserSettingsService userSettingsService;
 
+    /** Ustawienia użytkownika do kalkulacji — przy liście szafek odczytywane raz. */
+    public record CalculationSettings(UserSettingsResponse user, UserDimensionSettings dimensions) {
+    }
+
+    public CalculationSettings currentSettings() {
+        return new CalculationSettings(userSettingsService.getSettings(), userSettingsService.getDimensionSettings());
+    }
+
     /**
      * @param cabinet szafka z kontraktu projektu; bez materiałów — materiały domyślne użytkownika
      * @return wynik kalkulacji szafki; błędy konfiguracji jako wyjątki z kodem domenowym
      */
     public CabinetResponse calculate(ProjectCabinetRequest cabinet) {
-        UserSettingsResponse settings = userSettingsService.getSettings();
+        return calculate(cabinet, currentSettings());
+    }
+
+    public CabinetResponse calculate(ProjectCabinetRequest cabinet, CalculationSettings settings) {
         CabinetRequest request = ProjectCabinetRequestMapper.toCabinetRequest(
                 cabinet,
-                userSettingsService.getDimensionSettings(),
-                ProjectSettingsDefaults.plinthHeightMm(settings),
-                ProjectSettingsDefaults.plinthSetbackMm(settings));
+                settings.dimensions(),
+                ProjectSettingsDefaults.plinthHeightMm(settings.user()),
+                ProjectSettingsDefaults.plinthSetbackMm(settings.user()));
         if (request.getMaterialRequest() == null) {
-            request.setMaterialRequest(ProjectSettingsDefaults.materials(settings));
+            request.setMaterialRequest(ProjectSettingsDefaults.materials(settings.user()));
         }
         return kitchenService.calculate(request);
     }
