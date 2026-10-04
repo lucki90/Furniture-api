@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Named.named;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -23,6 +24,7 @@ import jakarta.validation.Validator;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -1922,6 +1924,323 @@ class UserBoardPriceServiceTest {
             assertThat(created.getColorCode()).isEqualTo("BLACK");
             assertThat(created.isVarnished()).isTrue();
             assertThat(storedPrices.get(created.getPriceEntryId())).isEqualByComparingTo("80");
+        }
+    }
+
+    @Nested
+    @DisplayName("importCsv() — plik UTF-8 ze znacznikiem BOM")
+    class ImportCsvUtf8BomTests {
+
+        /**
+         * Rzeczywiste bajty UTF-8 BOM. Po dekodowaniu dają znak U+FEFF, którego String.trim() nie usuwa.
+         */
+        private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
+        private static final String BOM_CHAR = "\uFEFF";
+
+        /**
+         * Stan „bazy”: lookup OWN odwzorowuje predicate zapytania (bez filtra active), zapis nadaje ID nowym rekordom.
+         */
+        private final List<BoardVariantEntity> storedVariants = new ArrayList<>();
+        private final Map<Long, BigDecimal> storedPrices = new HashMap<>();
+        private final AtomicLong nextVariantId = new AtomicLong(500);
+        private final AtomicLong nextPriceId = new AtomicLong(600);
+
+        private BoardVariantEntity inactiveOwn;
+
+        @BeforeEach
+        void setUpInactiveOwn() {
+            inactiveOwn = BoardVariantEntity.builder()
+                    .id(99L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Stary biały").colorHex("#F5F5F0")
+                    .varnished(false).priceEntryId(100L).active(false).createdBy(user).build();
+            storedPrices.put(100L, new BigDecimal("40.00"));
+            installFakeRepositories(inactiveOwn);
+        }
+
+        static Stream<Arguments> bomFormatsAndLineEndings() {
+            return Stream.of(named("z BOM", true), named("bez BOM", false))
+                    .flatMap(bom -> Stream.of(7, 9)
+                            .flatMap(columns -> Stream.of(named("LF", "\n"), named("CRLF", "\r\n"))
+                                    .map(eol -> Arguments.of(bom, columns, eol))));
+        }
+
+        static Stream<Arguments> bomAndLineEndings() {
+            return Stream.of(named("z BOM", true), named("bez BOM", false))
+                    .flatMap(bom -> Stream.of(named("LF", "\n"), named("CRLF", "\r\n"))
+                            .map(eol -> Arguments.of(bom, eol)));
+        }
+
+        static Stream<Arguments> filesWithoutDataRows() {
+            return Stream.of(
+                    Arguments.of(named("pusty plik", new byte[0])),
+                    Arguments.of(named("sam BOM", utf8(true, ""))),
+                    Arguments.of(named("BOM + LF", utf8(true, "\n"))),
+                    Arguments.of(named("BOM + CRLF", utf8(true, "\r\n"))),
+                    Arguments.of(named("BOM + nagłówek 7 kolumn", utf8(true, UserBoardPriceService.CSV_HEADER))),
+                    Arguments.of(named("BOM + nagłówek 9 kolumn",
+                            utf8(true, UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS + "\r\n"))));
+        }
+
+        private static String header(int columns) {
+            return columns == 9
+                    ? UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS
+                    : UserBoardPriceService.CSV_HEADER;
+        }
+
+        private static String whiteRow(int columns) {
+            String row = "CHIPBOARD;18;WHITE;Biały;#FFFFFF;false;45.00";
+            return columns == 9 ? row + ";Biały;White" : row;
+        }
+
+        private static String yellowRow(int columns) {
+            String row = "CHIPBOARD;18;YELLOW;Żółty;#FFD700;true;60,50";
+            return columns == 9 ? row + ";Żółty;Yellow" : row;
+        }
+
+        private static String lines(String eol, String... lines) {
+            return String.join(eol, lines) + eol;
+        }
+
+        /**
+         * Treść CSV zakodowana w UTF-8, opcjonalnie poprzedzona bajtami EF BB BF.
+         */
+        private static byte[] utf8(boolean bom, String content) {
+            byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+            if (!bom) {
+                return bytes;
+            }
+            byte[] withBom = Arrays.copyOf(UTF8_BOM, UTF8_BOM.length + bytes.length);
+            System.arraycopy(bytes, 0, withBom, UTF8_BOM.length, bytes.length);
+            return withBom;
+        }
+
+        private CsvImportResultResponse importBytes(byte[] csv) {
+            return service.importCsv(new MockMultipartFile("file", "plyty.csv", "text/csv", csv));
+        }
+
+        private void installFakeRepositories(BoardVariantEntity... variants) {
+            storedVariants.addAll(List.of(variants));
+            lenient().when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
+            lenient().when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            lenient().when(boardVariantRepository.findOwnByMaterialCodeAndParams(
+                            any(), anyInt(), any(), anyBoolean(), anyLong()))
+                    .thenAnswer(inv -> storedVariants.stream()
+                            .filter(v -> v.getMaterial().getCode().equals(inv.getArgument(0))
+                                    && v.getThicknessMm().equals(inv.getArgument(1))
+                                    && v.getColorCode().equals(inv.getArgument(2))
+                                    && v.isVarnished() == (Boolean) inv.getArgument(3)
+                                    && v.getCreatedBy().getId().equals(inv.getArgument(4)))
+                            .findFirst());
+            lenient().when(boardVariantRepository.save(any())).thenAnswer(inv -> {
+                BoardVariantEntity entity = inv.getArgument(0);
+                if (entity.getId() == null) {
+                    entity.setId(nextVariantId.getAndIncrement());
+                    storedVariants.add(entity);
+                }
+                return entity;
+            });
+            lenient().when(priceCatalogService.save(any())).thenAnswer(inv -> {
+                PriceEntryEntity entry = inv.getArgument(0);
+                entry.setId(nextPriceId.getAndIncrement());
+                storedPrices.put(entry.getId(), entry.getCurrentPrice());
+                return entry;
+            });
+            lenient().when(priceCatalogService.updatePrice(anyLong(), any())).thenAnswer(inv -> {
+                Long id = inv.getArgument(0);
+                BigDecimal price = inv.getArgument(1);
+                storedPrices.put(id, price);
+                return PriceEntryEntity.builder().id(id).name("updated").unit("m2").currentPrice(price).build();
+            });
+        }
+
+        private void verifyNothingSelectedOrPersisted() {
+            verify(materialRepository, never()).findByCode(any());
+            verify(boardVariantRepository, never()).findOwnByMaterialCodeAndParams(
+                    any(), anyInt(), any(), anyBoolean(), anyLong());
+            verify(boardVariantRepository, never()).save(any());
+            verify(priceCatalogService, never()).save(any());
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+            verify(translationService, never()).upsert(any(), any(), any());
+        }
+
+        /**
+         * Wiersz WHITE reaktywuje nieaktywny OWN (ID i wpis ceny zachowane), wiersz YELLOW tworzy nowy OWN.
+         */
+        private void assertWhiteReactivatedAndYellowCreated(CsvImportResultResponse result, int columns) {
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getUpdated()).isEqualTo(1);
+
+            ArgumentCaptor<String> materialCodes = ArgumentCaptor.forClass(String.class);
+            verify(materialRepository, times(2)).findByCode(materialCodes.capture());
+            assertThat(materialCodes.getAllValues()).containsExactly("CHIPBOARD", "CHIPBOARD");
+            verify(boardVariantRepository).findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "WHITE", false, 3L);
+            verify(boardVariantRepository).findOwnByMaterialCodeAndParams("CHIPBOARD", 18, "YELLOW", true, 3L);
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("45.00"));
+            verify(priceCatalogService, times(1)).updatePrice(anyLong(), any());
+            ArgumentCaptor<PriceEntryEntity> savedPrice = ArgumentCaptor.forClass(PriceEntryEntity.class);
+            verify(priceCatalogService, times(1)).save(savedPrice.capture());
+            assertThat(savedPrice.getValue().getName()).isEqualTo("CHIPBOARD 18mm YELLOW");
+            assertThat(savedPrice.getValue().getCurrentPrice()).isEqualByComparingTo("60.50");
+            verify(boardVariantRepository, times(2)).save(any());
+
+            assertThat(storedVariants).hasSize(2);
+            assertThat(storedVariants.get(0)).isSameAs(inactiveOwn);
+            assertThat(inactiveOwn.getId()).isEqualTo(99L);
+            assertThat(inactiveOwn.isActive()).isTrue();
+            assertThat(inactiveOwn.getPriceEntryId()).isEqualTo(100L);
+            assertThat(inactiveOwn.getColorName()).isEqualTo("Biały");
+            assertThat(inactiveOwn.getColorHex()).isEqualTo("#FFFFFF");
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("45.00");
+
+            BoardVariantEntity created = storedVariants.get(1);
+            assertThat(created.getId()).isEqualTo(500L);
+            assertThat(created.getMaterial()).isSameAs(material);
+            assertThat(created.getThicknessMm()).isEqualTo(18);
+            assertThat(created.getColorCode()).isEqualTo("YELLOW");
+            assertThat(created.getColorName()).isEqualTo("Żółty");
+            assertThat(created.getColorHex()).isEqualTo("#FFD700");
+            assertThat(created.isVarnished()).isTrue();
+            assertThat(created.isActive()).isTrue();
+            assertThat(created.getCreatedBy()).isSameAs(user);
+            assertThat(created.getPriceEntryId()).isEqualTo(600L);
+            assertThat(storedPrices.get(600L)).isEqualByComparingTo("60.50");
+
+            if (columns == 9) {
+                assertThat(inactiveOwn.getTranslationKey()).isEqualTo("COLOR.WHITE");
+                assertThat(created.getTranslationKey()).isEqualTo("COLOR.YELLOW");
+                verify(translationService).upsert("COLOR.WHITE", "PL", "Biały");
+                verify(translationService).upsert("COLOR.WHITE", "EN", "White");
+                verify(translationService).upsert("COLOR.YELLOW", "PL", "Żółty");
+                verify(translationService).upsert("COLOR.YELLOW", "EN", "Yellow");
+                verify(translationService, times(4)).upsert(any(), any(), any());
+            } else {
+                assertThat(inactiveOwn.getTranslationKey()).isNull();
+                assertThat(created.getTranslationKey()).isNull();
+                verify(translationService, never()).upsert(any(), any(), any());
+            }
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}, {1} kolumn, {2}")
+        @MethodSource("bomFormatsAndLineEndings")
+        @DisplayName("nagłówek: rozpoznany także po BOM, brak fikcyjnego błędu w linii 1, wiersze zapisane")
+        void headerIsRecognizedWithAndWithoutBom(boolean bom, int columns, String eol) {
+            CsvImportResultResponse result = importBytes(
+                    utf8(bom, lines(eol, header(columns), whiteRow(columns), yellowRow(columns))));
+
+            assertWhiteReactivatedAndYellowCreated(result, columns);
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}, {1} kolumn, {2}")
+        @MethodSource("bomFormatsAndLineEndings")
+        @DisplayName("bez nagłówka: pierwszy wiersz po BOM zapisany, materialCode bez U+FEFF")
+        void firstDataRowIsPersistedWithAndWithoutBom(boolean bom, int columns, String eol) {
+            CsvImportResultResponse result = importBytes(
+                    utf8(bom, lines(eol, whiteRow(columns), yellowRow(columns))));
+
+            assertWhiteReactivatedAndYellowCreated(result, columns);
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}")
+        @MethodSource("filesWithoutDataRows")
+        @DisplayName("pusty plik, sam BOM lub BOM z samym nagłówkiem: brak błędów i zapisów")
+        void fileWithoutDataRowsImportsNothing(byte[] csv) {
+            CsvImportResultResponse result = importBytes(csv);
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isZero();
+            verifyNothingSelectedOrPersisted();
+            assertThat(inactiveOwn.isActive()).isFalse();
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("40.00");
+        }
+
+        @ParameterizedTest(name = "[{index}] {0}, {1}")
+        @MethodSource("bomAndLineEndings")
+        @DisplayName("import mieszany: błędy z fizycznym numerem linii, walidacja varnished i ceny, reszta zapisana")
+        void mixedImportReportsPhysicalLineNumbers(boolean bom, String eol) {
+            String invalidVarnished = "CHIPBOARD;18;WHITE;Biały;#FFFFFF;tak;46.00";
+            String priceOverLimit = "CHIPBOARD;18;BLACK;Czarny;#000000;false;100000";
+            String unknownMaterial = "NIEZNANY;18;WHITE;;;false;45.00";
+            String invalidThickness = "CHIPBOARD;abc;WHITE;;;false;45.00";
+
+            CsvImportResultResponse result = importBytes(utf8(bom, lines(eol,
+                    UserBoardPriceService.CSV_HEADER,   // linia 1 — nagłówek (po BOM albo bez)
+                    whiteRow(7),                        // linia 2 — reaktywacja nieaktywnego OWN
+                    "",                                 // linia 3 — pusta, pomijana
+                    invalidVarnished,                   // linia 4
+                    priceOverLimit,                     // linia 5
+                    unknownMaterial,                    // linia 6
+                    yellowRow(7),                       // linia 7 — nowy OWN
+                    invalidThickness)));                // linia 8
+
+            assertThat(result.getErrors())
+                    .extracting(CsvImportResultResponse.CsvLineError::getLineNumber,
+                            CsvImportResultResponse.CsvLineError::getLine)
+                    .containsExactly(
+                            tuple(4, invalidVarnished),
+                            tuple(5, priceOverLimit),
+                            tuple(6, unknownMaterial),
+                            tuple(8, invalidThickness));
+            assertThat(result.getErrors())
+                    .extracting(CsvImportResultResponse.CsvLineError::getMessage)
+                    .satisfiesExactly(
+                            message -> assertThat(message).isEqualTo("Nieprawidłowe dane wiersza — varnished: "
+                                    + "dozwolone wartości to true lub false (podano: \"tak\")"),
+                            message -> assertThat(message).isEqualTo("Nieprawidłowe dane wiersza — pricePerM2: "
+                                    + "wartość może wynosić maksymalnie 99999.99"),
+                            message -> assertThat(message).isEqualTo("Nieznany materialCode: NIEZNANY"),
+                            message -> assertThat(message).startsWith("Błąd parsowania liczby: "));
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getUpdated()).isEqualTo(1);
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("45.00"));
+            verify(priceCatalogService, times(1)).updatePrice(anyLong(), any());
+            verify(priceCatalogService, times(1)).save(any());
+            verify(boardVariantRepository, times(2)).save(any());
+            assertThat(storedVariants).hasSize(2);
+            assertThat(inactiveOwn.isActive()).isTrue();
+            assertThat(storedVariants.get(1).getColorCode()).isEqualTo("YELLOW");
+            assertThat(storedPrices.get(storedVariants.get(1).getPriceEntryId())).isEqualByComparingTo("60.50");
+        }
+
+        @Test
+        @DisplayName("U+FEFF poza początkiem pliku nie jest usuwany: taki wiersz odrzucony z numerem linii")
+        void byteOrderMarkInsideFileIsNotStripped() {
+            String rowWithInnerBom = BOM_CHAR + whiteRow(7);
+
+            CsvImportResultResponse result = importBytes(utf8(true, lines("\n",
+                    UserBoardPriceService.CSV_HEADER,   // linia 1 — BOM na początku pliku
+                    rowWithInnerBom,                    // linia 2 — U+FEFF wewnątrz pliku zostaje
+                    yellowRow(7))));                    // linia 3
+
+            assertThat(result.getErrors()).singleElement().satisfies(error -> {
+                assertThat(error.getLineNumber()).isEqualTo(2);
+                assertThat(error.getLine()).isEqualTo(rowWithInnerBom);
+                assertThat(error.getMessage()).isEqualTo("Nieznany materialCode: " + BOM_CHAR + "CHIPBOARD");
+            });
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getUpdated()).isZero();
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+            assertThat(inactiveOwn.isActive()).isFalse();
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("40.00");
+        }
+
+        @Test
+        @DisplayName("usuwany jest tylko jeden BOM: drugi U+FEFF na początku pliku zostaje w linii 1")
+        void onlyOneLeadingByteOrderMarkIsStripped() {
+            String headerAfterSecondBom = BOM_CHAR + UserBoardPriceService.CSV_HEADER;
+
+            CsvImportResultResponse result = importBytes(utf8(true, lines("\n", headerAfterSecondBom, whiteRow(7))));
+
+            assertThat(result.getErrors()).singleElement().satisfies(error -> {
+                assertThat(error.getLineNumber()).isEqualTo(1);
+                assertThat(error.getLine()).isEqualTo(headerAfterSecondBom);
+                assertThat(error.getMessage()).startsWith("Błąd parsowania liczby: ");
+            });
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("45.00"));
+            assertThat(inactiveOwn.isActive()).isTrue();
         }
     }
 
