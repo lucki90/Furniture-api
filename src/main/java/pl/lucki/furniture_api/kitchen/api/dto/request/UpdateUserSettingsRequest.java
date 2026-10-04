@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -253,8 +254,13 @@ public class UpdateUserSettingsRequest {
     @Max(6)
     private Integer defaultBackBoardThickness;
 
+    /**
+     * Nazwa wartości {@code WasteSheetSizeMode}. Nowe zapisy akceptują dokładnie FULL, HALF lub QUARTER — bez
+     * normalizacji wielkości liter i białych znaków, bo kalkulacja dla nieznanej wartości cicho użyłaby pełnego arkusza.
+     */
     @NotBlank
     @Size(max = 20)
+    @Pattern(regexp = "FULL|HALF|QUARTER", message = "ex.validation.sheet.size.mode.invalid")
     private String defaultSheetSizeMode;
 
     private Boolean defaultVarnishedFront;

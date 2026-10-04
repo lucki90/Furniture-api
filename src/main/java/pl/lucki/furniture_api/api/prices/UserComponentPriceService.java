@@ -127,7 +127,7 @@ public class UserComponentPriceService {
         ImportStats stats = new ImportStats();
 
         try {
-            String content = new String(file.getBytes(), StandardCharsets.UTF_8);
+            String content = PriceCsvDecoder.decodeUtf8(file.getBytes());
             String[] lines = content.split("\r?\n");
 
             for (int i = 0; i < lines.length; i++) {

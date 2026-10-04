@@ -1,6 +1,10 @@
 package pl.lucki.furniture_api.kitchen.api;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -15,7 +19,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -174,6 +180,43 @@ class UserSettingsControllerTest {
                     .andExpect(jsonPath("$.defaultUpperFillerHeightMm").value(80))
                     .andExpect(jsonPath("$.defaultDistanceFromWallMm").value(600))
                     .andExpect(jsonPath("$.defaultFillerWidthMm").value(60));
+        }
+
+        @ParameterizedTest(name = "[{index}] defaultSheetSizeMode=\"{0}\" -> 200 i delegacja bez zmian")
+        @ValueSource(strings = {"FULL", "HALF", "QUARTER"})
+        @DisplayName("Should accept supported defaultSheetSizeMode and delegate the exact value")
+        void shouldAcceptSupportedSheetSizeMode(String mode) throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultSheetSizeMode(mode).build();
+            when(userSettingsService.updateSettings(any()))
+                    .thenReturn(UserSettingsResponse.builder().defaultSheetSizeMode(mode).build());
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.defaultSheetSizeMode").value(mode));
+
+            ArgumentCaptor<UpdateUserSettingsRequest> captor = ArgumentCaptor.forClass(UpdateUserSettingsRequest.class);
+            verify(userSettingsService).updateSettings(captor.capture());
+            assertThat(captor.getValue().getDefaultSheetSizeMode()).isEqualTo(mode);
+        }
+
+        @ParameterizedTest(name = "[{index}] defaultSheetSizeMode=\"{0}\" -> 400")
+        @NullSource
+        @ValueSource(strings = {
+                "HALFF", "UNKNOWN", "half", " HALF ", "", "   ", "QUARTERQUARTERQUARTER"
+        })
+        @DisplayName("Should return 400 for unsupported defaultSheetSizeMode and not call the service")
+        void shouldReturn400ForUnsupportedSheetSizeMode(String mode) throws Exception {
+            UpdateUserSettingsRequest request = fullValidRequestBuilder().defaultSheetSizeMode(mode).build();
+
+            mockMvc.perform(put(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[*].field").value(hasItem("defaultSheetSizeMode")));
+
+            verify(userSettingsService, never()).updateSettings(any());
         }
 
         @Test
