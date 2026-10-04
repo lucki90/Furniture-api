@@ -132,4 +132,18 @@ public interface BoardVariantRepository extends JpaRepository<BoardVariantEntity
             ORDER BY m.code, bv.thicknessMm
             """)
     Page<BoardVariantEntity> searchByMaterialCode(@Param("materialCode") String materialCode, Pageable pageable);
+
+    /**
+     * Searches active board variants by material code. The active flag is applied in the query, before pagination.
+     */
+    @Query("""
+            SELECT bv FROM BoardVariantEntity bv
+            JOIN FETCH bv.material m
+            LEFT JOIN FETCH bv.createdBy
+            WHERE LOWER(m.code) LIKE LOWER(CONCAT('%', :materialCode, '%'))
+              AND bv.active = true
+            ORDER BY m.code, bv.thicknessMm
+            """)
+    Page<BoardVariantEntity> searchActiveByMaterialCode(@Param("materialCode") String materialCode,
+            Pageable pageable);
 }
