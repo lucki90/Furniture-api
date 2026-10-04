@@ -28,7 +28,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -114,7 +113,6 @@ class KitchenProjectManagementServiceTest {
     private CrossWallPlacementValidator crossWallPlacementValidator = new CrossWallPlacementValidator(
             new WallTopologyResolver(),
             new CornerIssueDetector(new CornerFootprintFactory(), new CornerOwnershipResolver()));
-    @InjectMocks
     private KitchenProjectManagementService managementService;
     @Captor
     private ArgumentCaptor<KitchenProjectEntity> projectCaptor;
@@ -124,6 +122,10 @@ class KitchenProjectManagementServiceTest {
 
     @BeforeEach
     void setUp() {
+        managementService = new KitchenProjectManagementService(projectRepository, userRepository,
+                calculationService, placementValidator, objectMapper,
+                new ProjectResponseMapper(objectMapper, enclosureCalculationService, userSettingsService),
+                userSettingsService, crossWallPlacementValidator);
         testUser = createTestUser(USER_ID);
         createRequest = createValidProjectRequest();
         cabinetSummary = createCabinetSummary();
