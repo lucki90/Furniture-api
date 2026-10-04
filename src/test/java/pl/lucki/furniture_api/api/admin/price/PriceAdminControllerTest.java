@@ -240,6 +240,91 @@ class PriceAdminControllerTest {
     }
 
     @Nested
+    @DisplayName("PUT /admin/prices/{id} - unit validation")
+    class UpdatePriceUnitValidationTests {
+
+        private PriceEntryEntity stubExisting() {
+            PriceEntryEntity entity = createTestEntity();
+            org.mockito.Mockito.lenient().when(priceCatalogService.findEntity(1L)).thenReturn(Optional.of(entity));
+            org.mockito.Mockito.lenient().when(priceCatalogService.save(any(PriceEntryEntity.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+            return entity;
+        }
+
+        private org.springframework.test.web.servlet.ResultActions putJson(String json) throws Exception {
+            return mockMvc.perform(put("/admin/prices/1")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json));
+        }
+
+        @ParameterizedTest(name = "unit {0} is rejected")
+        @CsvSource(delimiter = '|', value = {"empty|\"\"", "spaces|\"   \"", "tab-newline|\"\\t\\n\""})
+        @DisplayName("Should return 400 for blank unit without touching data")
+        void shouldRejectBlankUnit(String label, String jsonValue) throws Exception {
+            PriceEntryEntity entity = stubExisting();
+
+            putJson("{\"unit\":" + jsonValue + "}")
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field=='unit')].code")
+                            .value(org.hamcrest.Matchers.hasItem("ex.price.entry.unit.blank")));
+
+            verify(priceCatalogService, never()).findEntity(any());
+            verify(priceCatalogService, never()).save(any(PriceEntryEntity.class));
+            verify(historyService, never()).recordPriceChange(any(), anyString());
+            org.junit.jupiter.api.Assertions.assertEquals("m2", entity.getUnit());
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource(delimiter = '|', value = {"null unit|{\"unit\":null}", "omitted unit|{}"})
+        @DisplayName("Should keep previous unit when unit is null or omitted")
+        void shouldKeepUnitWhenNullOrOmitted(String label, String json) throws Exception {
+            PriceEntryEntity entity = stubExisting();
+
+            putJson(json).andExpect(status().isOk()).andExpect(jsonPath("$.unit").value("m2"));
+
+            org.junit.jupiter.api.Assertions.assertEquals("m2", entity.getUnit());
+        }
+
+        @ParameterizedTest(name = "unit {0} is saved")
+        @CsvSource({"m2", "piece", "mb/szt."})
+        @DisplayName("Should save standard and custom non-blank units")
+        void shouldSaveNonBlankUnit(String unit) throws Exception {
+            PriceEntryEntity entity = stubExisting();
+
+            putJson("{\"unit\":\"" + unit + "\"}").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.unit").value(unit));
+
+            org.junit.jupiter.api.Assertions.assertEquals(unit, entity.getUnit());
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should accept 50 characters and reject 51")
+        void shouldEnforceMaxLength() throws Exception {
+            PriceEntryEntity entity = stubExisting();
+            String fifty = "a".repeat(50);
+
+            putJson("{\"unit\":\"" + fifty + "\"}").andExpect(status().isOk());
+            org.junit.jupiter.api.Assertions.assertEquals(fifty, entity.getUnit());
+
+            putJson("{\"unit\":\"" + "a".repeat(51) + "\"}")
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0].field").value("unit"));
+            org.junit.jupiter.api.Assertions.assertEquals(fifty, entity.getUnit());
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should update other fields without unit")
+        void shouldUpdateOtherFieldWithoutUnit() throws Exception {
+            PriceEntryEntity entity = stubExisting();
+
+            putJson("{\"name\":\"Other\"}").andExpect(status().isOk());
+
+            org.junit.jupiter.api.Assertions.assertEquals("Other", entity.getName());
+            org.junit.jupiter.api.Assertions.assertEquals("m2", entity.getUnit());
+        }
+    }
+
+    @Nested
     @DisplayName("PUT /admin/prices/{id} - price history numeric comparison")
     class UpdatePriceHistoryComparisonTests {
 

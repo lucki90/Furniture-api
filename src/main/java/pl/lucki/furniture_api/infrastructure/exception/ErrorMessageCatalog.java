@@ -80,6 +80,7 @@ public final class ErrorMessageCatalog {
             // --- pricing ---
             Map.entry("ex.price.not.available", "Price is not available."),
             Map.entry("ex.price.entry.missing", "Price entry is missing from catalog."),
+            Map.entry("ex.price.entry.unit.blank", "Unit cannot be blank."),
             Map.entry("ex.price.extraction.failed", "Failed to extract price."),
             Map.entry("ex.price.scraping.failed", "Price scraping failed."),
             // --- wall validation ---
