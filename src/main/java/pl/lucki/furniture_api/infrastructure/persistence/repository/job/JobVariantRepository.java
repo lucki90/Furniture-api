@@ -46,6 +46,17 @@ public interface JobVariantRepository extends JpaRepository<JobVariantEntity, Lo
     Page<JobVariantEntity> searchByCodeOrVariant(@Param("search") String search, Pageable pageable);
 
     /**
+     * Searches active job variants by job code or variant code. The active flag is applied to both alternatives of the
+     * text match, in the query, before pagination.
+     */
+    @Query("SELECT jv FROM JobVariantEntity jv JOIN FETCH jv.job j "
+            + "WHERE (LOWER(j.code) LIKE LOWER(CONCAT('%', :search, '%')) "
+            + "OR LOWER(jv.variantCode) LIKE LOWER(CONCAT('%', :search, '%'))) "
+            + "AND jv.isActive = true "
+            + "ORDER BY j.code, jv.variantCode")
+    Page<JobVariantEntity> searchActiveByCodeOrVariant(@Param("search") String search, Pageable pageable);
+
+    /**
      * Returns all job variants with job eagerly loaded (avoids N+1). Ordered by category, job code, variant code — for
      * user price panel display.
      */

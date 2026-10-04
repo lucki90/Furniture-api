@@ -51,6 +51,17 @@ public interface ComponentVariantRepository extends JpaRepository<ComponentVaria
     Page<ComponentVariantEntity> searchByCodeOrModel(@Param("search") String search, Pageable pageable);
 
     /**
+     * Searches active component variants by component code or model code. The active flag is applied to both
+     * alternatives of the text match, in the query, before pagination.
+     */
+    @Query("SELECT cv FROM ComponentVariantEntity cv JOIN FETCH cv.component c "
+            + "WHERE (LOWER(c.code) LIKE LOWER(CONCAT('%', :search, '%')) "
+            + "OR LOWER(cv.modelCode) LIKE LOWER(CONCAT('%', :search, '%'))) "
+            + "AND cv.isActive = true "
+            + "ORDER BY c.code, cv.modelCode")
+    Page<ComponentVariantEntity> searchActiveByCodeOrModel(@Param("search") String search, Pageable pageable);
+
+    /**
      * Returns all component variants with component eagerly loaded (avoids N+1). Ordered by category, component code,
      * model code — for user price panel display.
      */

@@ -130,7 +130,9 @@ public class MaterialAdminController {
 
         Page<BoardVariantEntity> page;
         if (materialCode != null && !materialCode.isBlank()) {
-            page = boardVariantRepository.searchByMaterialCode(materialCode, pageable);
+            page = activeOnly
+                    ? boardVariantRepository.searchActiveByMaterialCode(materialCode, pageable)
+                    : boardVariantRepository.searchByMaterialCode(materialCode, pageable);
         } else if (activeOnly) {
             page = boardVariantRepository.findAllActivePaged(pageable);
         } else {
@@ -255,7 +257,9 @@ public class MaterialAdminController {
 
         Page<ComponentVariantEntity> page;
         if (search != null && !search.isBlank()) {
-            page = componentVariantRepository.searchByCodeOrModel(search, pageable);
+            page = activeOnly
+                    ? componentVariantRepository.searchActiveByCodeOrModel(search, pageable)
+                    : componentVariantRepository.searchByCodeOrModel(search, pageable);
         } else if (activeOnly) {
             page = componentVariantRepository.findAllActivePaged(pageable);
         } else {
@@ -393,7 +397,9 @@ public class MaterialAdminController {
 
         Page<JobVariantEntity> page;
         if (search != null && !search.isBlank()) {
-            page = jobVariantRepository.searchByCodeOrVariant(search, pageable);
+            page = activeOnly
+                    ? jobVariantRepository.searchActiveByCodeOrVariant(search, pageable)
+                    : jobVariantRepository.searchByCodeOrVariant(search, pageable);
         } else if (activeOnly) {
             page = jobVariantRepository.findAllActivePaged(pageable);
         } else {
