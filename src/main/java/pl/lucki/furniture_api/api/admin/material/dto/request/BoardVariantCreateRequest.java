@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
@@ -37,6 +38,7 @@ public class BoardVariantCreateRequest {
     private String colorName;
 
     @Size(max = 7, message = "Color hex must be at most 7 characters")
+    @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "ex.board.variant.color.hex.invalid")
     private String colorHex;
 
     @Builder.Default
