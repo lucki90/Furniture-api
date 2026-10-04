@@ -46,6 +46,7 @@ import pl.lucki.furniture_api.api.admin.material.dto.request.BoardVariantCreateR
 import pl.lucki.furniture_api.api.admin.material.dto.request.BoardVariantUpdateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.BulkPriceUpdateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.ComponentVariantCreateRequest;
+import pl.lucki.furniture_api.api.admin.material.dto.request.ComponentVariantUpdateRequest;
 import pl.lucki.furniture_api.api.admin.material.dto.request.JobVariantCreateRequest;
 import pl.lucki.furniture_api.api.prices.UserComponentPriceService;
 import pl.lucki.furniture_api.api.prices.dto.response.CsvImportResultResponse;
@@ -501,6 +502,88 @@ class MaterialAdminControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.colorHex").value("#123456"));
         }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"", " ", "   ", "\t", "\n", " \t\r\n ", "\u00A0"})
+        @DisplayName("Pusty/biały colorCode — 400 z błędem colorCode i bez find/save/ceny")
+        void blankColorCode_returns400WithoutPersistence(String colorCode) throws Exception {
+            BoardVariantUpdateRequest request = BoardVariantUpdateRequest.builder()
+                    .currentPrice(new BigDecimal("50.00"))
+                    .colorCode(colorCode)
+                    .build();
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field == 'colorCode')].code")
+                            .value(hasItem("ex.board.variant.color.code.blank")));
+
+            verifyNoInteractions(boardVariantRepository, priceCatalogService, priceHistoryService);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"anthracite", " Custom code ", "a", "WHITE\n2"})
+        @DisplayName("Poprawny colorCode — 200 i dokładna wartość bez trim/uppercase")
+        void validColorCode_isPersistedExactly(String colorCode) throws Exception {
+            BoardVariantUpdateRequest request = BoardVariantUpdateRequest.builder().colorCode(colorCode).build();
+
+            when(boardVariantRepository.findById(10L)).thenReturn(Optional.of(boardVariantEntity()));
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(100L)).thenReturn(priceDto(100L, new BigDecimal("45.00")));
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.colorCode").value(colorCode));
+        }
+
+        @Test
+        @DisplayName("colorCode: 100 znaków OK, 101 znaków — 400 bez find/save")
+        void colorCodeLengthLimit() throws Exception {
+            when(boardVariantRepository.findById(10L)).thenReturn(Optional.of(boardVariantEntity()));
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(100L)).thenReturn(priceDto(100L, new BigDecimal("45.00")));
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of("colorCode", "C".repeat(100)))))
+                    .andExpect(status().isOk());
+
+            org.mockito.Mockito.clearInvocations(boardVariantRepository, priceCatalogService);
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of("colorCode", "C".repeat(101)))))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field == 'colorCode')]").exists());
+
+            verifyNoInteractions(boardVariantRepository, priceCatalogService, priceHistoryService);
+        }
+
+        @Test
+        @DisplayName("Brak/null colorCode — zachowuje stary kod, aktualizuje pozostałe pola")
+        void omittedOrNullColorCode_keepsExistingCode() throws Exception {
+            when(boardVariantRepository.findById(10L)).thenReturn(Optional.of(boardVariantEntity()));
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(100L)).thenReturn(priceDto(100L, new BigDecimal("45.00")));
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"active\":false}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.colorCode").value("WHITE"))
+                    .andExpect(jsonPath("$.active").value(false));
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"colorCode\":null,\"currentPrice\":50.00}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.colorCode").value("WHITE"));
+
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("50.00"));
+        }
     }
 
     @Nested
@@ -584,6 +667,93 @@ class MaterialAdminControllerTest {
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.id").value(20))
                     .andExpect(jsonPath("$.modelCode").value("BLUM_110"));
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /admin/materials/component-variants/{id}")
+    class UpdateComponentVariantTests {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"", " ", "   ", "\t", "\n", " \t\r\n ", "\u00A0"})
+        @DisplayName("Pusty/biały modelCode — 400 z błędem modelCode i bez find/save/ceny")
+        void blankModelCode_returns400WithoutPersistence(String modelCode) throws Exception {
+            ComponentVariantUpdateRequest request = ComponentVariantUpdateRequest.builder()
+                    .currentPrice(new BigDecimal("50.00"))
+                    .modelCode(modelCode)
+                    .build();
+
+            mockMvc.perform(put("/admin/materials/component-variants/20")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field == 'modelCode')].code")
+                            .value(hasItem("ex.component.variant.model.code.blank")));
+
+            verifyNoInteractions(componentVariantRepository, priceCatalogService, priceHistoryService);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"custom_model", " Custom Model ", "a", "BLUM\n2"})
+        @DisplayName("Poprawny modelCode — 200 i dokładna wartość bez trim/uppercase")
+        void validModelCode_isPersistedExactly(String modelCode) throws Exception {
+            ComponentVariantUpdateRequest request = ComponentVariantUpdateRequest.builder().modelCode(modelCode).build();
+
+            when(componentVariantRepository.findById(20L)).thenReturn(Optional.of(componentVariantEntity()));
+            when(componentVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(200L)).thenReturn(priceDto(200L, new BigDecimal("10.00")));
+
+            mockMvc.perform(put("/admin/materials/component-variants/20")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.modelCode").value(modelCode));
+        }
+
+        @Test
+        @DisplayName("modelCode: 100 znaków OK, 101 znaków — 400 bez find/save")
+        void modelCodeLengthLimit() throws Exception {
+            when(componentVariantRepository.findById(20L)).thenReturn(Optional.of(componentVariantEntity()));
+            when(componentVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(200L)).thenReturn(priceDto(200L, new BigDecimal("10.00")));
+
+            mockMvc.perform(put("/admin/materials/component-variants/20")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of("modelCode", "M".repeat(100)))))
+                    .andExpect(status().isOk());
+
+            org.mockito.Mockito.clearInvocations(componentVariantRepository, priceCatalogService);
+
+            mockMvc.perform(put("/admin/materials/component-variants/20")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of("modelCode", "M".repeat(101)))))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field == 'modelCode')]").exists());
+
+            verifyNoInteractions(componentVariantRepository, priceCatalogService, priceHistoryService);
+        }
+
+        @Test
+        @DisplayName("Brak/null modelCode — zachowuje stary kod, aktualizuje pozostałe pola")
+        void omittedOrNullModelCode_keepsExistingCode() throws Exception {
+            when(componentVariantRepository.findById(20L)).thenReturn(Optional.of(componentVariantEntity()));
+            when(componentVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(200L)).thenReturn(priceDto(200L, new BigDecimal("10.00")));
+
+            mockMvc.perform(put("/admin/materials/component-variants/20")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"active\":false}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.modelCode").value("BLUM_110"))
+                    .andExpect(jsonPath("$.additionalInfo").value("110° otwarcia"));
+
+            mockMvc.perform(put("/admin/materials/component-variants/20")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"modelCode\":null,\"currentPrice\":50.00}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.modelCode").value("BLUM_110"));
+
+            verify(priceCatalogService).updatePrice(200L, new BigDecimal("50.00"));
         }
     }
 

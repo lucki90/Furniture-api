@@ -24,6 +24,8 @@ public class BoardVariantUpdateRequest {
     @Max(value = 50, message = "Thickness must be at most 50 mm")
     private Integer thicknessMm;
 
+    // null/pominięte = brak zmiany; podane musi zawierać znak niebędący białym znakiem (null jest pomijany przez @Pattern)
+    @Pattern(regexp = "(?s)(?U).*\\S.*", message = "ex.board.variant.color.code.blank")
     @Size(max = 100, message = "Color code must be at most 100 characters")
     private String colorCode;
 
