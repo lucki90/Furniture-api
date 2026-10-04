@@ -196,6 +196,8 @@ public final class ErrorMessageCatalog {
             Map.entry("ex.project.offer.pdf.not.found", "No offer PDF has been saved for this project."),
             Map.entry("ex.project.version.not.found", "This version of the project was not found."),
             Map.entry("ex.project.version.conflict", "The project was saved elsewhere in the meantime."),
+            Map.entry("ex.cabinet.preset.not.found", "Cabinet preset not found."),
+            Map.entry("ex.cabinet.preset.system.readonly", "A built-in preset cannot be changed or deleted."),
             Map.entry("ex.offer.views.too.many", "The offer has too many project views."),
             Map.entry("ex.offer.view.invalid", "Project view is not a valid PNG image."),
             // --- user ---

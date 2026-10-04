@@ -274,6 +274,14 @@ public class LiquibaseSeedSanityTest {
                             + "OR translation_key LIKE 'PROJECT_FIELD.%'"))
                     .isEqualTo(44L);
 
+            // Presety szafek (changeset 64): 3 wbudowane użytkownika systemowego z tłumaczeniami PL/EN.
+            assertThat(queryForLong(connection,
+                    "SELECT COUNT(*) FROM cabinet_preset WHERE owner_id = 1 AND translation_key IS NOT NULL"))
+                    .isEqualTo(3L);
+            assertThat(queryForLong(connection,
+                    "SELECT COUNT(*) FROM translation t JOIN cabinet_preset p ON p.translation_key = t.translation_key"))
+                    .isEqualTo(6L);
+
             // Klapa opadająca (changeset 62): macierz GTV_DOWN jak GTV, 7 siłowników odwróconych z ceną,
             // tłumaczenia modeli i kodu błędu.
             assertThat(queryForLong(connection, "SELECT COUNT(*) FROM gas_lift_matrix WHERE lift_type = 'GTV_DOWN'"))

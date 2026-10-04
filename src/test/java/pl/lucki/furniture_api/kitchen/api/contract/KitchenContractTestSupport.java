@@ -74,6 +74,7 @@ import pl.lucki.furniture_api.infrastructure.service.translation.TranslationServ
 import pl.lucki.furniture_api.kitchen.api.KitchenController;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.domain.KitchenService;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectCabinetCalculator;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CornerCountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.countertop.CountertopCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
@@ -109,6 +110,7 @@ final class KitchenContractTestSupport {
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
     private final MockMvc mockMvc;
     private final KitchenProjectService kitchenProjectService;
+    private final ProjectCabinetCalculator projectCabinetCalculator;
 
     KitchenContractTestSupport() {
         LocaleContextHolder.resetLocaleContext();
@@ -193,6 +195,7 @@ final class KitchenContractTestSupport {
                 new KitchenLayoutCalculator(),
                 new DimensionValidator(sheetConfigProvider));
 
+        this.projectCabinetCalculator = new ProjectCabinetCalculator(kitchenService, userSettingsService);
         this.kitchenProjectService = new KitchenProjectService(
                 new PlacementValidator(),
                 kitchenService,
@@ -230,6 +233,11 @@ final class KitchenContractTestSupport {
 
     MockMvc mockMvc() {
         return mockMvc;
+    }
+
+    /** Kalkulacja szafki z kontraktu projektu złożona jak w kontraktach (presety, przeliczenie listy). */
+    ProjectCabinetCalculator projectCabinetCalculator() {
+        return projectCabinetCalculator;
     }
 
     /** Serwis kalkulacji projektu złożony jak w kontraktach — do testów domeny na danych kontraktowych. */

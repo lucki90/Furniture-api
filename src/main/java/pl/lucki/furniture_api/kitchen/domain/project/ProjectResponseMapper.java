@@ -69,6 +69,17 @@ public class ProjectResponseMapper {
                 .build();
     }
 
+    /**
+     * Szafki spoza projektu (presety) w kształcie szafki projektu — ten sam odczyt {@code configuration_json} co dla
+     * zapisanych projektów.
+     */
+    public List<CabinetPlacementResponse> toCabinetResponses(List<KitchenCabinetPlacementEntity> cabinets) {
+        int defaultFillerWidthMm = defaultFillerWidthMm(userSettingsService.getSettings());
+        return cabinets.stream()
+                .map(cabinet -> mapToCabinetResponse(cabinet, defaultFillerWidthMm))
+                .toList();
+    }
+
     public KitchenProjectDetailResponse toDetailResponse(KitchenProjectEntity entity) {
         UserSettingsResponse settings = userSettingsService.getSettings();
         int defaultFillerWidthMm = defaultFillerWidthMm(settings);

@@ -76,8 +76,6 @@ import pl.lucki.furniture_api.domain.board.grain.GrainDirections;
 public class KitchenProjectService {
 
     private static final int DEFAULT_FILLER_WIDTH_MM = 50;
-    private static final int DEFAULT_PLINTH_HEIGHT_MM = 100;
-    private static final int DEFAULT_PLINTH_SETBACK_MM = 40;
     private static final int DEFAULT_UPPER_FILLER_HEIGHT_MM = 0;
     private final PlacementValidator placementValidator;
     private final KitchenService kitchenService;
@@ -573,9 +571,7 @@ public class KitchenProjectService {
     }
 
     private int defaultPlinthHeightMm(UserSettingsResponse settings) {
-        return settings != null && settings.getDefaultPlinthHeightMm() != null
-                ? settings.getDefaultPlinthHeightMm()
-                : DEFAULT_PLINTH_HEIGHT_MM;
+        return ProjectSettingsDefaults.plinthHeightMm(settings);
     }
 
     /** Zapas na docięcie każdego końca formatki blatu; bez ustawienia — brak zapasu. */
@@ -592,9 +588,7 @@ public class KitchenProjectService {
     }
 
     private int defaultPlinthSetbackMm(UserSettingsResponse settings) {
-        return settings != null && settings.getDefaultPlinthSetbackMm() != null
-                ? settings.getDefaultPlinthSetbackMm()
-                : DEFAULT_PLINTH_SETBACK_MM;
+        return ProjectSettingsDefaults.plinthSetbackMm(settings);
     }
 
     private int resolveCountertopPlinthHeightMm(PlinthRequest plinthRequest, int defaultPlinthHeightMm) {
