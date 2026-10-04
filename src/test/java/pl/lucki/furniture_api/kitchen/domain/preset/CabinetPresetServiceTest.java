@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -30,7 +31,11 @@ import pl.lucki.furniture_api.kitchen.api.dto.request.RenameCabinetPresetRequest
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetPlacementResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetPresetResponse;
 import pl.lucki.furniture_api.kitchen.domain.cabinet.KitchenCabinetTypeEnum;
+import pl.lucki.furniture_api.kitchen.domain.filler.EnclosureCalculationService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectCabinetCalculator;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectCabinetCalculator.CalculationSettings;
+import pl.lucki.furniture_api.kitchen.domain.user.UserDimensionSettings;
+import pl.lucki.furniture_api.kitchen.domain.user.UserSettingsService;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectResponseMapper;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -57,6 +62,8 @@ class CabinetPresetServiceTest {
     void setUp() {
         service = new CabinetPresetService(presetRepository, userRepository, objectMapper, cabinetCalculator,
                 responseMapper);
+        lenient().when(cabinetCalculator.currentSettings())
+                .thenReturn(new CalculationSettings(null, UserDimensionSettings.defaults()));
         lenient().when(responseMapper.toCabinetResponses(anyList())).thenAnswer(invocation -> {
             List<KitchenCabinetPlacementEntity> cabinets = invocation.getArgument(0);
             return cabinets.stream()
@@ -82,6 +89,32 @@ class CabinetPresetServiceTest {
         assertThat(presets.get(2).getName()).isEqualTo("Moja szuflada");
         assertThat(presets.get(2).getWidthMm()).isEqualTo(600);
         assertThat(presets.get(2).getCabinet().getCabinetType()).isEqualTo(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS);
+    }
+
+    @Test
+    @DisplayName("P1: szafka presetu przez prawdziwy mapper odpowiedzi projektu — konfiguracja z JSON-u, bez pozycji")
+    void builtInThroughRealResponseMapper() {
+        UserSettingsService userSettingsService = mock(UserSettingsService.class);
+        CabinetPresetService realMapperService = new CabinetPresetService(presetRepository, userRepository,
+                objectMapper, cabinetCalculator, new ProjectResponseMapper(objectMapper,
+                mock(EnclosureCalculationService.class), userSettingsService));
+        CabinetPresetEntity drawers = preset(1L, 1L, null, "CABINET_PRESET.BASE_WITH_DRAWERS_600", 10);
+        drawers.setConfigurationJson("{\"kitchenCabinetType\":\"BASE_WITH_DRAWERS\",\"openingType\":\"HANDLE\","
+                + "\"width\":600,\"height\":720,\"depth\":500,\"shelfQuantity\":0,\"drawerLayoutType\":\"EQUAL\","
+                + "\"drawerRequest\":{\"drawerModel\":\"ANTARO_TANDEMBOX\",\"drawerQuantity\":3,\"drawerBaseHdf\":false},"
+                + "\"frontMountingType\":\"OVERLAY\"}");
+        when(presetRepository.findActiveByOwnerIds(List.of(1L, USER_ID))).thenReturn(List.of(drawers));
+
+        CabinetPlacementResponse cabinet = realMapperService.list(USER_ID).get(0).getCabinet();
+
+        assertThat(cabinet.getCabinetType()).isEqualTo(KitchenCabinetTypeEnum.BASE_WITH_DRAWERS);
+        assertThat(cabinet.getWidthMm()).isEqualTo(600);
+        assertThat(cabinet.getPositionX()).isZero();
+        assertThat(cabinet.getDrawerQuantity()).isEqualTo(3);
+        assertThat(cabinet.getDrawerModel()).isEqualTo("ANTARO_TANDEMBOX");
+        assertThat(cabinet.getOpeningType()).isEqualTo("HANDLE");
+        assertThat(cabinet.getBoxMaterialCode()).isEqualTo("CHIPBOARD");
+        assertThat(cabinet.getMaterialRequest()).isNull();
     }
 
     @Test

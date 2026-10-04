@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.32.0 — 2026-10-04
+
+### Faza 19: historia projektu, presety szafek, automatyzacje
+
+- Historia projektu (`kitchen/domain/project/history`): zdarzenia `CREATED`, `SAVED`, `RESTORED`, `STATUS_CHANGED`,
+  `PRICING_CHANGED`, `OFFER_GENERATED` z podsumowaniem w kodach i liczbach; migawka na każdą wersję, odczyt wersji
+  przez bieżący `ProjectResponseMapper`. API `GET /kitchen/projects/{id}/history`, `…/history/versions/{version}`,
+  klon z `fromVersion`, zapis z `restoredFromVersion`. Changeset 63.
+- Ochrona przed nadpisaniem: `UpdateKitchenProjectRequest.expectedVersion` → 409 `ex.project.version.conflict`.
+- Presety szafek (`/kitchen/cabinet-presets`): wbudowane (użytkownik systemowy, tylko do odczytu) i własne;
+  konfiguracja bez pozycji i materiałów (`CabinetPresetConfigurationSanitizer`), zapis po udanej kalkulacji.
+  Changeset 64.
+- `ProjectCabinetCalculator`: kalkulacja szafki z kontraktu projektu poza projektem; `ProjectSettingsDefaults`.
+- `POST /kitchen/cabinets/calculate`: przeliczenie listy szafek, wynik albo `errors[]` dla każdej.
+- `DomainErrorDetails`: konwersja wyjątku domenowego na `FieldErrorDetail` wydzielona z `GeneralRestExceptionHandler`.
+- Refaktor bez zmiany zachowania: `ProjectResponseMapper` wydzielony z `KitchenProjectManagementService`,
+  `ProjectCabinetRequestMapper` z `KitchenProjectService`.
+
 ## v0.31.0 — 2026-10-03
 
 ### Słupek: segmenty AGD, zmywarka i klapa (BE-19, BE-20)

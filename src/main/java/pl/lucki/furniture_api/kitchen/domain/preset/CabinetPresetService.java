@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.lucki.furniture_api.api.cabinet.dto.request.MaterialRequest;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.CabinetPresetEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenCabinetPlacementEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.CabinetPresetRepository;
@@ -22,6 +23,7 @@ import pl.lucki.furniture_api.kitchen.api.dto.response.CabinetPresetResponse;
 import pl.lucki.furniture_api.kitchen.domain.project.CabinetSideEnum;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectCabinetCalculator;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectResponseMapper;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectSettingsDefaults;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
 /**
@@ -100,9 +102,12 @@ public class CabinetPresetService {
 
     private List<CabinetPresetResponse> toResponses(List<CabinetPresetEntity> presets) {
         List<ProjectCabinetRequest> configurations = presets.stream().map(this::deserialize).toList();
+        // Preset nie ma materiałów; szafka w odpowiedzi ma materiały domyślne użytkownika (front stosuje materiały
+        // projektu, do którego wstawia preset).
+        MaterialRequest materials = ProjectSettingsDefaults.materials(cabinetCalculator.currentSettings().user());
         List<CabinetPlacementResponse> cabinets = responseMapper.toCabinetResponses(
                 IntStream.range(0, presets.size())
-                        .mapToObj(index -> toCabinetEntity(presets.get(index), configurations.get(index)))
+                        .mapToObj(index -> toCabinetEntity(presets.get(index), configurations.get(index), materials))
                         .toList());
         return IntStream.range(0, presets.size())
                 .mapToObj(index -> toResponse(presets.get(index), configurations.get(index), cabinets.get(index)))
@@ -126,12 +131,20 @@ public class CabinetPresetService {
 
     /** Szafka przejściowa jak zapisana w projekcie — odczyt konfiguracji idzie przez mapper odpowiedzi projektu. */
     private static KitchenCabinetPlacementEntity toCabinetEntity(CabinetPresetEntity preset,
-            ProjectCabinetRequest configuration) {
+            ProjectCabinetRequest configuration, MaterialRequest materials) {
         return KitchenCabinetPlacementEntity.builder()
+                .positionX(0)
+                .positionY(0)
                 .cabinetType(preset.getKitchenCabinetType())
                 .widthMm(configuration.getWidth())
                 .heightMm(configuration.getHeight())
                 .depthMm(configuration.getDepth())
+                .boxMaterialCode(materials.getBoxMaterial())
+                .boxThicknessMm(materials.getBoxBoardThickness())
+                .boxColorCode(materials.getBoxColor())
+                .frontMaterialCode(materials.getFrontMaterial())
+                .frontThicknessMm(materials.getFrontBoardThickness())
+                .frontColorCode(materials.getFrontColor())
                 .openingType(configuration.getOpeningType() != null ? configuration.getOpeningType().name() : null)
                 .blockUpperAbove(Boolean.TRUE.equals(configuration.getBlockUpperAbove()))
                 .gapBeforeMm(0)
