@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.api.prices;
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -1611,6 +1612,316 @@ class UserBoardPriceServiceTest {
             assertThat(storedPrices.get(100L)).isEqualByComparingTo("50");
             verify(priceCatalogService, times(1)).updatePrice(anyLong(), any());
             verify(priceCatalogService, never()).save(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("importCsv() — varnished musi być jawnym true/false")
+    class ImportCsvVarnishedFlagTests {
+
+        /**
+         * Stan „bazy”: lookup OWN odwzorowuje predicate zapytania (bez filtra active), zapis nadaje ID nowym rekordom.
+         */
+        private final List<BoardVariantEntity> storedVariants = new ArrayList<>();
+        private final Map<Long, BigDecimal> storedPrices = new HashMap<>();
+        private final AtomicLong nextVariantId = new AtomicLong(500);
+        private final AtomicLong nextPriceId = new AtomicLong(600);
+
+        private BoardVariantEntity ownPlain;
+        private BoardVariantEntity ownVarnished;
+
+        @BeforeEach
+        void setUpVariants() {
+            ownPlain = BoardVariantEntity.builder()
+                    .id(1L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały").colorHex("#F5F5F0")
+                    .varnished(false).priceEntryId(100L).active(true).createdBy(user).build();
+            ownVarnished = BoardVariantEntity.builder()
+                    .id(2L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały lakierowany").colorHex("#FAFAFA")
+                    .varnished(true).priceEntryId(101L).active(true).createdBy(user).build();
+            storedPrices.put(100L, new BigDecimal("45.00"));
+            storedPrices.put(101L, new BigDecimal("70.00"));
+        }
+
+        /**
+         * Wartości, które Boolean.parseBoolean po cichu zamieniał na false. Pierwsze cztery to potwierdzony RED z audytu.
+         */
+        static Stream<Arguments> invalidVarnishedInBothFormats() {
+            return Stream.of("tru", "yes", "1", "", "0", "   ")
+                    .flatMap(value -> Stream.of(Arguments.of(value, 7), Arguments.of(value, 9)));
+        }
+
+        static Stream<Arguments> validVarnishedInBothFormats() {
+            return Stream.of(
+                            Arguments.of("true", true), Arguments.of("false", false),
+                            Arguments.of("TRUE", true), Arguments.of("FALSE", false),
+                            Arguments.of("True", true), Arguments.of("fAlSe", false),
+                            Arguments.of("  true  ", true), Arguments.of(" FALSE ", false))
+                    .flatMap(args -> Stream.of(
+                            Arguments.of(args.get()[0], args.get()[1], 7),
+                            Arguments.of(args.get()[0], args.get()[1], 9)));
+        }
+
+        private static String row(String colorCode, String varnished, String price, int columns) {
+            String row = "CHIPBOARD;18;" + colorCode + ";Biały;#FFFFFF;" + varnished + ";" + price;
+            return columns == 9 ? row + ";Biały PL;White EN" : row;
+        }
+
+        private CsvImportResultResponse importRows(int columns, String... rows) {
+            String header = columns == 9
+                    ? UserBoardPriceService.CSV_HEADER_WITH_TRANSLATIONS
+                    : UserBoardPriceService.CSV_HEADER;
+            String csv = header + "\n" + String.join("\n", rows) + "\n";
+            return service.importCsv(new MockMultipartFile("file", csv.getBytes(StandardCharsets.UTF_8)));
+        }
+
+        private void installFakeRepositories(BoardVariantEntity... variants) {
+            storedVariants.addAll(List.of(variants));
+            lenient().when(materialRepository.findByCode("CHIPBOARD")).thenReturn(Optional.of(material));
+            lenient().when(appUserRepository.findById(3L)).thenReturn(Optional.of(user));
+            lenient().when(boardVariantRepository.findOwnByMaterialCodeAndParams(
+                            any(), anyInt(), any(), anyBoolean(), anyLong()))
+                    .thenAnswer(inv -> findStored(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2),
+                            inv.getArgument(3), inv.getArgument(4)));
+            lenient().when(boardVariantRepository.save(any())).thenAnswer(inv -> {
+                BoardVariantEntity entity = inv.getArgument(0);
+                if (entity.getId() == null) {
+                    entity.setId(nextVariantId.getAndIncrement());
+                    storedVariants.add(entity);
+                }
+                return entity;
+            });
+            lenient().when(priceCatalogService.save(any())).thenAnswer(inv -> {
+                PriceEntryEntity entry = inv.getArgument(0);
+                entry.setId(nextPriceId.getAndIncrement());
+                storedPrices.put(entry.getId(), entry.getCurrentPrice());
+                return entry;
+            });
+            lenient().when(priceCatalogService.updatePrice(anyLong(), any())).thenAnswer(inv -> {
+                Long id = inv.getArgument(0);
+                BigDecimal price = inv.getArgument(1);
+                storedPrices.put(id, price);
+                return PriceEntryEntity.builder().id(id).name("updated").unit("m2").currentPrice(price).build();
+            });
+        }
+
+        private Optional<BoardVariantEntity> findStored(String materialCode, Integer thicknessMm, String colorCode,
+                Boolean varnished, Long createdById) {
+            return storedVariants.stream()
+                    .filter(v -> v.getMaterial().getCode().equals(materialCode)
+                            && v.getThicknessMm().equals(thicknessMm)
+                            && v.getColorCode().equals(colorCode)
+                            && v.isVarnished() == varnished
+                            && v.getCreatedBy() != null && createdById.equals(v.getCreatedBy().getId()))
+                    .findFirst();
+        }
+
+        private void assertSingleVarnishedRejection(CsvImportResultResponse result, String row) {
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isZero();
+            assertThat(result.getErrors()).singleElement().satisfies(error -> {
+                assertThat(error.getLineNumber()).isEqualTo(2);
+                assertThat(error.getLine()).isEqualTo(row);
+                assertThat(error.getMessage())
+                        .startsWith("Nieprawidłowe dane wiersza — varnished:")
+                        .contains("true lub false");
+            });
+        }
+
+        /**
+         * Odrzucony wiersz nie może wybrać żadnego wariantu ani niczego zapisać.
+         */
+        private void verifyNothingSelectedOrPersisted() {
+            verify(boardVariantRepository, never()).findOwnByMaterialCodeAndParams(
+                    any(), anyInt(), any(), anyBoolean(), anyLong());
+            verify(boardVariantRepository, never()).save(any());
+            verify(priceCatalogService, never()).save(any());
+            verify(priceCatalogService, never()).updatePrice(anyLong(), any());
+            verify(translationService, never()).upsert(any(), any(), any());
+        }
+
+        private void assertUnchanged(BoardVariantEntity variant, boolean active, String colorName, String colorHex,
+                long priceEntryId) {
+            assertThat(variant.isActive()).isEqualTo(active);
+            assertThat(variant.getColorName()).isEqualTo(colorName);
+            assertThat(variant.getColorHex()).isEqualTo(colorHex);
+            assertThat(variant.getTranslationKey()).isNull();
+            assertThat(variant.getPriceEntryId()).isEqualTo(priceEntryId);
+        }
+
+        @ParameterizedTest(name = "[{index}] {1} kolumn, varnished=\"{0}\"")
+        @MethodSource("invalidVarnishedInBothFormats")
+        @DisplayName("brak wariantu: nieprawidłowa flaga nie tworzy płyty, ceny ani tłumaczeń")
+        void invalidVarnishedDoesNotCreateVariant(String varnished, int columns) {
+            installFakeRepositories();
+            String row = row("WHITE", varnished, "50", columns);
+
+            CsvImportResultResponse result = importRows(columns, row);
+
+            assertSingleVarnishedRejection(result, row);
+            verifyNothingSelectedOrPersisted();
+            assertThat(storedVariants).isEmpty();
+            assertThat(storedPrices).containsOnlyKeys(100L, 101L);
+        }
+
+        @ParameterizedTest(name = "[{index}] {1} kolumn, varnished=\"{0}\"")
+        @MethodSource("invalidVarnishedInBothFormats")
+        @DisplayName("istniejące warianty true i false: nieprawidłowa flaga nie zmienia żadnego z nich")
+        void invalidVarnishedDoesNotTouchExistingTrueOrFalseVariant(String varnished, int columns) {
+            installFakeRepositories(ownPlain, ownVarnished);
+            String row = row("WHITE", varnished, "50", columns);
+
+            CsvImportResultResponse result = importRows(columns, row);
+
+            assertSingleVarnishedRejection(result, row);
+            verifyNothingSelectedOrPersisted();
+            assertThat(storedVariants).containsExactly(ownPlain, ownVarnished);
+            assertThat(storedPrices).containsOnlyKeys(100L, 101L);
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("45.00");
+            assertThat(storedPrices.get(101L)).isEqualByComparingTo("70.00");
+            assertUnchanged(ownPlain, true, "Biały", "#F5F5F0", 100L);
+            assertUnchanged(ownVarnished, true, "Biały lakierowany", "#FAFAFA", 101L);
+        }
+
+        @ParameterizedTest(name = "[{index}] {1} kolumn, varnished=\"{0}\"")
+        @MethodSource("invalidVarnishedInBothFormats")
+        @DisplayName("nieaktywny OWN/shadow: nieprawidłowa flaga go nie reaktywuje, GLOBAL nietknięty")
+        void invalidVarnishedDoesNotReactivateInactiveOwnOrShadow(String varnished, int columns) {
+            AppUserEntity systemUser = new AppUserEntity();
+            systemUser.setId(UserBoardPriceService.SYSTEM_USER_ID);
+            BoardVariantEntity global = BoardVariantEntity.builder()
+                    .id(7L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały systemowy").colorHex("#EEEEEE")
+                    .varnished(false).priceEntryId(200L).active(true).createdBy(systemUser).build();
+            BoardVariantEntity shadow = BoardVariantEntity.builder()
+                    .id(98L).material(material).thicknessMm(18).colorCode("WHITE")
+                    .colorName("Biały systemowy").colorHex("#EEEEEE")
+                    .varnished(false).priceEntryId(300L).active(false).createdBy(user).build();
+            ownVarnished.setActive(false);
+            storedPrices.put(200L, new BigDecimal("40.00"));
+            storedPrices.put(300L, BigDecimal.ZERO);
+            installFakeRepositories(global, shadow, ownVarnished);
+            String row = row("WHITE", varnished, "50", columns);
+
+            CsvImportResultResponse result = importRows(columns, row);
+
+            assertSingleVarnishedRejection(result, row);
+            verifyNothingSelectedOrPersisted();
+            assertThat(storedVariants).containsExactly(global, shadow, ownVarnished);
+            assertUnchanged(shadow, false, "Biały systemowy", "#EEEEEE", 300L);
+            assertUnchanged(ownVarnished, false, "Biały lakierowany", "#FAFAFA", 101L);
+            assertUnchanged(global, true, "Biały systemowy", "#EEEEEE", 200L);
+            assertThat(storedPrices.get(300L)).isEqualByComparingTo("0");
+            assertThat(storedPrices.get(101L)).isEqualByComparingTo("70.00");
+            assertThat(storedPrices.get(200L)).isEqualByComparingTo("40.00");
+        }
+
+        @Test
+        @DisplayName("komunikat po polsku wskazuje varnished, dozwolone true/false i podaną wartość")
+        void messageNamesFieldAndAllowedValuesInPolish() {
+            installFakeRepositories(ownPlain, ownVarnished);
+
+            CsvImportResultResponse result = importRows(7,
+                    row("WHITE", "tru", "50", 7),
+                    row("WHITE", "  ", "50", 7));
+
+            assertThat(result.getErrors())
+                    .extracting(CsvImportResultResponse.CsvLineError::getLineNumber,
+                            CsvImportResultResponse.CsvLineError::getMessage)
+                    .containsExactly(
+                            tuple(2,
+                                    "Nieprawidłowe dane wiersza — varnished: dozwolone wartości to true lub false"
+                                            + " (podano: \"tru\")"),
+                            tuple(3,
+                                    "Nieprawidłowe dane wiersza — varnished: dozwolone wartości to true lub false"
+                                            + " (podano: \"\")"));
+            verifyNothingSelectedOrPersisted();
+        }
+
+        @ParameterizedTest(name = "[{index}] {2} kolumn, varnished=\"{0}\" → {1}")
+        @MethodSource("validVarnishedInBothFormats")
+        @DisplayName("poprawne true/false (dowolna wielkość liter, spacje): aktualizuje właściwy wariant i jego cenę")
+        void validVarnishedUpdatesMatchingVariantOnly(String varnished, boolean expected, int columns) {
+            installFakeRepositories(ownPlain, ownVarnished);
+            BoardVariantEntity selected = expected ? ownVarnished : ownPlain;
+            BoardVariantEntity other = expected ? ownPlain : ownVarnished;
+            BigDecimal otherPrice = storedPrices.get(other.getPriceEntryId());
+            String otherColorHex = other.getColorHex();
+
+            CsvImportResultResponse result = importRows(columns, row("WHITE", varnished, "50", columns));
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isZero();
+            assertThat(result.getUpdated()).isEqualTo(1);
+            verify(priceCatalogService).updatePrice(selected.getPriceEntryId(), new BigDecimal("50"));
+            verify(priceCatalogService, times(1)).updatePrice(anyLong(), any());
+            verify(priceCatalogService, never()).save(any());
+            verify(boardVariantRepository).save(selected);
+            verify(boardVariantRepository, never()).save(other);
+            assertThat(storedVariants).containsExactly(ownPlain, ownVarnished);
+            assertThat(storedPrices.get(selected.getPriceEntryId())).isEqualByComparingTo("50");
+            assertThat(storedPrices.get(other.getPriceEntryId())).isEqualByComparingTo(otherPrice);
+            assertThat(selected.getColorHex()).isEqualTo("#FFFFFF");
+            assertThat(other.getColorHex()).isEqualTo(otherColorHex);
+            assertThat(selected.getTranslationKey()).isEqualTo(columns == 9 ? "COLOR.WHITE" : null);
+            assertThat(other.getTranslationKey()).isNull();
+        }
+
+        @ParameterizedTest(name = "[{index}] {2} kolumn, varnished=\"{0}\" → {1}")
+        @MethodSource("validVarnishedInBothFormats")
+        @DisplayName("poprawne true/false bez istniejącego wariantu: tworzy OWN z odczytaną flagą i ceną")
+        void validVarnishedCreatesMissingVariantWithParsedFlag(String varnished, boolean expected, int columns) {
+            installFakeRepositories();
+
+            CsvImportResultResponse result = importRows(columns, row("WHITE", varnished, "50", columns));
+
+            assertThat(result.getErrors()).isEmpty();
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getUpdated()).isZero();
+            assertThat(storedVariants).singleElement().satisfies(created -> {
+                assertThat(created.getId()).isEqualTo(500L);
+                assertThat(created.isVarnished()).isEqualTo(expected);
+                assertThat(created.getCreatedBy()).isSameAs(user);
+                assertThat(created.isActive()).isTrue();
+                assertThat(created.getPriceEntryId()).isEqualTo(600L);
+            });
+            assertThat(storedPrices.get(600L)).isEqualByComparingTo("50");
+        }
+
+        @Test
+        @DisplayName("import mieszany: puste linie i nagłówek pominięte, błędne flagi z numerem linii, reszta zapisana")
+        void mixedImportRejectsOnlyInvalidVarnishedRows() {
+            installFakeRepositories(ownPlain, ownVarnished);
+
+            CsvImportResultResponse result = importRows(7,
+                    row("WHITE", "TRUE", "72", 7),
+                    "",
+                    row("WHITE", "tru", "50", 7),
+                    "   ",
+                    UserBoardPriceService.CSV_HEADER,
+                    row("WHITE", "1", "51", 7),
+                    row("WHITE", " false ", "48", 7),
+                    row("BLACK", "true", "80", 7));
+
+            assertThat(result.getAdded()).isEqualTo(1);
+            assertThat(result.getUpdated()).isEqualTo(2);
+            assertThat(result.getErrors())
+                    .extracting(CsvImportResultResponse.CsvLineError::getLineNumber)
+                    .containsExactly(4, 7);
+            assertThat(result.getErrors()).allSatisfy(error ->
+                    assertThat(error.getMessage()).contains("varnished", "true lub false"));
+            verify(priceCatalogService).updatePrice(101L, new BigDecimal("72"));
+            verify(priceCatalogService).updatePrice(100L, new BigDecimal("48"));
+            verify(priceCatalogService, times(2)).updatePrice(anyLong(), any());
+            verify(priceCatalogService, times(1)).save(any());
+            assertThat(storedPrices.get(101L)).isEqualByComparingTo("72");
+            assertThat(storedPrices.get(100L)).isEqualByComparingTo("48");
+            assertThat(storedVariants).hasSize(3);
+            BoardVariantEntity created = storedVariants.get(2);
+            assertThat(created.getColorCode()).isEqualTo("BLACK");
+            assertThat(created.isVarnished()).isTrue();
+            assertThat(storedPrices.get(created.getPriceEntryId())).isEqualByComparingTo("80");
         }
     }
 
