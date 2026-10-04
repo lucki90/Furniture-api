@@ -42,6 +42,18 @@ class ProjectSnapshotMapperTest {
     }
 
     @Test
+    @DisplayName("encje z migawki odtwarzają tę samą migawkę (odczyt wersji i klon)")
+    void entityRoundTrip() {
+        ProjectSnapshot snapshot = ProjectSnapshotMapper.toSnapshot(
+                ProjectHistoryFixtures.project(2, "Nowak", BASE_ONE_DOOR, UPPER_ONE_DOOR));
+
+        KitchenProjectEntity entity = ProjectSnapshotMapper.toEntity(snapshot);
+
+        assertThat(entity.getId()).isNull();
+        assertThat(ProjectSnapshotMapper.toSnapshot(entity)).isEqualTo(snapshot);
+    }
+
+    @Test
     @DisplayName("H10: JSON migawki z nieznanym polem z nowszej wersji jest czytany")
     void unknownFieldsIgnored() throws Exception {
         String json = "{\"schemaVersion\":1,\"name\":\"Stara\",\"futureField\":42,"

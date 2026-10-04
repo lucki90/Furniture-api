@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
+import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.ProjectEventResponse;
 import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectHistoryService;
 
@@ -35,5 +36,20 @@ public class ProjectHistoryController {
         Long userId = currentUserProvider.getCurrentUserId();
         log.debug("Fetching history of project {} for user {}", projectId, userId);
         return ResponseEntity.ok(historyService.getHistory(projectId, userId));
+    }
+
+    /**
+     * Wersja projektu do otwarcia w edytorze: treść i koszty z chwili zapisu wersji.
+     *
+     * @param projectId identyfikator projektu
+     * @param version   numer wersji
+     * @return projekt w wersji {@code version}
+     */
+    @GetMapping("/versions/{version}")
+    public ResponseEntity<KitchenProjectDetailResponse> getVersion(@PathVariable Long projectId,
+            @PathVariable int version) {
+        Long userId = currentUserProvider.getCurrentUserId();
+        log.debug("Fetching version {} of project {} for user {}", version, projectId, userId);
+        return ResponseEntity.ok(historyService.getVersion(projectId, version, userId));
     }
 }

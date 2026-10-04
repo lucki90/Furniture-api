@@ -25,9 +25,11 @@ import pl.lucki.furniture_api.infrastructure.persistence.entity.kitchen.KitchenP
 import pl.lucki.furniture_api.infrastructure.persistence.entity.user.AppUserEntity;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.kitchen.api.dto.request.CloneProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.CreateKitchenProjectRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.ProjectWallRequest;
 import pl.lucki.furniture_api.kitchen.api.dto.request.UpdateKitchenProjectRequest;
+import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.MultiWallCalculateResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.UserSettingsResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.WallCalculationSummary;
@@ -158,6 +160,42 @@ class KitchenProjectManagementHistoryTest {
 
         verify(historyService).recordStatusChanged(project, ProjectStatusEnum.DRAFT, ProjectStatusEnum.OFFER_SENT,
                 USER_ID);
+    }
+
+    @Test
+    @DisplayName("H8: zapis treści otwartej ze starszej wersji przekazuje numer tej wersji")
+    void restoreRecorded() {
+        KitchenProjectEntity project = existingProject(3, "Kuchnia");
+        when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                .thenReturn(Optional.of(project));
+
+        service.updateProject(PROJECT_ID, UpdateKitchenProjectRequest.builder()
+                .name("Kuchnia").walls(oneEmptyWall()).restoredFromVersion(1).build(), USER_ID);
+
+        verify(historyService).recordSaved(eq(project), any(ProjectSnapshot.class), eq(3), eq(USER_ID), eq(1));
+    }
+
+    @Test
+    @DisplayName("H7: klon z wersji — treść z migawki wersji, źródło i numer wersji w historii")
+    void cloneFromVersion() {
+        KitchenProjectEntity source = existingProject(5, "Źródło");
+        source.setDiscountPct(new BigDecimal("5"));
+        when(projectRepository.findActiveByIdWithWallsAndCabinetsAndOwnerId(PROJECT_ID, USER_ID))
+                .thenReturn(Optional.of(source));
+        ProjectSnapshot v2 = new ProjectSnapshot(ProjectSnapshot.SCHEMA_VERSION, "Wersja druga", null, "Kowalski",
+                null, null, 100, 38, 100, null, null, null, null, null, new BigDecimal("1200"), null, null, null,
+                List.of(), List.of(new ProjectSnapshot.WallSnapshot(WallTypeEnum.MAIN, 3000, 2600, null, null, null,
+                        false, false, false, null, null, List.of())));
+        when(historyService.loadSnapshot(PROJECT_ID, 2)).thenReturn(v2);
+
+        KitchenProjectDetailResponse clone = service.cloneProject(PROJECT_ID, USER_ID,
+                new CloneProjectRequest(null, 2));
+
+        assertThat(clone.getName()).isEqualTo("Kopia — Wersja druga");
+        assertThat(clone.getClientName()).isEqualTo("Kowalski");
+        assertThat(clone.getStatus()).isEqualTo(ProjectStatusEnum.DRAFT);
+        assertThat(clone.getWalls()).hasSize(1);
+        verify(historyService).recordCloned(any(KitchenProjectEntity.class), eq(USER_ID), eq(PROJECT_ID), eq(2));
     }
 
     @Test

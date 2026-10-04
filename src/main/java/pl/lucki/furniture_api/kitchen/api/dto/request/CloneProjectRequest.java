@@ -16,4 +16,11 @@ public class CloneProjectRequest {
 
     @Size(max = 255, message = "Project name must be at most 255 characters")
     private String name;
+
+    /** Wersja źródła do sklonowania (z historii projektu); {@code null} — bieżący stan projektu. */
+    private Integer fromVersion;
+
+    public CloneProjectRequest(String name) {
+        this.name = name;
+    }
 }

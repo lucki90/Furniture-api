@@ -182,7 +182,7 @@ public class KitchenProjectManagementService {
                 request.getRoomWidthMm(), request.getRoomDepthMm());
 
         KitchenProjectEntity saved = projectRepository.save(project);
-        historyService.recordSaved(saved, before, previousVersion, ownerId, null);
+        historyService.recordSaved(saved, before, previousVersion, ownerId, request.getRestoredFromVersion());
         historyService.recordStatusChanged(saved, previousStatus, saved.getStatus(), ownerId);
         log.info("Updated kitchen project {} to version {}", saved.getId(), saved.getVersion());
 
@@ -233,9 +233,9 @@ public class KitchenProjectManagementService {
     }
 
     /**
-     * Klonuje istniejący projekt — tworzy nowy DRAFT z kopią wszystkich ścian i szafek. Koszty są kopiowane
-     * bezpośrednio (bez ponownej kalkulacji). Workflow timestamps, status i manualPriceOverride są resetowane.
-     * discountPct i offerNotes są dziedziczone.
+     * Klonuje projekt — nowy DRAFT z kopią ścian i szafek bieżącego stanu albo wskazanej wersji z historii
+     * ({@code fromVersion}). Treść i koszty pochodzą z migawki (bez ponownej kalkulacji). Workflow timestamps, status
+     * i manualPriceOverride są resetowane; discountPct i offerNotes są dziedziczone z projektu źródłowego.
      */
     @Transactional
     public KitchenProjectDetailResponse cloneProject(Long sourceProjectId, Long ownerId,
@@ -248,103 +248,35 @@ public class KitchenProjectManagementService {
                         EX_PROJECT_NOT_FOUND,
                         PROJECT_ACCESS_DENIED_PREFIX + sourceProjectId + OWNER_ID_SEPARATOR + ownerId));
 
+        Integer fromVersion = request != null ? request.getFromVersion() : null;
+        ProjectSnapshot content = fromVersion != null
+                ? historyService.loadSnapshot(sourceProjectId, fromVersion)
+                : ProjectSnapshotMapper.toSnapshot(source);
+
         String newName;
         if (request != null && request.getName() != null && !request.getName().isBlank()) {
             newName = request.getName();
         } else {
-            String candidate = "Kopia — " + source.getName();
+            String candidate = "Kopia — " + content.name();
             newName = candidate.length() > 255 ? candidate.substring(0, 255) : candidate;
         }
 
-        KitchenProjectEntity clone = KitchenProjectEntity.builder()
-                .name(newName)
-                .description(source.getDescription())
-                .owner(source.getOwner())
-                .status(ProjectStatusEnum.DRAFT)
-                .clientName(source.getClientName())
-                .clientPhone(source.getClientPhone())
-                .clientEmail(source.getClientEmail())
-                .plinthHeightMm(source.getPlinthHeightMm())
-                .countertopThicknessMm(source.getCountertopThicknessMm())
-                .upperFillerHeightMm(source.getUpperFillerHeightMm())
-                .roomWidthMm(source.getRoomWidthMm())
-                .roomDepthMm(source.getRoomDepthMm())
-                .frontGrainDirection(source.getFrontGrainDirection())
-                .sideGrainDirection(source.getSideGrainDirection())
-                .panelGrainDirection(source.getPanelGrainDirection())
-                .extraCostItems(new ArrayList<>(source.getExtraCostItems()))
-                .discountPct(source.getDiscountPct())
-                .offerNotes(source.getOfferNotes())
-                .totalBoardsCost(source.getTotalBoardsCost())
-                .totalComponentsCost(source.getTotalComponentsCost())
-                .totalJobsCost(source.getTotalJobsCost())
-                .totalCost(source.getTotalCost())
-                .build();
-
-        for (KitchenWallEntity sourceWall : source.getWalls()) {
-            clone.addWall(cloneWall(sourceWall));
-        }
+        KitchenProjectEntity clone = ProjectSnapshotMapper.toEntity(content);
+        clone.setName(newName);
+        clone.setOwner(source.getOwner());
+        clone.setStatus(ProjectStatusEnum.DRAFT);
+        clone.setDiscountPct(source.getDiscountPct());
+        clone.setOfferNotes(source.getOfferNotes());
 
         KitchenProjectEntity saved = projectRepository.save(clone);
-        historyService.recordCloned(saved, ownerId, sourceProjectId, source.getVersion());
+        historyService.recordCloned(saved, ownerId, sourceProjectId,
+                fromVersion != null ? fromVersion : source.getVersion());
         log.info("Cloned project {} -> new project {} for user {}", sourceProjectId, saved.getId(), ownerId);
 
         return responseMapper.toDetailResponse(saved);
     }
 
     // ============ Private helpers ============
-
-    private KitchenWallEntity cloneWall(KitchenWallEntity source) {
-        KitchenWallEntity clone = KitchenWallEntity.builder()
-                .wallType(source.getWallType())
-                .widthMm(source.getWidthMm())
-                .heightMm(source.getHeightMm())
-                .wallCost(source.getWallCost())
-                .islandDepthMm(source.getIslandDepthMm())
-                .adjacentToWall(source.getAdjacentToWall())
-                .leftSidePanelEnabled(Boolean.TRUE.equals(source.getLeftSidePanelEnabled()))
-                .rightSidePanelEnabled(Boolean.TRUE.equals(source.getRightSidePanelEnabled()))
-                .backBlendaEnabled(Boolean.TRUE.equals(source.getBackBlendaEnabled()))
-                .plinthConfigJson(source.getPlinthConfigJson())
-                .countertopConfigJson(source.getCountertopConfigJson())
-                .build();
-
-        for (KitchenCabinetPlacementEntity sourceCabinet : source.getCabinetPlacements()) {
-            clone.addCabinetPlacement(cloneCabinet(sourceCabinet));
-        }
-
-        return clone;
-    }
-
-    private KitchenCabinetPlacementEntity cloneCabinet(KitchenCabinetPlacementEntity source) {
-        return KitchenCabinetPlacementEntity.builder()
-                .positionX(source.getPositionX())
-                .positionY(source.getPositionY())
-                .positioningMode(source.getPositioningMode())
-                .gapFromCountertopMm(source.getGapFromCountertopMm())
-                .gapFromAnchorMm(source.getGapFromAnchorMm())
-                .blockUpperAbove(Boolean.TRUE.equals(source.getBlockUpperAbove()))
-                .gapBeforeMm(source.getGapBeforeMm() != null ? source.getGapBeforeMm() : 0)
-                .cabinetSide(source.getCabinetSide() != null ? source.getCabinetSide() : CabinetSideEnum.FRONT)
-                .cabinetType(source.getCabinetType())
-                .widthMm(source.getWidthMm())
-                .heightMm(source.getHeightMm())
-                .depthMm(source.getDepthMm())
-                .boxMaterialCode(source.getBoxMaterialCode())
-                .boxThicknessMm(source.getBoxThicknessMm())
-                .boxColorCode(source.getBoxColorCode())
-                .frontMaterialCode(source.getFrontMaterialCode())
-                .frontThicknessMm(source.getFrontThicknessMm())
-                .frontColorCode(source.getFrontColorCode())
-                .openingType(source.getOpeningType())
-                .configurationJson(source.getConfigurationJson())
-                .boardsCost(source.getBoardsCost())
-                .componentsCost(source.getComponentsCost())
-                .jobsCost(source.getJobsCost())
-                .totalCost(source.getTotalCost())
-                .displayOrder(source.getDisplayOrder())
-                .build();
-    }
 
     private void validateAllWalls(List<ProjectWallRequest> walls) {
         for (ProjectWallRequest wall : walls) {

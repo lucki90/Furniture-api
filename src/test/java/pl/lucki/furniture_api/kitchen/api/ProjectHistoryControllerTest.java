@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.lucki.furniture_api.infrastructure.exception.GeneralRestExceptionHandler;
 import pl.lucki.furniture_api.infrastructure.security.CurrentUserProvider;
+import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.ProjectEventResponse;
 import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectEventSummary;
 import pl.lucki.furniture_api.kitchen.domain.project.history.ProjectEventType;
@@ -73,6 +74,22 @@ class ProjectHistoryControllerTest {
                 .andExpect(jsonPath("$[0].restorable").value(true))
                 .andExpect(jsonPath("$[0].summary.addedByType.BASE_WITH_DRAWERS").value(1))
                 .andExpect(jsonPath("$[0].summary.statusFrom").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("GET /history/versions/{version} — projekt w wersji z historii")
+    void version() throws Exception {
+        when(historyService.getVersion(PROJECT_ID, 1, USER_ID)).thenReturn(KitchenProjectDetailResponse.builder()
+                .id(PROJECT_ID)
+                .name("Kuchnia")
+                .version(1)
+                .walls(List.of())
+                .build());
+
+        mockMvc.perform(get("/kitchen/projects/{projectId}/history/versions/{version}", PROJECT_ID, 1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(100))
+                .andExpect(jsonPath("$.version").value(1));
     }
 
     @Test

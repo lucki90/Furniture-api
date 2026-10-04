@@ -76,5 +76,7 @@ VALUES ('PROJECT_EVENT.CREATED', 'PL', 'Utworzenie projektu'),
        ('PROJECT_FIELD.manualPriceOverride', 'PL', 'cena ręczna'),
        ('PROJECT_FIELD.manualPriceOverride', 'EN', 'manual price'),
        ('PROJECT_FIELD.offerNotes', 'PL', 'notatki oferty'),
-       ('PROJECT_FIELD.offerNotes', 'EN', 'offer notes')
+       ('PROJECT_FIELD.offerNotes', 'EN', 'offer notes'),
+       ('ex.project.version.not.found', 'PL', 'Nie znaleziono wersji {{version}} tego projektu'),
+       ('ex.project.version.not.found', 'EN', 'Version {{version}} of this project was not found')
 ON CONFLICT (translation_key, lang) DO NOTHING;

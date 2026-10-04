@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +19,9 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.Kitc
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectSnapshotRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
+import pl.lucki.furniture_api.kitchen.api.dto.response.KitchenProjectDetailResponse;
 import pl.lucki.furniture_api.kitchen.api.dto.response.ProjectEventResponse;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectResponseMapper;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -36,6 +39,7 @@ public class ProjectHistoryService {
     private final KitchenProjectRepository projectRepository;
     private final AppUserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final ProjectResponseMapper responseMapper;
 
     @Transactional
     public void recordCreated(KitchenProjectEntity project, Long actorId) {
@@ -107,14 +111,51 @@ public class ProjectHistoryService {
 
     @Transactional(readOnly = true)
     public List<ProjectEventResponse> getHistory(Long projectId, Long ownerId) {
-        projectRepository.findByIdAndOwnerIdAndIsActiveTrue(projectId, ownerId)
-                .orElseThrow(() -> new KitchenLayoutException(
-                        "ex.project.not.found",
-                        "Project not found or access denied: projectId=" + projectId + ", ownerId=" + ownerId));
+        loadOwnedProject(projectId, ownerId);
         Set<Integer> versions = snapshotRepository.findVersions(projectId);
         return eventRepository.findHistory(projectId).stream()
                 .map(event -> toResponse(event, versions))
                 .toList();
+    }
+
+    /**
+     * Wersja projektu jako odpowiedź projektu: treść i koszty z migawki, identyfikator, status i właściciel bieżącego
+     * projektu, {@code version} — numer otwartej wersji.
+     */
+    @Transactional(readOnly = true)
+    public KitchenProjectDetailResponse getVersion(Long projectId, int version, Long ownerId) {
+        KitchenProjectEntity project = loadOwnedProject(projectId, ownerId);
+        KitchenProjectEntity versionEntity = ProjectSnapshotMapper.toEntity(loadSnapshot(projectId, version));
+        versionEntity.setId(project.getId());
+        versionEntity.setOwner(project.getOwner());
+        versionEntity.setStatus(project.getStatus());
+        versionEntity.setVersion(version);
+        versionEntity.setCreatedAt(project.getCreatedAt());
+        return responseMapper.toDetailResponse(versionEntity);
+    }
+
+    /** Migawka wersji projektu; brak wersji — {@code ex.project.version.not.found}. */
+    @Transactional(readOnly = true)
+    public ProjectSnapshot loadSnapshot(Long projectId, int version) {
+        KitchenProjectSnapshotEntity entity = snapshotRepository.findByProjectIdAndProjectVersion(projectId, version)
+                .orElseThrow(() -> new KitchenLayoutException(
+                        "ex.project.version.not.found",
+                        "Project version not found: projectId=" + projectId + ", version=" + version,
+                        Map.of("version", String.valueOf(version))));
+        try {
+            return objectMapper.readerFor(ProjectSnapshot.class)
+                    .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .readValue(entity.getSnapshotJson());
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Cannot read project " + projectId + " version " + version, e);
+        }
+    }
+
+    private KitchenProjectEntity loadOwnedProject(Long projectId, Long ownerId) {
+        return projectRepository.findByIdAndOwnerIdAndIsActiveTrue(projectId, ownerId)
+                .orElseThrow(() -> new KitchenLayoutException(
+                        "ex.project.not.found",
+                        "Project not found or access denied: projectId=" + projectId + ", ownerId=" + ownerId));
     }
 
     private ProjectEventResponse toResponse(KitchenProjectEventEntity event, Set<Integer> versions) {

@@ -83,4 +83,10 @@ public class UpdateKitchenProjectRequest {
      * rozstrzyga {@code GrainDirectionResolver}.
      */
     private GrainDirections grainDirections;
+
+    /**
+     * Wersja projektu, z której otwarto zapisywaną treść (przywrócenie z historii); {@code null} — zwykły zapis.
+     * Trafia tylko do historii projektu.
+     */
+    private Integer restoredFromVersion;
 }

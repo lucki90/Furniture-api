@@ -35,6 +35,7 @@ import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.Kitc
 import pl.lucki.furniture_api.infrastructure.persistence.repository.kitchen.KitchenProjectSnapshotRepository;
 import pl.lucki.furniture_api.infrastructure.persistence.repository.user.AppUserRepository;
 import pl.lucki.furniture_api.kitchen.api.dto.response.ProjectEventResponse;
+import pl.lucki.furniture_api.kitchen.domain.project.ProjectResponseMapper;
 import pl.lucki.furniture_api.kitchen.domain.project.ProjectStatusEnum;
 import pl.lucki.furniture_api.kitchen.exception.KitchenLayoutException;
 
@@ -56,6 +57,8 @@ class ProjectHistoryServiceTest {
     private KitchenProjectRepository projectRepository;
     @Mock
     private AppUserRepository userRepository;
+    @Mock
+    private ProjectResponseMapper responseMapper;
 
     private ProjectHistoryService service;
     private AppUserEntity user;
@@ -63,7 +66,7 @@ class ProjectHistoryServiceTest {
     @BeforeEach
     void setUp() {
         service = new ProjectHistoryService(eventRepository, snapshotRepository, projectRepository, userRepository,
-                objectMapper);
+                objectMapper, responseMapper);
         user = new AppUserEntity();
         user.setId(USER_ID);
         user.setEmail("stolarz@furnitio.pl");
@@ -176,6 +179,40 @@ class ProjectHistoryServiceTest {
                         tuple(ProjectEventType.CREATED, true));
         assertThat(history.get(0).getActorName()).isEqualTo("Jan Stolarz");
         assertThat(history.get(2).getSummary().cabinetsAfter()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("H6: wersja 1 — treść i koszty z migawki, identyfikator i status bieżącego projektu")
+    void versionFromSnapshot() throws Exception {
+        KitchenProjectEntity live = ProjectHistoryFixtures.project(3, "Nowak", BASE_ONE_DOOR, BASE_WITH_DRAWERS);
+        live.setStatus(ProjectStatusEnum.OFFER_SENT);
+        ProjectSnapshot v1 = ProjectSnapshotMapper.toSnapshot(ProjectHistoryFixtures.project(1, "Kowalski", BASE_ONE_DOOR));
+        when(projectRepository.findByIdAndOwnerIdAndIsActiveTrue(PROJECT_ID, USER_ID)).thenReturn(Optional.of(live));
+        when(snapshotRepository.findByProjectIdAndProjectVersion(PROJECT_ID, 1)).thenReturn(Optional.of(
+                KitchenProjectSnapshotEntity.builder().projectVersion(1)
+                        .snapshotJson(objectMapper.writeValueAsString(v1)).build()));
+
+        service.getVersion(PROJECT_ID, 1, USER_ID);
+
+        ArgumentCaptor<KitchenProjectEntity> version = ArgumentCaptor.forClass(KitchenProjectEntity.class);
+        verify(responseMapper).toDetailResponse(version.capture());
+        assertThat(version.getValue().getId()).isEqualTo(PROJECT_ID);
+        assertThat(version.getValue().getVersion()).isEqualTo(1);
+        assertThat(version.getValue().getStatus()).isEqualTo(ProjectStatusEnum.OFFER_SENT);
+        assertThat(version.getValue().getClientName()).isEqualTo("Kowalski");
+        assertThat(ProjectSnapshotMapper.toSnapshot(version.getValue()).cabinetCount()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("brak wersji — ex.project.version.not.found z numerem wersji")
+    void missingVersion() {
+        when(snapshotRepository.findByProjectIdAndProjectVersion(PROJECT_ID, 9)).thenReturn(Optional.empty());
+
+        KitchenLayoutException exception = catchThrowableOfType(
+                () -> service.loadSnapshot(PROJECT_ID, 9), KitchenLayoutException.class);
+
+        assertThat(exception.getCode()).isEqualTo("ex.project.version.not.found");
+        assertThat(exception.getArguments()).containsEntry("version", "9");
     }
 
     @Test
