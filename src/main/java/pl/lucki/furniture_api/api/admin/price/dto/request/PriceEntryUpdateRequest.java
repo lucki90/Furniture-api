@@ -1,6 +1,7 @@
 package pl.lucki.furniture_api.api.admin.price.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
@@ -22,6 +23,8 @@ public class PriceEntryUpdateRequest {
 
     private String description;
 
+    // null/pominięte = brak zmiany; podane musi zawierać znak niebędący białym znakiem (null jest pomijany przez @Pattern)
+    @Pattern(regexp = "(?s)(?U).*\\S.*", message = "ex.price.entry.unit.blank")
     @Size(max = 50, message = "Unit must be at most 50 characters")
     private String unit;
 
