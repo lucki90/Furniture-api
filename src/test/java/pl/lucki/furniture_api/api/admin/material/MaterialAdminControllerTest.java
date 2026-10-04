@@ -1,10 +1,13 @@
 package pl.lucki.furniture_api.api.admin.material;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,6 +27,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -306,6 +312,81 @@ class MaterialAdminControllerTest {
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.code").value("ex.material.not.found"));
         }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"#GGGGGG", "red", "#123", "ABCDEF", "", " ", " #FFFFFF", "#FFFFFF ", "#1234567"})
+        @DisplayName("Nieprawidłowy colorHex — 400 z błędem colorHex i bez zapisu")
+        void invalidColorHex_returns400WithoutPersistence(String colorHex) throws Exception {
+            BoardVariantCreateRequest request = BoardVariantCreateRequest.builder()
+                    .materialId(1L)
+                    .thicknessMm(18)
+                    .colorCode("WHITE")
+                    .currentPrice(new BigDecimal("45.00"))
+                    .colorHex(colorHex)
+                    .build();
+
+            mockMvc.perform(post("/admin/materials/board-variants")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field == 'colorHex')].code")
+                            .value(hasItem("ex.board.variant.color.hex.invalid")));
+
+            verifyNoInteractions(materialRepository, boardVariantRepository, priceCatalogService, priceHistoryService);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"#000000", "#FFFFFF", "#ffffff", "#aBcDeF"})
+        @DisplayName("Poprawny colorHex — 201 i dokładny kolor zapisany bez zmian")
+        void validColorHex_returns201AndPersistsExactValue(String colorHex) throws Exception {
+            BoardVariantCreateRequest request = BoardVariantCreateRequest.builder()
+                    .materialId(1L)
+                    .thicknessMm(18)
+                    .colorCode("WHITE")
+                    .currentPrice(new BigDecimal("45.00"))
+                    .colorHex(colorHex)
+                    .build();
+
+            PriceEntryEntity savedPrice = PriceEntryEntity.builder().id(100L).name("test").unit("m2")
+                    .currentPrice(new BigDecimal("45.00")).build();
+            when(materialRepository.findById(1L)).thenReturn(Optional.of(materialEntity()));
+            when(priceCatalogService.save(any())).thenReturn(savedPrice);
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(100L)).thenReturn(priceDto(100L, new BigDecimal("45.00")));
+
+            mockMvc.perform(post("/admin/materials/board-variants")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.colorHex").value(colorHex));
+
+            ArgumentCaptor<BoardVariantEntity> captor = ArgumentCaptor.forClass(BoardVariantEntity.class);
+            verify(boardVariantRepository).save(captor.capture());
+            assertThat(captor.getValue().getColorHex()).isEqualTo(colorHex);
+        }
+
+        @Test
+        @DisplayName("Brak colorHex — 201 i brak koloru")
+        void omittedColorHex_returns201() throws Exception {
+            BoardVariantCreateRequest request = BoardVariantCreateRequest.builder()
+                    .materialId(1L)
+                    .thicknessMm(18)
+                    .colorCode("WHITE")
+                    .currentPrice(new BigDecimal("45.00"))
+                    .build();
+
+            PriceEntryEntity savedPrice = PriceEntryEntity.builder().id(100L).name("test").unit("m2")
+                    .currentPrice(new BigDecimal("45.00")).build();
+            when(materialRepository.findById(1L)).thenReturn(Optional.of(materialEntity()));
+            when(priceCatalogService.save(any())).thenReturn(savedPrice);
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(100L)).thenReturn(priceDto(100L, new BigDecimal("45.00")));
+
+            mockMvc.perform(post("/admin/materials/board-variants")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isCreated());
+        }
     }
 
     @Nested
@@ -348,6 +429,77 @@ class MaterialAdminControllerTest {
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.active").value(false));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"#GGGGGG", "red", "#123", "ABCDEF", "", " ", " #FFFFFF", "#FFFFFF ", "#1234567"})
+        @DisplayName("Nieprawidłowy colorHex — 400 z błędem colorHex i bez find/save")
+        void invalidColorHex_returns400WithoutPersistence(String colorHex) throws Exception {
+            BoardVariantUpdateRequest request = BoardVariantUpdateRequest.builder()
+                    .currentPrice(new BigDecimal("50.00"))
+                    .colorHex(colorHex)
+                    .build();
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field == 'colorHex')].code")
+                            .value(hasItem("ex.board.variant.color.hex.invalid")));
+
+            verifyNoInteractions(boardVariantRepository, priceCatalogService, priceHistoryService);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"#000000", "#FFFFFF", "#ffffff", "#aBcDeF"})
+        @DisplayName("Poprawny colorHex — 200 i dokładny kolor")
+        void validColorHex_returns200AndPersistsExactValue(String colorHex) throws Exception {
+            BoardVariantUpdateRequest request = BoardVariantUpdateRequest.builder().colorHex(colorHex).build();
+
+            when(boardVariantRepository.findById(10L)).thenReturn(Optional.of(boardVariantEntity()));
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(100L)).thenReturn(priceDto(100L, new BigDecimal("45.00")));
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.colorHex").value(colorHex));
+        }
+
+        @Test
+        @DisplayName("Brak colorHex w PUT — zachowuje istniejący kolor")
+        void omittedColorHex_keepsExistingColor() throws Exception {
+            BoardVariantEntity entity = boardVariantEntity();
+            entity.setColorHex("#aBcDeF");
+            BoardVariantUpdateRequest request = BoardVariantUpdateRequest.builder().colorCode("ANTHRACITE").build();
+
+            when(boardVariantRepository.findById(10L)).thenReturn(Optional.of(entity));
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(100L)).thenReturn(priceDto(100L, new BigDecimal("45.00")));
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.colorHex").value("#aBcDeF"));
+        }
+
+        @Test
+        @DisplayName("Jawny null colorHex w PUT — zachowuje istniejący kolor")
+        void nullColorHex_keepsExistingColor() throws Exception {
+            BoardVariantEntity entity = boardVariantEntity();
+            entity.setColorHex("#123456");
+
+            when(boardVariantRepository.findById(10L)).thenReturn(Optional.of(entity));
+            when(boardVariantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(priceCatalogService.getById(100L)).thenReturn(priceDto(100L, new BigDecimal("45.00")));
+
+            mockMvc.perform(put("/admin/materials/board-variants/10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"colorHex\":null,\"colorCode\":\"ANTHRACITE\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.colorHex").value("#123456"));
         }
     }
 

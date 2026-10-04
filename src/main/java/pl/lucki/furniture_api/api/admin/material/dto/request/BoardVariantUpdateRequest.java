@@ -3,6 +3,7 @@ package pl.lucki.furniture_api.api.admin.material.dto.request;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
@@ -30,6 +31,7 @@ public class BoardVariantUpdateRequest {
     private String colorName;
 
     @Size(max = 7, message = "Color hex must be at most 7 characters")
+    @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "ex.board.variant.color.hex.invalid")
     private String colorHex;
 
     private Boolean varnished;
