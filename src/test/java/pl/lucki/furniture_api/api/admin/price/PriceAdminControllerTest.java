@@ -4,6 +4,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -23,6 +25,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
@@ -232,6 +236,104 @@ class PriceAdminControllerTest {
                     .andExpect(jsonPath("$.name").value("Updated Name"));
 
             verify(historyService).recordPriceChange(any(), eq(PriceHistoryService.SOURCE_MANUAL));
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /admin/prices/{id} - price history numeric comparison")
+    class UpdatePriceHistoryComparisonTests {
+
+        private PriceEntryEntity entityWithPrice(String price) {
+            PriceEntryEntity entity = createTestEntity();
+            entity.setCurrentPrice(price == null ? null : new BigDecimal(price));
+            return entity;
+        }
+
+        private void stubFindAndSave(PriceEntryEntity entity) {
+            when(priceCatalogService.findEntity(1L)).thenReturn(Optional.of(entity));
+            when(priceCatalogService.save(any(PriceEntryEntity.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+        }
+
+        private void putJson(String json) throws Exception {
+            mockMvc.perform(put("/admin/prices/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json))
+                    .andExpect(status().isOk());
+        }
+
+        @ParameterizedTest(name = "{0} -> {1} is not a price change")
+        @CsvSource({"100.00, 100.0", "100.00, 100", "0.00, 0", "100.00, 100.00"})
+        @DisplayName("Should not record history when amount is equal regardless of scale")
+        void shouldNotRecordHistoryForSameAmount(String stored, String json) throws Exception {
+            PriceEntryEntity entity = entityWithPrice(stored);
+            stubFindAndSave(entity);
+
+            putJson("{\"currentPrice\":" + json + "}");
+
+            verify(priceCatalogService).save(entity);
+            verify(historyService, never()).recordPriceChange(any(), anyString());
+        }
+
+        @ParameterizedTest(name = "{0} -> {1} records one history entry")
+        @CsvSource({"100.00, 100.01", "100.00, 99.99", "100.00, 150", "0.00, 0.01"})
+        @DisplayName("Should record exactly one history entry when value changes")
+        void shouldRecordHistoryForChangedAmount(String stored, String json) throws Exception {
+            PriceEntryEntity entity = entityWithPrice(stored);
+            stubFindAndSave(entity);
+
+            mockMvc.perform(put("/admin/prices/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"currentPrice\":" + json + "}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.currentPrice").value(Double.parseDouble(json)));
+
+            verify(priceCatalogService).save(entity);
+            verify(historyService, times(1)).recordPriceChange(any(), eq(PriceHistoryService.SOURCE_MANUAL));
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should not record history when price is omitted or null")
+        void shouldNotRecordHistoryWhenPriceMissing() throws Exception {
+            PriceEntryEntity entity = entityWithPrice("100.00");
+            stubFindAndSave(entity);
+
+            putJson("{\"name\":\"Only name\"}");
+            putJson("{\"currentPrice\":null}");
+
+            verify(historyService, never()).recordPriceChange(any(), anyString());
+            org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("100.00"), entity.getCurrentPrice());
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should record history when stored price was null")
+        void shouldRecordHistoryWhenStoredPriceNull() throws Exception {
+            PriceEntryEntity entity = entityWithPrice(null);
+            stubFindAndSave(entity);
+
+            putJson("{\"currentPrice\":10.0}");
+
+            verify(historyService, times(1)).recordPriceChange(any(), eq(PriceHistoryService.SOURCE_MANUAL));
+            org.junit.jupiter.api.Assertions.assertEquals(0, new BigDecimal("10.0").compareTo(entity.getCurrentPrice()));
+        }
+
+        @org.junit.jupiter.api.Test
+        @DisplayName("Should save metadata but not history when only scale differs")
+        void shouldSaveMetadataWithoutHistoryWhenScaleDiffers() throws Exception {
+            PriceEntryEntity entity = entityWithPrice("100.00");
+            stubFindAndSave(entity);
+
+            mockMvc.perform(put("/admin/prices/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"name\":\"New name\",\"description\":\"New desc\",\"currentPrice\":100.0}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.name").value("New name"))
+                    .andExpect(jsonPath("$.description").value("New desc"));
+
+            verify(priceCatalogService).save(entity);
+            org.junit.jupiter.api.Assertions.assertEquals("New name", entity.getName());
+            org.junit.jupiter.api.Assertions.assertEquals("New desc", entity.getDescription());
+            verify(historyService, never()).recordPriceChange(any(), anyString());
         }
     }
 

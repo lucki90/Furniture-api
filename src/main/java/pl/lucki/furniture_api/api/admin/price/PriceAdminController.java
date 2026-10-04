@@ -165,7 +165,8 @@ public class PriceAdminController {
         if (request.getCurrency() != null) {
             entity.setCurrency(request.getCurrency());
         }
-        if (request.getCurrentPrice() != null && !request.getCurrentPrice().equals(entity.getCurrentPrice())) {
+        if (request.getCurrentPrice() != null && (entity.getCurrentPrice() == null
+                || request.getCurrentPrice().compareTo(entity.getCurrentPrice()) != 0)) {
             entity.setCurrentPrice(request.getCurrentPrice());
             priceChanged = true;
         }
